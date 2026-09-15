@@ -1,5 +1,29 @@
 # Release and migration notes
 
+## 4.1.1-alpha — documentation patch
+
+This release replaces the introductory README with a science-focused overview,
+adds twelve numbered chapters with next-page navigation, and supplies a
+canonical AI instruction file with a general-project migration procedure.
+Detailed API, performance, correctness, SIMD, and NumPy references remain linked
+from the documentation index.
+
+Runtime code, public APIs, dependencies, and serialized formats are unchanged
+from 4.1.0-alpha. Applications can update their exact pin to
+`physics_in_parallel = "=4.1.1-alpha"`. This patch does not yank earlier releases.
+
+Validation covers formatting, all release targets and doctests, numerical
+references in one- and four-worker pools, explicit SIMD correctness with LLVM
+auto-vectorization disabled, ten NumPy tests, rustdoc, and the publication dry
+run. All six complete Rust guide programs were also compiled and run against
+the published 4.1.0-alpha API; the matrix output was read back with the Python
+helper. All 160 Markdown links were checked against the release source tree.
+The performance timing test remains opt-in; this patch adds no benchmark claims.
+
+For adopting PiP in an existing project, see
+[project migration](AGENTS.md#migrate-an-existing-project-to-pip). The historical
+breaking-release notes below concern upgrades from older PiP generations.
+
 ## 4.1.0-alpha — breaking alpha release
 
 PiP 4.1 alpha continues the 4.0 alpha rewrite and replaces the 3.x API.
@@ -66,10 +90,10 @@ benchmark CSVs remain under `benches/results/`.
 
 ### Earlier releases and yanking
 
-The release procedure publishes and verifies 4.1.0-alpha before yanking all earlier
-versions. Yanking excludes a version from new dependency resolution; it does
-not remove the crate or invalidate existing lockfiles. See
-[Cargo's yank documentation](https://doc.rust-lang.org/cargo/commands/cargo-yank.html).
+The 4.1.0-alpha release procedure included yanking earlier versions after
+verification. This is historical release policy, not a requirement for later
+patches. Yanking does not remove a crate or invalidate an existing lockfile.
+See [Cargo's yank documentation](https://doc.rust-lang.org/cargo/commands/cargo-yank.html).
 
 ## Maintainer release checks
 
@@ -86,8 +110,8 @@ cargo doc --locked --no-deps
 cargo publish --locked --dry-run
 ```
 
-Inspect the package contents, commit the complete change, push the branch and
-`v4.1.0-alpha` tag, publish the crate, and confirm the new registry version is usable.
-Only then yank each still-active earlier version. Include the breaking warning
-in the annotated release tag and published README, and verify the final
-registry state.
+Inspect the package contents and ensure the Python checks actually run with
+NumPy installed. Commit the complete change, successfully push the branch and
+`v4.1.1-alpha` tag, then publish the crate. Confirm that the online package and
+README are usable before updating downstream dependencies to that version.
+Do not yank earlier releases as part of this documentation patch.

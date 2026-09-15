@@ -1,6 +1,6 @@
 # Examples
 
-These examples target PiP `4.1.0-alpha`. See the [migration notes](RELEASES.md)
+These examples target PiP `4.1.1-alpha`. See the [migration notes](RELEASES.md)
 before adapting code written for earlier releases. Run commands from the repository root.
 
 ## Basic Particle Model

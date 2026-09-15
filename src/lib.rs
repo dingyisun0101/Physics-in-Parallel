@@ -2,15 +2,22 @@
 Physics in Parallel provides backend-agnostic numerical containers, spatial
 tools, and reusable physical models.
 
-# Breaking release: 4.1.0-alpha
+# Alpha compatibility
 
 PiP 4.1 alpha replaces the 3.x API and tightens validation compared with the 4.0
-alphas. Review the [migration notes](https://github.com/dingyisun0101/Physics-in-Parallel/blob/v4.1.0-alpha/docs/RELEASES.md)
+alphas. Review the [migration notes](https://github.com/dingyisun0101/Physics-in-Parallel/blob/v4.1.1-alpha/docs/RELEASES.md)
 before upgrading code or persisted data. Pin the exact alpha version; public
 APIs and serialized representations may change between alpha releases.
 
-Start with the [documentation index](https://github.com/dingyisun0101/Physics-in-Parallel/blob/v4.1.0-alpha/docs/README.md)
+Start with the [documentation index](https://github.com/dingyisun0101/Physics-in-Parallel/blob/v4.1.1-alpha/docs/README.md)
 for installation, examples, performance, correctness, and advanced API guides.
+
+Version 4.1.1-alpha updates documentation; runtime behavior and data formats
+are unchanged from 4.1.0-alpha.
+
+All AI assistants using PiP must read the
+[AI instructions](https://github.com/dingyisun0101/Physics-in-Parallel/blob/v4.1.1-alpha/docs/AGENTS.md),
+including the procedure for migrating an existing scientific project.
 
 # Thread-pool responsibility
 

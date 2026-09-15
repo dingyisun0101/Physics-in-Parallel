@@ -1,6 +1,6 @@
 # PiP NumPy Helper
 
-> **Breaking release:** this helper targets PiP `4.1.0-alpha` and its schema-v2
+> **Alpha compatibility:** this helper targets PiP `4.1.1-alpha` and its schema-v2
 > documents. It does not read PiP 3.x or 4.0.0-alpha.1 tensor documents.
 > The 4.0.0-alpha.2 tensor wire format is retained.
 
