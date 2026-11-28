@@ -1,5 +1,46 @@
 # Release and migration notes
 
+## 4.2.0-alpha — pairing and sampling upgrade — 2026-11-28
+
+This release changes higher-dimensional radial pairing. Radii remain in lattice
+sites: rank one retains truncation, while ranks two and higher round components
+to nearest integer and redraw zero moves when c >= 1. This is a discretized
+continuous radial law, not an exact pointwise lattice power law. See
+[pairing contracts](PAIRING.md) for realized distributions, bounds, symmetry,
+self-pairs, and reproducibility limits.
+
+- Rank-one positive-mu sequences retain their existing inversion and random
+  coordinates when inverse powers are representable and distinct. Degenerate
+  inverse powers now use a finite log-space fallback.
+- `PairSampler` supports allocation-free random access and parallel iteration.
+  Buffered generation shares its implementation and no longer retains
+  sweep-sized direction, length, or Haar workspaces.
+- `PairGenerator::with_geometry` exposes boundary-resolved flat targets.
+  Shape-only construction keeps raw targets and reports no flat-target cache.
+  Dense slice and row accessors avoid repeated backend inspection.
+- Reflective indexing now handles very large valid extents and `isize::MIN`
+  coordinates without overflowing the signed reflection period.
+- `PairingMethod::Mixture` combines complete pairing rules with indexed choices.
+  **PairingMethod is no longer Copy**; clone configurations retained after passing
+  them by value, and handle Mixture in exhaustive matches.
+- Optional geometry helpers provide inscribed periodic bounds in site units.
+  Negative uniform-distance bounds are rejected; zero remains supported.
+  Power-law mu = 0 now samples log-uniform radii.
+- `sampling::fill_with_counts` provides exact composition and indexed shuffle;
+  frequency apportionment is a separate helper with explicit tie-breaking.
+- `rng::domain` provides stable named hashes; `rng::domains::RESERVED` publishes
+  existing and new PiP domains. Existing numeric domain identities are unchanged.
+- All direct dependency requirements and Cargo.lock are refreshed. Stateful RNG
+  provenance now identifies Rand 0.10.4 and PCG 0.10.3. The indexed RNG mapping
+  remains version 1; the pairing mapping is version 2.
+
+Tensor-family schema version 2 is unchanged. Existing configurations without
+mixtures remain readable, subject to the tightened distance validation.
+Review changed radial results before comparing scientific outputs with 4.1.1.
+An exact lattice PMF and a physical-distance radial API are not introduced.
+No previous release is yanked. See the [dependency inventory](DEPENDENCIES.md).
+The [upgrade validation record](UPGRADE-VALIDATION.md) lists checks and limits.
+
 ## 4.1.1-alpha — documentation patch
 
 This release replaces the introductory README with a science-focused overview,
@@ -112,6 +153,6 @@ cargo publish --locked --dry-run
 
 Inspect the package contents and ensure the Python checks actually run with
 NumPy installed. Commit the complete change, successfully push the branch and
-`v4.1.1-alpha` tag, then publish the crate. Confirm that the online package and
+the matching release tag, then publish the crate. Confirm that the online package and
 README are usable before updating downstream dependencies to that version.
-Do not yank earlier releases as part of this documentation patch.
+Do not yank earlier releases as part of this upgrade.

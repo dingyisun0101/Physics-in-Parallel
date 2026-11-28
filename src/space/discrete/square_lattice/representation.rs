@@ -37,7 +37,7 @@ use crate::threading::parallel_chunk_len;
 use super::random::IndexedRng;
 use crate::rng::{ResolvedRng, RngError};
 
-const DOMAIN_LATTICE_INITIALIZATION: u64 = 0xc762_ba71_b5a7_8f31;
+use crate::rng::domains::LATTICE_INITIALIZATION as DOMAIN_LATTICE_INITIALIZATION;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -762,14 +762,14 @@ fn reflect_coordinate(coord: isize, side_len: usize) -> usize {
     if side_len == 1 {
         return 0;
     }
-    let period = 2 * (side_len as isize - 1);
-    let mut reflected = coord % period;
-    if reflected < 0 {
-        reflected += period;
-    }
-    if reflected >= side_len as isize {
-        (period - reflected) as usize
+    // Validated extents fit isize, so the doubled span fits usize even when
+    // it would overflow isize. Reflection is symmetric about coordinate zero;
+    // unsigned_abs also handles isize::MIN without negation overflow.
+    let period = 2 * (side_len - 1);
+    let reflected = coord.unsigned_abs() % period;
+    if reflected >= side_len {
+        period - reflected
     } else {
-        reflected as usize
+        reflected
     }
 }

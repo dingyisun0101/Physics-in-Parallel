@@ -16,7 +16,7 @@ edition = "2024"
 rust-version = "1.97"
 
 [dependencies]
-physics_in_parallel = "=4.1.1-alpha"
+physics_in_parallel = "=4.2.0-alpha"
 rayon = "1.12"
 
 [profile.release]

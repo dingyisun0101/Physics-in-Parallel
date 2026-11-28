@@ -10,7 +10,7 @@ external NumPy helper introduced in chapter 9.
 rustc --version
 cargo new pip-simulation
 cd pip-simulation
-cargo add physics_in_parallel@=4.1.1-alpha
+cargo add physics_in_parallel@=4.2.0-alpha
 cargo add rayon@1.12
 ```
 

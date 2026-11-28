@@ -29,7 +29,7 @@ use crate::models::particles::state::{
 use crate::rng::{ResolvedRng, RngError};
 use crate::space::discrete::square_lattice::random::IndexedRng;
 
-const DOMAIN_LANGEVIN_NORMAL: u64 = 0xc7c7_d252_9b53_6071;
+use crate::rng::domains::LANGEVIN_NORMAL as DOMAIN_LANGEVIN_NORMAL;
 
 /// Errors returned by thermostat modules.
 #[derive(Debug, Clone, PartialEq)]

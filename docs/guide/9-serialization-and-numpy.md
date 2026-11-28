@@ -28,7 +28,7 @@ Use atomic publication and scientific provenance appropriate to your application
 the example above demonstrates conversion only.
 
 Tensor-family documents use schema version 2. Package versions and wire-schema
-versions are independent. Do not rename a schema version to match `4.1.1-alpha`,
+versions are independent. Do not rename a schema version to match `4.2.0-alpha`,
 or assume old PiP 3.x documents can be decoded by current types.
 
 ## Read supported documents with NumPy

@@ -91,7 +91,7 @@ fn spatial_refresh_reuses_storage() {
         ] {
             let mut generator = PairGenerator::new(
                 &[8, 9, 10],
-                method,
+                method.clone(),
                 10_000,
                 ResolvedRng::new(3, RngMethod::IndexedSplitMix64),
             )
@@ -117,6 +117,52 @@ fn spatial_refresh_reuses_storage() {
             }
         }
     });
+}
+
+#[test]
+fn on_demand_pairs_and_exact_count_shuffle_do_not_allocate() {
+    use physics_in_parallel::prelude::basic::*;
+    let rng = ResolvedRng::new(41, RngMethod::IndexedSplitMix64);
+    let sampler = PairSampler::with_geometry(
+        SquareLatticeGeometry::periodic(&[101, 103, 107]).unwrap(),
+        PairingMethod::Mixture {
+            components: vec![
+                (
+                    PairingMethod::Kernel {
+                        kernel: KernelType::PowerLaw {
+                            c: 1.0,
+                            l: 30.0,
+                            mu: 1.6,
+                        },
+                        sources: SourceMode::RandomUniform,
+                    },
+                    0.8,
+                ),
+                (PairingMethod::IndependentUniform, 0.2),
+            ],
+        },
+        rng,
+    )
+    .unwrap();
+    let mut source = [0; 3];
+    let mut displacement = [0; 3];
+    let mut target = [0; 3];
+    let mut sites = vec![0_u8; 1000];
+    COUNT.set(0);
+    ACTIVE.set(true);
+    let mut checksum = 0;
+    for index in 0..1000 {
+        let (s, t) = sampler.pair_at(7, index).unwrap();
+        checksum ^= s ^ t;
+        sampler
+            .pair_into(7, index, &mut source, &mut displacement, &mut target)
+            .unwrap();
+    }
+    fill_with_counts(&mut sites, &[(0, 950), (1, 50)], rng, 7).unwrap();
+    ACTIVE.set(false);
+    std::hint::black_box((checksum, source, displacement, target));
+    assert_eq!(COUNT.get(), 0);
+    assert_eq!(sites.iter().filter(|v| **v == 1).count(), 50);
 }
 
 #[test]

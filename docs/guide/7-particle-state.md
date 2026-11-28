@@ -61,7 +61,7 @@ can alter which results are scientifically meaningful. Preserve such changes in
 saved state and analysis metadata when they affect comparisons.
 
 For full construction, borrowing, and error details, use the
-[models API](https://docs.rs/physics_in_parallel/4.1.1-alpha/physics_in_parallel/models/index.html).
+[models API](https://docs.rs/physics_in_parallel/4.2.0-alpha/physics_in_parallel/models/index.html).
 
 ---
 

@@ -1,6 +1,6 @@
 # PiP Advanced API
 
-> **Alpha compatibility:** this guide targets PiP `4.1.1-alpha`. Review the
+> **Alpha compatibility:** this guide targets PiP `4.2.0-alpha`. Review the
 > [migration notes](RELEASES.md) when upgrading from 3.x or a 4.0 alpha.
 
 The advanced API is opt-in:

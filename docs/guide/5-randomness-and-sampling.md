@@ -53,7 +53,7 @@ into `ResolvedRng` at the application boundary. PiP does not depend on a workflo
 framework or derive experiment identities. Separate initialization, thermostat,
 and other scientific random purposes when the study requires independent streams.
 
-See [RNG rustdoc](https://docs.rs/physics_in_parallel/4.1.1-alpha/physics_in_parallel/rng/index.html)
+See [RNG rustdoc](https://docs.rs/physics_in_parallel/4.2.0-alpha/physics_in_parallel/rng/index.html)
 for supported methods and errors, and [correctness evidence](../CORRECTNESS.md)
 for independent references and replay coverage.
 

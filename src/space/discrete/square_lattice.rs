@@ -15,7 +15,10 @@ pub(crate) mod random;
 pub(crate) mod representation;
 
 pub use kernel::{KernelError, KernelType};
-pub use pairing::{PairGenerationError, PairGenerator, PairingMethod, SourceMode};
+pub use pairing::{
+    PAIRING_MAPPING_VERSION, PairGenerationError, PairGenerator, PairSampler, PairingMethod,
+    SourceMode,
+};
 pub use representation::{
     BoundaryCondition, SquareLattice, SquareLatticeGeometry, SquareLatticeGeometryError,
     SquareLatticeInitMethod,

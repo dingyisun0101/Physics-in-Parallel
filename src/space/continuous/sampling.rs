@@ -21,10 +21,11 @@ use crate::math::{RandType, TensorRandError, TensorRandFiller, VectorList};
 use crate::rng::ResolvedRng;
 use crate::threading::parallel_chunk_len;
 
-const DOMAIN_UNIFORM_COMPONENT: u64 = 0x6f42_8f31_98f7_067a;
-const DOMAIN_UNIFORM_CENTERED_COMPONENT: u64 = 0xb4ac_a77c_e8df_b5f1;
-const DOMAIN_GAUSSIAN_COMPONENT: u64 = 0x15eb_0cc7_aac5_7548;
-const DOMAIN_JITTER_COMPONENT: u64 = 0xcbef_a4d0_a194_0f13;
+use crate::rng::domains::{
+    GAUSSIAN_COMPONENT as DOMAIN_GAUSSIAN_COMPONENT, JITTER_COMPONENT as DOMAIN_JITTER_COMPONENT,
+    UNIFORM_CENTERED_COMPONENT as DOMAIN_UNIFORM_CENTERED_COMPONENT,
+    UNIFORM_COMPONENT as DOMAIN_UNIFORM_COMPONENT,
+};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum VectorSamplingMethod<'a> {

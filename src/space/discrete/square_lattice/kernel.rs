@@ -20,6 +20,8 @@ use crate::rng::{ResolvedRng, RngError};
 #[derive(Debug, Clone, Copy, Deserialize, PartialEq, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum KernelType {
+    /// Continuous radial density proportional to r^(-1-mu) on [c, l).
+    /// mu = 0 selects log-uniform radii. This is not a pointwise lattice PMF.
     PowerLaw {
         l: f64,
         c: f64,
@@ -35,6 +37,50 @@ pub enum KernelType {
     },
 }
 
+impl KernelType {
+    /// Builds an inscribed periodic power-law kernel in lattice-site units.
+    /// Defaults are c = 1 and l = half the shortest axis's site count. This
+    /// optional cutoff policy does not restrict ordinary kernel constructors.
+    /// Physical spacing is deliberately not interpreted as a site distance.
+    pub fn power_law_for(
+        geometry: &super::SquareLatticeGeometry,
+        mu: f64,
+        c: Option<f64>,
+        l: Option<f64>,
+    ) -> Result<Self, KernelError> {
+        let (c, l) = geometry_bounds(geometry, c, l)?;
+        Ok(PowerLawKernel::try_new(l, c, mu)?.kind)
+    }
+
+    /// Builds an inscribed periodic uniform-radius kernel in lattice-site units.
+    /// Uses the same optional cutoff policy as `power_law_for`.
+    pub fn uniform_distance_for(
+        geometry: &super::SquareLatticeGeometry,
+        c: Option<f64>,
+        l: Option<f64>,
+    ) -> Result<Self, KernelError> {
+        let (c, l) = geometry_bounds(geometry, c, l)?;
+        Ok(UniformDistanceKernel::try_new(l, c)?.kind)
+    }
+}
+
+fn geometry_bounds(
+    geometry: &super::SquareLatticeGeometry,
+    c: Option<f64>,
+    l: Option<f64>,
+) -> Result<(f64, f64), KernelError> {
+    if geometry.boundary() != super::BoundaryCondition::Periodic {
+        return Err(KernelError::GeometryRequiresPeriodic);
+    }
+    let maximum = *geometry.shape().iter().min().expect("validated geometry") as f64 / 2.0;
+    let c = c.unwrap_or(1.0);
+    let l = l.unwrap_or(maximum);
+    if !c.is_finite() || !l.is_finite() || c < 1.0 || l <= c || l > maximum {
+        return Err(KernelError::InvalidGeometryBounds { c, l, maximum });
+    }
+    Ok((c, l))
+}
+
 /// Invalid displacement-kernel configuration.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
@@ -42,6 +88,8 @@ pub enum KernelError {
     InvalidPowerLaw { l: f64, c: f64, mu: f64 },
     InvalidUniformDistance { l: f64, c: f64 },
     InvalidNearestNeighborDimension { dimension: usize },
+    GeometryRequiresPeriodic,
+    InvalidGeometryBounds { c: f64, l: f64, maximum: f64 },
     Rng(RngError),
 }
 
@@ -50,17 +98,25 @@ impl fmt::Display for KernelError {
         match self {
             Self::InvalidPowerLaw { l, c, mu } => write!(
                 formatter,
-                "power-law kernel requires finite l > c > 0 and finite mu > 0; got l={l}, c={c}, mu={mu}"
+                "power-law kernel requires finite l > c > 0 and finite mu >= 0; got l={l}, c={c}, mu={mu}"
             ),
             Self::InvalidUniformDistance { l, c } => write!(
                 formatter,
-                "uniform-distance kernel requires finite l > c; got l={l}, c={c}"
+                "uniform-distance kernel requires finite l > c >= 0; got l={l}, c={c}"
             ),
             Self::InvalidNearestNeighborDimension { dimension } => write!(
                 formatter,
                 "nearest-neighbor kernel dimension must be positive; got {dimension}"
             ),
             Self::Rng(error) => error.fmt(formatter),
+            Self::GeometryRequiresPeriodic => write!(
+                formatter,
+                "inscribed kernel defaults require periodic geometry"
+            ),
+            Self::InvalidGeometryBounds { c, l, maximum } => write!(
+                formatter,
+                "inscribed site radii require 1 <= c < l <= {maximum}; got c={c}, l={l}"
+            ),
         }
     }
 }
@@ -115,7 +171,7 @@ pub struct PowerLawKernel {
 
 impl PowerLawKernel {
     pub fn try_new(l: f64, c: f64, mu: f64) -> Result<Self, KernelError> {
-        if !l.is_finite() || !c.is_finite() || !mu.is_finite() || l <= c || c <= 0.0 || mu <= 0.0 {
+        if !l.is_finite() || !c.is_finite() || !mu.is_finite() || l <= c || c <= 0.0 || mu < 0.0 {
             return Err(KernelError::InvalidPowerLaw { l, c, mu });
         }
         Ok(Self {
@@ -161,14 +217,34 @@ impl Kernel for PowerLawKernel {
 
 impl PowerLawKernel {
     fn sample_resolved(&self, key: IndexedRng, sweep: u64, sample_index: u64) -> f64 {
-        let (mu, c) = match self.kind {
-            KernelType::PowerLaw { c, mu, .. } => (mu, c),
-            _ => unreachable!("PowerLawKernel kind is fixed at construction"),
-        };
         let u = unit_f64(key, sweep, DOMAIN_KERNEL_SAMPLE, sample_index, 0, 0);
-        (u * (self.l_pow - self.c_pow) + self.c_pow)
-            .powf(-1.0 / mu)
-            .max(c)
+        self.sample_unit(u)
+    }
+
+    fn sample_unit(&self, unit: f64) -> f64 {
+        let (l, c, mu) = match self.kind {
+            KernelType::PowerLaw { l, c, mu } => (l, c, mu),
+            _ => unreachable!("fixed power-law configuration"),
+        };
+        if mu == 0.0 {
+            return ((1.0 - unit) * c.ln() + unit * l.ln()).exp().clamp(c, l);
+        }
+        // Preserve the established inversion and rank-one sequences whenever
+        // inverse powers are representable and distinguish the endpoints.
+        if self.c_pow.is_finite() && self.l_pow > 0.0 && self.l_pow < self.c_pow {
+            return (unit * (self.l_pow - self.c_pow) + self.c_pow)
+                .powf(-1.0 / mu)
+                .max(c);
+        }
+        let log_c = c.ln();
+        let log_span = l.ln() - log_c;
+        let delta = (-mu * log_span).exp_m1();
+        let log_r = if delta == 0.0 {
+            (1.0 - unit) * log_c + unit * l.ln()
+        } else {
+            log_c - (unit * delta).ln_1p() / mu
+        };
+        log_r.exp().clamp(c, l)
     }
 }
 
@@ -179,7 +255,7 @@ pub struct UniformDistanceKernel {
 
 impl UniformDistanceKernel {
     pub fn try_new(l: f64, c: f64) -> Result<Self, KernelError> {
-        if !l.is_finite() || !c.is_finite() || l <= c {
+        if !l.is_finite() || !c.is_finite() || c < 0.0 || l <= c {
             return Err(KernelError::InvalidUniformDistance { l, c });
         }
         Ok(Self {
@@ -337,7 +413,7 @@ fn sample_batch_resolved<K: ResolvedKernel + Sync>(
     Ok(output)
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub(crate) enum BuiltinKernel {
     PowerLaw(PowerLawKernel),
     UniformDistance(UniformDistanceKernel),
@@ -347,15 +423,7 @@ pub(crate) enum BuiltinKernel {
 impl BuiltinKernel {
     pub(crate) fn sample_unit(&self, unit: f64) -> f64 {
         match self {
-            Self::PowerLaw(kernel) => {
-                let (mu, c) = match kernel.kind {
-                    KernelType::PowerLaw { c, mu, .. } => (mu, c),
-                    _ => unreachable!("power-law kernel kind is fixed at construction"),
-                };
-                (unit * (kernel.l_pow - kernel.c_pow) + kernel.c_pow)
-                    .powf(-1.0 / mu)
-                    .max(c)
-            }
+            Self::PowerLaw(kernel) => kernel.sample_unit(unit),
             Self::UniformDistance(kernel) => {
                 let (low, high) = match kernel.kind {
                     KernelType::UniformDistance { l, c } => (c, l),

@@ -40,7 +40,7 @@ Do not invent convenience methods, legacy aliases, or generalized adapters.
 ## 3. Respect dependency and ownership boundaries
 
 Use the published package `physics_in_parallel` with the exact alpha version
-chosen by the consuming project. These guides target `=4.1.1-alpha`. Do not
+chosen by the consuming project. These guides target `=4.2.0-alpha`. Do not
 replace a public dependency with an unpublished checkout or a path override.
 Do not modify upstream crates without the user's explicit permission.
 
@@ -79,6 +79,11 @@ Record the RNG method and seed. Use `ResolvedRng::new` for specified seeds and
 only request entropy when the application explicitly calls for a fresh run.
 There is no implicit entropy fallback.
 
+For new application streams, use a fully qualified `rng::domain` name and check
+it against `rng::domains::RESERVED` and other application domains. Named hashes
+are stable but are not collision-free. Pair replay also needs the crate version,
+pairing mapping version, complete method, sweep, and global pair index.
+
 For indexed operations, preserve the documented index/sweep coordinates and
 method compatibility. An identical seed alone does not establish equivalence
 when the method, sampling distribution, draw order, or indexing changes.
@@ -95,6 +100,13 @@ API and execution configuration.
 Validate geometry, axis order, spacing, boundary behavior, and particle selection.
 A lattice initialization RNG and its realized values are distinct information;
 keep what the project needs to replay or inspect a run.
+
+Radial pairing radii measure lattice sites, independently of physical spacing.
+Rank one truncates; higher ranks round and redraw zero displacements when c >= 1.
+This realizes a discretized continuous distribution, not an exact lattice PMF.
+Use explicit geometry for flat targets and distinguish raw displacements from
+boundary-resolved self-pairs. Consult [pairing contracts](PAIRING.md) before
+changing laws, mixtures, cutoffs, or exact-composition initialization.
 
 Neighbor lists use nonperiodic raw Euclidean distances. Wrapping coordinates
 does not implement minimum-image periodic neighbor distances. Do not use that

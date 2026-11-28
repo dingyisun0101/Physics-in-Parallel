@@ -9,6 +9,25 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
+pub mod domains;
+
+/// Stable FNV-1a-64 hash of the exact UTF-8 bytes of a purpose name.
+///
+/// Use a fully qualified name such as `my_crate.module.purpose.v1`. Names are
+/// case sensitive and are not normalized. This is a reproducibility convention,
+/// not a collision-free registry or a cryptographic hash. Compare application
+/// domains with [`domains::RESERVED`] when defining a stream.
+pub const fn domain(name: &str) -> u64 {
+    let bytes = name.as_bytes();
+    let mut hash = 0xcbf2_9ce4_8422_2325_u64;
+    let mut index = 0;
+    while index < bytes.len() {
+        hash = (hash ^ bytes[index] as u64).wrapping_mul(0x0000_0100_0000_01b3);
+        index += 1;
+    }
+    hash
+}
+
 /// Random methods implemented by PiP stochastic components.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -40,8 +59,8 @@ impl RngMethod {
     pub const fn version(self) -> &'static str {
         match self {
             Self::IndexedSplitMix64 => "1",
-            Self::Pcg64 | Self::Pcg64Mcg => "rand_pcg-0.10.2",
-            Self::SmallRng => "rand-0.10.2",
+            Self::Pcg64 | Self::Pcg64Mcg => "rand_pcg-0.10.3",
+            Self::SmallRng => "rand-0.10.4",
             Self::ChaCha8 | Self::ChaCha12 | Self::ChaCha20 => "rand_chacha-0.10",
         }
     }

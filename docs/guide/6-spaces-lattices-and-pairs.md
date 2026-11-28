@@ -34,6 +34,21 @@ The shuffled values fill six sites. The pair generator retains reusable buffers,
 and `refresh_at(9)` identifies an explicit sweep. Retain the sweep coordinate if
 replay matters. A pair buffer is not a list of every physical neighbor.
 
+## Radial laws and direct pair access
+
+Radii measure lattice sites. Rank one truncates components; higher ranks round
+to nearest integer and redraw zero displacements when the lower bound is at
+least one site. The realized lattice distribution differs from the continuous
+radius density. This changes higher-dimensional results from 4.1.1-alpha.
+
+Use `PairSampler::with_geometry` for on-demand flat pairs, or
+`PairGenerator::with_geometry` for cached flat targets with explicit boundaries.
+`PairingMethod::Mixture` combines complete pairing rules. Generic exact-count
+placement is available through `sampling::fill_with_counts`.
+
+Read [pairing contracts and examples](../PAIRING.md) before choosing a radial
+law, mixture, geometry cutoff, or exact-composition initial ensemble.
+
 ## Choose boundaries deliberately
 
 `PeriodicBox`, `ReflectBox`, and `ClampBox` operate on continuous coordinates.
@@ -60,7 +75,7 @@ when you need current candidates and a reusable pair buffer.
 
 High-dimensional cell stencils can be expensive even when few cells are occupied.
 See [neighbor costs](../PERFORMANCE.md#neighbor-and-force-engines) and
-[spatial rustdoc](https://docs.rs/physics_in_parallel/4.1.1-alpha/physics_in_parallel/space/index.html).
+[spatial rustdoc](https://docs.rs/physics_in_parallel/4.2.0-alpha/physics_in_parallel/space/index.html).
 
 ---
 

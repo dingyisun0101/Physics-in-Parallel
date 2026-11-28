@@ -2,17 +2,27 @@
 
 use crate::rng::{IndexedRng, ResolvedRng, RngError};
 
-const DOMAIN_INDEXED_SHUFFLE: u64 = 0x899f_2c5e_12bd_ba4d;
+use crate::rng::domains::INDEXED_SHUFFLE as DOMAIN_INDEXED_SHUFFLE;
 
 /// Applies an unbiased Fisher-Yates permutation and returns resolved RNG provenance.
 pub(crate) fn shuffle_slice_indexed<T>(
     values: &mut [T],
     rng: ResolvedRng,
 ) -> Result<ResolvedRng, RngError> {
+    shuffle_slice_indexed_at(values, rng, 0, DOMAIN_INDEXED_SHUFFLE)
+}
+
+/// Shared Fisher-Yates implementation with explicit stream coordinates.
+pub(crate) fn shuffle_slice_indexed_at<T>(
+    values: &mut [T],
+    rng: ResolvedRng,
+    step: u64,
+    domain: u64,
+) -> Result<ResolvedRng, RngError> {
     let key = IndexedRng::new(rng)?;
     for (draw, upper) in (2..=values.len()).rev().enumerate() {
         let selected = key
-            .uniform_index(0, DOMAIN_INDEXED_SHUFFLE, draw as u64, 0, upper)
+            .uniform_index(step, domain, draw as u64, 0, upper)
             .expect("Fisher-Yates upper bound is positive");
         values.swap(upper - 1, selected);
     }

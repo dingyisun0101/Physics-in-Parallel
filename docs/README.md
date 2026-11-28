@@ -1,7 +1,8 @@
 # Physics in Parallel documentation
 
-These guides describe **PiP 4.1.1-alpha**, a documentation patch with the same
-runtime, public API, and data formats as 4.1.0-alpha. Older-generation users should
+These guides describe **PiP 4.2.0-alpha**, with revised radial discretization,
+streaming pairs, mixtures, and exact-count placement. Tensor data formats remain
+unchanged. Older-generation users should
 read [release migration](RELEASES.md).
 
 **All AI agents must read [docs/AGENTS.md](AGENTS.md) before working with PiP.**
@@ -33,8 +34,9 @@ for adopting PiP while preserving existing science. This is distinct from
 
 ## Reference and examples
 
-- [API index](reference/api-index.md) and [rustdoc](https://docs.rs/physics_in_parallel/4.1.1-alpha).
+- [API index](reference/api-index.md) and [rustdoc](https://docs.rs/physics_in_parallel/4.2.0-alpha).
 - [Complete examples](EXAMPLES.md).
+- [Pairing laws, mixtures, streaming pairs, and exact composition](PAIRING.md).
 - [Performance contracts](PERFORMANCE.md) and [advanced API](ADVANCED.md).
 - [NumPy helper](NUMPY.md).
 - [Troubleshooting](troubleshooting.md).
@@ -45,6 +47,8 @@ for adopting PiP while preserving existing science. This is distinct from
 - [SIMD comparisons](SIMD.md).
 - [Benchmark commands, measurements, and limits](BENCHMARKS.md).
 - [Release notes and maintainer checks](RELEASES.md).
+- [Dependency refresh inventory](DEPENDENCIES.md).
+- [4.2.0-alpha upgrade validation](UPGRADE-VALIDATION.md).
 
 Repository verification commands run from the repository root. Application
 tutorial commands run from the application directory named by the chapter.

@@ -522,7 +522,7 @@ fn kernels_and_pair_generation_match_scalar_sampling_and_coordinates() {
             );
             for method in methods {
                 let n = 257;
-                let mut pairs = PairGenerator::new(&shape, method, n, rng).unwrap();
+                let mut pairs = PairGenerator::new(&shape, method.clone(), n, rng).unwrap();
                 pairs.refresh_at(step);
                 let mut sources = Vec::new();
                 let mut targets = Vec::new();
@@ -557,55 +557,98 @@ fn kernels_and_pair_generation_match_scalar_sampling_and_coordinates() {
                             let delta = if matches!(kernel, KernelType::NearestNeighbor { .. }) {
                                 let code = index(seed, step, hd, i as u64, 0, 2 * dim).unwrap();
                                 let mut d = vec![0; dim];
-                                d[code / 2] = if code % 2 == 0 { 1 } else { -1 };
+                                d[code / 2] = if code.is_multiple_of(2) { 1 } else { -1 };
                                 d
                             } else {
-                                let u = unit(seed, step, domain, i as u64, 0, 0);
-                                let length = match kernel {
-                                    KernelType::UniformDistance { l, c } => c + (l - c) * u,
-                                    KernelType::PowerLaw { l, c, mu } => (c.powf(-mu)
-                                        + u * (l.powf(-mu) - c.powf(-mu)))
-                                    .powf(-1.0 / mu),
-                                    _ => unreachable!(),
-                                };
-                                let direction: Vec<_> = match dim {
-                                    1 => {
-                                        vec![if index(seed, step, hd, i as u64, 0, 2).unwrap() == 0
-                                        {
-                                            -1.0
-                                        } else {
-                                            1.0
-                                        }]
-                                    }
-                                    2 => {
-                                        let angle = std::f64::consts::TAU
-                                            * unit(seed, step, hd, i as u64, 0, 0);
-                                        vec![angle.cos(), angle.sin()]
-                                    }
-                                    3 => {
-                                        let z = 2.0 * unit(seed, step, hd, i as u64, 0, 0) - 1.0;
-                                        let phi = std::f64::consts::TAU
-                                            * unit(seed, step, hd, i as u64, 1, 0);
-                                        vec![
-                                            (1.0 - z * z).sqrt() * phi.cos(),
-                                            (1.0 - z * z).sqrt() * phi.sin(),
-                                            z,
-                                        ]
-                                    }
-                                    _ => {
-                                        let mut d: Vec<_> = (0..dim)
-                                            .map(|c| normal(seed, step, hd, i as u64, c as u64))
-                                            .collect();
-                                        let norm = d.iter().map(|x| x * x).sum::<f64>().sqrt();
-                                        for v in &mut d {
-                                            *v /= norm;
+                                let mut draw = 0;
+                                loop {
+                                    let u = unit(seed, step, domain, i as u64, 0, draw);
+                                    let length = match kernel {
+                                        KernelType::UniformDistance { l, c } => c + (l - c) * u,
+                                        KernelType::PowerLaw { l, c, mu } => (c.powf(-mu)
+                                            + u * (l.powf(-mu) - c.powf(-mu)))
+                                        .powf(-1.0 / mu),
+                                        _ => unreachable!(),
+                                    };
+                                    let direction: Vec<_> = match dim {
+                                        1 => {
+                                            vec![if index(seed, step, hd, i as u64, 0, 2).unwrap()
+                                                == 0
+                                            {
+                                                -1.0
+                                            } else {
+                                                1.0
+                                            }]
                                         }
-                                        d
+                                        2 => {
+                                            let angle = std::f64::consts::TAU
+                                                * unit(seed, step, hd, i as u64, 0, draw);
+                                            vec![angle.cos(), angle.sin()]
+                                        }
+                                        3 => {
+                                            let z =
+                                                2.0 * unit(seed, step, hd, i as u64, 0, draw) - 1.0;
+                                            let phi = std::f64::consts::TAU
+                                                * unit(seed, step, hd, i as u64, 1, draw);
+                                            vec![
+                                                (1.0 - z * z).sqrt() * phi.cos(),
+                                                (1.0 - z * z).sqrt() * phi.sin(),
+                                                z,
+                                            ]
+                                        }
+                                        _ => {
+                                            let mut d: Vec<_> = (0..dim)
+                                                .map(|c| {
+                                                    let raw = word(
+                                                        seed,
+                                                        step,
+                                                        hd,
+                                                        i as u64,
+                                                        c as u64,
+                                                        2 * draw,
+                                                    ) >> 11;
+                                                    let u1 =
+                                                        (raw as f64 + 0.5) / 9007199254740992.0;
+                                                    let u2 = unit(
+                                                        seed,
+                                                        step,
+                                                        hd,
+                                                        i as u64,
+                                                        c as u64,
+                                                        2 * draw + 1,
+                                                    );
+                                                    (-2.0 * u1.ln()).sqrt()
+                                                        * (std::f64::consts::TAU * u2).cos()
+                                                })
+                                                .collect();
+                                            let norm = d.iter().map(|x| x * x).sum::<f64>().sqrt();
+                                            for v in &mut d {
+                                                *v /= norm;
+                                            }
+                                            d
+                                        }
+                                    };
+                                    let result: Vec<isize> = direction
+                                        .iter()
+                                        .map(|x| {
+                                            let component = x * length;
+                                            if dim == 1 {
+                                                component as isize
+                                            } else {
+                                                component.round() as isize
+                                            }
+                                        })
+                                        .collect();
+                                    if dim == 1 || result.iter().any(|x| *x != 0) {
+                                        break result;
                                     }
-                                };
-                                direction.iter().map(|x| (x * length) as isize).collect()
+                                    draw += 1;
+                                }
                             };
                             (s, delta)
+                        }
+                        PairingMethod::Mixture { .. } => {
+                            unreachable!("mixtures have a separate oracle")
                         }
                     };
                     targets.extend(source.iter().zip(&delta).map(|(s, d)| s + d));
@@ -634,6 +677,10 @@ fn kernels_and_pair_generation_match_scalar_sampling_and_coordinates() {
 }
 
 #[test]
+#[allow(
+    clippy::manual_swap,
+    reason = "independent scalar shuffle oracle deliberately spells out the permutation"
+)]
 fn random_lattice_initialization_matches_linear_choice_and_shuffle() {
     let mut report = Report::default();
     let seed = 41;

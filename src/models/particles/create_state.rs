@@ -32,7 +32,7 @@ use crate::models::particles::attrs::{
 };
 use crate::models::particles::state::{ParticleStateError, gather_inverse_mass};
 
-const DOMAIN_MAXWELL_BOLTZMANN_COMPONENT: u64 = 0xf4d4_b301_9eab_6342;
+use crate::rng::domains::MAXWELL_BOLTZMANN_COMPONENT as DOMAIN_MAXWELL_BOLTZMANN_COMPONENT;
 
 /// Errors returned by massive-particle construction and randomization helpers.
 #[derive(Debug, Clone, PartialEq)]

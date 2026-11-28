@@ -38,7 +38,7 @@ fn lattice_serde_preserves_geometry_values_and_rng_provenance() {
 #[test]
 fn pair_generation_uses_resolved_rng_and_universal_outputs() {
     let method = PairingMethod::IndependentUniform;
-    let mut pairs = PairGenerator::new(&[4, 5], method, 8, indexed_rng(11)).unwrap();
+    let mut pairs = PairGenerator::new(&[4, 5], method.clone(), 8, indexed_rng(11)).unwrap();
     pairs.refresh_at(9);
 
     assert_eq!(pairs.generated_sweep(), Some(9));

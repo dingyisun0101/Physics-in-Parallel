@@ -281,6 +281,7 @@ macro_rules! float_suite {
                             if name == "copy_scale" && backend == Backend::Auto { continue; }
                             let mut out = a.clone();
                             let mut copy = vec![MaybeUninit::new(0.0); size];
+                            #[allow(clippy::neg_multiply, reason = "scalar multiplication is the scaling kernel reference")]
                             let expected: Vec<_> = a.iter().map(|&v| v * -1.0).collect();
                             scale(backend, &mut out, -1.0);
                             equal(&out, &expected, "timing preflight scale");
@@ -495,6 +496,10 @@ fn report(ty: &str, op: &str, backend: Backend, size: usize, stats: [f64; 3], ba
 
 #[test]
 #[ignore = "opt-in release timings: bash tests/run_simd.sh --timings"]
+#[allow(
+    clippy::assertions_on_constants,
+    reason = "an ignored timing test must reject debug execution without breaking debug compilation"
+)]
 fn backend_timings() {
     assert!(!cfg!(debug_assertions), "Run timings in release mode");
     let backends = backends();

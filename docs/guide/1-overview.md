@@ -46,8 +46,9 @@ are authoritative; private implementation modules are not integration points.
 The first simulation supplies concrete answers for a small two-particle model.
 Later chapters explain how to change those answers deliberately.
 
-PiP remains alpha software. The documentation patch `4.1.1-alpha` preserves the
-`4.1.0-alpha` runtime/API and serialized formats. The 4.1 generation replaces 3.x
+PiP remains alpha software. Version `4.2.0-alpha` revises higher-dimensional
+radial pairing and adds streaming pairs, mixtures, and exact-count placement.
+Tensor serialized formats are unchanged. The 4.x generation replaces 3.x
 without compatibility aliases. See [release migration](../RELEASES.md).
 
 ---

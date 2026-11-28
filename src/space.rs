@@ -1,6 +1,7 @@
 /*!
 Core space abstractions and utilities.
 */
+#![doc = include_str!("../docs/PAIRING.md")]
 
 pub(crate) mod continuous;
 pub(crate) mod discrete;
@@ -11,7 +12,7 @@ pub use continuous::boundary::{
 };
 pub use continuous::sampling::{VectorSamplingError, VectorSamplingMethod, sample_vectors};
 pub use discrete::square_lattice::{
-    BoundaryCondition, KernelError, KernelType, PairGenerationError, PairGenerator, PairingMethod,
-    SourceMode, SquareLattice, SquareLatticeGeometry, SquareLatticeGeometryError,
-    SquareLatticeInitMethod,
+    BoundaryCondition, KernelError, KernelType, PAIRING_MAPPING_VERSION, PairGenerationError,
+    PairGenerator, PairSampler, PairingMethod, SourceMode, SquareLattice, SquareLatticeGeometry,
+    SquareLatticeGeometryError, SquareLatticeInitMethod,
 };

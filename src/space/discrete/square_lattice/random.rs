@@ -12,11 +12,7 @@ Changing its mapping is a scientific format change and requires updating
 
 pub(crate) use crate::rng::IndexedRng;
 
-pub(crate) const DOMAIN_SOURCE_COORDINATE: u64 = 0x20dd_7f45_5d92_4a31;
-pub(crate) const DOMAIN_INDEPENDENT_SOURCE_SITE: u64 = 0x5fc7_f80b_2257_ae21;
-pub(crate) const DOMAIN_INDEPENDENT_TARGET_SITE: u64 = 0xe895_319d_634c_c4d3;
-pub(crate) const DOMAIN_HAAR_COMPONENT: u64 = 0x64a4_a4fe_1a89_827d;
-pub(crate) const DOMAIN_KERNEL_SAMPLE: u64 = 0xbeb3_9487_4b9c_a7f5;
+pub(crate) use crate::rng::domains::KERNEL_SAMPLE as DOMAIN_KERNEL_SAMPLE;
 
 /// Produces one stable word from the complete random coordinate.
 #[cfg(test)]
