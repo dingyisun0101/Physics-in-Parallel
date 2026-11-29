@@ -83,10 +83,12 @@ fn graph_scalar_contract_covers_integer_and_complex_representations() {
         .sum_selected_into(&[true; 130], &mut zero, |s| *s)
         .unwrap();
     assert_eq!(zero, [0; 130]);
+    zero[0] = 7;
     assert!(matches!(
         high_degree.mean_selected_into(&[true; 130], &mut zero, |s| *s),
         Err(GraphError::DegreeOutOfRange { node: 0 })
     ));
+    assert_eq!(zero[0], 7);
     macro_rules! check {
         ($($ty:ty),*) => {$(
             let graph = NeighborGraph::new(3, [([0,1], 2 as $ty), ([1,2], 3 as $ty)]).unwrap();
@@ -162,6 +164,17 @@ fn semantic_particle_access_borrows_storage_and_preserves_selection() {
     particles.accelerations_mut().unwrap().fill(3.0);
     set_rigid(&mut particles, 1, true).unwrap();
     set_alive(&mut particles, 2, false).unwrap();
+    particles.set_velocity(1, &[2.0, 0.0]).unwrap();
+    let alive =
+        physics_in_parallel::models::kinetic_summary(&particles, ParticleSelection::AliveOnly)
+            .unwrap();
+    let movable = physics_in_parallel::models::kinetic_summary(
+        &particles,
+        ParticleSelection::AliveAndMovable,
+    )
+    .unwrap();
+    assert_eq!((alive.energy, alive.particle_count), (2.25, 2));
+    assert_eq!((movable.energy, movable.particle_count), (0.25, 1));
     assert_eq!(
         particles
             .selection_flags(ParticleSelection::AliveOnly)
