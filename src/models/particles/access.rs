@@ -74,19 +74,19 @@ impl PhysObj {
     }
     /// Visits one selection flag per particle in stable slot order.
     /// Dense masks are borrowed; the iterator does not allocate or copy them.
-    /// Missing flags retain the existing convention: alive and movable.
+    /// The flags required by the selection must exist and have scalar shape.
+    /// Missing canonical masks are reported before returning an iterator.
     pub fn selection_flags(
         &self,
         selection: ParticleSelection,
     ) -> Result<impl ExactSizeIterator<Item = bool> + '_, ParticleStateError> {
         let count = self.num_objects().unwrap_or(0);
-        let alive = (!selection.includes_dead() && self.has_attribute(ATTR_ALIVE))
+        let alive = (!selection.includes_dead())
             .then(|| self.alive_flags())
             .transpose()?;
-        let rigid = (matches!(selection, ParticleSelection::AliveAndMovable)
-            && self.has_attribute(ATTR_RIGID))
-        .then(|| self.rigid_flags())
-        .transpose()?;
+        let rigid = matches!(selection, ParticleSelection::AliveAndMovable)
+            .then(|| self.rigid_flags())
+            .transpose()?;
         let masks = super::state::BorrowedMasks::new([alive, rigid], count)?;
         Ok((0..count).map(move |i| !masks.should_skip(i)))
     }

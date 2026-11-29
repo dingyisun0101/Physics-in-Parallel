@@ -213,4 +213,9 @@ fn semantic_particle_access_borrows_storage_and_preserves_selection() {
         2
     );
     assert!(single.positions().is_err());
+    assert!(
+        single
+            .selection_flags(ParticleSelection::AliveAndMovable)
+            .is_err()
+    );
 }

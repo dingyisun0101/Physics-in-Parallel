@@ -18,6 +18,8 @@ let selected = particles.selection_flags(ParticleSelection::AliveAndMovable)?;
 
 Named accessors borrow positions, velocities, accelerations, masses, inverse
 masses and flags. Dense selection flags borrow masks and return an iterator.
+Selection requires its canonical flag columns; missing or malformed masks fail
+before iteration rather than being treated as an active population.
 Clearing acceleration clears every slot. Use `set_mass` to update mass and its
 reciprocal consistently; advanced custom attributes remain available.
 
