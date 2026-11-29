@@ -48,6 +48,7 @@ integration.
 
 pub mod advanced;
 pub(crate) mod engines;
+pub mod formulation;
 pub mod math;
 pub mod models;
 pub mod prelude;

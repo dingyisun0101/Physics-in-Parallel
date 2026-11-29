@@ -49,3 +49,7 @@ overflow-checks = false
 [[bench]]
 name = "kernels"
 harness = false
+
+[[bench]]
+name = "preparation"
+harness = false

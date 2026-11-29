@@ -1,9 +1,13 @@
 //! Foundational user API for mathematics, randomness, spaces, and pairing.
 
+pub use crate::formulation::{
+    Expression, Field, Model, ModelError, Prepared, Representation, laplacian, number,
+};
+
 pub use crate::math::{
-    Backend, Complex, Matrix, MatrixBuilder, MatrixError, RandType, Scalar, ScalarCastError,
-    Tensor, TensorBuilder, TensorError, TensorRandError, TensorRandFiller, Values, VectorList,
-    VectorListBuilder, VectorListError,
+    Backend, Complex, Matrix, MatrixBuilder, MatrixError, Number, RandType, Scalar,
+    ScalarCastError, Tensor, TensorBuilder, TensorError, TensorRandError, TensorRandFiller, Values,
+    VectorList, VectorListBuilder, VectorListError,
 };
 pub use crate::rng::{IndexedRng, ResolvedRng, RngError, RngMethod};
 pub use crate::sampling::{CountPlacementError, counts_from_frequencies, fill_with_counts};

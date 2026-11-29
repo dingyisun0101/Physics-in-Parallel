@@ -3,6 +3,11 @@
 Start with the smallest public layer that supplies the scientific operation.
 Domain roots are authoritative; the preludes are independent conveniences.
 
+On the unreleased scalar-preparation test branch, `formulation` supplies
+`Model`, `Field`, `Representation`, `Prepared`, `number` and `laplacian`.
+The scalar foundation exports `math::Number` for exact setup inputs.
+See the [API proposal and implementation coverage](../NEXT-API.md).
+
 | Domain | Main responsibilities | Public reference |
 | --- | --- | --- |
 | `math` | Scalars, dense/sparse tensors, matrices, and vector lists. | [Math](https://docs.rs/physics_in_parallel/4.2.0-alpha/physics_in_parallel/math/index.html) |

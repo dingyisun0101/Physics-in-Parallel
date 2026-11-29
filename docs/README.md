@@ -7,6 +7,11 @@ read [release migration](RELEASES.md).
 
 **All AI agents must read [docs/AGENTS.md](AGENTS.md) before working with PiP.**
 
+The unreleased scalar-preparation test branch adds a
+[representation-independent API](NEXT-API.md). Its
+[qualification report](MIGRATION-QUALIFICATION.md) distinguishes implemented
+CPU support, downstream compatibility and the remaining f32/GPU work.
+
 ## Numbered learning path
 
 1. [Overview](guide/1-overview.md)

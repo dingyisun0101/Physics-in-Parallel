@@ -9,7 +9,7 @@ pub(crate) mod tensor;
 
 // Minimal foundational facade. Backend and interchange types live in
 // `crate::advanced`.
-pub use scalar::{Complex, Scalar, ScalarCastError};
+pub use scalar::{Complex, Number, Scalar, ScalarCastError};
 pub use tensor::{
     Backend, Matrix, MatrixBuilder, MatrixError, RandType, Tensor, TensorBuilder, TensorError,
     TensorRandError, TensorRandFiller, Values, VectorList, VectorListBuilder, VectorListError,

@@ -35,6 +35,35 @@ unsafe impl GlobalAlloc for Counting {
 static ALLOCATOR: Counting = Counting;
 
 #[test]
+fn prepared_f32_diffusion_and_integer_updates_reuse_all_storage() {
+    use physics_in_parallel::formulation::{Model, Representation, laplacian};
+    use physics_in_parallel::space::SquareLatticeGeometry;
+    let pool = rayon::ThreadPoolBuilder::new()
+        .num_threads(1)
+        .build()
+        .unwrap();
+    pool.install(|| {
+        let geometry = SquareLatticeGeometry::periodic(&[101, 103]).unwrap();
+        let mut model = Model::new();
+        let u = model.field("u", &[101, 103], vec![0.5; 101 * 103]).unwrap();
+        let count = model.counts("count", &[1], [0]).unwrap();
+        let mut prepared = model
+            .evolve(u, u + 0.01 * laplacian(u, &geometry))
+            .evolve(count, count + 1)
+            .prepare_with(Representation::F32.with_count::<u16>())
+            .unwrap();
+        prepared.advance(1);
+        COUNT.set(0);
+        ACTIVE.set(true);
+        prepared.advance(100);
+        ACTIVE.set(false);
+        assert_eq!(COUNT.get(), 0);
+        assert_eq!(prepared.field(count).unwrap().get(&[0]).unwrap(), 101_u16);
+        assert_eq!(prepared.field(u).unwrap().get(&[0, 0]).unwrap(), 0.5_f32);
+    });
+}
+
+#[test]
 fn warmed_dense_outputs_do_not_allocate() {
     let pool = rayon::ThreadPoolBuilder::new()
         .num_threads(1)
