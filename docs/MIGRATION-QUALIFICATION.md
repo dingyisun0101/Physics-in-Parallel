@@ -94,7 +94,23 @@ separate preparation-plus-step measurements. Preparation may be much more
 expensive than one numerical step; it is intended to be amortized over a run.
 
 Timing results are recorded in the checked-in
-[qualification evidence](../tests/migration/qualification.json). A single-machine
+[qualification evidence](../tests/migration/qualification.json), against numerical
+implementation commit `4ad431b2b107b1e5bb4678de3b56018b72de175b`.
+
+| Steady-state case | Workers | Concrete median, µs | Prepared median, µs |
+| --- | --- | ---: | ---: |
+| f64 addition, 262,147 elements | 1 | 99.50 | 83.72 |
+| f32 addition, 262,147 elements | 1 | 39.84 | 40.82 |
+| f64 addition, 262,147 elements | 4 | 23.20 | 23.14 |
+| f32 addition, 262,147 elements | 4 | 11.43 | 11.67 |
+| f64 diffusion, 128 × 128 | 1 | 16.28 | 16.25 |
+| f64 diffusion, 128 × 128 | 4 | 10.82 | 10.73 |
+
+These measurements show similar steady-state cost, including f32 addition
+medians around 2–2.5% higher in this sample. The recorded sample ranges overlap;
+neither this difference nor the f64 apparent speedup establishes a portable
+performance result. **The whole-library zero-overhead acceptance gate remains
+open**, particularly for the unimplemented layers. A single-machine
 timing sample is not a universal zero-cost proof. The established claim is absence
 of per-element representation dispatch and reuse of existing optimized kernels;
 whole-run bookkeeping, preparation, cache behavior and scheduling still have costs.

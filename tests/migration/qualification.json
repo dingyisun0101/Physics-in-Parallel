@@ -1,0 +1,314 @@
+{
+  "date": "2026-11-29",
+  "candidate_code_commit": "4ad431b2b107b1e5bb4678de3b56018b72de175b",
+  "baseline_comparison": {
+    "baseline": "9108e4af6d1eae5f574e8ef6dcd98f3716cc5f2e",
+    "candidate": "4ad431b2b107b1e5bb4678de3b56018b72de175b",
+    "candidate_dirty": false,
+    "probe_sha256": "918c4bbe4d790525d01600b8ab2afc48ede3dac66d15466b0b6dae6d5427b6d5",
+    "lock_sha256": "bbbacc7f02fa8b3f0bde996e03d8715afbb547812ef60a4f2c3af0f41b763e0b",
+    "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07)\nbinary: rustc\ncommit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3\ncommit-date: 2026-07-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.97.0\nLLVM version: 22.1.6\n",
+    "workers": [
+      1,
+      4
+    ],
+    "records": 11,
+    "exact": true
+  },
+  "pip": {
+    "baseline_passed": 114,
+    "candidate_passed": 124,
+    "ignored": 1,
+    "new_formulation_tests": 9,
+    "allocation_tests": 8,
+    "clippy_warnings_denied": true,
+    "doctests_passed": true,
+    "logs": {
+      "candidate-tests.log": {
+        "sha256": "7dfe1fe66d1c126b94a5af0a3510c94b509ee89c2ee62610c1acafac5f88b9e4"
+      },
+      "baseline-tests.log": {
+        "sha256": "a1380bcf31e130b549b1fb508ce6c6dcec16e93fc14ea34c85030fe8510cc0d0"
+      },
+      "clippy.log": {
+        "sha256": "e21c9057774535d06c3e75ebb715193ea875092136cf13b2b38146655ebd2cd6"
+      },
+      "doctests.log": {
+        "sha256": "531c48babd307505634e7b8010e5fdefbc744ed3b203f7d71efaaab500093b91"
+      },
+      "prepared-example.log": {
+        "sha256": "49aa419f80224dc92bc1258c5d2b173cad2b1140c40572606a887cc5b2606bbf"
+      },
+      "comparison.log": {
+        "sha256": "5b7a0d314973875dc426b8a65a4a5c8ffc7e3d2c7664b6b46265f62548d7d7de"
+      }
+    }
+  },
+  "consumers": {
+    "omnifluid": {
+      "revision": "d9f0ebee0a42fcef140ac64fe0f4eff1b9a52b84",
+      "passed": 72,
+      "same_successful_test_set": true,
+      "consumer_rust_source_edits": 0,
+      "baseline_log_sha256": "0020931a596cdff5dcc9a0ab75050be81be78d8b8701a6c516eea27a5f30f5e2",
+      "candidate_log_sha256": "72db68cf23884351c97f6a40612750888590365e211e1154ecb6563a4bf0321c",
+      "locks_sha256": {
+        "Cargo.baseline.lock": "f01a8e70aec49b9ac0c20383d5de4d07c5b117d9bb578fcab40098d17217f4b1",
+        "Cargo.lock": "6f17f91af848cfee40932c52b84fdeca04407427e6a7953f187296835fc7a50b"
+      },
+      "original_pip_version": "4.1.0-alpha"
+    },
+    "dses-simulator": {
+      "revision": "c43f87cda5aae3f00cfbffdf450ffcf794ca3e38",
+      "passed": 57,
+      "same_successful_test_set": true,
+      "consumer_rust_source_edits": 0,
+      "baseline_log_sha256": "f5185a15853d3f4ceb83d11fe9c706fdaacab40c7c0e1bffa206752107de1c9a",
+      "candidate_log_sha256": "91b2750c4bde4621ce1f3f0863ee3da687ddf94e3221a6c05cacb47fcae74ce5",
+      "locks_sha256": {
+        "Cargo.baseline.lock": "d01e216d2c8fcf144fb48459c88f9d04f512194076c466de079bbf8280d50425",
+        "Cargo.lock": "b728ba51aa5f259907b00a415e39c06d98300bf558ab2435a186ac7167325ba5"
+      },
+      "original_pip_version": "4.2.0-alpha"
+    },
+    "dses-dispatcher": {
+      "revision": "5e872d4da36a107cfdc14ce6902d7f00e125846b",
+      "passed": 15,
+      "same_successful_test_set": true,
+      "consumer_rust_source_edits": 0,
+      "baseline_log_sha256": "36d732309b668d7339b1f66734688edd076a6123e792e51ec1b2f4a809f5f5b2",
+      "candidate_log_sha256": "a45f922159537b9831bcc7b9566ab54fcf06e6e1a45ab3ae81b31e318c371a61",
+      "locks_sha256": {
+        "Cargo.baseline.lock": "ac97714c3f55b2400257bc03a9f2f8d95670274272e5f796ffa1d71389c23b52",
+        "Cargo.lock": "bb627db8255b5af866d59b48f04b17df968abc9063306ba0b474ce2e7dbce53c"
+      },
+      "original_pip_version": "4.2.0-alpha"
+    },
+    "fandong": {
+      "revision": "81148f48dbaf4bbe5d2150b182db5e3779b3ed80",
+      "passed": 37,
+      "same_successful_test_set": true,
+      "consumer_rust_source_edits": 0,
+      "baseline_log_sha256": "1b60db3c2bb671e2077be88e9f6b97f57a482251babe9d4ae6163e3704d31c75",
+      "candidate_log_sha256": "fa78f56f9ff7a5930bd80b321fa056734786f68d768bc6a07f1d9d3786e7afd7",
+      "locks_sha256": {
+        "Cargo.baseline.lock": "e239cbe4c55fa5ded7fe46fd8608a283f71a7f374f56073f2658fadd66e8a7fe",
+        "Cargo.lock": "38b88f13fbabe0e2b9a6de857a4a1756eda9785b604527f382fdbcef4052035d"
+      },
+      "original_pip_version": "4.2.0-alpha"
+    },
+    "dses-analysis": {
+      "revision": "b648114c6ed4f51710bfaf6c0f5909be3f772032",
+      "passed": 44,
+      "skipped": 1,
+      "python": "3.14.10",
+      "direct_pip_dependency": false
+    },
+    "dses-archived": {
+      "revision": "26bc00e0b6994afed77554326cf36be1dd7df6c4",
+      "source_audit_only": true,
+      "direct_pip_dependency": false
+    }
+  },
+  "performance": {
+    "cpu": "Intel Core i9-13900KF",
+    "os": "Linux x86_64",
+    "affinity_cpus": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "rayon_workers": [
+      1,
+      4
+    ],
+    "samples": 9,
+    "warmup_iterations": 5,
+    "release": {
+      "opt_level": 3,
+      "lto": "fat",
+      "codegen_units": 1,
+      "fast_math": false
+    },
+    "claim": "No per-element representation dispatch; existing SIMD kernels reused. Whole-library zero-overhead qualification is incomplete.",
+    "rows": [
+      {
+        "case": "1t_f64_add_4099_concrete",
+        "median_ns": 707.0,
+        "min_ns": 684.9,
+        "max_ns": 868.4
+      },
+      {
+        "case": "1t_f64_add_4099_prepared",
+        "median_ns": 642.8,
+        "min_ns": 641.7,
+        "max_ns": 694.9
+      },
+      {
+        "case": "1t_f64_add_4099_prepare_and_step",
+        "median_ns": 19240.8,
+        "min_ns": 19174.0,
+        "max_ns": 19693.2
+      },
+      {
+        "case": "1t_f32_add_4099_concrete",
+        "median_ns": 288.2,
+        "min_ns": 260.6,
+        "max_ns": 289.7
+      },
+      {
+        "case": "1t_f32_add_4099_prepared",
+        "median_ns": 284.7,
+        "min_ns": 284.2,
+        "max_ns": 360.0
+      },
+      {
+        "case": "1t_f32_add_4099_prepare_and_step",
+        "median_ns": 19920.4,
+        "min_ns": 19860.2,
+        "max_ns": 20278.0
+      },
+      {
+        "case": "1t_f64_add_262147_concrete",
+        "median_ns": 99502.9,
+        "min_ns": 83985.9,
+        "max_ns": 148310.2
+      },
+      {
+        "case": "1t_f64_add_262147_prepared",
+        "median_ns": 83716.6,
+        "min_ns": 83620.3,
+        "max_ns": 87669.0
+      },
+      {
+        "case": "1t_f64_add_262147_prepare_and_step",
+        "median_ns": 11517836.2,
+        "min_ns": 10560142.2,
+        "max_ns": 12298536.2
+      },
+      {
+        "case": "1t_f32_add_262147_concrete",
+        "median_ns": 39836.7,
+        "min_ns": 39748.8,
+        "max_ns": 85790.4
+      },
+      {
+        "case": "1t_f32_add_262147_prepared",
+        "median_ns": 40820.3,
+        "min_ns": 40792.8,
+        "max_ns": 44623.8
+      },
+      {
+        "case": "1t_f32_add_262147_prepare_and_step",
+        "median_ns": 3206399.0,
+        "min_ns": 3129550.4,
+        "max_ns": 3713633.0
+      },
+      {
+        "case": "1t_f64_diffusion_concrete",
+        "median_ns": 16284.6,
+        "min_ns": 16151.1,
+        "max_ns": 16721.2
+      },
+      {
+        "case": "1t_f64_diffusion_prepared",
+        "median_ns": 16245.3,
+        "min_ns": 15974.3,
+        "max_ns": 16404.9
+      },
+      {
+        "case": "4t_f64_add_4099_concrete",
+        "median_ns": 861.4,
+        "min_ns": 788.6,
+        "max_ns": 931.7
+      },
+      {
+        "case": "4t_f64_add_4099_prepared",
+        "median_ns": 887.0,
+        "min_ns": 745.2,
+        "max_ns": 1144.7
+      },
+      {
+        "case": "4t_f64_add_4099_prepare_and_step",
+        "median_ns": 24435.6,
+        "min_ns": 21095.2,
+        "max_ns": 26624.4
+      },
+      {
+        "case": "4t_f32_add_4099_concrete",
+        "median_ns": 352.5,
+        "min_ns": 328.9,
+        "max_ns": 411.2
+      },
+      {
+        "case": "4t_f32_add_4099_prepared",
+        "median_ns": 327.9,
+        "min_ns": 316.2,
+        "max_ns": 373.1
+      },
+      {
+        "case": "4t_f32_add_4099_prepare_and_step",
+        "median_ns": 31304.0,
+        "min_ns": 28738.8,
+        "max_ns": 44105.6
+      },
+      {
+        "case": "4t_f64_add_262147_concrete",
+        "median_ns": 23204.4,
+        "min_ns": 22426.7,
+        "max_ns": 24125.8
+      },
+      {
+        "case": "4t_f64_add_262147_prepared",
+        "median_ns": 23140.1,
+        "min_ns": 22904.0,
+        "max_ns": 23811.7
+      },
+      {
+        "case": "4t_f64_add_262147_prepare_and_step",
+        "median_ns": 5446912.0,
+        "min_ns": 5270072.2,
+        "max_ns": 6728235.8
+      },
+      {
+        "case": "4t_f32_add_262147_concrete",
+        "median_ns": 11434.6,
+        "min_ns": 11199.1,
+        "max_ns": 11833.3
+      },
+      {
+        "case": "4t_f32_add_262147_prepared",
+        "median_ns": 11669.5,
+        "min_ns": 11380.0,
+        "max_ns": 12411.7
+      },
+      {
+        "case": "4t_f32_add_262147_prepare_and_step",
+        "median_ns": 3405444.4,
+        "min_ns": 3208483.4,
+        "max_ns": 4223192.2
+      },
+      {
+        "case": "4t_f64_diffusion_concrete",
+        "median_ns": 10822.8,
+        "min_ns": 10611.2,
+        "max_ns": 11094.9
+      },
+      {
+        "case": "4t_f64_diffusion_prepared",
+        "median_ns": 10733.9,
+        "min_ns": 10505.4,
+        "max_ns": 11033.6
+      }
+    ]
+  },
+  "remaining": [
+    "prepared particle dynamics",
+    "prepared random distributions",
+    "ordered pair-event execution",
+    "sparse prepared kernels",
+    "full consumer f32 migration",
+    "GPU residency and execution"
+  ]
+}

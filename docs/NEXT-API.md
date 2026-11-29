@@ -76,6 +76,37 @@ run.field(handle)                                       typed CPU borrow today
 run.observe(selection) / checkpoint()                    later residency boundary
 ```
 
+The proposed algebra/RNG/particle/discrete surfaces should compose numerical
+handles from that same model (schematic API, not available functions):
+
+```text
+product = matmul(left_matrix_field, right_matrix_field)
+stream = model.stream(resolved_rng, application_domain)
+noise = random(distribution, stream.at(step, site, component))
+
+particles = model.particles(name, canonical_initial_state)
+springs = model.spring_network(particles, pairs, laws)
+model = model.phase("step", (
+    clear_acceleration(particles),
+    spring_force(springs, particles, selection),
+    semi_implicit_euler(particles, dt),
+    reflect(particles, bounds),
+    langevin(particles, temperature, friction, stream),
+))
+
+model = model.ordered_pairs(sampler, replacement_rule)      DSES event semantics
+model = model.evolve(spins, strict_threshold(graph_sum(spins), decision_fields))
+                                                         fandong simultaneous rule
+```
+
+No particle law or sampler needs a public `f32` type parameter in that surface.
+Integer IDs/counts/decision fields remain independently represented. Topology,
+storage (`Backend::Dense` / `Sparse`) and execution device are distinct choices.
+The sampler still supplies its original global event order and random coordinates;
+parallelism is allowed only when the explicit numerical contract permits it.
+Application-owned FFTs, statistics, mask implementations and GLV solvers need their
+own precision contracts even when PiP supplies their state or primitive kernels.
+
 Particle phases must state clear-acceleration, force accumulation, integrator,
 boundary and thermostat order. Preparation should bind the existing scientific
 algorithm, not infer or reorder those choices. DSES's sequential pair events
