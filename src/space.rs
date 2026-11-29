@@ -5,8 +5,10 @@ Core space abstractions and utilities.
 
 pub(crate) mod continuous;
 pub(crate) mod discrete;
+mod graph;
 pub(crate) mod io;
 pub(crate) mod stencil;
+pub use graph::{GraphError, NeighborGraph};
 
 pub use continuous::boundary::{
     BoundaryError, ClampBox, ContinuousBoundary, PeriodicBox, ReflectBox,

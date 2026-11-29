@@ -13,6 +13,7 @@ pub(crate) mod particles;
 
 pub use crate::engines::soa::phys_obj::ParticleStateError;
 pub use laws::{PowerLawDecay, PowerLawError, PowerLawRange, Spring, SpringCutoff, SpringLawError};
+pub use particles::ParticleColumns;
 pub use particles::attrs::{
     ATTR_A, ATTR_ALIVE, ATTR_M, ATTR_M_INV, ATTR_R, ATTR_RIGID, ATTR_V, MassError,
     ParticleSelection, is_alive, is_rigid, set_alive, set_mass, set_rigid,

@@ -101,6 +101,8 @@ pub fn is_rigid(objects: &PhysObj, i: usize) -> Result<bool, AttrsError> {
 pub enum ParticleSelection {
     /// Normal physical path: only particles with `alive > 0` are included.
     AliveOnly,
+    /// Living particles that are free to move; rigid particles are excluded.
+    AliveAndMovable,
     /// Debugging/inspection path: all allocated particle slots are included.
     ///
     /// This intentionally ignores `ATTR_ALIVE`. Use it for diagnostics,

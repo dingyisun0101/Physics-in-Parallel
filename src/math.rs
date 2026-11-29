@@ -4,6 +4,10 @@ Core math foundations.
 
 pub(crate) mod io;
 pub(crate) mod kernels;
+mod labels;
+pub use labels::{
+    CountedLabels, LabelChange, LabelError, label_counts, replace_label, validate_label_counts,
+};
 pub mod scalar;
 pub(crate) mod tensor;
 

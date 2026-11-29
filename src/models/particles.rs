@@ -7,6 +7,8 @@ canonical attribute labels, state construction, boundary handling, time
 integration, thermostatting, observations, and pair-interaction helpers.
 */
 
+mod access;
+pub use access::ParticleColumns;
 pub(crate) mod attrs;
 pub(crate) mod boundary;
 pub(crate) mod create_state;

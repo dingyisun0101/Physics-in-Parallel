@@ -53,3 +53,7 @@ harness = false
 [[bench]]
 name = "preparation"
 harness = false
+
+[[bench]]
+name = "primitives"
+harness = false

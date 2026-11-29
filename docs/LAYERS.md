@@ -4,6 +4,11 @@ Each public layer is independently usable. Preparation adds a way to compose
 numerical operations; it is not a gateway required to use numbers, containers,
 geometry, randomness or particle dynamics. See the [public import map](NEXT-API.md#use-the-layer-you-need).
 
+The [extracted primitives](PRIMITIVES.md) follow these boundaries: counted labels
+belong to `math`, numerical graph neighborhoods to `space`, and canonical particle
+access to `models`. Their implementation modules are private. Scientific rules,
+event order and independent model checks stay downstream.
+
 ## Ownership and scope
 
 | Component | Owns | Scope and allowed boundary |

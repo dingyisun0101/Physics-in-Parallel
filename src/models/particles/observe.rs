@@ -102,7 +102,14 @@ pub fn kinetic_summary(
     } else {
         None
     };
-    let masks = BorrowedMasks::new([alive, None], n)?;
+    let rigid = if matches!(selection, ParticleSelection::AliveAndMovable)
+        && objects.core.contains(super::attrs::ATTR_RIGID)
+    {
+        Some(objects.core.get::<u8>(super::attrs::ATTR_RIGID)?)
+    } else {
+        None
+    };
+    let masks = BorrowedMasks::new([alive, rigid], n)?;
     let velocity = velocity.borrow_values();
     let mass = mass.borrow_values();
     let fold = |start: usize, values: &[f64]| -> Result<(f64, usize), ObserveError> {
@@ -111,7 +118,7 @@ pub fn kinetic_summary(
         let mut count = 0;
         for (index, row) in values.chunks_exact(dim).enumerate() {
             let index = start + index;
-            if !all_alive && !masks.alive(index) {
+            if !all_alive && masks.should_skip(index) {
                 continue;
             }
             let mass = mass[index];

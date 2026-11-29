@@ -13,6 +13,8 @@ The unreleased scalar-preparation test branch adds a
 CPU support, downstream compatibility and the remaining f32/GPU work.
 The [layer review](LAYERS.md) covers independent scalar use and implementation
 scopes; [downstream excerpts](DOWNSTREAM-REVIEW.md) show the consumer contracts.
+The next round adds [extracted numerical primitives](PRIMITIVES.md) and
+[actual downstream migrations](PRIMITIVE-MIGRATION-REVIEW.md).
 
 ## Numbered learning path
 

@@ -35,6 +35,48 @@ unsafe impl GlobalAlloc for Counting {
 static ALLOCATOR: Counting = Counting;
 
 #[test]
+fn extracted_primitives_reuse_storage() {
+    use physics_in_parallel::{
+        math::CountedLabels,
+        models::{ParticleSelection, create_template},
+        space::NeighborGraph,
+    };
+    rayon::ThreadPoolBuilder::new()
+        .num_threads(1)
+        .build()
+        .unwrap()
+        .install(|| {
+            let graph =
+                NeighborGraph::new(20_003, (1..20_003).map(|j| ([j - 1, j], 0.25_f64))).unwrap();
+            let states = vec![true; 20_003];
+            let mut output = vec![0.0; states.len()];
+            let mut labels = CountedLabels::new(vec![0; 1000], 2).unwrap();
+            let mut particles = create_template(2, 1000).unwrap();
+            graph
+                .mean_selected_into(&states, &mut output, |s| *s)
+                .unwrap();
+            COUNT.set(0);
+            ACTIVE.set(true);
+            for site in 0..1000 {
+                labels.replace(site, 1).unwrap();
+            }
+            graph
+                .mean_selected_into(&states, &mut output, |s| *s)
+                .unwrap();
+            particles.clear_acceleration().unwrap();
+            let selected = particles
+                .selection_flags(ParticleSelection::AliveAndMovable)
+                .unwrap()
+                .filter(|x| *x)
+                .count();
+            ACTIVE.set(false);
+            assert_eq!(COUNT.get(), 0);
+            assert_eq!(selected, 1000);
+            assert_eq!(labels.counts(), &[0, 1000]);
+        });
+}
+
+#[test]
 fn prepared_f32_diffusion_and_integer_updates_reuse_all_storage() {
     use physics_in_parallel::formulation::{Model, Prepared, Representation, laplacian};
     use physics_in_parallel::space::SquareLatticeGeometry;
