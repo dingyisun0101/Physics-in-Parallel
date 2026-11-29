@@ -19,8 +19,13 @@ pub enum Number {
 }
 
 impl Number {
-    /// Binds a setup value using PiP's existing range-checked scalar conversion.
-    pub(crate) fn bind<T: Scalar>(self) -> Result<T, ScalarCastError> {
+    /// Selects a concrete scalar using PiP's range-checked scalar conversion.
+    ///
+    /// Integer-to-integer casts preserve all bits when the value fits. As with
+    /// [`Scalar::try_cast`], a float-to-integer cast truncates the fraction and a
+    /// real target discards an imaginary component. Model preparation validates
+    /// the mathematical domain before this conversion.
+    pub fn try_cast<T: Scalar>(self) -> Result<T, ScalarCastError> {
         match self {
             Self::Integer(value) => value.try_cast(),
             Self::Count(value) => value.try_cast(),

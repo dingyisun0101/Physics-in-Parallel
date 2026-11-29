@@ -48,9 +48,11 @@ integration.
 
 pub mod advanced;
 pub(crate) mod engines;
+mod execution;
 pub mod formulation;
 pub mod math;
 pub mod models;
+mod plan;
 pub mod prelude;
 pub mod rng;
 pub mod sampling;

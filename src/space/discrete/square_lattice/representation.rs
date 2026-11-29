@@ -245,49 +245,27 @@ impl SquareLatticeGeometry {
                 output: output.len(),
             });
         }
-        crate::threading::for_each_chunk_mut(output, components, |start, chunk| {
-            chunk.fill(0.0);
-            for axis in 0..self.rank() {
-                let stride = self.layout.strides()[axis] * components;
-                let extent = self.shape[axis];
-                let scale = self.inverse_spacing_squared[axis];
-                let mut offset = 0;
-                while offset < chunk.len() {
-                    let flat = start + offset;
-                    let coordinate = (flat / stride) % extent;
-                    let within = flat % stride;
-                    // An entire interior run has fixed +/-stride neighbors.
-                    let interior = coordinate > 0 && coordinate + 1 < extent;
-                    let run = if interior {
-                        (extent - 1 - coordinate) * stride - within
-                    } else {
-                        stride - within
-                    };
-                    let count = run.min(chunk.len() - offset);
-                    let (plus, minus) = if interior {
-                        (flat + stride, flat - stride)
-                    } else {
-                        let base = flat - coordinate * stride;
-                        (
-                            base + self.boundary.normalize(coordinate as isize + 1, extent)
-                                * stride,
-                            base + self.boundary.normalize(coordinate as isize - 1, extent)
-                                * stride,
-                        )
-                    };
-                    for (((out, &center), &plus), &minus) in chunk[offset..offset + count]
-                        .iter_mut()
-                        .zip(&input[flat..flat + count])
-                        .zip(&input[plus..plus + count])
-                        .zip(&input[minus..minus + count])
-                    {
-                        *out += (plus + minus - 2.0 * center) * scale;
-                    }
-                    offset += count;
-                }
-            }
-        });
+        crate::space::stencil::apply(
+            input,
+            components,
+            output,
+            &self.shape,
+            self.layout.strides(),
+            self.boundary,
+            &self.inverse_spacing_squared,
+        );
         Ok(())
+    }
+
+    pub(crate) fn prepare_laplacian<F: Scalar<Real = F> + num_traits::Float>(
+        &self,
+    ) -> Result<crate::space::stencil::PreparedLaplacian<F>, crate::space::stencil::BindError> {
+        crate::space::stencil::PreparedLaplacian::bind(
+            &self.shape,
+            self.layout.strides(),
+            self.boundary,
+            &self.spacing,
+        )
     }
 }
 

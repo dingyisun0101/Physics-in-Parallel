@@ -5,7 +5,8 @@ Domain roots are authoritative; the preludes are independent conveniences.
 
 On the unreleased scalar-preparation test branch, `formulation` supplies
 `Model`, `Field`, `Representation`, `Prepared`, `number` and `laplacian`.
-The scalar foundation exports `math::Number` for exact setup inputs.
+The scalar foundation is directly usable through `math::scalar`; `math::Number`
+and the existing math-root scalar imports remain available for compatibility.
 See the [API proposal and implementation coverage](../NEXT-API.md).
 
 | Domain | Main responsibilities | Public reference |

@@ -4,6 +4,28 @@ This document specifies the CPU test-branch migration from the immutable
 `4.2.0-alpha` baseline, commit `9108e4af6d1eae5f574e8ef6dcd98f3716cc5f2e`.
 It is a contract and implementation checklist, not a GPU availability claim.
 
+## Use the layer you need
+
+Model preparation is optional. Each public layer remains directly usable:
+
+| Need | Import | Example |
+| --- | --- | --- |
+| Numbers only | `math::scalar::{Scalar, Complex, Number}` | [Scalar-only calculation](../examples/scalar_only.rs) |
+| Concrete arrays and algebra | `math::{Tensor, Matrix, VectorList, Backend}` | [Tensor and matrix guide](guide/4-tensors-matrices-and-vectors.md) |
+| Explicit randomness | `rng::{ResolvedRng, IndexedRng, RngMethod}` | [Randomness guide](guide/5-randomness-and-sampling.md) |
+| Geometry and pairing | `space` | [Spatial guide](guide/6-spaces-lattices-and-pairs.md) |
+| Particle state and dynamics | `models` | [Dynamics guide](guide/8-forces-integration-and-thermostats.md) |
+| Representation-independent models | `formulation` | The example below |
+
+Scalar code can use ordinary primitive numbers and `T: Scalar`. It needs no
+tensor, model, preparation or thread pool. `Number` is useful when a setup value's
+representation will be chosen later; it is not a required wrapper for arithmetic.
+Existing `math::{Scalar, Complex, Number}` imports also remain valid.
+Independent use means independent API entry points within the same crate;
+Cargo does not yet offer separate scalar-only dependency features.
+
+[Layer boundaries](LAYERS.md) describes the enforced implementation scopes.
+
 ## Available on the test branch
 
 ```rust
@@ -31,6 +53,29 @@ this boundary. Values that do not fit are rejected before execution.
 `integers`, `counts` and `complex` describe mathematical domains; they are not
 separate algorithm families. `field` is the ordinary real-valued default.
 Construction accepts arrays, vectors and borrowed slices of primitive numbers.
+
+Factories can hide expression types while leaving precision selection to their
+caller. Application-owned drivers can accept `S: Prepared`:
+
+```rust
+use physics_in_parallel::formulation::{Field, Formulation, Model, ModelError, Prepared, Representation};
+
+fn relaxation() -> Result<(impl Formulation, Field), ModelError> {
+    let mut model = Model::new();
+    let x = model.field("x", &[1], [1.0])?;
+    Ok((model.evolve(x, 0.99 * x), x))
+}
+
+let (model, x) = relaxation()?;
+let mut run = model.prepare_with(Representation::F32)?;
+run.advance(10);
+let value: f32 = run.field(x)?.get(&[0])?;
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+`Formulation` and `Prepared` are sealed public contracts. Internal compiler,
+storage and execution types do not appear in the bounds application code needs.
+Import `Prepared` for its methods, or use `prelude::basic::*`.
 
 This first slice implements dense fields, static `+ - * /` expressions,
 simultaneous assignments, scalar real lattice Laplacians, preparation and typed

@@ -24,6 +24,7 @@ numerical machinery and reducing the code and context an assistant must manage.
 
 | Need | Start with | Guide |
 | --- | --- | --- |
+| Scalar arithmetic only | `math::scalar` | [Independent layers](NEXT-API.md#use-the-layer-you-need) |
 | Arrays and linear algebra | `prelude::basic`, `math` | [Containers](guide/4-tensors-matrices-and-vectors.md) |
 | Explicit random values | `rng`, basic sampling exports | [Randomness](guide/5-randomness-and-sampling.md) |
 | Boundaries, lattices, pairs | `space`, basic exports | [Spatial tools](guide/6-spaces-lattices-and-pairs.md) |

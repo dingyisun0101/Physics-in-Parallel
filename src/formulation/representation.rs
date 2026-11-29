@@ -18,7 +18,7 @@ pub struct Integer;
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Count;
 
-/// Mathematical complex quantities whose real-component width binds at preparation.
+/// Mathematical complex quantities with component precision chosen at preparation.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ComplexDomain;
 
@@ -57,7 +57,12 @@ impl<F, I, U> Representation<F, I, U> {
 
 mod sealed {
     pub trait Sealed {}
+    pub trait Domain {}
 }
+impl sealed::Domain for Real {}
+impl sealed::Domain for Integer {}
+impl sealed::Domain for Count {}
+impl sealed::Domain for ComplexDomain {}
 
 /// Concrete numeric bindings supplied by a preparation profile.
 ///
@@ -74,22 +79,22 @@ pub trait Profile: sealed::Sealed + Copy + Send + Sync + 'static {
 }
 
 /// Mathematical domain mapped to a concrete scalar by a preparation profile.
-pub trait Domain<P: Profile>: Copy + Send + Sync + 'static {
+pub trait Domain: sealed::Domain + Copy + Send + Sync + 'static {
     /// Concrete field element after preparation.
-    type Element: Scalar;
+    type Element<P: Profile>: Scalar;
 }
 
-impl<P: Profile> Domain<P> for Real {
-    type Element = P::Real;
+impl Domain for Real {
+    type Element<P: Profile> = P::Real;
 }
-impl<P: Profile> Domain<P> for Integer {
-    type Element = P::Integer;
+impl Domain for Integer {
+    type Element<P: Profile> = P::Integer;
 }
-impl<P: Profile> Domain<P> for Count {
-    type Element = P::Count;
+impl Domain for Count {
+    type Element<P: Profile> = P::Count;
 }
-impl<P: Profile> Domain<P> for ComplexDomain {
-    type Element = P::Complex;
+impl Domain for ComplexDomain {
+    type Element<P: Profile> = P::Complex;
 }
 
 impl<F, I, U> sealed::Sealed for Representation<F, I, U>
@@ -112,4 +117,47 @@ where
     type Integer = I;
     type Count = U;
     type Complex = Complex<F>;
+}
+
+use super::{ModelError, Number};
+/// Internal domain metadata and validation, used only during construction/binding.
+pub(super) trait Role: Domain {
+    const KIND: u8;
+    fn validate(value: Number) -> Result<(), ModelError>;
+}
+impl Role for Real {
+    const KIND: u8 = 0;
+    fn validate(value: Number) -> Result<(), ModelError> {
+        if value.is_real() {
+            Ok(())
+        } else {
+            Err(ModelError::InvalidDomain("real"))
+        }
+    }
+}
+impl Role for Integer {
+    const KIND: u8 = 1;
+    fn validate(value: Number) -> Result<(), ModelError> {
+        if value.is_integer() {
+            Ok(())
+        } else {
+            Err(ModelError::InvalidDomain("integer"))
+        }
+    }
+}
+impl Role for Count {
+    const KIND: u8 = 2;
+    fn validate(value: Number) -> Result<(), ModelError> {
+        if value.is_count() {
+            Ok(())
+        } else {
+            Err(ModelError::InvalidDomain("count"))
+        }
+    }
+}
+impl Role for ComplexDomain {
+    const KIND: u8 = 3;
+    fn validate(_: Number) -> Result<(), ModelError> {
+        Ok(())
+    }
 }

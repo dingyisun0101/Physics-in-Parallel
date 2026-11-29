@@ -67,6 +67,15 @@ fn qualify(workers: usize) {
         .evolve(u, u + 0.01 * laplacian(u, &geometry))
         .prepare()
         .unwrap();
+    let mut model = Model::new();
+    let nested_u = model.field("u", &[128, 128], &initial).unwrap();
+    let mut nested = model
+        .evolve(
+            nested_u,
+            (nested_u + 0.0) + 0.01 * laplacian(nested_u, &geometry),
+        )
+        .prepare()
+        .unwrap();
     let mut current = initial.clone();
     let mut scratch = vec![0.0; initial.len()];
     measure(&format!("{workers}t_f64_diffusion_concrete"), 100, || {
@@ -96,10 +105,46 @@ fn qualify(workers: usize) {
         black_box(&mut prepared).advance(1);
         black_box(prepared.field(u).unwrap());
     });
+    measure(&format!("{workers}t_f64_diffusion_nested"), 100, || {
+        black_box(&mut nested).advance(1);
+        black_box(nested.field(nested_u).unwrap());
+    });
+    let mut nested_current = initial.clone();
+    let mut nested_scratch = vec![0.0; initial.len()];
+    measure(
+        &format!("{workers}t_f64_diffusion_nested_concrete"),
+        100,
+        || {
+            geometry
+                .laplacian(black_box(&nested_current), 1, &mut nested_scratch)
+                .unwrap();
+            let update = |start: usize, chunk: &mut [f64]| {
+                for (offset, value) in chunk.iter_mut().enumerate() {
+                    *value = (nested_current[start + offset] + 0.0) + 0.01 * *value;
+                }
+            };
+            if workers == 1 || nested_current.len() < 16_384 {
+                update(0, &mut nested_scratch);
+            } else {
+                let chunk_len = nested_current.len().div_ceil(workers);
+                nested_scratch
+                    .par_chunks_mut(chunk_len)
+                    .enumerate()
+                    .for_each(|(index, chunk)| update(index * chunk_len, chunk));
+            }
+            std::mem::swap(&mut nested_current, &mut nested_scratch);
+            black_box(&nested_current);
+        },
+    );
     assert_eq!(
         current,
         prepared.field(u).unwrap().values().collect::<Vec<_>>()
     );
+    assert_eq!(
+        current,
+        nested.field(nested_u).unwrap().values().collect::<Vec<_>>()
+    );
+    assert_eq!(current, nested_current);
 }
 
 fn main() {

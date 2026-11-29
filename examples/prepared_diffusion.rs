@@ -1,5 +1,5 @@
 //! One mathematical model, with real representation selected at preparation.
-use physics_in_parallel::formulation::{Model, Representation, laplacian};
+use physics_in_parallel::formulation::{Model, Prepared, Representation, laplacian};
 use physics_in_parallel::space::{BoundaryCondition, SquareLatticeGeometry};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {

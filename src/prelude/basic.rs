@@ -1,7 +1,7 @@
 //! Foundational user API for mathematics, randomness, spaces, and pairing.
 
 pub use crate::formulation::{
-    Expression, Field, Model, ModelError, Prepared, Representation, laplacian, number,
+    Expression, Field, Formulation, Model, ModelError, Prepared, Representation, laplacian, number,
 };
 
 pub use crate::math::{

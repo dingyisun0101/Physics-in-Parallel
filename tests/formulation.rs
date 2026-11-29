@@ -1,9 +1,46 @@
 //! Independent numerical and domain checks for representation binding.
 
 use physics_in_parallel::formulation::laplacian;
-use physics_in_parallel::formulation::{Model, ModelError, Representation, number};
+use physics_in_parallel::formulation::{
+    Domain, Field, Formulation, Model, ModelError, Prepared, Representation, number,
+};
 use physics_in_parallel::math::Tensor;
 use physics_in_parallel::space::{BoundaryCondition, SquareLatticeGeometry};
+
+fn model_factory() -> Result<(impl Formulation, Field), ModelError> {
+    let mut model = Model::new();
+    let x = model.field("x", &[3], [1.0, 2.0, 3.0])?;
+    Ok((model.evolve(x, 2 * x + 1), x))
+}
+
+struct Driver<S: Prepared> {
+    run: S,
+}
+impl<S: Prepared> Driver<S> {
+    fn advance(&mut self) {
+        self.run.advance(3);
+    }
+    fn field<D: Domain>(&self, field: Field<D>) -> &Tensor<D::Element<S::Representation>> {
+        self.run.field(field).unwrap()
+    }
+}
+
+#[test]
+fn factories_and_application_owners_use_only_public_contracts() {
+    let (model, x) = model_factory().unwrap();
+    let mut double = Driver {
+        run: model.clone().prepare().unwrap(),
+    };
+    let mut single = Driver {
+        run: model.prepare_with(Representation::F32).unwrap(),
+    };
+    double.advance();
+    single.advance();
+    let _: &Tensor<f64> = double.field(x);
+    let _: &Tensor<f32> = single.field(x);
+    assert_eq!(double.field(x).get(&[0]).unwrap(), 15.0);
+    assert_eq!(single.field(x).get(&[2]).unwrap(), 31.0_f32);
+}
 
 #[test]
 fn one_formulation_selects_precision_only_when_prepared() {
@@ -258,5 +295,83 @@ fn prepared_diffusion_matches_existing_f64_kernel_and_independent_f32_arithmetic
                 }
             }
         }
+    }
+}
+
+#[test]
+fn nested_pointwise_and_multiple_stencils_preserve_order_and_simultaneous_reads() {
+    // Crosses the parallel threshold and splits chunks inside lattice rows.
+    let shape = [129, 127];
+    let geometry =
+        SquareLatticeGeometry::new(&shape, BoundaryCondition::Periodic, Some(&[0.75, 1.25]))
+            .unwrap();
+    for workers in [1, 4] {
+        rayon::ThreadPoolBuilder::new()
+            .num_threads(workers)
+            .build()
+            .unwrap()
+            .install(|| {
+                macro_rules! check {
+                    ($profile:expr, $ty:ty) => {{
+                        let mut u_values: Vec<$ty> = (0..geometry.num_sites())
+                            .map(|i| (i % 31) as $ty / 37.0)
+                            .collect();
+                        let mut v_values: Vec<$ty> = (0..geometry.num_sites())
+                            .map(|i| (i % 17) as $ty / 19.0 - 0.5)
+                            .collect();
+                        let mut w_values = vec![0.25 as $ty; geometry.num_sites()];
+                        let mut model = Model::new();
+                        let u = model.field("u", &shape, &u_values).unwrap();
+                        let v = model.field("v", &shape, &v_values).unwrap();
+                        let w = model.field("w", &shape, &w_values).unwrap();
+                        let mut run = model
+                            .evolve(u, u + 0.01 * laplacian(u, &geometry))
+                            .evolve(v, (v + 0.0) + 0.01 * laplacian(v, &geometry))
+                            .evolve(
+                                w,
+                                w + 0.001
+                                    * (laplacian(u, &geometry)
+                                        - laplacian(v, &geometry) / (2.0 + u * u)),
+                            )
+                            .prepare_with($profile)
+                            .unwrap();
+                        // Independent neighbor-based reference: no prepared evaluator.
+                        let delta = |values: &[$ty], site: usize| {
+                            let mut sum = 0.0 as $ty;
+                            for (axis, spacing) in [0.75 as $ty, 1.25].into_iter().enumerate() {
+                                let plus = geometry.neighbor(site as isize, axis, 1).unwrap();
+                                let minus = geometry.neighbor(site as isize, axis, -1).unwrap();
+                                sum += (values[plus] + values[minus] - 2.0 * values[site])
+                                    * (1.0 / (spacing * spacing));
+                            }
+                            sum
+                        };
+                        for _ in 0..12 {
+                            let previous_u = u_values.clone();
+                            let previous_v = v_values.clone();
+                            for site in 0..geometry.num_sites() {
+                                let du = delta(&previous_u, site);
+                                let dv = delta(&previous_v, site);
+                                u_values[site] = previous_u[site] + 0.01 * du;
+                                v_values[site] = (previous_v[site] + 0.0) + 0.01 * dv;
+                                w_values[site] +=
+                                    0.001 * (du - dv / (2.0 + previous_u[site] * previous_u[site]));
+                            }
+                            run.advance(1);
+                            for (field, expected) in
+                                [(u, &u_values), (v, &v_values), (w, &w_values)]
+                            {
+                                for (actual, expected) in
+                                    run.field(field).unwrap().values().zip(expected)
+                                {
+                                    assert_eq!(actual.to_bits(), expected.to_bits());
+                                }
+                            }
+                        }
+                    }};
+                }
+                check!(Representation::F64, f64);
+                check!(Representation::F32, f32);
+            });
     }
 }

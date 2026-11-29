@@ -1,9 +1,22 @@
+//! Numbers and scalar arithmetic, usable without containers or models.
+//!
+//! Use [`Scalar`] for generic arithmetic over primitive and complex values.
+//! [`Number`] retains setup values until a representation is selected; ordinary
+//! scalar calculations can use primitive numbers directly.
+//!
+//! ```
+//! use physics_in_parallel::math::scalar::Scalar;
+//!
+//! fn square<T: Scalar>(x: T) -> T { x * x }
+//! assert_eq!(square(3_i16), 9);
+//! assert_eq!(square(0.5_f32), 0.25);
+//! ```
 #![allow(clippy::tabs_in_doc_comments)]
 
-pub(crate) mod complex;
+mod complex;
 mod number;
-pub(crate) mod real;
-pub(crate) mod scalar_trait;
+mod real;
+mod scalar_trait;
 
 pub use num_complex::Complex;
 pub use number::Number;
