@@ -77,18 +77,19 @@ fn qualify(workers: usize) {
         // Match the baseline's 16_384-element threshold and equal chunk budget.
         let update = |start: usize, chunk: &mut [f64]| {
             for (offset, value) in chunk.iter_mut().enumerate() {
-                *value += 0.01 * scratch[start + offset];
+                *value = current[start + offset] + 0.01 * *value;
             }
         };
         if workers == 1 || current.len() < 16_384 {
-            update(0, &mut current);
+            update(0, &mut scratch);
         } else {
             let chunk_len = current.len().div_ceil(workers);
-            current
+            scratch
                 .par_chunks_mut(chunk_len)
                 .enumerate()
                 .for_each(|(index, chunk)| update(index * chunk_len, chunk));
         }
+        std::mem::swap(&mut current, &mut scratch);
         black_box(&current);
     });
     measure(&format!("{workers}t_f64_diffusion_prepared"), 100, || {

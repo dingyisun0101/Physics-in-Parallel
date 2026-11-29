@@ -165,11 +165,13 @@ impl<F: Scalar<Real = F>> Evaluate<F> for BoundLaplacian<'_, F> {
                                 * stride,
                         )
                     };
-                    for index in 0..count {
-                        chunk[offset + index] = chunk[offset + index]
-                            + (self.input[plus + index] + self.input[minus + index]
-                                - self.stencil.two * self.input[flat + index])
-                                * scale;
+                    for (((out, &center), &plus), &minus) in chunk[offset..offset + count]
+                        .iter_mut()
+                        .zip(&self.input[flat..flat + count])
+                        .zip(&self.input[plus..plus + count])
+                        .zip(&self.input[minus..minus + count])
+                    {
+                        *out = *out + (plus + minus - self.stencil.two * center) * scale;
                     }
                     offset += count;
                 }
