@@ -11,6 +11,8 @@ The unreleased scalar-preparation test branch adds a
 [representation-independent API](NEXT-API.md). Its
 [qualification report](MIGRATION-QUALIFICATION.md) distinguishes implemented
 CPU support, downstream compatibility and the remaining f32/GPU work.
+The [layer review](LAYERS.md) covers independent scalar use and implementation
+scopes; [downstream excerpts](DOWNSTREAM-REVIEW.md) show the consumer contracts.
 
 ## Numbered learning path
 

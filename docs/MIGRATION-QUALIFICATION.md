@@ -4,6 +4,11 @@ This is the first CPU migration slice on `codex/scalar-preparation-test`, not a
 completed GPU backend or a full conversion of particle dynamics to f32.
 The [API document](NEXT-API.md) proposes every layer and labels availability.
 
+The original measurements below describe numerical implementation commit
+`4ad431b2b107b1e5bb4678de3b56018b72de175b`. The
+[boundary follow-up](BOUNDARY-QUALIFICATION.md) records the subsequent refactor,
+independent layer checks, repeated consumer suites and nested-expression fix.
+
 ## Frozen sources and scope
 
 PiP baseline: `9108e4af6d1eae5f574e8ef6dcd98f3716cc5f2e` (`4.2.0-alpha`).

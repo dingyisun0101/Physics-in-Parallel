@@ -305,8 +305,8 @@ consumer build or evidence of a completed migration.
 - Require complete same-representation numerical checks before moving each
   remaining family to prepared execution.
 
-[Qualification and coverage](MIGRATION-QUALIFICATION.md) records which consumer
-suites ran. Those historical consumer results concern the earlier numerical
-implementation commit; the boundary follow-up records its own PiP checks
-separately.
+[Qualification and coverage](MIGRATION-QUALIFICATION.md) records the original
+consumer comparisons. The [boundary follow-up](BOUNDARY-QUALIFICATION.md) reran
+all four Rust consumer suites against the refactor with identical successful
+test sets. Python analysis results remain from the earlier qualification.
 

@@ -22,6 +22,11 @@ Use just the numerical foundations, add the ready-made particle models, or opt
 into advanced storage and generic engines. Your application owns its equations,
 units, time loop, configuration, and saved results.
 
+This unreleased test branch adds [representation-independent models](docs/NEXT-API.md)
+and keeps every public layer directly usable, including
+[scalar-only calculations](examples/scalar_only.rs). See the
+[layer boundaries](docs/LAYERS.md) and [downstream core code](docs/DOWNSTREAM-REVIEW.md).
+
 [See a complete simulation](https://github.com/dingyisun0101/Physics-in-Parallel/blob/v4.2.0-alpha/docs/guide/3-first-simulation.md) ·
 [Explore the API](https://docs.rs/physics_in_parallel/4.2.0-alpha/physics_in_parallel/) ·
 [Browse examples](https://github.com/dingyisun0101/Physics-in-Parallel/blob/v4.2.0-alpha/docs/EXAMPLES.md)
