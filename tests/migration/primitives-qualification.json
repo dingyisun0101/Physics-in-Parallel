@@ -1,0 +1,380 @@
+{
+  "schema_version": 1,
+  "numerical_source": "beff26093d40afe9476aa7d1d90b3cf65718527e",
+  "consumer_comparison": {
+    "baseline_pip": "2ca8abf89c7be836e9f5a0aed0ef8a1f37a5e676",
+    "candidates": {
+      "PiP": "beff26093d40afe9476aa7d1d90b3cf65718527e",
+      "OmniFluid": "0902c42a1f6f4eab9c9dae98ae31a7fbcd6958cb",
+      "DSES-simulator": "b6bd30c4316f26ff9b2fb70f6d65453a9deb62e6",
+      "fandong": "85349e135657f35ee12219547571fbb180fddb5d"
+    },
+    "consumers": {
+      "OmniFluid": {
+        "baseline": "d9f0ebee0a42fcef140ac64fe0f4eff1b9a52b84",
+        "candidate": "0902c42a1f6f4eab9c9dae98ae31a7fbcd6958cb",
+        "fixture_sha256": "2eaabd5d33a4e07427514d2f2d2326eea23c90cfc83c55484861e825da6d84df",
+        "runs": {
+          "baseline/1": {
+            "passed": 73,
+            "log_sha256": "c6d8d1af470dd5bd5430be693ef3613c87994fb0bdda308e9d899e65e702c502"
+          },
+          "baseline/4": {
+            "passed": 73,
+            "log_sha256": "167cc97696790d415dc4af5d0069c67347cc71192a1bde613beb4e8c854f23db"
+          },
+          "candidate/1": {
+            "passed": 73,
+            "log_sha256": "27f92fa19a53f67d0d22c237905c305da26cc357d0825d8931d2026cc9e29988"
+          },
+          "candidate/4": {
+            "passed": 73,
+            "log_sha256": "eeeef05ab49b76dc457eafdded34d3d13db9ae2ef526b63c469d506409186982"
+          }
+        },
+        "lock_sha256": "6f17f91af848cfee40932c52b84fdeca04407427e6a7953f187296835fc7a50b",
+        "same_successful_test_set": true
+      },
+      "DSES-simulator": {
+        "baseline": "c43f87cda5aae3f00cfbffdf450ffcf794ca3e38",
+        "candidate": "b6bd30c4316f26ff9b2fb70f6d65453a9deb62e6",
+        "fixture_sha256": "982ca27c64a6937910480ec653bda39a3f9e37e729d25464e9ae8676713e3a5f",
+        "runs": {
+          "baseline/1": {
+            "passed": 58,
+            "log_sha256": "c16dae028c2eda96101f7b62b71e686d99be1d93e20430c55c814630b35c149d"
+          },
+          "baseline/4": {
+            "passed": 58,
+            "log_sha256": "d71dc8309e206e04043b8afd72ef484f734972732c2b33ae975c6100c4bb016a"
+          },
+          "candidate/1": {
+            "passed": 58,
+            "log_sha256": "b3f79dbd9853bafa939185c179c5a8b0962ad649670c15ad371c88897d376f8f"
+          },
+          "candidate/4": {
+            "passed": 58,
+            "log_sha256": "6ef5588d18accc08b511163d5d50b641dbaee0285411e7ddba136a72249b2c42"
+          }
+        },
+        "lock_sha256": "b728ba51aa5f259907b00a415e39c06d98300bf558ab2435a186ac7167325ba5",
+        "same_successful_test_set": true
+      },
+      "fandong": {
+        "baseline": "81148f48dbaf4bbe5d2150b182db5e3779b3ed80",
+        "candidate": "85349e135657f35ee12219547571fbb180fddb5d",
+        "fixture_sha256": "53a06ac635de32839a4a596e090bf21d1607427fe527f65ed4b4667bcf4db224",
+        "runs": {
+          "baseline/1": {
+            "passed": 38,
+            "log_sha256": "8e8f4ae72956153c618c69c0f7c1e2d76a2587fbd59f803dcd9f1e6c8fcb592b"
+          },
+          "baseline/4": {
+            "passed": 38,
+            "log_sha256": "3c3dfcbe1ee09492d99f30a908a85746a75137f1f0975e915e32cbd7c453e99a"
+          },
+          "candidate/1": {
+            "passed": 38,
+            "log_sha256": "e2f60ffb5f6c1c5091f335d99d90c14ede9f66c4df490ae15a772baa1c53648c"
+          },
+          "candidate/4": {
+            "passed": 38,
+            "log_sha256": "3ef517c3293c1d7d8ac1392861670adba905fc174272327853560e6c1c3220fb"
+          }
+        },
+        "lock_sha256": "38b88f13fbabe0e2b9a6de857a4a1756eda9785b604527f382fdbcef4052035d",
+        "same_successful_test_set": true
+      }
+    }
+  },
+  "frozen_pip_comparison": {
+    "baseline": "9108e4af6d1eae5f574e8ef6dcd98f3716cc5f2e",
+    "candidate": "beff26093d40afe9476aa7d1d90b3cf65718527e",
+    "candidate_dirty": false,
+    "probe_sha256": "918c4bbe4d790525d01600b8ab2afc48ede3dac66d15466b0b6dae6d5427b6d5",
+    "lock_sha256": "bbbacc7f02fa8b3f0bde996e03d8715afbb547812ef60a4f2c3af0f41b763e0b",
+    "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07)\nbinary: rustc\ncommit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3\ncommit-date: 2026-07-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.97.0\nLLVM version: 22.1.6\n",
+    "workers": [
+      1,
+      4
+    ],
+    "records": 11,
+    "exact": true
+  },
+  "checks": {
+    "release_all_targets": {
+      "passed": 135,
+      "failed": 0,
+      "ignored": 1
+    },
+    "clippy_warnings_denied": true,
+    "doctests_passed": 6,
+    "new_independent_reference_tests": 6,
+    "allocation_test": {
+      "workers": 1,
+      "counted_allocations": 0,
+      "operations": [
+        "graph reduction",
+        "counted replacement",
+        "acceleration clearing",
+        "selection iteration"
+      ]
+    },
+    "consumer_clippy_warnings_denied": [
+      "OmniFluid",
+      "DSES-simulator",
+      "fandong"
+    ]
+  },
+  "frozen_trajectories": {
+    "OmniFluid": {
+      "records": 64,
+      "coverage": [
+        "32 thermostat steps",
+        "32 archive-dynamics steps",
+        "complete particle and spring data",
+        "statistics"
+      ],
+      "comparison": "canonical JSON strings; finite floating values and signed zero retained"
+    },
+    "DSES-simulator": {
+      "records": 160,
+      "coverage": [
+        "40 sweeps per replacement mode",
+        "pairwise",
+        "random target with/without source exclusion",
+        "seeded",
+        "all labels and counts"
+      ],
+      "comparison": "canonical JSON strings"
+    },
+    "fandong": {
+      "records": 96,
+      "coverage": [
+        "32 updates for three weighted kernels",
+        "all states",
+        "influence f64 bits",
+        "changed IDs"
+      ],
+      "comparison": "exact text including f64::to_bits"
+    }
+  },
+  "performance": {
+    "cpu": "Intel Core i9-13900KF",
+    "os": "Linux x86_64",
+    "affinity_cpus_final": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "samples": 9,
+    "iterations_per_sample": 50,
+    "warmup_iterations": 5,
+    "release": {
+      "optimization": 3,
+      "lto": "fat",
+      "codegen_units": 1,
+      "fast_math": false
+    },
+    "label_case": {
+      "sites": 100003,
+      "categories": 7,
+      "events": 100003,
+      "includes_equal_buffer_reset": true
+    },
+    "graph_case": {
+      "nodes": 20003,
+      "edges": 80012,
+      "workers": [
+        1,
+        4
+      ],
+      "f64_logical_cache_payload_bytes": 4800728
+    },
+    "runs": [
+      {
+        "log": "primitives-performance.log",
+        "sha256": "34fcdac477ec4b984ad87e9fb758277324bc4989730c74c83a25cf251625e984",
+        "rows": [
+          {
+            "case": "labels_concrete",
+            "median_ns": 185904.3,
+            "min_ns": 183749.1,
+            "max_ns": 325740.2
+          },
+          {
+            "case": "labels_pip",
+            "median_ns": 165990.7,
+            "min_ns": 164918.4,
+            "max_ns": 167826.9
+          },
+          {
+            "case": "graph_1t_concrete",
+            "median_ns": 82054.3,
+            "min_ns": 81381.8,
+            "max_ns": 82337.6
+          },
+          {
+            "case": "graph_1t_pip",
+            "median_ns": 65913.9,
+            "min_ns": 65564.4,
+            "max_ns": 66128.2
+          },
+          {
+            "case": "graph_4t_concrete",
+            "median_ns": 81304.5,
+            "min_ns": 80937.0,
+            "max_ns": 81474.9
+          },
+          {
+            "case": "graph_4t_pip",
+            "median_ns": 23008.8,
+            "min_ns": 22926.3,
+            "max_ns": 51919.7
+          }
+        ]
+      },
+      {
+        "log": "primitives-performance-repeat.log",
+        "sha256": "02b0c65d2bf4780daf64301c18646a378ba36273ad190fc4c698d810e7139cd7",
+        "rows": [
+          {
+            "case": "labels_concrete",
+            "median_ns": 187144.3,
+            "min_ns": 185116.3,
+            "max_ns": 189045.6
+          },
+          {
+            "case": "labels_pip",
+            "median_ns": 168178.8,
+            "min_ns": 167061.9,
+            "max_ns": 171429.0
+          },
+          {
+            "case": "graph_1t_concrete",
+            "median_ns": 79889.7,
+            "min_ns": 79682.1,
+            "max_ns": 80442.1
+          },
+          {
+            "case": "graph_1t_pip",
+            "median_ns": 65241.0,
+            "min_ns": 65029.2,
+            "max_ns": 67417.7
+          },
+          {
+            "case": "graph_4t_concrete",
+            "median_ns": 81092.7,
+            "min_ns": 80888.3,
+            "max_ns": 81417.6
+          },
+          {
+            "case": "graph_4t_pip",
+            "median_ns": 46110.6,
+            "min_ns": 45612.1,
+            "max_ns": 47802.6
+          }
+        ]
+      },
+      {
+        "log": "primitives-performance-final.log",
+        "sha256": "82aa6f578dc7534fd1a8631f81d1ffb167c9546912016ba7b27212b08c130d6a",
+        "rows": [
+          {
+            "case": "labels_concrete",
+            "median_ns": 188887.7,
+            "min_ns": 182901.0,
+            "max_ns": 227425.4
+          },
+          {
+            "case": "labels_pip",
+            "median_ns": 170812.3,
+            "min_ns": 166162.7,
+            "max_ns": 175694.8
+          },
+          {
+            "case": "graph_1t_concrete",
+            "median_ns": 80975.9,
+            "min_ns": 80808.5,
+            "max_ns": 84422.3
+          },
+          {
+            "case": "graph_1t_pip",
+            "median_ns": 66033.1,
+            "min_ns": 65752.7,
+            "max_ns": 71016.9
+          },
+          {
+            "case": "graph_4t_concrete",
+            "median_ns": 81080.9,
+            "min_ns": 80553.5,
+            "max_ns": 81346.8
+          },
+          {
+            "case": "graph_4t_pip",
+            "median_ns": 24541.7,
+            "min_ns": 23770.1,
+            "max_ns": 24732.2
+          }
+        ]
+      }
+    ],
+    "claim": "No measured slowdown in these equal-work fixtures; no universal whole-library or GPU performance claim."
+  },
+  "artifacts": {
+    "log_sha256": {
+      "primitives-final-OmniFluid-baseline-1.log": "c6d8d1af470dd5bd5430be693ef3613c87994fb0bdda308e9d899e65e702c502",
+      "primitives-DSES-simulator-baseline-4.log": "96df33dfc62d72e9e27cd3090efbaa5135b1b1bebefabc42aec8870210a67458",
+      "primitives-fandong-candidate-4.log": "354f52a50bf0d88df910009dc000d19a5284e145b8214c604cc9bc777ce30885",
+      "primitives-DSES-simulator-candidate-1.log": "8480951fb67413b3ae1c188116da71bf36411c3355c1d1fda0ad280964d94a42",
+      "primitives-DSES-simulator-capture.log": "a0480ba71cf5661957ac3f2814b5d7d35b72aaf82078de199033f4894563ec7d",
+      "primitives-final-DSES-simulator-baseline-4.log": "d71dc8309e206e04043b8afd72ef484f734972732c2b33ae975c6100c4bb016a",
+      "primitives-OmniFluid-capture.log": "d6d39d89d53b65ee44b04dfdfb8a25626155a5047a660dd96c970762e49a24e9",
+      "primitives-OmniFluid-candidate-4.log": "71d5c2e5ff3df0e3c0b3d1be85f98b4093952eb81fbe67dd29b3f41c4f96a394",
+      "primitives-clippy.log": "e17b533750264cf670bda3dd86c549df57c0abd0f3c41d963268adaaa9c3e581",
+      "primitives-final-OmniFluid-candidate-4.log": "eeeef05ab49b76dc457eafdded34d3d13db9ae2ef526b63c469d506409186982",
+      "primitives-final-OmniFluid-baseline-4.log": "167cc97696790d415dc4af5d0069c67347cc71192a1bde613beb4e8c854f23db",
+      "primitives-performance.log": "34fcdac477ec4b984ad87e9fb758277324bc4989730c74c83a25cf251625e984",
+      "primitives-final-DSES-simulator-baseline-1.log": "c16dae028c2eda96101f7b62b71e686d99be1d93e20430c55c814630b35c149d",
+      "primitives-final-fandong-baseline-1.log": "8e8f4ae72956153c618c69c0f7c1e2d76a2587fbd59f803dcd9f1e6c8fcb592b",
+      "primitives-DSES-simulator-fixture-final.log": "51599abf7589ff3e223e5ee966924df09284070957b4e434e33c4a8881de0873",
+      "primitives-tests.log": "3071731ee3b5623d4058c4d1154581fcffc7c1cc806a4c0210d73517043c3026",
+      "primitives-OmniFluid-clippy.log": "c002fd6cd1c6585423b19175c6f3d47b7b4019660f52a2976feb6c357cbf9879",
+      "primitives-performance-final.log": "82aa6f578dc7534fd1a8631f81d1ffb167c9546912016ba7b27212b08c130d6a",
+      "primitives-check.log": "d2d7abfb6546e89986388e7e44b6e023c3776a8eb117fcc24f9eaf74ee171f50",
+      "primitives-doctests.log": "67e256f48552e0806b653bfdcd4fb6ce6684a508a6f2a0561e6bfde2609a9397",
+      "primitives-fandong-baseline-1.log": "9de8d3454f25b319e2f89019abf44a5952b9979c1cdfefd81d8ec5454de9f5b6",
+      "primitives-OmniFluid-baseline-1.log": "0825653d30b9b1fd39ae64b8f94be57f00c4e8f73c5e258c9ad033042ba3a52a",
+      "primitives-fandong-fixture-final.log": "d1ecf018cf13898705c55ae0fb11ac0ddec288424c9f5a1271228f2060e4d79b",
+      "primitives-fandong-candidate-1.log": "a29e2f51222f20068183ae931f312dbb9a8112d264832fb005109619d80a9aa4",
+      "primitives-fandong-baseline-4.log": "7b0bb55b54072b6d15d23e923d858475113999079642596d6072580238ad7086",
+      "primitives-frozen-comparison.log": "e71e6a85b9dea13fb0695f88f004d0c47ac4bcf37d1d0ce919f4abe31b0c93c8",
+      "primitives-release.log": "0ae920cf478e99b882eb0a0d2d3d33b6a15890d3c8538aad7dea9bd6a4cb89fc",
+      "primitives-final-DSES-simulator-candidate-4.log": "6ef5588d18accc08b511163d5d50b641dbaee0285411e7ddba136a72249b2c42",
+      "primitives-OmniFluid-candidate-1.log": "8d3ca0534d6b8a02f0ba387fc7821affbe2c8b30e33092926f2be9aff5a21d8d",
+      "primitives-final-comparison.log": "2d87f4b132647ab687731c8a4c64410eafc567cfaf18e1dc5e1fa199b21133bc",
+      "primitives-OmniFluid-baseline-4.log": "577c6276883bd75d374eb81e388fbfe4e09a98abd5bb7d6065c3982794642b03",
+      "primitives-DSES-simulator-baseline-1.log": "1bfe1d69ac461427896d96d87f2bfae8a0e4f2e6a7d3694b66151aa6027d7429",
+      "primitives-performance-repeat.log": "02b0c65d2bf4780daf64301c18646a378ba36273ad190fc4c698d810e7139cd7",
+      "primitives-final-fandong-candidate-4.log": "3ef517c3293c1d7d8ac1392861670adba905fc174272327853560e6c1c3220fb",
+      "primitives-OmniFluid-fixture-final.log": "7575421bd6aafe890364639cfbe57c8da62e6aaf61855dfb8861a7cddfd71928",
+      "primitives-DSES-simulator-candidate-4.log": "552a986920f9750e0213aacd1fd8d44e69a35ef3b8c52e5476c9b3329dc6e65b",
+      "primitives-fandong-clippy.log": "325e68175ac36918585e819fb46abdfab092ca49f1a4d6a19b43907d46fb2117",
+      "primitives-final-fandong-baseline-4.log": "3c3dfcbe1ee09492d99f30a908a85746a75137f1f0975e915e32cbd7c453e99a",
+      "primitives-DSES-simulator-clippy.log": "925e2ebc37d9e36e65a5e45ab7d05eb6d1587691dec6373cdcdb925505259490",
+      "primitives-final-fandong-candidate-1.log": "e2f60ffb5f6c1c5091f335d99d90c14ede9f66c4df490ae15a772baa1c53648c",
+      "primitives-final-OmniFluid-candidate-1.log": "27f92fa19a53f67d0d22c237905c305da26cc357d0825d8931d2026cc9e29988",
+      "primitives-fandong-capture.log": "4e651598591e499d92246267430e32e2dd74a10f97b8c2063e6297d4d05c2370",
+      "primitives-final-DSES-simulator-candidate-1.log": "b3f79dbd9853bafa939185c179c5a8b0962ad649670c15ad371c88897d376f8f"
+    },
+    "temporary_build_bytes_before_cleanup": "4.4 GiB",
+    "cleanup": "Temporary source trees and shared target removed after qualification; golden fixtures retained as test inputs."
+  },
+  "remaining": [
+    "prepared particle dynamics",
+    "prepared ordered events",
+    "GPU execution",
+    "broader graph and field operations"
+  ]
+}
