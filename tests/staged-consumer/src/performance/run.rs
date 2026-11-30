@@ -43,6 +43,10 @@ struct Case {
     exact_checks: usize,
     /// Process state while both backend instances are live, without a Rayon pool.
     process_memory: Memory,
+    /// Selected once by CubeCL on first dispatch, shared by raw and staged paths.
+    configuration: super::kernel::Configuration,
+    /// All candidate medians/samples from the checked caller-thread path.
+    calibration: serde_json::Value,
 }
 
 /// Portable result envelope; invocation wrapper records machine/build/source metadata.
@@ -94,7 +98,13 @@ pub fn run_performance() {
     let raw_stream = cubecl_environment::stream::Stream::new();
     let mut cases = Vec::new();
     for precision in [Precision::F32, Precision::F64] {
-        for kind in [Kind::Add, Kind::Sum, Kind::Stencil] {
+        for kind in [
+            Kind::Add,
+            Kind::Sum,
+            Kind::Stencil,
+            Kind::Chain,
+            Kind::SeparateChain,
+        ] {
             for len in [256, 65_536, 1_048_576] {
                 let spec = Spec {
                     len,
@@ -106,14 +116,28 @@ pub fn run_performance() {
                 eprintln!("measuring {name}");
                 let packing = measurement::created(|| Source::new(spec));
                 let source = Arc::new(Source::new(spec));
-                let definition = state::definition(spec, Arc::clone(&source));
+                let kernel = Arc::new(super::kernel::PreparedKernel::new(None));
+                let definition = state::definition(spec, Arc::clone(&source), Arc::clone(&kernel));
                 let preparation = measurement::created(|| definition.prepare(&context).unwrap());
                 let plan = definition.prepare(&context).unwrap();
                 let staged_initialization = measurement::created(|| plan.initialize().unwrap());
-                let raw_initialization =
-                    measurement::created(|| Raw::new(client.clone(), raw_stream, spec, &source));
+                let raw_initialization = measurement::created(|| {
+                    Raw::new(
+                        client.clone(),
+                        raw_stream,
+                        spec,
+                        &source,
+                        Arc::clone(&kernel),
+                    )
+                });
                 let mut staged = plan.initialize().unwrap();
-                let mut raw = Raw::new(client.clone(), raw_stream, spec, &source);
+                let mut raw = Raw::new(
+                    client.clone(),
+                    raw_stream,
+                    spec,
+                    &source,
+                    Arc::clone(&kernel),
+                );
                 let first_raw_ns;
                 let first_staged_ns;
                 let first_dispatch_order;
@@ -153,6 +177,8 @@ pub fn run_performance() {
                 assert_eq!(raw.observe(), expected, "final raw {name}");
                 assert_eq!(staged.observe().unwrap(), expected, "final staged {name}");
                 let staged_payload_bytes = context.resident_bytes();
+                let configuration = kernel.selected();
+                assert_eq!(configuration, raw.configuration());
                 assert_eq!(staged_payload_bytes, spec.sizes().iter().sum::<usize>());
                 eprintln!(
                     "{name}: raw={:.0}ns staged={:.0}ns",
@@ -175,6 +201,8 @@ pub fn run_performance() {
                     staged_payload_bytes,
                     exact_checks: 4,
                     process_memory: Memory::now(),
+                    configuration,
+                    calibration: serde_json::to_value(kernel.trials()).unwrap(),
                 });
                 drop((staged, raw, plan));
                 assert_eq!(context.resident_bytes(), 0);
@@ -184,7 +212,7 @@ pub fn run_performance() {
     println!(
         "{}",
         serde_json::to_string_pretty(&Report {
-            format: "staged.cpu-performance.v2",
+            format: "staged.cpu-performance.v3",
             cpu_capacity,
             launch_unit_limit,
             tile: super::kernel::TILE,

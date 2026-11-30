@@ -1,0 +1,148 @@
+//! Public CPU integration checks for unsafe SIMD extents and deferred tuning.
+use super::{
+    kernel::{Configuration, PreparedKernel},
+    state::{self, Kind, Raw, Source, Spec},
+};
+use crate::Precision;
+use cubecl::prelude::*;
+use cubecl_environment::stream::Stream;
+use staged_compute::Context;
+use std::sync::Arc;
+
+/// Fusion preserves IEEE evaluation order, including values that expose reassociation.
+#[test]
+fn fusion_preserves_each_precision_rounding_order() {
+    let client = cubecl::Device::cpu().unwrap().client();
+    let stream = Stream::new();
+    macro_rules! typed {
+        ($ty:ty, $precision:expr, $large:expr) => {{
+            let a: Vec<$ty> = vec![
+                $large,
+                -$large,
+                1.0 / 3.0,
+                -1.0 / 3.0,
+                0.0,
+                1.0,
+                1e-30,
+                $large + 2.0,
+                $large,
+            ];
+            let b = vec![0.5 as $ty; a.len()];
+            let source = Source {
+                a: <$ty>::as_bytes(&a).to_vec(),
+                b: <$ty>::as_bytes(&b).to_vec(),
+            };
+            let expected: Vec<f64> = a
+                .iter()
+                .map(|&v| (((v + 0.5) + 0.5) + 0.5) as f64)
+                .collect();
+            for kind in [Kind::Chain, Kind::SeparateChain] {
+                let spec = Spec {
+                    len: a.len(),
+                    precision: $precision,
+                    kind,
+                    workers: 1,
+                };
+                for lanes in [1, 2, 4, 8] {
+                    let mut raw = Raw::fixed(
+                        client.clone(),
+                        stream,
+                        spec,
+                        &source,
+                        Configuration { units: 1, lanes },
+                    );
+                    raw.execute();
+                    assert_eq!(raw.observe(), expected, "{spec:?}/lanes={lanes}");
+                }
+            }
+        }};
+    }
+    typed!(f32, Precision::F32, 16_777_216.0);
+    typed!(f64, Precision::F64, 9_007_199_254_740_992.0);
+}
+
+/// Every configured kernel must cover empty, tiny, odd, tiled and periodic extents.
+#[test]
+fn simd_tails_periodic_edges_and_fusion_match_exactly() {
+    let client = cubecl::Device::cpu().unwrap().client();
+    let stream = Stream::new();
+    for precision in [Precision::F32, Precision::F64] {
+        for kind in [
+            Kind::Add,
+            Kind::Sum,
+            Kind::Stencil,
+            Kind::Chain,
+            Kind::SeparateChain,
+        ] {
+            for len in [0, 1, 2, 3, 7, 8, 9, 17, 4095, 4096, 4097, 65_537] {
+                let spec = Spec {
+                    len,
+                    precision,
+                    kind,
+                    workers: 4,
+                };
+                let source = Source::new(spec);
+                let expected = spec.expected();
+                for units in [1, 4] {
+                    for lanes in [1, 2, 4, 8] {
+                        if kind == Kind::Sum && lanes != 1 {
+                            continue;
+                        }
+                        let configuration = Configuration { units, lanes };
+                        let mut raw =
+                            Raw::fixed(client.clone(), stream, spec, &source, configuration);
+                        raw.execute();
+                        assert_eq!(raw.observe(), expected, "{spec:?}/{configuration}");
+                        raw.execute();
+                        assert_eq!(
+                            raw.observe(),
+                            expected,
+                            "immutable inputs {spec:?}/{configuration}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Tuning is deferred, resolves one immutable plan policy, and shares no live state.
+#[test]
+fn tuning_and_fusion_preserve_independent_instances_and_payload_accounting() {
+    let context = Context::cpu().unwrap();
+    for precision in [Precision::F32, Precision::F64] {
+        for kind in [Kind::Stencil, Kind::Chain, Kind::SeparateChain] {
+            let spec = Spec {
+                len: 4097,
+                precision,
+                kind,
+                workers: context.resources().capacity(),
+            };
+            let kernel = Arc::new(PreparedKernel::new(None));
+            let definition =
+                state::definition(spec, Arc::new(Source::new(spec)), Arc::clone(&kernel));
+            let plan = definition.prepare(&context).unwrap();
+            assert_eq!(context.resident_bytes(), 0);
+            let mut first = plan.initialize().unwrap();
+            let mut second = plan.initialize().unwrap();
+            first.execute().unwrap();
+            let selected = kernel.selected();
+            assert!(selected.units <= spec.workers);
+            let snapshot = first.observe().unwrap();
+            assert_eq!(snapshot, spec.expected());
+            second.execute().unwrap();
+            first.execute().unwrap();
+            assert_eq!(first.completed_steps(), 2);
+            assert_eq!(second.completed_steps(), 1);
+            assert_eq!(kernel.selected(), selected);
+            assert_eq!(second.observe().unwrap(), snapshot);
+            assert_eq!(first.observe().unwrap(), snapshot);
+            assert_eq!(
+                context.resident_bytes(),
+                2 * spec.sizes().iter().sum::<usize>()
+            );
+            drop((first, second));
+            assert_eq!(context.resident_bytes(), 0);
+        }
+    }
+}

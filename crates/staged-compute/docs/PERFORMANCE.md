@@ -88,3 +88,10 @@ The next performance work is kernel-aware CPU launch selection and SIMD/stencil 
 All 28 core/public CPU/Workflow/documentation checks and strict Clippy passed with both optional consumer features enabled. The sandbox initially denied local engine startup with EPERM; the identical selection passed outside it. All 19 frozen numerical assets verified without running or regenerating the historical implementations. PiP numerical source and staged-compute library source are unchanged in this round.
 
 The [evidence manifest](performance-2026-11-30/manifest.json) hashes every compressed report and verification log. Each final report contains all raw timing samples, source-file hashes, executable identity, profile/compiler details, before/after hardware/load/resource metadata and exact-check totals. Future comparisons can read these files directly; historical baselines remain immutable.
+
+## CPU optimization follow-up
+
+[CPU-OPTIMIZATION.md](CPU-OPTIMIZATION.md) records the subsequent SIMD, launch
+selection and ordered fusion implementation, comparisons against these retained
+measurements, full calibration evidence and remaining startup/native-speed limits.
+The original measurements and evidence assets above remain unchanged.

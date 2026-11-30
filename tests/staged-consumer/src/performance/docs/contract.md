@@ -9,9 +9,42 @@ All selected inputs, intermediate partial sums and expected outputs are exactly
 representable in both precisions. No tolerance or numerical order equivalence
 for general scientific data is inferred from these fixtures.
 
+The CPU optimization round adds `((a + b) + b) + b`, with exactly that addition
+order. `Chain` performs it in one SIMD kernel/memory pass; `SeparateChain` uses
+three kernels and an equally sized scratch buffer, with one checked completion
+for the whole transition. Both preserve immutable inputs and the same output.
+No physical model or new mathematical public API is introduced.
+
+The optimized primitive retains the winning unit/lane configuration and original
+trial timings in a plan-local OnceLock. The plan fixes the representation, shape,
+operation, resource limit and CPU context; there is no process-global selection
+cache or user-facing tuning API. Raw and staged controls share this immutable
+selection while owning independent numerical buffers. No handle, client or
+numerical state survives in the selection. Compilation and tuning occur on first
+execution, never in prepare or before deferred initialization. Trials may only
+overwrite declared outputs with immutable inputs; this cannot be generalized to
+in-place or stochastic updates without separately owned scratch/reference state.
+
+CubeCL's existing native LocalTuner was investigated first. Two diagnostic runs
+showed that its device-thread profiling path selected configurations with severe
+ordinary caller-thread regressions, even after carrying the scoped stream through
+the full profiling round. Those pilots are not acceptance evidence. The final
+selector reuses this fixture's standard-library host timing helpers and measures
+the actual launch plus buffer-aware completion, in five rotating batches of eight
+calls per candidate after compilation warmup. It chooses the smallest median;
+all trials are retained in the report. It introduces no dependency, fallback
+backend, mathematical DSL, extra worker pool or generic compute policy.
+
+Candidates use powers-of-two unit counts within the accepted limit/useful tile
+count and 1/2/4/8 SIMD lanes (one lane for the existing ordered reduction).
+These are a candidate search space, not a hard-coded host winner. Explicit
+vector interiors use checked full-vector extents. Scalar tail kernels cover
+every remaining element; periodic stencil edges read the original scalar input.
+No padding or out-of-bounds masked reads are used. Empty reductions write zero.
+
 The raw and staged adapters share the same launch function and kernels. Each
 unit processes up to 4096 consecutive elements with no barrier. The launch uses
-up to the whole visible CPU capacity in its cube dimension; CubeCL CPU distributes
+up to the selected CPU width in its cube dimension; CubeCL CPU distributes
 units to workers and each unit traverses its cubes. Optional `--units N` bounds
 primitive launch width within the same unchanged whole-process resource grant;
 it does not resize CubeCL's global pool. The final reduction is one unit.

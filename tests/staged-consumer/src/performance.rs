@@ -5,4 +5,6 @@ mod native;
 mod native_run;
 mod run;
 mod state;
+#[cfg(test)]
+mod tests;
 pub use run::run_performance;

@@ -18,6 +18,10 @@ pub(super) enum Kind {
     Sum,
     /// Periodic one-dimensional Laplacian.
     Stencil,
+    /// Three ordered additions fused into one memory pass and kernel.
+    Chain,
+    /// Identical ordered additions in three separate kernels.
+    SeparateChain,
 }
 
 /// Complete fixed representation/layout for one measurement case.
@@ -39,7 +43,9 @@ impl Spec {
     }
     /// Reduction scratch has one entry per block; other cases reserve one element.
     pub(super) fn partials(self) -> usize {
-        if self.kind == Kind::Sum {
+        if matches!(self.kind, Kind::Chain | Kind::SeparateChain) {
+            self.len
+        } else if self.kind == Kind::Sum {
             self.len.div_ceil(TILE)
         } else {
             1
@@ -63,6 +69,9 @@ impl Spec {
         match self.kind {
             Kind::Add => (0..self.len).map(|i| a(i) + 0.5).collect(),
             Kind::Sum => vec![(0..self.len).map(a).sum()],
+            Kind::Chain | Kind::SeparateChain => {
+                (0..self.len).map(|i| ((a(i) + 0.5) + 0.5) + 0.5).collect()
+            }
             Kind::Stencil => (0..self.len)
                 .map(|i| a((i + 1) % self.len) + a((i + self.len - 1) % self.len) - 2.0 * a(i))
                 .collect(),
@@ -115,7 +124,7 @@ pub(super) fn decode(spec: Spec, bytes: &[u8]) -> Vec<f64> {
 pub(super) struct State {
     /// Fixed binding compared by the compute contract after every step.
     spec: Spec,
-    /// Authoritative buffers, ordered as kernel::launch expects.
+    /// Authoritative buffers in the shared primitive launch order.
     buffers: Vec<Buffer>,
 }
 impl Value for State {
@@ -133,22 +142,26 @@ impl Value for State {
 }
 
 /// Resident arithmetic controller; does no element work in its Rust callback.
-struct Step;
+struct Step {
+    /// Immutable plan-local launch resolution, shared without sharing numerical state.
+    kernel: Arc<kernel::PreparedKernel>,
+}
 impl Transition<State> for Step {
     fn name(&self) -> &str {
         "performance-kernel"
     }
     fn prepare(&self, _: &PrepareContext<'_>, spec: &Spec) -> Result<PreparedTransition<State>> {
         let spec = *spec;
+        let kernel = Arc::clone(&self.kernel);
         Ok(PreparedTransition::new(
             move |context, value: &mut State| {
                 let buffers: Vec<_> = value.buffers.iter().collect();
-                // Every accessed buffer is declared. kernel::launch documents typed
+                // Every accessed buffer is declared. The launcher documents typed
                 // extents and disjoint output/scratch. No raw handle escapes the call.
                 unsafe {
                     context.launch(&buffers[..2], &buffers[2..], |client, input, output| {
                         let handles: Vec<_> = input.iter().chain(output).cloned().collect();
-                        kernel::launch(client, &handles, spec);
+                        kernel.execute(client, &handles, spec);
                         Ok(())
                     })
                 }
@@ -158,7 +171,11 @@ impl Transition<State> for Step {
 }
 
 /// Constructs a deferred launch description; no storage is allocated until initialize.
-pub(super) fn definition(spec: Spec, source: Arc<Source>) -> StatefulDefinition<State> {
+pub(super) fn definition(
+    spec: Spec,
+    source: Arc<Source>,
+    kernel: Arc<kernel::PreparedKernel>,
+) -> StatefulDefinition<State> {
     Definition::input(Input::deferred(spec, move |context| {
         let sizes = spec.sizes();
         Ok(State {
@@ -171,7 +188,7 @@ pub(super) fn definition(spec: Spec, source: Arc<Source>) -> StatefulDefinition<
             ],
         })
     }))
-    .with_transition(Step)
+    .with_transition(Step { kernel })
 }
 
 /// Raw CubeCL control with the same buffers, stream lifetime and completion rule.
@@ -184,17 +201,42 @@ pub(super) struct Raw {
     spec: Spec,
     /// Authoritative input/output/scratch handles.
     handles: Vec<Handle>,
+    /// Shared immutable launch choice; numerical buffers remain independent.
+    kernel: Arc<kernel::PreparedKernel>,
 }
 impl Raw {
+    /// Creates an explicitly configured correctness fixture before any dispatch.
+    #[cfg(test)]
+    pub(super) fn fixed(
+        client: Client,
+        stream: Stream,
+        spec: Spec,
+        source: &Source,
+        configuration: kernel::Configuration,
+    ) -> Self {
+        Self::new(
+            client,
+            stream,
+            spec,
+            source,
+            Arc::new(kernel::PreparedKernel::new(Some(configuration))),
+        )
+    }
     /// Allocates/uploads without compiling or executing arithmetic.
-    pub(super) fn new(client: Client, stream: Stream, spec: Spec, source: &Source) -> Self {
+    pub(super) fn new(
+        client: Client,
+        stream: Stream,
+        spec: Spec,
+        source: &Source,
+        kernel: Arc<kernel::PreparedKernel>,
+    ) -> Self {
         let handles = stream.enter(|| {
             let sizes = spec.sizes();
             let handles = vec![
                 client.create_from_slice(&source.a),
                 client.create_from_slice(&source.b),
-                client.empty(sizes[2]),
-                client.empty(sizes[3]),
+                client.empty(sizes[2].max(1)),
+                client.empty(sizes[3].max(1)),
             ];
             block_on(client.sync_buffers(handles.iter())).unwrap();
             handles
@@ -204,17 +246,21 @@ impl Raw {
             stream,
             spec,
             handles,
+            kernel,
         }
     }
     /// Executes the exact same kernels and checks every authoritative buffer.
     pub(super) fn execute(&mut self) {
         self.stream.enter(|| {
-            kernel::launch(&self.client, &self.handles, self.spec);
+            self.kernel.execute(&self.client, &self.handles, self.spec);
             block_on(self.client.sync_buffers(self.handles.iter())).unwrap();
         });
     }
     /// Returns the same owned host representation as the staged observation.
     pub(super) fn observe(&self) -> Vec<f64> {
+        if self.spec.output_len() == 0 {
+            return Vec::new();
+        }
         self.stream.enter(|| {
             let bytes = self
                 .client
@@ -224,5 +270,9 @@ impl Raw {
             block_on(self.client.sync_buffers(self.handles.iter())).unwrap();
             decode(self.spec, &bytes)
         })
+    }
+    /// Reports the immutable selection for equal-kernel comparison and provenance.
+    pub(super) fn configuration(&self) -> kernel::Configuration {
+        self.kernel.selected()
     }
 }

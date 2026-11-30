@@ -7,6 +7,10 @@ Separate [CPU performance measurements](docs/PERFORMANCE.md) retain raw samples,
 lifecycle costs and native references. They show workload-dependent throughput
 and fixed dispatch overhead; native-speed execution is not yet qualified.
 
+The [CPU primitive optimization follow-up](docs/CPU-OPTIMIZATION.md) demonstrates
+SIMD lowering, measured plan-local launch selection and ordered pointwise fusion
+through the existing API. Numerical policy stays with primitive authors.
+
 Public APIs are selected crate-root exports. Mathematical precision rules and
 physical models belong to consuming libraries. No numeric domain, Serde, Rayon or
 GPU runtime is required by the default definition-only build.

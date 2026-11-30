@@ -1,0 +1,111 @@
+{
+  "format": "staged.cpu-optimization-qualification.v1",
+  "source_base_revision": "d048405c6719109749ada64f49fd72d03785729c",
+  "source_identity": "Each final report contains exact executable source hashes verified against the final committed files and the release executable hash.",
+  "scope": "CPU primitive-author reference: plan-local latency selection, explicit SIMD and ordered pointwise fusion",
+  "public_compute_api_changed": false,
+  "compute_library_source_changed": false,
+  "existing_pip_numerical_source_changed": false,
+  "new_dependencies": 0,
+  "final_runs": [
+    "final-01",
+    "final-02"
+  ],
+  "final_exact_output_checks": 360,
+  "integration_and_documentation_checks": 31,
+  "focused_kernel_checks": 3,
+  "variant_output_comparisons": 1632,
+  "ieee_rounding_output_comparisons": 16,
+  "old_numerical_assets_verified": 19,
+  "baseline_manifest_sha256": "d9fefe47b39c187bc59be5fb803941d06dd284dc13d75c0a549a0dd5bc537d14",
+  "baseline_performance_assets_unchanged": true,
+  "performance_acceptance": "Improvements verified; universal native-speed/zero-cost acceptance remains open. Large f64 addition, tiny-call latency, tuning variability and first-dispatch calibration cost remain limits.",
+  "diagnostics": {
+    "run-01": "Rejected CubeCL native tuner pilot with stream mismatch.",
+    "run-02": "Rejected CubeCL native tuner pilot after stream preservation; device-thread rankings still failed to predict ordinary CPU latency."
+  },
+  "files": {
+    "final-01.json.gz": {
+      "sha256": "21da3788e3d8a6267f767073e0ec584f1b45fd9bc2ae7d44367305a67bc81bb2",
+      "bytes": 44362,
+      "content_sha256": "52cba96c323e3facdb0233a9a4ed3f69454d9a7b0469eb4b3ec04e063766092c",
+      "uncompressed_bytes": 179000
+    },
+    "final-02.json.gz": {
+      "sha256": "511723ae1a4ebddf1dfc423486f6f94d360718204695bef70d9fd604fb0aafd2",
+      "bytes": 44080,
+      "content_sha256": "f2cbaf5c21553dc80ed507c8abcd817398e7545aac495390601ee5fb093cabe0",
+      "uncompressed_bytes": 178657
+    },
+    "run-01.json.gz": {
+      "sha256": "828c52019252bd2252b2ee08d39844e6426aa1bf561a699c9b8a6b48b66f6b77",
+      "bytes": 29935,
+      "content_sha256": "ea9ea936a2c07b741957a46060581277feda400fdcd3d9facfb9943c3e28e716",
+      "uncompressed_bytes": 107251
+    },
+    "run-02.json.gz": {
+      "sha256": "fb0cdb174f3815235c291268db40c52395179432342597566775f1590fb2ea6c",
+      "bytes": 29689,
+      "content_sha256": "14f2ac978556d9e6f49f8255f5d88eb39b0aeb4f459b33921cfc64040a19b866",
+      "uncompressed_bytes": 106236
+    },
+    "clippy.log.gz": {
+      "sha256": "24f15cf55e08bdb1ce7c049ba446ff4d2f4dfc9a5c64de7a33af5134c2483962",
+      "bytes": 173,
+      "content_sha256": "c94dda9779590f96ca1a0f63a2d9334c31c4afc52d9f55e2d2f5de6ab2f18d8c",
+      "uncompressed_bytes": 195
+    },
+    "integration.log.gz": {
+      "sha256": "4b138dca8ea97cf5da151adf93db4928fdb10226a22a745c1b5f5a5e6e49c4aa",
+      "bytes": 1286,
+      "content_sha256": "b3caa4ec5c3653dc0afc474c32239f6056478d31ea66a89976fdf1491c49ae01",
+      "uncompressed_bytes": 4109
+    },
+    "simd-tests.log.gz": {
+      "sha256": "fe1586d9bc53ef31ef766d81fa625cad883bf2cea7304f7013ef091e4ee35072",
+      "bytes": 411,
+      "content_sha256": "ef48e3941475224498a64088305232fdd4c2b828859446e050dd78fb41d6c658",
+      "uncompressed_bytes": 676
+    },
+    "build-release.log.gz": {
+      "sha256": "03c35231edd074164c7956befebff40aabbcbfcccc9ecfc2f53f9b6d3157493b",
+      "bytes": 164,
+      "content_sha256": "769a4d4bdb4f87ada62a3399d30b92ab52f75d6281e47aa2744a4d85a49e420b",
+      "uncompressed_bytes": 186
+    },
+    "format.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "bytes": 20,
+      "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "uncompressed_bytes": 0
+    },
+    "cpu-dependencies.log.gz": {
+      "sha256": "e258a31c351cca53d6beb3b79d79495f994586de055346c1c4dd77611cb6db4f",
+      "bytes": 1967,
+      "content_sha256": "857d70a5244644d0e61cef0c7ed7c98417be06a72b58e01f8acca1ab82eef571",
+      "uncompressed_bytes": 8763
+    },
+    "default-dependencies.log.gz": {
+      "sha256": "b8ae5802e526cff3458a7c8fbd0c137fa5381d81e3b521f091186aadecefb30b",
+      "bytes": 111,
+      "content_sha256": "2b17fb31b44c2cf897ed033b3532ac7580b470530226e03770514da738acc09e",
+      "uncompressed_bytes": 109
+    },
+    "frozen.log.gz": {
+      "sha256": "47326bad75e9cc39a6a5d56b03b9b66a15b992dddcd7e545ad291d7b33612ed1",
+      "bytes": 82,
+      "content_sha256": "e9231daba2e0bce5e801f5b7e9eb0c462658e78a330ad68693e1177e4b319de5",
+      "uncompressed_bytes": 64
+    },
+    "comparison.json": {
+      "sha256": "b2ce00fcf05645ee47fd6c28073672b40b6ff584bcbaaced32dd39dbbdc80fe8",
+      "bytes": 14574
+    }
+  },
+  "cleanup": {
+    "generated_runners_removed": 10,
+    "unique_runner_bytes_removed": 3366408776,
+    "incremental_bytes_removed": 667510089,
+    "release_benchmark_and_reusable_cpu_llvm_dependencies_preserved": true
+  }
+}

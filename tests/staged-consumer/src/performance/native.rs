@@ -16,7 +16,7 @@ impl Native {
             ($ty:ty, $profile:expr) => {{
                 let values: Vec<$ty> = (0..spec.len).map(|i| (i % 16) as $ty * 0.125).collect();
                 match spec.kind {
-                    Kind::Add => {
+                    Kind::Add | Kind::Chain | Kind::SeparateChain => {
                         let a = Tensor::from_values(&[spec.len], Backend::Dense, values).unwrap();
                         let b = Tensor::from_values(
                             &[spec.len],
@@ -25,12 +25,18 @@ impl Native {
                         )
                         .unwrap();
                         let mut out = Tensor::<$ty>::zeros(&[spec.len], Backend::Dense).unwrap();
+                        let mut scratch =
+                            Tensor::<$ty>::zeros(&[spec.len], Backend::Dense).unwrap();
                         Self {
                             work: Box::new(move |observe| {
                                 if observe {
                                     Some(out.values().map(|v| v as f64).collect())
                                 } else {
                                     a.add_into(black_box(&b), black_box(&mut out)).unwrap();
+                                    if spec.kind != Kind::Add {
+                                        out.add_into(&b, &mut scratch).unwrap();
+                                        scratch.add_into(&b, &mut out).unwrap();
+                                    }
                                     None
                                 }
                             }),

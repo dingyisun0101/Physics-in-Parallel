@@ -145,3 +145,23 @@ regress on other workloads and small calls have measurable dispatch overhead.
 The result does not establish universal native-speed execution or a zero-cost
 per-call contract. No math implementation, CUDA execution, stress test or release
 was added. Numerical library source and compute implementation are unchanged.
+
+## CPU primitive optimization
+
+The external consumer now supplies explicit SIMD interiors/scalar tails, measured
+plan-local CPU launch selection, and equivalent fused/separate ordered-addition
+chains. The generic compute API and implementation remain unchanged, with zero
+default dependencies and no numerical/native fallback or extra worker pool.
+
+Both final 30-case runs passed all 180 exact output checks. Three new integrated
+kernel checks cover 1,632 variant output comparisons, precision-sensitive IEEE
+rounding, periodic/tile/vector tails, independent instances and payload release.
+The complete selection now contains 31 core/public CPU/Workflow/documentation
+checks. Strict Clippy and frozen-asset verification also pass. Final verification
+logs and source identities are retained with the
+[optimization report](CPU-OPTIMIZATION.md).
+
+Large stencils and ordered fusion improved materially. Native-speed acceptance
+remains incomplete: large f64 addition, small-call latency, calibration variability
+and first-dispatch cost remain explicit limits. The helper is a primitive-author
+reference, not a new default numerical policy in compute or a public math API.

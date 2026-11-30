@@ -52,7 +52,13 @@ pub(super) fn run() {
         .unwrap();
     let mut cases = Vec::new();
     for precision in [Precision::F32, Precision::F64] {
-        for kind in [Kind::Add, Kind::Sum, Kind::Stencil] {
+        for kind in [
+            Kind::Add,
+            Kind::Sum,
+            Kind::Stencil,
+            Kind::Chain,
+            Kind::SeparateChain,
+        ] {
             for len in [256, 65_536, 1_048_576] {
                 let spec = Spec {
                     len,

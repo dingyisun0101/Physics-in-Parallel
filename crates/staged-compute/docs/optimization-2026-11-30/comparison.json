@@ -1,0 +1,489 @@
+{
+  "format": "staged.cpu-optimization-comparison.v1",
+  "baseline_file": "crates/staged-compute/docs/performance-2026-11-30/final-units-8.json.gz",
+  "baseline_sha256": "b53a835c717b5e16c579b9ea7acabceab610528d5abea44ccadeecf58cd45467",
+  "runs": {
+    "final-01": {
+      "baseline_cases": [
+        {
+          "name": "Add/F32/256",
+          "baseline_staged_ns": 5726.875,
+          "optimized_staged_ns": 8469.40625,
+          "baseline_over_optimized": 0.6761837643577435,
+          "current_native_ns": 25.03125,
+          "configuration": {
+            "units": 1,
+            "lanes": 1
+          }
+        },
+        {
+          "name": "Add/F32/65536",
+          "baseline_staged_ns": 26865.625,
+          "optimized_staged_ns": 11045.125,
+          "baseline_over_optimized": 2.4323513767386062,
+          "current_native_ns": 18140.5,
+          "configuration": {
+            "units": 2,
+            "lanes": 8
+          }
+        },
+        {
+          "name": "Add/F32/1048576",
+          "baseline_staged_ns": 28180.875,
+          "optimized_staged_ns": 30387.75,
+          "baseline_over_optimized": 0.9273761630920354,
+          "current_native_ns": 41830.5,
+          "configuration": {
+            "units": 8,
+            "lanes": 8
+          }
+        },
+        {
+          "name": "Sum/F32/256",
+          "baseline_staged_ns": 10175.5,
+          "optimized_staged_ns": 7545.5625,
+          "baseline_over_optimized": 1.3485409470798233,
+          "current_native_ns": 65.625,
+          "configuration": {
+            "units": 1,
+            "lanes": 1
+          }
+        },
+        {
+          "name": "Sum/F32/65536",
+          "baseline_staged_ns": 15224.25,
+          "optimized_staged_ns": 14712.875,
+          "baseline_over_optimized": 1.0347569730593102,
+          "current_native_ns": 25177.625,
+          "configuration": {
+            "units": 8,
+            "lanes": 1
+          }
+        },
+        {
+          "name": "Sum/F32/1048576",
+          "baseline_staged_ns": 63352.25,
+          "optimized_staged_ns": 62697.49999999999,
+          "baseline_over_optimized": 1.010443000119622,
+          "current_native_ns": 404390.5,
+          "configuration": {
+            "units": 8,
+            "lanes": 1
+          }
+        },
+        {
+          "name": "Stencil/F32/256",
+          "baseline_staged_ns": 7661.34375,
+          "optimized_staged_ns": 5991.78125,
+          "baseline_over_optimized": 1.278642098290888,
+          "current_native_ns": 69.15625,
+          "configuration": {
+            "units": 1,
+            "lanes": 8
+          }
+        },
+        {
+          "name": "Stencil/F32/65536",
+          "baseline_staged_ns": 14313.625,
+          "optimized_staged_ns": 9463.0,
+          "baseline_over_optimized": 1.5125885025890309,
+          "current_native_ns": 13163.875,
+          "configuration": {
+            "units": 4,
+            "lanes": 8
+          }
+        },
+        {
+          "name": "Stencil/F32/1048576",
+          "baseline_staged_ns": 95874.875,
+          "optimized_staged_ns": 30418.0,
+          "baseline_over_optimized": 3.151912518903281,
+          "current_native_ns": 48009.75,
+          "configuration": {
+            "units": 8,
+            "lanes": 8
+          }
+        },
+        {
+          "name": "Add/F64/256",
+          "baseline_staged_ns": 5826.375,
+          "optimized_staged_ns": 6060.6875,
+          "baseline_over_optimized": 0.9613389570077652,
+          "current_native_ns": 43.71875,
+          "configuration": {
+            "units": 1,
+            "lanes": 8
+          }
+        },
+        {
+          "name": "Add/F64/65536",
+          "baseline_staged_ns": 10772.375,
+          "optimized_staged_ns": 11822.5,
+          "baseline_over_optimized": 0.9111757242545993,
+          "current_native_ns": 23718.375,
+          "configuration": {
+            "units": 8,
+            "lanes": 8
+          }
+        },
+        {
+          "name": "Add/F64/1048576",
+          "baseline_staged_ns": 113698.5,
+          "optimized_staged_ns": 111540.125,
+          "baseline_over_optimized": 1.019350659684127,
+          "current_native_ns": 79980.875,
+          "configuration": {
+            "units": 8,
+            "lanes": 8
+          }
+        },
+        {
+          "name": "Sum/F64/256",
+          "baseline_staged_ns": 7837.34375,
+          "optimized_staged_ns": 7875.78125,
+          "baseline_over_optimized": 0.9951195317924809,
+          "current_native_ns": 65.8125,
+          "configuration": {
+            "units": 1,
+            "lanes": 1
+          }
+        },
+        {
+          "name": "Sum/F64/65536",
+          "baseline_staged_ns": 15551.250000000002,
+          "optimized_staged_ns": 16211.499999999998,
+          "baseline_over_optimized": 0.9592727384881106,
+          "current_native_ns": 25207.25,
+          "configuration": {
+            "units": 8,
+            "lanes": 1
+          }
+        },
+        {
+          "name": "Sum/F64/1048576",
+          "baseline_staged_ns": 63688.24999999999,
+          "optimized_staged_ns": 64255.75,
+          "baseline_over_optimized": 0.9911681055780999,
+          "current_native_ns": 404520.625,
+          "configuration": {
+            "units": 8,
+            "lanes": 1
+          }
+        },
+        {
+          "name": "Stencil/F64/256",
+          "baseline_staged_ns": 5439.3125,
+          "optimized_staged_ns": 7225.3125,
+          "baseline_over_optimized": 0.7528134596254488,
+          "current_native_ns": 100.0625,
+          "configuration": {
+            "units": 1,
+            "lanes": 1
+          }
+        },
+        {
+          "name": "Stencil/F64/65536",
+          "baseline_staged_ns": 16707.0,
+          "optimized_staged_ns": 11939.0,
+          "baseline_over_optimized": 1.3993634307730967,
+          "current_native_ns": 15063.125,
+          "configuration": {
+            "units": 8,
+            "lanes": 8
+          }
+        },
+        {
+          "name": "Stencil/F64/1048576",
+          "baseline_staged_ns": 124220.50000000001,
+          "optimized_staged_ns": 51166.25,
+          "baseline_over_optimized": 2.4277819851953195,
+          "current_native_ns": 92127.75,
+          "configuration": {
+            "units": 8,
+            "lanes": 8
+          }
+        }
+      ],
+      "fusion_cases": [
+        {
+          "name": "Chain/F32/256",
+          "fused_ns": 5963.4375,
+          "separate_ns": 14467.375,
+          "separate_over_fused": 2.4260126814442176
+        },
+        {
+          "name": "Chain/F32/65536",
+          "fused_ns": 11153.625,
+          "separate_ns": 25485.875,
+          "separate_over_fused": 2.2849858229947664
+        },
+        {
+          "name": "Chain/F32/1048576",
+          "fused_ns": 29409.875,
+          "separate_ns": 261863.5,
+          "separate_over_fused": 8.903931077571734
+        },
+        {
+          "name": "Chain/F64/256",
+          "fused_ns": 7242.5625,
+          "separate_ns": 12584.84375,
+          "separate_over_fused": 1.7376230788481286
+        },
+        {
+          "name": "Chain/F64/65536",
+          "fused_ns": 12020.625,
+          "separate_ns": 74429.375,
+          "separate_over_fused": 6.1918057505329385
+        },
+        {
+          "name": "Chain/F64/1048576",
+          "fused_ns": 114394.75,
+          "separate_ns": 752195.125,
+          "separate_over_fused": 6.575433968779161
+        }
+      ],
+      "exact_checks": 180
+    },
+    "final-02": {
+      "baseline_cases": [
+        {
+          "name": "Add/F32/256",
+          "baseline_staged_ns": 5726.875,
+          "optimized_staged_ns": 8545.09375,
+          "baseline_over_optimized": 0.6701945195159503,
+          "current_native_ns": 25.09375,
+          "configuration": {
+            "units": 1,
+            "lanes": 1
+          }
+        },
+        {
+          "name": "Add/F32/65536",
+          "baseline_staged_ns": 26865.625,
+          "optimized_staged_ns": 11160.625,
+          "baseline_over_optimized": 2.4071792574340596,
+          "current_native_ns": 14785.75,
+          "configuration": {
+            "units": 2,
+            "lanes": 8
+          }
+        },
+        {
+          "name": "Add/F32/1048576",
+          "baseline_staged_ns": 28180.875,
+          "optimized_staged_ns": 30499.75,
+          "baseline_over_optimized": 0.9239706882843302,
+          "current_native_ns": 39549.25,
+          "configuration": {
+            "units": 8,
+            "lanes": 8
+          }
+        },
+        {
+          "name": "Sum/F32/256",
+          "baseline_staged_ns": 10175.5,
+          "optimized_staged_ns": 7657.375000000001,
+          "baseline_over_optimized": 1.3288496384204769,
+          "current_native_ns": 65.59375,
+          "configuration": {
+            "units": 1,
+            "lanes": 1
+          }
+        },
+        {
+          "name": "Sum/F32/65536",
+          "baseline_staged_ns": 15224.25,
+          "optimized_staged_ns": 15977.374999999998,
+          "baseline_over_optimized": 0.9528630328824355,
+          "current_native_ns": 25178.875,
+          "configuration": {
+            "units": 8,
+            "lanes": 1
+          }
+        },
+        {
+          "name": "Sum/F32/1048576",
+          "baseline_staged_ns": 63352.25,
+          "optimized_staged_ns": 65642.75,
+          "baseline_over_optimized": 0.9651065806962689,
+          "current_native_ns": 404101.125,
+          "configuration": {
+            "units": 16,
+            "lanes": 1
+          }
+        },
+        {
+          "name": "Stencil/F32/256",
+          "baseline_staged_ns": 7661.34375,
+          "optimized_staged_ns": 6199.75,
+          "baseline_over_optimized": 1.2357504334852212,
+          "current_native_ns": 69.3125,
+          "configuration": {
+            "units": 1,
+            "lanes": 4
+          }
+        },
+        {
+          "name": "Stencil/F32/65536",
+          "baseline_staged_ns": 14313.625,
+          "optimized_staged_ns": 12442.875,
+          "baseline_over_optimized": 1.1503470861838603,
+          "current_native_ns": 13018.25,
+          "configuration": {
+            "units": 8,
+            "lanes": 8
+          }
+        },
+        {
+          "name": "Stencil/F32/1048576",
+          "baseline_staged_ns": 95874.875,
+          "optimized_staged_ns": 24074.625,
+          "baseline_over_optimized": 3.9824036719159697,
+          "current_native_ns": 47324.625,
+          "configuration": {
+            "units": 8,
+            "lanes": 8
+          }
+        },
+        {
+          "name": "Add/F64/256",
+          "baseline_staged_ns": 5826.375,
+          "optimized_staged_ns": 7488.15625,
+          "baseline_over_optimized": 0.7780787159723063,
+          "current_native_ns": 45.9375,
+          "configuration": {
+            "units": 1,
+            "lanes": 1
+          }
+        },
+        {
+          "name": "Add/F64/65536",
+          "baseline_staged_ns": 10772.375,
+          "optimized_staged_ns": 12065.125,
+          "baseline_over_optimized": 0.8928523326529978,
+          "current_native_ns": 14052.875,
+          "configuration": {
+            "units": 8,
+            "lanes": 8
+          }
+        },
+        {
+          "name": "Add/F64/1048576",
+          "baseline_staged_ns": 113698.5,
+          "optimized_staged_ns": 117976.0,
+          "baseline_over_optimized": 0.9637426256187699,
+          "current_native_ns": 76403.125,
+          "configuration": {
+            "units": 8,
+            "lanes": 4
+          }
+        },
+        {
+          "name": "Sum/F64/256",
+          "baseline_staged_ns": 7837.34375,
+          "optimized_staged_ns": 7582.78125,
+          "baseline_over_optimized": 1.033571125370391,
+          "current_native_ns": 65.5,
+          "configuration": {
+            "units": 1,
+            "lanes": 1
+          }
+        },
+        {
+          "name": "Sum/F64/65536",
+          "baseline_staged_ns": 15551.250000000002,
+          "optimized_staged_ns": 13902.5,
+          "baseline_over_optimized": 1.1185937780974646,
+          "current_native_ns": 25203.0,
+          "configuration": {
+            "units": 8,
+            "lanes": 1
+          }
+        },
+        {
+          "name": "Sum/F64/1048576",
+          "baseline_staged_ns": 63688.24999999999,
+          "optimized_staged_ns": 63133.375,
+          "baseline_over_optimized": 1.0087889329534496,
+          "current_native_ns": 404518.875,
+          "configuration": {
+            "units": 8,
+            "lanes": 1
+          }
+        },
+        {
+          "name": "Stencil/F64/256",
+          "baseline_staged_ns": 5439.3125,
+          "optimized_staged_ns": 5798.875,
+          "baseline_over_optimized": 0.937994438576448,
+          "current_native_ns": 99.4375,
+          "configuration": {
+            "units": 1,
+            "lanes": 8
+          }
+        },
+        {
+          "name": "Stencil/F64/65536",
+          "baseline_staged_ns": 16707.0,
+          "optimized_staged_ns": 10271.125,
+          "baseline_over_optimized": 1.6265988389782036,
+          "current_native_ns": 13746.875,
+          "configuration": {
+            "units": 8,
+            "lanes": 8
+          }
+        },
+        {
+          "name": "Stencil/F64/1048576",
+          "baseline_staged_ns": 124220.50000000001,
+          "optimized_staged_ns": 51848.375,
+          "baseline_over_optimized": 2.395841721172554,
+          "current_native_ns": 82031.875,
+          "configuration": {
+            "units": 8,
+            "lanes": 8
+          }
+        }
+      ],
+      "fusion_cases": [
+        {
+          "name": "Chain/F32/256",
+          "fused_ns": 6054.0,
+          "separate_ns": 13039.375,
+          "separate_over_fused": 2.1538445655764784
+        },
+        {
+          "name": "Chain/F32/65536",
+          "fused_ns": 8607.125,
+          "separate_ns": 25842.625,
+          "separate_over_fused": 3.0024688847902175
+        },
+        {
+          "name": "Chain/F32/1048576",
+          "fused_ns": 29168.5,
+          "separate_ns": 251989.0,
+          "separate_over_fused": 8.639079829267875
+        },
+        {
+          "name": "Chain/F64/256",
+          "fused_ns": 5857.8125,
+          "separate_ns": 12563.46875,
+          "separate_over_fused": 2.1447372632702053
+        },
+        {
+          "name": "Chain/F64/65536",
+          "fused_ns": 12196.0,
+          "separate_ns": 74187.5,
+          "separate_over_fused": 6.082937028533945
+        },
+        {
+          "name": "Chain/F64/1048576",
+          "fused_ns": 113377.375,
+          "separate_ns": 613615.5,
+          "separate_over_fused": 5.412151233877129
+        }
+      ],
+      "exact_checks": 180
+    }
+  }
+}
