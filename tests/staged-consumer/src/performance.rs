@@ -1,4 +1,5 @@
 //! Opt-in equal-kernel and native CPU measurements. See docs/contract.md.
+mod diagnostic;
 mod kernel;
 mod measurement;
 mod native;

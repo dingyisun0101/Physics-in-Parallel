@@ -1,0 +1,102 @@
+{
+  "format": "staged.cpu-cache-diagnostic-evidence.v1",
+  "source_base": "ff70b95",
+  "scope": "Test-owned CPU measurement fixture; no numerical kernel, production API or dependency changes.",
+  "experiments": {
+    "matrix": {
+      "archive": "matrix.json.gz",
+      "sha256": "91cfb0a25d65bdfcc2a6dbddd9d34997ae4e294361b7ba698fc4aca501e28036",
+      "completed_cases": 210,
+      "exact_checks": 588,
+      "source_unchanged_during_run": true,
+      "counter_probe_returncode": 1
+    },
+    "stencil": {
+      "archive": "stencil.json.gz",
+      "sha256": "7f2c6feeb9a2d8c55b2d1fad99c97d97d4ef6799b2ba62d9a44cc8f956636cea",
+      "completed_cases": 30,
+      "exact_checks": 84,
+      "source_unchanged_during_run": true,
+      "counter_probe_returncode": 1
+    },
+    "long-batch": {
+      "archive": "long-batch.json.gz",
+      "sha256": "0f40825e96fcf722faf6f6463c5c37a9d09536315f76e0312eb02e349c5e9475",
+      "completed_cases": 15,
+      "exact_checks": 42,
+      "source_unchanged_during_run": true,
+      "counter_probe_returncode": 1
+    },
+    "smoke": {
+      "archive": "smoke.json.gz",
+      "sha256": "4193cc0fb998bf632abc4c01d763de8f474e762f665f38b1b239659a0e74e1ad",
+      "completed_cases": 30,
+      "exact_checks": 84,
+      "source_unchanged_during_run": true,
+      "counter_probe_returncode": 1
+    }
+  },
+  "completed_cases": 285,
+  "exact_checks": 798,
+  "consumer_tests_passed": 19,
+  "frozen_assets_unchanged": 19,
+  "limitations": [
+    "Hardware cache counters unavailable: kernel perf_event_paranoid=4; ordinary perf probe denied. No machine permissions/policy changed.",
+    "Cache pressure is supported by isolated/paired, footprint and batch-size controls; no direct hardware cache-miss counts.",
+    "Ranges are process medians, not confidence intervals. Fresh-process CPU scheduling/frequency variability remains visible.",
+    "Fixed 8-unit/8-lane primitive launch is a controlled comparison, not a guarantee of optimal lowering at every size.",
+    "At 2097152 f64 elements the isolated staged path still has a measured native-reference regression.",
+    "Historical performance and numerical baseline files are unchanged."
+  ],
+  "files_sha256": {
+    "build-release.log.gz": "ff0e29b605d7ec7ce3223c2f8f9c79cd426bcfa99653807bb9b1df8c2d88142f",
+    "clippy.log.gz": "af7c2bcf41b6222e7301cbb68f45124a19c41257c0058b795f8132de3bb178f3",
+    "comparison.json": "b4259b4ebc44f50346fe839c114a4e206a8e98112b16370c051a268c13a69258",
+    "consumer-tests.log.gz": "1168cf8ceb39c0a15ea00e90895f68c30a56f4997ad2000401d91ca111e493c8",
+    "format.log.gz": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+    "frozen.log.gz": "47326bad75e9cc39a6a5d56b03b9b66a15b992dddcd7e545ad291d7b33612ed1",
+    "long-batch.json.gz": "0f40825e96fcf722faf6f6463c5c37a9d09536315f76e0312eb02e349c5e9475",
+    "matrix.json.gz": "91cfb0a25d65bdfcc2a6dbddd9d34997ae4e294361b7ba698fc4aca501e28036",
+    "smoke.json.gz": "4193cc0fb998bf632abc4c01d763de8f474e762f665f38b1b239659a0e74e1ad",
+    "stencil.json.gz": "7f2c6feeb9a2d8c55b2d1fad99c97d97d4ef6799b2ba62d9a44cc8f956636cea"
+  },
+  "cleanup": {
+    "removed": [
+      {
+        "path": "target/staged-build/debug/deps/staged_consumer-69479384adb00034",
+        "bytes": 429727336
+      },
+      {
+        "path": "target/staged-build/debug/incremental",
+        "bytes": 73290346
+      },
+      {
+        "path": "target/cache-diagnostic-smoke",
+        "bytes": 119398
+      },
+      {
+        "path": "target/cache-diagnostic-matrix",
+        "bytes": 821436
+      },
+      {
+        "path": "target/cache-diagnostic-stencil",
+        "bytes": 145800
+      },
+      {
+        "path": "target/cache-diagnostic-long-batch",
+        "bytes": 90626
+      },
+      {
+        "path": "tests/staged-consumer/__pycache__/performance.cpython-313.pyc",
+        "bytes": 9883
+      },
+      {
+        "path": "tests/staged-consumer/__pycache__/cache_diagnostic.cpython-313.pyc",
+        "bytes": 8715
+      }
+    ],
+    "removed_bytes": 504213540,
+    "preserved": "Release diagnostic binary, reusable CPU/LLVM dependency cache, frozen baselines, all versioned evidence."
+  },
+  "relevant_environment_after_run": {}
+}

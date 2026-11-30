@@ -1,5 +1,11 @@
 # CPU primitive optimization
 
+The subsequent [cache diagnostic](CPU-CACHE-DIAGNOSTIC.md) qualifies the
+one-million-element f64 addition result below: isolated staged/native execution
+is comparable, while alternating independent buffer sets produces a substantial
+penalty. The historical measurements below remain unchanged. A larger isolated
+f64 working set still trails native.
+
 This round implements CPU launch selection, explicit SIMD stencil/pointwise
 kernels, and an ordered pointwise fusion example in the external primitive-author
 consumer. The generic compute crate, its public API and existing PiP numerical

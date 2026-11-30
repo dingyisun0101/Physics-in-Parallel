@@ -84,3 +84,31 @@ backend implementations, upstream pools, JIT and caches. Native-only totals are
 recorded separately. Backend totals do not isolate raw from staged and are not
 hard memory limits.
 The wrapper must retain source/build/hardware/invocation identity alongside JSON.
+
+## Isolated cache diagnostic
+
+`cache_diagnostic.py` invokes the same release binary with `--diagnostic` in a
+fresh process for each operation, precision, length and resident implementation
+set. It uses the existing raw, staged and native adapters and the existing
+addition/stencil kernels. It introduces no production API or numerical change.
+All Rust-runner controls are explicit in each saved command. Fixed units/lanes
+avoid launch selection as a confounder; these are experimental controls, not new
+primitive defaults. No source packing, allocation, observation, JIT or tuning is
+inside the measured batches.
+
+Isolated modes keep exactly one measured object. `raw-staged` keeps independent
+raw and staged buffers; `native-pair` keeps two native objects. After initial
+exact verification each object receives the same number of completed warmups.
+Paired modes rotate the first measured object each round and execute one full
+batch before changing objects, matching the historical alternating arrangement.
+Every retained batch mean is saved; process order also rotates across repeats.
+Initial/final exact checks and return of charged staged payload to zero are
+required in every successful process. Native modes initialize no CubeCL client.
+
+The active-array footprint counts only arrays accessed by the kernels: three
+per addition object (two inputs/output), two per stencil object (input/output).
+It excludes allocated but unused arrays and all other process state. Comparing
+this footprint with cache capacity suggests a mechanism but is not a hardware
+cache-miss measurement. The evidence records an ordinary `perf stat` capability
+probe and its failure reason when counters are unavailable. The runner never
+changes affinity, governors, system perf permissions or resource grants.

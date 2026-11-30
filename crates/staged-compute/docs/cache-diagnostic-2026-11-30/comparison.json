@@ -1,0 +1,3929 @@
+[
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 65536,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-65536-native",
+        "instance": 0,
+        "median_ns": 12095.625
+      },
+      {
+        "process": "02-add-f32-65536-native",
+        "instance": 0,
+        "median_ns": 14619.625
+      },
+      {
+        "process": "03-add-f32-65536-native",
+        "instance": 0,
+        "median_ns": 14057.0
+      }
+    ],
+    "min_median_ns": 12095.625,
+    "max_median_ns": 14619.625,
+    "median_of_medians_ns": 14057.0
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 65536,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-65536-raw",
+        "instance": 0,
+        "median_ns": 42199.75
+      },
+      {
+        "process": "02-add-f32-65536-raw",
+        "instance": 0,
+        "median_ns": 42985.5
+      },
+      {
+        "process": "03-add-f32-65536-raw",
+        "instance": 0,
+        "median_ns": 40522.125
+      }
+    ],
+    "min_median_ns": 40522.125,
+    "max_median_ns": 42985.5,
+    "median_of_medians_ns": 42199.75
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 65536,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-65536-staged",
+        "instance": 0,
+        "median_ns": 44003.75
+      },
+      {
+        "process": "02-add-f32-65536-staged",
+        "instance": 0,
+        "median_ns": 44063.375
+      },
+      {
+        "process": "03-add-f32-65536-staged",
+        "instance": 0,
+        "median_ns": 43539.875
+      }
+    ],
+    "min_median_ns": 43539.875,
+    "max_median_ns": 44063.375,
+    "median_of_medians_ns": 44003.75
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 65536,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-65536-raw-staged",
+        "instance": 0,
+        "median_ns": 42380.25
+      },
+      {
+        "process": "02-add-f32-65536-raw-staged",
+        "instance": 0,
+        "median_ns": 10413.375
+      },
+      {
+        "process": "03-add-f32-65536-raw-staged",
+        "instance": 0,
+        "median_ns": 11417.625
+      }
+    ],
+    "min_median_ns": 10413.375,
+    "max_median_ns": 42380.25,
+    "median_of_medians_ns": 11417.625
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 65536,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-65536-raw-staged",
+        "instance": 1,
+        "median_ns": 43511.125
+      },
+      {
+        "process": "02-add-f32-65536-raw-staged",
+        "instance": 1,
+        "median_ns": 11870.75
+      },
+      {
+        "process": "03-add-f32-65536-raw-staged",
+        "instance": 1,
+        "median_ns": 12799.25
+      }
+    ],
+    "min_median_ns": 11870.75,
+    "max_median_ns": 43511.125,
+    "median_of_medians_ns": 12799.25
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 65536,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-65536-native-pair",
+        "instance": 0,
+        "median_ns": 13216.75
+      },
+      {
+        "process": "01-add-f32-65536-native-pair",
+        "instance": 1,
+        "median_ns": 12608.125
+      },
+      {
+        "process": "02-add-f32-65536-native-pair",
+        "instance": 0,
+        "median_ns": 13088.5
+      },
+      {
+        "process": "02-add-f32-65536-native-pair",
+        "instance": 1,
+        "median_ns": 13238.125
+      },
+      {
+        "process": "03-add-f32-65536-native-pair",
+        "instance": 0,
+        "median_ns": 13001.375
+      },
+      {
+        "process": "03-add-f32-65536-native-pair",
+        "instance": 1,
+        "median_ns": 12787.375
+      }
+    ],
+    "min_median_ns": 12608.125,
+    "max_median_ns": 13238.125,
+    "median_of_medians_ns": 13044.9375
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 262144,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-262144-native",
+        "instance": 0,
+        "median_ns": 17725.875
+      },
+      {
+        "process": "02-add-f32-262144-native",
+        "instance": 0,
+        "median_ns": 16887.25
+      },
+      {
+        "process": "03-add-f32-262144-native",
+        "instance": 0,
+        "median_ns": 16985.25
+      }
+    ],
+    "min_median_ns": 16887.25,
+    "max_median_ns": 17725.875,
+    "median_of_medians_ns": 16985.25
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 262144,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-262144-raw",
+        "instance": 0,
+        "median_ns": 44194.25
+      },
+      {
+        "process": "02-add-f32-262144-raw",
+        "instance": 0,
+        "median_ns": 43607.875
+      },
+      {
+        "process": "03-add-f32-262144-raw",
+        "instance": 0,
+        "median_ns": 42409.875
+      }
+    ],
+    "min_median_ns": 42409.875,
+    "max_median_ns": 44194.25,
+    "median_of_medians_ns": 43607.875
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 262144,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-262144-staged",
+        "instance": 0,
+        "median_ns": 45708.375
+      },
+      {
+        "process": "02-add-f32-262144-staged",
+        "instance": 0,
+        "median_ns": 45958.875
+      },
+      {
+        "process": "03-add-f32-262144-staged",
+        "instance": 0,
+        "median_ns": 13603.75
+      }
+    ],
+    "min_median_ns": 13603.75,
+    "max_median_ns": 45958.875,
+    "median_of_medians_ns": 45708.375
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 262144,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-262144-raw-staged",
+        "instance": 0,
+        "median_ns": 44031.625
+      },
+      {
+        "process": "02-add-f32-262144-raw-staged",
+        "instance": 0,
+        "median_ns": 43800.5
+      },
+      {
+        "process": "03-add-f32-262144-raw-staged",
+        "instance": 0,
+        "median_ns": 11870.875
+      }
+    ],
+    "min_median_ns": 11870.875,
+    "max_median_ns": 44031.625,
+    "median_of_medians_ns": 43800.5
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 262144,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-262144-raw-staged",
+        "instance": 1,
+        "median_ns": 45027.75
+      },
+      {
+        "process": "02-add-f32-262144-raw-staged",
+        "instance": 1,
+        "median_ns": 44842.875
+      },
+      {
+        "process": "03-add-f32-262144-raw-staged",
+        "instance": 1,
+        "median_ns": 13072.125
+      }
+    ],
+    "min_median_ns": 13072.125,
+    "max_median_ns": 45027.75,
+    "median_of_medians_ns": 44842.875
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 262144,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-262144-native-pair",
+        "instance": 0,
+        "median_ns": 18348.375
+      },
+      {
+        "process": "01-add-f32-262144-native-pair",
+        "instance": 1,
+        "median_ns": 17649.875
+      },
+      {
+        "process": "02-add-f32-262144-native-pair",
+        "instance": 0,
+        "median_ns": 15894.625
+      },
+      {
+        "process": "02-add-f32-262144-native-pair",
+        "instance": 1,
+        "median_ns": 16286.0
+      },
+      {
+        "process": "03-add-f32-262144-native-pair",
+        "instance": 0,
+        "median_ns": 17705.75
+      },
+      {
+        "process": "03-add-f32-262144-native-pair",
+        "instance": 1,
+        "median_ns": 17276.25
+      }
+    ],
+    "min_median_ns": 15894.625,
+    "max_median_ns": 18348.375,
+    "median_of_medians_ns": 17463.0625
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 524288,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-524288-native",
+        "instance": 0,
+        "median_ns": 23195.375
+      },
+      {
+        "process": "02-add-f32-524288-native",
+        "instance": 0,
+        "median_ns": 21813.875
+      },
+      {
+        "process": "03-add-f32-524288-native",
+        "instance": 0,
+        "median_ns": 24437.375
+      }
+    ],
+    "min_median_ns": 21813.875,
+    "max_median_ns": 24437.375,
+    "median_of_medians_ns": 23195.375
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 524288,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-524288-raw",
+        "instance": 0,
+        "median_ns": 16129.000000000002
+      },
+      {
+        "process": "02-add-f32-524288-raw",
+        "instance": 0,
+        "median_ns": 16002.0
+      },
+      {
+        "process": "03-add-f32-524288-raw",
+        "instance": 0,
+        "median_ns": 44596.0
+      }
+    ],
+    "min_median_ns": 16002.0,
+    "max_median_ns": 44596.0,
+    "median_of_medians_ns": 16129.000000000002
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 524288,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-524288-staged",
+        "instance": 0,
+        "median_ns": 47952.75
+      },
+      {
+        "process": "02-add-f32-524288-staged",
+        "instance": 0,
+        "median_ns": 16700.25
+      },
+      {
+        "process": "03-add-f32-524288-staged",
+        "instance": 0,
+        "median_ns": 16947.125
+      }
+    ],
+    "min_median_ns": 16700.25,
+    "max_median_ns": 47952.75,
+    "median_of_medians_ns": 16947.125
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 524288,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-524288-raw-staged",
+        "instance": 0,
+        "median_ns": 17448.5
+      },
+      {
+        "process": "02-add-f32-524288-raw-staged",
+        "instance": 0,
+        "median_ns": 45430.0
+      },
+      {
+        "process": "03-add-f32-524288-raw-staged",
+        "instance": 0,
+        "median_ns": 16437.125
+      }
+    ],
+    "min_median_ns": 16437.125,
+    "max_median_ns": 45430.0,
+    "median_of_medians_ns": 17448.5
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 524288,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-524288-raw-staged",
+        "instance": 1,
+        "median_ns": 19280.375
+      },
+      {
+        "process": "02-add-f32-524288-raw-staged",
+        "instance": 1,
+        "median_ns": 46212.0
+      },
+      {
+        "process": "03-add-f32-524288-raw-staged",
+        "instance": 1,
+        "median_ns": 18041.625
+      }
+    ],
+    "min_median_ns": 18041.625,
+    "max_median_ns": 46212.0,
+    "median_of_medians_ns": 19280.375
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 524288,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-524288-native-pair",
+        "instance": 0,
+        "median_ns": 24971.375
+      },
+      {
+        "process": "01-add-f32-524288-native-pair",
+        "instance": 1,
+        "median_ns": 24872.125
+      },
+      {
+        "process": "02-add-f32-524288-native-pair",
+        "instance": 0,
+        "median_ns": 24589.25
+      },
+      {
+        "process": "02-add-f32-524288-native-pair",
+        "instance": 1,
+        "median_ns": 24442.5
+      },
+      {
+        "process": "03-add-f32-524288-native-pair",
+        "instance": 0,
+        "median_ns": 24702.75
+      },
+      {
+        "process": "03-add-f32-524288-native-pair",
+        "instance": 1,
+        "median_ns": 23894.375
+      }
+    ],
+    "min_median_ns": 23894.375,
+    "max_median_ns": 24971.375,
+    "median_of_medians_ns": 24646.0
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 786432,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-786432-native",
+        "instance": 0,
+        "median_ns": 31365.500000000004
+      },
+      {
+        "process": "02-add-f32-786432-native",
+        "instance": 0,
+        "median_ns": 56334.0
+      },
+      {
+        "process": "03-add-f32-786432-native",
+        "instance": 0,
+        "median_ns": 31837.75
+      }
+    ],
+    "min_median_ns": 31365.500000000004,
+    "max_median_ns": 56334.0,
+    "median_of_medians_ns": 31837.75
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 786432,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-786432-raw",
+        "instance": 0,
+        "median_ns": 49385.5
+      },
+      {
+        "process": "02-add-f32-786432-raw",
+        "instance": 0,
+        "median_ns": 20916.5
+      },
+      {
+        "process": "03-add-f32-786432-raw",
+        "instance": 0,
+        "median_ns": 20785.5
+      }
+    ],
+    "min_median_ns": 20785.5,
+    "max_median_ns": 49385.5,
+    "median_of_medians_ns": 20916.5
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 786432,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-786432-staged",
+        "instance": 0,
+        "median_ns": 22201.625
+      },
+      {
+        "process": "02-add-f32-786432-staged",
+        "instance": 0,
+        "median_ns": 23394.0
+      },
+      {
+        "process": "03-add-f32-786432-staged",
+        "instance": 0,
+        "median_ns": 49255.875
+      }
+    ],
+    "min_median_ns": 22201.625,
+    "max_median_ns": 49255.875,
+    "median_of_medians_ns": 23394.0
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 786432,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-786432-raw-staged",
+        "instance": 0,
+        "median_ns": 22029.25
+      },
+      {
+        "process": "02-add-f32-786432-raw-staged",
+        "instance": 0,
+        "median_ns": 22829.125
+      },
+      {
+        "process": "03-add-f32-786432-raw-staged",
+        "instance": 0,
+        "median_ns": 22851.5
+      }
+    ],
+    "min_median_ns": 22029.25,
+    "max_median_ns": 22851.5,
+    "median_of_medians_ns": 22829.125
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 786432,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-786432-raw-staged",
+        "instance": 1,
+        "median_ns": 23742.375
+      },
+      {
+        "process": "02-add-f32-786432-raw-staged",
+        "instance": 1,
+        "median_ns": 24014.625
+      },
+      {
+        "process": "03-add-f32-786432-raw-staged",
+        "instance": 1,
+        "median_ns": 23353.625
+      }
+    ],
+    "min_median_ns": 23353.625,
+    "max_median_ns": 24014.625,
+    "median_of_medians_ns": 23742.375
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 786432,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-786432-native-pair",
+        "instance": 0,
+        "median_ns": 30672.5
+      },
+      {
+        "process": "01-add-f32-786432-native-pair",
+        "instance": 1,
+        "median_ns": 31736.75
+      },
+      {
+        "process": "02-add-f32-786432-native-pair",
+        "instance": 0,
+        "median_ns": 30869.875
+      },
+      {
+        "process": "02-add-f32-786432-native-pair",
+        "instance": 1,
+        "median_ns": 31461.75
+      },
+      {
+        "process": "03-add-f32-786432-native-pair",
+        "instance": 0,
+        "median_ns": 32125.75
+      },
+      {
+        "process": "03-add-f32-786432-native-pair",
+        "instance": 1,
+        "median_ns": 31200.0
+      }
+    ],
+    "min_median_ns": 30672.5,
+    "max_median_ns": 32125.75,
+    "median_of_medians_ns": 31330.875
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 1048576,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-1048576-native",
+        "instance": 0,
+        "median_ns": 39596.5
+      },
+      {
+        "process": "02-add-f32-1048576-native",
+        "instance": 0,
+        "median_ns": 40592.25
+      },
+      {
+        "process": "03-add-f32-1048576-native",
+        "instance": 0,
+        "median_ns": 38347.125
+      }
+    ],
+    "min_median_ns": 38347.125,
+    "max_median_ns": 40592.25,
+    "median_of_medians_ns": 39596.5
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 1048576,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-1048576-raw",
+        "instance": 0,
+        "median_ns": 28281.625
+      },
+      {
+        "process": "02-add-f32-1048576-raw",
+        "instance": 0,
+        "median_ns": 52635.5
+      },
+      {
+        "process": "03-add-f32-1048576-raw",
+        "instance": 0,
+        "median_ns": 51482.625
+      }
+    ],
+    "min_median_ns": 28281.625,
+    "max_median_ns": 52635.5,
+    "median_of_medians_ns": 51482.625
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 1048576,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-1048576-staged",
+        "instance": 0,
+        "median_ns": 30180.875
+      },
+      {
+        "process": "02-add-f32-1048576-staged",
+        "instance": 0,
+        "median_ns": 55007.375
+      },
+      {
+        "process": "03-add-f32-1048576-staged",
+        "instance": 0,
+        "median_ns": 31107.250000000004
+      }
+    ],
+    "min_median_ns": 30180.875,
+    "max_median_ns": 55007.375,
+    "median_of_medians_ns": 31107.250000000004
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 1048576,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-1048576-raw-staged",
+        "instance": 0,
+        "median_ns": 30760.375000000004
+      },
+      {
+        "process": "02-add-f32-1048576-raw-staged",
+        "instance": 0,
+        "median_ns": 29940.625
+      },
+      {
+        "process": "03-add-f32-1048576-raw-staged",
+        "instance": 0,
+        "median_ns": 28326.875
+      }
+    ],
+    "min_median_ns": 28326.875,
+    "max_median_ns": 30760.375000000004,
+    "median_of_medians_ns": 29940.625
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 1048576,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-1048576-raw-staged",
+        "instance": 1,
+        "median_ns": 32123.750000000004
+      },
+      {
+        "process": "02-add-f32-1048576-raw-staged",
+        "instance": 1,
+        "median_ns": 33031.625
+      },
+      {
+        "process": "03-add-f32-1048576-raw-staged",
+        "instance": 1,
+        "median_ns": 30326.375
+      }
+    ],
+    "min_median_ns": 30326.375,
+    "max_median_ns": 33031.625,
+    "median_of_medians_ns": 32123.750000000004
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 1048576,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-1048576-native-pair",
+        "instance": 0,
+        "median_ns": 38722.875
+      },
+      {
+        "process": "01-add-f32-1048576-native-pair",
+        "instance": 1,
+        "median_ns": 39026.25
+      },
+      {
+        "process": "02-add-f32-1048576-native-pair",
+        "instance": 0,
+        "median_ns": 40472.625
+      },
+      {
+        "process": "02-add-f32-1048576-native-pair",
+        "instance": 1,
+        "median_ns": 39508.625
+      },
+      {
+        "process": "03-add-f32-1048576-native-pair",
+        "instance": 0,
+        "median_ns": 39766.875
+      },
+      {
+        "process": "03-add-f32-1048576-native-pair",
+        "instance": 1,
+        "median_ns": 38992.5
+      }
+    ],
+    "min_median_ns": 38722.875,
+    "max_median_ns": 40472.625,
+    "median_of_medians_ns": 39267.4375
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 1572864,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-1572864-native",
+        "instance": 0,
+        "median_ns": 58644.5
+      },
+      {
+        "process": "02-add-f32-1572864-native",
+        "instance": 0,
+        "median_ns": 60641.0
+      },
+      {
+        "process": "03-add-f32-1572864-native",
+        "instance": 0,
+        "median_ns": 55339.625
+      }
+    ],
+    "min_median_ns": 55339.625,
+    "max_median_ns": 60641.0,
+    "median_of_medians_ns": 58644.5
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 1572864,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-1572864-raw",
+        "instance": 0,
+        "median_ns": 55000.625
+      },
+      {
+        "process": "02-add-f32-1572864-raw",
+        "instance": 0,
+        "median_ns": 54039.75
+      },
+      {
+        "process": "03-add-f32-1572864-raw",
+        "instance": 0,
+        "median_ns": 54035.0
+      }
+    ],
+    "min_median_ns": 54035.0,
+    "max_median_ns": 55000.625,
+    "median_of_medians_ns": 54039.75
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 1572864,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-1572864-staged",
+        "instance": 0,
+        "median_ns": 60336.25
+      },
+      {
+        "process": "02-add-f32-1572864-staged",
+        "instance": 0,
+        "median_ns": 71933.375
+      },
+      {
+        "process": "03-add-f32-1572864-staged",
+        "instance": 0,
+        "median_ns": 70528.625
+      }
+    ],
+    "min_median_ns": 60336.25,
+    "max_median_ns": 71933.375,
+    "median_of_medians_ns": 70528.625
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 1572864,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-1572864-raw-staged",
+        "instance": 0,
+        "median_ns": 62315.625
+      },
+      {
+        "process": "02-add-f32-1572864-raw-staged",
+        "instance": 0,
+        "median_ns": 61028.25
+      },
+      {
+        "process": "03-add-f32-1572864-raw-staged",
+        "instance": 0,
+        "median_ns": 61254.25
+      }
+    ],
+    "min_median_ns": 61028.25,
+    "max_median_ns": 62315.625,
+    "median_of_medians_ns": 61254.25
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 1572864,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-1572864-raw-staged",
+        "instance": 1,
+        "median_ns": 60101.125
+      },
+      {
+        "process": "02-add-f32-1572864-raw-staged",
+        "instance": 1,
+        "median_ns": 59059.875
+      },
+      {
+        "process": "03-add-f32-1572864-raw-staged",
+        "instance": 1,
+        "median_ns": 60804.625
+      }
+    ],
+    "min_median_ns": 59059.875,
+    "max_median_ns": 60804.625,
+    "median_of_medians_ns": 60101.125
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 1572864,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-1572864-native-pair",
+        "instance": 0,
+        "median_ns": 69833.75
+      },
+      {
+        "process": "01-add-f32-1572864-native-pair",
+        "instance": 1,
+        "median_ns": 68657.875
+      },
+      {
+        "process": "02-add-f32-1572864-native-pair",
+        "instance": 0,
+        "median_ns": 65981.0
+      },
+      {
+        "process": "02-add-f32-1572864-native-pair",
+        "instance": 1,
+        "median_ns": 65549.375
+      },
+      {
+        "process": "03-add-f32-1572864-native-pair",
+        "instance": 0,
+        "median_ns": 65987.125
+      },
+      {
+        "process": "03-add-f32-1572864-native-pair",
+        "instance": 1,
+        "median_ns": 65168.125
+      }
+    ],
+    "min_median_ns": 65168.125,
+    "max_median_ns": 69833.75,
+    "median_of_medians_ns": 65984.0625
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 2097152,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-2097152-native",
+        "instance": 0,
+        "median_ns": 79447.75
+      },
+      {
+        "process": "02-add-f32-2097152-native",
+        "instance": 0,
+        "median_ns": 77824.625
+      },
+      {
+        "process": "03-add-f32-2097152-native",
+        "instance": 0,
+        "median_ns": 75931.875
+      }
+    ],
+    "min_median_ns": 75931.875,
+    "max_median_ns": 79447.75,
+    "median_of_medians_ns": 77824.625
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 2097152,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-2097152-raw",
+        "instance": 0,
+        "median_ns": 79345.5
+      },
+      {
+        "process": "02-add-f32-2097152-raw",
+        "instance": 0,
+        "median_ns": 80329.875
+      },
+      {
+        "process": "03-add-f32-2097152-raw",
+        "instance": 0,
+        "median_ns": 79959.125
+      }
+    ],
+    "min_median_ns": 79345.5,
+    "max_median_ns": 80329.875,
+    "median_of_medians_ns": 79959.125
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 2097152,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-2097152-staged",
+        "instance": 0,
+        "median_ns": 80823.625
+      },
+      {
+        "process": "02-add-f32-2097152-staged",
+        "instance": 0,
+        "median_ns": 83424.125
+      },
+      {
+        "process": "03-add-f32-2097152-staged",
+        "instance": 0,
+        "median_ns": 80212.875
+      }
+    ],
+    "min_median_ns": 80212.875,
+    "max_median_ns": 83424.125,
+    "median_of_medians_ns": 80823.625
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 2097152,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-2097152-raw-staged",
+        "instance": 0,
+        "median_ns": 115700.0
+      },
+      {
+        "process": "02-add-f32-2097152-raw-staged",
+        "instance": 0,
+        "median_ns": 118271.0
+      },
+      {
+        "process": "03-add-f32-2097152-raw-staged",
+        "instance": 0,
+        "median_ns": 117312.25
+      }
+    ],
+    "min_median_ns": 115700.0,
+    "max_median_ns": 118271.0,
+    "median_of_medians_ns": 117312.25
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 2097152,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-2097152-raw-staged",
+        "instance": 1,
+        "median_ns": 117575.375
+      },
+      {
+        "process": "02-add-f32-2097152-raw-staged",
+        "instance": 1,
+        "median_ns": 120009.625
+      },
+      {
+        "process": "03-add-f32-2097152-raw-staged",
+        "instance": 1,
+        "median_ns": 116332.75
+      }
+    ],
+    "min_median_ns": 116332.75,
+    "max_median_ns": 120009.625,
+    "median_of_medians_ns": 117575.375
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 2097152,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-2097152-native-pair",
+        "instance": 0,
+        "median_ns": 106790.25
+      },
+      {
+        "process": "01-add-f32-2097152-native-pair",
+        "instance": 1,
+        "median_ns": 106962.875
+      },
+      {
+        "process": "02-add-f32-2097152-native-pair",
+        "instance": 0,
+        "median_ns": 105747.125
+      },
+      {
+        "process": "02-add-f32-2097152-native-pair",
+        "instance": 1,
+        "median_ns": 107004.5
+      },
+      {
+        "process": "03-add-f32-2097152-native-pair",
+        "instance": 0,
+        "median_ns": 108153.625
+      },
+      {
+        "process": "03-add-f32-2097152-native-pair",
+        "instance": 1,
+        "median_ns": 103626.375
+      }
+    ],
+    "min_median_ns": 103626.375,
+    "max_median_ns": 108153.625,
+    "median_of_medians_ns": 106876.5625
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 65536,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-65536-native",
+        "instance": 0,
+        "median_ns": 11932.0
+      },
+      {
+        "process": "02-add-f64-65536-native",
+        "instance": 0,
+        "median_ns": 15469.749999999998
+      },
+      {
+        "process": "03-add-f64-65536-native",
+        "instance": 0,
+        "median_ns": 12363.75
+      }
+    ],
+    "min_median_ns": 11932.0,
+    "max_median_ns": 15469.749999999998,
+    "median_of_medians_ns": 12363.75
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 65536,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-65536-raw",
+        "instance": 0,
+        "median_ns": 43520.875
+      },
+      {
+        "process": "02-add-f64-65536-raw",
+        "instance": 0,
+        "median_ns": 42564.25
+      },
+      {
+        "process": "03-add-f64-65536-raw",
+        "instance": 0,
+        "median_ns": 43497.0
+      }
+    ],
+    "min_median_ns": 42564.25,
+    "max_median_ns": 43520.875,
+    "median_of_medians_ns": 43497.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 65536,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-65536-staged",
+        "instance": 0,
+        "median_ns": 40421.875
+      },
+      {
+        "process": "02-add-f64-65536-staged",
+        "instance": 0,
+        "median_ns": 13030.75
+      },
+      {
+        "process": "03-add-f64-65536-staged",
+        "instance": 0,
+        "median_ns": 44515.625
+      }
+    ],
+    "min_median_ns": 13030.75,
+    "max_median_ns": 44515.625,
+    "median_of_medians_ns": 40421.875
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 65536,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-65536-raw-staged",
+        "instance": 0,
+        "median_ns": 10847.25
+      },
+      {
+        "process": "02-add-f64-65536-raw-staged",
+        "instance": 0,
+        "median_ns": 10804.0
+      },
+      {
+        "process": "03-add-f64-65536-raw-staged",
+        "instance": 0,
+        "median_ns": 11226.75
+      }
+    ],
+    "min_median_ns": 10804.0,
+    "max_median_ns": 11226.75,
+    "median_of_medians_ns": 10847.25
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 65536,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-65536-raw-staged",
+        "instance": 1,
+        "median_ns": 25323.875
+      },
+      {
+        "process": "02-add-f64-65536-raw-staged",
+        "instance": 1,
+        "median_ns": 12046.5
+      },
+      {
+        "process": "03-add-f64-65536-raw-staged",
+        "instance": 1,
+        "median_ns": 13505.875
+      }
+    ],
+    "min_median_ns": 12046.5,
+    "max_median_ns": 25323.875,
+    "median_of_medians_ns": 13505.875
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 65536,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-65536-native-pair",
+        "instance": 0,
+        "median_ns": 14061.125
+      },
+      {
+        "process": "01-add-f64-65536-native-pair",
+        "instance": 1,
+        "median_ns": 13523.5
+      },
+      {
+        "process": "02-add-f64-65536-native-pair",
+        "instance": 0,
+        "median_ns": 14381.0
+      },
+      {
+        "process": "02-add-f64-65536-native-pair",
+        "instance": 1,
+        "median_ns": 14148.375
+      },
+      {
+        "process": "03-add-f64-65536-native-pair",
+        "instance": 0,
+        "median_ns": 12449.25
+      },
+      {
+        "process": "03-add-f64-65536-native-pair",
+        "instance": 1,
+        "median_ns": 12925.125
+      }
+    ],
+    "min_median_ns": 12449.25,
+    "max_median_ns": 14381.0,
+    "median_of_medians_ns": 13792.3125
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 262144,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-262144-native",
+        "instance": 0,
+        "median_ns": 24389.75
+      },
+      {
+        "process": "02-add-f64-262144-native",
+        "instance": 0,
+        "median_ns": 23436.375
+      },
+      {
+        "process": "03-add-f64-262144-native",
+        "instance": 0,
+        "median_ns": 25401.875
+      }
+    ],
+    "min_median_ns": 23436.375,
+    "max_median_ns": 25401.875,
+    "median_of_medians_ns": 24389.75
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 262144,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-262144-raw",
+        "instance": 0,
+        "median_ns": 48045.125
+      },
+      {
+        "process": "02-add-f64-262144-raw",
+        "instance": 0,
+        "median_ns": 17130.0
+      },
+      {
+        "process": "03-add-f64-262144-raw",
+        "instance": 0,
+        "median_ns": 15794.5
+      }
+    ],
+    "min_median_ns": 15794.5,
+    "max_median_ns": 48045.125,
+    "median_of_medians_ns": 17130.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 262144,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-262144-staged",
+        "instance": 0,
+        "median_ns": 17109.125
+      },
+      {
+        "process": "02-add-f64-262144-staged",
+        "instance": 0,
+        "median_ns": 18074.625
+      },
+      {
+        "process": "03-add-f64-262144-staged",
+        "instance": 0,
+        "median_ns": 17887.75
+      }
+    ],
+    "min_median_ns": 17109.125,
+    "max_median_ns": 18074.625,
+    "median_of_medians_ns": 17887.75
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 262144,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-262144-raw-staged",
+        "instance": 0,
+        "median_ns": 17430.0
+      },
+      {
+        "process": "02-add-f64-262144-raw-staged",
+        "instance": 0,
+        "median_ns": 17844.5
+      },
+      {
+        "process": "03-add-f64-262144-raw-staged",
+        "instance": 0,
+        "median_ns": 15575.75
+      }
+    ],
+    "min_median_ns": 15575.75,
+    "max_median_ns": 17844.5,
+    "median_of_medians_ns": 17430.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 262144,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-262144-raw-staged",
+        "instance": 1,
+        "median_ns": 18912.75
+      },
+      {
+        "process": "02-add-f64-262144-raw-staged",
+        "instance": 1,
+        "median_ns": 18673.625
+      },
+      {
+        "process": "03-add-f64-262144-raw-staged",
+        "instance": 1,
+        "median_ns": 17378.375
+      }
+    ],
+    "min_median_ns": 17378.375,
+    "max_median_ns": 18912.75,
+    "median_of_medians_ns": 18673.625
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 262144,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-262144-native-pair",
+        "instance": 0,
+        "median_ns": 40065.625
+      },
+      {
+        "process": "01-add-f64-262144-native-pair",
+        "instance": 1,
+        "median_ns": 46273.5
+      },
+      {
+        "process": "02-add-f64-262144-native-pair",
+        "instance": 0,
+        "median_ns": 29222.75
+      },
+      {
+        "process": "02-add-f64-262144-native-pair",
+        "instance": 1,
+        "median_ns": 30124.875
+      },
+      {
+        "process": "03-add-f64-262144-native-pair",
+        "instance": 0,
+        "median_ns": 24040.0
+      },
+      {
+        "process": "03-add-f64-262144-native-pair",
+        "instance": 1,
+        "median_ns": 25147.5
+      }
+    ],
+    "min_median_ns": 24040.0,
+    "max_median_ns": 46273.5,
+    "median_of_medians_ns": 29673.8125
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 524288,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-524288-native",
+        "instance": 0,
+        "median_ns": 39254.875
+      },
+      {
+        "process": "02-add-f64-524288-native",
+        "instance": 0,
+        "median_ns": 40098.75
+      },
+      {
+        "process": "03-add-f64-524288-native",
+        "instance": 0,
+        "median_ns": 40179.0
+      }
+    ],
+    "min_median_ns": 39254.875,
+    "max_median_ns": 40179.0,
+    "median_of_medians_ns": 40098.75
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 524288,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-524288-raw",
+        "instance": 0,
+        "median_ns": 27706.875
+      },
+      {
+        "process": "02-add-f64-524288-raw",
+        "instance": 0,
+        "median_ns": 26573.0
+      },
+      {
+        "process": "03-add-f64-524288-raw",
+        "instance": 0,
+        "median_ns": 25784.875
+      }
+    ],
+    "min_median_ns": 25784.875,
+    "max_median_ns": 27706.875,
+    "median_of_medians_ns": 26573.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 524288,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-524288-staged",
+        "instance": 0,
+        "median_ns": 28850.5
+      },
+      {
+        "process": "02-add-f64-524288-staged",
+        "instance": 0,
+        "median_ns": 29338.375
+      },
+      {
+        "process": "03-add-f64-524288-staged",
+        "instance": 0,
+        "median_ns": 28863.75
+      }
+    ],
+    "min_median_ns": 28850.5,
+    "max_median_ns": 29338.375,
+    "median_of_medians_ns": 28863.75
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 524288,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-524288-raw-staged",
+        "instance": 0,
+        "median_ns": 28886.75
+      },
+      {
+        "process": "02-add-f64-524288-raw-staged",
+        "instance": 0,
+        "median_ns": 28831.375
+      },
+      {
+        "process": "03-add-f64-524288-raw-staged",
+        "instance": 0,
+        "median_ns": 29434.0
+      }
+    ],
+    "min_median_ns": 28831.375,
+    "max_median_ns": 29434.0,
+    "median_of_medians_ns": 28886.75
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 524288,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-524288-raw-staged",
+        "instance": 1,
+        "median_ns": 30028.75
+      },
+      {
+        "process": "02-add-f64-524288-raw-staged",
+        "instance": 1,
+        "median_ns": 29976.625
+      },
+      {
+        "process": "03-add-f64-524288-raw-staged",
+        "instance": 1,
+        "median_ns": 31452.75
+      }
+    ],
+    "min_median_ns": 29976.625,
+    "max_median_ns": 31452.75,
+    "median_of_medians_ns": 30028.75
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 524288,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-524288-native-pair",
+        "instance": 0,
+        "median_ns": 39417.75
+      },
+      {
+        "process": "01-add-f64-524288-native-pair",
+        "instance": 1,
+        "median_ns": 41218.5
+      },
+      {
+        "process": "02-add-f64-524288-native-pair",
+        "instance": 0,
+        "median_ns": 40140.625
+      },
+      {
+        "process": "02-add-f64-524288-native-pair",
+        "instance": 1,
+        "median_ns": 40659.5
+      },
+      {
+        "process": "03-add-f64-524288-native-pair",
+        "instance": 0,
+        "median_ns": 48319.625
+      },
+      {
+        "process": "03-add-f64-524288-native-pair",
+        "instance": 1,
+        "median_ns": 52861.0
+      }
+    ],
+    "min_median_ns": 39417.75,
+    "max_median_ns": 52861.0,
+    "median_of_medians_ns": 40939.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 786432,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-786432-native",
+        "instance": 0,
+        "median_ns": 69471.0
+      },
+      {
+        "process": "02-add-f64-786432-native",
+        "instance": 0,
+        "median_ns": 61237.50000000001
+      },
+      {
+        "process": "03-add-f64-786432-native",
+        "instance": 0,
+        "median_ns": 59789.25
+      }
+    ],
+    "min_median_ns": 59789.25,
+    "max_median_ns": 69471.0,
+    "median_of_medians_ns": 61237.50000000001
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 786432,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-786432-raw",
+        "instance": 0,
+        "median_ns": 56508.0
+      },
+      {
+        "process": "02-add-f64-786432-raw",
+        "instance": 0,
+        "median_ns": 52756.875
+      },
+      {
+        "process": "03-add-f64-786432-raw",
+        "instance": 0,
+        "median_ns": 54662.375
+      }
+    ],
+    "min_median_ns": 52756.875,
+    "max_median_ns": 56508.0,
+    "median_of_medians_ns": 54662.375
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 786432,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-786432-staged",
+        "instance": 0,
+        "median_ns": 56086.75
+      },
+      {
+        "process": "02-add-f64-786432-staged",
+        "instance": 0,
+        "median_ns": 38202.125
+      },
+      {
+        "process": "03-add-f64-786432-staged",
+        "instance": 0,
+        "median_ns": 51171.875
+      }
+    ],
+    "min_median_ns": 38202.125,
+    "max_median_ns": 56086.75,
+    "median_of_medians_ns": 51171.875
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 786432,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-786432-raw-staged",
+        "instance": 0,
+        "median_ns": 58336.0
+      },
+      {
+        "process": "02-add-f64-786432-raw-staged",
+        "instance": 0,
+        "median_ns": 59429.5
+      },
+      {
+        "process": "03-add-f64-786432-raw-staged",
+        "instance": 0,
+        "median_ns": 55211.875
+      }
+    ],
+    "min_median_ns": 55211.875,
+    "max_median_ns": 59429.5,
+    "median_of_medians_ns": 58336.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 786432,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-786432-raw-staged",
+        "instance": 1,
+        "median_ns": 59576.875
+      },
+      {
+        "process": "02-add-f64-786432-raw-staged",
+        "instance": 1,
+        "median_ns": 60584.75
+      },
+      {
+        "process": "03-add-f64-786432-raw-staged",
+        "instance": 1,
+        "median_ns": 60809.25
+      }
+    ],
+    "min_median_ns": 59576.875,
+    "max_median_ns": 60809.25,
+    "median_of_medians_ns": 60584.75
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 786432,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-786432-native-pair",
+        "instance": 0,
+        "median_ns": 66146.75
+      },
+      {
+        "process": "01-add-f64-786432-native-pair",
+        "instance": 1,
+        "median_ns": 69641.5
+      },
+      {
+        "process": "02-add-f64-786432-native-pair",
+        "instance": 0,
+        "median_ns": 69731.75
+      },
+      {
+        "process": "02-add-f64-786432-native-pair",
+        "instance": 1,
+        "median_ns": 71437.875
+      },
+      {
+        "process": "03-add-f64-786432-native-pair",
+        "instance": 0,
+        "median_ns": 67829.25
+      },
+      {
+        "process": "03-add-f64-786432-native-pair",
+        "instance": 1,
+        "median_ns": 67266.75
+      }
+    ],
+    "min_median_ns": 66146.75,
+    "max_median_ns": 71437.875,
+    "median_of_medians_ns": 68735.375
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1048576,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1048576-native",
+        "instance": 0,
+        "median_ns": 79481.0
+      },
+      {
+        "process": "02-add-f64-1048576-native",
+        "instance": 0,
+        "median_ns": 79767.5
+      },
+      {
+        "process": "03-add-f64-1048576-native",
+        "instance": 0,
+        "median_ns": 84355.625
+      }
+    ],
+    "min_median_ns": 79481.0,
+    "max_median_ns": 84355.625,
+    "median_of_medians_ns": 79767.5
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1048576,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1048576-raw",
+        "instance": 0,
+        "median_ns": 72949.375
+      },
+      {
+        "process": "02-add-f64-1048576-raw",
+        "instance": 0,
+        "median_ns": 77863.125
+      },
+      {
+        "process": "03-add-f64-1048576-raw",
+        "instance": 0,
+        "median_ns": 77960.75
+      }
+    ],
+    "min_median_ns": 72949.375,
+    "max_median_ns": 77960.75,
+    "median_of_medians_ns": 77863.125
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1048576,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1048576-staged",
+        "instance": 0,
+        "median_ns": 78861.625
+      },
+      {
+        "process": "02-add-f64-1048576-staged",
+        "instance": 0,
+        "median_ns": 77900.375
+      },
+      {
+        "process": "03-add-f64-1048576-staged",
+        "instance": 0,
+        "median_ns": 79554.5
+      }
+    ],
+    "min_median_ns": 77900.375,
+    "max_median_ns": 79554.5,
+    "median_of_medians_ns": 78861.625
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1048576,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1048576-raw-staged",
+        "instance": 0,
+        "median_ns": 112871.75
+      },
+      {
+        "process": "02-add-f64-1048576-raw-staged",
+        "instance": 0,
+        "median_ns": 116679.75
+      },
+      {
+        "process": "03-add-f64-1048576-raw-staged",
+        "instance": 0,
+        "median_ns": 113796.125
+      }
+    ],
+    "min_median_ns": 112871.75,
+    "max_median_ns": 116679.75,
+    "median_of_medians_ns": 113796.125
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1048576,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1048576-raw-staged",
+        "instance": 1,
+        "median_ns": 117875.125
+      },
+      {
+        "process": "02-add-f64-1048576-raw-staged",
+        "instance": 1,
+        "median_ns": 113299.75
+      },
+      {
+        "process": "03-add-f64-1048576-raw-staged",
+        "instance": 1,
+        "median_ns": 118440.625
+      }
+    ],
+    "min_median_ns": 113299.75,
+    "max_median_ns": 118440.625,
+    "median_of_medians_ns": 117875.125
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1048576,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1048576-native-pair",
+        "instance": 0,
+        "median_ns": 109438.625
+      },
+      {
+        "process": "01-add-f64-1048576-native-pair",
+        "instance": 1,
+        "median_ns": 112062.125
+      },
+      {
+        "process": "02-add-f64-1048576-native-pair",
+        "instance": 0,
+        "median_ns": 108787.0
+      },
+      {
+        "process": "02-add-f64-1048576-native-pair",
+        "instance": 1,
+        "median_ns": 109974.125
+      },
+      {
+        "process": "03-add-f64-1048576-native-pair",
+        "instance": 0,
+        "median_ns": 106511.25
+      },
+      {
+        "process": "03-add-f64-1048576-native-pair",
+        "instance": 1,
+        "median_ns": 108417.625
+      }
+    ],
+    "min_median_ns": 106511.25,
+    "max_median_ns": 112062.125,
+    "median_of_medians_ns": 109112.8125
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1572864,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1572864-native",
+        "instance": 0,
+        "median_ns": 150192.75
+      },
+      {
+        "process": "02-add-f64-1572864-native",
+        "instance": 0,
+        "median_ns": 114899.75
+      },
+      {
+        "process": "03-add-f64-1572864-native",
+        "instance": 0,
+        "median_ns": 115690.25
+      }
+    ],
+    "min_median_ns": 114899.75,
+    "max_median_ns": 150192.75,
+    "median_of_medians_ns": 115690.25
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1572864,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1572864-raw",
+        "instance": 0,
+        "median_ns": 129620.0
+      },
+      {
+        "process": "02-add-f64-1572864-raw",
+        "instance": 0,
+        "median_ns": 128797.62499999999
+      },
+      {
+        "process": "03-add-f64-1572864-raw",
+        "instance": 0,
+        "median_ns": 128309.375
+      }
+    ],
+    "min_median_ns": 128309.375,
+    "max_median_ns": 129620.0,
+    "median_of_medians_ns": 128797.62499999999
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1572864,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1572864-staged",
+        "instance": 0,
+        "median_ns": 132749.0
+      },
+      {
+        "process": "02-add-f64-1572864-staged",
+        "instance": 0,
+        "median_ns": 131205.125
+      },
+      {
+        "process": "03-add-f64-1572864-staged",
+        "instance": 0,
+        "median_ns": 132791.625
+      }
+    ],
+    "min_median_ns": 131205.125,
+    "max_median_ns": 132791.625,
+    "median_of_medians_ns": 132749.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1572864,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1572864-raw-staged",
+        "instance": 0,
+        "median_ns": 246643.0
+      },
+      {
+        "process": "02-add-f64-1572864-raw-staged",
+        "instance": 0,
+        "median_ns": 246723.00000000003
+      },
+      {
+        "process": "03-add-f64-1572864-raw-staged",
+        "instance": 0,
+        "median_ns": 244043.875
+      }
+    ],
+    "min_median_ns": 244043.875,
+    "max_median_ns": 246723.00000000003,
+    "median_of_medians_ns": 246643.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1572864,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1572864-raw-staged",
+        "instance": 1,
+        "median_ns": 248744.99999999997
+      },
+      {
+        "process": "02-add-f64-1572864-raw-staged",
+        "instance": 1,
+        "median_ns": 246562.12500000003
+      },
+      {
+        "process": "03-add-f64-1572864-raw-staged",
+        "instance": 1,
+        "median_ns": 250857.5
+      }
+    ],
+    "min_median_ns": 246562.12500000003,
+    "max_median_ns": 250857.5,
+    "median_of_medians_ns": 248744.99999999997
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1572864,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1572864-native-pair",
+        "instance": 0,
+        "median_ns": 206811.5
+      },
+      {
+        "process": "01-add-f64-1572864-native-pair",
+        "instance": 1,
+        "median_ns": 204896.125
+      },
+      {
+        "process": "02-add-f64-1572864-native-pair",
+        "instance": 0,
+        "median_ns": 204874.125
+      },
+      {
+        "process": "02-add-f64-1572864-native-pair",
+        "instance": 1,
+        "median_ns": 219601.5
+      },
+      {
+        "process": "03-add-f64-1572864-native-pair",
+        "instance": 0,
+        "median_ns": 203676.875
+      },
+      {
+        "process": "03-add-f64-1572864-native-pair",
+        "instance": 1,
+        "median_ns": 202217.25
+      }
+    ],
+    "min_median_ns": 202217.25,
+    "max_median_ns": 219601.5,
+    "median_of_medians_ns": 204885.125
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 2097152,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-2097152-native",
+        "instance": 0,
+        "median_ns": 268589.625
+      },
+      {
+        "process": "02-add-f64-2097152-native",
+        "instance": 0,
+        "median_ns": 273156.375
+      },
+      {
+        "process": "03-add-f64-2097152-native",
+        "instance": 0,
+        "median_ns": 278246.75
+      }
+    ],
+    "min_median_ns": 268589.625,
+    "max_median_ns": 278246.75,
+    "median_of_medians_ns": 273156.375
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 2097152,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-2097152-raw",
+        "instance": 0,
+        "median_ns": 340419.25
+      },
+      {
+        "process": "02-add-f64-2097152-raw",
+        "instance": 0,
+        "median_ns": 348820.75
+      },
+      {
+        "process": "03-add-f64-2097152-raw",
+        "instance": 0,
+        "median_ns": 347180.375
+      }
+    ],
+    "min_median_ns": 340419.25,
+    "max_median_ns": 348820.75,
+    "median_of_medians_ns": 347180.375
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 2097152,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-2097152-staged",
+        "instance": 0,
+        "median_ns": 361353.75
+      },
+      {
+        "process": "02-add-f64-2097152-staged",
+        "instance": 0,
+        "median_ns": 357239.125
+      },
+      {
+        "process": "03-add-f64-2097152-staged",
+        "instance": 0,
+        "median_ns": 356390.75
+      }
+    ],
+    "min_median_ns": 356390.75,
+    "max_median_ns": 361353.75,
+    "median_of_medians_ns": 357239.125
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 2097152,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-2097152-raw-staged",
+        "instance": 0,
+        "median_ns": 503821.625
+      },
+      {
+        "process": "02-add-f64-2097152-raw-staged",
+        "instance": 0,
+        "median_ns": 487229.375
+      },
+      {
+        "process": "03-add-f64-2097152-raw-staged",
+        "instance": 0,
+        "median_ns": 492433.875
+      }
+    ],
+    "min_median_ns": 487229.375,
+    "max_median_ns": 503821.625,
+    "median_of_medians_ns": 492433.875
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 2097152,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-2097152-raw-staged",
+        "instance": 1,
+        "median_ns": 493443.50000000006
+      },
+      {
+        "process": "02-add-f64-2097152-raw-staged",
+        "instance": 1,
+        "median_ns": 497038.24999999994
+      },
+      {
+        "process": "03-add-f64-2097152-raw-staged",
+        "instance": 1,
+        "median_ns": 497463.87500000006
+      }
+    ],
+    "min_median_ns": 493443.50000000006,
+    "max_median_ns": 497463.87500000006,
+    "median_of_medians_ns": 497038.24999999994
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 2097152,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "matrix",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-2097152-native-pair",
+        "instance": 0,
+        "median_ns": 371890.25
+      },
+      {
+        "process": "01-add-f64-2097152-native-pair",
+        "instance": 1,
+        "median_ns": 371307.25
+      },
+      {
+        "process": "02-add-f64-2097152-native-pair",
+        "instance": 0,
+        "median_ns": 366428.125
+      },
+      {
+        "process": "02-add-f64-2097152-native-pair",
+        "instance": 1,
+        "median_ns": 355309.0
+      },
+      {
+        "process": "03-add-f64-2097152-native-pair",
+        "instance": 0,
+        "median_ns": 370539.5
+      },
+      {
+        "process": "03-add-f64-2097152-native-pair",
+        "instance": 1,
+        "median_ns": 380934.25
+      }
+    ],
+    "min_median_ns": 355309.0,
+    "max_median_ns": 380934.25,
+    "median_of_medians_ns": 370923.375
+  },
+  {
+    "operation": "stencil",
+    "precision": "f32",
+    "length": 1048576,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "stencil",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-stencil-f32-1048576-native",
+        "instance": 0,
+        "median_ns": 43842.25
+      },
+      {
+        "process": "02-stencil-f32-1048576-native",
+        "instance": 0,
+        "median_ns": 52777.875
+      },
+      {
+        "process": "03-stencil-f32-1048576-native",
+        "instance": 0,
+        "median_ns": 46372.875
+      }
+    ],
+    "min_median_ns": 43842.25,
+    "max_median_ns": 52777.875,
+    "median_of_medians_ns": 46372.875
+  },
+  {
+    "operation": "stencil",
+    "precision": "f32",
+    "length": 1048576,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "stencil",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-stencil-f32-1048576-raw",
+        "instance": 0,
+        "median_ns": 41329.25
+      },
+      {
+        "process": "02-stencil-f32-1048576-raw",
+        "instance": 0,
+        "median_ns": 52361.0
+      },
+      {
+        "process": "03-stencil-f32-1048576-raw",
+        "instance": 0,
+        "median_ns": 53863.375
+      }
+    ],
+    "min_median_ns": 41329.25,
+    "max_median_ns": 53863.375,
+    "median_of_medians_ns": 52361.0
+  },
+  {
+    "operation": "stencil",
+    "precision": "f32",
+    "length": 1048576,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "stencil",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-stencil-f32-1048576-staged",
+        "instance": 0,
+        "median_ns": 29562.125
+      },
+      {
+        "process": "02-stencil-f32-1048576-staged",
+        "instance": 0,
+        "median_ns": 31504.25
+      },
+      {
+        "process": "03-stencil-f32-1048576-staged",
+        "instance": 0,
+        "median_ns": 30151.625
+      }
+    ],
+    "min_median_ns": 29562.125,
+    "max_median_ns": 31504.25,
+    "median_of_medians_ns": 30151.625
+  },
+  {
+    "operation": "stencil",
+    "precision": "f32",
+    "length": 1048576,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "stencil",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-stencil-f32-1048576-raw-staged",
+        "instance": 0,
+        "median_ns": 27744.5
+      },
+      {
+        "process": "02-stencil-f32-1048576-raw-staged",
+        "instance": 0,
+        "median_ns": 29108.25
+      },
+      {
+        "process": "03-stencil-f32-1048576-raw-staged",
+        "instance": 0,
+        "median_ns": 27678.75
+      }
+    ],
+    "min_median_ns": 27678.75,
+    "max_median_ns": 29108.25,
+    "median_of_medians_ns": 27744.5
+  },
+  {
+    "operation": "stencil",
+    "precision": "f32",
+    "length": 1048576,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "stencil",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-stencil-f32-1048576-raw-staged",
+        "instance": 1,
+        "median_ns": 29781.75
+      },
+      {
+        "process": "02-stencil-f32-1048576-raw-staged",
+        "instance": 1,
+        "median_ns": 31101.749999999996
+      },
+      {
+        "process": "03-stencil-f32-1048576-raw-staged",
+        "instance": 1,
+        "median_ns": 28745.25
+      }
+    ],
+    "min_median_ns": 28745.25,
+    "max_median_ns": 31101.749999999996,
+    "median_of_medians_ns": 29781.75
+  },
+  {
+    "operation": "stencil",
+    "precision": "f32",
+    "length": 1048576,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "stencil",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-stencil-f32-1048576-native-pair",
+        "instance": 0,
+        "median_ns": 45661.5
+      },
+      {
+        "process": "01-stencil-f32-1048576-native-pair",
+        "instance": 1,
+        "median_ns": 45874.625
+      },
+      {
+        "process": "02-stencil-f32-1048576-native-pair",
+        "instance": 0,
+        "median_ns": 46066.625
+      },
+      {
+        "process": "02-stencil-f32-1048576-native-pair",
+        "instance": 1,
+        "median_ns": 45889.375
+      },
+      {
+        "process": "03-stencil-f32-1048576-native-pair",
+        "instance": 0,
+        "median_ns": 45856.75
+      },
+      {
+        "process": "03-stencil-f32-1048576-native-pair",
+        "instance": 1,
+        "median_ns": 46420.0
+      }
+    ],
+    "min_median_ns": 45661.5,
+    "max_median_ns": 46420.0,
+    "median_of_medians_ns": 45882.0
+  },
+  {
+    "operation": "stencil",
+    "precision": "f64",
+    "length": 1048576,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "stencil",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-stencil-f64-1048576-native",
+        "instance": 0,
+        "median_ns": 84756.5
+      },
+      {
+        "process": "02-stencil-f64-1048576-native",
+        "instance": 0,
+        "median_ns": 82628.5
+      },
+      {
+        "process": "03-stencil-f64-1048576-native",
+        "instance": 0,
+        "median_ns": 108917.125
+      }
+    ],
+    "min_median_ns": 82628.5,
+    "max_median_ns": 108917.125,
+    "median_of_medians_ns": 84756.5
+  },
+  {
+    "operation": "stencil",
+    "precision": "f64",
+    "length": 1048576,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "stencil",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-stencil-f64-1048576-raw",
+        "instance": 0,
+        "median_ns": 48873.375
+      },
+      {
+        "process": "02-stencil-f64-1048576-raw",
+        "instance": 0,
+        "median_ns": 68407.375
+      },
+      {
+        "process": "03-stencil-f64-1048576-raw",
+        "instance": 0,
+        "median_ns": 47284.375
+      }
+    ],
+    "min_median_ns": 47284.375,
+    "max_median_ns": 68407.375,
+    "median_of_medians_ns": 48873.375
+  },
+  {
+    "operation": "stencil",
+    "precision": "f64",
+    "length": 1048576,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "stencil",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-stencil-f64-1048576-staged",
+        "instance": 0,
+        "median_ns": 48477.75
+      },
+      {
+        "process": "02-stencil-f64-1048576-staged",
+        "instance": 0,
+        "median_ns": 50118.625
+      },
+      {
+        "process": "03-stencil-f64-1048576-staged",
+        "instance": 0,
+        "median_ns": 47806.25
+      }
+    ],
+    "min_median_ns": 47806.25,
+    "max_median_ns": 50118.625,
+    "median_of_medians_ns": 48477.75
+  },
+  {
+    "operation": "stencil",
+    "precision": "f64",
+    "length": 1048576,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "stencil",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-stencil-f64-1048576-raw-staged",
+        "instance": 0,
+        "median_ns": 46973.125
+      },
+      {
+        "process": "02-stencil-f64-1048576-raw-staged",
+        "instance": 0,
+        "median_ns": 50949.5
+      },
+      {
+        "process": "03-stencil-f64-1048576-raw-staged",
+        "instance": 0,
+        "median_ns": 49126.5
+      }
+    ],
+    "min_median_ns": 46973.125,
+    "max_median_ns": 50949.5,
+    "median_of_medians_ns": 49126.5
+  },
+  {
+    "operation": "stencil",
+    "precision": "f64",
+    "length": 1048576,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "stencil",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-stencil-f64-1048576-raw-staged",
+        "instance": 1,
+        "median_ns": 50477.375
+      },
+      {
+        "process": "02-stencil-f64-1048576-raw-staged",
+        "instance": 1,
+        "median_ns": 52583.25
+      },
+      {
+        "process": "03-stencil-f64-1048576-raw-staged",
+        "instance": 1,
+        "median_ns": 51624.875
+      }
+    ],
+    "min_median_ns": 50477.375,
+    "max_median_ns": 52583.25,
+    "median_of_medians_ns": 51624.875
+  },
+  {
+    "operation": "stencil",
+    "precision": "f64",
+    "length": 1048576,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "stencil",
+    "batch": 8,
+    "process_instance_medians": [
+      {
+        "process": "01-stencil-f64-1048576-native-pair",
+        "instance": 0,
+        "median_ns": 99602.5
+      },
+      {
+        "process": "01-stencil-f64-1048576-native-pair",
+        "instance": 1,
+        "median_ns": 101417.125
+      },
+      {
+        "process": "02-stencil-f64-1048576-native-pair",
+        "instance": 0,
+        "median_ns": 105299.875
+      },
+      {
+        "process": "02-stencil-f64-1048576-native-pair",
+        "instance": 1,
+        "median_ns": 101085.375
+      },
+      {
+        "process": "03-stencil-f64-1048576-native-pair",
+        "instance": 0,
+        "median_ns": 103990.0
+      },
+      {
+        "process": "03-stencil-f64-1048576-native-pair",
+        "instance": 1,
+        "median_ns": 102411.625
+      }
+    ],
+    "min_median_ns": 99602.5,
+    "max_median_ns": 105299.875,
+    "median_of_medians_ns": 101914.375
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1048576,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "long-batch",
+    "batch": 64,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1048576-native",
+        "instance": 0,
+        "median_ns": 79439.890625
+      },
+      {
+        "process": "02-add-f64-1048576-native",
+        "instance": 0,
+        "median_ns": 76961.828125
+      },
+      {
+        "process": "03-add-f64-1048576-native",
+        "instance": 0,
+        "median_ns": 79461.625
+      }
+    ],
+    "min_median_ns": 76961.828125,
+    "max_median_ns": 79461.625,
+    "median_of_medians_ns": 79439.890625
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1048576,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "long-batch",
+    "batch": 64,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1048576-raw",
+        "instance": 0,
+        "median_ns": 77083.234375
+      },
+      {
+        "process": "02-add-f64-1048576-raw",
+        "instance": 0,
+        "median_ns": 77941.28125
+      },
+      {
+        "process": "03-add-f64-1048576-raw",
+        "instance": 0,
+        "median_ns": 79089.046875
+      }
+    ],
+    "min_median_ns": 77083.234375,
+    "max_median_ns": 79089.046875,
+    "median_of_medians_ns": 77941.28125
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1048576,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "long-batch",
+    "batch": 64,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1048576-staged",
+        "instance": 0,
+        "median_ns": 73773.546875
+      },
+      {
+        "process": "02-add-f64-1048576-staged",
+        "instance": 0,
+        "median_ns": 78818.171875
+      },
+      {
+        "process": "03-add-f64-1048576-staged",
+        "instance": 0,
+        "median_ns": 79332.328125
+      }
+    ],
+    "min_median_ns": 73773.546875,
+    "max_median_ns": 79332.328125,
+    "median_of_medians_ns": 78818.171875
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1048576,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "long-batch",
+    "batch": 64,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1048576-raw-staged",
+        "instance": 0,
+        "median_ns": 82840.984375
+      },
+      {
+        "process": "02-add-f64-1048576-raw-staged",
+        "instance": 0,
+        "median_ns": 78944.6875
+      },
+      {
+        "process": "03-add-f64-1048576-raw-staged",
+        "instance": 0,
+        "median_ns": 81653.765625
+      }
+    ],
+    "min_median_ns": 78944.6875,
+    "max_median_ns": 82840.984375,
+    "median_of_medians_ns": 81653.765625
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1048576,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "long-batch",
+    "batch": 64,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1048576-raw-staged",
+        "instance": 1,
+        "median_ns": 83234.078125
+      },
+      {
+        "process": "02-add-f64-1048576-raw-staged",
+        "instance": 1,
+        "median_ns": 84696.609375
+      },
+      {
+        "process": "03-add-f64-1048576-raw-staged",
+        "instance": 1,
+        "median_ns": 84678.265625
+      }
+    ],
+    "min_median_ns": 83234.078125,
+    "max_median_ns": 84696.609375,
+    "median_of_medians_ns": 84678.265625
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1048576,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "long-batch",
+    "batch": 64,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1048576-native-pair",
+        "instance": 0,
+        "median_ns": 80543.578125
+      },
+      {
+        "process": "01-add-f64-1048576-native-pair",
+        "instance": 1,
+        "median_ns": 83619.875
+      },
+      {
+        "process": "02-add-f64-1048576-native-pair",
+        "instance": 0,
+        "median_ns": 83296.9375
+      },
+      {
+        "process": "02-add-f64-1048576-native-pair",
+        "instance": 1,
+        "median_ns": 80705.59375
+      },
+      {
+        "process": "03-add-f64-1048576-native-pair",
+        "instance": 0,
+        "median_ns": 84054.046875
+      },
+      {
+        "process": "03-add-f64-1048576-native-pair",
+        "instance": 1,
+        "median_ns": 84403.609375
+      }
+    ],
+    "min_median_ns": 80543.578125,
+    "max_median_ns": 84403.609375,
+    "median_of_medians_ns": 83458.40625
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 1,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-1-native",
+        "instance": 0,
+        "median_ns": 59.0
+      }
+    ],
+    "min_median_ns": 59.0,
+    "max_median_ns": 59.0,
+    "median_of_medians_ns": 59.0
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 1,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-1-raw",
+        "instance": 0,
+        "median_ns": 18845.0
+      }
+    ],
+    "min_median_ns": 18845.0,
+    "max_median_ns": 18845.0,
+    "median_of_medians_ns": 18845.0
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 1,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-1-staged",
+        "instance": 0,
+        "median_ns": 8503.0
+      }
+    ],
+    "min_median_ns": 8503.0,
+    "max_median_ns": 8503.0,
+    "median_of_medians_ns": 8503.0
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 1,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-1-raw-staged",
+        "instance": 0,
+        "median_ns": 6841.0
+      }
+    ],
+    "min_median_ns": 6841.0,
+    "max_median_ns": 6841.0,
+    "median_of_medians_ns": 6841.0
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 1,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-1-raw-staged",
+        "instance": 1,
+        "median_ns": 8112.0
+      }
+    ],
+    "min_median_ns": 8112.0,
+    "max_median_ns": 8112.0,
+    "median_of_medians_ns": 8112.0
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 1,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-1-native-pair",
+        "instance": 0,
+        "median_ns": 36.0
+      },
+      {
+        "process": "01-add-f32-1-native-pair",
+        "instance": 1,
+        "median_ns": 35.0
+      }
+    ],
+    "min_median_ns": 35.0,
+    "max_median_ns": 36.0,
+    "median_of_medians_ns": 35.5
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 9,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-9-native",
+        "instance": 0,
+        "median_ns": 57.0
+      }
+    ],
+    "min_median_ns": 57.0,
+    "max_median_ns": 57.0,
+    "median_of_medians_ns": 57.0
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 9,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-9-raw",
+        "instance": 0,
+        "median_ns": 42806.0
+      }
+    ],
+    "min_median_ns": 42806.0,
+    "max_median_ns": 42806.0,
+    "median_of_medians_ns": 42806.0
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 9,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-9-staged",
+        "instance": 0,
+        "median_ns": 11601.0
+      }
+    ],
+    "min_median_ns": 11601.0,
+    "max_median_ns": 11601.0,
+    "median_of_medians_ns": 11601.0
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 9,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-9-raw-staged",
+        "instance": 0,
+        "median_ns": 44370.0
+      }
+    ],
+    "min_median_ns": 44370.0,
+    "max_median_ns": 44370.0,
+    "median_of_medians_ns": 44370.0
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 9,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-9-raw-staged",
+        "instance": 1,
+        "median_ns": 47144.0
+      }
+    ],
+    "min_median_ns": 47144.0,
+    "max_median_ns": 47144.0,
+    "median_of_medians_ns": 47144.0
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 9,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-9-native-pair",
+        "instance": 0,
+        "median_ns": 70.0
+      },
+      {
+        "process": "01-add-f32-9-native-pair",
+        "instance": 1,
+        "median_ns": 39.0
+      }
+    ],
+    "min_median_ns": 39.0,
+    "max_median_ns": 70.0,
+    "median_of_medians_ns": 54.5
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 4097,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-4097-native",
+        "instance": 0,
+        "median_ns": 539.0
+      }
+    ],
+    "min_median_ns": 539.0,
+    "max_median_ns": 539.0,
+    "median_of_medians_ns": 539.0
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 4097,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-4097-raw",
+        "instance": 0,
+        "median_ns": 43737.0
+      }
+    ],
+    "min_median_ns": 43737.0,
+    "max_median_ns": 43737.0,
+    "median_of_medians_ns": 43737.0
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 4097,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-4097-staged",
+        "instance": 0,
+        "median_ns": 9116.0
+      }
+    ],
+    "min_median_ns": 9116.0,
+    "max_median_ns": 9116.0,
+    "median_of_medians_ns": 9116.0
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 4097,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-4097-raw-staged",
+        "instance": 0,
+        "median_ns": 10105.0
+      }
+    ],
+    "min_median_ns": 10105.0,
+    "max_median_ns": 10105.0,
+    "median_of_medians_ns": 10105.0
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 4097,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-4097-raw-staged",
+        "instance": 1,
+        "median_ns": 11374.0
+      }
+    ],
+    "min_median_ns": 11374.0,
+    "max_median_ns": 11374.0,
+    "median_of_medians_ns": 11374.0
+  },
+  {
+    "operation": "add",
+    "precision": "f32",
+    "length": 4097,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f32-4097-native-pair",
+        "instance": 0,
+        "median_ns": 594.0
+      },
+      {
+        "process": "01-add-f32-4097-native-pair",
+        "instance": 1,
+        "median_ns": 590.0
+      }
+    ],
+    "min_median_ns": 590.0,
+    "max_median_ns": 594.0,
+    "median_of_medians_ns": 592.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1-native",
+        "instance": 0,
+        "median_ns": 59.99999999999999
+      }
+    ],
+    "min_median_ns": 59.99999999999999,
+    "max_median_ns": 59.99999999999999,
+    "median_of_medians_ns": 59.99999999999999
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1-raw",
+        "instance": 0,
+        "median_ns": 6651.0
+      }
+    ],
+    "min_median_ns": 6651.0,
+    "max_median_ns": 6651.0,
+    "median_of_medians_ns": 6651.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1-staged",
+        "instance": 0,
+        "median_ns": 5822.0
+      }
+    ],
+    "min_median_ns": 5822.0,
+    "max_median_ns": 5822.0,
+    "median_of_medians_ns": 5822.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1-raw-staged",
+        "instance": 0,
+        "median_ns": 6829.0
+      }
+    ],
+    "min_median_ns": 6829.0,
+    "max_median_ns": 6829.0,
+    "median_of_medians_ns": 6829.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1-raw-staged",
+        "instance": 1,
+        "median_ns": 8281.0
+      }
+    ],
+    "min_median_ns": 8281.0,
+    "max_median_ns": 8281.0,
+    "median_of_medians_ns": 8281.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 1,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-1-native-pair",
+        "instance": 0,
+        "median_ns": 37.0
+      },
+      {
+        "process": "01-add-f64-1-native-pair",
+        "instance": 1,
+        "median_ns": 41.0
+      }
+    ],
+    "min_median_ns": 37.0,
+    "max_median_ns": 41.0,
+    "median_of_medians_ns": 39.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 9,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-9-native",
+        "instance": 0,
+        "median_ns": 45.0
+      }
+    ],
+    "min_median_ns": 45.0,
+    "max_median_ns": 45.0,
+    "median_of_medians_ns": 45.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 9,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-9-raw",
+        "instance": 0,
+        "median_ns": 9591.0
+      }
+    ],
+    "min_median_ns": 9591.0,
+    "max_median_ns": 9591.0,
+    "median_of_medians_ns": 9591.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 9,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-9-staged",
+        "instance": 0,
+        "median_ns": 8235.0
+      }
+    ],
+    "min_median_ns": 8235.0,
+    "max_median_ns": 8235.0,
+    "median_of_medians_ns": 8235.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 9,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-9-raw-staged",
+        "instance": 0,
+        "median_ns": 9979.0
+      }
+    ],
+    "min_median_ns": 9979.0,
+    "max_median_ns": 9979.0,
+    "median_of_medians_ns": 9979.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 9,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-9-raw-staged",
+        "instance": 1,
+        "median_ns": 11446.0
+      }
+    ],
+    "min_median_ns": 11446.0,
+    "max_median_ns": 11446.0,
+    "median_of_medians_ns": 11446.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 9,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-9-native-pair",
+        "instance": 0,
+        "median_ns": 47.0
+      },
+      {
+        "process": "01-add-f64-9-native-pair",
+        "instance": 1,
+        "median_ns": 37.0
+      }
+    ],
+    "min_median_ns": 37.0,
+    "max_median_ns": 47.0,
+    "median_of_medians_ns": 42.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 4097,
+    "mode": "native",
+    "implementation": "native",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-4097-native",
+        "instance": 0,
+        "median_ns": 1097.0
+      }
+    ],
+    "min_median_ns": 1097.0,
+    "max_median_ns": 1097.0,
+    "median_of_medians_ns": 1097.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 4097,
+    "mode": "raw",
+    "implementation": "raw",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-4097-raw",
+        "instance": 0,
+        "median_ns": 7858.0
+      }
+    ],
+    "min_median_ns": 7858.0,
+    "max_median_ns": 7858.0,
+    "median_of_medians_ns": 7858.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 4097,
+    "mode": "staged",
+    "implementation": "staged",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-4097-staged",
+        "instance": 0,
+        "median_ns": 25812.0
+      }
+    ],
+    "min_median_ns": 25812.0,
+    "max_median_ns": 25812.0,
+    "median_of_medians_ns": 25812.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 4097,
+    "mode": "raw-staged",
+    "implementation": "raw",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-4097-raw-staged",
+        "instance": 0,
+        "median_ns": 43205.0
+      }
+    ],
+    "min_median_ns": 43205.0,
+    "max_median_ns": 43205.0,
+    "median_of_medians_ns": 43205.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 4097,
+    "mode": "raw-staged",
+    "implementation": "staged",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-4097-raw-staged",
+        "instance": 1,
+        "median_ns": 45079.0
+      }
+    ],
+    "min_median_ns": 45079.0,
+    "max_median_ns": 45079.0,
+    "median_of_medians_ns": 45079.0
+  },
+  {
+    "operation": "add",
+    "precision": "f64",
+    "length": 4097,
+    "mode": "native-pair",
+    "implementation": "native",
+    "experiment": "smoke",
+    "batch": 1,
+    "process_instance_medians": [
+      {
+        "process": "01-add-f64-4097-native-pair",
+        "instance": 0,
+        "median_ns": 1133.0
+      },
+      {
+        "process": "01-add-f64-4097-native-pair",
+        "instance": 1,
+        "median_ns": 1147.0
+      }
+    ],
+    "min_median_ns": 1133.0,
+    "max_median_ns": 1147.0,
+    "median_of_medians_ns": 1140.0
+  }
+]

@@ -78,6 +78,10 @@ pub fn run_performance() {
         !cfg!(debug_assertions),
         "performance measurements require --release"
     );
+    if std::env::args().any(|arg| arg == "--diagnostic") {
+        super::diagnostic::run();
+        return;
+    }
     if std::env::args().any(|arg| arg == "--native-only") {
         super::native_run::run();
         return;
