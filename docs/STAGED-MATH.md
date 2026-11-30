@@ -460,8 +460,8 @@ permutation. Adding component offsets to samples declares a broadcast explicitly
 component_offsets: [components]
 sample_values:     [samples, components]
 
-Broadcast source axis 0 to destination axis 1.
-Repeat along destination axis 0.
+Map the source component axis to the destination component axis.
+Repeat along the destination sample axis.
 ```
 
 The resulting operands have matching shapes for `tensor_addition`. Broadcasting
@@ -476,11 +476,73 @@ requires an explicit broadcast.
 Known incompatibilities are rejected during preparation. Data-dependent shapes
 are validated before the affected operation executes. Broadcasting does not
 authorize numerical casts or overlapping writes; destination access still follows
-the agreed aliasing contract. Detailed axis ordering and view behavior remain
-separate decisions.
+the agreed aliasing contract. Axis selection follows the mathematical conventions
+below. View behavior remains a separate decision.
 
 These are approved semantics with planned math signatures. Existing PiP
 implementations and frozen evidence are unchanged.
+
+## Axes: explicit selection and mathematical order
+
+Agreed contract: axes describe ordered mathematical index slots, independently
+of memory strides, CPU traversal order or GPU thread coordinates. Public element
+indexing must express mathematical and physical conventions rather than storage
+addresses. Matrix indices are ordered as row, then column. A backend layout must
+not reverse a declared spatial order or reinterpret a matrix's indices.
+
+| Operation | Axis rule |
+| --- | --- |
+| `summation` | Reduce all axes to a scalar. |
+| `summation_over_axes` | Explicitly select axes to remove; retain remaining axes in their original order. |
+| `tensor_contraction` | Explicitly pair left and right axes; retain uncontracted left axes followed by uncontracted right axes. |
+| `tensor_product` | Retain all left axes followed by all right axes. |
+| `hermitian_transpose` | For a matrix, conjugate entries and interchange row and column axes. |
+
+Keeping reduced dimensions as singleton axes requires an explicit option.
+Unselected singleton axes remain. Other rearrangements require an explicit
+permutation. Axis names must resolve uniquely within each operand and never
+authorize automatic alignment or reordering. Unknown or ambiguous selections,
+duplicate selections and incompatible contracted dimensions are errors.
+
+Axis selection and mappings are resolved during preparation when metadata is
+available, before numerical element loops. Storage order remains a backend
+implementation choice within the numerical and ownership contracts. Conjugation,
+permutation and contraction do not silently insert a metric, change a basis or
+raise or lower tensor indices.
+
+### Proposed convention: logical index sets
+
+The mathematical/physical requirement above is approved. The following concrete
+indexing conventions are proposed for review; they are not implemented API:
+
+- Prefer descriptive axis names. When selecting an axis by its ordinal position,
+  count mathematical index slots from one.
+- Default element index sets are the integers from one through the dimension
+  length, inclusive. Declare another index set when the mathematical object needs
+  it, for example spacetime components zero through three or lattice sites minus
+  a radius through plus that radius. Index bounds are independent of storage
+  offsets and numerical value representation.
+- A three-component vector has one component axis; `x`, `y` and `z` can identify
+  its components. A scalar field sampled on a three-dimensional grid has three
+  spatial sampling axes. A vector field has those sampling axes plus its component
+  axis. Coordinate names must not confuse component labels with sampling axes.
+- Physical coordinates, such as a distance along a grid, are not element indices.
+  A declared geometry maps sites to coordinates; sampling between sites requires
+  a specified interpolation operation. Physics owns physical units and laws.
+- Index-set compatibility must be checked separately from dimension length.
+  Equal lengths do not by themselves authorize relabelling, basis changes or
+  coordinate alignment. Such transformations must be explicit. Detailed
+  compatibility rules and constructor signatures remain to be reviewed.
+- Resolve names, index origins and mappings before core numerical loops. Lower
+  supported regular index sets to specialized offset/stride calculations rather
+  than repeated dynamic lookups. Validate external indices at the access boundary;
+  do not promise that arbitrary user-supplied index maps are free.
+
+For example, an ordinary matrix entry is mathematically `A(1, 2)`, while a
+spacetime tensor can declare `T(0, 3)`. Neither expression exposes a flat buffer
+offset. Import/export adapters must distinguish logical index metadata from the
+source file or host array's layout. Existing published PiP zero-based accessors
+retain their documented behavior; these conventions concern the new math design.
 
 ## Remaining public-contract decisions
 
@@ -488,13 +550,14 @@ The architectural layers, default real precision, method grammar, result
 destination selector, deferred-update model, integer overflow policy,
 mixed-representation compatibility, errors for implicit casts, finite-value
 conversion and rounding, NaN/infinity handling, reduction accumulation policy,
-mixed-domain rules, shape compatibility, explicit broadcasting and one-time binding
-are settled.
+mixed-domain rules, shape compatibility, explicit broadcasting, explicit axis
+selection and result ordering, mathematical/physical indexing as a design
+requirement, and one-time binding are settled.
 The following details still need concrete contract proposals before implementation:
 
 | Contract | What remains to decide | Established constraints |
 | --- | --- | --- |
-| Axes, views and layout | Contraction/reduction axis selection, result axis ordering, reduced-dimension retention, and view/layout behavior. | Elementwise operations require exact shapes; broadcasting is explicit; matrix, Hadamard and tensor products remain distinct; existing destinations match result shapes without automatic resizing; unsafe overlapping writes are rejected. |
+| Logical indexing, views and layout | Concrete index-set/default-origin and compatibility rules, public access signatures, and view/layout behavior. | Mathematical index order is independent of storage; axes are explicitly selected; result ordering and reduced-dimension retention follow the agreed rules; unsafe overlapping writes are rejected. |
 | Custom initialization and operation extensions | Math-facing trait signatures, ordinary composition functions, supported native/backend lowerings and diagnostics for host-only custom work. | Reuse compute's lifecycle; math owns numerical meaning; GPU support is capability-based; ordinary users access our API. |
 
 The remaining recommended initialization direction is to compose existing

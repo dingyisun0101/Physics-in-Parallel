@@ -94,6 +94,9 @@ style is established compiler terminology; see
 | Execution | Performing prepared numerical operations. |
 | Result destination | The object that receives an operation's result. |
 | Shape | Ordered dimension lengths, independent of numerical representation and device placement. |
+| Tensor axis | One mathematical index slot, in declared order; distinct from a vector component label or a memory stride. |
+| Logical element index | A member of an object's declared index set; distinct from a flat storage offset. |
+| Physical coordinate | A position in a declared geometry; obtaining a value between sampled sites requires a specified sampling operation. |
 | Broadcasting | Explicit repetition across specified axes; it does not authorize numerical casts or overlapping writes. |
 | Storage layout | The organization of elements, such as dense or sparse storage. |
 | Device placement | The CPU or GPU assigned to supported work and its data. |
@@ -116,6 +119,13 @@ Prefer **representation binding** and **initialization** when explaining these
 specific events. When discussing materialization, say what is materialized: ready
 state, an encoded input or a host observation. The broad word *manifestation*
 alone does not identify which event is intended.
+
+Public tensor indexing describes the mathematics and physics. It must not expose
+row-major or column-major storage as a mathematical convention. Matrices use
+row/column order; tensors preserve their declared index order across backends.
+Logical index sets, physical coordinate maps and storage offsets are separate
+concepts. The [axis contract](STAGED-MATH.md#axes-explicit-selection-and-mathematical-order)
+records the approved semantics and the proposed concrete indexing convention.
 
 ## Preserve Rust's ownership vocabulary
 

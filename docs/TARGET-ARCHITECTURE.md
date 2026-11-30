@@ -201,7 +201,12 @@ broadcast. Broadcasts can be fused into consumers without expanded arrays but
 never authorize casts or overlapping writes. Known shapes are checked during
 preparation; data-dependent shapes are validated before affected execution. The
 [shape contract](STAGED-MATH.md#shapes-compatibility-and-explicit-broadcasting)
-records these approved rules; axis ordering and views remain separate decisions.
+records these approved rules. Reduction and contraction axes are explicit;
+remaining axes retain their documented mathematical order. Public indexing
+expresses mathematical and physical index sets independently of backend storage
+addresses. The [axis contract](STAGED-MATH.md#axes-explicit-selection-and-mathematical-order)
+records result ordering and the proposed concrete indexing convention. Index-set
+details and view/layout behavior remain separate decisions.
 
 ## Composition and effects
 
