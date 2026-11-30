@@ -9,6 +9,49 @@ use cubecl_environment::stream::Stream;
 use staged_compute::Context;
 use std::sync::Arc;
 
+/// Direct typed generation and deferred byte decoding implement the same initializer.
+#[test]
+fn generated_native_inputs_match_deferred_decoding_in_each_precision() {
+    let context = Context::cpu().unwrap();
+    for precision in [Precision::F32, Precision::F64] {
+        for kind in [
+            Kind::Add,
+            Kind::Sum,
+            Kind::Stencil,
+            Kind::Chain,
+            Kind::SeparateChain,
+        ] {
+            for len in [0, 1, 9, 4097, 65_537] {
+                let spec = Spec {
+                    len,
+                    precision,
+                    kind,
+                    workers: context.resources().capacity(),
+                };
+                let encoded = state::native_definition(spec, Arc::new(Source::new(spec)))
+                    .prepare(&context)
+                    .unwrap();
+                let generated = state::generated_native_definition(spec)
+                    .prepare(&context)
+                    .unwrap();
+                assert_eq!(context.resident_bytes(), 0);
+                let mut encoded = encoded.initialize().unwrap();
+                let mut generated = generated.initialize().unwrap();
+                encoded.execute().unwrap();
+                generated.execute().unwrap();
+                assert_eq!(
+                    generated.observe().unwrap(),
+                    encoded.observe().unwrap(),
+                    "initializer {spec:?}"
+                );
+                assert_eq!(generated.observe().unwrap(), spec.expected());
+                drop((encoded, generated));
+                assert_eq!(context.resident_bytes(), 0);
+            }
+        }
+    }
+}
+
 /// Native lowerings share representation/order, independent state and payload leases.
 #[test]
 fn native_lowerings_match_all_laws_and_release_accounted_payload() {

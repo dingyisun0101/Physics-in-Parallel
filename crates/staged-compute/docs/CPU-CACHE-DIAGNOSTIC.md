@@ -90,8 +90,13 @@ CARGO_HOME="$PWD/target/staged-cargo-home" CARGO_TARGET_DIR="$PWD/target/staged-
 python3 tests/staged-consumer/cache_diagnostic.py --run \
   --output target/new-cache-diagnostic \
   --lengths 65536 262144 524288 786432 1048576 1572864 2097152 \
-  --precisions f32 f64 --repeats 3 --batch 8 --samples 15 --warmup 16 --units 8 --lanes 8
+  --precisions f32 f64 --modes native raw staged raw-staged native-pair \
+  --repeats 3 --batch 8 --samples 15 --warmup 16 --warmup-ms 0 --units 8 --lanes 8
 ```
+
+The explicit mode list and zero minimum-time warmup preserve this historical
+protocol with the later diagnostic CLI. The parity follow-up adds native modes
+and a default settling period; it does not replace the data reported here.
 
 The [evidence manifest](cache-diagnostic-2026-11-30/manifest.json) indexes the
 seven-size addition sweep, one-million-element stencil control, longer-batch

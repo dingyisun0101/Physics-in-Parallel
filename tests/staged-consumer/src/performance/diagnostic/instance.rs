@@ -70,25 +70,30 @@ pub(super) fn create(
         );
     }
     let context = Context::cpu().unwrap();
-    let source = Arc::new(Source::new(spec));
     // This is primitive-owner policy, independent of generic compute. The
-    // crossover is qualified against PiP's serial/parallel boundary; reductions
-    // have two backend launches and therefore retain twice the serial grain.
-    const INLINE_ELEMENTS: usize = 16_384;
-    let inline_limit = INLINE_ELEMENTS * if spec.kind == state::Kind::Sum { 2 } else { 1 };
-    if matches!(options.mode, Mode::Host)
+    // Crossover qualification includes odd lengths and both scalar widths. A
+    // byte grain keeps the per-array cache footprint consistent across types;
+    // reductions have two backend launches and retain twice the serial grain.
+    const INLINE_ARRAY_BYTES: usize = 512 * 1024;
+    let inline_limit =
+        INLINE_ARRAY_BYTES / spec.width() * if spec.kind == state::Kind::Sum { 2 } else { 1 };
+    if matches!(options.mode, Mode::Host | Mode::HostEncoded)
         || (matches!(options.mode, Mode::Automatic)
             && (spec.len <= inline_limit || context.resources().capacity() <= 2))
     {
-        let plan = state::native_definition(spec, source)
-            .prepare(&context)
-            .unwrap();
+        let definition = if matches!(options.mode, Mode::HostEncoded) {
+            state::native_definition(spec, Arc::new(Source::new(spec)))
+        } else {
+            state::generated_native_definition(spec)
+        };
+        let plan = definition.prepare(&context).unwrap();
         return (
             Some(context),
             vec![Instance::Staged(plan.initialize().unwrap())],
             None,
         );
     }
+    let source = Arc::new(Source::new(spec));
     let kernel = Arc::new(PreparedKernel::new(
         (!options.automatic_selection && !matches!(options.mode, Mode::Automatic)).then_some(
             Configuration {

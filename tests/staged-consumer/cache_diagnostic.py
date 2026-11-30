@@ -15,7 +15,7 @@ from pathlib import Path
 import performance as evidence
 
 
-MODES = ["native", "raw", "staged", "raw-staged", "native-pair", "host", "automatic"]
+MODES = ["native", "raw", "staged", "raw-staged", "native-pair", "host", "host-encoded", "automatic"]
 
 
 def sources():

@@ -19,6 +19,8 @@ pub(super) enum Mode {
     NativePair,
     /// Force the approved typed CPU lowering without JIT or a second pool.
     Host,
+    /// Decode prebound encoded bytes into typed CPU storage at initialization.
+    HostEncoded,
     /// Prepare one automatic native-or-CubeCL lowering for this object.
     Automatic,
 }
@@ -102,6 +104,7 @@ impl Options {
             "raw-staged" => Mode::RawStaged,
             "native-pair" => Mode::NativePair,
             "host" => Mode::Host,
+            "host-encoded" => Mode::HostEncoded,
             "automatic" => Mode::Automatic,
             _ => panic!("unknown diagnostic mode"),
         };

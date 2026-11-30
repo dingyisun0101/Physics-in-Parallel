@@ -11,8 +11,9 @@ for general scientific data is inferred from these fixtures.
 
 The CPU optimization round adds `((a + b) + b) + b`, with exactly that addition
 order. `Chain` performs it in one SIMD kernel/memory pass; `SeparateChain` uses
-three kernels and an equally sized scratch buffer, with one checked completion
-for the whole transition. Both preserve immutable inputs and the same output.
+three kernels and an equally sized scratch buffer. CPU passes complete before
+their successors are submitted; the enclosing transition also checks final
+completion. Both preserve immutable inputs and the same output.
 No physical model or new mathematical public API is introduced.
 
 The optimized primitive retains the winning unit/lane configuration and original
@@ -36,7 +37,9 @@ all trials are retained in the report. It introduces no dependency, fallback
 backend, mathematical DSL, extra worker pool or generic compute policy.
 
 Candidates use powers-of-two unit counts within the accepted limit/useful tile
-count and 1/2/4/8 SIMD lanes (one lane for the existing ordered reduction).
+count and include the non-power-of-two upper limit left after reserving room for
+caller/control threads. They use 1/2/4/8 SIMD lanes (one lane for the existing
+ordered reduction).
 These are a candidate search space, not a hard-coded host winner. Explicit
 vector interiors use checked full-vector extents. Scalar tail kernels cover
 every remaining element; periodic stencil edges read the original scalar input.
@@ -123,8 +126,10 @@ initialized object. Native arithmetic is primitive-owned; generic compute has no
 numeric dependency, SIMD policy, threshold or second thread pool.
 
 `automatic` selects the native-or-CubeCL recipe before initialization. The
-reference primitive's initial serial grain is 16,384 elements (twice that for
-the two-launch reduction). A CPU set with at most two visible CPUs uses native
+reference primitive's serial grain is 512 KiB per input array (twice that for
+the two-launch reduction), so the element cutoff follows the bound scalar width.
+This replaces the initially tested 16,384-element grain after direct controls at
+odd lengths exposed small stencil/reduction regressions. A CPU set with at most two visible CPUs uses native
 execution. These are owner policies under measurement, not compute defaults or
 an established cross-hardware optimum. The remaining cases use the existing
 plan-local selector. Its candidates leave scheduling room for the caller and
@@ -140,3 +145,15 @@ native staged controls create no Rayon pool. Cold compilation/calibration must
 remain visible separately from steady-state execution. The ongoing acceptance
 target is at most 10% steady-state slowdown or 100 ns additional call cost,
 whichever allowance is larger, with unfiltered repetitions and exact checks.
+
+`host` and automatic native initialization fill typed arrays directly from the
+deferred recipe after budget reservation. `host-encoded` separately exercises a
+deferred encoded source. Their initial/final states are checked for equality;
+neither path repacks or decodes during execution. CubeCL client startup and arena
+locking are lazy, so host-only objects start no unused backend pool and acquire
+no unused backend arena. This does not change caller/Workflow admission.
+
+`parity_analysis.py` verifies saved source stability, per-file hashes, successful
+commands, exact-check counts and zero payload after drop before comparing all
+process medians. It keeps datasets with different source identities separate,
+retains failed targets, and records cold initialization/dispatch independently.

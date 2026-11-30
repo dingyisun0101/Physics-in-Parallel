@@ -3,6 +3,7 @@ use super::super::state::{Kind, Spec};
 use super::{Configuration, simd};
 use crate::Precision;
 use cubecl::{prelude::*, server::Handle};
+use cubecl_environment::future::block_on;
 
 /// Contiguous elements per independent CPU work unit; no inter-unit barriers.
 pub(in crate::performance) const TILE: usize = 4096;
@@ -67,7 +68,7 @@ pub(in crate::performance) fn launch_configured(
                         } else {
                             &[(0, 2)]
                         };
-                        for &(input, output) in stages {
+                        for (stage, &(input, output)) in stages.iter().enumerate() {
                             if spec.len >= config.lanes {
                                 simd::pointwise::launch::<$ty>(
                                     client,
@@ -93,6 +94,14 @@ pub(in crate::performance) fn launch_configured(
                                     false,
                                     spec.kind == Kind::Chain,
                                 );
+                            }
+                            // Native CPU sequences complete each pass before
+                            // scheduling the next. Matching that boundary also
+                            // lets the pool reuse its first idle workers/cache
+                            // rather than queuing dependent work on other cores.
+                            if stage + 1 < stages.len() {
+                                block_on(client.sync_buffers(handles.iter()))
+                                    .expect("CPU chain pass failed checked completion");
                             }
                         }
                     }

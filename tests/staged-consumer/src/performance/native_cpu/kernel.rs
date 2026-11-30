@@ -9,6 +9,10 @@ pub(super) trait Element:
     const WIDTH: usize;
     /// Exact stencil coefficient in that representation.
     const TWO: Self;
+    /// Exact second input used by the fixture recipe.
+    const HALF: Self;
+    /// Generates one source value directly in the selected representation.
+    fn generate(index: usize) -> Self;
     /// Decodes one scalar only during initialization.
     fn decode(bytes: &[u8]) -> Self;
     /// Converts only during explicit observation.
@@ -19,6 +23,8 @@ macro_rules! elements {
         impl Element for $ty {
             const WIDTH: usize = std::mem::size_of::<Self>();
             const TWO: Self = 2.0;
+            const HALF: Self = 0.5;
+            fn generate(index: usize) -> Self { (index % 16) as Self * 0.125 }
             fn decode(bytes: &[u8]) -> Self { Self::from_ne_bytes(bytes.try_into().unwrap()) }
             fn observe(self) -> f64 { self as f64 }
         }

@@ -95,10 +95,11 @@ impl<'a> KernelContext<'a> {
         {
             self.require_arena();
             let reservation = self.context.inner.memory.reserve(bytes.max(1))?;
+            let client = self.context.inner.cpu.client();
             let handle = match data {
-                _ if bytes == 0 => self.context.inner.cpu.client.empty(1),
-                Some(data) => self.context.inner.cpu.client.create_from_slice(data),
-                None => self.context.inner.cpu.client.empty(bytes),
+                _ if bytes == 0 => client.empty(1),
+                Some(data) => client.create_from_slice(data),
+                None => client.empty(bytes),
             };
             let buffer = Buffer {
                 inner: Arc::new(BufferInner {
@@ -131,7 +132,7 @@ impl<'a> KernelContext<'a> {
             self.context
                 .inner
                 .cpu
-                .client
+                .client()
                 .read_one(buffer.inner.handle.clone())
                 .map(|bytes| bytes.to_vec())
                 .map_err(|error| Error::caused_by(Phase::Observation, error))
@@ -179,7 +180,7 @@ impl<'a> KernelContext<'a> {
             .collect::<Vec<_>>();
         // Set before invoking user code so unwinding cannot skip its completion.
         self.launched.set(true);
-        launch(&self.context.inner.cpu.client, &inputs, &outputs)
+        launch(self.context.inner.cpu.client(), &inputs, &outputs)
     }
 
     /// Waits for work and checks each retained buffer without reading its contents.
@@ -200,7 +201,7 @@ impl<'a> KernelContext<'a> {
                 self.context
                     .inner
                     .cpu
-                    .client
+                    .client()
                     .sync_buffers(pending.iter().map(|buffer| &buffer.inner.handle)),
             )
             .map_err(|error| Error::caused_by(Phase::Backend, error))

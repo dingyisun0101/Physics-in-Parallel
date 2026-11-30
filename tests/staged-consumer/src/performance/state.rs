@@ -188,32 +188,8 @@ pub(super) fn definition(
     source: Arc<Source>,
     kernel: Arc<kernel::PreparedKernel>,
 ) -> StatefulDefinition<State> {
-    definition_with_lowering(spec, source, Some(kernel))
-}
-
-/// Builds a typed CPU object with budget admission before numerical allocation.
-pub(super) fn native_definition(spec: Spec, source: Arc<Source>) -> StatefulDefinition<State> {
-    definition_with_lowering(spec, source, None)
-}
-
-/// Selects storage/lowering once before deferred numerical materialization.
-fn definition_with_lowering(
-    spec: Spec,
-    source: Arc<Source>,
-    kernel: Option<Arc<kernel::PreparedKernel>>,
-) -> StatefulDefinition<State> {
-    let native = kernel.is_none();
     Definition::input(Input::deferred(spec, move |context| {
         let sizes = spec.sizes();
-        if native {
-            return Ok(State {
-                spec,
-                buffers: Vec::new(),
-                native: Some(context.allocate_host(sizes.iter().sum(), || {
-                    Ok(super::native_cpu::NativeData::new(spec, &source))
-                })?),
-            });
-        }
         Ok(State {
             spec,
             native: None,
@@ -225,7 +201,37 @@ fn definition_with_lowering(
             ],
         })
     }))
-    .with_transition(Step { kernel })
+    .with_transition(Step {
+        kernel: Some(kernel),
+    })
+}
+
+/// Builds a typed CPU object with budget admission before numerical allocation.
+pub(super) fn native_definition(spec: Spec, source: Arc<Source>) -> StatefulDefinition<State> {
+    native_input(spec, move || {
+        super::native_cpu::NativeData::new(spec, &source)
+    })
+}
+
+/// Generates typed CPU data directly from its deferred recipe, without byte packing.
+pub(super) fn generated_native_definition(spec: Spec) -> StatefulDefinition<State> {
+    native_input(spec, move || super::native_cpu::NativeData::generate(spec))
+}
+
+/// Reserves the owner's payload before invoking either typed initializer.
+fn native_input(
+    spec: Spec,
+    initialize: impl Fn() -> super::native_cpu::NativeData + Send + Sync + 'static,
+) -> StatefulDefinition<State> {
+    Definition::input(Input::deferred(spec, move |context| {
+        let sizes = spec.sizes();
+        Ok(State {
+            spec,
+            buffers: Vec::new(),
+            native: Some(context.allocate_host(sizes.iter().sum(), || Ok(initialize()))?),
+        })
+    }))
+    .with_transition(Step { kernel: None })
 }
 
 /// Raw CubeCL control with the same buffers, stream lifetime and completion rule.

@@ -17,6 +17,16 @@ struct Arrays<F> {
     kernels: Kernels<F>,
 }
 impl<F: Element> Arrays<F> {
+    /// Generates the same deferred recipe directly into typed owned arrays.
+    fn generate(spec: Spec) -> Self {
+        Self {
+            a: (0..spec.len).map(F::generate).collect(),
+            b: vec![F::HALF; spec.len],
+            out: vec![F::default(); spec.output_len()],
+            scratch: vec![F::default(); spec.partials()],
+            kernels: Kernels::new(),
+        }
+    }
     /// Materializes the one requested scalar type, never during an execution call.
     fn new(spec: Spec, source: &Source) -> Self {
         assert_eq!(source.a.len(), spec.len * F::WIDTH);
@@ -72,6 +82,15 @@ pub(in crate::performance) struct NativeData {
     storage: Storage,
 }
 impl NativeData {
+    /// Fills a generative initializer without packing or transporting bytes.
+    pub(in crate::performance) fn generate(spec: Spec) -> Self {
+        Self {
+            storage: match spec.precision {
+                Precision::F32 => Storage::F32(Arrays::generate(spec)),
+                Precision::F64 => Storage::F64(Arrays::generate(spec)),
+            },
+        }
+    }
     /// Constructs independent numerical state in the requested representation.
     pub(in crate::performance) fn new(spec: Spec, source: &Source) -> Self {
         Self {

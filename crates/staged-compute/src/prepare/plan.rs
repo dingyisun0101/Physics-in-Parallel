@@ -29,7 +29,7 @@ impl PrepareContext<'_> {
     /// Inspects CubeCL capabilities without exposing a launch-capable client.
     #[cfg(feature = "cpu")]
     pub fn cubecl_properties(&self) -> &cubecl::ir::DeviceProperties {
-        self.context.inner.cpu.client.properties()
+        self.context.inner.cpu.client().properties()
     }
 }
 

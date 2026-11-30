@@ -68,16 +68,16 @@ pub(in crate::performance) fn run() {
     // All validation allocations/observations precede these equal warmups.
     let mut warmup_calls = Vec::new();
     for instance in &mut instances {
-        for _ in 0..options.warmup {
-            instance.execute();
-        }
-        let mut calls = options.warmup;
         let start = Instant::now();
-        while start.elapsed() < std::time::Duration::from_millis(options.minimum_warmup_ms) {
-            for _ in 0..256 {
+        let mut calls = 0;
+        let block = options.warmup.min(32);
+        while calls < options.warmup
+            || start.elapsed() < std::time::Duration::from_millis(options.minimum_warmup_ms)
+        {
+            for _ in 0..block {
                 instance.execute();
             }
-            calls += 256;
+            calls += block;
         }
         warmup_calls.push(calls);
     }

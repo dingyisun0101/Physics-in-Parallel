@@ -15,6 +15,11 @@ The ongoing CPU parity work provides budgeted native CPU storage through
 `KernelContext::allocate_host`. Operation authors borrow it with `host`/`host_mut`;
 mathematical APIs can choose a native lowering without changing their public
 object type or representation binding. There is no extra worker pool.
+Host-only execution initializes no CubeCL client and takes no unused backend
+arena lock. Deferred native recipes can fill typed storage directly after budget
+reservation; byte encoding is required only when the source is actually encoded.
+The [ongoing parity qualification](docs/CPU-PARITY.md) records cutover controls,
+remaining allocation/cold-start gaps, and the proposed CubeCL pool extension.
 
 Public APIs are selected crate-root exports. Mathematical precision rules and
 physical models belong to consuming libraries. No numeric domain, Serde, Rayon or
