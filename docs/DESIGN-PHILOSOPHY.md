@@ -125,7 +125,8 @@ row-major or column-major storage as a mathematical convention. Matrices use
 row/column order; tensors preserve their declared index order across backends.
 Logical index sets, physical coordinate maps and storage offsets are separate
 concepts. The [axis contract](STAGED-MATH.md#axes-explicit-selection-and-mathematical-order)
-records the approved semantics and the proposed concrete indexing convention.
+records the approved semantics, including one-based defaults and explicitly
+declared alternative index sets.
 
 ## Preserve Rust's ownership vocabulary
 

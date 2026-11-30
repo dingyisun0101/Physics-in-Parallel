@@ -510,10 +510,10 @@ implementation choice within the numerical and ownership contracts. Conjugation,
 permutation and contraction do not silently insert a metric, change a basis or
 raise or lower tensor indices.
 
-### Proposed convention: logical index sets
+### Logical index sets
 
-The mathematical/physical requirement above is approved. The following concrete
-indexing conventions are proposed for review; they are not implemented API:
+Agreed contract: the public indexing conventions are mathematical and physical.
+These are approved semantics for the planned math API, not implemented signatures:
 
 - Prefer descriptive axis names. When selecting an axis by its ordinal position,
   count mathematical index slots from one.
@@ -551,13 +551,14 @@ destination selector, deferred-update model, integer overflow policy,
 mixed-representation compatibility, errors for implicit casts, finite-value
 conversion and rounding, NaN/infinity handling, reduction accumulation policy,
 mixed-domain rules, shape compatibility, explicit broadcasting, explicit axis
-selection and result ordering, mathematical/physical indexing as a design
-requirement, and one-time binding are settled.
+selection and result ordering, mathematical/physical logical index sets and
+default index origins, and one-time binding are settled.
 The following details still need concrete contract proposals before implementation:
 
 | Contract | What remains to decide | Established constraints |
 | --- | --- | --- |
-| Logical indexing, views and layout | Concrete index-set/default-origin and compatibility rules, public access signatures, and view/layout behavior. | Mathematical index order is independent of storage; axes are explicitly selected; result ordering and reduced-dimension retention follow the agreed rules; unsafe overlapping writes are rejected. |
+| Logical index compatibility and access | Detailed matching rules for index sets and public construction/access signatures. | Axis ordinals and default component indices start at one; explicitly declared index sets support other conventions; physical coordinates and storage offsets remain distinct; equal lengths do not imply compatible labels or spaces. |
+| Views and layout | View/copy semantics, selection behavior, borrowing, and layout requirements. | Mathematical index order is independent of storage; result destinations are explicit; unsafe overlapping writes are rejected; backend transfers preserve numerical representation. |
 | Custom initialization and operation extensions | Math-facing trait signatures, ordinary composition functions, supported native/backend lowerings and diagnostics for host-only custom work. | Reuse compute's lifecycle; math owns numerical meaning; GPU support is capability-based; ordinary users access our API. |
 
 The remaining recommended initialization direction is to compose existing

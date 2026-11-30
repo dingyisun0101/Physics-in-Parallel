@@ -205,8 +205,10 @@ records these approved rules. Reduction and contraction axes are explicit;
 remaining axes retain their documented mathematical order. Public indexing
 expresses mathematical and physical index sets independently of backend storage
 addresses. The [axis contract](STAGED-MATH.md#axes-explicit-selection-and-mathematical-order)
-records result ordering and the proposed concrete indexing convention. Index-set
-details and view/layout behavior remain separate decisions.
+records the approved result ordering and concrete indexing convention: one-based
+defaults with explicitly declared alternative index sets. Detailed index-set
+matching, construction/access signatures and view/layout behavior remain separate
+decisions.
 
 ## Composition and effects
 
