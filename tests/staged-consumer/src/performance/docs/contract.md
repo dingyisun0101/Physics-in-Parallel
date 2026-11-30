@@ -112,3 +112,31 @@ this footprint with cache capacity suggests a mechanism but is not a hardware
 cache-miss measurement. The evidence records an ordinary `perf stat` capability
 probe and its failure reason when counters are unavailable. The runner never
 changes affinity, governors, system perf permissions or resource grants.
+
+## Native CPU parity controls
+
+The diagnostic's `host` mode owns typed f32/f64 arrays in a `HostAllocation`.
+It reserves the same declared numerical payload before materialization, retains
+the same admission lease and preserves immutable inputs, fixed metadata, exact
+operation order and independent observations. ISA entries are selected once per
+initialized object. Native arithmetic is primitive-owned; generic compute has no
+numeric dependency, SIMD policy, threshold or second thread pool.
+
+`automatic` selects the native-or-CubeCL recipe before initialization. The
+reference primitive's initial serial grain is 16,384 elements (twice that for
+the two-launch reduction). A CPU set with at most two visible CPUs uses native
+execution. These are owner policies under measurement, not compute defaults or
+an established cross-hardware optimum. The remaining cases use the existing
+plan-local selector. Its candidates leave scheduling room for the caller and
+device-control thread, including the resulting non-power-of-two upper width.
+The pool and admitted CPU grant do not change.
+
+Version 2 diagnostic reports also retain initialization, first-dispatch cost,
+selected configuration and all calibration samples. `--auto` enables selection
+for the fixed CubeCL controls as well; `--modes` chooses process-resident controls.
+Addition, reduction, stencil, fused and separate chains are available. Native
+references keep the existing PiP implementations and caller-owned Rayon pool;
+native staged controls create no Rayon pool. Cold compilation/calibration must
+remain visible separately from steady-state execution. The ongoing acceptance
+target is at most 10% steady-state slowdown or 100 ns additional call cost,
+whichever allowance is larger, with unfiltered repetitions and exact checks.

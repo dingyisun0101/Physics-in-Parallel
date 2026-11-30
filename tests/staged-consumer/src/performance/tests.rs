@@ -9,6 +9,77 @@ use cubecl_environment::stream::Stream;
 use staged_compute::Context;
 use std::sync::Arc;
 
+/// Native lowerings share representation/order, independent state and payload leases.
+#[test]
+fn native_lowerings_match_all_laws_and_release_accounted_payload() {
+    let context = Context::cpu().unwrap();
+    for precision in [Precision::F32, Precision::F64] {
+        for kind in [
+            Kind::Add,
+            Kind::Sum,
+            Kind::Stencil,
+            Kind::Chain,
+            Kind::SeparateChain,
+        ] {
+            for len in [0, 1, 2, 3, 7, 8, 9, 17, 4097, 65_537] {
+                let spec = Spec {
+                    len,
+                    precision,
+                    kind,
+                    workers: context.resources().capacity(),
+                };
+                let plan = state::native_definition(spec, Arc::new(Source::new(spec)))
+                    .prepare(&context)
+                    .unwrap();
+                let mut first = plan.initialize().unwrap();
+                let mut second = plan.initialize().unwrap();
+                assert_eq!(
+                    context.resident_bytes(),
+                    2 * spec.sizes().iter().sum::<usize>()
+                );
+                first.execute().unwrap();
+                let mut snapshot = first.observe().unwrap();
+                assert_eq!(snapshot, spec.expected(), "native {spec:?}");
+                second.execute().unwrap();
+                first.execute().unwrap();
+                assert_eq!(second.observe().unwrap(), snapshot);
+                if let Some(value) = snapshot.first_mut() {
+                    *value = -999.0;
+                }
+                assert_eq!(first.observe().unwrap(), spec.expected());
+                assert_eq!(first.completed_steps(), 2);
+                drop((first, second));
+                assert_eq!(context.resident_bytes(), 0);
+            }
+        }
+    }
+}
+
+/// A malformed source must fail before kernels with proved bounds are submitted.
+#[test]
+fn undersized_inputs_are_rejected_before_dispatch() {
+    let client = cubecl::Device::cpu().unwrap().client();
+    let stream = Stream::new();
+    for precision in [Precision::F32, Precision::F64] {
+        let spec = Spec {
+            len: 4097,
+            precision,
+            kind: Kind::Add,
+            workers: 1,
+        };
+        let mut source = Source::new(spec);
+        source.a.truncate(spec.width());
+        let mut raw = Raw::fixed(
+            client.clone(),
+            stream,
+            spec,
+            &source,
+            Configuration { units: 1, lanes: 8 },
+        );
+        assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| raw.execute())).is_err());
+    }
+}
+
 /// Fusion preserves IEEE evaluation order, including values that expose reassociation.
 #[test]
 fn fusion_preserves_each_precision_rounding_order() {
@@ -43,6 +114,20 @@ fn fusion_preserves_each_precision_rounding_order() {
                     kind,
                     workers: 1,
                 };
+                let context = Context::cpu().unwrap();
+                let source_copy = Source {
+                    a: source.a.clone(),
+                    b: source.b.clone(),
+                };
+                let mut native = state::native_definition(spec, Arc::new(source_copy))
+                    .initialize(&context)
+                    .unwrap();
+                native.execute().unwrap();
+                assert_eq!(
+                    native.observe().unwrap(),
+                    expected,
+                    "native rounding {spec:?}"
+                );
                 for lanes in [1, 2, 4, 8] {
                     let mut raw = Raw::fixed(
                         client.clone(),

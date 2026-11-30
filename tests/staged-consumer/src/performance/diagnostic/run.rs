@@ -5,6 +5,7 @@ use super::super::{
 };
 use super::{instance, options::Options};
 use serde::Serialize;
+use std::time::Instant;
 
 /// Raw retained timings for one independently owned object.
 #[derive(Serialize)]
@@ -26,6 +27,16 @@ struct Report {
     options: Options,
     /// Whole visible CPU grant, unchanged by fixed primitive launch width.
     cpu_capacity: usize,
+    /// Fresh context/source/plan/buffer construction, separate from execution.
+    initialization_ns: f64,
+    /// First calls include JIT and optional plan-local calibration, without snapshots.
+    first_dispatch_ns: Vec<f64>,
+    /// Actual completed warmups, including the recorded minimum-time settling period.
+    warmup_calls: Vec<usize>,
+    /// Selected primitive launch; absent for native-only controls.
+    configuration: Option<super::super::kernel::Configuration>,
+    /// Every calibration sample; empty for fixed launches and native controls.
+    calibration: serde_json::Value,
     /// Arrays touched by the arithmetic, excluding retained but unused storage.
     active_array_bytes: usize,
     /// Independent initial/final output comparisons.
@@ -43,17 +54,32 @@ pub(in crate::performance) fn run() {
     let options = Options::read();
     let spec = options.spec();
     let cpu_capacity = std::thread::available_parallelism().unwrap().get();
-    let (context, mut instances) = instance::create(&options, spec);
+    let start = Instant::now();
+    let (context, mut instances, kernel) = instance::create(&options, spec);
+    let initialization_ns = start.elapsed().as_secs_f64() * 1e9;
     let count = instances.len();
+    let mut first_dispatch_ns = Vec::new();
     for instance in &mut instances {
+        let start = Instant::now();
         instance.execute();
+        first_dispatch_ns.push(start.elapsed().as_secs_f64() * 1e9);
         assert_eq!(instance.observe(), spec.expected(), "initial exact check");
     }
     // All validation allocations/observations precede these equal warmups.
+    let mut warmup_calls = Vec::new();
     for instance in &mut instances {
         for _ in 0..options.warmup {
             instance.execute();
         }
+        let mut calls = options.warmup;
+        let start = Instant::now();
+        while start.elapsed() < std::time::Duration::from_millis(options.minimum_warmup_ms) {
+            for _ in 0..256 {
+                instance.execute();
+            }
+            calls += 256;
+        }
+        warmup_calls.push(calls);
     }
     let mut samples = vec![Vec::new(); count];
     for round in 0..options.samples {
@@ -78,8 +104,18 @@ pub(in crate::performance) fn run() {
         })
         .collect();
     let process_memory = Memory::now();
-    let arrays = if spec.kind == Kind::Stencil { 2 } else { 3 };
-    let active_array_bytes = count * arrays * spec.len * spec.width();
+    let elements = match spec.kind {
+        Kind::Stencil => 2 * spec.len,
+        Kind::Sum => spec.len + spec.partials() + 1,
+        Kind::SeparateChain => 4 * spec.len,
+        Kind::Add | Kind::Chain => 3 * spec.len,
+    };
+    let active_array_bytes = count * elements * spec.width();
+    let configuration = kernel.as_ref().map(|kernel| kernel.selected());
+    let calibration = kernel.as_ref().map_or_else(
+        || serde_json::json!([]),
+        |kernel| serde_json::to_value(kernel.trials()).unwrap(),
+    );
     drop(instances);
     let staged_payload_after_drop = context
         .as_ref()
@@ -88,9 +124,14 @@ pub(in crate::performance) fn run() {
     println!(
         "{}",
         serde_json::to_string_pretty(&Report {
-            format: "staged.cpu-cache-diagnostic.v1",
+            format: "staged.cpu-cache-diagnostic.v2",
             options,
             cpu_capacity,
+            initialization_ns,
+            first_dispatch_ns,
+            warmup_calls,
+            configuration,
+            calibration,
             active_array_bytes,
             exact_checks: count * 2,
             measurements,

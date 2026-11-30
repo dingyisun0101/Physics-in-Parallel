@@ -24,7 +24,12 @@ checked completion of all authoritative outputs. Failure does not promise rollba
 failed state cannot masquerade as a completed transition. Observation produces
 an independent host value and performs necessary transfers automatically.
 
-CPU execution uses CubeCL 0.11.4 and its process-wide kernel pool. Resource
+CPU execution supports budgeted typed CPU ownership and CubeCL 0.11.4's
+process-wide kernel pool. Primitive authors may run compiled native CPU kernels
+on the caller thread through `HostAllocation<T>`, initialized by
+`KernelContext::allocate_host` and accessed through checked `host`/`host_mut`
+borrows. Compute supplies no mathematical operation or scalar representation.
+Resource
 admission remains caller-owned. This crate neither schedules experiments nor
 creates a second numerical worker pool. Current CubeCL cannot enforce task-private
 thread counts; unsupported limits must fail explicitly. CUDA is outside this round.
@@ -54,12 +59,22 @@ belong to the input owner and Workflow, never to compute.
 The supported extension is trusted library code. Primitive authors must declare
 all authoritative buffers and uphold kernel bounds, representation and aliasing
 rules. The scoped unsafe launch callback cannot retain upstream clients/handles
-or submit work after returning. Callbacks must not recursively enter execution
-or block waiting for another thread to enter the same CPU arena. Host<T> requires
+or submit work after returning. Callbacks must not recursively enter execution.
+A scope acquires the shared backend arena at its first backend access and holds
+it through checked completion/drop. While holding it, callbacks must not block
+waiting for another thread to enter that arena. Independent native CPU scopes
+do not acquire an unused backend arena or flush an empty device stream.
+Host<T> requires
 independent mutable data under Clone; sharing immutable data is permitted.
 
 
-Buffer budgets and `resident_bytes()` count payload bytes (at least one byte for
-an empty raw allocation), once per allocation across aliases. They exclude
+Budgets and `resident_bytes()` count buffer payload bytes (at least one byte for
+an empty raw allocation) and native CPU payload declared by the owning primitive.
+`HostAllocation<T>` is uniquely owned, reserves before initialization, permits
+zero-byte payloads, rejects cross-context borrowing and retains admission.
+Independent materialization must return independent mutable data; compute cannot
+infer the heap footprint of arbitrary `T`. Supplied `Host<T>` inputs remain
+caller-owned and uncharged. Allocation metadata is outside payload accounting.
+Each allocation is counted once. Budgets exclude
 upstream alignment, allocator caches, host observations, JIT memory and stacks.
 They cannot establish a hard process-memory or physical-RAM bound.

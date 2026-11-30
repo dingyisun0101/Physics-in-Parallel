@@ -1,9 +1,18 @@
+mod host;
+
 #[cfg(feature = "cpu")]
 use crate::backend::BufferInner;
 use crate::{Buffer, Context, Error, Phase, Result};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 #[cfg(feature = "cpu")]
 use std::sync::Arc;
+#[cfg(feature = "cpu")]
+use std::sync::{Mutex, MutexGuard};
+
+/// Serializes access to CubeCL's CPU arena without serializing unrelated host work.
+/// Admission and experiment dispatch remain the caller's responsibility.
+#[cfg(feature = "cpu")]
+static CPU_ARENA: Mutex<()> = Mutex::new(());
 
 /// Scoped storage and launch services for a primitive operation implementation.
 ///
@@ -14,6 +23,11 @@ pub struct KernelContext<'a> {
     context: &'a Context,
     /// Allocations kept alive until completion, including partial failed output.
     pending: RefCell<Vec<Buffer>>,
+    /// A bufferless kernel still requires checked completion, including on panic.
+    launched: Cell<bool>,
+    /// Acquired at first backend access and retained through completion/drop.
+    #[cfg(feature = "cpu")]
+    arena: RefCell<Option<MutexGuard<'static, ()>>>,
 }
 
 impl<'a> KernelContext<'a> {
@@ -21,10 +35,28 @@ impl<'a> KernelContext<'a> {
     pub(crate) fn new(context: &'a Context, pending: Vec<Buffer>) -> Result<Self> {
         let scope = Self {
             context,
-            pending: RefCell::new(Vec::new()),
+            pending: RefCell::new(pending),
+            launched: Cell::new(false),
+            #[cfg(feature = "cpu")]
+            arena: RefCell::new(None),
         };
-        scope.retain(pending)?;
+        for buffer in scope.pending.borrow().iter() {
+            scope.validate(buffer)?;
+        }
         Ok(scope)
+    }
+
+    /// Acquires the shared backend arena once; pure CPU-owned work needs no arena.
+    #[cfg(feature = "cpu")]
+    fn require_arena(&self) {
+        let mut arena = self.arena.borrow_mut();
+        if arena.is_none() {
+            *arena = Some(
+                CPU_ARENA
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner),
+            );
+        }
     }
 
     /// Rejects cross-context buffers before an unsafe backend submission.
@@ -61,6 +93,7 @@ impl<'a> KernelContext<'a> {
     fn create(&self, bytes: usize, data: Option<&[u8]>) -> Result<Buffer> {
         #[cfg(feature = "cpu")]
         {
+            self.require_arena();
             let reservation = self.context.inner.memory.reserve(bytes.max(1))?;
             let handle = match data {
                 _ if bytes == 0 => self.context.inner.cpu.client.empty(1),
@@ -94,6 +127,7 @@ impl<'a> KernelContext<'a> {
         }
         #[cfg(feature = "cpu")]
         {
+            self.require_arena();
             self.context
                 .inner
                 .cpu
@@ -131,6 +165,7 @@ impl<'a> KernelContext<'a> {
         for buffer in inputs.iter().chain(outputs) {
             self.validate(buffer)?;
         }
+        self.require_arena();
         self.pending
             .borrow_mut()
             .extend(inputs.iter().chain(outputs).map(|buffer| (*buffer).clone()));
@@ -142,6 +177,8 @@ impl<'a> KernelContext<'a> {
             .iter()
             .map(|buffer| buffer.inner.handle.clone())
             .collect::<Vec<_>>();
+        // Set before invoking user code so unwinding cannot skip its completion.
+        self.launched.set(true);
         launch(&self.context.inner.cpu.client, &inputs, &outputs)
     }
 
@@ -151,8 +188,14 @@ impl<'a> KernelContext<'a> {
         for buffer in pending.iter() {
             self.validate(buffer)?;
         }
+        // A host-only scope has submitted nothing to CubeCL. Entering its device
+        // thread only to flush an empty stream adds an unrelated launch floor.
+        if pending.is_empty() && !self.launched.get() {
+            return Ok(());
+        }
         #[cfg(feature = "cpu")]
         {
+            self.require_arena();
             cubecl_environment::future::block_on(
                 self.context
                     .inner

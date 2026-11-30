@@ -84,11 +84,27 @@ impl PreparedKernel {
 /// Measures caller-thread CPU latency, including buffer-aware completion.
 /// Candidates only overwrite declared outputs; no trial mutates an input.
 fn calibrate(client: &Client, handles: &[Handle], spec: Spec) -> Selection {
-    let limit = spec.workers.min(spec.len.max(1).div_ceil(super::TILE));
+    // The synchronous CPU path has a caller and a device-control thread in
+    // addition to workers. Reserve their scheduling headroom rather than
+    // forcing a full-width launch to compete for every logical CPU.
+    const CONTROL_THREADS: usize = 2;
+    let capacity = client
+        .properties()
+        .hardware
+        .num_cpu_cores
+        .map_or(spec.workers, |n| n as usize);
+    let limit = spec
+        .workers
+        .min(capacity.saturating_sub(CONTROL_THREADS).max(1))
+        .min(spec.len.max(1).div_ceil(super::TILE));
+    let mut widths: Vec<_> = std::iter::successors(Some(1_usize), |n| n.checked_mul(2))
+        .take_while(|n| *n <= limit)
+        .collect();
+    if !widths.contains(&limit) {
+        widths.push(limit);
+    }
     let mut candidates = Vec::new();
-    for units in
-        std::iter::successors(Some(1_usize), |n| n.checked_mul(2)).take_while(|n| *n <= limit)
-    {
+    for units in widths {
         for lanes in [1, 2, 4, 8] {
             if spec.kind == Kind::Sum && lanes != 1 {
                 continue;

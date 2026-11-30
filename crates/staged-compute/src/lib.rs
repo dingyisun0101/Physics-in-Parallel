@@ -55,7 +55,7 @@ mod input;
 mod prepare;
 mod resource;
 
-pub use backend::Buffer;
+pub use backend::{Buffer, HostAllocation};
 pub use definition::{
     Definition, Operation, PreparedOperation, PreparedTransition, StatefulDefinition, Transition,
 };

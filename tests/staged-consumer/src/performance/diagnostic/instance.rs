@@ -47,7 +47,10 @@ impl Instance {
 }
 
 /// Creates exactly the requested resident set and initializes only its backend.
-pub(super) fn create(options: &Options, spec: Spec) -> (Option<Context>, Vec<Instance>) {
+pub(super) fn create(
+    options: &Options,
+    spec: Spec,
+) -> (Option<Context>, Vec<Instance>, Option<Arc<PreparedKernel>>) {
     if matches!(options.mode, Mode::Native | Mode::NativePair) {
         rayon::ThreadPoolBuilder::new()
             .num_threads(std::thread::available_parallelism().unwrap().get())
@@ -63,14 +66,37 @@ pub(super) fn create(options: &Options, spec: Spec) -> (Option<Context>, Vec<Ins
             (0..count)
                 .map(|_| Instance::Native(Native::new(spec)))
                 .collect(),
+            None,
         );
     }
     let context = Context::cpu().unwrap();
     let source = Arc::new(Source::new(spec));
-    let kernel = Arc::new(PreparedKernel::new(Some(Configuration {
-        units: options.units,
-        lanes: options.lanes,
-    })));
+    // This is primitive-owner policy, independent of generic compute. The
+    // crossover is qualified against PiP's serial/parallel boundary; reductions
+    // have two backend launches and therefore retain twice the serial grain.
+    const INLINE_ELEMENTS: usize = 16_384;
+    let inline_limit = INLINE_ELEMENTS * if spec.kind == state::Kind::Sum { 2 } else { 1 };
+    if matches!(options.mode, Mode::Host)
+        || (matches!(options.mode, Mode::Automatic)
+            && (spec.len <= inline_limit || context.resources().capacity() <= 2))
+    {
+        let plan = state::native_definition(spec, source)
+            .prepare(&context)
+            .unwrap();
+        return (
+            Some(context),
+            vec![Instance::Staged(plan.initialize().unwrap())],
+            None,
+        );
+    }
+    let kernel = Arc::new(PreparedKernel::new(
+        (!options.automatic_selection && !matches!(options.mode, Mode::Automatic)).then_some(
+            Configuration {
+                units: options.units,
+                lanes: options.lanes,
+            },
+        ),
+    ));
     let mut instances = Vec::new();
     if matches!(options.mode, Mode::Raw | Mode::RawStaged) {
         instances.push(Instance::Raw(Raw::new(
@@ -81,11 +107,14 @@ pub(super) fn create(options: &Options, spec: Spec) -> (Option<Context>, Vec<Ins
             Arc::clone(&kernel),
         )));
     }
-    if matches!(options.mode, Mode::Staged | Mode::RawStaged) {
-        let plan = state::definition(spec, source, kernel)
+    if matches!(
+        options.mode,
+        Mode::Staged | Mode::RawStaged | Mode::Automatic
+    ) {
+        let plan = state::definition(spec, source, Arc::clone(&kernel))
             .prepare(&context)
             .unwrap();
         instances.push(Instance::Staged(plan.initialize().unwrap()));
     }
-    (Some(context), instances)
+    (Some(context), instances, Some(kernel))
 }

@@ -11,6 +11,11 @@ The [CPU primitive optimization follow-up](docs/CPU-OPTIMIZATION.md) demonstrate
 SIMD lowering, measured plan-local launch selection and ordered pointwise fusion
 through the existing API. Numerical policy stays with primitive authors.
 
+The ongoing CPU parity work provides budgeted native CPU storage through
+`KernelContext::allocate_host`. Operation authors borrow it with `host`/`host_mut`;
+mathematical APIs can choose a native lowering without changing their public
+object type or representation binding. There is no extra worker pool.
+
 Public APIs are selected crate-root exports. Mathematical precision rules and
 physical models belong to consuming libraries. No numeric domain, Serde, Rayon or
 GPU runtime is required by the default definition-only build.
@@ -26,8 +31,11 @@ snapshot. There is no mutable dtype/backend setter and no Instance Clone.
 
 CPU execution needs the `cpu` feature and an exclusive allocation of the entire
 CPU set visible to the process. Caller/Workflow resource admission remains
-external. Optional buffer budgets count live payload bytes, excluding upstream alignment,
+external. Optional budgets count live buffer and declared native CPU payload bytes, excluding upstream alignment,
 allocator caches, host observations, LLVM, worker stacks and the complete process.
+Native allocation reserves before initialization, retains the admission lease,
+rejects foreign-context access and releases its reservation on failure or drop.
+Caller-supplied `Host<T>` inputs retain their existing semantics.
 
 A definition can declare a retained transition with `with_transition`. Its
 initialized StatefulInstance exposes `execute`, `observe` and completed-step

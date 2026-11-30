@@ -15,7 +15,7 @@ from pathlib import Path
 import performance as evidence
 
 
-MODES = ["native", "raw", "staged", "raw-staged", "native-pair"]
+MODES = ["native", "raw", "staged", "raw-staged", "native-pair", "host", "automatic"]
 
 
 def sources():
@@ -33,11 +33,14 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--lengths", type=int, nargs="+", required=True)
     parser.add_argument("--precisions", choices=["f32", "f64"], nargs="+", required=True)
-    parser.add_argument("--operations", choices=["add", "stencil"], nargs="+", default=["add"])
+    parser.add_argument("--operations", choices=["add", "sum", "stencil", "chain", "separate-chain"], nargs="+", default=["add"])
+    parser.add_argument("--modes", choices=MODES, nargs="+", default=MODES)
+    parser.add_argument("--auto", action="store_true", help="use the existing plan-local selector; units is its search limit")
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--samples", type=int, default=15)
     parser.add_argument("--warmup", type=int, default=16)
+    parser.add_argument("--warmup-ms", type=int, default=100, help="minimum settling time per object, outside timing")
     parser.add_argument("--units", type=int, default=8)
     parser.add_argument("--lanes", type=int, default=8)
     args = parser.parse_args()
@@ -46,6 +49,8 @@ def main():
     for value in [*args.lengths, args.repeats, args.batch, args.samples, args.warmup, args.units, args.lanes]:
         if value <= 0:
             parser.error("numeric controls must be positive")
+    if args.warmup_ms < 0:
+        parser.error("warmup time must be nonnegative")
     binary = args.binary.resolve(strict=True)
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
@@ -67,7 +72,7 @@ def main():
     for repeat in range(args.repeats):
         cases = [(operation, precision, length, mode)
                  for operation in args.operations for precision in args.precisions
-                 for length in args.lengths for mode in MODES]
+                 for length in args.lengths for mode in args.modes]
         # Deterministic rotation/reversal balances process order without hiding it.
         rotation = repeat * (len(cases) // args.repeats + 1) % len(cases)
         cases = cases[rotation:] + cases[:rotation]
@@ -79,6 +84,9 @@ def main():
                        "--operation", operation, "--precision", precision, "--length", str(length),
                        "--batch", str(args.batch), "--samples", str(args.samples),
                        "--warmup", str(args.warmup), "--units", str(args.units), "--lanes", str(args.lanes)]
+            command.extend(["--warmup-ms", str(args.warmup_ms)])
+            if args.auto:
+                command.append("--auto")
             with (output / f"{name}.json").open("w") as stdout, (output / f"{name}.log").open("w") as stderr:
                 result = subprocess.run(command, cwd=evidence.ROOT, stdout=stdout, stderr=stderr, check=False)
             provenance["commands"].append({"name": name, "command": command, "returncode": result.returncode})

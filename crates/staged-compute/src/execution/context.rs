@@ -3,12 +3,7 @@ use crate::{Buffer, CpuResources, Error, KernelContext, Phase, ResourceLease, Re
 use std::cell::Cell;
 #[cfg(feature = "cpu")]
 use std::sync::atomic::AtomicUsize;
-use std::sync::{Arc, Mutex, atomic::Ordering};
-
-/// Process-wide mutual exclusion for CubeCL's single CPU kernel arena.
-/// This protects backend execution; it never chooses experiments or allocates
-/// caller budgets. Workflow remains responsible for competing task admission.
-static CPU_ARENA: Mutex<()> = Mutex::new(());
+use std::sync::{Arc, atomic::Ordering};
 
 thread_local! {
     /// Prevents same-thread recursion from deadlocking the non-reentrant CPU arena.
@@ -104,7 +99,7 @@ impl Context {
         &self.inner.resources
     }
 
-    /// Returns charged payload bytes of live staged resident buffer allocations.
+    /// Returns charged payload bytes of live buffers and typed CPU allocations.
     ///
     /// This excludes upstream allocation overhead, caches and host observations.
     pub fn resident_bytes(&self) -> usize {
@@ -129,9 +124,6 @@ impl Context {
         operation: impl FnOnce(&KernelContext<'_>) -> Result<T>,
     ) -> Result<T> {
         let _entry = ScopeEntry::enter()?;
-        let _arena = CPU_ARENA
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let run = || {
             let context = KernelContext::new(self, incoming)?;
             let result =

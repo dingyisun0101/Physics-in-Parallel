@@ -42,10 +42,18 @@ pub(in crate::performance) fn launch_configured(
     spec: Spec,
     config: Configuration,
 ) {
+    assert_eq!(handles.len(), 4);
+    assert!(spec.len <= u32::MAX as usize);
+    assert!(config.units > 0 && config.units <= spec.workers);
+    assert!(matches!(config.lanes, 1 | 2 | 4 | 8));
+    for (handle, bytes) in handles.iter().zip(spec.sizes()) {
+        assert!(handle.size() >= bytes as u64);
+    }
     let blocks = spec.len.div_ceil(TILE);
     let units = blocks.max(1).min(config.units);
     let cubes = CubeCount::Static(blocks.max(1).div_ceil(units) as u32, 1, 1);
     let dim = CubeDim::new_1d(units as u32);
+    // Validate whole typed allocations before submitting generated kernels.
     // Fixture lengths fit the u32 grid. Full vectors and scalar tails stay
     // within their declared typed extents, including empty and odd lengths;
     // output/scratch never alias immutable inputs within a kernel invocation.

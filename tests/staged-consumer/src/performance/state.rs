@@ -4,8 +4,8 @@ use crate::Precision;
 use cubecl::{client::Client, prelude::*, server::Handle};
 use cubecl_environment::{future::block_on, stream::Stream};
 use staged_compute::{
-    Buffer, Definition, Input, KernelContext, PrepareContext, PreparedTransition, Result,
-    StatefulDefinition, Transition, Value,
+    Buffer, Definition, HostAllocation, Input, KernelContext, PrepareContext, PreparedTransition,
+    Result, StatefulDefinition, Transition, Value,
 };
 use std::sync::Arc;
 
@@ -126,6 +126,8 @@ pub(super) struct State {
     spec: Spec,
     /// Authoritative buffers in the shared primitive launch order.
     buffers: Vec<Buffer>,
+    /// Optional typed CPU lowering; owns the same charged payload and admission.
+    native: Option<HostAllocation<super::native_cpu::NativeData>>,
 }
 impl Value for State {
     type Metadata = Spec;
@@ -137,6 +139,9 @@ impl Value for State {
         self.buffers.clone()
     }
     fn observe(&self, context: &KernelContext<'_>) -> Result<Vec<f64>> {
+        if let Some(native) = &self.native {
+            return Ok(context.host(native)?.observe());
+        }
         Ok(decode(self.spec, &context.read(&self.buffers[2])?))
     }
 }
@@ -144,7 +149,7 @@ impl Value for State {
 /// Resident arithmetic controller; does no element work in its Rust callback.
 struct Step {
     /// Immutable plan-local launch resolution, shared without sharing numerical state.
-    kernel: Arc<kernel::PreparedKernel>,
+    kernel: Option<Arc<kernel::PreparedKernel>>,
 }
 impl Transition<State> for Step {
     fn name(&self) -> &str {
@@ -152,16 +157,23 @@ impl Transition<State> for Step {
     }
     fn prepare(&self, _: &PrepareContext<'_>, spec: &Spec) -> Result<PreparedTransition<State>> {
         let spec = *spec;
-        let kernel = Arc::clone(&self.kernel);
+        let kernel = self.kernel.clone();
         Ok(PreparedTransition::new(
             move |context, value: &mut State| {
+                if let Some(native) = &mut value.native {
+                    context.host_mut(native)?.execute(spec.kind);
+                    return Ok(());
+                }
                 let buffers: Vec<_> = value.buffers.iter().collect();
                 // Every accessed buffer is declared. The launcher documents typed
                 // extents and disjoint output/scratch. No raw handle escapes the call.
                 unsafe {
                     context.launch(&buffers[..2], &buffers[2..], |client, input, output| {
                         let handles: Vec<_> = input.iter().chain(output).cloned().collect();
-                        kernel.execute(client, &handles, spec);
+                        kernel
+                            .as_ref()
+                            .expect("CubeCL lowering must have a kernel")
+                            .execute(client, &handles, spec);
                         Ok(())
                     })
                 }
@@ -176,10 +188,35 @@ pub(super) fn definition(
     source: Arc<Source>,
     kernel: Arc<kernel::PreparedKernel>,
 ) -> StatefulDefinition<State> {
+    definition_with_lowering(spec, source, Some(kernel))
+}
+
+/// Builds a typed CPU object with budget admission before numerical allocation.
+pub(super) fn native_definition(spec: Spec, source: Arc<Source>) -> StatefulDefinition<State> {
+    definition_with_lowering(spec, source, None)
+}
+
+/// Selects storage/lowering once before deferred numerical materialization.
+fn definition_with_lowering(
+    spec: Spec,
+    source: Arc<Source>,
+    kernel: Option<Arc<kernel::PreparedKernel>>,
+) -> StatefulDefinition<State> {
+    let native = kernel.is_none();
     Definition::input(Input::deferred(spec, move |context| {
         let sizes = spec.sizes();
+        if native {
+            return Ok(State {
+                spec,
+                buffers: Vec::new(),
+                native: Some(context.allocate_host(sizes.iter().sum(), || {
+                    Ok(super::native_cpu::NativeData::new(spec, &source))
+                })?),
+            });
+        }
         Ok(State {
             spec,
+            native: None,
             buffers: vec![
                 context.upload(&source.a)?,
                 context.upload(&source.b)?,

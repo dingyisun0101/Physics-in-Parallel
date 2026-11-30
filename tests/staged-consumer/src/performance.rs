@@ -3,6 +3,7 @@ mod diagnostic;
 mod kernel;
 mod measurement;
 mod native;
+mod native_cpu;
 mod native_run;
 mod run;
 mod state;
