@@ -4,6 +4,10 @@ This document specifies the CPU test-branch migration from the immutable
 `4.2.0-alpha` baseline, commit `9108e4af6d1eae5f574e8ef6dcd98f3716cc5f2e`.
 It is a contract and implementation checklist, not a GPU availability claim.
 
+The next proposed phase, shared mathematical definitions and deferred object
+initialization, is specified in the [refactor plan](DEFERRED-INITIALIZATION-PLAN.md).
+Its qualification starts from [stored baseline results](../tests/migration/baselines/README.md).
+
 ## Use the layer you need
 
 Model preparation is optional. Each public layer remains directly usable:

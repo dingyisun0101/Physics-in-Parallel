@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Build isolated old/new probes and compare typed deterministic output exactly.
+"""Compare current PiP with stored exact results by default.
 
-The old implementation is materialized from an immutable Git revision. Only the
-small probe source is shared: it does not supply expected numerical results.
-Generated source, targets and outputs live under target/migration, never inputs.
+--rebuild-baseline retains the historical independently built old/new audit.
+Routine regression checks never build or execute historical source.
 """
 from __future__ import annotations
 
@@ -27,8 +26,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--toolchain", default="1.97.0")
     parser.add_argument("--keep-builds", action="store_true", help="retain regenerable probe targets")
+    parser.add_argument("--rebuild-baseline", action="store_true", help="explicit historical old/new audit instead of stored results")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
+    if not args.rebuild_baseline:
+        from frozen import check_core
+        check_core(root, args.toolchain, args.keep_builds)
+        return
     output = root / "target" / "migration"
     output.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ)

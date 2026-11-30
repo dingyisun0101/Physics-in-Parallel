@@ -1,0 +1,252 @@
+{
+  "format": "pip.frozen-regressions.v1",
+  "contract": "f32 default; exact IEEE comparison within precision; legacy f64 compared to old f64",
+  "workers": [
+    1,
+    4
+  ],
+  "environment": {
+    "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07)\nbinary: rustc\ncommit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3\ncommit-date: 2026-07-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.97.0\nLLVM version: 22.1.6\n",
+    "cpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           39 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  32\nOn-line CPU(s) list:                     0-31\nVendor ID:                               GenuineIntel\nModel name:                              13th Gen Intel(R) Core(TM) i9-13900KF\nCPU family:                              6\nModel:                                   183\nThread(s) per core:                      2\nCore(s) per socket:                      24\nSocket(s):                               1\nStepping:                                1\nCPU(s) scaling MHz:                      48%\nCPU max MHz:                             5300.0000\nCPU min MHz:                             800.0000\nBogoMIPS:                                5990.40\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb intel_pt sha_ni xsaveopt xsavec xgetbv1 xsaves split_lock_detect user_shstk avx_vnni dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp hwp_pkg_req hfi vnmi umip pku ospke waitpkg gfni vaes vpclmulqdq rdpid movdiri movdir64b fsrm md_clear serialize arch_lbr ibt flush_l1d arch_capabilities\nVirtualization:                          VT-x\nL1d cache:                               896 KiB (24 instances)\nL1i cache:                               1.3 MiB (24 instances)\nL2 cache:                                32 MiB (12 instances)\nL3 cache:                                36 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-31\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Mitigation; Clear Register File\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI BHI_DIS_S\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB before exit to userspace\n",
+    "affinity": "0,2,4,6",
+    "release": {
+      "opt_level": 3,
+      "lto": "fat",
+      "codegen_units": 1,
+      "fast_math": false
+    }
+  },
+  "assets": {
+    "core.json.gz": {
+      "sha256": "7b9f8f3acf44d1b47cb60c3b16069053b2024fc7339d5dabe6b08965983d666b",
+      "bytes": 32410,
+      "uncompressed_bytes": 626899
+    },
+    "core-comparison.json": {
+      "sha256": "b6f533300027ae22c35d5a5dfbddbe2e896d4b5204dc6a485dac5675b4c61113",
+      "bytes": 608
+    },
+    "core.Cargo.lock": {
+      "sha256": "24cdf92b4f09a0d4cf9e7ff1d62caa3f93bd2fc5aa2f2d63baf9484edc29bd41",
+      "bytes": 11347
+    },
+    "downstream-qualification.json.gz": {
+      "sha256": "29654aa985781273d7abbdad7d7271cd0ba4008eaafa5511c3f596fc5d8be6f2",
+      "bytes": 24381,
+      "uncompressed_bytes": 130274
+    },
+    "omni.Cargo.lock": {
+      "sha256": "4374aa8de7b856965aacddbb70f259047d5bf8921d493aa8095c7af8968eb12d",
+      "bytes": 32425
+    },
+    "dses.Cargo.lock": {
+      "sha256": "2b9416eed5220e73f2c7712002fe544cec7f9903837a258f423b534b40d9a066",
+      "bytes": 58325
+    },
+    "fandong.Cargo.lock": {
+      "sha256": "e239cbe4c55fa5ded7fe46fd8608a283f71a7f374f56073f2658fadd66e8a7fe",
+      "bytes": 51512
+    },
+    "omni-f64-trace.json.gz": {
+      "sha256": "34af9fbef32fd8510fe7d7535605c75a515ad122a5cc724531fb47117f98ce15",
+      "bytes": 2060742,
+      "uncompressed_bytes": 19942718
+    },
+    "omni-f64-final.json.gz": {
+      "sha256": "895a3e0a214a32d434b563134e7fb7ca0cfd397b4dc958b390875e1af1944876",
+      "bytes": 1822535,
+      "uncompressed_bytes": 10153503
+    },
+    "omni-f32-trace.json.gz": {
+      "sha256": "8947a9ca1bca9e7bb6306e412f4208f6fe157a35433d206a527080713d32206c",
+      "bytes": 1212377,
+      "uncompressed_bytes": 19942718
+    },
+    "omni-f32-final.json.gz": {
+      "sha256": "f6bbd74f6283ad2f581aaf366338c215074515dd5b8790d70c99bc9cbe10d688",
+      "bytes": 1050033,
+      "uncompressed_bytes": 10153503
+    },
+    "dses-f64-trace.json.gz": {
+      "sha256": "43d1011db893686820be1c390e343aa7f67d5d0748537c1e7110164743515199",
+      "bytes": 14277,
+      "uncompressed_bytes": 778594
+    },
+    "dses-f64-final.json.gz": {
+      "sha256": "b9bde9a34185267fdb0f4f2f191086fbd580dc687766f3e0d8df5bdde4ed815f",
+      "bytes": 2734,
+      "uncompressed_bytes": 132855
+    },
+    "dses-f32-trace.json.gz": {
+      "sha256": "bd5ca510f7f388767fef811a10ffaf47412ccee479d5b869f08754a1abd6679b",
+      "bytes": 14242,
+      "uncompressed_bytes": 778594
+    },
+    "dses-f32-final.json.gz": {
+      "sha256": "d6c160df44c1beef6386e2a995170a8ea80c781927b1ae97679c22f9de04f9c0",
+      "bytes": 2701,
+      "uncompressed_bytes": 132855
+    },
+    "fandong-f64-trace.json.gz": {
+      "sha256": "7c6031df12f6918a52ca0b632c38679fbf21447801688f165589be9de850db24",
+      "bytes": 9155,
+      "uncompressed_bytes": 1048111
+    },
+    "fandong-f64-final.json.gz": {
+      "sha256": "29202d6954c57a688f0ac2269b108c84180f66a97cd9f0639dbb953bb15e9fa2",
+      "bytes": 4397,
+      "uncompressed_bytes": 786242
+    },
+    "fandong-f32-trace.json.gz": {
+      "sha256": "c64f0b8eae7edb63707741aecc67fdf877ed924e701bfeb299a80fe870b36a1a",
+      "bytes": 7421,
+      "uncompressed_bytes": 674890
+    },
+    "fandong-f32-final.json.gz": {
+      "sha256": "dedd0b015dbce9e4880d6752c178b6e56771b2b2c0b822bbb260fa748159acc7",
+      "bytes": 2905,
+      "uncompressed_bytes": 491843
+    }
+  },
+  "core": {
+    "provenance": "core-comparison.json",
+    "source": "9108e4af6d1eae5f574e8ef6dcd98f3716cc5f2e",
+    "qualified_candidate": "c5e82f3cc94e30bab04e29080055703b3fb27b52",
+    "probe_sha256": "918c4bbe4d790525d01600b8ab2afc48ede3dac66d15466b0b6dae6d5427b6d5",
+    "lock": "core.Cargo.lock",
+    "resolved_lock_sha256": "bbbacc7f02fa8b3f0bde996e03d8715afbb547812ef60a4f2c3af0f41b763e0b",
+    "result": {
+      "file": "core.json.gz",
+      "sha256": "0641530587fe18048c021b7df4ea74a8c70c10b9ac307dd0c930a34c16aba047",
+      "records": 11,
+      "encoding": "canonical JSON; floats encoded by IEEE-754 binary64 bits"
+    }
+  },
+  "downstream": {
+    "omni": {
+      "source": "0ada2b80add04c2a8c475806bca6ebaf84dc3f6b",
+      "pip_source": "c5e82f3cc94e30bab04e29080055703b3fb27b52",
+      "legacy_source": "0902c42a1f6f4eab9c9dae98ae31a7fbcd6958cb",
+      "legacy_pip_source": "4be4e635350bdb84521832d4108a9cbbae713680",
+      "template_sha256": "e47cf0bcb27594852238ad5eac54651750a48a3833b174698c5ccb389b4a0f07",
+      "dependencies_sha256": "1107a5c21aa96f3a58110887e71d6f87c467f1a287fcc1fe2b4d23b741af4b75",
+      "lock": "omni.Cargo.lock",
+      "results": {
+        "f64": {
+          "trace": {
+            "file": "omni-f64-trace.json.gz",
+            "sha256": "3d20886374d1071f2977a411707fe3ff3dc8cde0c11519fd1b15ed6868204cd2",
+            "records": 771
+          },
+          "final": {
+            "file": "omni-f64-final.json.gz",
+            "sha256": "0095bf93f373894df46af7e11f5e9fa842abfc8de88679539edc622d73a44d56"
+          }
+        },
+        "f32": {
+          "trace": {
+            "file": "omni-f32-trace.json.gz",
+            "sha256": "9fcc399c1fcdb0b92a2d467a6cd5354e5330ae177b5e44b1370cb24a789698e2",
+            "records": 771
+          },
+          "final": {
+            "file": "omni-f32-final.json.gz",
+            "sha256": "4b6083aa650d0a1cffdde330d64143c18280a0ebc9ffa9cd9eac6ec6b07c74b1"
+          }
+        }
+      },
+      "provenance": "downstream-qualification.json.gz",
+      "f64_oracle": "independent historical f64 output, qualified exactly against this revision",
+      "f32_oracle": "native f32 qualified regression output; no legacy f32 application existed"
+    },
+    "dses": {
+      "source": "61d850636911fdab5848c7f56e069a90e70efa78",
+      "pip_source": "c5e82f3cc94e30bab04e29080055703b3fb27b52",
+      "legacy_source": "b6bd30c4316f26ff9b2fb70f6d65453a9deb62e6",
+      "legacy_pip_source": "4be4e635350bdb84521832d4108a9cbbae713680",
+      "template_sha256": "52fc1e999f11cb563fb7a64bf75142a4ca6cc989f715124be91251748b88b248",
+      "dependencies_sha256": "21629a18fc1606545a3d97a2b0ac5da70bdae7ee69c06a264ff5b0d5ef40d260",
+      "lock": "dses.Cargo.lock",
+      "results": {
+        "f64": {
+          "trace": {
+            "file": "dses-f64-trace.json.gz",
+            "sha256": "e655ff9780542d72362e9e55ec0f1a949c052923115511688a67c3b77cff1cbd",
+            "records": 1029
+          },
+          "final": {
+            "file": "dses-f64-final.json.gz",
+            "sha256": "3f5aa6c3f7d1ff9f7322b00a471021b136e1bfecc3efd8a647f0e56ed8997635"
+          }
+        },
+        "f32": {
+          "trace": {
+            "file": "dses-f32-trace.json.gz",
+            "sha256": "763ee466197645acec69c7644df5665ed6ce40dfff6c92f6c26d17825adb4824",
+            "records": 1029
+          },
+          "final": {
+            "file": "dses-f32-final.json.gz",
+            "sha256": "b175ee6645fe6f87a745a3beac5d18e2a61d986f8d88df08184c3cc81e3deeac"
+          }
+        }
+      },
+      "provenance": "downstream-qualification.json.gz",
+      "f64_oracle": "independent historical f64 output, qualified exactly against this revision",
+      "f32_oracle": "native f32 qualified regression output; no legacy f32 application existed"
+    },
+    "fandong": {
+      "source": "296e19b31cae7bc097ac8a44eec0fbb043e563bd",
+      "pip_source": "c5e82f3cc94e30bab04e29080055703b3fb27b52",
+      "legacy_source": "85349e135657f35ee12219547571fbb180fddb5d",
+      "legacy_pip_source": "4be4e635350bdb84521832d4108a9cbbae713680",
+      "template_sha256": "4f051e9122a04bd2031743883617b25cc8831f685e13032e32680043f6b8297b",
+      "dependencies_sha256": "f14c9f60ed026b0a4e2375a01e5fafc07c4dfff397281f7a7ece8c78e334a8f7",
+      "lock": "fandong.Cargo.lock",
+      "results": {
+        "f64": {
+          "trace": {
+            "file": "fandong-f64-trace.json.gz",
+            "sha256": "3be743fdac7d54c71ed1983b2cbbb51107e0127b67e5fa1a29725fa264180cbb",
+            "records": 771
+          },
+          "final": {
+            "file": "fandong-f64-final.json.gz",
+            "sha256": "f879ebdaf0dbc4c4138e11bf2293eae7a9279df7038ca1a65404ba4c88a5f193"
+          }
+        },
+        "f32": {
+          "trace": {
+            "file": "fandong-f32-trace.json.gz",
+            "sha256": "2fdb9c36a6a513495e575db0a8b65e1961103893298294f358b8b0d5a0fec4cc",
+            "records": 771
+          },
+          "final": {
+            "file": "fandong-f32-final.json.gz",
+            "sha256": "4d50f1b28933c5a5054093b4bfcc3bfeeb1898ef7b198680686797edb470ac5b"
+          }
+        }
+      },
+      "provenance": "downstream-qualification.json.gz",
+      "f64_oracle": "independent historical f64 output, qualified exactly against this revision",
+      "f32_oracle": "native f32 qualified regression output; no legacy f32 application existed"
+    }
+  },
+  "legacy_fixtures": {
+    "OmniFluid": {
+      "path": "tests/fixtures/pip-upgrade.json",
+      "unchanged": true,
+      "sha256": "2eaabd5d33a4e07427514d2f2d2326eea23c90cfc83c55484861e825da6d84df"
+    },
+    "DSES-simulator": {
+      "path": "tests/fixtures/pip-upgrade.json",
+      "unchanged": true,
+      "sha256": "982ca27c64a6937910480ec653bda39a3f9e37e729d25464e9ae8676713e3a5f"
+    },
+    "fandong": {
+      "path": "core/tests/fixtures/pip-upgrade.txt",
+      "unchanged": true,
+      "sha256": "53a06ac635de32839a4a596e090bf21d1607427fe527f65ed4b4667bcf4db224"
+    }
+  }
+}

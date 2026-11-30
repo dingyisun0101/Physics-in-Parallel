@@ -5,6 +5,11 @@ exact numerical compatibility within each precision. This qualification extends
 the [representation audit](REPRESENTATION-QUALIFICATION.md) with independently
 built downstream source revisions and complete update-loop timings.
 
+Routine regression checks now use [stored full results](../tests/migration/baselines/README.md)
+through `tests/migration/frozen.py`; they build only current candidates. The
+historical old/new audit described below remains available explicitly. Saved
+timing samples remain historical evidence rather than universal CI thresholds.
+
 ## Exactness method
 
 `tests/migration/downstream.py` extracts immutable Git archives of each old and

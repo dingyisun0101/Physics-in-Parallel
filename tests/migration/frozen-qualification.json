@@ -1,0 +1,223 @@
+{
+  "format": "pip.frozen-regression-qualification.v1",
+  "baseline_manifest_sha256": "b213aba570586bf50e3c7f7c05beb68aa67fcf062bbac33993f4af22c3fc5dc3",
+  "runner_sha256": "b0a9cae1bc6e3357034da7df3b1a2edbdaf68d6c850f39389aa9a2686e9d845b",
+  "scope": "Documentation and stored regression infrastructure; no numerical implementation changes.",
+  "commands": [
+    "python3 tests/migration/frozen.py --verify-only",
+    "python3 -m unittest discover -s tests/migration -p test_frozen.py -v",
+    "python3 tests/migration/frozen.py"
+  ],
+  "assets": 19,
+  "asset_bytes": 6414527,
+  "integrity_tests_passed": 7,
+  "core": {
+    "source": {
+      "revision": "4b4159f53ba2e3ec5eb1be093152ac88a933f642",
+      "dirty": true
+    },
+    "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07)\nbinary: rustc\ncommit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3\ncommit-date: 2026-07-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.97.0\nLLVM version: 22.1.6\n",
+    "probe_sha256": "918c4bbe4d790525d01600b8ab2afc48ede3dac66d15466b0b6dae6d5427b6d5",
+    "checks": [
+      {
+        "workers": 1,
+        "records": 11,
+        "exact": true
+      },
+      {
+        "workers": 4,
+        "records": 11,
+        "exact": true
+      }
+    ],
+    "baseline_manifest_sha256": "b213aba570586bf50e3c7f7c05beb68aa67fcf062bbac33993f4af22c3fc5dc3",
+    "old_source_built": false
+  },
+  "downstream": {
+    "omni": {
+      "source": {
+        "pip": {
+          "revision": "4b4159f53ba2e3ec5eb1be093152ac88a933f642",
+          "dirty": true,
+          "tree_sha256": "ccc86daf5a0b90f8adf185802644703921e14bb40a388ed4a8d1d71e97f6a77f"
+        },
+        "application": {
+          "revision": "0ada2b80add04c2a8c475806bca6ebaf84dc3f6b",
+          "dirty": false,
+          "tree_sha256": "07c6067ac44ea3fa177872b3dde7198f6d007a9d266fc443e341ffb6d7c2c3c0"
+        }
+      },
+      "checks": [
+        {
+          "precision": "f64",
+          "workers": 1,
+          "records": 771,
+          "replay": true,
+          "large_final": true,
+          "exact": true
+        },
+        {
+          "precision": "f32",
+          "workers": 1,
+          "records": 771,
+          "replay": true,
+          "large_final": true,
+          "exact": true
+        },
+        {
+          "precision": "f64",
+          "workers": 4,
+          "records": 771,
+          "replay": true,
+          "large_final": true,
+          "exact": true
+        },
+        {
+          "precision": "f32",
+          "workers": 4,
+          "records": 771,
+          "replay": true,
+          "large_final": true,
+          "exact": true
+        }
+      ],
+      "template_sha256": "e47cf0bcb27594852238ad5eac54651750a48a3833b174698c5ccb389b4a0f07",
+      "dependencies_sha256": "1107a5c21aa96f3a58110887e71d6f87c467f1a287fcc1fe2b4d23b741af4b75",
+      "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07)\nbinary: rustc\ncommit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3\ncommit-date: 2026-07-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.97.0\nLLVM version: 22.1.6\n",
+      "affinity": "0,2,4,6",
+      "release": {
+        "opt_level": 3,
+        "lto": "fat",
+        "codegen_units": 1,
+        "fast_math": false
+      },
+      "baseline_manifest_sha256": "b213aba570586bf50e3c7f7c05beb68aa67fcf062bbac33993f4af22c3fc5dc3",
+      "old_source_built": false,
+      "recovering_qualified_payloads": false
+    },
+    "dses": {
+      "source": {
+        "pip": {
+          "revision": "4b4159f53ba2e3ec5eb1be093152ac88a933f642",
+          "dirty": true,
+          "tree_sha256": "ccc86daf5a0b90f8adf185802644703921e14bb40a388ed4a8d1d71e97f6a77f"
+        },
+        "application": {
+          "revision": "f54507cdc0d66b54c45ef4f6655808edda1da704",
+          "dirty": false,
+          "tree_sha256": "95fa0ff832b27f095d082b4c606ab7021a4329068aa4f6554a10f7144726f6f3"
+        }
+      },
+      "checks": [
+        {
+          "precision": "f64",
+          "workers": 1,
+          "records": 1029,
+          "replay": true,
+          "large_final": true,
+          "exact": true
+        },
+        {
+          "precision": "f32",
+          "workers": 1,
+          "records": 1029,
+          "replay": true,
+          "large_final": true,
+          "exact": true
+        },
+        {
+          "precision": "f64",
+          "workers": 4,
+          "records": 1029,
+          "replay": true,
+          "large_final": true,
+          "exact": true
+        },
+        {
+          "precision": "f32",
+          "workers": 4,
+          "records": 1029,
+          "replay": true,
+          "large_final": true,
+          "exact": true
+        }
+      ],
+      "template_sha256": "52fc1e999f11cb563fb7a64bf75142a4ca6cc989f715124be91251748b88b248",
+      "dependencies_sha256": "21629a18fc1606545a3d97a2b0ac5da70bdae7ee69c06a264ff5b0d5ef40d260",
+      "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07)\nbinary: rustc\ncommit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3\ncommit-date: 2026-07-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.97.0\nLLVM version: 22.1.6\n",
+      "affinity": "0,2,4,6",
+      "release": {
+        "opt_level": 3,
+        "lto": "fat",
+        "codegen_units": 1,
+        "fast_math": false
+      },
+      "baseline_manifest_sha256": "b213aba570586bf50e3c7f7c05beb68aa67fcf062bbac33993f4af22c3fc5dc3",
+      "old_source_built": false,
+      "recovering_qualified_payloads": false
+    },
+    "fandong": {
+      "source": {
+        "pip": {
+          "revision": "4b4159f53ba2e3ec5eb1be093152ac88a933f642",
+          "dirty": true,
+          "tree_sha256": "179d066a672ccc69701ddd75bf6ec48ca3481e6652c3ce27cb33bc91042e9826"
+        },
+        "application": {
+          "revision": "296e19b31cae7bc097ac8a44eec0fbb043e563bd",
+          "dirty": false,
+          "tree_sha256": "1db4987837d5eb8332734aebeecd82b9ae829d368ba2902e6facdd512656dd34"
+        }
+      },
+      "checks": [
+        {
+          "precision": "f64",
+          "workers": 1,
+          "records": 771,
+          "replay": true,
+          "large_final": true,
+          "exact": true
+        },
+        {
+          "precision": "f32",
+          "workers": 1,
+          "records": 771,
+          "replay": true,
+          "large_final": true,
+          "exact": true
+        },
+        {
+          "precision": "f64",
+          "workers": 4,
+          "records": 771,
+          "replay": true,
+          "large_final": true,
+          "exact": true
+        },
+        {
+          "precision": "f32",
+          "workers": 4,
+          "records": 771,
+          "replay": true,
+          "large_final": true,
+          "exact": true
+        }
+      ],
+      "template_sha256": "4f051e9122a04bd2031743883617b25cc8831f685e13032e32680043f6b8297b",
+      "dependencies_sha256": "f14c9f60ed026b0a4e2375a01e5fafc07c4dfff397281f7a7ece8c78e334a8f7",
+      "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07)\nbinary: rustc\ncommit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3\ncommit-date: 2026-07-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.97.0\nLLVM version: 22.1.6\n",
+      "affinity": "0,2,4,6",
+      "release": {
+        "opt_level": 3,
+        "lto": "fat",
+        "codegen_units": 1,
+        "fast_math": false
+      },
+      "baseline_manifest_sha256": "b213aba570586bf50e3c7f7c05beb68aa67fcf062bbac33993f4af22c3fc5dc3",
+      "old_source_built": false,
+      "recovering_qualified_payloads": false
+    }
+  },
+  "historical_performance": "baselines/downstream-qualification.json.gz",
+  "cleanup": "Successful candidate source trees, Cargo targets and reproduced downstream JSON removed; stored expected results preserved."
+}
