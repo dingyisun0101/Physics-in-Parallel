@@ -164,8 +164,8 @@ def check_core(root, toolchain="1.97.0", keep_builds=False):
         for command in [cargo + ["metadata", "--offline", "--format-version", "1"],
                         cargo + ["build", "--release", "--offline", "--locked"]]:
             subprocess.run(command, cwd=project, env=env, stdout=log, stderr=log, check=True)
-    if audit.digest((project / "Cargo.lock").read_bytes()) != reference["resolved_lock_sha256"]:
-        raise RuntimeError("Core dependency lock differs from qualified baseline")
+    if audit.dependencies(project / "Cargo.lock") != audit.dependencies(BASELINES / reference["lock"]):
+        raise RuntimeError("Core external dependency versions/checksums differ from qualified baseline")
     checks = []
     for workers in manifest["workers"]:
         output = audit.run([str(project / "target/release/pip-migration-probe"), str(workers)], project, env)
@@ -176,6 +176,8 @@ def check_core(root, toolchain="1.97.0", keep_builds=False):
         print(f"FROZEN PASS core workers={workers} records={len(result)}", flush=True)
     report = {"source": source_identity(root), "toolchain": audit.run(["rustc", f"+{toolchain}", "-Vv"], root),
               "probe_sha256": audit.digest(probe.read_bytes()), "checks": checks,
+              "resolved_lock_sha256": audit.digest((project / "Cargo.lock").read_bytes()),
+              "external_dependencies_sha256": audit.digest(json.dumps(audit.dependencies(project / "Cargo.lock")).encode()),
               "baseline_manifest_sha256": audit.digest(MANIFEST.read_bytes()), "old_source_built": False}
     (work / "comparison.json").write_text(json.dumps(report, indent=2) + "\n")
     if not keep_builds:

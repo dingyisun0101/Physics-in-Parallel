@@ -73,6 +73,17 @@ class FrozenOracleTests(unittest.TestCase):
         self.assertEqual(frozen.first_difference({"n": 3}, {"n": 4}), "$.n: expected 3, got 4")
         self.assertIsNone(frozen.first_difference(json.loads(self.data), json.loads(self.data)))
 
+    def test_internal_crate_extraction_preserves_external_dependency_contract(self):
+        dependency = ('[[package]]\nname="external"\nversion="1.0.0"\n'
+                      'source="registry+https://example.invalid/index"\nchecksum="abc"\n')
+        old = self.folder / "old.lock"
+        new = self.folder / "new.lock"
+        old.write_text('[[package]]\nname="physics_in_parallel"\nversion="1.0.0"\n' + dependency)
+        new.write_text('[[package]]\nname="pip-math"\nversion="0.1.0"\n' + dependency)
+        self.assertEqual(downstream.dependencies(old), downstream.dependencies(new))
+        new.write_text(new.read_text().replace('checksum="abc"', 'checksum="changed"'))
+        self.assertNotEqual(downstream.dependencies(old), downstream.dependencies(new))
+
 
 if __name__ == "__main__":
     unittest.main()

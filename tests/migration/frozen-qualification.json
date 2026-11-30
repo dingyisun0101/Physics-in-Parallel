@@ -219,5 +219,35 @@
     }
   },
   "historical_performance": "baselines/downstream-qualification.json.gz",
-  "cleanup": "Successful candidate source trees, Cargo targets and reproduced downstream JSON removed; stored expected results preserved."
+  "cleanup": "Successful candidate source trees, Cargo targets and reproduced downstream JSON removed; stored expected results preserved.",
+  "core_dependency_followup": {
+    "reason": "Allow internal workspace crate extraction while retaining exact frozen external versions/checksums and numerical outputs.",
+    "runner_sha256": "5e71bd140e187041f840a4c3a1720710cf327039146ce321295c5a98e5d6feff",
+    "integrity_tests_passed": 8,
+    "command": "python3 tests/migration/frozen.py --core-only",
+    "result": {
+      "source": {
+        "revision": "d8374fd17e60c89239925c01732bbe860041ab21",
+        "dirty": true
+      },
+      "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07)\nbinary: rustc\ncommit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3\ncommit-date: 2026-07-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.97.0\nLLVM version: 22.1.6\n",
+      "probe_sha256": "918c4bbe4d790525d01600b8ab2afc48ede3dac66d15466b0b6dae6d5427b6d5",
+      "checks": [
+        {
+          "workers": 1,
+          "records": 11,
+          "exact": true
+        },
+        {
+          "workers": 4,
+          "records": 11,
+          "exact": true
+        }
+      ],
+      "resolved_lock_sha256": "bbbacc7f02fa8b3f0bde996e03d8715afbb547812ef60a4f2c3af0f41b763e0b",
+      "external_dependencies_sha256": "32f88f1be29f72fe2bca9f63acb6b12a0a7afcd90f57bf6d7c6073c36a8bb20b",
+      "baseline_manifest_sha256": "b213aba570586bf50e3c7f7c05beb68aa67fcf062bbac33993f4af22c3fc5dc3",
+      "old_source_built": false
+    }
+  }
 }

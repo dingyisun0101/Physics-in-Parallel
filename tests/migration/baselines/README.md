@@ -64,7 +64,9 @@ The core check uses current PiP source. Downstream checks copy current tracked
 and nonignored source into disposable build trees, including uncommitted edits;
 they do not silently test only HEAD. Instrumentation is injected only there.
 Application lock inputs are frozen, and the resolved external dependency versions
-and checksums must match qualification. API adapters may evolve, but input cases,
+and checksums must match qualification. New workspace/path package entries are
+allowed during crate extraction; they do not replace the external dependency
+contract or change expected numerical output. API adapters may evolve, but input cases,
 seeds, operation order and mathematical methods must retain their meaning.
 
 For each downstream precision and worker count, the runner compares the full

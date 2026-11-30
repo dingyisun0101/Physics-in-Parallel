@@ -34,7 +34,9 @@ documented here rather than claiming complete dependency isolation.
 The scalar implementations share optimized primitive arithmetic with `math`'s
 private CPU kernels. This implementation detail does not make scalar users
 construct arrays or execution state. Separate Cargo packages/features are not
-part of this change.
+implemented yet. The [target architecture](TARGET-ARCHITECTURE.md#packages)
+separates deferred execution, general mathematics and physics, with scalar-only
+feature selection and compatibility reexports.
 
 ## Execution cost and numerical order
 
