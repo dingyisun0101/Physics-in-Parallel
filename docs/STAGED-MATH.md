@@ -264,11 +264,17 @@ to the planned math API, initialization and input decoding as well as arithmetic
 | An explicit conversion may round or discard numerical information | Follow the conversion's documented precision and rounding policy. Detailed policies remain to be settled; accepting an explicit cast does not authorize unrelated conversions. |
 | Data moves between CPU and GPU | Preserve its bound numerical representation. A transfer is not permission to cast to a more convenient backend dtype. |
 
-Proposed diagnostic severity, awaiting approval: an attempted implicit conversion
-is an error. Statically known incompatibilities are compile-time errors; dynamic
-metadata incompatibilities fail preparation or input validation. Content-dependent
-conversion failures are reported when decoding or executing the explicit
-conversion, before its result is exposed as successful state.
+Agreed diagnostic policy: every attempted implicit conversion is an error,
+including lossless widening. Statically known incompatibilities are compile-time
+errors; dynamic metadata incompatibilities fail preparation or input validation.
+Content-dependent conversion failures are reported when decoding or executing the
+explicit conversion, before its result is exposed as successful state.
+
+A successfully requested explicit conversion needs no additional warning merely
+for performing that conversion. Its documented numerical policy still applies,
+and invalid conversions return errors. First binding of an unbound mathematical
+definition is distinct from casting. Known source dtypes, including encoded f64
+arrays, require explicit conversion when a different target is requested.
 
 For example, a diagnostic should identify the operation, conflicting operand
 representations and corrective action:
@@ -281,7 +287,7 @@ compatibly before initialization.
 ```
 
 Warnings alone would allow a program to continue without an explicit conversion
-choice. The recommended error policy makes that choice enforceable. Conversion
+choice. The agreed error policy makes that choice enforceable. Conversion
 checks belong at the earliest applicable lifecycle stage; value-dependent checks
 retain their real execution cost.
 
@@ -289,12 +295,13 @@ retain their real execution cost.
 
 The architectural layers, default real precision, method grammar, result
 destination selector, deferred-update model, integer overflow policy,
-mixed-representation compatibility and one-time binding principle are settled.
+mixed-representation compatibility, errors for implicit casts and one-time binding
+are settled.
 The following details still need concrete contract proposals before implementation:
 
 | Contract | What remains to decide | Established constraints |
 | --- | --- | --- |
-| Numerical policies | Complete rules for mixed-domain operations, narrowing/rounding and IEEE special values; reduction accumulation defaults; approval of the proposed error severity for implicit conversions. | Domain changes and casts are explicit; unbound definitions resolve compatible constraints; ready objects are not silently rebound; integer overflow errors by default, with proven-safe fast paths and explicitly requested modular/saturating operations; scientific acceptance is operation-specific. Existing concrete native behavior is a separate contract. |
+| Numerical policies | Complete rules for mixed-domain operations, narrowing/rounding and IEEE special values; reduction accumulation defaults. | Domain changes and casts are explicit; implicit conversions, including lossless widening, are errors; unbound definitions resolve compatible constraints; ready objects are not silently rebound; integer overflow errors by default, with proven-safe fast paths and explicitly requested modular/saturating operations; scientific acceptance is operation-specific. Existing concrete native behavior is a separate contract. |
 | Shapes, axes and broadcasting | Exact default shape compatibility, whether broadcasting is implicit, and how contraction/reduction axes and view overlap are expressed. | Matrix, Hadamard and tensor products remain distinct; shape changes and destination compatibility are validated. |
 | Custom initialization and operation extensions | Math-facing trait signatures, ordinary composition functions, supported native/backend lowerings and diagnostics for host-only custom work. | Reuse compute's lifecycle; math owns numerical meaning; GPU support is capability-based; ordinary users access our API. |
 

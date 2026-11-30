@@ -142,9 +142,12 @@ arithmetic between already-bound f32 and f64 arrays requires explicit conversion
 Destination bindings remain fixed. Different operand roles, such as integer
 indices, Boolean masks and real values, retain operation-specific compatibility.
 Encoded inputs retain their source dtype, and backend transfers preserve the
-bound representation. Neither route permits silent numerical casts. The
+bound representation. Every attempted implicit cast, including lossless widening,
+is an error at the earliest stage with enough information to detect it. A valid
+explicit conversion follows its documented numerical policy without an additional
+warning merely for performing the requested conversion. The
 [math contract](STAGED-MATH.md#explicit-conversion-rules-and-diagnostics) records
-the user rules and proposed diagnostic severity.
+the user rules and agreed enforcement stages.
 
 ## Composition and effects
 

@@ -130,7 +130,9 @@ required, which source and target representations participate, and what numerica
 information the conversion may change. Encoded inputs retain source dtype;
 automatic backend transfers preserve representation. The
 [conversion rules](STAGED-MATH.md#explicit-conversion-rules-and-diagnostics)
-distinguish first binding from conversion and record the proposed error policy.
+distinguish first binding from conversion. Implicit casts, including lossless
+widening, are errors; successful explicitly requested conversions follow their
+documented policy without an additional warning merely for converting.
 
 ## Review the complete use case
 
