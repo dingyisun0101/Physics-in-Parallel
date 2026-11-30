@@ -3,7 +3,9 @@
 Status: approved architectural direction with planned API sketches. The compute
 foundation exists on the test branch; `staged-math` has not been implemented or
 published. The sketches below specify the intended user experience. Detailed
-public signatures still need the contract decisions recorded at the end.
+public signatures and qualification coverage still need the implementation
+specification recorded at the end. Material departures from agreed contracts
+require review; routine API choices follow the design philosophy.
 
 The [design philosophy](DESIGN-PHILOSOPHY.md) governs naming and documentation.
 The [target architecture](TARGET-ARCHITECTURE.md) records the wider staged family,
@@ -531,8 +533,8 @@ These are approved semantics for the planned math API, not implemented signature
   a specified interpolation operation. Physics owns physical units and laws.
 - Index-set compatibility must be checked separately from dimension length.
   Equal lengths do not by themselves authorize relabelling, basis changes or
-  coordinate alignment. Such transformations must be explicit. Detailed
-  compatibility rules and constructor signatures remain to be reviewed.
+  coordinate alignment. Such transformations must be explicit. The compatibility
+  contract below governs matching; constructor signatures remain planned.
 - Resolve names, index origins and mappings before core numerical loops. Lower
   supported regular index sets to specialized offset/stride calculations rather
   than repeated dynamic lookups. Validate external indices at the access boundary;
@@ -543,6 +545,40 @@ spacetime tensor can declare `T(0, 3)`. Neither expression exposes a flat buffer
 offset. Import/export adapters must distinguish logical index metadata from the
 source file or host array's layout. Existing published PiP zero-based accessors
 retain their documented behavior; these conventions concern the new math design.
+
+## Logical index compatibility
+
+Agreed contract: logical indices, their declared ordering and any declared
+mathematical spaces determine compatibility. Equal dimension lengths alone do
+not establish it. Physical memory layout does not determine logical compatibility.
+
+| Operation | Required compatibility |
+| --- | --- |
+| Tensor addition or Hadamard product | Corresponding axes have identical logical index sets and declared ordering, with compatible declared spaces and bases. |
+| Matrix product | Left column indices match right row indices, including any declared spaces and bases required by composition. |
+| Tensor contraction | Explicitly paired axes have compatible index sets; declared spaces and bases must support the pairing. |
+| Writing into an existing destination | Destination matches the result's logical indices and axis order, alongside domain and representation requirements. |
+| Tensor product | No matching between operands is required; retain left axes followed by right axes. |
+
+Index sets one through three and zero through two have equal lengths but do not
+match; explicit reindexing is required. Component order `(x, y, z)` does not match
+`(z, y, x)` without explicit permutation. Different physical sampling grids need
+an explicit coordinate transformation or resampling operation rather than an
+implicit elementwise alignment.
+
+Axis names select slots and never trigger automatic alignment. Matching names
+alone cannot establish mathematical space or basis compatibility. Physically
+typed contractions must respect dual spaces; inserting a metric is explicit.
+Plain arrays may omit space and basis annotations. They still obey logical
+index-set matching without claiming physical tensor compatibility.
+
+The owning mathematical structure validates geometry and space/basis information;
+container compatibility must not introduce a dependency on physics or on a higher
+mathematical layer. Detailed metadata interfaces must preserve that boundary.
+Preparation resolves available compatibility checks and mappings before numerical
+loops. Unknown data-dependent metadata is checked before affected execution under
+the existing validation contract. Different physical storage layouts remain
+compatible when they represent the same logical indices.
 
 ## Views, copies and storage
 
@@ -645,7 +681,41 @@ Runtime failures follow compute's failed-state contract; views and packing do no
 promise rollback of partially executed numerical updates. The API must not expose
 an invalidated or incoherent view as successfully ready state.
 
-## Remaining public-contract decisions
+## Initialization composition and extension direction
+
+The following implementation rules follow from the agreed deferred lifecycle,
+intention-revealing interfaces, capability checks and independent-layer design.
+They do not introduce a second execution or initialization protocol.
+
+- Ordinary custom initialization is a function composing existing mathematical
+  definitions. Returning a definition describes work; it must not fill an array
+  or select an intermediate machine representation merely to compose recipes.
+- The object's `initialize` method remains the ordinary terminal convenience for
+  preparation and creating ready state. Reusable recipes and the initialized
+  object have distinct responsibilities; composition does not require every user
+  function to implement a new trait.
+- Built-in initializers and numerical operations compose through the same
+  dependency graph; operations retain their result-destination rules. Reusing a
+  definition preserves its identity; it does not request another random draw. Random recipes retain
+  explicit method, seed and stream identity.
+- A genuinely new primitive uses the existing compute operation lifecycle behind
+  a math-facing extension interface. Reuse that contract; do not add a duplicate
+  `Initializer` lifecycle trait without a demonstrated missing capability.
+  Numerical meaning, representations and supported lowerings remain math-owned.
+- Arbitrary Rust callbacks are CPU implementations unless a supported device
+  lowering is supplied. Capability reports must state that limitation, and a
+  required unsupported target errors. Composing supported definitions preserves
+  their capability constraints rather than pretending to compile arbitrary Rust
+  functions for the GPU. Ordinary users continue to use our public API.
+- Scalar-only arithmetic remains directly usable without deferred execution,
+  tensor storage, serialization or a worker pool. Optional extension machinery
+  must not become an unconditional dependency of the scalar layer.
+
+Exact public signatures and initial built-in coverage belong to implementation
+specification and compile checks. Reconsideration is needed only if those checks
+expose a material conflict with the agreed semantics or performance requirements.
+
+## Remaining implementation specification
 
 The architectural layers, default real precision, method grammar, result
 destination selector, deferred-update model, integer overflow policy,
@@ -653,19 +723,21 @@ mixed-representation compatibility, errors for implicit casts, finite-value
 conversion and rounding, NaN/infinity handling, reduction accumulation policy,
 mixed-domain rules, shape compatibility, explicit broadcasting, explicit axis
 selection and result ordering, mathematical/physical logical index sets and
-default index origins, detailed view/copy semantics, and one-time binding are
-settled.
-The following details still need concrete contract proposals before implementation:
+default index origins, logical index compatibility, detailed view/copy semantics,
+and one-time binding are settled.
 
-| Contract | What remains to decide | Established constraints |
+Routine API choices that follow these contracts and the design philosophy are
+engineering decisions, not additional approval rounds. Complete the following
+specification and verification work; bring back actual mathematical, scientific,
+ownership, architectural or performance tradeoffs if they require a material
+change to the agreed direction.
+
+| Area | Remaining specification or verification | Established constraints |
 | --- | --- | --- |
-| Logical index compatibility and access | Detailed matching rules for index sets and public construction/access signatures. | Axis ordinals and default component indices start at one; explicitly declared index sets support other conventions; physical coordinates and storage offsets remain distinct; equal lengths do not imply compatible labels or spaces. |
+| Mathematical construction and access | Write public signatures and compile-check representative standalone scalar, tensor and structured-object use. | Logical compatibility follows the approved rules; default indices start at one; declared alternatives are supported; physical coordinates and storage offsets remain distinct. |
 | View selectors and layout coverage | Public selector/access signatures, checked splitting interfaces and supported layout lowerings. | Detailed view/copy semantics above are approved; views explicitly borrow without copying values; copies have independent mutation; logical indices and binding are preserved; unsafe overlapping writes are rejected; backend transfers preserve numerical representation. |
-| Custom initialization and operation extensions | Math-facing trait signatures, ordinary composition functions, supported native/backend lowerings and diagnostics for host-only custom work. | Reuse compute's lifecycle; math owns numerical meaning; GPU support is capability-based; ordinary users access our API. |
-
-The remaining recommended initialization direction is to compose existing
-definitions through functions before a user needs a custom primitive. This is a
-recommendation, not an additional approved contract.
+| Custom initialization and operation extensions | Specify the math-facing facade, supported lowerings and diagnostics for host-only custom work. | Functions compose existing definitions; reuse compute's operation lifecycle for primitives; math owns numerical meaning; GPU support is capability-based; ordinary users access our API. |
+| Qualification scope | Record phase coverage, precision/accuracy requirements, baseline comparisons and representative end-to-end performance cases before qualification. | Frozen evidence is retained; successful compilation alone does not establish scientific support or performance parity; existing test-stage approval gates remain applicable. |
 
 The per-object resolver algorithm, private module layout and kernel implementation
 are engineering work within the agreed boundaries. Operation coverage and

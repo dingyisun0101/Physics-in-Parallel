@@ -19,8 +19,8 @@ meaning; length alone does not make a name clear.
 
 This document records the naming principles for the staged family. The
 [math design](STAGED-MATH.md) distinguishes agreed contracts, planned API sketches
-and remaining decisions. Existing published PiP signatures and implemented
-`staged-compute` APIs retain their documented behavior.
+and remaining implementation specification. Existing published PiP signatures and
+implemented `staged-compute` APIs retain their documented behavior.
 
 ## Name the mathematical operation precisely
 
@@ -156,6 +156,13 @@ widening, are errors; successful explicitly requested conversions follow their
 documented policy without an additional warning merely for converting.
 
 ## Review the complete use case
+
+Resolve routine API choices directly from the agreed philosophy and contracts.
+Do not turn each obvious naming, composition or validation choice into a separate
+approval round. Document the resulting rules for users. Escalate decisions with a
+real mathematical, scientific, ownership, architectural or performance tradeoff,
+or a material departure from an agreed contract. Verification may reveal such a
+tradeoff; a routine signature choice by itself does not.
 
 Examples use descriptive names such as `integer_numerator`, `state_values` and
 `destination_values`. Conventional mathematical symbols remain useful in

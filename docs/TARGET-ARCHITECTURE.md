@@ -206,8 +206,11 @@ remaining axes retain their documented mathematical order. Public indexing
 expresses mathematical and physical index sets independently of backend storage
 addresses. The [axis contract](STAGED-MATH.md#axes-explicit-selection-and-mathematical-order)
 records the approved result ordering and concrete indexing convention: one-based
-defaults with explicitly declared alternative index sets. Detailed index-set
-matching and construction/access signatures remain separate decisions. Explicit
+defaults with explicitly declared alternative index sets. The
+[logical compatibility contract](STAGED-MATH.md#logical-index-compatibility)
+requires matching index sets and declared ordering, with compatible declared
+spaces and bases. Names never cause implicit alignment. Construction/access
+signatures remain implementation specification. Explicit
 views borrow source elements without copying them; independent copies preserve
 values, logical indices and representation with independent mutation. Automatic
 packing and transfers must preserve these semantics and enter the resource plan.
@@ -223,6 +226,13 @@ and named mathematical methods build operations. Each operation consumes its
 destination adapter, requiring another explicit choice for the next operation.
 User functions normally compose known definitions. New primitives
 declare metadata and provide lowering/native implementations for supported targets.
+
+Initialization composition follows the same rule: functions normally return
+mathematical definitions, and `initialize` remains the terminal convenience for
+creating ready state. The [extension direction](STAGED-MATH.md#initialization-composition-and-extension-direction)
+reuses compute's existing operation lifecycle instead of introducing a second
+initializer protocol. Routine API choices follow the agreed philosophy without
+another approval round; material semantic or performance tradeoffs require review.
 
 Initialization dependencies form an acyclic graph. Reusing a handle shares one
 result per launch; it does not request a second random sample. Separate launches
