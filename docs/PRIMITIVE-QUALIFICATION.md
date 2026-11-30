@@ -1,5 +1,9 @@
 # Numerical primitive migration qualification
 
+This records the historical extraction round. The later
+[native representation qualification](REPRESENTATION-QUALIFICATION.md) supersedes
+its source, coverage and current test counts.
+
 PiP numerical source: `beff26093d40afe9476aa7d1d90b3cf65718527e`,
 `codex/scalar-preparation-test`. Later documentation/evidence commits do not
 change this numerical implementation.

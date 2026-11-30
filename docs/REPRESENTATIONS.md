@@ -83,3 +83,6 @@ fallible conversion has ordinary Rust move semantics and does not return the sou
 Conversions allocate at the explicit boundary. They are not claimed to be zero
 copy. No cast or setup-number tag is introduced in steady-state scalar loops.
 GPU residency, device execution and automatic host/device transfers are future work.
+
+[Correctness and cost qualification](REPRESENTATION-QUALIFICATION.md) records the
+checked source, downstream fixtures, timings and remaining limits.

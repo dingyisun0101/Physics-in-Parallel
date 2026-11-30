@@ -1,0 +1,1640 @@
+{
+  "schema_version": 1,
+  "validated_utc": "2026-11-30",
+  "numerical_source": "a0f7e707068681a81a961293256ea200960a0621",
+  "branch": "codex/scalar-preparation-test",
+  "checks": {
+    "release_all_targets": {
+      "passed": 146,
+      "ignored": 1,
+      "log_sha256": "8eef0afcb373cf1eff4deae4237ed85d5f5f88a7c2a8380431910829f8d64d56"
+    },
+    "doctests": {
+      "passed": 6,
+      "ignored": 0,
+      "log_sha256": "bce9b09a5153e5261ec8e739b020218578a1c1998ea06c30538e203a2402728d"
+    },
+    "strict_clippy": {
+      "pip": "c54fca28592368c1e36b3c65945aa49f4973ef9e800439556436ea15a58d3c5d",
+      "omnifluid": "9e3eed90b4c9efef09dc0a324161d3ba56a87377857c7357bd556f3957e9f59e",
+      "dses": "22e0df986057b9ba5be07526ac5fb348862a3dedef42108383cc3e088acbb889",
+      "fandong": "f5b13e33d42e7fa098aa2d11cad0f7e8cb581e5f0cea9604fd2dc7e0c84757b8"
+    }
+  },
+  "frozen_pip_comparison": {
+    "baseline": "9108e4af6d1eae5f574e8ef6dcd98f3716cc5f2e",
+    "candidate": "a0f7e707068681a81a961293256ea200960a0621",
+    "candidate_dirty": false,
+    "probe_sha256": "918c4bbe4d790525d01600b8ab2afc48ede3dac66d15466b0b6dae6d5427b6d5",
+    "lock_sha256": "bbbacc7f02fa8b3f0bde996e03d8715afbb547812ef60a4f2c3af0f41b763e0b",
+    "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07)\nbinary: rustc\ncommit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3\ncommit-date: 2026-07-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.97.0\nLLVM version: 22.1.6\n",
+    "workers": [
+      1,
+      4
+    ],
+    "records": 11,
+    "exact": true
+  },
+  "consumers": {
+    "OmniFluid": {
+      "source": "0ada2b80add04c2a8c475806bca6ebaf84dc3f6b",
+      "branch": "codex/pip-primitives-test",
+      "frozen_original": "d9f0ebee0a42fcef140ac64fe0f4eff1b9a52b84",
+      "fixture_sha256": "2eaabd5d33a4e07427514d2f2d2326eea23c90cfc83c55484861e825da6d84df",
+      "fixture_unchanged": true,
+      "checks": {
+        "passed": 74,
+        "ignored": 1,
+        "log_sha256": "7fb19e33924e6c5eab63a7d27ba0fc5ca391f240089447fd3f6ee8adac2d4cc3"
+      },
+      "workers": 4,
+      "baseline_provenance": "tests/migration/primitives-qualification.json"
+    },
+    "DSES-simulator": {
+      "source": "333f9679af89d22562d560a3fa8ff0cb91406eff",
+      "branch": "codex/pip-primitives-test",
+      "frozen_original": "c43f87cda5aae3f00cfbffdf450ffcf794ca3e38",
+      "fixture_sha256": "982ca27c64a6937910480ec653bda39a3f9e37e729d25464e9ae8676713e3a5f",
+      "fixture_unchanged": true,
+      "checks": {
+        "passed": 62,
+        "ignored": 0,
+        "log_sha256": "f64478da6f8f60c2f156a816945edc4ad4b71315a32f50bc451b6d4beb12f5cd"
+      },
+      "workers": 4,
+      "baseline_provenance": "tests/migration/primitives-qualification.json"
+    },
+    "fandong": {
+      "source": "296e19b31cae7bc097ac8a44eec0fbb043e563bd",
+      "branch": "codex/pip-primitives-test",
+      "frozen_original": "81148f48dbaf4bbe5d2150b182db5e3779b3ed80",
+      "fixture_sha256": "53a06ac635de32839a4a596e090bf21d1607427fe527f65ed4b4667bcf4db224",
+      "fixture_unchanged": true,
+      "checks": {
+        "passed": 39,
+        "ignored": 1,
+        "log_sha256": "80604f8ba65c1195b2da681249cf5a987ca7e0109053a80c5511a633e67a8939"
+      },
+      "workers": 4,
+      "baseline_provenance": "tests/migration/primitives-qualification.json"
+    }
+  },
+  "performance": {
+    "hardware": "Intel i9-13900KF, Linux x86_64",
+    "rust": "1.97.0",
+    "affinity": "0,2,4,6",
+    "profile": "opt-level=3, fat LTO, codegen-units=1; no fast-math",
+    "core_baseline_source": "4be4e63",
+    "performance_kernel_source": "9230226",
+    "core_baseline": {
+      "samples": {
+        "1t/f64_add_into_3": {
+          "median_ns": 15.6,
+          "min_ns": 14.6,
+          "max_ns": 19.8
+        },
+        "1t/f64_scale_allocating_3": {
+          "median_ns": 13.3,
+          "min_ns": 13.2,
+          "max_ns": 13.8
+        },
+        "1t/f32_add_into_3": {
+          "median_ns": 12.3,
+          "min_ns": 12.1,
+          "max_ns": 12.5
+        },
+        "1t/f64_add_into_127": {
+          "median_ns": 23.6,
+          "min_ns": 23.1,
+          "max_ns": 31.8
+        },
+        "1t/f64_scale_allocating_127": {
+          "median_ns": 16.1,
+          "min_ns": 15.5,
+          "max_ns": 16.6
+        },
+        "1t/f32_add_into_127": {
+          "median_ns": 21.0,
+          "min_ns": 20.1,
+          "max_ns": 21.2
+        },
+        "1t/f64_add_into_100003": {
+          "median_ns": 24258.3,
+          "min_ns": 24149.5,
+          "max_ns": 28729.0
+        },
+        "1t/f64_scale_allocating_100003": {
+          "median_ns": 15311.5,
+          "min_ns": 15207.6,
+          "max_ns": 15667.7
+        },
+        "1t/f32_add_into_100003": {
+          "median_ns": 8470.5,
+          "min_ns": 8445.7,
+          "max_ns": 8547.5
+        },
+        "1t/f64_add_into_1000003": {
+          "median_ns": 335133.7,
+          "min_ns": 334183.7,
+          "max_ns": 369203.2
+        },
+        "1t/f64_scale_allocating_1000003": {
+          "median_ns": 243280.2,
+          "min_ns": 243047.5,
+          "max_ns": 254486.9
+        },
+        "1t/f32_add_into_1000003": {
+          "median_ns": 162834.9,
+          "min_ns": 162757.0,
+          "max_ns": 163188.6
+        },
+        "1t/sparse_scale_1_of_1e9": {
+          "median_ns": 33.1,
+          "min_ns": 32.9,
+          "max_ns": 33.9
+        },
+        "1t/matmul_into_4x4x4": {
+          "median_ns": 46.3,
+          "min_ns": 46.2,
+          "max_ns": 46.4
+        },
+        "1t/matmul_slice_reference_4x4x4": {
+          "median_ns": 28.5,
+          "min_ns": 28.3,
+          "max_ns": 28.6
+        },
+        "1t/transpose_4x4": {
+          "median_ns": 25.2,
+          "min_ns": 24.9,
+          "max_ns": 25.3
+        },
+        "1t/matmul_into_64x96x48": {
+          "median_ns": 34497.7,
+          "min_ns": 34382.9,
+          "max_ns": 34689.2
+        },
+        "1t/matmul_slice_reference_64x96x48": {
+          "median_ns": 111364.1,
+          "min_ns": 111327.6,
+          "max_ns": 111650.4
+        },
+        "1t/transpose_64x96": {
+          "median_ns": 2904.1,
+          "min_ns": 2317.4,
+          "max_ns": 2913.3
+        },
+        "1t/matmul_into_128x128x128": {
+          "median_ns": 255095.6,
+          "min_ns": 252641.0,
+          "max_ns": 258061.8
+        },
+        "1t/matmul_slice_reference_128x128x128": {
+          "median_ns": 978362.4,
+          "min_ns": 976078.4,
+          "max_ns": 1016372.0
+        },
+        "1t/transpose_128x128": {
+          "median_ns": 9068.2,
+          "min_ns": 9040.2,
+          "max_ns": 9634.8
+        },
+        "1t/laplacian_128x128": {
+          "median_ns": 11389.6,
+          "min_ns": 11372.5,
+          "max_ns": 11419.3
+        },
+        "1t/pair_refresh_10000": {
+          "median_ns": 218121.7,
+          "min_ns": 217332.1,
+          "max_ns": 220679.5
+        },
+        "1t/explicit_euler_10000x3": {
+          "median_ns": 10225.5,
+          "min_ns": 10219.2,
+          "max_ns": 11074.8
+        },
+        "1t/kinetic_summary_10000x3": {
+          "median_ns": 27207.0,
+          "min_ns": 27194.8,
+          "max_ns": 27367.3
+        },
+        "1t/spring_force_9999_edges": {
+          "median_ns": 102282.5,
+          "min_ns": 101725.0,
+          "max_ns": 103141.6
+        },
+        "1t/graph_replace_batch_4_of_9999": {
+          "median_ns": 149.7,
+          "min_ns": 149.2,
+          "max_ns": 162.3
+        },
+        "1t/neighbors_rebuild_query_10000": {
+          "median_ns": 954030.6,
+          "min_ns": 953114.4,
+          "max_ns": 1183537.6
+        },
+        "4t/f64_add_into_3": {
+          "median_ns": 14.4,
+          "min_ns": 13.7,
+          "max_ns": 14.6
+        },
+        "4t/f64_scale_allocating_3": {
+          "median_ns": 13.5,
+          "min_ns": 12.7,
+          "max_ns": 13.9
+        },
+        "4t/f32_add_into_3": {
+          "median_ns": 12.7,
+          "min_ns": 12.3,
+          "max_ns": 12.9
+        },
+        "4t/f64_add_into_127": {
+          "median_ns": 23.6,
+          "min_ns": 22.7,
+          "max_ns": 30.0
+        },
+        "4t/f64_scale_allocating_127": {
+          "median_ns": 16.1,
+          "min_ns": 15.4,
+          "max_ns": 16.1
+        },
+        "4t/f32_add_into_127": {
+          "median_ns": 20.2,
+          "min_ns": 20.0,
+          "max_ns": 20.6
+        },
+        "4t/f64_add_into_100003": {
+          "median_ns": 8691.1,
+          "min_ns": 8448.7,
+          "max_ns": 8882.5
+        },
+        "4t/f64_scale_allocating_100003": {
+          "median_ns": 12254.8,
+          "min_ns": 12145.2,
+          "max_ns": 12314.9
+        },
+        "4t/f32_add_into_100003": {
+          "median_ns": 6892.9,
+          "min_ns": 6398.3,
+          "max_ns": 7081.5
+        },
+        "4t/f64_add_into_1000003": {
+          "median_ns": 102584.3,
+          "min_ns": 102412.5,
+          "max_ns": 107213.8
+        },
+        "4t/f64_scale_allocating_1000003": {
+          "median_ns": 71187.1,
+          "min_ns": 70996.4,
+          "max_ns": 73180.6
+        },
+        "4t/f32_add_into_1000003": {
+          "median_ns": 50875.7,
+          "min_ns": 50139.8,
+          "max_ns": 54842.4
+        },
+        "4t/sparse_scale_1_of_1e9": {
+          "median_ns": 32.4,
+          "min_ns": 32.3,
+          "max_ns": 34.2
+        },
+        "4t/matmul_into_4x4x4": {
+          "median_ns": 45.3,
+          "min_ns": 45.3,
+          "max_ns": 45.4
+        },
+        "4t/matmul_slice_reference_4x4x4": {
+          "median_ns": 25.7,
+          "min_ns": 25.6,
+          "max_ns": 25.7
+        },
+        "4t/transpose_4x4": {
+          "median_ns": 23.4,
+          "min_ns": 23.2,
+          "max_ns": 24.0
+        },
+        "4t/matmul_into_64x96x48": {
+          "median_ns": 35470.8,
+          "min_ns": 33718.8,
+          "max_ns": 47081.8
+        },
+        "4t/matmul_slice_reference_64x96x48": {
+          "median_ns": 109508.2,
+          "min_ns": 109376.2,
+          "max_ns": 109983.1
+        },
+        "4t/transpose_64x96": {
+          "median_ns": 2859.1,
+          "min_ns": 2855.3,
+          "max_ns": 2875.7
+        },
+        "4t/matmul_into_128x128x128": {
+          "median_ns": 83662.2,
+          "min_ns": 83572.8,
+          "max_ns": 84500.0
+        },
+        "4t/matmul_slice_reference_128x128x128": {
+          "median_ns": 979492.2,
+          "min_ns": 976879.2,
+          "max_ns": 993499.0
+        },
+        "4t/transpose_128x128": {
+          "median_ns": 9091.0,
+          "min_ns": 9027.2,
+          "max_ns": 9121.4
+        },
+        "4t/laplacian_128x128": {
+          "median_ns": 4645.5,
+          "min_ns": 4573.0,
+          "max_ns": 4829.6
+        },
+        "4t/pair_refresh_10000": {
+          "median_ns": 55616.4,
+          "min_ns": 55453.8,
+          "max_ns": 55668.7
+        },
+        "4t/explicit_euler_10000x3": {
+          "median_ns": 5665.0,
+          "min_ns": 5575.1,
+          "max_ns": 6099.6
+        },
+        "4t/kinetic_summary_10000x3": {
+          "median_ns": 27202.7,
+          "min_ns": 27181.6,
+          "max_ns": 27370.6
+        },
+        "4t/spring_force_9999_edges": {
+          "median_ns": 106205.1,
+          "min_ns": 105572.1,
+          "max_ns": 106875.1
+        },
+        "4t/graph_replace_batch_4_of_9999": {
+          "median_ns": 149.0,
+          "min_ns": 148.8,
+          "max_ns": 149.4
+        },
+        "4t/neighbors_rebuild_query_10000": {
+          "median_ns": 949662.8,
+          "min_ns": 944366.2,
+          "max_ns": 961003.8
+        }
+      },
+      "log_sha256": "2267e8ea12c4773c16a9ae159804727cd657d003fbc818ae379d5b36d1a05206"
+    },
+    "core_baseline_repeat": {
+      "samples": {
+        "1t/f64_add_into_3": {
+          "median_ns": 14.8,
+          "min_ns": 14.4,
+          "max_ns": 18.9
+        },
+        "1t/f64_scale_allocating_3": {
+          "median_ns": 13.6,
+          "min_ns": 13.3,
+          "max_ns": 13.8
+        },
+        "1t/f32_add_into_3": {
+          "median_ns": 12.9,
+          "min_ns": 12.7,
+          "max_ns": 13.5
+        },
+        "1t/f64_add_into_127": {
+          "median_ns": 25.5,
+          "min_ns": 23.3,
+          "max_ns": 29.8
+        },
+        "1t/f64_scale_allocating_127": {
+          "median_ns": 16.0,
+          "min_ns": 16.0,
+          "max_ns": 16.6
+        },
+        "1t/f32_add_into_127": {
+          "median_ns": 21.7,
+          "min_ns": 21.3,
+          "max_ns": 22.1
+        },
+        "1t/f64_add_into_100003": {
+          "median_ns": 23804.0,
+          "min_ns": 23738.1,
+          "max_ns": 24045.0
+        },
+        "1t/f64_scale_allocating_100003": {
+          "median_ns": 13370.9,
+          "min_ns": 13358.5,
+          "max_ns": 13396.1
+        },
+        "1t/f32_add_into_100003": {
+          "median_ns": 7253.1,
+          "min_ns": 7193.1,
+          "max_ns": 7276.6
+        },
+        "1t/f64_add_into_1000003": {
+          "median_ns": 345775.9,
+          "min_ns": 337864.2,
+          "max_ns": 376436.4
+        },
+        "1t/f64_scale_allocating_1000003": {
+          "median_ns": 234662.0,
+          "min_ns": 234056.4,
+          "max_ns": 246211.5
+        },
+        "1t/f32_add_into_1000003": {
+          "median_ns": 158879.0,
+          "min_ns": 158770.1,
+          "max_ns": 158977.8
+        },
+        "1t/sparse_scale_1_of_1e9": {
+          "median_ns": 33.6,
+          "min_ns": 33.4,
+          "max_ns": 33.9
+        },
+        "1t/matmul_into_4x4x4": {
+          "median_ns": 46.2,
+          "min_ns": 46.2,
+          "max_ns": 46.2
+        },
+        "1t/matmul_slice_reference_4x4x4": {
+          "median_ns": 27.8,
+          "min_ns": 27.7,
+          "max_ns": 27.9
+        },
+        "1t/transpose_4x4": {
+          "median_ns": 24.6,
+          "min_ns": 23.9,
+          "max_ns": 26.7
+        },
+        "1t/matmul_into_64x96x48": {
+          "median_ns": 34361.7,
+          "min_ns": 34271.7,
+          "max_ns": 34451.2
+        },
+        "1t/matmul_slice_reference_64x96x48": {
+          "median_ns": 111330.8,
+          "min_ns": 111300.4,
+          "max_ns": 111451.9
+        },
+        "1t/transpose_64x96": {
+          "median_ns": 2903.8,
+          "min_ns": 2129.6,
+          "max_ns": 2905.8
+        },
+        "1t/matmul_into_128x128x128": {
+          "median_ns": 259888.4,
+          "min_ns": 259164.6,
+          "max_ns": 273279.6
+        },
+        "1t/matmul_slice_reference_128x128x128": {
+          "median_ns": 976714.0,
+          "min_ns": 976454.8,
+          "max_ns": 983612.8
+        },
+        "1t/transpose_128x128": {
+          "median_ns": 9028.6,
+          "min_ns": 9017.8,
+          "max_ns": 9059.4
+        },
+        "1t/laplacian_128x128": {
+          "median_ns": 11162.8,
+          "min_ns": 11092.6,
+          "max_ns": 11344.8
+        },
+        "1t/pair_refresh_10000": {
+          "median_ns": 218777.9,
+          "min_ns": 218150.0,
+          "max_ns": 219727.9
+        },
+        "1t/explicit_euler_10000x3": {
+          "median_ns": 10346.9,
+          "min_ns": 10335.9,
+          "max_ns": 11158.8
+        },
+        "1t/kinetic_summary_10000x3": {
+          "median_ns": 27172.9,
+          "min_ns": 27153.8,
+          "max_ns": 27185.4
+        },
+        "1t/spring_force_9999_edges": {
+          "median_ns": 104758.5,
+          "min_ns": 104711.8,
+          "max_ns": 105114.7
+        },
+        "1t/graph_replace_batch_4_of_9999": {
+          "median_ns": 150.7,
+          "min_ns": 148.9,
+          "max_ns": 150.9
+        },
+        "1t/neighbors_rebuild_query_10000": {
+          "median_ns": 949925.8,
+          "min_ns": 946430.4,
+          "max_ns": 960429.4
+        },
+        "4t/f64_add_into_3": {
+          "median_ns": 15.1,
+          "min_ns": 15.1,
+          "max_ns": 19.9
+        },
+        "4t/f64_scale_allocating_3": {
+          "median_ns": 13.3,
+          "min_ns": 12.8,
+          "max_ns": 17.4
+        },
+        "4t/f32_add_into_3": {
+          "median_ns": 12.3,
+          "min_ns": 12.1,
+          "max_ns": 12.5
+        },
+        "4t/f64_add_into_127": {
+          "median_ns": 25.2,
+          "min_ns": 23.8,
+          "max_ns": 31.3
+        },
+        "4t/f64_scale_allocating_127": {
+          "median_ns": 16.1,
+          "min_ns": 15.4,
+          "max_ns": 16.9
+        },
+        "4t/f32_add_into_127": {
+          "median_ns": 20.8,
+          "min_ns": 20.2,
+          "max_ns": 21.2
+        },
+        "4t/f64_add_into_100003": {
+          "median_ns": 8647.8,
+          "min_ns": 8361.3,
+          "max_ns": 9157.0
+        },
+        "4t/f64_scale_allocating_100003": {
+          "median_ns": 15087.0,
+          "min_ns": 14998.7,
+          "max_ns": 15198.8
+        },
+        "4t/f32_add_into_100003": {
+          "median_ns": 7407.1,
+          "min_ns": 7185.2,
+          "max_ns": 7520.1
+        },
+        "4t/f64_add_into_1000003": {
+          "median_ns": 104084.6,
+          "min_ns": 104065.6,
+          "max_ns": 107891.2
+        },
+        "4t/f64_scale_allocating_1000003": {
+          "median_ns": 72667.6,
+          "min_ns": 72466.8,
+          "max_ns": 72787.1
+        },
+        "4t/f32_add_into_1000003": {
+          "median_ns": 53221.3,
+          "min_ns": 52501.5,
+          "max_ns": 54685.3
+        },
+        "4t/sparse_scale_1_of_1e9": {
+          "median_ns": 33.0,
+          "min_ns": 33.0,
+          "max_ns": 33.2
+        },
+        "4t/matmul_into_4x4x4": {
+          "median_ns": 46.2,
+          "min_ns": 46.2,
+          "max_ns": 46.2
+        },
+        "4t/matmul_slice_reference_4x4x4": {
+          "median_ns": 30.9,
+          "min_ns": 30.9,
+          "max_ns": 30.9
+        },
+        "4t/transpose_4x4": {
+          "median_ns": 24.2,
+          "min_ns": 23.3,
+          "max_ns": 27.6
+        },
+        "4t/matmul_into_64x96x48": {
+          "median_ns": 34378.7,
+          "min_ns": 34312.4,
+          "max_ns": 34443.9
+        },
+        "4t/matmul_slice_reference_64x96x48": {
+          "median_ns": 111971.9,
+          "min_ns": 111291.0,
+          "max_ns": 118307.2
+        },
+        "4t/transpose_64x96": {
+          "median_ns": 2263.6,
+          "min_ns": 2256.3,
+          "max_ns": 2297.4
+        },
+        "4t/matmul_into_128x128x128": {
+          "median_ns": 84049.8,
+          "min_ns": 83597.8,
+          "max_ns": 88072.8
+        },
+        "4t/matmul_slice_reference_128x128x128": {
+          "median_ns": 978579.8,
+          "min_ns": 977187.0,
+          "max_ns": 983263.8
+        },
+        "4t/transpose_128x128": {
+          "median_ns": 9037.8,
+          "min_ns": 9016.0,
+          "max_ns": 9068.6
+        },
+        "4t/laplacian_128x128": {
+          "median_ns": 5590.6,
+          "min_ns": 5525.1,
+          "max_ns": 6039.2
+        },
+        "4t/pair_refresh_10000": {
+          "median_ns": 55373.2,
+          "min_ns": 55247.9,
+          "max_ns": 57055.2
+        },
+        "4t/explicit_euler_10000x3": {
+          "median_ns": 5596.1,
+          "min_ns": 5534.1,
+          "max_ns": 5948.3
+        },
+        "4t/kinetic_summary_10000x3": {
+          "median_ns": 27226.6,
+          "min_ns": 27178.5,
+          "max_ns": 27248.4
+        },
+        "4t/spring_force_9999_edges": {
+          "median_ns": 102003.7,
+          "min_ns": 101783.4,
+          "max_ns": 102397.8
+        },
+        "4t/graph_replace_batch_4_of_9999": {
+          "median_ns": 149.7,
+          "min_ns": 149.2,
+          "max_ns": 152.4
+        },
+        "4t/neighbors_rebuild_query_10000": {
+          "median_ns": 953229.6,
+          "min_ns": 950150.0,
+          "max_ns": 964359.4
+        }
+      },
+      "log_sha256": "0e6800904bab9760cae76f5bf5dc968028dde8756dea16ae8878a35b4deff957"
+    },
+    "core_initial_candidate": {
+      "samples": {
+        "1t/f64_add_into_3": {
+          "median_ns": 15.4,
+          "min_ns": 14.8,
+          "max_ns": 15.6
+        },
+        "1t/f64_scale_allocating_3": {
+          "median_ns": 12.9,
+          "min_ns": 12.5,
+          "max_ns": 13.5
+        },
+        "1t/f32_add_into_3": {
+          "median_ns": 12.3,
+          "min_ns": 12.3,
+          "max_ns": 12.5
+        },
+        "1t/f64_add_into_127": {
+          "median_ns": 21.2,
+          "min_ns": 20.4,
+          "max_ns": 27.3
+        },
+        "1t/f64_scale_allocating_127": {
+          "median_ns": 15.8,
+          "min_ns": 14.2,
+          "max_ns": 16.3
+        },
+        "1t/f32_add_into_127": {
+          "median_ns": 20.1,
+          "min_ns": 19.9,
+          "max_ns": 20.5
+        },
+        "1t/f64_add_into_100003": {
+          "median_ns": 25461.2,
+          "min_ns": 25303.5,
+          "max_ns": 35908.8
+        },
+        "1t/f64_scale_allocating_100003": {
+          "median_ns": 15217.0,
+          "min_ns": 15184.4,
+          "max_ns": 15331.1
+        },
+        "1t/f32_add_into_100003": {
+          "median_ns": 8860.2,
+          "min_ns": 8836.8,
+          "max_ns": 8892.2
+        },
+        "1t/f64_add_into_1000003": {
+          "median_ns": 336130.2,
+          "min_ns": 335740.0,
+          "max_ns": 433517.2
+        },
+        "1t/f64_scale_allocating_1000003": {
+          "median_ns": 243423.5,
+          "min_ns": 242892.0,
+          "max_ns": 253409.5
+        },
+        "1t/f32_add_into_1000003": {
+          "median_ns": 162068.7,
+          "min_ns": 162028.0,
+          "max_ns": 162717.4
+        },
+        "1t/sparse_scale_1_of_1e9": {
+          "median_ns": 33.8,
+          "min_ns": 33.4,
+          "max_ns": 35.1
+        },
+        "1t/matmul_into_4x4x4": {
+          "median_ns": 46.1,
+          "min_ns": 46.1,
+          "max_ns": 55.5
+        },
+        "1t/matmul_slice_reference_4x4x4": {
+          "median_ns": 27.6,
+          "min_ns": 27.5,
+          "max_ns": 27.7
+        },
+        "1t/transpose_4x4": {
+          "median_ns": 25.7,
+          "min_ns": 25.2,
+          "max_ns": 26.0
+        },
+        "1t/matmul_into_64x96x48": {
+          "median_ns": 34442.1,
+          "min_ns": 34301.0,
+          "max_ns": 37697.5
+        },
+        "1t/matmul_slice_reference_64x96x48": {
+          "median_ns": 111371.3,
+          "min_ns": 111341.9,
+          "max_ns": 115363.1
+        },
+        "1t/transpose_64x96": {
+          "median_ns": 2901.7,
+          "min_ns": 2899.9,
+          "max_ns": 2902.9
+        },
+        "1t/matmul_into_128x128x128": {
+          "median_ns": 253906.6,
+          "min_ns": 253303.8,
+          "max_ns": 280797.4
+        },
+        "1t/matmul_slice_reference_128x128x128": {
+          "median_ns": 976798.2,
+          "min_ns": 976190.8,
+          "max_ns": 978897.0
+        },
+        "1t/transpose_128x128": {
+          "median_ns": 9057.8,
+          "min_ns": 9035.2,
+          "max_ns": 9528.6
+        },
+        "1t/laplacian_128x128": {
+          "median_ns": 11499.6,
+          "min_ns": 11487.9,
+          "max_ns": 11545.9
+        },
+        "1t/pair_refresh_10000": {
+          "median_ns": 219381.7,
+          "min_ns": 218843.4,
+          "max_ns": 219804.2
+        },
+        "1t/explicit_euler_10000x3": {
+          "median_ns": 10229.9,
+          "min_ns": 10222.4,
+          "max_ns": 10866.6
+        },
+        "1t/kinetic_summary_10000x3": {
+          "median_ns": 21149.0,
+          "min_ns": 21024.2,
+          "max_ns": 21216.1
+        },
+        "1t/spring_force_9999_edges": {
+          "median_ns": 106518.9,
+          "min_ns": 106104.3,
+          "max_ns": 107019.3
+        },
+        "1t/graph_replace_batch_4_of_9999": {
+          "median_ns": 133.4,
+          "min_ns": 133.3,
+          "max_ns": 139.3
+        },
+        "1t/neighbors_rebuild_query_10000": {
+          "median_ns": 974828.4,
+          "min_ns": 952811.0,
+          "max_ns": 995471.0
+        },
+        "4t/f64_add_into_3": {
+          "median_ns": 13.5,
+          "min_ns": 13.5,
+          "max_ns": 13.5
+        },
+        "4t/f64_scale_allocating_3": {
+          "median_ns": 12.3,
+          "min_ns": 12.3,
+          "max_ns": 15.7
+        },
+        "4t/f32_add_into_3": {
+          "median_ns": 12.3,
+          "min_ns": 12.3,
+          "max_ns": 13.5
+        },
+        "4t/f64_add_into_127": {
+          "median_ns": 21.3,
+          "min_ns": 20.7,
+          "max_ns": 24.2
+        },
+        "4t/f64_scale_allocating_127": {
+          "median_ns": 15.6,
+          "min_ns": 15.2,
+          "max_ns": 15.6
+        },
+        "4t/f32_add_into_127": {
+          "median_ns": 19.4,
+          "min_ns": 18.7,
+          "max_ns": 19.6
+        },
+        "4t/f64_add_into_100003": {
+          "median_ns": 8635.6,
+          "min_ns": 8559.7,
+          "max_ns": 9176.5
+        },
+        "4t/f64_scale_allocating_100003": {
+          "median_ns": 12173.1,
+          "min_ns": 12103.3,
+          "max_ns": 12456.7
+        },
+        "4t/f32_add_into_100003": {
+          "median_ns": 6809.1,
+          "min_ns": 6645.2,
+          "max_ns": 6938.6
+        },
+        "4t/f64_add_into_1000003": {
+          "median_ns": 104686.4,
+          "min_ns": 103981.7,
+          "max_ns": 107286.6
+        },
+        "4t/f64_scale_allocating_1000003": {
+          "median_ns": 71444.1,
+          "min_ns": 71317.6,
+          "max_ns": 72566.0
+        },
+        "4t/f32_add_into_1000003": {
+          "median_ns": 49142.9,
+          "min_ns": 48927.9,
+          "max_ns": 51839.8
+        },
+        "4t/sparse_scale_1_of_1e9": {
+          "median_ns": 33.6,
+          "min_ns": 33.5,
+          "max_ns": 34.5
+        },
+        "4t/matmul_into_4x4x4": {
+          "median_ns": 46.1,
+          "min_ns": 46.1,
+          "max_ns": 46.3
+        },
+        "4t/matmul_slice_reference_4x4x4": {
+          "median_ns": 26.2,
+          "min_ns": 26.2,
+          "max_ns": 29.1
+        },
+        "4t/transpose_4x4": {
+          "median_ns": 25.1,
+          "min_ns": 24.5,
+          "max_ns": 25.6
+        },
+        "4t/matmul_into_64x96x48": {
+          "median_ns": 34782.5,
+          "min_ns": 34473.3,
+          "max_ns": 37126.3
+        },
+        "4t/matmul_slice_reference_64x96x48": {
+          "median_ns": 111609.6,
+          "min_ns": 111350.0,
+          "max_ns": 112749.0
+        },
+        "4t/transpose_64x96": {
+          "median_ns": 2914.4,
+          "min_ns": 2069.2,
+          "max_ns": 3408.4
+        },
+        "4t/matmul_into_128x128x128": {
+          "median_ns": 83268.0,
+          "min_ns": 75458.0,
+          "max_ns": 88152.6
+        },
+        "4t/matmul_slice_reference_128x128x128": {
+          "median_ns": 985888.8,
+          "min_ns": 975772.2,
+          "max_ns": 1310208.2
+        },
+        "4t/transpose_128x128": {
+          "median_ns": 9071.2,
+          "min_ns": 9010.8,
+          "max_ns": 9427.8
+        },
+        "4t/laplacian_128x128": {
+          "median_ns": 4583.9,
+          "min_ns": 4496.3,
+          "max_ns": 5055.9
+        },
+        "4t/pair_refresh_10000": {
+          "median_ns": 55617.3,
+          "min_ns": 55362.4,
+          "max_ns": 59914.9
+        },
+        "4t/explicit_euler_10000x3": {
+          "median_ns": 5627.4,
+          "min_ns": 5554.9,
+          "max_ns": 6198.7
+        },
+        "4t/kinetic_summary_10000x3": {
+          "median_ns": 21198.8,
+          "min_ns": 21129.1,
+          "max_ns": 21293.1
+        },
+        "4t/spring_force_9999_edges": {
+          "median_ns": 107292.9,
+          "min_ns": 106392.8,
+          "max_ns": 107784.8
+        },
+        "4t/graph_replace_batch_4_of_9999": {
+          "median_ns": 139.2,
+          "min_ns": 139.1,
+          "max_ns": 140.7
+        },
+        "4t/neighbors_rebuild_query_10000": {
+          "median_ns": 972221.2,
+          "min_ns": 956579.2,
+          "max_ns": 980182.8
+        }
+      },
+      "log_sha256": "82a560efa22dc37544559011647f3e7c711b776cf71e9ea4512079fbefac4cc8"
+    },
+    "core_initial_candidate_repeat": {
+      "samples": {
+        "1t/f64_add_into_3": {
+          "median_ns": 13.8,
+          "min_ns": 13.2,
+          "max_ns": 17.1
+        },
+        "1t/f64_scale_allocating_3": {
+          "median_ns": 12.3,
+          "min_ns": 12.1,
+          "max_ns": 12.3
+        },
+        "1t/f32_add_into_3": {
+          "median_ns": 12.3,
+          "min_ns": 12.3,
+          "max_ns": 12.5
+        },
+        "1t/f64_add_into_127": {
+          "median_ns": 21.4,
+          "min_ns": 20.8,
+          "max_ns": 28.9
+        },
+        "1t/f64_scale_allocating_127": {
+          "median_ns": 15.5,
+          "min_ns": 15.5,
+          "max_ns": 15.9
+        },
+        "1t/f32_add_into_127": {
+          "median_ns": 19.0,
+          "min_ns": 19.0,
+          "max_ns": 19.2
+        },
+        "1t/f64_add_into_100003": {
+          "median_ns": 26267.1,
+          "min_ns": 24234.3,
+          "max_ns": 31338.4
+        },
+        "1t/f64_scale_allocating_100003": {
+          "median_ns": 13062.4,
+          "min_ns": 13049.0,
+          "max_ns": 13215.3
+        },
+        "1t/f32_add_into_100003": {
+          "median_ns": 7045.8,
+          "min_ns": 6998.9,
+          "max_ns": 7077.8
+        },
+        "1t/f64_add_into_1000003": {
+          "median_ns": 357586.9,
+          "min_ns": 336286.4,
+          "max_ns": 398627.1
+        },
+        "1t/f64_scale_allocating_1000003": {
+          "median_ns": 255613.7,
+          "min_ns": 236584.6,
+          "max_ns": 279675.9
+        },
+        "1t/f32_add_into_1000003": {
+          "median_ns": 158704.8,
+          "min_ns": 158112.2,
+          "max_ns": 185991.5
+        },
+        "1t/sparse_scale_1_of_1e9": {
+          "median_ns": 34.4,
+          "min_ns": 34.1,
+          "max_ns": 34.7
+        },
+        "1t/matmul_into_4x4x4": {
+          "median_ns": 46.6,
+          "min_ns": 46.0,
+          "max_ns": 48.5
+        },
+        "1t/matmul_slice_reference_4x4x4": {
+          "median_ns": 30.9,
+          "min_ns": 30.9,
+          "max_ns": 31.0
+        },
+        "1t/transpose_4x4": {
+          "median_ns": 25.8,
+          "min_ns": 24.6,
+          "max_ns": 26.2
+        },
+        "1t/matmul_into_64x96x48": {
+          "median_ns": 34636.8,
+          "min_ns": 34477.6,
+          "max_ns": 34699.7
+        },
+        "1t/matmul_slice_reference_64x96x48": {
+          "median_ns": 111359.6,
+          "min_ns": 111299.1,
+          "max_ns": 111468.6
+        },
+        "1t/transpose_64x96": {
+          "median_ns": 2915.7,
+          "min_ns": 2912.2,
+          "max_ns": 2917.4
+        },
+        "1t/matmul_into_128x128x128": {
+          "median_ns": 258942.0,
+          "min_ns": 255833.2,
+          "max_ns": 259492.6
+        },
+        "1t/matmul_slice_reference_128x128x128": {
+          "median_ns": 976861.4,
+          "min_ns": 976579.4,
+          "max_ns": 977275.4
+        },
+        "1t/transpose_128x128": {
+          "median_ns": 9062.6,
+          "min_ns": 9041.6,
+          "max_ns": 9093.2
+        },
+        "1t/laplacian_128x128": {
+          "median_ns": 11174.4,
+          "min_ns": 11161.8,
+          "max_ns": 11299.0
+        },
+        "1t/pair_refresh_10000": {
+          "median_ns": 219691.3,
+          "min_ns": 218843.1,
+          "max_ns": 219848.3
+        },
+        "1t/explicit_euler_10000x3": {
+          "median_ns": 10348.6,
+          "min_ns": 10339.4,
+          "max_ns": 11336.5
+        },
+        "1t/kinetic_summary_10000x3": {
+          "median_ns": 21187.3,
+          "min_ns": 21075.0,
+          "max_ns": 21316.5
+        },
+        "1t/spring_force_9999_edges": {
+          "median_ns": 107622.3,
+          "min_ns": 106862.6,
+          "max_ns": 107890.4
+        },
+        "1t/graph_replace_batch_4_of_9999": {
+          "median_ns": 136.1,
+          "min_ns": 135.7,
+          "max_ns": 146.2
+        },
+        "1t/neighbors_rebuild_query_10000": {
+          "median_ns": 958114.2,
+          "min_ns": 950865.8,
+          "max_ns": 976768.8
+        },
+        "4t/f64_add_into_3": {
+          "median_ns": 15.0,
+          "min_ns": 13.9,
+          "max_ns": 20.8
+        },
+        "4t/f64_scale_allocating_3": {
+          "median_ns": 12.5,
+          "min_ns": 12.3,
+          "max_ns": 16.0
+        },
+        "4t/f32_add_into_3": {
+          "median_ns": 12.3,
+          "min_ns": 12.3,
+          "max_ns": 12.7
+        },
+        "4t/f64_add_into_127": {
+          "median_ns": 22.3,
+          "min_ns": 21.5,
+          "max_ns": 22.9
+        },
+        "4t/f64_scale_allocating_127": {
+          "median_ns": 15.4,
+          "min_ns": 15.0,
+          "max_ns": 16.2
+        },
+        "4t/f32_add_into_127": {
+          "median_ns": 19.0,
+          "min_ns": 18.6,
+          "max_ns": 20.0
+        },
+        "4t/f64_add_into_100003": {
+          "median_ns": 8549.8,
+          "min_ns": 8147.6,
+          "max_ns": 8702.5
+        },
+        "4t/f64_scale_allocating_100003": {
+          "median_ns": 14748.9,
+          "min_ns": 14713.8,
+          "max_ns": 15048.0
+        },
+        "4t/f32_add_into_100003": {
+          "median_ns": 7128.7,
+          "min_ns": 7026.7,
+          "max_ns": 7673.3
+        },
+        "4t/f64_add_into_1000003": {
+          "median_ns": 104422.1,
+          "min_ns": 103843.1,
+          "max_ns": 108596.8
+        },
+        "4t/f64_scale_allocating_1000003": {
+          "median_ns": 72613.9,
+          "min_ns": 72436.9,
+          "max_ns": 72941.4
+        },
+        "4t/f32_add_into_1000003": {
+          "median_ns": 54022.6,
+          "min_ns": 52636.7,
+          "max_ns": 55948.9
+        },
+        "4t/sparse_scale_1_of_1e9": {
+          "median_ns": 34.4,
+          "min_ns": 34.3,
+          "max_ns": 35.2
+        },
+        "4t/matmul_into_4x4x4": {
+          "median_ns": 46.2,
+          "min_ns": 46.1,
+          "max_ns": 46.3
+        },
+        "4t/matmul_slice_reference_4x4x4": {
+          "median_ns": 28.7,
+          "min_ns": 28.5,
+          "max_ns": 28.7
+        },
+        "4t/transpose_4x4": {
+          "median_ns": 25.3,
+          "min_ns": 24.8,
+          "max_ns": 25.5
+        },
+        "4t/matmul_into_64x96x48": {
+          "median_ns": 34383.1,
+          "min_ns": 34239.2,
+          "max_ns": 34437.4
+        },
+        "4t/matmul_slice_reference_64x96x48": {
+          "median_ns": 111353.5,
+          "min_ns": 111339.0,
+          "max_ns": 111469.9
+        },
+        "4t/transpose_64x96": {
+          "median_ns": 2078.7,
+          "min_ns": 2054.3,
+          "max_ns": 2114.9
+        },
+        "4t/matmul_into_128x128x128": {
+          "median_ns": 84923.8,
+          "min_ns": 81133.8,
+          "max_ns": 86308.0
+        },
+        "4t/matmul_slice_reference_128x128x128": {
+          "median_ns": 977028.2,
+          "min_ns": 976775.4,
+          "max_ns": 979838.6
+        },
+        "4t/transpose_128x128": {
+          "median_ns": 9043.6,
+          "min_ns": 9022.2,
+          "max_ns": 9510.4
+        },
+        "4t/laplacian_128x128": {
+          "median_ns": 7815.3,
+          "min_ns": 6041.3,
+          "max_ns": 8185.0
+        },
+        "4t/pair_refresh_10000": {
+          "median_ns": 56733.4,
+          "min_ns": 55453.5,
+          "max_ns": 59061.9
+        },
+        "4t/explicit_euler_10000x3": {
+          "median_ns": 5701.1,
+          "min_ns": 5616.2,
+          "max_ns": 6023.7
+        },
+        "4t/kinetic_summary_10000x3": {
+          "median_ns": 21174.7,
+          "min_ns": 21115.6,
+          "max_ns": 21303.3
+        },
+        "4t/spring_force_9999_edges": {
+          "median_ns": 106636.7,
+          "min_ns": 105918.5,
+          "max_ns": 108636.9
+        },
+        "4t/graph_replace_batch_4_of_9999": {
+          "median_ns": 139.6,
+          "min_ns": 139.4,
+          "max_ns": 142.0
+        },
+        "4t/neighbors_rebuild_query_10000": {
+          "median_ns": 966556.4,
+          "min_ns": 964979.6,
+          "max_ns": 982330.4
+        }
+      },
+      "log_sha256": "059ded0c80dce12405f5bcef2b5725841b91762d4cc8ce92789c4828496f433b"
+    },
+    "core_final_candidate": {
+      "samples": {
+        "1t/f64_add_into_3": {
+          "median_ns": 14.3,
+          "min_ns": 13.0,
+          "max_ns": 15.7
+        },
+        "1t/f64_scale_allocating_3": {
+          "median_ns": 12.1,
+          "min_ns": 11.7,
+          "max_ns": 12.5
+        },
+        "1t/f32_add_into_3": {
+          "median_ns": 12.8,
+          "min_ns": 11.9,
+          "max_ns": 13.6
+        },
+        "1t/f64_add_into_127": {
+          "median_ns": 26.5,
+          "min_ns": 22.1,
+          "max_ns": 28.7
+        },
+        "1t/f64_scale_allocating_127": {
+          "median_ns": 15.5,
+          "min_ns": 15.0,
+          "max_ns": 15.9
+        },
+        "1t/f32_add_into_127": {
+          "median_ns": 20.6,
+          "min_ns": 20.3,
+          "max_ns": 21.6
+        },
+        "1t/f64_add_into_100003": {
+          "median_ns": 29139.3,
+          "min_ns": 29072.0,
+          "max_ns": 29405.5
+        },
+        "1t/f64_scale_allocating_100003": {
+          "median_ns": 15004.6,
+          "min_ns": 14997.0,
+          "max_ns": 15018.4
+        },
+        "1t/f32_add_into_100003": {
+          "median_ns": 8282.3,
+          "min_ns": 8264.7,
+          "max_ns": 8287.1
+        },
+        "1t/f64_add_into_1000003": {
+          "median_ns": 338888.2,
+          "min_ns": 337555.2,
+          "max_ns": 427264.5
+        },
+        "1t/f64_scale_allocating_1000003": {
+          "median_ns": 244253.4,
+          "min_ns": 244014.5,
+          "max_ns": 257962.1
+        },
+        "1t/f32_add_into_1000003": {
+          "median_ns": 161917.2,
+          "min_ns": 161824.8,
+          "max_ns": 162099.1
+        },
+        "1t/sparse_scale_1_of_1e9": {
+          "median_ns": 33.5,
+          "min_ns": 33.4,
+          "max_ns": 33.9
+        },
+        "1t/matmul_into_4x4x4": {
+          "median_ns": 46.1,
+          "min_ns": 46.1,
+          "max_ns": 46.2
+        },
+        "1t/matmul_slice_reference_4x4x4": {
+          "median_ns": 26.2,
+          "min_ns": 26.2,
+          "max_ns": 28.9
+        },
+        "1t/transpose_4x4": {
+          "median_ns": 25.1,
+          "min_ns": 24.6,
+          "max_ns": 25.2
+        },
+        "1t/matmul_into_64x96x48": {
+          "median_ns": 34403.1,
+          "min_ns": 34262.6,
+          "max_ns": 46349.7
+        },
+        "1t/matmul_slice_reference_64x96x48": {
+          "median_ns": 111523.1,
+          "min_ns": 111459.9,
+          "max_ns": 111879.7
+        },
+        "1t/transpose_64x96": {
+          "median_ns": 2900.9,
+          "min_ns": 2899.3,
+          "max_ns": 2905.3
+        },
+        "1t/matmul_into_128x128x128": {
+          "median_ns": 254529.4,
+          "min_ns": 251629.8,
+          "max_ns": 256700.8
+        },
+        "1t/matmul_slice_reference_128x128x128": {
+          "median_ns": 975485.8,
+          "min_ns": 974555.0,
+          "max_ns": 981004.8
+        },
+        "1t/transpose_128x128": {
+          "median_ns": 9034.0,
+          "min_ns": 9019.0,
+          "max_ns": 9064.8
+        },
+        "1t/laplacian_128x128": {
+          "median_ns": 11514.7,
+          "min_ns": 11493.7,
+          "max_ns": 11542.3
+        },
+        "1t/pair_refresh_10000": {
+          "median_ns": 219724.4,
+          "min_ns": 218582.1,
+          "max_ns": 220102.6
+        },
+        "1t/explicit_euler_10000x3": {
+          "median_ns": 10251.2,
+          "min_ns": 10233.8,
+          "max_ns": 11150.2
+        },
+        "1t/kinetic_summary_10000x3": {
+          "median_ns": 20935.1,
+          "min_ns": 20804.2,
+          "max_ns": 21058.0
+        },
+        "1t/spring_force_9999_edges": {
+          "median_ns": 91830.2,
+          "min_ns": 91442.6,
+          "max_ns": 92280.8
+        },
+        "1t/graph_replace_batch_4_of_9999": {
+          "median_ns": 133.4,
+          "min_ns": 133.3,
+          "max_ns": 137.1
+        },
+        "1t/neighbors_rebuild_query_10000": {
+          "median_ns": 967420.8,
+          "min_ns": 964887.6,
+          "max_ns": 978724.0
+        },
+        "4t/f64_add_into_3": {
+          "median_ns": 13.5,
+          "min_ns": 13.1,
+          "max_ns": 13.5
+        },
+        "4t/f64_scale_allocating_3": {
+          "median_ns": 12.5,
+          "min_ns": 12.3,
+          "max_ns": 12.7
+        },
+        "4t/f32_add_into_3": {
+          "median_ns": 12.8,
+          "min_ns": 12.2,
+          "max_ns": 13.2
+        },
+        "4t/f64_add_into_127": {
+          "median_ns": 22.8,
+          "min_ns": 21.0,
+          "max_ns": 27.7
+        },
+        "4t/f64_scale_allocating_127": {
+          "median_ns": 15.6,
+          "min_ns": 15.6,
+          "max_ns": 16.0
+        },
+        "4t/f32_add_into_127": {
+          "median_ns": 21.0,
+          "min_ns": 21.0,
+          "max_ns": 21.4
+        },
+        "4t/f64_add_into_100003": {
+          "median_ns": 8649.7,
+          "min_ns": 8549.7,
+          "max_ns": 9223.0
+        },
+        "4t/f64_scale_allocating_100003": {
+          "median_ns": 13412.6,
+          "min_ns": 13208.2,
+          "max_ns": 13579.2
+        },
+        "4t/f32_add_into_100003": {
+          "median_ns": 6779.8,
+          "min_ns": 6636.5,
+          "max_ns": 7081.4
+        },
+        "4t/f64_add_into_1000003": {
+          "median_ns": 103066.5,
+          "min_ns": 103029.0,
+          "max_ns": 105841.1
+        },
+        "4t/f64_scale_allocating_1000003": {
+          "median_ns": 71464.8,
+          "min_ns": 71265.1,
+          "max_ns": 71868.9
+        },
+        "4t/f32_add_into_1000003": {
+          "median_ns": 49061.8,
+          "min_ns": 48070.2,
+          "max_ns": 52688.2
+        },
+        "4t/sparse_scale_1_of_1e9": {
+          "median_ns": 33.6,
+          "min_ns": 33.3,
+          "max_ns": 34.5
+        },
+        "4t/matmul_into_4x4x4": {
+          "median_ns": 46.1,
+          "min_ns": 46.1,
+          "max_ns": 46.2
+        },
+        "4t/matmul_slice_reference_4x4x4": {
+          "median_ns": 26.2,
+          "min_ns": 26.2,
+          "max_ns": 26.2
+        },
+        "4t/transpose_4x4": {
+          "median_ns": 24.5,
+          "min_ns": 24.3,
+          "max_ns": 24.8
+        },
+        "4t/matmul_into_64x96x48": {
+          "median_ns": 34381.8,
+          "min_ns": 34253.3,
+          "max_ns": 38433.2
+        },
+        "4t/matmul_slice_reference_64x96x48": {
+          "median_ns": 111483.8,
+          "min_ns": 111430.5,
+          "max_ns": 111580.9
+        },
+        "4t/transpose_64x96": {
+          "median_ns": 2912.2,
+          "min_ns": 2365.2,
+          "max_ns": 2920.1
+        },
+        "4t/matmul_into_128x128x128": {
+          "median_ns": 83442.4,
+          "min_ns": 79558.2,
+          "max_ns": 85180.2
+        },
+        "4t/matmul_slice_reference_128x128x128": {
+          "median_ns": 974980.0,
+          "min_ns": 973765.0,
+          "max_ns": 977095.8
+        },
+        "4t/transpose_128x128": {
+          "median_ns": 9066.0,
+          "min_ns": 9033.2,
+          "max_ns": 9875.4
+        },
+        "4t/laplacian_128x128": {
+          "median_ns": 4601.4,
+          "min_ns": 4565.6,
+          "max_ns": 4963.6
+        },
+        "4t/pair_refresh_10000": {
+          "median_ns": 55500.0,
+          "min_ns": 55204.6,
+          "max_ns": 56871.6
+        },
+        "4t/explicit_euler_10000x3": {
+          "median_ns": 5680.4,
+          "min_ns": 5593.9,
+          "max_ns": 5803.2
+        },
+        "4t/kinetic_summary_10000x3": {
+          "median_ns": 21086.6,
+          "min_ns": 20782.8,
+          "max_ns": 21232.7
+        },
+        "4t/spring_force_9999_edges": {
+          "median_ns": 91682.1,
+          "min_ns": 91379.1,
+          "max_ns": 92111.6
+        },
+        "4t/graph_replace_batch_4_of_9999": {
+          "median_ns": 132.7,
+          "min_ns": 132.3,
+          "max_ns": 139.3
+        },
+        "4t/neighbors_rebuild_query_10000": {
+          "median_ns": 966226.0,
+          "min_ns": 954140.2,
+          "max_ns": 969987.8
+        }
+      },
+      "log_sha256": "3ca594f543caccd0c10f339315129a71849ff56c7cb6ba53ce59871180924e91"
+    },
+    "compact_and_graph": {
+      "samples": {
+        "labels_u8_u32_concrete": {
+          "median_ns": 164568.8,
+          "min_ns": 163317.8,
+          "max_ns": 184090.6
+        },
+        "labels_u8_u32_selected": {
+          "median_ns": 145635.9,
+          "min_ns": 143678.2,
+          "max_ns": 157729.8
+        },
+        "labels_concrete": {
+          "median_ns": 187071.8,
+          "min_ns": 185294.9,
+          "max_ns": 193311.3
+        },
+        "labels_pip": {
+          "median_ns": 165244.2,
+          "min_ns": 164006.0,
+          "max_ns": 166125.9
+        },
+        "graph_1t_concrete": {
+          "median_ns": 82316.6,
+          "min_ns": 80709.8,
+          "max_ns": 83052.5
+        },
+        "graph_1t_pip": {
+          "median_ns": 65944.1,
+          "min_ns": 65658.2,
+          "max_ns": 67679.3
+        },
+        "graph_4t_concrete": {
+          "median_ns": 80271.4,
+          "min_ns": 79476.2,
+          "max_ns": 82656.2
+        },
+        "graph_4t_pip": {
+          "median_ns": 23946.2,
+          "min_ns": 23115.9,
+          "max_ns": 24327.3
+        }
+      },
+      "log_sha256": "32b95c1944bcf96414ebbc610c2a32e93f2d5bf36d533cc3da56d8d332723977"
+    },
+    "prepared_including_checked_observation": {
+      "samples": {},
+      "log_sha256": "61828ceacf5a249878555885a575ada010231f32c9e38309fd2a323007bbbc1f"
+    },
+    "limitations": [
+      "Single machine; measurements do not prove universal zero time overhead.",
+      "Checked observation and prepared control have a small fixed cost for small fields.",
+      "Prepared object conversion allocates; setup costs are distinct from hot loops.",
+      "Native f32 is checked against its own arithmetic reference, not required to reproduce f64 trajectories."
+    ]
+  },
+  "cleanup": {
+    "incremental_cache_gib_removed_approx": 6.04,
+    "disposable_benchmark_source_removed": true
+  },
+  "coverage": {
+    "implemented": [
+      "native f32/f64 spring, integration, thermostat, boundary and sampling paths",
+      "every primitive integer width in stateful UniformInt/Bernoulli filling",
+      "bounded exact categorical labels and conserved counts",
+      "consuming and copied casts with prepared state/counter/constant preservation",
+      "native prepared downstream ecology, mask and graph dynamics"
+    ],
+    "limits": [
+      "CPU only; no GPU execution or residency implementation.",
+      "Expression counts require explicit profiles when lifetime bounds cannot be inferred.",
+      "Legacy UniformInt inputs remain bounded by i64; indexed integer tensor filling remains unsupported.",
+      "Opaque custom Fandong kernels require explicit target implementations.",
+      "Runtime arithmetic precision is not a whole-trajectory error bound."
+    ]
+  }
+}
