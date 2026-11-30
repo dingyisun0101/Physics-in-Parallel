@@ -477,7 +477,7 @@ Known incompatibilities are rejected during preparation. Data-dependent shapes
 are validated before the affected operation executes. Broadcasting does not
 authorize numerical casts or overlapping writes; destination access still follows
 the agreed aliasing contract. Axis selection follows the mathematical conventions
-below. View behavior remains a separate decision.
+below. View selection and access follow the contract direction recorded below.
 
 These are approved semantics with planned math signatures. Existing PiP
 implementations and frozen evidence are unchanged.
@@ -544,6 +544,107 @@ offset. Import/export adapters must distinguish logical index metadata from the
 source file or host array's layout. Existing published PiP zero-based accessors
 retain their documented behavior; these conventions concern the new math design.
 
+## Views, copies and storage
+
+Agreed direction: creating a view explicitly borrows selected elements without
+copying their numerical storage. A read-only view allows reads; a mutable view
+requires exclusive access to its selected region. An independent copy preserves
+values, logical indices, domain and representation, with independent subsequent
+mutation. Selection preserves logical indices; reindexing, removing an axis and
+permuting axes are explicit. A view inherits its source's binding and cannot cast
+or rebind values. Mathematical value operations keep `write_result_to`; view
+creation declares access and does not require a result destination.
+
+Packing, temporary storage and backend transfers can be automatic when permitted.
+Preparation accounts for their resource requirements. They must preserve logical
+indices, representation and aliasing semantics.
+
+### Detailed view and copy semantics proposed for review
+
+The direction above is approved. The following details specify the proposed
+contract for review before implementation or final public signatures.
+
+**Identity and selection.** A view consists of a source object identity and an
+index mapping. It has no independent numerical state. At a logical read, its
+value is the corresponding source value, under the existing ordered/simultaneous
+update rules. It is not a frozen snapshot. View construction can allocate small
+metadata, but does not allocate or fill an element buffer, execute a numerical
+operation or initiate a device transfer.
+
+Range selection preserves the selected labels and the relative order of retained
+axes. A strided selection preserves its actual selected index set rather than
+replacing it with consecutive labels. A one-element range retains its axis;
+explicitly fixing an index removes that argument. Fixing all indices yields a
+borrowed scalar element. Reindexing or permuting a view requires an explicit
+request and changes only the declared mapping, not the source's metadata.
+Selections must belong to the source's index sets; invalid indices error rather
+than clipping or wrapping. Explicit empty selections contain no elements. These
+rules do not imply support for arbitrary gather/index-array views; supported
+selector and lowering coverage must be stated separately.
+
+```text
+source: rows {1, 2, 3, 4}, columns {1, 2, 3, 4, 5}
+view:   rows {2, 3},       columns {3, 4, 5}
+
+view(2, 4) aliases source(2, 4).
+The view is not automatically relabelled to rows {1, 2}, columns {1, 2, 3}.
+```
+
+**Access and lifetime.** Ready views cannot outlive their owner's initialized
+state. Read-only access can coexist with other reads. Mutable access is exclusive
+over its region for the access interval; it excludes overlapping reads and writes
+through other aliases. The parent cannot be replaced, resized or otherwise
+invalidated while borrowed. Constructing multiple mutable views requires a
+checked splitting operation proving their regions disjoint; uncertain overlap
+does not count as proof. A writable mapping must also be injective: distinct view
+entries cannot refer to the same source element. Repeated-index or broadcast
+mappings therefore cannot supply ordinary mutable views.
+
+Successful writes through a mutable view update the corresponding source
+elements, leaving unselected elements unchanged. A single operation may read and
+write its own destination only under the agreed in-place/overlap contract.
+Backend packing must not silently introduce snapshot semantics for such an
+operation or make conflicting simultaneous writes legal.
+
+**Deferred definitions.** A view definition retains a reference to the source
+definition and its selection; it has no ready numerical borrow or host pointer.
+Within one initialization it resolves to the same source instance. Separate
+initializations resolve to independent mutable state. Graph accesses declare
+read/write regions, and preparation verifies their ordering and overlap. Rust
+borrowing applies to actual ready access; graph planning must not mistake cloning
+an immutable definition handle for proof of independent storage. A logical view
+on GPU storage does not by itself expose a Rust reference to host memory.
+
+**Independent copies.** An explicit copy reads at its scheduled logical execution
+point, not when its recipe is constructed. A copy used in initialization captures
+the values at that initialization step; a copy scheduled in a retained transition
+captures that transition's read state. The resulting object has independent
+mutation and lifetime. Copying preserves element bit patterns and logical index
+metadata without rounding or representation selection. It does not redraw an
+initializer or generate another random stream. Cloning a definition handle merely
+reuses its node and does not request this independent value copy.
+
+Independent value semantics do not require immediate physical duplication if an
+optimization preserves lifetime and mutation independence. A later source write
+must not change a copied result, and vice versa. Internal storage reuse or sharing
+must satisfy this rule without changing user-visible access or failure semantics.
+Any deferred duplication must remain included in resource admission.
+
+**Lowering and failure.** Preparation resolves view mappings and selects supported
+strided or packed implementations. Required packing, writeback, scratch and
+synchronization are part of the plan and its resource admission. Packed writes
+become coherent with the owner before dependent reads or observations. A view
+cannot acquire a different numerical representation or independent logical
+placement that bypasses source coherence. Unsupported required layouts or budgets
+error at preparation when knowable; automatic handling cannot override an
+explicit caller constraint. Regular view mappings lower to specialized addressing
+without per-element name lookup. No zero-cost claim is made for arbitrary index
+maps, packing or transfers.
+
+Runtime failures follow compute's failed-state contract; views and packing do not
+promise rollback of partially executed numerical updates. The API must not expose
+an invalidated or incoherent view as successfully ready state.
+
 ## Remaining public-contract decisions
 
 The architectural layers, default real precision, method grammar, result
@@ -552,13 +653,14 @@ mixed-representation compatibility, errors for implicit casts, finite-value
 conversion and rounding, NaN/infinity handling, reduction accumulation policy,
 mixed-domain rules, shape compatibility, explicit broadcasting, explicit axis
 selection and result ordering, mathematical/physical logical index sets and
-default index origins, and one-time binding are settled.
+default index origins, the view/copy contract direction, and one-time binding are
+settled.
 The following details still need concrete contract proposals before implementation:
 
 | Contract | What remains to decide | Established constraints |
 | --- | --- | --- |
 | Logical index compatibility and access | Detailed matching rules for index sets and public construction/access signatures. | Axis ordinals and default component indices start at one; explicitly declared index sets support other conventions; physical coordinates and storage offsets remain distinct; equal lengths do not imply compatible labels or spaces. |
-| Views and layout | View/copy semantics, selection behavior, borrowing, and layout requirements. | Mathematical index order is independent of storage; result destinations are explicit; unsafe overlapping writes are rejected; backend transfers preserve numerical representation. |
+| Views and layout | Review the detailed semantics above, then specify selector/access signatures and supported layout lowerings. | Views explicitly borrow without copying values; copies have independent mutation; logical indices and binding are preserved; unsafe overlapping writes are rejected; backend transfers preserve numerical representation. |
 | Custom initialization and operation extensions | Math-facing trait signatures, ordinary composition functions, supported native/backend lowerings and diagnostics for host-only custom work. | Reuse compute's lifecycle; math owns numerical meaning; GPU support is capability-based; ordinary users access our API. |
 
 The remaining recommended initialization direction is to compose existing

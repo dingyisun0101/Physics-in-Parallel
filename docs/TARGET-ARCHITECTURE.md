@@ -207,8 +207,12 @@ expresses mathematical and physical index sets independently of backend storage
 addresses. The [axis contract](STAGED-MATH.md#axes-explicit-selection-and-mathematical-order)
 records the approved result ordering and concrete indexing convention: one-based
 defaults with explicitly declared alternative index sets. Detailed index-set
-matching, construction/access signatures and view/layout behavior remain separate
-decisions.
+matching and construction/access signatures remain separate decisions. Explicit
+views borrow source elements without copying them; independent copies preserve
+values, logical indices and representation with independent mutation. Automatic
+packing and transfers must preserve these semantics and enter the resource plan.
+The [view/copy contract](STAGED-MATH.md#views-copies-and-storage) records the
+approved direction and detailed semantics proposed for review.
 
 ## Composition and effects
 

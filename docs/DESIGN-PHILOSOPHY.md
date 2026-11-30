@@ -130,6 +130,12 @@ declared alternative index sets.
 
 ## Preserve Rust's ownership vocabulary
 
+Name shared access as a **view** and independent values as a **copy**. Creating a
+view declares borrowing rather than a numerical result, so it does not use
+`write_result_to`. A view preserves logical indices and representation; selection
+does not silently reindex. The [view/copy contract](STAGED-MATH.md#views-copies-and-storage)
+distinguishes approved direction from the detailed semantics under review.
+
 Follow the [Rust API naming guidelines](https://rust-lang.github.io/api-guidelines/naming.html)
 for casing and conversion names. In particular, `into_` conveys consumption of
 ownership. Writing into a supplied object uses `write_result_to`; consuming a
