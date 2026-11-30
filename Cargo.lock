@@ -4347,6 +4347,9 @@ name = "staged-consumer"
 version = "0.0.0"
 dependencies = [
  "cubecl",
+ "cubecl-environment",
+ "physics_in_parallel",
+ "rayon",
  "scientific-workflow",
  "serde",
  "serde_json",

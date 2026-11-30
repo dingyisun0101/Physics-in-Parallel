@@ -1,7 +1,9 @@
 # staged-compute contract
 
 Status: all five CPU implementation phases passed on coordinated test branches.
-No release, GPU, performance or stress qualification is claimed.
+No release, GPU or stress qualification is claimed. The separately approved CPU
+performance measurements are recorded in [PERFORMANCE.md](PERFORMANCE.md);
+they do not establish universal native-speed execution or zero dispatch overhead.
 
 This engineering component supplies reusable computation descriptions, typed
 inputs, one-time binding, independent initialized instances, checked execution
@@ -30,7 +32,8 @@ thread counts; unsupported limits must fail explicitly. CUDA is outside this rou
 Approved phases: (1) a real CPU vertical path, (2) composition and deferred inputs,
 (3) retained execution, (4) resources and Workflow integration, (5) CPU acceptance.
 Each phase receives basic checks followed by its external-consumer integration
-test. Performance and stress testing require their separate approval gates.
+test. Bounded CPU performance testing was subsequently approved; stress testing
+still requires its separate approval gate.
 
 
 The application-owned Workflow bridge declares `ComputeRequirement::ExclusiveCpu`

@@ -1,0 +1,164 @@
+{
+  "format": "staged.cpu-performance-qualification.v1",
+  "source_base_revision": "3dabeb5c12fa38a2e4f9a3c01d5a1b0e29f2c0e5",
+  "source_identity": "Exact source file hashes and binary hash in every final run provenance; verified against final working source. Source commit contains these same executable files.",
+  "stage": 3,
+  "scope": "bounded CPU performance; no stress/GPU/math implementation",
+  "performance_acceptance": "not established; no universal no-slowdown or zero-dispatch-cost claim",
+  "runs": {
+    "final-units-1": {
+      "status": "completed",
+      "cases": 18,
+      "exact_checks": 108,
+      "units": 1,
+      "cpu_capacity": 32
+    },
+    "final-units-4": {
+      "status": "completed",
+      "cases": 18,
+      "exact_checks": 108,
+      "units": 4,
+      "cpu_capacity": 32
+    },
+    "final-units-8": {
+      "status": "completed",
+      "cases": 18,
+      "exact_checks": 108,
+      "units": 8,
+      "cpu_capacity": 32
+    },
+    "final-units-16": {
+      "status": "completed",
+      "cases": 18,
+      "exact_checks": 108,
+      "units": 16,
+      "cpu_capacity": 32
+    },
+    "final-units-32": {
+      "status": "completed",
+      "cases": 18,
+      "exact_checks": 108,
+      "units": 32,
+      "cpu_capacity": 32
+    },
+    "run-01": {
+      "status": "diagnostic only; superseded harness",
+      "reason": "interleaved pools and fresh raw stream per initialization"
+    },
+    "run-02": {
+      "status": "diagnostic only; superseded harness",
+      "reason": "fresh raw stream per initialization"
+    }
+  },
+  "final_exact_checks": 540,
+  "integration_checks_passed": 28,
+  "frozen_assets_verified": 19,
+  "existing_pip_numerical_source_changed": false,
+  "compute_library_source_changed": false,
+  "new_default_compute_dependencies": 0,
+  "sandbox_diagnostic": "Three Workflow engine startups failed with EPERM inside the sandbox; the same complete 28-check selection passed outside the sandbox.",
+  "files": {
+    "final-units-1.json.gz": {
+      "sha256": "d25682d3e9ec820bd4e12673b6e4bda042cd97ea0f29ced56621faaf258e74e9",
+      "bytes": 22347,
+      "uncompressed_bytes": 74965,
+      "content_sha256": "e22ca42bf41bb93044f0b3255a3d7c93a65ca78518d47cb0c4380f7611efb056"
+    },
+    "final-units-4.json.gz": {
+      "sha256": "de1c8ba86555960177c30ac15a532f22d781dc630b22a9b37e9cd2a77c7a5b9c",
+      "bytes": 22355,
+      "uncompressed_bytes": 74720,
+      "content_sha256": "876ba259e029dbb120cb6c7fcddd12e13e12816ee8a0363618e54299c4ae474b"
+    },
+    "final-units-8.json.gz": {
+      "sha256": "b53a835c717b5e16c579b9ea7acabceab610528d5abea44ccadeecf58cd45467",
+      "bytes": 22459,
+      "uncompressed_bytes": 75321,
+      "content_sha256": "3303ebbcc3d50c0784e35fb5fb98bae0c88c8f9887c8493cba461496ce8dcf36"
+    },
+    "final-units-16.json.gz": {
+      "sha256": "8f59e8d6d417b15bc16be0a24f40ca88880b2e651f8882a8c1da1dc8c172fbe8",
+      "bytes": 22427,
+      "uncompressed_bytes": 75269,
+      "content_sha256": "b3416b8d869067cc20361bee0b6bd6f1cab9cb0cbd039f00d82a4a9aa6d2fff7"
+    },
+    "final-units-32.json.gz": {
+      "sha256": "d2d47e94b487b33ee0025b48ad2a8104c40979cc43b543a44c93442fc7452806",
+      "bytes": 22555,
+      "uncompressed_bytes": 74893,
+      "content_sha256": "1a51301342ee3e4d975efa5e69f5b81650c6a0e9edce7f2277770d9c4cd58c1c"
+    },
+    "run-01.json.gz": {
+      "sha256": "0dd9c1b86d61cd643b2cb690fd363890f9b280e9ac9cb5880b764536547f28e0",
+      "bytes": 22298,
+      "uncompressed_bytes": 71461,
+      "content_sha256": "bcc751cd2b874796763f7a455654af41e7af4e4825a43a77e121bfccaddd1029"
+    },
+    "run-02.json.gz": {
+      "sha256": "8e55886639aaf14d14f0e511d2a580099000373b4c6411b97614994168c67078",
+      "bytes": 22766,
+      "uncompressed_bytes": 75396,
+      "content_sha256": "89eebc77b80dbf33adb1f34543948ec49bc5838c27d0f681c0b05bd505b4e30a"
+    },
+    "workflow-startup-sandbox.json": {
+      "sha256": "a2d99934c7914a036f1e24a072bdd619ce31b8a6ab976938f95a80429cb1606e",
+      "bytes": 1432
+    },
+    "clippy.log.gz": {
+      "sha256": "b9d1fe2a9e411f187e1aa9aa97d0196ed79988841a81c4eb53fae5a84690356d",
+      "bytes": 172,
+      "uncompressed_bytes": 195,
+      "content_sha256": "3331b72bcc8fbd64e9a8e05507bb3e802c75cf3bf2ab407a138ead6b4bcd5fe8"
+    },
+    "integration.log.gz": {
+      "sha256": "e0d888732415eb3d836751a836bbf5483215bb8b00a88bf445613b652660d285",
+      "bytes": 1132,
+      "uncompressed_bytes": 3720,
+      "content_sha256": "eefd7b394b52ed692e8a9f5b00ef7e9d2236ffed86f8d8f15c2abd1462082c07"
+    },
+    "integration-sandbox.log.gz": {
+      "sha256": "268f96a2c170c6a433f17e0bca651540dd955dd38f43a4fda5ca322ee37bf847",
+      "bytes": 1635,
+      "uncompressed_bytes": 5487,
+      "content_sha256": "accfd57897177f43bcfbbcb0f6ac12696d591ad3f1557a9aa0c2d3cddd1b86b6"
+    },
+    "format.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "bytes": 20,
+      "uncompressed_bytes": 0,
+      "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "cpu-dependencies.log.gz": {
+      "sha256": "e258a31c351cca53d6beb3b79d79495f994586de055346c1c4dd77611cb6db4f",
+      "bytes": 1967,
+      "uncompressed_bytes": 8763,
+      "content_sha256": "857d70a5244644d0e61cef0c7ed7c98417be06a72b58e01f8acca1ab82eef571"
+    },
+    "default-dependencies.log.gz": {
+      "sha256": "b8ae5802e526cff3458a7c8fbd0c137fa5381d81e3b521f091186aadecefb30b",
+      "bytes": 111,
+      "uncompressed_bytes": 109,
+      "content_sha256": "2b17fb31b44c2cf897ed033b3532ac7580b470530226e03770514da738acc09e"
+    },
+    "frozen.log.gz": {
+      "sha256": "47326bad75e9cc39a6a5d56b03b9b66a15b992dddcd7e545ad291d7b33612ed1",
+      "bytes": 82,
+      "uncompressed_bytes": 64,
+      "content_sha256": "e9231daba2e0bce5e801f5b7e9eb0c462658e78a330ad68693e1177e4b319de5"
+    },
+    "build-release.log.gz": {
+      "sha256": "7282778481743abffc34c25cdcc7b6b1600d485de181cb3fb4f353c2b4131b22",
+      "bytes": 164,
+      "uncompressed_bytes": 186,
+      "content_sha256": "6dff5f21793f91de3cab1032857dcb1d120d03964b7b393c804e125ebdabd365"
+    }
+  },
+  "cleanup": {
+    "generated_runners_removed": 9,
+    "unique_runner_bytes_removed": 2928404984,
+    "incremental_bytes_removed": 393629603,
+    "diagnostic_runtime_copy_bytes_removed": 1055838940,
+    "release_benchmark_and_reusable_cpu_llvm_dependencies_preserved": true
+  },
+  "evidence_hashes_source_identity_documentation_links_and_registry_versions_verified": true
+}

@@ -6,6 +6,10 @@ mod fixture;
 pub use fixture::{Increment, Precision, Series, SeriesSpec, Upload};
 mod step;
 pub use step::AddOne;
+#[cfg(feature = "performance")]
+mod performance;
+#[cfg(feature = "performance")]
+pub use performance::run_performance;
 #[cfg(test)]
 mod resources;
 #[cfg(test)]

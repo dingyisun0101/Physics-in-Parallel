@@ -121,3 +121,27 @@ objects, numeric-domain defaults, conversion semantics, physical models and thei
 optional checkpoint serialization remain with their future owning crates. No
 CUDA, performance or stress qualification is claimed; buffer budgets count payload
 bytes and do not establish a hard process-memory bound.
+
+## Bounded CPU performance measurements
+
+The separately approved Stage 3 run completed an 18-case arithmetic/precision/
+shape matrix at five launch unit limits. All 540 exact output comparisons passed;
+the complete 28-check integration/documentation selection and strict Clippy also
+passed with both optional consumer features enabled. All 19 frozen numerical
+assets verified without rerunning historical implementations. A sandbox-only
+local engine startup denial was isolated and the identical selection passed
+outside that restriction.
+
+Raw CubeCL and staged execution share kernels and checked buffer completion;
+native PiP references run in a separate process with the same CPU grant. Source
+identity, original samples, lifecycle costs, memory totals, diagnostic failures
+and verification logs are retained under the
+[performance evidence manifest](performance-2026-11-30/manifest.json).
+See [PERFORMANCE.md](PERFORMANCE.md) for
+the methodology, full launch sweep and measured limits.
+
+Performance acceptance remains open: reductions can benefit, but these kernels
+regress on other workloads and small calls have measurable dispatch overhead.
+The result does not establish universal native-speed execution or a zero-cost
+per-call contract. No math implementation, CUDA execution, stress test or release
+was added. Numerical library source and compute implementation are unchanged.

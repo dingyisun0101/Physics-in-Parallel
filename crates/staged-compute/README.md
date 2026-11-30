@@ -3,6 +3,10 @@
 Deferred definitions and checked reusable execution, with an optional CubeCL CPU
 backend. All five CPU implementation phases passed on a test branch; the crate is not published.
 
+Separate [CPU performance measurements](docs/PERFORMANCE.md) retain raw samples,
+lifecycle costs and native references. They show workload-dependent throughput
+and fixed dispatch overhead; native-speed execution is not yet qualified.
+
 Public APIs are selected crate-root exports. Mathematical precision rules and
 physical models belong to consuming libraries. No numeric domain, Serde, Rayon or
 GPU runtime is required by the default definition-only build.

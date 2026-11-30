@@ -1,0 +1,10 @@
+{
+  "diagnostic": {
+    "startup.stderr": "engine failed startup (exit status: 1); inspect /home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-performance/workflow-diagnostic/work/20261130T081453.610932661Z/engine.log\n",
+    "startup.stdout": "",
+    "work/20261130T081453.610932661Z/engine.log": "Operation not permitted (os error 1)\n",
+    "work/20261130T081453.610932661Z/records/status.json": "{\n  \"version\": 1,\n  \"run_id\": \"20261130T081453.610932661Z\",\n  \"sequence\": 0,\n  \"updated_at\": \"2026-11-30T08:15:28.772819372Z\",\n  \"pid\": 4,\n  \"outcome\": \"failed\",\n  \"pause_reason\": null,\n  \"control\": \"finished\",\n  \"study\": null,\n  \"tasks\": {},\n  \"allocations\": {},\n  \"message\": \"capture or engine startup failed; inspect the launch error and retained workspace\",\n  \"wall_ms\": 0,\n  \"active_ms\": 0\n}\n",
+    "results/20261130T081453.610932661Z/records/status.json": "{\n  \"version\": 1,\n  \"run_id\": \"20261130T081453.610932661Z\",\n  \"sequence\": 0,\n  \"updated_at\": \"2026-11-30T08:15:28.772819372Z\",\n  \"pid\": 4,\n  \"outcome\": \"failed\",\n  \"pause_reason\": null,\n  \"control\": \"finished\",\n  \"study\": null,\n  \"tasks\": {},\n  \"allocations\": {},\n  \"message\": \"capture or engine startup failed; inspect the launch error and retained workspace\",\n  \"wall_ms\": 0,\n  \"active_ms\": 0\n}\n"
+  },
+  "removed_bytes": 1055838940
+}

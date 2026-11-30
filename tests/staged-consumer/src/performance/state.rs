@@ -1,0 +1,228 @@
+//! Test-owned storage contracts, shared inputs and raw/staged launch adapters.
+use super::kernel::{self, TILE};
+use crate::Precision;
+use cubecl::{client::Client, prelude::*, server::Handle};
+use cubecl_environment::{future::block_on, stream::Stream};
+use staged_compute::{
+    Buffer, Definition, Input, KernelContext, PrepareContext, PreparedTransition, Result,
+    StatefulDefinition, Transition, Value,
+};
+use std::sync::Arc;
+
+/// Exact bounded arithmetic workloads, independent of any physical model.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Kind {
+    /// Two immutable inputs summed into reusable output.
+    Add,
+    /// Two-pass resident scalar reduction.
+    Sum,
+    /// Periodic one-dimensional Laplacian.
+    Stencil,
+}
+
+/// Complete fixed representation/layout for one measurement case.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct Spec {
+    /// Logical positive input length.
+    pub(super) len: usize,
+    /// Fixed consumer-selected representation.
+    pub(super) precision: Precision,
+    /// Arithmetic operation.
+    pub(super) kind: Kind,
+    /// Once-bound CPU capacity used to distribute independent units.
+    pub(super) workers: usize,
+}
+impl Spec {
+    /// Number of typed elements in the observable output.
+    pub(super) fn output_len(self) -> usize {
+        if self.kind == Kind::Sum { 1 } else { self.len }
+    }
+    /// Reduction scratch has one entry per block; other cases reserve one element.
+    pub(super) fn partials(self) -> usize {
+        if self.kind == Kind::Sum {
+            self.len.div_ceil(TILE)
+        } else {
+            1
+        }
+    }
+    /// Width of the single fixed representation.
+    pub(super) fn width(self) -> usize {
+        if self.precision == Precision::F32 {
+            4
+        } else {
+            8
+        }
+    }
+    /// All four authoritative buffer lengths in bytes, in shared launch order.
+    pub(super) fn sizes(self) -> [usize; 4] {
+        [self.len, self.len, self.output_len(), self.partials()].map(|n| n * self.width())
+    }
+    /// Independently computed exact output, also exact in f32 for selected sizes.
+    pub(super) fn expected(self) -> Vec<f64> {
+        let a = |i: usize| (i % 16) as f64 * 0.125;
+        match self.kind {
+            Kind::Add => (0..self.len).map(|i| a(i) + 0.5).collect(),
+            Kind::Sum => vec![(0..self.len).map(a).sum()],
+            Kind::Stencil => (0..self.len)
+                .map(|i| a((i + 1) % self.len) + a((i + self.len - 1) % self.len) - 2.0 * a(i))
+                .collect(),
+        }
+    }
+}
+
+/// Immutable prepacked source; conversion is timed independently of upload.
+pub(super) struct Source {
+    /// Bytes of the first input.
+    pub(super) a: Vec<u8>,
+    /// Bytes of the constant second input.
+    pub(super) b: Vec<u8>,
+}
+impl Source {
+    /// Packs exact dyadic source values into the selected representation once.
+    pub(super) fn new(spec: Spec) -> Self {
+        macro_rules! typed {
+            ($ty:ty) => {{
+                let a: Vec<$ty> = (0..spec.len).map(|i| (i % 16) as $ty * 0.125).collect();
+                let b = vec![0.5 as $ty; spec.len];
+                Self {
+                    a: <$ty>::as_bytes(&a).to_vec(),
+                    b: <$ty>::as_bytes(&b).to_vec(),
+                }
+            }};
+        }
+        match spec.precision {
+            Precision::F32 => typed!(f32),
+            Precision::F64 => typed!(f64),
+        }
+    }
+}
+
+/// Converts owned observation bytes without relying on allocation alignment.
+pub(super) fn decode(spec: Spec, bytes: &[u8]) -> Vec<f64> {
+    match spec.precision {
+        Precision::F32 => bytes
+            .chunks_exact(4)
+            .map(|v| f32::from_ne_bytes(v.try_into().unwrap()) as f64)
+            .collect(),
+        Precision::F64 => bytes
+            .chunks_exact(8)
+            .map(|v| f64::from_ne_bytes(v.try_into().unwrap()))
+            .collect(),
+    }
+}
+
+/// Independently owned resident inputs/output/scratch.
+pub(super) struct State {
+    /// Fixed binding compared by the compute contract after every step.
+    spec: Spec,
+    /// Authoritative buffers, ordered as kernel::launch expects.
+    buffers: Vec<Buffer>,
+}
+impl Value for State {
+    type Metadata = Spec;
+    type Snapshot = Vec<f64>;
+    fn metadata(&self) -> Spec {
+        self.spec
+    }
+    fn buffers(&self) -> Vec<Buffer> {
+        self.buffers.clone()
+    }
+    fn observe(&self, context: &KernelContext<'_>) -> Result<Vec<f64>> {
+        Ok(decode(self.spec, &context.read(&self.buffers[2])?))
+    }
+}
+
+/// Resident arithmetic controller; does no element work in its Rust callback.
+struct Step;
+impl Transition<State> for Step {
+    fn name(&self) -> &str {
+        "performance-kernel"
+    }
+    fn prepare(&self, _: &PrepareContext<'_>, spec: &Spec) -> Result<PreparedTransition<State>> {
+        let spec = *spec;
+        Ok(PreparedTransition::new(
+            move |context, value: &mut State| {
+                let buffers: Vec<_> = value.buffers.iter().collect();
+                // Every accessed buffer is declared. kernel::launch documents typed
+                // extents and disjoint output/scratch. No raw handle escapes the call.
+                unsafe {
+                    context.launch(&buffers[..2], &buffers[2..], |client, input, output| {
+                        let handles: Vec<_> = input.iter().chain(output).cloned().collect();
+                        kernel::launch(client, &handles, spec);
+                        Ok(())
+                    })
+                }
+            },
+        ))
+    }
+}
+
+/// Constructs a deferred launch description; no storage is allocated until initialize.
+pub(super) fn definition(spec: Spec, source: Arc<Source>) -> StatefulDefinition<State> {
+    Definition::input(Input::deferred(spec, move |context| {
+        let sizes = spec.sizes();
+        Ok(State {
+            spec,
+            buffers: vec![
+                context.upload(&source.a)?,
+                context.upload(&source.b)?,
+                context.allocate(sizes[2])?,
+                context.allocate(sizes[3])?,
+            ],
+        })
+    }))
+    .with_transition(Step)
+}
+
+/// Raw CubeCL control with the same buffers, stream lifetime and completion rule.
+pub(super) struct Raw {
+    /// Public type-erased CPU client.
+    client: Client,
+    /// Stable logical stream, independent of calling thread.
+    stream: Stream,
+    /// Fixed representation/layout.
+    spec: Spec,
+    /// Authoritative input/output/scratch handles.
+    handles: Vec<Handle>,
+}
+impl Raw {
+    /// Allocates/uploads without compiling or executing arithmetic.
+    pub(super) fn new(client: Client, stream: Stream, spec: Spec, source: &Source) -> Self {
+        let handles = stream.enter(|| {
+            let sizes = spec.sizes();
+            let handles = vec![
+                client.create_from_slice(&source.a),
+                client.create_from_slice(&source.b),
+                client.empty(sizes[2]),
+                client.empty(sizes[3]),
+            ];
+            block_on(client.sync_buffers(handles.iter())).unwrap();
+            handles
+        });
+        Self {
+            client,
+            stream,
+            spec,
+            handles,
+        }
+    }
+    /// Executes the exact same kernels and checks every authoritative buffer.
+    pub(super) fn execute(&mut self) {
+        self.stream.enter(|| {
+            kernel::launch(&self.client, &self.handles, self.spec);
+            block_on(self.client.sync_buffers(self.handles.iter())).unwrap();
+        });
+    }
+    /// Returns the same owned host representation as the staged observation.
+    pub(super) fn observe(&self) -> Vec<f64> {
+        self.stream.enter(|| {
+            let bytes = self
+                .client
+                .read_one(self.handles[2].clone())
+                .unwrap()
+                .to_vec();
+            block_on(self.client.sync_buffers(self.handles.iter())).unwrap();
+            decode(self.spec, &bytes)
+        })
+    }
+}
