@@ -440,24 +440,66 @@ input domains and the required codomain before numerical execution.
 These are approved semantics with planned math signatures, not changes to
 existing PiP implementations or stored numerical evidence.
 
+## Shapes: compatibility and explicit broadcasting
+
+Agreed contract: elementwise operations require exact shapes. Broadcasting is an
+explicitly requested operation rather than an implicit compatibility rule.
+
+| Operation | Shape rule |
+| --- | --- |
+| `tensor_addition` | Same rank and dimension lengths. |
+| `hadamard_product` | Same rank and dimension lengths. |
+| `matrix_product` | Left column count equals right row count. |
+| `scalar_multiplication` | A scalar acts on the tensor directly. |
+| Writing into an existing destination | Destination matches the result shape; no automatic resizing. |
+
+There is no implicit broadcasting, reshaping, singleton-axis removal or axis
+permutation. Adding component offsets to samples declares a broadcast explicitly:
+
+```text
+component_offsets: [components]
+sample_values:     [samples, components]
+
+Broadcast source axis 0 to destination axis 1.
+Repeat along destination axis 0.
+```
+
+The resulting operands have matching shapes for `tensor_addition`. Broadcasting
+uses a named operation through the same `write_result_to` grammar. A lowering can
+fuse it into a consumer without allocating an expanded array. Materializing an
+independent result still follows the ordinary allocation and ownership contract.
+
+Scalar multiplication remains directly available because its mathematical
+signature defines the scalar's role. Adding a scalar to every tensor entry
+requires an explicit broadcast.
+
+Known incompatibilities are rejected during preparation. Data-dependent shapes
+are validated before the affected operation executes. Broadcasting does not
+authorize numerical casts or overlapping writes; destination access still follows
+the agreed aliasing contract. Detailed axis ordering and view behavior remain
+separate decisions.
+
+These are approved semantics with planned math signatures. Existing PiP
+implementations and frozen evidence are unchanged.
+
 ## Remaining public-contract decisions
 
 The architectural layers, default real precision, method grammar, result
 destination selector, deferred-update model, integer overflow policy,
 mixed-representation compatibility, errors for implicit casts, finite-value
 conversion and rounding, NaN/infinity handling, reduction accumulation policy,
-mixed-domain rules and one-time binding are settled.
+mixed-domain rules, shape compatibility, explicit broadcasting and one-time binding
+are settled.
 The following details still need concrete contract proposals before implementation:
 
 | Contract | What remains to decide | Established constraints |
 | --- | --- | --- |
-| Shapes, axes and broadcasting | Exact default shape compatibility, whether broadcasting is implicit, and how contraction/reduction axes and view overlap are expressed. | Matrix, Hadamard and tensor products remain distinct; shape changes and destination compatibility are validated. |
+| Axes, views and layout | Contraction/reduction axis selection, result axis ordering, reduced-dimension retention, and view/layout behavior. | Elementwise operations require exact shapes; broadcasting is explicit; matrix, Hadamard and tensor products remain distinct; existing destinations match result shapes without automatic resizing; unsafe overlapping writes are rejected. |
 | Custom initialization and operation extensions | Math-facing trait signatures, ordinary composition functions, supported native/backend lowerings and diagnostics for host-only custom work. | Reuse compute's lifecycle; math owns numerical meaning; GPU support is capability-based; ordinary users access our API. |
 
-Recommended directions for review are exact-shape elementwise operations with
-explicit broadcasting, and initialization functions that compose existing
-definitions before a user needs a custom primitive.
-These are recommendations, not additional approved contracts.
+The remaining recommended initialization direction is to compose existing
+definitions through functions before a user needs a custom primitive. This is a
+recommendation, not an additional approved contract.
 
 The per-object resolver algorithm, private module layout and kernel implementation
 are engineering work within the agreed boundaries. Operation coverage and

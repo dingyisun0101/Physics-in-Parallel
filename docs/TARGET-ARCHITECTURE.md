@@ -192,6 +192,17 @@ requirements must be declared and supported before execution. The
 [accumulation contract](STAGED-MATH.md#numerical-policies-reductions-and-accumulation)
 records the approved semantics and planned grammar.
 
+Elementwise addition and Hadamard products require exact shapes. Broadcasting,
+reshaping, singleton-axis removal and axis permutation are explicit. Matrix
+products require matching inner dimensions, and existing destinations match the
+result shape without automatic resizing. Scalar multiplication retains its
+defined scalar action; adding a scalar to every tensor entry requires an explicit
+broadcast. Broadcasts can be fused into consumers without expanded arrays but
+never authorize casts or overlapping writes. Known shapes are checked during
+preparation; data-dependent shapes are validated before affected execution. The
+[shape contract](STAGED-MATH.md#shapes-compatibility-and-explicit-broadcasting)
+records these approved rules; axis ordering and views remain separate decisions.
+
 ## Composition and effects
 
 The shared protocol supports inputs, operations with explicit dependencies,

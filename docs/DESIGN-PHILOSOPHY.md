@@ -93,6 +93,8 @@ style is established compiler terminology; see
 | Initialization | Creating ready state, including allocation, decoding and filling as required. The ordinary initialization call can include preparation. |
 | Execution | Performing prepared numerical operations. |
 | Result destination | The object that receives an operation's result. |
+| Shape | Ordered dimension lengths, independent of numerical representation and device placement. |
+| Broadcasting | Explicit repetition across specified axes; it does not authorize numerical casts or overlapping writes. |
 | Storage layout | The organization of elements, such as dense or sparse storage. |
 | Device placement | The CPU or GPU assigned to supported work and its data. |
 | Observation | Obtaining selected results, with required synchronization and readback managed by the backend. |
