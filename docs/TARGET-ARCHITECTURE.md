@@ -171,6 +171,16 @@ erasing known input dtypes. The
 records these approved rules and the deliberate difference from legacy truncating
 float-to-integer casts.
 
+Arithmetic reductions use input representation for accumulation and result by
+default. Explicit `accumulate_as::<Target>()` authorizes a different accumulator
+representation without changing source objects; the result retains that selected
+representation. Integer bounds cover partial sums as well as final results.
+Multiplication precision remains distinct from accumulation precision. Parallel
+reduction trees follow the scientific accuracy contract; stricter reproducibility
+requirements must be declared and supported before execution. The
+[accumulation contract](STAGED-MATH.md#numerical-policies-reductions-and-accumulation)
+records the approved semantics and planned grammar.
+
 ## Composition and effects
 
 The shared protocol supports inputs, operations with explicit dependencies,

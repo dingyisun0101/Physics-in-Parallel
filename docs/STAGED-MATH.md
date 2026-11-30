@@ -357,17 +357,64 @@ and compiler settings must honor the selected numerical policy.
 These are planned math contracts. This documentation change does not alter
 existing PiP kernels, compute behavior or frozen numerical evidence.
 
+## Numerical policies: reductions and accumulation
+
+Agreed contract for arithmetic reductions: use the input representation for the
+accumulator and result by default. Wider accumulation requires an explicit request.
+
+| Input | Default accumulator and result |
+| --- | --- |
+| f32 | f32. |
+| f64 | f64. |
+| Complex with f32 components | Complex with f32 components. |
+| Integer | The same integer representation, with the agreed overflow checks. |
+
+Proposed grammar for summing f32 real values with f64 accumulation:
+
+```rust
+let total_value = (&sample_values)
+    .write_result_to(NewObject.accumulate_as::<f64>())
+    .summation()?;
+```
+
+The request explicitly authorizes conversion into the f64 accumulator. It leaves
+the source object's representation unchanged and produces an f64 result without
+implicitly narrowing afterwards. A lowering can convert values while loading
+them into the accumulator; a complete converted input array is not required by
+the public contract. Existing destinations retain their binding and need an
+explicit conversion if it differs from the reduction result.
+
+The accumulation policy binds during preparation and applies to repeated
+execution. Integer bounds must cover intermediate partial sums as well as the
+final result. Wider integer accumulation requires the same explicit choice;
+overflow never silently widens an accumulator.
+
+For inner products, multiplication precision and accumulation precision are
+separate. Wider accumulation alone does not change the precision of multiplication.
+Any representation changes required by a higher-precision product also need
+explicit permission.
+
+Parallel reduction trees can differ across backends under the operation's
+scientific accuracy contract. Stricter reproducibility requirements specify their
+ordering guarantees. Preparation rejects an implementation that cannot satisfy
+them. No cross-backend bitwise guarantee follows from selecting one accumulator
+representation.
+
+These are approved semantics with planned math signatures. Numerical lowerings
+and qualification are future work.
+
 ## Remaining public-contract decisions
 
 The architectural layers, default real precision, method grammar, result
 destination selector, deferred-update model, integer overflow policy,
 mixed-representation compatibility, errors for implicit casts, finite-value
-conversion and rounding, NaN/infinity handling, and one-time binding are settled.
+conversion and rounding, NaN/infinity handling, reduction accumulation policy,
+and one-time binding are settled.
 The following details still need concrete contract proposals before implementation:
 
 | Contract | What remains to decide | Established constraints |
 | --- | --- | --- |
-| Numerical policies | Remaining rules for mixed-domain operations; reduction accumulation defaults. | Domain changes and casts are explicit; implicit conversions, including lossless widening, are errors; finite integer/real conversions follow the agreed rounding table; Real/Complex values are finite by default, with explicit IEEE 754 propagation where supported; unbound definitions resolve compatible constraints; ready objects are not silently rebound; integer overflow errors by default, with proven-safe fast paths and explicitly requested modular/saturating operations; scientific acceptance is operation-specific. Existing concrete native behavior is a separate contract. |
+| Numerical policies | Remaining rules for mixed-domain operations. | Domain changes and casts are explicit; implicit conversions, including lossless widening, are errors; finite integer/real conversions follow the agreed rounding table; Real/Complex values are finite by default, with explicit IEEE 754 propagation where supported; unbound definitions resolve compatible constraints; ready objects are not silently rebound; integer overflow errors by default, with proven-safe fast paths and explicitly requested modular/saturating operations; arithmetic reductions use input representation by default and explicitly authorize wider accumulation; scientific acceptance is operation-specific. Existing concrete native behavior is a separate contract. |
 | Shapes, axes and broadcasting | Exact default shape compatibility, whether broadcasting is implicit, and how contraction/reduction axes and view overlap are expressed. | Matrix, Hadamard and tensor products remain distinct; shape changes and destination compatibility are validated. |
 | Custom initialization and operation extensions | Math-facing trait signatures, ordinary composition functions, supported native/backend lowerings and diagnostics for host-only custom work. | Reuse compute's lifecycle; math owns numerical meaning; GPU support is capability-based; ordinary users access our API. |
 

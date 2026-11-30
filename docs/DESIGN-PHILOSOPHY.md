@@ -85,6 +85,7 @@ style is established compiler terminology; see
 | Mathematical domain | The kind of values, such as Integer, Real, Complex or Boolean. |
 | Codomain | The mathematical domain of an operation's result. |
 | Numerical representation | A machine representation such as `i16`, `f32` or `f64`. |
+| Accumulation representation | The representation used to combine reduction contributions; distinct from source storage and multiplication precision. |
 | Representation binding | Resolving an object's representation once for its initialized instance. |
 | Definition | A reusable description of values, dependencies and operations. |
 | Initialization recipe | A description of how initial values will be produced. |
