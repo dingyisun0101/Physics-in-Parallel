@@ -71,6 +71,58 @@ Borrowed casting includes output allocation and destruction. For consuming casts
 source ownership is established before timing and output destruction follows
 timing; converting and releasing the consumed source are included.
 
+## Qualified results
+
+Numerical source: PiP `c5e82f3`, OmniFluid `0ada2b8`, DSES `61d8506`,
+fandong `296e19b`. All 2,571 f64 records match independently executed old source
+at both worker counts. Native f32 replay, worker invariance and native arithmetic
+references pass. PiP's original-release probe also passes from a clean committed
+source. Original downstream fixture bytes remain unchanged. PiP passes 150
+release tests, six doctests and strict Clippy; DSES passes 62 release checks,
+including its Workflow checks, one doctest and strict Clippy.
+
+Single-worker medians, microseconds per update or reduction:
+
+| Workload | Old f64 | New f64 | Native f32 |
+| --- | ---: | ---: | ---: |
+| OmniFluid Langevin | 470.14 | 460.72 | 392.26 |
+| OmniFluid archive dynamics | 504.44 | 500.93 | 424.06 |
+| OmniFluid noisy animated mask | 1,378.00 | 1,388.12 | 1,304.09 |
+| DSES pairwise | 367.42 | 366.88 | 367.74 |
+| DSES random target | 400.80 | 400.07 | 400.12 |
+| DSES random target, excluding source | 375.33 | 373.72 | 373.71 |
+| DSES seeded | 369.26 | 367.82 | 368.47 |
+| DSES FFT | 213.59 | 212.70 | 165.84 |
+| fandong weight 0.3 | 55.78 | 54.25 | 45.54 |
+| fandong weight 0.7 | 66.01 | 58.01 | 50.78 |
+| fandong weight 0.9 | 59.88 | 60.04 | 50.32 |
+
+Across all 22 one/four-worker f64 cases, median changes range from approximately
+12.1% faster to 0.7% slower. The positive medians remain visible in the evidence;
+they are not rounded into a claim of universally zero overhead. Four-worker DSES
+event loops are approximately 1.1–2.0% faster; f64 FFT is within 0.6% of baseline.
+Native f32 helps the floating workloads: approximately 6–15% in OmniFluid, 22% in
+FFT and 12–16% in single-worker fandong, relative to the new f64 path. DSES event
+loops are dominated by integer pairing and replacement and show little f32 gain.
+
+The initial DSES random-target kernel was repeatedly 2–5% slower. A conserved
+`DynamicWeightedIndex::transfer_weight` replaces two sampler updates without
+converting compact counts on each event. Keeping each concrete `apply_typed`
+loop outside width dispatch under LTO removes the remaining regression. This
+adds one ordinary call per batch, preserving native scalar loops and event/RNG
+order. The final committed implementation was rebuilt and requalified; a helper
+inlining experiment that did not solve the regression is retained as evidence.
+
+Preparation remains a separate cost. At 4,099 elements the single-worker prepared
+addition and checked observation have about 50 ns fixed overhead relative to
+the concrete buffer operation. At 262,147 elements the prepared addition is
+comparable or faster in this run. This does not establish zero total facade cost.
+
+For 262,147 values, checked f64-to-f32 cloning costs 188.65 µs and consuming casting
+191.63 µs; at 4,099 values they cost 3.20 and 3.27 µs. These operations allocate
+explicitly and stay outside steady-state updates. The committed evidence retains
+all downstream samples plus preparation/cast median and range summaries.
+
 ## Reproduction and artifacts
 
 Run `python3 tests/migration/downstream.py` from PiP. The committed
@@ -84,6 +136,12 @@ audits remove their disposable source and Cargo target trees. `--keep-builds`
 retains them for investigation; `--reuse-builds` can reuse only Cargo caches from
 an interrupted audit while re-extracting source. Compact evidence and committed
 fixtures are preserved.
+
+After the final retained-record verification, this run pruned raw trajectory and
+timing output copies, experimental snapshots and incremental caches, reclaiming
+584.8 MiB in addition to the source/build trees removed during each audit. The
+compact evidence retains hashes and measurements. Rerunning the audit regenerates
+raw records; `--verify-records-only` can check them before cleanup.
 
 Exact results on the qualified CPU/compiler do not establish cross-platform libm
 bit equality. Timing medians and ranges quantify the measured cases; they cannot
