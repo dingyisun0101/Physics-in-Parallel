@@ -7,6 +7,9 @@ It is a contract and implementation checklist, not a GPU availability claim.
 The [target architecture](TARGET-ARCHITECTURE.md) reconsiders shared execution,
 independent mathematics and physics packages as a complete design. Numerical
 qualification uses [stored baseline results](../tests/migration/baselines/README.md).
+Its numerical policy now accepts scientifically acceptable floating differences
+across backends. The exact CPU migration gates below retain their original
+regression scope; they are not a blanket bit-equality requirement for new backends.
 
 ## Use the layer you need
 

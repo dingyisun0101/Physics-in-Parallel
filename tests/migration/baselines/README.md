@@ -24,8 +24,13 @@ python3 tests/migration/frozen.py --cpus 0,1,2,3
 The default release compiler is Rust 1.97.0, opt-level 3, fat LTO, one codegen
 unit, no incremental compilation and no fast-math. The original qualification's
 hardware/compiler/profile are preserved in `manifest.json` and the compressed
-historical report. Numerical comparison is exact within each precision; this is
-not a claim of identical results on every compiler, CPU or future GPU.
+historical report. This runner compares results exactly within each precision,
+preserving the native CPU migration's regression evidence. The target backend
+contract now permits scientifically acceptable floating differences; see the
+[target architecture](../../../docs/TARGET-ARCHITECTURE.md#completeness-and-evidence).
+A bit mismatch remains useful diagnostic evidence and needs a separate scientific
+comparison for backend acceptance. It is not a claim of identical results on
+every compiler, CPU or future GPU. Stored assets and their hashes are unchanged.
 
 ## Retained results and provenance
 

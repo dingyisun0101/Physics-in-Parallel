@@ -44,7 +44,8 @@ persistence/retention policy.
 Start with one math package and focused feature boundaries. Scalar-only use needs
 no separate scalar/tensor packages. The ordinary deferred frontend can enable
 staged-compute; native consumers select minimal features. CUDA machinery belongs
-to an optional backend in staged-compute. The caller owns CPU thread pools.
+to an optional backend in staged-compute. Native CPU kernels use caller-owned
+pools; other backends declare their worker ownership and resource requirements.
 
 Direct third-party dependencies must be established, widely adopted projects with
 credible maintenance and downstream use. Assess project families together, and
@@ -196,8 +197,10 @@ The first CPU implementation retains specialized native Rust kernels. CUDA
 adapters can reuse [cudarc](https://docs.rs/cudarc/latest/cudarc/driver/index.html)
 or [CubeCL](https://github.com/tracel-ai/cubecl) rather than rebuilding their driver,
 compiler and runtime machinery. No new backend dependency is adopted by this
-document. CubeCL's CPU runtime has its own global worker pool and LLVM JIT, so it
-does not currently satisfy Workflow's caller-owned CPU pool contract.
+document. CubeCL's CPU runtime has its own global kernel worker pool and LLVM JIT.
+Workflow can accommodate that ownership through an explicit execution-provider
+contract, as described below; its current Rayon allocation is not applied to
+CubeCL workers.
 
 [Burn Fusion](https://burn.dev/books/burn/advanced/backend-extension/) and
 [Polars LazyFrame](https://docs.pola.rs/api/rust/dev/polars_lazy/index.html) are useful
@@ -217,6 +220,46 @@ barrier does not report every failed output: use the buffer-aware completion
 contract. Explicit logical stream ownership must survive replacement Rayon pools;
 implicit per-thread streams do not establish stable task ownership.
 
+The target Workflow boundary separates resource admission from worker execution.
+Workflow grants a resource lease; the selected execution provider declares worker
+ownership, sharing scope, required parallelism, supported limits/reconfiguration
+and completion/error behavior. Workflow keeps cancellation, scheduling, allocation
+accounting and provenance. The staged-compute adapter owns kernel execution and
+backend resources. Provider dispatch occurs at launch/step boundaries, outside
+numerical loops. Backend-specific types stay out of Workflow's scientific unit
+contract and client-only builds.
+
+| Execution provider | Worker ownership | Allocation contract |
+| --- | --- | --- |
+| Native CPU | Workflow's task-private Rayon pool | Existing fixed allocation, or safe-boundary resizing for units that declare thread-count invariance |
+| CubeCL CPU | CubeCL's process-wide compiled-kernel pool | Shared backend resource; no task-private resizing or caller-pool injection in the reviewed 0.11.4 API |
+| CubeCL CUDA | Backend device/streams plus declared host work | Device admission and buffer-aware completion, with host CPU work accounted separately |
+
+CubeCL's pool is a compiled-kernel scheduler, not a general Rust closure executor.
+Its dispatcher starts workers for the active CPU set and can grow when a kernel's
+cube barrier requires more concurrent units. A Rayon install call does not move
+that work into Rayon. Conversely, ordinary Rayon algorithms cannot be submitted
+to CubeCL's kernel pool. These are different execution implementations under one
+resource authority, not interchangeable pool handles. See the reviewed
+[threadpool](https://github.com/tracel-ai/cubecl/blob/d092bd99b1323d58c3c58c042da237b46bb17dfd/crates/cubecl-cpu/src/compute/threadpool/mod.rs)
+and [dispatcher](https://github.com/tracel-ai/cubecl/blob/d092bd99b1323d58c3c58c042da237b46bb17dfd/crates/cubecl-cpu/src/compute/threadpool/scheduler/dispatcher.rs).
+
+With the current CubeCL CPU implementation, conservative in-process admission
+reserves the backend's whole allowed CPU set and excludes competing numerical
+work until checked completion. This bounds competing allocations, not the number
+of CubeCL OS threads. Strict task-specific limits or independently partitioned
+CubeCL CPU tasks require an upstream executor/resource hook or isolated worker
+processes with OS-enforced CPU boundaries established before backend startup.
+Capability validation must reject unsupported allocation promises. CubeCL's
+barrier concurrency requirements must remain satisfiable under any such limit.
+
+Users select the execution backend once in launch options. Workflow resolves its
+provider and resource lease automatically; model code retains initialize/step
+semantics and never moves data or selects a second thread pool. A native operation
+used alongside CubeCL must have an explicit CPU allocation; it cannot silently
+start another machine-wide pool. Only providers supporting reconfiguration can
+participate in automatic per-task resizing.
+
 Recorded GPU payloads need math-owned optional serialization with automatic
 readback at selected observation boundaries. Member inspection stays side-effect
 free. Raw device handles are not portable checkpoints, and cloning a buffer handle
@@ -234,10 +277,11 @@ provenance and declared dynamically loaded libraries; an ldd-only closure does n
 capture all runtime-loaded CUDA/compiler libraries.
 
 The published CubeCL 0.11.4 default LLVM GPU lowering permits FMA contraction.
-It is not a qualified implementation of our exact per-precision numerical
-contract. A strict adapter must establish the required rounding, reduction and
-RNG behavior against the stored baselines before acceptance. Optional backend
-features must also remain absent from scalar-only and Workflow client-only builds.
+Contraction is compatible with the scientific-accuracy contract below; different
+floating bits alone do not disqualify a backend. Actual kernels still need accuracy,
+invariant and performance qualification. The host integration probes did not run
+GPU kernels or establish their scientific accuracy. Optional backend features
+must remain absent from scalar-only and Workflow client-only builds.
 
 ## Completeness and evidence
 
@@ -251,14 +295,30 @@ The architecture must express established downstream semantics:
   fixed topology, simultaneous updates, stable IDs and independent exact integer
   Ising fields, energy and recurrence controls.
 
-The numerical contract is exact equality within each precision. Preserve operation
-and reduction order, RNG mapping and rounding points. Fusion, reassociation or
-device math cannot silently weaken it. Backend operations require qualification
-for their declared mode; a backend name promises no universal cross-hardware bit
-equality.
+The numerical contract is scientifically acceptable accuracy, replacing the
+earlier requirement of exact floating equality within each precision. Native CPU
+and device paths may use FMA, fusion, different reduction trees and appropriate
+device math when their errors meet the model's requirements. This permits
+optimizations; it does not authorize changing update laws, prescribed phase/event
+order, domains, integer/count semantics or RNG identity.
 
-[Stored complete outputs](../tests/migration/baselines/README.md) provide the oracle
-without rebuilding historical implementations. Legacy f64 and separately qualified
-native f32 outputs remain distinct. Independent scientific invariants and normal
-tests remain necessary. This is the proposed target design; no package extraction
-or numerical implementation is claimed by this documentation change.
+Acceptance belongs to the operation/model and its observables. Use established
+absolute/relative error bounds, conservation/error budgets, or statistical
+comparisons where appropriate. Chaotic or stochastic models can require observable
+or ensemble comparisons instead of pointwise trajectory agreement. Define those
+criteria from the science before qualification; there is no universal epsilon.
+Floating results near a threshold may produce different trajectories even when
+the comparison rule is preserved; assess their scientific impact. Exact tests
+remain useful for discrete semantics, serialization and declared deterministic
+replay. RNG mappings remain versioned; transformed floating samples need not have
+identical bits across backends.
+
+[Stored complete outputs](../tests/migration/baselines/README.md) remain immutable
+references without rebuilding historical implementations. The existing frozen
+runner retains its exact native-migration checks; a floating-bit mismatch is
+diagnostic evidence, not automatic scientific rejection of a new backend.
+Backend acceptance needs separately declared scientific comparisons. Legacy f64
+and separately qualified native f32 outputs remain distinct. Independent references,
+scientific invariants and normal tests remain necessary. This is the proposed target
+design; no package extraction or numerical implementation is claimed by this
+documentation change.
