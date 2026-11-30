@@ -44,8 +44,10 @@ persistence/retention policy.
 Start with one math package and focused feature boundaries. Scalar-only use needs
 no separate scalar/tensor packages. The ordinary deferred frontend can enable
 staged-compute; native consumers select minimal features. CUDA machinery belongs
-to an optional backend in staged-compute. Native CPU kernels use caller-owned
-pools; other backends declare their worker ownership and resource requirements.
+to an optional backend in staged-compute. The target parallel execution backend
+is CubeCL for both CPU and GPU. Direct scalar arithmetic remains ordinary Rust
+without a mandatory CubeCL, LLVM or Rayon dependency. Backends declare their
+worker ownership and resource requirements.
 
 Direct third-party dependencies must be established, widely adopted projects with
 credible maintenance and downstream use. Assess project families together, and
@@ -191,16 +193,24 @@ facade call. Measure cross-crate inlining, profiles, memory and full controllers
 
 The shared crate owns the execution protocol/lifecycle. Numeric lowering and
 optimization belong to math/backend implementations. Reuse established graph
-utilities such as [petgraph](https://docs.rs/petgraph/latest/petgraph/algo/fn.toposort.html)
-and the caller's [Rayon pool](https://docs.rs/rayon/latest/rayon/struct.ThreadPool.html).
-The first CPU implementation retains specialized native Rust kernels. CUDA
-adapters can reuse [cudarc](https://docs.rs/cudarc/latest/cudarc/driver/index.html)
-or [CubeCL](https://github.com/tracel-ai/cubecl) rather than rebuilding their driver,
-compiler and runtime machinery. No new backend dependency is adopted by this
-document. CubeCL's CPU runtime has its own global kernel worker pool and LLVM JIT.
-Workflow can accommodate that ownership through an explicit execution-provider
-contract, as described below; its current Rayon allocation is not applied to
-CubeCL workers.
+utilities such as [petgraph](https://docs.rs/petgraph/latest/petgraph/algo/fn.toposort.html).
+[CubeCL](https://github.com/tracel-ai/cubecl) is the selected target for shared CPU
+and GPU parallel kernel implementations, compilation, buffers and execution.
+Hardware-specific specializations may differ; one programming model does not
+establish equal performance on every target. Existing native Rust kernels and
+frozen outputs remain qualification references. An optional native compatibility
+path can reuse a caller's [Rayon pool](https://docs.rs/rayon/latest/rayon/struct.ThreadPool.html),
+but Rayon is not an architectural requirement of the staged stack.
+
+CubeCL CPU compilation/launch cost, steady-state performance and operation/type
+coverage still require qualification. The reviewed 0.11.4
+[CPU capability table](https://github.com/tracel-ai/cubecl/blob/d092bd99b1323d58c3c58c042da237b46bb17dfd/crates/cubecl-cpu/src/runtime.rs)
+does not list i128/u128, so full scalar coverage cannot be claimed for its parallel
+backend without additional implementation. Direct Rust scalar support remains
+independent. CubeCL's CPU runtime has its own global kernel worker pool and LLVM
+JIT. Workflow accommodates that ownership through the proposed resource contract
+below; its current Rayon allocation is not applied to CubeCL workers. This target
+selection adds no backend dependency to current production manifests.
 
 [Burn Fusion](https://burn.dev/books/burn/advanced/backend-extension/) and
 [Polars LazyFrame](https://docs.pola.rs/api/rust/dev/polars_lazy/index.html) are useful
@@ -209,7 +219,50 @@ Fusion metadata, for example, needs output shape/dtype before reading tensor
 contents. Small graph/execution crates such as computegraph remain design/source
 references under the upstream policy above.
 
-### Workflow and optional CubeCL integration
+### Workflow integration
+
+Workflow surrounds the staged stack as an independent experiment orchestrator.
+It is not a fourth numerical layer. The dependency direction remains
+staged-physics -> staged-math -> staged-compute -> optional CubeCL backend; direct
+math users can omit physics and standalone users can omit Workflow entirely.
+
+An application-owned ExecutionUnit connects Workflow's scientific lifecycle to
+the chosen staged model or mathematical computation. A small application adapter
+maps Workflow resource facts and observation boundaries to the staged runtime's
+public contracts. No staged crate depends on Workflow; Workflow's core scheduling
+contract needs neither mathematical/physical model internals nor CubeCL-specific
+handles. Existing Workflow numerical dependencies are a separate migration concern.
+
+| Owner | Responsibility |
+| --- | --- |
+| Workflow | Studies, captured inputs/software, seeds, task admission, operational budgets, cancellation, observations, durable results and reproduction |
+| Application ExecutionUnit | Scientific controls, model composition, coordinated step and member completion |
+| staged-physics / staged-math | Physical laws and numerical operations, representation constraints, kernels and owning value/checkpoint codecs |
+| staged-compute / CubeCL | Binding and executable lifecycle, backend resources, resident buffers, kernel dispatch, synchronization and required transfers |
+
+The proposed integration has one launch lifecycle:
+
+1. Effect-free planning resolves the selected backend's capabilities and resource
+   requirements from the captured launch inputs. It starts no workers or compiler.
+2. Workflow admits the task and grants an enforceable resource lease. Unsupported
+   allocation requests fail before initialization; runtime settings own operational
+   policy, while model definitions own scientific/precision requirements.
+3. Inside that lease, ExecutionUnit initialization binds the definition once,
+   prepares its executable and materializes state. The unit retains the ready
+   state, backend identity and explicit logical stream for subsequent steps.
+4. Workflow invokes bounded coordinated steps. Before a successful return, the
+   adapter checks completion of every authoritative output. Only then may it
+   advance/expose the completed scientific iteration. Workflow handles scheduling
+   and cancellation between complete steps; resources cannot be released while
+   backend work remains in flight.
+5. At selected observation boundaries the owning codecs materialize recorded
+   values automatically. Workflow persists them and their provenance. Unrecorded
+   intermediates stay resident; member inspection does not trigger transfers.
+
+Models keep initialize/step semantics. They receive execution/input facts through
+the application adapter, not scheduling or persistence internals. Standalone
+launches supply equivalent execution resources directly. Backend and representation
+selection are not repeated by Workflow after the object has been bound.
 
 Scientific-Workflow 0.18.1 owns task admission, CPU pool allocation, observations,
 durability and reproduction capture. An application-owned ExecutionUnit retains
@@ -231,9 +284,9 @@ contract and client-only builds.
 
 | Execution provider | Worker ownership | Allocation contract |
 | --- | --- | --- |
-| Native CPU | Workflow's task-private Rayon pool | Existing fixed allocation, or safe-boundary resizing for units that declare thread-count invariance |
-| CubeCL CPU | CubeCL's process-wide compiled-kernel pool | Shared backend resource; no task-private resizing or caller-pool injection in the reviewed 0.11.4 API |
-| CubeCL CUDA | Backend device/streams plus declared host work | Device admission and buffer-aware completion, with host CPU work accounted separately |
+| CubeCL CPU (staged target) | CubeCL's process-wide compiled-kernel pool | Shared backend resource; no task-private resizing or caller-pool injection in the reviewed 0.11.4 API |
+| CubeCL CUDA (staged target) | Backend device/streams plus declared host work | Device admission and buffer-aware completion, with host CPU work accounted separately |
+| Native compatibility / other Workflow workloads | Workflow's task-private Rayon pool | Existing fixed allocation, or safe-boundary resizing for units that declare thread-count invariance |
 
 CubeCL's pool is a compiled-kernel scheduler, not a general Rust closure executor.
 Its dispatcher starts workers for the active CPU set and can grow when a kernel's
@@ -252,6 +305,12 @@ CubeCL CPU tasks require an upstream executor/resource hook or isolated worker
 processes with OS-enforced CPU boundaries established before backend startup.
 Capability validation must reject unsupported allocation promises. CubeCL's
 barrier concurrency requirements must remain satisfiable under any such limit.
+The target Workflow resource request therefore describes CPU capacity, backend
+sharing/exclusivity and, for GPUs, device identity and declared memory needs.
+Provider capabilities determine which limits can actually be enforced. Reports
+distinguish reserved capacity, active tasks and worker counts; they must not label
+every CubeCL task as owning its own full pool. These resource requests/adapters
+are proposed changes, not APIs supplied by Workflow 0.18.1.
 
 Users select the execution backend once in launch options. Workflow resolves its
 provider and resource lease automatically; model code retains initialize/step
