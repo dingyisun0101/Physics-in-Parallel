@@ -258,10 +258,10 @@ to the planned math API, initialization and input decoding as well as arithmetic
 
 | Situation | Rule users can follow |
 | --- | --- |
-| First binding of an unbound mathematical definition | Resolve its declared requirements and report the selected representation. Rounding follows the numerical policy; its detailed rules remain under review. |
+| First binding of an unbound mathematical definition | Resolve its declared requirements and report the selected representation. Floating-point rounding follows the agreed conversion policy below. |
 | A ready object needs another representation | Request a consuming cast or independent converted copy explicitly. |
 | Encoded input has a different source representation | Request conversion explicitly through the input or initialization policy. Deferring decoding does not erase the source dtype. |
-| An explicit conversion may round or discard numerical information | Follow the conversion's documented precision and rounding policy. Detailed policies remain to be settled; accepting an explicit cast does not authorize unrelated conversions. |
+| An explicit conversion may round or discard numerical information | Follow the agreed precision and rounding policy below; accepting an explicit cast does not authorize unrelated conversions. |
 | Data moves between CPU and GPU | Preserve its bound numerical representation. A transfer is not permission to cast to a more convenient backend dtype. |
 
 Agreed diagnostic policy: every attempted implicit conversion is an error,
@@ -291,17 +291,51 @@ choice. The agreed error policy makes that choice enforceable. Conversion
 checks belong at the earliest applicable lifecycle stage; value-dependent checks
 retain their real execution cost.
 
+## Numerical policies: explicit conversions and rounding
+
+Agreed conversion rules for finite integer and real values:
+
+| Conversion | Default behavior |
+| --- | --- |
+| Integer to integer | Preserve the value exactly, or return an error if it does not fit. |
+| Real to real | Preserve exactly when possible; otherwise round to nearest, with ties to even. |
+| Integer to real | Preserve exactly when possible; otherwise use the same documented floating-point rounding rule. |
+| Real to integer | Require an integral value that fits. Fractional values return an error. |
+
+Conversion overflow returns an error. A finite value does not become infinity as
+a side effect of conversion. Underflow follows the rounding rule, including a
+subnormal result or zero where required. Other rounding choices are explicit:
+floor, ceiling, truncation toward zero or nearest-integer rounding. An optional
+exact-value requirement rejects any conversion that changes the numerical value.
+Retained domain and lifetime-bound constraints must also remain valid.
+
+The explicit conversion request authorizes its documented rounding behavior;
+successful conversions need no additional warning. First-time representation
+binding uses the same documented floating-point rounding rule. Known source
+dtypes still require an explicit conversion request when the target differs.
+
+These rules apply to conversion boundaries. They do not require bitwise equality
+between arbitrary algorithms or backends, or prescribe one floating reduction
+tree. Scientific acceptance remains operation-specific. Non-finite inputs and
+the detailed mixed-domain rules remain separate decisions.
+
+The new math API deliberately tightens the older
+[PiP cast contract](REPRESENTATIONS.md#explicit-casts), which truncates fractional
+float-to-integer conversions. The new API requires users to choose truncation or
+another rounding operation explicitly. This is a planned contract change, not a
+change to existing numerical implementations or frozen evidence.
+
 ## Remaining public-contract decisions
 
 The architectural layers, default real precision, method grammar, result
 destination selector, deferred-update model, integer overflow policy,
-mixed-representation compatibility, errors for implicit casts and one-time binding
-are settled.
+mixed-representation compatibility, errors for implicit casts, finite-value
+conversion and rounding, and one-time binding are settled.
 The following details still need concrete contract proposals before implementation:
 
 | Contract | What remains to decide | Established constraints |
 | --- | --- | --- |
-| Numerical policies | Complete rules for mixed-domain operations, narrowing/rounding and IEEE special values; reduction accumulation defaults. | Domain changes and casts are explicit; implicit conversions, including lossless widening, are errors; unbound definitions resolve compatible constraints; ready objects are not silently rebound; integer overflow errors by default, with proven-safe fast paths and explicitly requested modular/saturating operations; scientific acceptance is operation-specific. Existing concrete native behavior is a separate contract. |
+| Numerical policies | Remaining rules for mixed-domain operations and IEEE special values; reduction accumulation defaults. | Domain changes and casts are explicit; implicit conversions, including lossless widening, are errors; finite integer/real conversions follow the agreed rounding table; unbound definitions resolve compatible constraints; ready objects are not silently rebound; integer overflow errors by default, with proven-safe fast paths and explicitly requested modular/saturating operations; scientific acceptance is operation-specific. Existing concrete native behavior is a separate contract. |
 | Shapes, axes and broadcasting | Exact default shape compatibility, whether broadcasting is implicit, and how contraction/reduction axes and view overlap are expressed. | Matrix, Hadamard and tensor products remain distinct; shape changes and destination compatibility are validated. |
 | Custom initialization and operation extensions | Math-facing trait signatures, ordinary composition functions, supported native/backend lowerings and diagnostics for host-only custom work. | Reuse compute's lifecycle; math owns numerical meaning; GPU support is capability-based; ordinary users access our API. |
 

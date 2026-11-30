@@ -149,6 +149,18 @@ warning merely for performing the requested conversion. The
 [math contract](STAGED-MATH.md#explicit-conversion-rules-and-diagnostics) records
 the user rules and agreed enforcement stages.
 
+For finite conversions in the new math API, integer-to-integer conversion is exact
+or errors; real-to-integer conversion requires an integral value that fits.
+Fractional conversion needs an explicit rounding operation. Floating targets
+preserve values exactly where possible and otherwise round to nearest with ties
+to even. Conversion overflow errors; underflow follows the rounding rule,
+including subnormal values or zero. An optional exact-value requirement rejects
+value changes. First binding uses the same floating-point rounding rule without
+erasing known input dtypes. The
+[conversion policy](STAGED-MATH.md#numerical-policies-explicit-conversions-and-rounding)
+records these approved rules and the deliberate difference from legacy truncating
+float-to-integer casts.
+
 ## Composition and effects
 
 The shared protocol supports inputs, operations with explicit dependencies,
