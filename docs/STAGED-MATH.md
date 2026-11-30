@@ -109,8 +109,64 @@ metadata; input decoding performs content-dependent validation.
 Domain-changing results require an explicit codomain constraint. Representation
 conversion remains separate. An in-place update preserves the object's binding;
 writing into a supplied destination must satisfy its binding and shape constraints.
-For a deferred definition these expressions declare future work. The exact update
-attachment and lifetime signatures are a remaining contract below.
+For a deferred definition these expressions declare future work under the update
+contract below.
+
+## Deferred updates and aliasing
+
+Agreed contract: definitions remain immutable and reusable. Result-directed
+operations produce explicit value definitions or update recipes. Construction
+describes work; initialization and execution perform it.
+
+| Destination | Produced description |
+| --- | --- |
+| `NewObject` | A definition of an independent result. |
+| `ThisObject` | An update to the receiver. |
+| An explicit destination object | An update to that destination. |
+
+Rust infers these return types. Update recipes use `#[must_use]` so discarding
+declared work produces a compiler warning. A retained transition explicitly
+attaches an update to the initialized state. Proposed grammar:
+
+```rust
+let increment_update = (&mut state_values)
+    .write_result_to(ThisObject)
+    .tensor_addition(&increments)?;
+
+let computation_definition =
+    initial_state.with_transition(increment_update);
+
+let mut computation_state =
+    computation_definition.initialize(&execution_context)?;
+
+computation_state.execute()?;
+```
+
+Initialization resolves requirements for both the initial values and retained
+updates before creating independent state. Repeated execution uses those fixed
+bindings. Composite updates explicitly choose their relationship:
+
+```rust
+UpdatePlan::ordered([position_update, velocity_update])
+
+UpdatePlan::simultaneous([position_update, velocity_update])
+```
+
+In an ordered plan, later updates read the results of earlier updates. In a
+simultaneous plan, all updates read the group's beginning state and their results
+define the next state together. Conflicting writes are rejected. Simultaneous
+semantics specify which state is read; failure recovery follows the existing
+compute contract, which does not promise rollback of arbitrary failed kernels.
+
+Rust enforces ordinary borrowing during construction. Preparation checks object
+identity and view overlap where references alone cannot establish independence.
+An in-place implementation preserves the destination object and its binding,
+declaring any temporary storage it needs. Unsafe overlap is rejected unless the
+selected implementation explicitly supports it. Independent initialization creates
+independent mutable state, even when launches reuse the same definition.
+
+These rules are approved; the examples remain planned math signatures requiring
+implementation and compile-time/lifetime verification.
 
 ## Execution and numerical acceptance
 
@@ -137,19 +193,19 @@ references; historical implementations need not be rerun to obtain them.
 ## Remaining public-contract decisions
 
 The architectural layers, default real precision, method grammar, result
-destination selector and one-time binding principle are settled. The following
-details still need concrete contract proposals before implementation:
+destination selector, deferred-update model and one-time binding principle are
+settled. The following details still need concrete contract proposals before
+implementation:
 
 | Contract | What remains to decide | Established constraints |
 | --- | --- | --- |
-| Deferred updates and aliasing | How a result-directed call becomes a reusable initialization or transition operation; its return type, attachment syntax and lifetimes for existing destinations and views. | Definitions are reusable; construction does not fill values; shared definitions do not acquire hidden mutable state; ordered and simultaneous updates remain distinct. |
 | Numerical policies | Complete rules for mixed-domain operations, representation constraint propagation, narrowing/rounding, integer overflow and IEEE special values; reduction accumulation defaults. | Domain changes are explicit; ready objects are not silently rebound; integer widths need lifetime-safe bounds; scientific acceptance is operation-specific. Existing concrete native behavior is a separate contract. |
 | Shapes, axes and broadcasting | Exact default shape compatibility, whether broadcasting is implicit, and how contraction/reduction axes and view overlap are expressed. | Matrix, Hadamard and tensor products remain distinct; shape changes and destination compatibility are validated. |
 | Custom initialization and operation extensions | Math-facing trait signatures, ordinary composition functions, supported native/backend lowerings and diagnostics for host-only custom work. | Reuse compute's lifecycle; math owns numerical meaning; GPU support is capability-based; ordinary users access our API. |
 
-Recommended directions for review are explicit ordered update declarations,
-exact-shape elementwise operations with explicit broadcasting, and initialization
-functions that compose existing definitions before a user needs a custom primitive.
+Recommended directions for review are exact-shape elementwise operations with
+explicit broadcasting, and initialization functions that compose existing
+definitions before a user needs a custom primitive.
 These are recommendations, not additional approved contracts.
 
 The per-object resolver algorithm, private module layout and kernel implementation
