@@ -316,8 +316,8 @@ dtypes still require an explicit conversion request when the target differs.
 
 These rules apply to conversion boundaries. They do not require bitwise equality
 between arbitrary algorithms or backends, or prescribe one floating reduction
-tree. Scientific acceptance remains operation-specific. Non-finite inputs follow
-the policy below; detailed mixed-domain rules remain a separate decision.
+tree. Scientific acceptance remains operation-specific. Non-finite inputs and
+mixed-domain operations follow their respective policies below.
 
 The new math API deliberately tightens the older
 [PiP cast contract](REPRESENTATIONS.md#explicit-casts), which truncates fractional
@@ -403,18 +403,54 @@ representation.
 These are approved semantics with planned math signatures. Numerical lowerings
 and qualification are future work.
 
+## Numerical policies: operations across mathematical domains
+
+Agreed contract: explicitly select the codomain whenever mathematical domains
+are combined or changed. Required domain selection is an error when omitted,
+statically where possible and otherwise during preparation.
+
+| Operation | Rule |
+| --- | --- |
+| Integer plus Integer | Integer result. |
+| Integer plus Real | Explicit Real codomain. |
+| Real plus Complex | Explicit Complex codomain. |
+| Mathematical division of integers | Explicit Real codomain; integer division uses a separately named operation. |
+| Complex-to-Real conversion | Require a zero imaginary component; otherwise request an explicit mathematical projection such as `real_part`. |
+| Boolean values in arithmetic | Require an explicit conversion or named counting operation. |
+
+Proposed grammar:
+
+```rust
+let adjusted_value = (&integer_count)
+    .write_result_to(NewObject.codomain::<Real>())
+    .scalar_addition(&real_adjustment)?;
+```
+
+The Real codomain explicitly authorizes the Integer-to-Real mathematical embedding
+needed by this operation, under the agreed conversion rules. The source integer
+object retains its domain and representation. This permission does not authorize
+unrelated f32/f64 conversions between already-bound objects, discard an imaginary
+component or relax domain constraints and overflow rules.
+
+Domains remain independent of current values. A Real containing `3.0` remains
+Real; a Complex value with zero imaginary component remains Complex. Explicit
+conversion is required to change either. Operation signatures determine valid
+input domains and the required codomain before numerical execution.
+
+These are approved semantics with planned math signatures, not changes to
+existing PiP implementations or stored numerical evidence.
+
 ## Remaining public-contract decisions
 
 The architectural layers, default real precision, method grammar, result
 destination selector, deferred-update model, integer overflow policy,
 mixed-representation compatibility, errors for implicit casts, finite-value
 conversion and rounding, NaN/infinity handling, reduction accumulation policy,
-and one-time binding are settled.
+mixed-domain rules and one-time binding are settled.
 The following details still need concrete contract proposals before implementation:
 
 | Contract | What remains to decide | Established constraints |
 | --- | --- | --- |
-| Numerical policies | Remaining rules for mixed-domain operations. | Domain changes and casts are explicit; implicit conversions, including lossless widening, are errors; finite integer/real conversions follow the agreed rounding table; Real/Complex values are finite by default, with explicit IEEE 754 propagation where supported; unbound definitions resolve compatible constraints; ready objects are not silently rebound; integer overflow errors by default, with proven-safe fast paths and explicitly requested modular/saturating operations; arithmetic reductions use input representation by default and explicitly authorize wider accumulation; scientific acceptance is operation-specific. Existing concrete native behavior is a separate contract. |
 | Shapes, axes and broadcasting | Exact default shape compatibility, whether broadcasting is implicit, and how contraction/reduction axes and view overlap are expressed. | Matrix, Hadamard and tensor products remain distinct; shape changes and destination compatibility are validated. |
 | Custom initialization and operation extensions | Math-facing trait signatures, ordinary composition functions, supported native/backend lowerings and diagnostics for host-only custom work. | Reuse compute's lifecycle; math owns numerical meaning; GPU support is capability-based; ordinary users access our API. |
 

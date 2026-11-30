@@ -109,6 +109,17 @@ check-free paths; necessary kernel checks have measurable cost. The
 [special-value policy](STAGED-MATH.md#numerical-policies-nan-and-infinity) records
 the approved rules and failure behavior.
 
+Combining or changing mathematical domains requires explicit codomain selection.
+The selection authorizes the mathematical domain embedding needed by that
+operation under the conversion rules; it does not authorize unrelated changes
+between already-bound f32/f64 objects or dropping imaginary components. A Real
+containing an integral value remains Real, and a Complex value with zero imaginary
+component remains Complex until explicitly converted. Complex-to-Real casts
+require a zero imaginary component; other projections are named mathematical
+operations. Boolean arithmetic requires an explicit conversion or named counting
+operation. The [mixed-domain contract](STAGED-MATH.md#numerical-policies-operations-across-mathematical-domains)
+records these approved rules.
+
 ## Lifecycle and binding
 
 ```text
