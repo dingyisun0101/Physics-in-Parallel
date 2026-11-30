@@ -55,6 +55,14 @@ on their own buffers. Full validation belongs at construction/restoration. Local
 replacement does not scan the field or allocate. Event order, acceptance rules
 and any associated weighted sampling index remain application-owned.
 
+An application that samples from changing integer counts can retain a
+`sampling::DynamicWeightedIndex`. Its `transfer_weight(from, to, amount)` moves
+weight exactly while conserving the total. It validates both indices and the
+source balance before mutation, including at `usize::MAX` total weight. DSES
+uses one transfer after an accepted replacement instead of rereading compact
+counts for two independent `set_weight` calls. Sampling decisions and RNG
+coordinates remain in DSES.
+
 ## Graph neighborhoods
 
 ```rust

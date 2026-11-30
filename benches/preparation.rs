@@ -147,6 +147,39 @@ fn qualify(workers: usize) {
     assert_eq!(current, nested_current);
 }
 
+fn qualify_conversions() {
+    for n in [4_099, 262_147] {
+        let input = Tensor::from_values(
+            &[n],
+            Backend::Dense,
+            (0..n).map(|i| (i % 97) as f64 * 0.125).collect(),
+        )
+        .unwrap();
+        measure(&format!("cast_f64_to_f32_clone_{n}"), 30, || {
+            black_box(black_box(&input).try_clone_as::<f32>().unwrap());
+        });
+        // Acquiring the owned source is not part of a consuming cast. Recreate
+        // that source before starting the timer and destroy the output after it.
+        let mut samples = [0.0_f64; 9];
+        for sample in &mut samples {
+            let mut elapsed = std::time::Duration::ZERO;
+            for _ in 0..30 {
+                let owned = input.clone();
+                let start = Instant::now();
+                let output = black_box(owned).try_cast::<f32>().unwrap();
+                elapsed += start.elapsed();
+                black_box(output);
+            }
+            *sample = elapsed.as_secs_f64() * 1e9 / 30.0;
+        }
+        samples.sort_by(f64::total_cmp);
+        println!(
+            "cast_f64_to_f32_consume_{n},{:.1},{:.1},{:.1}",
+            samples[4], samples[0], samples[8]
+        );
+    }
+}
+
 fn main() {
     if !std::env::args().any(|arg| arg == "--run") {
         return;
@@ -159,4 +192,5 @@ fn main() {
             .unwrap()
             .install(|| qualify(workers));
     }
+    qualify_conversions();
 }

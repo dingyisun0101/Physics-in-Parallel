@@ -19,6 +19,16 @@ This is arithmetic precision, not a trajectory-error guarantee. The application
 must validate its domain, derived coefficients and scientific accuracy separately.
 A prepared object never silently promotes after a failed step.
 
+The compatibility contract is exact equality **within the selected precision**.
+Refactoring must preserve arithmetic order, indexed random coordinates, update
+decisions and integer state. Native f32 is checked against f32 arithmetic;
+the legacy f64 path is checked against the old f64 implementation. No tolerance
+is substituted for trajectory, threshold, count or replay comparisons. F32 and
+f64 may legitimately produce different trajectories. Explicit narrowing also
+changes the numerical contract; widening retains the already-rounded inputs.
+Bitwise claims apply to the qualified compiler, CPU and execution configuration,
+not arbitrary platforms or math-library implementations.
+
 ## Independent layers
 
 Use `math::scalar::{Scalar, Number, RealScalar}` for numbers alone. `Scalar` is

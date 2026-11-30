@@ -155,6 +155,109 @@ fn single_precision_thermostat_has_native_mapping_and_cast_retains_replay_counte
 }
 
 #[test]
+fn native_particle_trajectories_match_scalar_references_bit_for_bit() {
+    // Three unequal masses and a triangle exercise accumulation, integration,
+    // stochastic state and rounding at every step in each representation.
+    macro_rules! check {
+        ($real:ty) => {{
+            let mut r: [[$real; 2]; 3] = [[0.2, 0.1], [1.3, -0.2], [-0.1, 1.1]];
+            let mut v: [[$real; 2]; 3] = [[0.03, -0.02], [-0.01, 0.04], [0.02, 0.01]];
+            let masses: [$real; 3] = [0.7, 1.3, 2.1];
+            let dt: $real = 0.003;
+            let temperature: $real = 0.04;
+            let friction: $real = 0.2;
+            let c = (-friction * dt).exp();
+            let edges: [(usize, usize, $real, $real); 3] =
+                [(0, 1, 1.7, 0.8), (0, 2, 2.3, 0.9), (1, 2, 1.1, 1.2)];
+            let config = ResolvedRng::new(927, RngMethod::IndexedSplitMix64);
+            let random = IndexedRng::new(config).unwrap();
+            let mut particles = create_template_with::<$real>(2, 3).unwrap();
+            for i in 0..3 {
+                physics_in_parallel::models::set_mass(&mut particles, i, masses[i]).unwrap();
+                let mut columns = particles.particle_columns_mut::<$real>();
+                columns.set_position(i, &r[i]).unwrap();
+                columns.set_velocity(i, &v[i]).unwrap();
+            }
+            let mut network = SpringNetwork::<$real>::new();
+            for &(i, j, k, rest) in &edges {
+                network
+                    .insert((i, j), Spring::new(k, rest, None).unwrap())
+                    .unwrap();
+            }
+            let mut thermostat = LangevinThermostat::new(
+                temperature,
+                friction,
+                config,
+                ParticleSelection::AliveOnly,
+            )
+            .unwrap();
+            for step in 0..512 {
+                let mut a = [[0.0 as $real; 2]; 3];
+                for &(i, j, k, rest) in &edges {
+                    let dx = r[i][0] - r[j][0];
+                    let dy = r[i][1] - r[j][1];
+                    let length = (dx * dx + dy * dy).sqrt();
+                    let scale = -k * (length - rest) / length;
+                    for axis in 0..2 {
+                        let force = (r[i][axis] - r[j][axis]) * scale;
+                        a[i][axis] += force * (1.0 / masses[i]);
+                        a[j][axis] -= force * (1.0 / masses[j]);
+                    }
+                }
+                for i in 0..3 {
+                    let sigma = (temperature * (1.0 / masses[i]) * (1.0 - c * c).max(0.0)).sqrt();
+                    for axis in 0..2 {
+                        v[i][axis] += a[i][axis] * dt;
+                        r[i][axis] += v[i][axis] * dt;
+                        v[i][axis] = c * v[i][axis]
+                            + sigma
+                                * random.standard_normal_as::<$real>(
+                                    step,
+                                    physics_in_parallel::rng::domains::LANGEVIN_NORMAL,
+                                    i as u64,
+                                    axis as u64,
+                                );
+                    }
+                }
+                particles
+                    .particle_columns_mut::<$real>()
+                    .clear_acceleration()
+                    .unwrap();
+                network
+                    .apply(&mut particles, ParticleSelection::AliveOnly)
+                    .unwrap();
+                SemiImplicitEuler.apply(&mut particles, dt).unwrap();
+                thermostat.apply(&mut particles, dt).unwrap();
+                let columns = particles.particle_columns::<$real>();
+                assert_eq!(
+                    columns
+                        .positions()
+                        .unwrap()
+                        .values()
+                        .map(<$real>::to_bits)
+                        .collect::<Vec<_>>(),
+                    r.iter().flatten().map(|x| x.to_bits()).collect::<Vec<_>>(),
+                    "position step {step}"
+                );
+                assert_eq!(
+                    columns
+                        .velocities()
+                        .unwrap()
+                        .values()
+                        .map(<$real>::to_bits)
+                        .collect::<Vec<_>>(),
+                    v.iter().flatten().map(|x| x.to_bits()).collect::<Vec<_>>(),
+                    "velocity step {step}"
+                );
+            }
+            assert_eq!(thermostat.step_counter(), 512);
+        }};
+    }
+    check!(f32);
+    check!(f64);
+}
+
+#[test]
 fn converted_graph_rebuilds_a_native_reduction_without_changing_source() {
     let graph = NeighborGraph::new(3, [([0, 1], 0.25_f64), ([1, 2], 0.75)]).unwrap();
     let single = graph.try_clone_as::<f32>().unwrap();

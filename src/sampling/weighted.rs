@@ -112,6 +112,55 @@ impl DynamicWeightedIndex {
         Ok(())
     }
 
+    /// Moves an exact amount between two items without changing the total.
+    ///
+    /// Both indices and the source balance are checked before mutation. Invalid
+    /// requests leave the index unchanged. A transfer to the same item is a
+    /// no-op after validation. Shared Fenwick ancestors need no update because
+    /// their net change is zero; no intermediate total can overflow.
+    #[inline]
+    pub fn transfer_weight(
+        &mut self,
+        from: usize,
+        to: usize,
+        amount: usize,
+    ) -> Result<(), DynamicWeightedIndexError> {
+        for index in [from, to] {
+            if index >= self.len() {
+                return Err(DynamicWeightedIndexError::IndexOutOfBounds {
+                    index,
+                    len: self.len(),
+                });
+            }
+        }
+        let remaining = self.weights[from].checked_sub(amount).ok_or(
+            DynamicWeightedIndexError::InsufficientWeight {
+                index: from,
+                available: self.weights[from],
+                requested: amount,
+            },
+        )?;
+        if from == to || amount == 0 {
+            return Ok(());
+        }
+        let increased = self.weights[to]
+            .checked_add(amount)
+            .ok_or(DynamicWeightedIndexError::WeightOverflow)?;
+        self.weights[from] = remaining;
+        self.weights[to] = increased;
+        let (mut debit, mut credit) = (from + 1, to + 1);
+        while debit != credit && (debit < self.tree.len() || credit < self.tree.len()) {
+            if debit < credit {
+                self.tree[debit] -= amount;
+                debit += low_bit(debit);
+            } else {
+                self.tree[credit] += amount;
+                credit += low_bit(credit);
+            }
+        }
+        Ok(())
+    }
+
     /// Selects the item containing the zero-based order in the weighted range.
     ///
     /// Returns `None` when `order >= total()`; zero-weight items are never
@@ -183,7 +232,15 @@ fn highest_power_of_two_at_most(value: usize) -> usize {
 pub enum DynamicWeightedIndexError {
     EmptyWeights,
     WeightOverflow,
-    IndexOutOfBounds { index: usize, len: usize },
+    IndexOutOfBounds {
+        index: usize,
+        len: usize,
+    },
+    InsufficientWeight {
+        index: usize,
+        available: usize,
+        requested: usize,
+    },
 }
 
 impl fmt::Display for DynamicWeightedIndexError {
@@ -194,6 +251,14 @@ impl fmt::Display for DynamicWeightedIndexError {
             Self::IndexOutOfBounds { index, len } => {
                 write!(formatter, "weighted index {index} is outside 0..{len}")
             }
+            Self::InsufficientWeight {
+                index,
+                available,
+                requested,
+            } => write!(
+                formatter,
+                "weighted item {index} has {available}, cannot transfer {requested}"
+            ),
         }
     }
 }
@@ -240,6 +305,58 @@ mod tests {
             index.set_weight(item, weight).unwrap();
             assert_matches_linear(&index, &weights);
         }
+    }
+
+    #[test]
+    fn conserved_transfers_match_independent_cumulative_weights() {
+        for len in 1..=17 {
+            let mut weights = vec![3; len];
+            let mut index = DynamicWeightedIndex::new(&weights).unwrap();
+            for step in 0..100 {
+                let from = (step * 11 + 3) % len;
+                let to = (step * 7 + 1) % len;
+                let amount = (step % 5).min(weights[from]);
+                weights[from] -= amount;
+                weights[to] += amount;
+                index.transfer_weight(from, to, amount).unwrap();
+                assert_matches_linear(&index, &weights);
+                for excluded in 0..len {
+                    let mut filtered = weights.clone();
+                    filtered[excluded] = 0;
+                    for order in 0..=filtered.iter().sum() {
+                        assert_eq!(
+                            index.select_excluding(order, excluded),
+                            linear_select(&filtered, order)
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn rejected_transfers_are_transactional() {
+        let mut index = DynamicWeightedIndex::new(&[2, 3]).unwrap();
+        let before = index.clone();
+        for (from, to, amount) in [(2, 0, 1), (0, 2, 1), (0, 1, 3), (0, 0, 3)] {
+            assert!(index.transfer_weight(from, to, amount).is_err());
+            assert_eq!(index, before);
+        }
+    }
+
+    #[test]
+    fn full_capacity_transfers_preserve_total_without_transient_overflow() {
+        let mut index = DynamicWeightedIndex::new(&[usize::MAX, 0, 0]).unwrap();
+        index.transfer_weight(0, 2, usize::MAX).unwrap();
+        assert_eq!(index.total(), usize::MAX);
+        assert_eq!(index.select(0), Some(2));
+        assert_eq!(index.select(usize::MAX - 1), Some(2));
+        index.transfer_weight(2, 1, 1).unwrap();
+        assert_eq!(index.select(0), Some(1));
+        assert_eq!(index.select(1), Some(2));
+        assert_eq!(index.select(usize::MAX - 1), Some(2));
+        index.transfer_weight(2, 2, usize::MAX - 1).unwrap();
+        assert_eq!(index.total(), usize::MAX);
     }
 
     #[test]

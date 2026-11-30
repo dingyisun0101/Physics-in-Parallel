@@ -1,5 +1,10 @@
 # Native representation and conversion qualification
 
+The follow-up [downstream exactness and performance audit](DOWNSTREAM-QUALIFICATION.md)
+records the agreed per-precision exactness contract, longer complete trajectories,
+application update timings and explicit cast costs. The measurements below remain
+the original representation qualification.
+
 Numerical source: PiP `a0f7e707068681a81a961293256ea200960a0621`, branch
 `codex/scalar-preparation-test`. Downstreams use `codex/pip-primitives-test`:
 OmniFluid `0ada2b8`, DSES `333f967`, fandong `296e19b`.
