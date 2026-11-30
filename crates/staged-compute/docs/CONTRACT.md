@@ -1,7 +1,7 @@
 # staged-compute contract
 
-Status: approved phased scope; implementation in progress. No release or
-performance qualification is claimed.
+Status: all five CPU implementation phases passed on coordinated test branches.
+No release, GPU, performance or stress qualification is claimed.
 
 This engineering component supplies reusable computation descriptions, typed
 inputs, one-time binding, independent initialized instances, checked execution
@@ -31,3 +31,32 @@ Approved phases: (1) a real CPU vertical path, (2) composition and deferred inpu
 (3) retained execution, (4) resources and Workflow integration, (5) CPU acceptance.
 Each phase receives basic checks followed by its external-consumer integration
 test. Performance and stress testing require their separate approval gates.
+
+
+The application-owned Workflow bridge declares `ComputeRequirement::ExclusiveCpu`
+and retains its opaque `CpuAllocation` in a `ResourceLease` implementation. Both
+crates remain independent: staged-compute has no Workflow dependency; Workflow has
+no staged or CubeCL dependency. Only the integration consumer composes them.
+Workflow reserves the whole process-visible CPU capacity, invokes backend-managed
+units directly and keeps reservation reporting truthful through the last token.
+GPU admission and optional math-owned serialization remain future work.
+
+A successful `prepare` validates requirements and constructs bound execution
+recipes. CubeCL can still compile a kernel on first dispatch; preparation does
+not promise an eager LLVM compilation or a warmed cache. Owned input is already
+realized host data; deferred input retains a loader and performs no source read
+until initialization. File formats, typed decoding and reproducible input capture
+belong to the input owner and Workflow, never to compute.
+
+The supported extension is trusted library code. Primitive authors must declare
+all authoritative buffers and uphold kernel bounds, representation and aliasing
+rules. The scoped unsafe launch callback cannot retain upstream clients/handles
+or submit work after returning. Callbacks must not recursively enter execution
+or block waiting for another thread to enter the same CPU arena. Host<T> requires
+independent mutable data under Clone; sharing immutable data is permitted.
+
+
+Buffer budgets and `resident_bytes()` count payload bytes (at least one byte for
+an empty raw allocation), once per allocation across aliases. They exclude
+upstream alignment, allocator caches, host observations, JIT memory and stacks.
+They cannot establish a hard process-memory or physical-RAM bound.

@@ -3,6 +3,49 @@
 //! The CPU implementation uses CubeCL. Mathematical domains and physical models
 //! belong to consuming crates. This package is under phased implementation; see
 //! its contract and qualification documents before relying on a capability.
+//!
+//! A definition retains a recipe; preparation fixes its resources and policies;
+//! initialization creates independent live values. Host input needs no numeric
+//! representation policy from this crate:
+//!
+//! ```
+//! use staged_compute::{Context, Definition, Host, Input, Result};
+//! fn launch(context: &Context) -> Result<Vec<f32>> {
+//!     let definition = Definition::input(Input::owned(Host::new(vec![1.0_f32, 2.0])));
+//!     let prepared = definition.prepare(context)?;
+//!     let first = prepared.initialize()?;
+//!     let second = prepared.initialize()?;
+//!     assert_eq!(first.observe()?, second.observe()?);
+//!     first.observe()
+//! }
+//! ```
+//!
+//! Live instances cannot be cloned into aliases of mutable state. Reuse their
+//! prepared recipe to initialize another object:
+//!
+//! ```compile_fail
+//! use staged_compute::{Host, Instance};
+//! fn alias(instance: Instance<Host<Vec<f32>>>) {
+//!     let second = instance.clone();
+//! }
+//! ```
+//!
+//! Stateless instances do not expose retained transitions. A definition must
+//! explicitly supply a transition through `with_transition`:
+//!
+//! ```compile_fail
+//! use staged_compute::{Host, Instance};
+//! fn step(mut instance: Instance<Host<Vec<f32>>>) {
+//!     instance.execute().unwrap();
+//! }
+//! ```
+//!
+//! Implementation owners are private; primitive authors use the selected public
+//! `KernelContext`, `Buffer`, `Operation` and `Transition` contracts:
+//!
+//! ```compile_fail
+//! use staged_compute::backend;
+//! ```
 
 mod backend;
 mod definition;

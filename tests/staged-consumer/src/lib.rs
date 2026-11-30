@@ -7,7 +7,13 @@ pub use fixture::{Increment, Precision, Series, SeriesSpec, Upload};
 mod step;
 pub use step::AddOne;
 #[cfg(test)]
+mod resources;
+#[cfg(test)]
 mod retained;
+#[cfg(feature = "workflow")]
+mod workflow;
+#[cfg(feature = "workflow")]
+pub use workflow::run_workflow;
 
 #[cfg(test)]
 mod tests {

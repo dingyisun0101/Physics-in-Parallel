@@ -198,9 +198,8 @@ utilities such as [petgraph](https://docs.rs/petgraph/latest/petgraph/algo/fn.to
 and GPU parallel kernel implementations, compilation, buffers and execution.
 Hardware-specific specializations may differ; one programming model does not
 establish equal performance on every target. Existing native Rust kernels and
-frozen outputs remain qualification references. An optional native compatibility
-path can reuse a caller's [Rayon pool](https://docs.rs/rayon/latest/rayon/struct.ThreadPool.html),
-but Rayon is not an architectural requirement of the staged stack.
+frozen outputs remain qualification references. The new parallel stack uses
+CubeCL; Rayon remains a concern of independent existing Workflow workloads.
 
 CubeCL CPU compilation/launch cost, steady-state performance and operation/type
 coverage still require qualification. The reviewed 0.11.4
@@ -208,9 +207,10 @@ coverage still require qualification. The reviewed 0.11.4
 does not list i128/u128, so full scalar coverage cannot be claimed for its parallel
 backend without additional implementation. Direct Rust scalar support remains
 independent. CubeCL's CPU runtime has its own global kernel worker pool and LLVM
-JIT. Workflow accommodates that ownership through the proposed resource contract
-below; its current Rayon allocation is not applied to CubeCL workers. This target
-selection adds no backend dependency to current production manifests.
+JIT. The coordinated test branches implement exclusive CPU admission through
+Workflow without applying its Rayon allocation to CubeCL workers. Production
+PiP numerical dependencies remain unchanged; the new compute package enables
+CubeCL only with its cpu feature.
 
 [Burn Fusion](https://burn.dev/books/burn/advanced/backend-extension/) and
 [Polars LazyFrame](https://docs.pola.rs/api/rust/dev/polars_lazy/index.html) are useful
@@ -286,7 +286,7 @@ contract and client-only builds.
 | --- | --- | --- |
 | CubeCL CPU (staged target) | CubeCL's process-wide compiled-kernel pool | Shared backend resource; no task-private resizing or caller-pool injection in the reviewed 0.11.4 API |
 | CubeCL CUDA (staged target) | Backend device/streams plus declared host work | Device admission and buffer-aware completion, with host CPU work accounted separately |
-| Native compatibility / other Workflow workloads | Workflow's task-private Rayon pool | Existing fixed allocation, or safe-boundary resizing for units that declare thread-count invariance |
+| Existing native Workflow workloads | Workflow's task-private Rayon pool | Existing fixed allocation, or safe-boundary resizing for units that declare thread-count invariance |
 
 CubeCL's pool is a compiled-kernel scheduler, not a general Rust closure executor.
 Its dispatcher starts workers for the active CPU set and can grow when a kernel's
@@ -309,8 +309,10 @@ The target Workflow resource request therefore describes CPU capacity, backend
 sharing/exclusivity and, for GPUs, device identity and declared memory needs.
 Provider capabilities determine which limits can actually be enforced. Reports
 distinguish reserved capacity, active tasks and worker counts; they must not label
-every CubeCL task as owning its own full pool. These resource requests/adapters
-are proposed changes, not APIs supplied by Workflow 0.18.1.
+every CubeCL task as owning its own full pool. The coordinated test branches
+implement `ExecutionUnit::COMPUTE`, `ComputeRequirement::ExclusiveCpu` and an
+opaque `CpuAllocation` lifetime token. GPU resource requests remain a proposal;
+they are not part of the released Workflow 0.18.1 API.
 
 Users select the execution backend once in launch options. Workflow resolves its
 provider and resource lease automatically; model code retains initialize/step

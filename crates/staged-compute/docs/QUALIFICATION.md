@@ -20,7 +20,7 @@ Commands use an isolated reusable Cargo home/target beneath target/ with four
 build jobs and one integration-test thread. Detailed logs are under
 `target/staged-qualification/phase1/`; the versioned report records their hashes.
 
-Phases 4–5 remain pending. No performance or stress qualification is claimed.
+No performance or stress qualification is claimed.
 
 ## Phase 2 — Composition and deferred inputs
 
@@ -57,3 +57,67 @@ and explicit nested-scope rejection instead of same-thread deadlock.
 Per-element arithmetic remains in CubeCL kernels. No performance measurements or
 GPU execution occurred. StatefulDefinition/PreparedState/StatefulInstance make the
 retained capability explicit; ordinary code infers these types from with_transition.
+
+
+## Phase 4 — Resources and Scientific-Workflow
+
+Implemented backend-neutral exclusive CPU admission in Workflow and an opaque
+CPU token retained through the last backend owner. Backend-managed unit calls
+bypass Rayon. Admission and reporting remain reserved if a resident object
+outlives its task host. Study rejects partial process-CPU budgets before any
+initialization. The application adapter is the only place that composes the two
+crates; neither library imports the other's types.
+
+Four core tests, sixteen public CPU consumer tests and four real engine/socket/
+artifact integration tests passed. The engine runs two independent tasks in each
+precision, records independent host snapshots at iterations 0/2/4/5, reads them
+through verified artifact APIs, rejects unsupported admission without output,
+retains the last successful observation after failure without a success receipt,
+and cancels after observed retained progress. Two additional resource cases cover
+buffer budget exhaustion/recovery, foreign-context rejection and a buffer alias
+retaining admission after its context drops. Ownership identity remains alive
+through all surviving buffers.
+
+The example adapter intentionally batches two arithmetic transitions per Workflow
+observation boundary. It does not implement future math-owned GPU serialization.
+Memory accounting counts live payload bytes, excluding upstream alignment,
+allocator caches, host snapshots and compiler/process memory. Provider regression
+uses a local Drive API emulator, not a live account. Performance/stress/GPU tests
+remain outside this round.
+
+
+## Phase 5 — Independent CPU acceptance
+
+All five CPU phases passed. The final pinned external consumer passed 28 core,
+public CPU, engine and documentation checks, with f32 automatic admission and
+f64 isolated admission. Partial isolated requests are rejected before launch.
+The direct package has zero default dependencies; its CPU graph excludes Rayon,
+CUDA/HIP/WGPU, Workflow and PiP. Client/protocol/dashboard Workflow selections
+also exclude the numerical/execution stack. Optional GPU entries in Cargo.lock
+are dependency-resolution facts, not compiled GPU runtimes.
+
+Cargo packaged and verified staged-compute independently. A separate consumer
+compiled the unpacked archive with cpu enabled and ran both representations,
+independent instances, four retained transitions, independent observations and
+buffer release. Its Rust source, original manifest and license matched the
+workspace source exactly. No sibling checkout is required by the pinned consumer.
+
+All 156 existing PiP tests including documentation passed; all 19 frozen baseline
+assets verified without rebuilding or executing old implementations. Existing
+PiP numerical source and every prior registry dependency version remain intact.
+Workflow acceptance passed 184 workspace tests including documentation, two
+additional captured NumPy cases, 49 Python tests, 16 socket/campaign tests, four
+TLS storage-emulator cases and the captured nested-Python pipeline. Native Drive
+was tested with a local API emulator. No live provider account was used.
+
+Strict Clippy, formatting, Rustdoc, documentation links, the complete Workflow
+feature matrix and package inventory passed. Reusable LLVM/CPU dependencies are
+kept in one ignored cache; disposable environments, wheel output, test executables
+and incremental build state are removed after acceptance. Versioned JSON reports
+retain source identity and log hashes.
+
+This qualifies computation machinery and test-owned arithmetic. Mathematical
+objects, numeric-domain defaults, conversion semantics, physical models and their
+optional checkpoint serialization remain with their future owning crates. No
+CUDA, performance or stress qualification is claimed; buffer budgets count payload
+bytes and do not establish a hard process-memory bound.

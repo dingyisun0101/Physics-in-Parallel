@@ -104,14 +104,18 @@ impl Context {
         &self.inner.resources
     }
 
-    /// Returns bytes currently owned by staged resident buffer allocations.
+    /// Returns charged payload bytes of live staged resident buffer allocations.
+    ///
+    /// This excludes upstream allocation overhead, caches and host observations.
     pub fn resident_bytes(&self) -> usize {
         self.inner.memory.used.load(Ordering::Acquire)
     }
 
     /// Returns a process-local identity used only for buffer ownership validation.
     pub(crate) fn identity(&self) -> usize {
-        Arc::as_ptr(&self.inner) as usize
+        // Every buffer retains this accounting allocation. Its address cannot
+        // be reused while a buffer survives the context that created it.
+        Arc::as_ptr(&self.inner.memory) as usize
     }
 
     /// Runs one bounded backend scope and drains pending work even after failure.

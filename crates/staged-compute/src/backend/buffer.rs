@@ -6,7 +6,7 @@ use std::sync::{
     atomic::{AtomicUsize, Ordering},
 };
 
-/// Shared accounting for actual staged-owned buffer allocations.
+/// Shared payload-byte accounting for live staged-owned buffer allocations.
 pub(crate) struct Memory {
     /// Current allocated bytes; decremented when the last buffer alias drops.
     pub(crate) used: AtomicUsize,

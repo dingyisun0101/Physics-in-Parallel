@@ -1,7 +1,7 @@
 # staged-compute
 
 Deferred definitions and checked reusable execution, with an optional CubeCL CPU
-backend. The package is under phased implementation and is not published.
+backend. All five CPU implementation phases passed on a test branch; the crate is not published.
 
 Public APIs are selected crate-root exports. Mathematical precision rules and
 physical models belong to consuming libraries. No numeric domain, Serde, Rayon or
@@ -18,11 +18,25 @@ snapshot. There is no mutable dtype/backend setter and no Instance Clone.
 
 CPU execution needs the `cpu` feature and an exclusive allocation of the entire
 CPU set visible to the process. Caller/Workflow resource admission remains
-external. Optional memory limits cover staged-owned buffers, not LLVM, CubeCL
-caches, worker stacks or the complete process.
+external. Optional buffer budgets count live payload bytes, excluding upstream alignment,
+allocator caches, host observations, LLVM, worker stacks and the complete process.
 
 A definition can declare a retained transition with `with_transition`. Its
 initialized StatefulInstance exposes `execute`, `observe` and completed-step
 metadata. A failed transition poisons that instance; snapshots and independent
 launches remain unaffected. Source and transition policies bind together before
 initialization. Mathematical clocks and update laws remain with their owner.
+
+
+The ordinary lifecycle is `definition.initialize(&context)?` followed by
+`instance.observe()?`. Repeated launches use `definition.prepare(&context)?` and
+`prepared.initialize()?`. A retained definition adds `.with_transition(step)` and
+its live instance uses `.execute()?`; the semantic owner defines that step.
+Explicit policies use `prepare_with` / `initialize_with` and `Bindings` once.
+The compute crate supplies no numeric-domain defaults or implicit type conversion.
+
+With Workflow, an application unit declares `ComputeRequirement::ExclusiveCpu`,
+retains its `CpuAllocation` in the context's resource lease, and owns observations.
+The optional external integration fixture demonstrates two resident transitions
+per independent host observation. It uses Workflow's verified artifact reader for
+recordings; no device handle is serialized as a checkpoint.

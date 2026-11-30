@@ -15,7 +15,7 @@ pub trait ResourceLease: Send + Sync + 'static {}
 pub struct CpuResources {
     /// Capacity reserved by the external resource authority.
     capacity: usize,
-    /// Optional maximum bytes simultaneously owned by staged buffer allocations.
+    /// Optional maximum accounted payload bytes in live staged buffers.
     memory_bytes: Option<usize>,
 }
 
@@ -48,9 +48,11 @@ impl CpuResources {
         Ok(available)
     }
 
-    /// Limits staged-owned resident buffer bytes, including retained snapshots.
+    /// Limits accounted payload bytes of live staged buffer allocations.
     ///
-    /// CubeCL/compiler caches and worker stacks are outside this buffer budget.
+    /// Empty raw buffers are charged one byte. Upstream allocation alignment,
+    /// cached capacity, host snapshots, compiler memory and worker stacks are
+    /// outside this budget; it is not a bound on process memory usage.
     pub fn with_memory_limit(mut self, bytes: usize) -> Self {
         self.memory_bytes = Some(bytes);
         self

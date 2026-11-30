@@ -21,6 +21,10 @@ pub trait Value: Send + Sync + 'static {
 }
 
 /// Explicitly supplied host input; it does not imply GPU portability of `T`.
+///
+/// `T::clone` must produce independent mutable data or share only immutable
+/// data. Rust's `Clone` bound cannot enforce this semantic requirement; a shared
+/// mutex or other interior-mutable alias does not satisfy independent snapshots.
 #[derive(Clone, Debug)]
 pub struct Host<T: Clone + Send + Sync + 'static> {
     /// Caller-owned data cloned only when an independent launch is initialized.

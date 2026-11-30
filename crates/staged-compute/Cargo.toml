@@ -5,6 +5,9 @@ edition = "2024"
 rust-version = "1.97"
 description = "Deferred definitions and reusable execution over CubeCL"
 license = "MIT"
+readme = "README.md"
+repository = "https://github.com/dingyisun0101/Physics-in-Parallel"
+include = ["src/**", "docs/**", "README.md", "LICENSE", "Cargo.toml"]
 publish = false
 
 [features]

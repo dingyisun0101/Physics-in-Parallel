@@ -1,0 +1,260 @@
+//! Real engine/socket/storage integration through public consumer APIs.
+
+use scientific_workflow::{
+    RunHandle,
+    client::Outcome,
+    persistence::{JsonPayloadDecoderRegistry, StoredStateSeriesReader},
+};
+use serde_json::{Value, json};
+use std::{
+    fs,
+    path::PathBuf,
+    process::Command,
+    time::{Duration, Instant},
+};
+
+struct Project {
+    root: tempfile::TempDir,
+    input: PathBuf,
+}
+impl Project {
+    fn new(constants: Value, budget: usize, tasks: usize) -> Self {
+        let root = tempfile::tempdir().unwrap();
+        let input = root.path().join("input");
+        fs::create_dir_all(input.join("wf_configs")).unwrap();
+        let study = json!({"workflow_schema":2,"phases":{"simulate":{"max_concurrency":2,"tasks":(0..tasks).map(|_|json!({"execution_unit":"staged-series", "timeout_ms":15000})).collect::<Vec<_>>()}}});
+        let runtime = json!({"threads":budget,"compute":{"mode":"auto"},"interface":"headless", "persistence":{"chunk_target_mb":1,"queue_capacity_mb":2}, "storage":{"backend":"filesystem","root":root.path().join("results")},"workspace":{"root":root.path().join("work"),"max_bytes":2_000_000_000_u64}});
+        for (name, value) in [
+            ("study", study),
+            ("runtime", runtime),
+            ("parameters", json!({"staged-series":constants})),
+        ] {
+            fs::write(
+                input.join(format!("wf_configs/{name}.json")),
+                serde_json::to_vec(&value).unwrap(),
+            )
+            .unwrap();
+        }
+        Self { root, input }
+    }
+    fn isolated(&self, threads: usize) {
+        let config = self.input.join("wf_configs");
+        let mut runtime: Value =
+            serde_json::from_slice(&fs::read(config.join("runtime.json")).unwrap()).unwrap();
+        runtime["compute"]["mode"] = "isolated".into();
+        let mut study: Value =
+            serde_json::from_slice(&fs::read(config.join("study.json")).unwrap()).unwrap();
+        for task in study["phases"]["simulate"]["tasks"].as_array_mut().unwrap() {
+            task["resources"] = json!({"threads":threads});
+        }
+        fs::write(
+            config.join("runtime.json"),
+            serde_json::to_vec(&runtime).unwrap(),
+        )
+        .unwrap();
+        fs::write(
+            config.join("study.json"),
+            serde_json::to_vec(&study).unwrap(),
+        )
+        .unwrap();
+    }
+
+    fn start(&self) -> RunHandle {
+        let output = Command::new(env!("CARGO_BIN_EXE_staged-workflow"))
+            .args(["--workflow-start"])
+            .arg(&self.input)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        serde_json::from_slice(&output.stdout).unwrap()
+    }
+}
+
+fn wait(handle: &RunHandle) -> scientific_workflow::client::Status {
+    let deadline = Instant::now() + Duration::from_secs(45);
+    loop {
+        let status = match handle.client().and_then(|c| c.status()) {
+            Ok(status) => status,
+            Err(_) => serde_json::from_slice(
+                &fs::read(handle.workspace.join("records/status.json")).unwrap(),
+            )
+            .unwrap(),
+        };
+        if status.outcome.terminal() {
+            return status;
+        }
+        if Instant::now() >= deadline {
+            let _ = handle.client().and_then(|c| c.cancel());
+            panic!("CPU integration exceeded its bounded completion deadline");
+        }
+        std::thread::sleep(Duration::from_millis(15));
+    }
+}
+
+fn recordings(handle: &RunHandle) -> Vec<scientific_workflow::artifact::ArtifactSet> {
+    let archive = scientific_workflow::open_run(&handle.storage, &handle.run_id).unwrap();
+    archive
+        .manifest()
+        .artifacts
+        .keys()
+        .filter_map(|key| key.strip_suffix("/metadata.json"))
+        .map(|prefix| {
+            scientific_workflow::artifact::ArtifactSet::new(archive.clone(), prefix).unwrap()
+        })
+        .collect()
+}
+
+#[test]
+fn workflow_executes_and_verifies_two_independent_cpu_tasks_in_each_precision() {
+    for double in [false, true] {
+        let project = Project::new(
+            json!({"initial":[0.0,-2.0,7.0],"steps":5,"double":double}),
+            std::thread::available_parallelism().unwrap().get(),
+            2,
+        );
+        if double {
+            project.isolated(std::thread::available_parallelism().unwrap().get());
+        }
+        let authored = fs::read(project.input.join("wf_configs/parameters.json")).unwrap();
+        let handle = project.start();
+        let status = wait(&handle);
+        assert_eq!(status.outcome, Outcome::Completed, "{status:?}");
+        let paths = recordings(&handle);
+        assert_eq!(paths.len(), 2);
+        for path in paths {
+            let metadata: Value =
+                serde_json::from_reader(path.reader("metadata.json").unwrap()).unwrap();
+            assert_eq!(
+                metadata["user_metadata"]["workflow"]["compute"]["resource"],
+                "exclusive_cpu"
+            );
+            let decoders = JsonPayloadDecoderRegistry::new()
+                .with_json_field::<Vec<f64>>("values")
+                .unwrap();
+            let series = StoredStateSeriesReader::from_artifacts(path, decoders)
+                .unwrap()
+                .read_stream_as_state_series("state")
+                .unwrap();
+            assert_eq!(
+                series
+                    .iter()
+                    .map(|s| s.time().iteration())
+                    .collect::<Vec<_>>(),
+                vec![0, 2, 4, 5]
+            );
+            for state in series.iter() {
+                let step = state.time().iteration() as f64;
+                assert_eq!(
+                    *state.payload::<Vec<f64>>("values").unwrap(),
+                    vec![step, -2.0 + step, 7.0 + step]
+                );
+            }
+        }
+        assert_eq!(
+            fs::read(project.input.join("wf_configs/parameters.json")).unwrap(),
+            authored
+        );
+    }
+}
+
+#[test]
+fn workflow_rejects_partial_cpu_admission_without_initializing_or_creating_outputs() {
+    let capacity = std::thread::available_parallelism().unwrap().get();
+    let project = Project::new(json!({"initial":[1.0],"steps":1}), capacity + 1, 1);
+    let output = Command::new(env!("CARGO_BIN_EXE_staged-workflow"))
+        .arg("--workflow-check")
+        .arg(&project.input)
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    assert!(
+        String::from_utf8_lossy(&output.stderr).contains("requires all"),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(!project.root.path().join("results").exists());
+    assert!(!project.root.path().join("work").exists());
+    if capacity > 1 {
+        let isolated = Project::new(json!({"initial":[1.0],"steps":1}), capacity, 1);
+        isolated.isolated(capacity - 1);
+        let output = Command::new(env!("CARGO_BIN_EXE_staged-workflow"))
+            .arg("--workflow-check")
+            .arg(&isolated.input)
+            .output()
+            .unwrap();
+        assert!(!output.status.success());
+        assert!(String::from_utf8_lossy(&output.stderr).contains("requires all"));
+        assert!(!isolated.root.path().join("results").exists());
+    }
+}
+
+#[test]
+fn workflow_failure_keeps_last_successful_observation_and_no_success_receipt() {
+    let project = Project::new(
+        json!({"initial":[1.0],"steps":5,"fail_at":3}),
+        std::thread::available_parallelism().unwrap().get(),
+        1,
+    );
+    let handle = project.start();
+    assert_eq!(wait(&handle).outcome, Outcome::Failed);
+    let paths = recordings(&handle);
+    assert_eq!(paths.len(), 1);
+    let metadata: Value =
+        serde_json::from_reader(paths[0].reader("metadata.json").unwrap()).unwrap();
+    assert_eq!(metadata["status"]["state"], "failed");
+    assert_eq!(
+        metadata["streams"][0]["chunks"]
+            .as_array()
+            .unwrap()
+            .last()
+            .unwrap()["last_iteration"],
+        2,
+        "{metadata}"
+    );
+    let archive = scientific_workflow::open_run(&handle.storage, &handle.run_id).unwrap();
+    assert!(
+        !archive
+            .manifest()
+            .artifacts
+            .keys()
+            .any(|key| key.ends_with("workflow-result.json"))
+    );
+}
+
+#[test]
+fn workflow_cancels_between_bounded_retained_transitions() {
+    let project = Project::new(
+        json!({"initial":[1.0],"steps":10_000_000}),
+        std::thread::available_parallelism().unwrap().get(),
+        1,
+    );
+    let handle = project.start();
+    let client = handle.client().unwrap();
+    let deadline = Instant::now() + Duration::from_secs(10);
+    let mut advanced = false;
+    while Instant::now() < deadline {
+        let status = client.status().unwrap();
+        if status
+            .tasks
+            .values()
+            .any(|task| task["iteration"].as_u64().is_some_and(|step| step > 0))
+        {
+            advanced = true;
+            break;
+        }
+        if status.outcome.terminal() {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    client.cancel().unwrap();
+    assert_eq!(wait(&handle).outcome, Outcome::Cancelled);
+    assert!(
+        advanced,
+        "cancellation must follow a real retained transition"
+    );
+}

@@ -1,0 +1,26 @@
+{
+  "phase": 4,
+  "status": "CPU resource and real Workflow integration passed",
+  "at_utc": "2026-11-30T06:05:02.265458+00:00",
+  "base_revision": "59b8e13598ba89573620c787389c7971550a8f65",
+  "core_unit_tests_passed": 4,
+  "public_cpu_tests_passed": 16,
+  "workflow_engine_tests_passed": 4,
+  "api_doc_tests_passed": 4,
+  "precisions": [
+    "f32",
+    "f64"
+  ],
+  "gpu_execution": false,
+  "performance_measured": false,
+  "provider": "local Drive emulator only",
+  "log_sha256": {
+    "basic": "720e80f9c3b56cdc4bdd73a900d0f6672f84063da35d7b2ba4bef20e02216516",
+    "consumer-integration": "813c28b9c541c62fd4e7af56f3cc0c07522d15ef6872bffc988c3aca7f6fd146",
+    "workflow-regression": "de9a37ea60cace4157af4ebbd0ecd2a1255d8975dd00a4f11642772b562b768b"
+  },
+  "workflow_revision": "85fc7b2f4e7d8c70ed27d14877e6c92cd09fa309",
+  "workflow_unit_tests_passed": 159,
+  "workflow_public_tests_passed": 18,
+  "workflow_doc_tests_passed": 3
+}
