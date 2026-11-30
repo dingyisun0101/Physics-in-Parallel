@@ -3,6 +3,11 @@
 Deferred definitions and checked reusable execution, with optional CPU and CUDA
 backends. All five CPU implementation phases passed on a test branch; the crate is not published.
 
+The staged family follows [intention-revealing interface design](../../docs/DESIGN-PHILOSOPHY.md),
+using precise vocabulary for binding, initialization, execution and device
+placement. The [planned math API](../../docs/STAGED-MATH.md) adds mathematical
+domains and explicit result destinations above this compute foundation.
+
 Separate [CPU performance measurements](docs/PERFORMANCE.md) retain raw samples,
 lifecycle costs and native references. They show workload-dependent throughput
 and fixed dispatch overhead. The [scoped-native follow-up](docs/CPU-NATIVE-POOL.md)

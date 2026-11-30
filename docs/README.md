@@ -16,6 +16,16 @@ scopes; [downstream excerpts](DOWNSTREAM-REVIEW.md) show the consumer contracts.
 The next round adds [extracted numerical primitives](PRIMITIVES.md) and
 [actual downstream migrations](PRIMITIVE-MIGRATION-REVIEW.md).
 
+## Staged family design
+
+- [Design philosophy and naming vocabulary](DESIGN-PHILOSOPHY.md): intention-revealing interfaces and explicit result destinations.
+- [Math layers, planned API and remaining decisions](STAGED-MATH.md).
+- [Complete target architecture](TARGET-ARCHITECTURE.md).
+- [Implemented CPU/mixed compute foundation](../crates/staged-compute/docs/GPU.md) and [GPU qualification](../crates/staged-compute/docs/GPU-QUALIFICATION.md).
+
+The new math API is planned. Its examples are design sketches; the existing PiP
+guides and compute documentation identify their implemented APIs separately.
+
 ## Numbered learning path
 
 1. [Overview](guide/1-overview.md)

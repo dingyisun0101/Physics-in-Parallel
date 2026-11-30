@@ -27,6 +27,11 @@ and keeps every public layer directly usable, including
 [scalar-only calculations](examples/scalar_only.rs). See the
 [layer boundaries](docs/LAYERS.md) and [downstream core code](docs/DOWNSTREAM-REVIEW.md).
 
+The staged family follows [intention-revealing interface design](docs/DESIGN-PHILOSOPHY.md):
+explicit names, established mathematical terms and clarity at the point of use.
+The [staged-math design](docs/STAGED-MATH.md) records its agreed layers, planned
+method grammar and remaining contract decisions.
+
 [See a complete simulation](https://github.com/dingyisun0101/Physics-in-Parallel/blob/v4.2.0-alpha/docs/guide/3-first-simulation.md) ·
 [Explore the API](https://docs.rs/physics_in_parallel/4.2.0-alpha/physics_in_parallel/) ·
 [Browse examples](https://github.com/dingyisun0101/Physics-in-Parallel/blob/v4.2.0-alpha/docs/EXAMPLES.md)

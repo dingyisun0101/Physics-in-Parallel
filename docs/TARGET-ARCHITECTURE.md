@@ -5,6 +5,13 @@ initialization plan. These are desired contracts, not APIs already implemented
 or a sequence of intermediate migrations. Numerical baselines are retained
 separately.
 
+The [design philosophy](DESIGN-PHILOSOPHY.md) records the agreed naming principles.
+The [math design](STAGED-MATH.md) records the approved internal layers, explicit
+result-destination grammar and remaining public-contract decisions. The
+[compute qualification](../crates/staged-compute/docs/GPU-QUALIFICATION.md) records
+the implemented CPU/mixed foundation; math and physics package extraction remain
+target work.
+
 ## Organizing principle
 
 Scalars, tensors, graphs and physical models contribute values and operations to
@@ -65,15 +72,19 @@ existing internals.
 ## Mathematical meaning
 
 Ordinary definitions carry mathematical domains, shape and constraints, without
-machine-width parameters throughout user code. Integer plus real produces real;
-predicates produce Boolean values; mathematical square root has a real result
-on its admissible domain. Integer square root, rounded division and modular
-arithmetic have explicit semantics. Storage width does not choose the meaning
-of an operation. Existing concrete APIs retain their documented native semantics;
-adopting a new mathematical-domain API must not disguise a changed equation.
+machine-width parameters throughout user code. Operation signatures determine
+their codomains: combining integer and real quantities produces real quantities
+when the explicit codomain constraints permit that operation. Predicates produce
+Boolean values; mathematical square root has a real result on its admissible
+domain. Integer square root, rounded division and modular arithmetic have explicit
+semantics. Storage width does not choose the meaning of an operation. Existing
+concrete APIs retain their documented native semantics; adopting a new
+mathematical-domain API must not disguise a changed equation.
 
-For the new mathematical frontend, integer `/` yields a real expression;
-`floor_div`/Euclidean division explicitly request an integer result. Invalid real
+The new mathematical frontend uses named methods. Scalar division of integer
+quantities has a Real codomain, selected explicitly through
+`write_result_to(NewObject.codomain::<Real>())`. Floor division and Euclidean
+division explicitly request their respective integer results. Invalid real
 square roots report a domain error rather than clamping. Count subtraction has
 an integer result unless nonnegativity is established. Conversions to constrained
 state domains are validated. These rules are independent of int8/int64 or f32/f64.
@@ -122,8 +133,10 @@ requires explicit conversion; checkpoints are never silently rebound.
 ## Composition and effects
 
 The shared protocol supports inputs, operations with explicit dependencies,
-structured objects/multiple outputs, and references. Expression syntax builds
-operations. User functions normally compose known definitions. New primitives
+structured objects/multiple outputs, and references. Explicit destination selection
+and named mathematical methods build operations. Each operation consumes its
+destination adapter, requiring another explicit choice for the next operation.
+User functions normally compose known definitions. New primitives
 declare metadata and provide lowering/native implementations for supported targets.
 
 Initialization dependencies form an acyclic graph. Reusing a handle shares one
