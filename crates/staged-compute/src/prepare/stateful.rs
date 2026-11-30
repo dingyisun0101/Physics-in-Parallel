@@ -39,7 +39,7 @@ impl<T: Value> PreparedState<T> {
                 "transition name must not be empty",
             ));
         }
-        let initial = Prepared::build_with(definition, context, bindings, |requirements| {
+        let mut initial = Prepared::build_with(definition, context, bindings, |requirements| {
             transition
                 .requirements(requirements)
                 .map_err(|error| error.in_operation(&name))
@@ -47,6 +47,7 @@ impl<T: Value> PreparedState<T> {
         let prepared = transition
             .prepare(&initial.preparation_context(), initial.metadata())
             .map_err(|error| error.in_operation(&name))?;
+        initial.include_transition(&prepared.profile);
         Ok(Self {
             initial,
             transition: Arc::new(prepared),
@@ -63,5 +64,9 @@ impl<T: Value> PreparedState<T> {
     /// Borrows the immutable policy shared by initialization and every transition.
     pub fn binding<P: Send + Sync + 'static>(&self) -> Option<&P> {
         self.initial.binding()
+    }
+    /// Reports placement after considering both initialization and retained work.
+    pub fn placement_report(&self) -> &crate::PlacementReport {
+        self.initial.placement_report()
     }
 }

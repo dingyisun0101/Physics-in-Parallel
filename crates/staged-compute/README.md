@@ -1,7 +1,7 @@
 # staged-compute
 
-Deferred definitions and checked reusable execution, with an optional CubeCL CPU
-backend. All five CPU implementation phases passed on a test branch; the crate is not published.
+Deferred definitions and checked reusable execution, with optional CPU and CUDA
+backends. All five CPU implementation phases passed on a test branch; the crate is not published.
 
 Separate [CPU performance measurements](docs/PERFORMANCE.md) retain raw samples,
 lifecycle costs and native references. They show workload-dependent throughput
@@ -62,7 +62,7 @@ its live instance uses `.execute()?`; the semantic owner defines that step.
 Explicit policies use `prepare_with` / `initialize_with` and `Bindings` once.
 The compute crate supplies no numeric-domain defaults or implicit type conversion.
 
-With Workflow, an application unit declares `ComputeRequirement::ExclusiveCpu`,
+With Workflow, an application unit declares `ComputeRequirement::BackendManaged`,
 retains its `CpuAllocation` in the context's resource lease, and owns observations.
 The optional external integration fixture demonstrates two resident transitions
 per independent host observation. It uses Workflow's verified artifact reader for
@@ -75,3 +75,10 @@ consumer model. Its runnable example imports only our APIs. Expert compute owner
 use `ExecutionContext` (the former `Context`) and `Observation<Value>` for selected
 measurements without mandatory whole-value readback. Workflow's registered
 simulation facade provides the reusable execution and recording bridge.
+
+
+[CPU/mixed execution](docs/GPU.md) documents hardware inspection, context setup,
+verification, connected placement, automatic coherent transfers and Workflow GPU
+admission. Existing CPU qualification remains separate from the new GPU evidence.
+The [GPU qualification report](docs/GPU-QUALIFICATION.md) records integrated checks,
+stored-baseline CPU comparisons, measured CUDA latency and remaining limits.

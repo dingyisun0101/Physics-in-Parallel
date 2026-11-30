@@ -20,10 +20,14 @@ impl Transition<Series> for AddOne {
     }
     fn prepare(
         &self,
-        _: &PrepareContext<'_>,
+        context: &PrepareContext<'_>,
         metadata: &SeriesSpec,
     ) -> Result<PreparedTransition<Series>> {
         let spec = metadata.clone();
+        let gpu_group_size = context
+            .gpu_capabilities()
+            .map(|capabilities| capabilities.max_workgroup_size.max(1))
+            .unwrap_or(1);
         let count = u32::try_from(spec.len).map_err(|_| {
             Error::new(
                 Phase::Preparation,
@@ -35,6 +39,11 @@ impl Transition<Series> for AddOne {
                 let Some(buffer) = &value.buffer else {
                     return Ok(());
                 };
+                let group_size = if context.target() == staged_compute::ExecutionTarget::Gpu {
+                    gpu_group_size
+                } else {
+                    1
+                };
                 // Read/write access is deliberately in place. The sole output has
                 // len elements of the fixed precision, every index is guarded, and
                 // no handle or client escapes the enclosing checked scope.
@@ -43,14 +52,14 @@ impl Transition<Series> for AddOne {
                         match spec.precision {
                             Precision::F32 => add_one::launch::<f32>(
                                 client,
-                                CubeCount::Static(count, 1, 1),
-                                CubeDim::new_1d(1),
+                                CubeCount::Static(count.div_ceil(group_size), 1, 1),
+                                CubeDim::new_1d(group_size),
                                 BufferArg::from_raw_parts(outputs[0].clone(), spec.len),
                             ),
                             Precision::F64 => add_one::launch::<f64>(
                                 client,
-                                CubeCount::Static(count, 1, 1),
-                                CubeDim::new_1d(1),
+                                CubeCount::Static(count.div_ceil(group_size), 1, 1),
+                                CubeDim::new_1d(group_size),
                                 BufferArg::from_raw_parts(outputs[0].clone(), spec.len),
                             ),
                         }

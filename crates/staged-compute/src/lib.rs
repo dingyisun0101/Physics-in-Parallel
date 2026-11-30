@@ -1,6 +1,6 @@
 //! Deferred computation definitions and checked, reusable execution.
 //!
-//! The CPU implementation uses CubeCL. Mathematical domains and physical models
+//! CPU and optional CUDA implementations use CubeCL. Mathematical domains and physical models
 //! belong to consuming crates. This package is under phased implementation; see
 //! its contract and qualification documents before relying on a capability.
 //!
@@ -49,11 +49,15 @@
 
 mod backend;
 mod definition;
+mod environment;
 mod error;
 mod execution;
 mod input;
 mod prepare;
 mod resource;
+
+/// This implementation's Cargo package version, for execution provenance.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 pub use backend::{Buffer, HostAllocation};
 /// Scoped native jobs in the same CPU pool used by CubeCL kernels.
@@ -62,10 +66,18 @@ pub use cubecl::cpu::native::Scope as CpuScope;
 pub use definition::{
     Definition, Operation, PreparedOperation, PreparedTransition, StatefulDefinition, Transition,
 };
+pub use environment::{
+    BackendDiagnostic, BackendStatus, ComputeEnvironment, CpuInfo, DeviceId, GpuInfo,
+};
 pub use error::{Error, Phase, Result};
 pub use execution::{
-    ExecutionContext, Host, Instance, KernelContext, Observation, StatefulInstance, Value,
+    BufferAccess, BufferAccessMode, DeviceVerification, ExecutionContext, ExecutionContextBuilder,
+    ExecutionMode, ExecutionReport, ExecutionTarget, Host, Instance, KernelContext, Observation,
+    ObservationExecution, StatefulInstance, TransferReport, Value, VerificationReport,
 };
 pub use input::Input;
 pub use prepare::{Bindings, PrepareContext, Prepared, PreparedState, Requirements};
+pub use prepare::{
+    DeviceCapabilities, ExecutionProfile, ImplementationEstimate, PlacementReport, ScalarFormat,
+};
 pub use resource::{CpuResources, ResourceLease};

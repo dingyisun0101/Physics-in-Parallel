@@ -7,16 +7,18 @@ description = "Deferred definitions and reusable execution over CubeCL"
 license = "MIT"
 readme = "README.md"
 repository = "https://github.com/dingyisun0101/Physics-in-Parallel"
-include = ["src/**", "docs/**", "README.md", "LICENSE", "Cargo.toml"]
+include = ["src/**", "docs/**", "examples/**", "README.md", "LICENSE", "Cargo.toml"]
 publish = false
 
 [features]
 default = []
 cpu = ["dep:cubecl", "cubecl/cpu", "dep:cubecl-environment"]
+cuda = ["cpu", "cubecl/cuda", "dep:cudarc"]
 
 [dependencies]
 cubecl = { version = "=0.11.4", default-features = false, features = ["std"], optional = true }
 cubecl-environment = { version = "=0.11.4", default-features = false, features = ["std"], optional = true }
+cudarc = { version = "=0.19.10", default-features = false, features = ["std", "driver", "fallback-dynamic-loading", "cuda-version-from-build-system", "fallback-latest"], optional = true }
 
 [lints.rust]
 missing_docs = "deny"

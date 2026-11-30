@@ -50,6 +50,9 @@ impl Drop for Reservation {
 pub(crate) struct BufferInner {
     /// Backend context identity; prevents cross-context buffer submission.
     pub(crate) owner: usize,
+    /// Keeps the context identity alive even when the primary reservation is on GPU.
+    #[cfg(feature = "cuda")]
+    pub(crate) _owner: Arc<Memory>,
     /// Logical allocation size in bytes.
     pub(crate) bytes: usize,
     /// Accounting owner retained through every buffer alias.
@@ -57,6 +60,12 @@ pub(crate) struct BufferInner {
     /// CubeCL allocation; no mandatory backend types in definition-only builds.
     #[cfg(feature = "cpu")]
     pub(crate) handle: cubecl::server::Handle,
+    /// Primary physical allocation; logical identity never changes during copying.
+    #[cfg(feature = "cpu")]
+    pub(crate) home: crate::ExecutionTarget,
+    /// Present only for contexts with an eligible accelerator; CPU fast paths skip it.
+    #[cfg(feature = "cuda")]
+    pub(crate) coherence: Option<std::sync::Mutex<super::coherence::Residency>>,
     /// Admission stays active even if a primitive retains a buffer past its plan.
     pub(crate) _lease: Option<Arc<dyn ResourceLease>>,
 }

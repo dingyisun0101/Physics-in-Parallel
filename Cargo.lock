@@ -4024,7 +4024,7 @@ dependencies = [
 [[package]]
 name = "scientific-workflow"
 version = "0.18.1"
-source = "git+https://github.com/dingyisun0101/Scientific-Workflow.git?rev=55e2a6c1b621d7016baaf1b7a14c5d3f24c2754c#55e2a6c1b621d7016baaf1b7a14c5d3f24c2754c"
+source = "git+https://github.com/dingyisun0101/Scientific-Workflow.git?rev=c48994b7625b752d839c3f196e19d41a08d14e04#c48994b7625b752d839c3f196e19d41a08d14e04"
 dependencies = [
  "erased-serde",
  "fs4",
@@ -4043,7 +4043,7 @@ dependencies = [
 [[package]]
 name = "scientific-workflow-macros"
 version = "0.2.2"
-source = "git+https://github.com/dingyisun0101/Scientific-Workflow.git?rev=55e2a6c1b621d7016baaf1b7a14c5d3f24c2754c#55e2a6c1b621d7016baaf1b7a14c5d3f24c2754c"
+source = "git+https://github.com/dingyisun0101/Scientific-Workflow.git?rev=c48994b7625b752d839c3f196e19d41a08d14e04#c48994b7625b752d839c3f196e19d41a08d14e04"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -4338,6 +4338,7 @@ version = "0.1.0"
 dependencies = [
  "cubecl",
  "cubecl-environment",
+ "cudarc",
 ]
 
 [[package]]

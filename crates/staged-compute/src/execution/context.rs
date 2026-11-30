@@ -46,6 +46,19 @@ pub struct ExecutionContext {
 
 /// Shared lifetime of one backend context, including external admission ownership.
 pub(crate) struct Inner {
+    /// Serializes coherent accesses within a mixed context, independently of CPU pools.
+    #[cfg(feature = "cuda")]
+    pub(crate) execution: std::sync::Mutex<()>,
+    /// Transfer telemetry only exists in GPU-enabled builds.
+    #[cfg(feature = "cuda")]
+    pub(crate) metrics: super::configuration::TransferMetrics,
+    /// Immutable execution policy; CPU-only contexts never probe CUDA.
+    pub(crate) mode: crate::ExecutionMode,
+    /// Preserved optional-backend fallback diagnostic.
+    pub(crate) gpu_diagnostic: Option<crate::BackendDiagnostic>,
+    /// At most one admitted CUDA device in this implementation generation.
+    #[cfg(feature = "cuda")]
+    pub(crate) gpu: Option<Arc<crate::backend::Cuda>>,
     /// Granted capacity and optional buffer-byte limit.
     pub(crate) resources: CpuResources,
     /// Shared accounting retained independently by every allocated buffer.
@@ -84,6 +97,14 @@ impl ExecutionContext {
             let cpu = crate::backend::Cpu::new()?;
             Ok(Self {
                 inner: Arc::new(Inner {
+                    #[cfg(feature = "cuda")]
+                    execution: std::sync::Mutex::new(()),
+                    #[cfg(feature = "cuda")]
+                    metrics: Default::default(),
+                    mode: crate::ExecutionMode::Cpu,
+                    gpu_diagnostic: None,
+                    #[cfg(feature = "cuda")]
+                    gpu: None,
                     resources,
                     memory,
                     _lease: lease,
@@ -110,7 +131,12 @@ impl ExecutionContext {
     ///
     /// This excludes upstream allocation overhead, caches and host observations.
     pub fn resident_bytes(&self) -> usize {
-        self.inner.memory.used.load(Ordering::Acquire)
+        let bytes = self.inner.memory.used.load(Ordering::Acquire);
+        #[cfg(feature = "cuda")]
+        if let Some(gpu) = &self.inner.gpu {
+            return bytes.saturating_add(gpu.memory.used.load(Ordering::Acquire));
+        }
+        bytes
     }
 
     /// Returns a process-local identity used only for buffer ownership validation.
@@ -124,15 +150,34 @@ impl ExecutionContext {
     ///
     /// All incoming and newly allocated buffers remain alive through checked
     /// completion. Panics become failures; cleanup never fabricates success.
+    #[cfg(all(test, feature = "cpu"))]
     pub(crate) fn scope<T>(
         &self,
         phase: Phase,
         incoming: Vec<Buffer>,
         operation: impl FnOnce(&KernelContext<'_>) -> Result<T>,
     ) -> Result<T> {
+        self.scope_on(crate::ExecutionTarget::Cpu, phase, incoming, operation)
+    }
+
+    /// Enters a bound target while preserving stable stream identity and completion.
+    pub(crate) fn scope_on<T>(
+        &self,
+        target: crate::ExecutionTarget,
+        phase: Phase,
+        incoming: Vec<Buffer>,
+        operation: impl FnOnce(&KernelContext<'_>) -> Result<T>,
+    ) -> Result<T> {
         let _entry = ScopeEntry::enter()?;
+        #[cfg(feature = "cuda")]
+        let _execution = self.inner.gpu.as_ref().map(|_| {
+            self.inner
+                .execution
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+        });
         let run = || {
-            let context = KernelContext::new(self, incoming)?;
+            let context = KernelContext::new(self, incoming, target)?;
             let result =
                 std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| operation(&context)))
                     .unwrap_or_else(|payload| {
@@ -143,6 +188,9 @@ impl ExecutionContext {
                             .unwrap_or("operation panicked");
                         Err(Error::new(phase, message))
                     });
+            if result.is_err() {
+                context.fail_writes();
+            }
             let completion = context.finish();
             match (result, completion) {
                 (Ok(value), Ok(())) => Ok(value),

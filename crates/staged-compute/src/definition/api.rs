@@ -71,9 +71,10 @@ impl<T: Value> Definition<T> {
             declare: Arc::new(|_| Ok(())),
             lower: Arc::new(move |_, _| {
                 let load = Arc::clone(&load);
-                Ok(NodePlan::new::<T>(metadata.clone(), move |context, _| {
-                    load(context)
-                }))
+                Ok(
+                    NodePlan::new::<T>(metadata.clone(), move |context, _| load(context))
+                        .with_execution(input.profile.clone()),
+                )
             }),
         })
     }
@@ -91,15 +92,16 @@ impl<T: Value> Definition<T> {
                     Error::new(Phase::Preparation, "internal input metadata mismatch")
                 })?;
                 let prepared = operation.prepare(context, metadata)?;
-                Ok(NodePlan::new::<O::Output>(
-                    prepared.metadata,
-                    move |context, inputs| {
+                let profile = prepared.profile.clone();
+                Ok(
+                    NodePlan::new::<O::Output>(prepared.metadata, move |context, inputs| {
                         let input = inputs[0].downcast_ref::<T>().ok_or_else(|| {
                             Error::new(Phase::Initialization, "internal input value mismatch")
                         })?;
                         (prepared.initialize)(context, input)
-                    },
-                ))
+                    })
+                    .with_execution(profile),
+                )
             }),
         })
     }

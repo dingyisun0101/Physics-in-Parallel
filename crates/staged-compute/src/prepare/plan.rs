@@ -26,10 +26,9 @@ impl PrepareContext<'_> {
     pub fn resources(&self) -> &CpuResources {
         self.context.resources()
     }
-    /// Inspects CubeCL capabilities without exposing a launch-capable client.
-    #[cfg(feature = "cpu")]
-    pub fn cubecl_properties(&self) -> &cubecl::ir::DeviceProperties {
-        self.context.inner.cpu.client().properties()
+    /// Inspects the selected GPU through backend-independent capability facts.
+    pub fn gpu_capabilities(&self) -> Option<crate::DeviceCapabilities> {
+        self.context.gpu_capabilities()
     }
 }
 
@@ -38,6 +37,8 @@ type Initialize = dyn Fn(&KernelContext<'_>, &[Erased]) -> Result<Erased> + Send
 
 /// Lowered output metadata and checked initializer for one node.
 pub(crate) struct NodePlan {
+    /// Placement/cost declaration, collected before selecting a connected target.
+    profile: crate::ExecutionProfile,
     /// Logical descriptor available before any numerical initialization.
     pub(crate) metadata: Erased,
     /// Per-launch operation controller; scalar element loops live in kernels.
@@ -52,6 +53,7 @@ impl NodePlan {
     ) -> Self {
         let expected = metadata.clone();
         Self {
+            profile: crate::ExecutionProfile::Control,
             metadata: Arc::new(metadata),
             initialize: Arc::new(move |context, inputs| {
                 let value = initialize(context, inputs)?;
@@ -60,6 +62,11 @@ impl NodePlan {
                 Ok(Arc::new(value))
             }),
         }
+    }
+    /// Attaches the owning operation's target declaration without execution.
+    pub(crate) fn with_execution(mut self, profile: crate::ExecutionProfile) -> Self {
+        self.profile = profile;
+        self
     }
 }
 
@@ -75,6 +82,8 @@ struct PlannedNode {
 
 /// Immutable plan shared safely across independent live instances.
 pub(crate) struct Graph {
+    /// Immutable decision for this connected initialization/retained-state group.
+    pub(crate) placement: crate::PlacementReport,
     /// Backend and resource lifetime owner.
     pub(crate) context: ExecutionContext,
     /// Immutable representation/configuration resolutions.
@@ -167,9 +176,12 @@ impl<T: Value> Prepared<T> {
                 plan,
             });
         }
+        let placement =
+            super::placement::select(context, nodes.iter().map(|node| node.plan.profile.clone()));
         Ok(Self {
             graph: Arc::new(Graph {
                 context: context.clone(),
+                placement,
                 bindings,
                 nodes,
             }),
@@ -202,12 +214,31 @@ impl<T: Value> Prepared<T> {
         self.graph.bindings.get()
     }
 
+    /// Explains the fixed target, costs and estimate provenance of this plan.
+    pub fn placement_report(&self) -> &crate::PlacementReport {
+        &self.graph.placement
+    }
+
+    /// Includes a retained transition before any initialization can be exposed.
+    pub(crate) fn include_transition(&mut self, profile: &crate::ExecutionProfile) {
+        let graph = Arc::get_mut(&mut self.graph).expect("stateful preparation has not escaped");
+        graph.placement = super::placement::select(
+            &graph.context,
+            graph
+                .nodes
+                .iter()
+                .map(|node| node.plan.profile.clone())
+                .chain(std::iter::once(profile.clone())),
+        );
+    }
+
     /// Materializes shared dependencies once and returns an independent live root.
     pub fn initialize(&self) -> Result<Instance<T>> {
-        let value = self
-            .graph
-            .context
-            .scope(Phase::Initialization, Vec::new(), |context| {
+        let value = self.graph.context.scope_on(
+            self.graph.placement.target,
+            Phase::Initialization,
+            Vec::new(),
+            |context| {
                 let mut values: Vec<Erased> = Vec::with_capacity(self.graph.nodes.len());
                 for node in &self.graph.nodes {
                     let inputs = node
@@ -215,8 +246,12 @@ impl<T: Value> Prepared<T> {
                         .iter()
                         .map(|index| Arc::clone(&values[*index]))
                         .collect::<Vec<_>>();
-                    let value = (node.plan.initialize)(context, &inputs)
-                        .map_err(|error| error.in_operation(&node.name))?;
+                    let value = if matches!(node.plan.profile, crate::ExecutionProfile::Control) {
+                        context.on_cpu(|context| (node.plan.initialize)(context, &inputs))
+                    } else {
+                        (node.plan.initialize)(context, &inputs)
+                    }
+                    .map_err(|error| error.in_operation(&node.name))?;
                     values.push(value);
                 }
                 let root = values
@@ -232,7 +267,8 @@ impl<T: Value> Prepared<T> {
                         "root escaped initialization ownership",
                     )
                 })
-            })?;
+            },
+        )?;
         Ok(Instance::new(value, self.clone()))
     }
 }

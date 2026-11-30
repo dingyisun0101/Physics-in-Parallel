@@ -35,19 +35,24 @@ impl<T: Value> StatefulInstance<T> {
         let context = &self.prepared.initial.graph.context;
         let metadata = self.prepared.initial.metadata();
         let value = &mut self.initial.value;
-        let result = context.scope(Phase::Execution, value.buffers(), |context| {
-            let result = (self.prepared.transition.execute)(context, value);
-            let retained = context.retain(value.buffers());
-            result?;
-            retained?;
-            if value.metadata() != *metadata {
-                return Err(Error::new(
-                    Phase::Execution,
-                    "transition changed its fixed binding",
-                ));
-            }
-            Ok(())
-        });
+        let result = context.scope_on(
+            self.prepared.placement_report().target,
+            Phase::Execution,
+            value.buffers(),
+            |context| {
+                let result = (self.prepared.transition.execute)(context, value);
+                let retained = context.retain(value.buffers());
+                result?;
+                retained?;
+                if value.metadata() != *metadata {
+                    return Err(Error::new(
+                        Phase::Execution,
+                        "transition changed its fixed binding",
+                    ));
+                }
+                Ok(())
+            },
+        );
         match result {
             Ok(()) => {
                 self.completed = next;
@@ -80,6 +85,10 @@ impl<T: Value> StatefulInstance<T> {
     /// Borrows the representation/configuration policy fixed at preparation.
     pub fn binding<P: Send + Sync + 'static>(&self) -> Option<&P> {
         self.prepared.binding()
+    }
+    /// Explains placement of initialization and the retained transition together.
+    pub fn placement_report(&self) -> &crate::PlacementReport {
+        self.prepared.placement_report()
     }
     /// Rejects observation and retry of partially modified failed state.
     fn ensure_ready(&self) -> Result<()> {

@@ -6,6 +6,7 @@ publish = false
 
 [features]
 default = []
+cuda = ["staged-compute/cuda", "cubecl/cuda"]
 workflow = ["dep:scientific-workflow", "dep:serde", "dep:serde_json", "dep:tempfile"]
 performance = ["dep:physics_in_parallel", "dep:rayon", "dep:serde", "dep:serde_json", "dep:cubecl-environment"]
 
@@ -13,7 +14,7 @@ performance = ["dep:physics_in_parallel", "dep:rayon", "dep:serde", "dep:serde_j
 staged-compute = { path = "../../crates/staged-compute", features = ["cpu"] }
 cubecl = { version = "=0.11.4", default-features = false, features = ["std", "cpu"] }
 
-scientific-workflow = { git = "https://github.com/dingyisun0101/Scientific-Workflow.git", rev = "55e2a6c1b621d7016baaf1b7a14c5d3f24c2754c", optional = true }
+scientific-workflow = { git = "https://github.com/dingyisun0101/Scientific-Workflow.git", rev = "c48994b7625b752d839c3f196e19d41a08d14e04", optional = true }
 serde = { version = "1.0", features = ["derive"], optional = true }
 serde_json = { version = "1.0", optional = true }
 tempfile = { version = "3.23", optional = true }
@@ -28,6 +29,16 @@ missing_docs = "deny"
 name = "staged-workflow"
 path = "src/bin/staged-workflow.rs"
 required-features = ["workflow"]
+
+[[test]]
+name = "gpu"
+path = "tests/gpu.rs"
+required-features = ["cuda"]
+
+[[example]]
+name = "gpu_performance"
+path = "examples/gpu_performance.rs"
+required-features = ["cuda", "performance"]
 
 [[test]]
 name = "workflow"

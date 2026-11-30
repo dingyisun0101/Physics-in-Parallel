@@ -7,6 +7,8 @@ use std::sync::Arc;
 /// should retain owned immutable bytes or an owning verified source, not a path
 /// whose contents can silently change between preparation and initialization.
 pub struct Input<T: Value> {
+    /// Source portability; unknown deferred callbacks conservatively remain on CPU.
+    pub(crate) profile: crate::ExecutionProfile,
     /// Binding invariants known without running the loader.
     pub(crate) metadata: T::Metadata,
     /// Per-launch producer; never invoked by definition construction/preparation.
@@ -23,9 +25,15 @@ impl<T: Value> Input<T> {
         load: impl Fn(&KernelContext<'_>) -> Result<T> + Send + Sync + 'static,
     ) -> Self {
         Self {
+            profile: crate::ExecutionProfile::Cpu,
             metadata,
             load: Arc::new(load),
         }
+    }
+    /// Describes portable source execution or storage-free host materialization.
+    pub fn with_execution(mut self, profile: crate::ExecutionProfile) -> Self {
+        self.profile = profile;
+        self
     }
 }
 
@@ -37,5 +45,6 @@ impl<T: Value + Clone> Input<T> {
     pub fn owned(value: T) -> Self {
         let metadata = value.metadata();
         Self::deferred(metadata, move |_| Ok(value.clone()))
+            .with_execution(crate::ExecutionProfile::Control)
     }
 }

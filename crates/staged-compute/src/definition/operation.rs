@@ -33,6 +33,8 @@ pub trait Operation<I: Value>: Send + Sync + 'static {
 /// CubeCL may JIT-compile a selected kernel on its first invocation. Preparation
 /// does not claim that upstream compilation has already completed.
 pub struct PreparedOperation<I: Value, O: Value> {
+    /// Conservative target/cost declaration supplied by the implementation owner.
+    pub(crate) profile: crate::ExecutionProfile,
     /// Resolved binding invariants used to validate the initialized result.
     pub(crate) metadata: O::Metadata,
     /// Kernel-launch or source-materialization callback.
@@ -52,8 +54,16 @@ impl<I: Value, O: Value> PreparedOperation<I, O> {
         initialize: impl Fn(&KernelContext<'_>, &I) -> Result<O> + Send + Sync + 'static,
     ) -> Self {
         Self {
+            profile: crate::ExecutionProfile::Cpu,
             metadata,
             initialize: Arc::new(initialize),
         }
+    }
+
+    /// Declares portable execution after validating both implementation paths.
+    /// Estimates describe the complete region; no calibration or kernel runs here.
+    pub fn with_execution(mut self, profile: crate::ExecutionProfile) -> Self {
+        self.profile = profile;
+        self
     }
 }

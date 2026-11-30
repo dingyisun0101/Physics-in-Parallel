@@ -1,0 +1,27 @@
+{
+  "assets_verified": 19,
+  "baseline_reexecuted": false,
+  "baseline_regenerated": false,
+  "sha256": {
+    "core.json.gz": "7b9f8f3acf44d1b47cb60c3b16069053b2024fc7339d5dabe6b08965983d666b",
+    "core-comparison.json": "b6f533300027ae22c35d5a5dfbddbe2e896d4b5204dc6a485dac5675b4c61113",
+    "core.Cargo.lock": "24cdf92b4f09a0d4cf9e7ff1d62caa3f93bd2fc5aa2f2d63baf9484edc29bd41",
+    "downstream-qualification.json.gz": "29654aa985781273d7abbdad7d7271cd0ba4008eaafa5511c3f596fc5d8be6f2",
+    "omni.Cargo.lock": "4374aa8de7b856965aacddbb70f259047d5bf8921d493aa8095c7af8968eb12d",
+    "dses.Cargo.lock": "2b9416eed5220e73f2c7712002fe544cec7f9903837a258f423b534b40d9a066",
+    "fandong.Cargo.lock": "e239cbe4c55fa5ded7fe46fd8608a283f71a7f374f56073f2658fadd66e8a7fe",
+    "omni-f64-trace.json.gz": "34af9fbef32fd8510fe7d7535605c75a515ad122a5cc724531fb47117f98ce15",
+    "omni-f64-final.json.gz": "895a3e0a214a32d434b563134e7fb7ca0cfd397b4dc958b390875e1af1944876",
+    "omni-f32-trace.json.gz": "8947a9ca1bca9e7bb6306e412f4208f6fe157a35433d206a527080713d32206c",
+    "omni-f32-final.json.gz": "f6bbd74f6283ad2f581aaf366338c215074515dd5b8790d70c99bc9cbe10d688",
+    "dses-f64-trace.json.gz": "43d1011db893686820be1c390e343aa7f67d5d0748537c1e7110164743515199",
+    "dses-f64-final.json.gz": "b9bde9a34185267fdb0f4f2f191086fbd580dc687766f3e0d8df5bdde4ed815f",
+    "dses-f32-trace.json.gz": "bd5ca510f7f388767fef811a10ffaf47412ccee479d5b869f08754a1abd6679b",
+    "dses-f32-final.json.gz": "d6c160df44c1beef6386e2a995170a8ea80c781927b1ae97679c22f9de04f9c0",
+    "fandong-f64-trace.json.gz": "7c6031df12f6918a52ca0b632c38679fbf21447801688f165589be9de850db24",
+    "fandong-f64-final.json.gz": "29202d6954c57a688f0ac2269b108c84180f66a97cd9f0639dbb953bb15e9fa2",
+    "fandong-f32-trace.json.gz": "c64f0b8eae7edb63707741aecc67fdf877ed924e701bfeb299a80fe870b36a1a",
+    "fandong-f32-final.json.gz": "dedd0b015dbce9e4880d6752c178b6e56771b2b2c0b822bbb260fa748159acc7"
+  },
+  "performance_baseline_archive_sha256": "63bdda74574cd9aa361dce335c392599e9d4118be34b73af6b129d6bc6677085"
+}

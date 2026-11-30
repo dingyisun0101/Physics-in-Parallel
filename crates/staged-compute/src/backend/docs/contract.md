@@ -1,6 +1,10 @@
-# CubeCL CPU implementation
+# Backend ownership
 
-Private storage and CPU client integration. Reuses upstream allocation, compilation, stream and kernel machinery. Buffers validate context identity and account for allocation lifetimes. Buffer Clone aliases storage; only a new launch or an owning observation establishes independent state. CUDA is not implemented or linked by the CPU feature.
+Private CPU/CUDA adapters reuse upstream allocation, compilation, staging and
+stream machinery. Logical buffers retain context identity and admission through
+all primary/secondary replicas. Mixed buffers track valid byte intervals and
+optional host read caches; aliases share coherence. CPU-only contexts skip this
+tracking. Clone aliases storage; independent launches/snapshots own their data.
+The `cpu` feature does not link CUDA; `cuda` additionally enables it.
 
-The [crate contract](../../../docs/CONTRACT.md) owns global invariants and phase scope.
-Private implementation files carry construct-level documentation.
+See [GPU execution](../../../docs/GPU.md) for accounting, failure and scope limits.

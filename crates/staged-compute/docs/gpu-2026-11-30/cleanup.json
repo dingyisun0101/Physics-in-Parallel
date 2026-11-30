@@ -1,0 +1,313 @@
+{
+  "format": "staged.gpu.cleanup.v1",
+  "archives_reverified": {
+    "source.tar.gz": {
+      "bytes": 841023,
+      "sha256": "699879765719c87fe8cdd59be08d90187cd7bf4481bb80e332507c36f6902cca",
+      "members": 515,
+      "verified_all_members": true
+    },
+    "verification.tar.gz": {
+      "bytes": 681744,
+      "sha256": "e201c706857801a60efb40a47d43334bc0d01e80acede8b645e365ccaa1f8748",
+      "members": 4749,
+      "verified_all_members": true
+    }
+  },
+  "removed": [
+    {
+      "path": "Physics-in-Parallel/target/gpu-python-env",
+      "logical_bytes": 116964986,
+      "kind": "directory"
+    },
+    {
+      "path": "Physics-in-Parallel/target/gpu-wheels",
+      "logical_bytes": 4242939,
+      "kind": "directory"
+    },
+    {
+      "path": "Physics-in-Parallel/target/gpu-wheels-final",
+      "logical_bytes": 4242938,
+      "kind": "directory"
+    },
+    {
+      "path": "Physics-in-Parallel/target/gpu-pip-cache",
+      "logical_bytes": 27363968,
+      "kind": "directory"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/incremental",
+      "logical_bytes": 44128046,
+      "kind": "directory"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/staged_performance-04bfefd9bbcb3296",
+      "logical_bytes": 573473464,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/workflow-9b27bd601d26cb6f",
+      "logical_bytes": 114160672,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/staged_performance-fef05145a83cfa00",
+      "logical_bytes": 576690712,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/workflow-8bb76a1d1fc64633",
+      "logical_bytes": 118302744,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/staged_consumer-fc18bbc1c261972a",
+      "logical_bytes": 584826312,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/workflow-07754e73f62bcb8e",
+      "logical_bytes": 447296280,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/staged_workflow-a2c81cfa195df09a",
+      "logical_bytes": 603602624,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/workflow-135187a645ca31c3",
+      "logical_bytes": 91775792,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/staged_compute-6514820baf8657a4",
+      "logical_bytes": 7728272,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/staged_consumer-3aa78d6ea3765fe0",
+      "logical_bytes": 588050952,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/staged_compute-ae59abcd181cff6e",
+      "logical_bytes": 470064720,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/staged_performance-aef3d36c39155dac",
+      "logical_bytes": 579047384,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/staged_compute-3fe03324ef1578b2",
+      "logical_bytes": 319550400,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/gpu-1fe3af776cb3f53b",
+      "logical_bytes": 580334504,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/workflow-71187962f13bf60b",
+      "logical_bytes": 450530392,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/staged_workflow-f7dc0f311cf5014c",
+      "logical_bytes": 575829976,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/staged_performance-fc18451e937603da",
+      "logical_bytes": 575830056,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/staged_workflow-b26b1659498912b6",
+      "logical_bytes": 579047328,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/gpu-3a3bd77bb6cabec8",
+      "logical_bytes": 577101224,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/deps/staged_workflow-a19842021cb24de1",
+      "logical_bytes": 600380112,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/environment-2a8af7bace2059ef",
+      "logical_bytes": 465959496,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/gpu_performance-498c9a8f2d396812.d",
+      "logical_bytes": 724,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/environment-d2104ffbe0ce0745.d",
+      "logical_bytes": 399,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/environment-2a8af7bace2059ef.d",
+      "logical_bytes": 399,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/environment-75879b931f6467ca",
+      "logical_bytes": 5436192,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/series_simulation-464c38071bc43cf3",
+      "logical_bytes": 576754816,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/gpu_performance-d2a838b438100ea6.d",
+      "logical_bytes": 585,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/environment",
+      "logical_bytes": 465951144,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/series_simulation-26347b93063671fe.d",
+      "logical_bytes": 429,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/gpu_performance",
+      "logical_bytes": 574446240,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/gpu_performance-483bc64deeee6eb3.d",
+      "logical_bytes": 585,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/series_simulation",
+      "logical_bytes": 573537488,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/gpu_performance-483bc64deeee6eb3",
+      "logical_bytes": 577663568,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/gpu_performance-d2a838b438100ea6",
+      "logical_bytes": 574446240,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/series_simulation-f2c3f6455c3409da",
+      "logical_bytes": 573537488,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/series_simulation-b4c3a6c25fd4d815.d",
+      "logical_bytes": 568,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/environment-d2104ffbe0ce0745",
+      "logical_bytes": 465951144,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/series_simulation-528b8ef057547d0d.d",
+      "logical_bytes": 568,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/series_simulation-44d5381b09683ae2.d",
+      "logical_bytes": 429,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/series_simulation-f2c3f6455c3409da.d",
+      "logical_bytes": 429,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/environment-75879b931f6467ca.d",
+      "logical_bytes": 399,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/series_simulation-e0546e28f3218db5.d",
+      "logical_bytes": 568,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/gpu_performance-ab7429dcc392ec59.d",
+      "logical_bytes": 724,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/environment-5a7cfc89c09770fb",
+      "logical_bytes": 394512768,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/series_simulation-0cbf14687a6584ba.d",
+      "logical_bytes": 568,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/series_simulation-f1cad4316d7e21a4.d",
+      "logical_bytes": 438,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/series_simulation-5c0e353450d29be3.d",
+      "logical_bytes": 438,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/environment-b50d7030e75215a1.d",
+      "logical_bytes": 538,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/series_simulation-464c38071bc43cf3.d",
+      "logical_bytes": 429,
+      "kind": "file"
+    },
+    {
+      "path": "Physics-in-Parallel/target/staged-build/debug/examples/environment-5a7cfc89c09770fb.d",
+      "logical_bytes": 399,
+      "kind": "file"
+    },
+    {
+      "path": "Scientific-Workflow/target/debug",
+      "logical_bytes": 0,
+      "kind": "symlink"
+    },
+    {
+      "path": "Physics-in-Parallel/target/gpu-qualification",
+      "logical_bytes": 4520223,
+      "kind": "directory"
+    }
+  ],
+  "logical_bytes": 14463293220,
+  "note": "Logical path sizes include hard links and are not a measurement of physical space reclaimed.",
+  "preserved": [
+    "All sources and frozen baselines",
+    "Verified source/verification archives and readable summaries",
+    "Reusable Cargo/LLVM dependency caches",
+    "Release CPU-only/CUDA-enabled performance executables and GPU latency example",
+    "Current Workflow CLI and staged runner"
+  ]
+}

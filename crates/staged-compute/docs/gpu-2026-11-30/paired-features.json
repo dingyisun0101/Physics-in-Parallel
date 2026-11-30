@@ -1,0 +1,45 @@
+{
+  "samples_per_build_and_case": 5,
+  "original_matrix_replaced": false,
+  "exact_checks": 20,
+  "results": [
+    {
+      "original": {
+        "cohort": "full-bulk",
+        "operation": "add",
+        "precision": "f64",
+        "length": 2097152,
+        "frozen_pip_ns": 277235.0,
+        "candidate_ns": 317484.53125,
+        "ratio": 1.145181998124335,
+        "added_ns": 40249.53125,
+        "passed": false
+      },
+      "samples": {
+        "cpu": [
+          304551.84375,
+          290443.78125,
+          360110.34375,
+          289112.15625,
+          286077.78125
+        ],
+        "cuda": [
+          287558.65625,
+          289237.78125,
+          294833.125,
+          287509.03125,
+          289050.78125
+        ]
+      },
+      "medians": {
+        "cpu": 290443.78125,
+        "cuda": 289050.78125
+      },
+      "cuda_to_cpu": 0.9952038911144702,
+      "ratios_to_frozen": {
+        "cpu": 1.0476447102638555,
+        "cuda": 1.0426200921600808
+      }
+    }
+  ]
+}

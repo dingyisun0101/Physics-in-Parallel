@@ -34,6 +34,9 @@ fn ordered_total<Number: Float>(values: &[Number], total: &mut [Number]) {
 
 impl Observation<Series> for SeriesTotal {
     type Output = f64;
+    fn execution(&self) -> staged_compute::ObservationExecution {
+        staged_compute::ObservationExecution::Resident
+    }
     fn observe(&self, execution: &KernelContext<'_>, resident_series: &Series) -> Result<f64> {
         let Some(values) = &resident_series.buffer else {
             return Ok(0.0);

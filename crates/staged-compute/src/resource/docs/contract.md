@@ -4,3 +4,7 @@ Describes exclusive CPU capacity and optional staged buffer-byte limits. It does
 
 The [crate contract](../../../docs/CONTRACT.md) owns global invariants and phase scope.
 Private implementation files carry construct-level documentation.
+
+Mixed contexts accept caller-owned combined leases and optional GPU payload budgets.
+Physical CPU/GPU replicas and cached host reads retain and charge their respective
+allocations; no transfer changes representation or grants new resources.

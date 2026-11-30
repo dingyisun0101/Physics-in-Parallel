@@ -1,7 +1,7 @@
 # staged-compute contract
 
 Status: all five CPU implementation phases passed on coordinated test branches.
-No release, GPU or stress qualification is claimed. The separately approved CPU
+The CPU/GPU follow-up is documented in [GPU.md](GPU.md). No release or stress qualification is claimed. The separately approved CPU
 performance measurements are recorded in [PERFORMANCE.md](PERFORMANCE.md);
 they do not establish universal native-speed execution or zero dispatch overhead.
 
@@ -11,8 +11,8 @@ and explicit observation. It introduces no physical model. Numerical fixture
 operations are test-owned; mathematical domains and precision rules remain with
 their owning libraries.
 
-The seven implementation owners are definition, input, prepare, execution,
-resource, backend and error. Public contracts are deliberate facade reexports;
+The implementation owners are definition, input, prepare, execution,
+resource, backend, environment and error. Public contracts are deliberate facade reexports;
 implementation modules remain private. Use thin module files beside same-named
 directories and appropriate local documentation. Internal visibility is private
 or narrowly scoped, with pub(crate) as the ceiling.
@@ -33,7 +33,7 @@ Numerical state uses `HostAllocation<T>`, initialized by
 borrows. Compute supplies no mathematical operation or scalar representation.
 Resource admission remains caller-owned. This crate neither schedules experiments nor
 creates a second numerical worker pool. Current CubeCL cannot enforce task-private
-thread counts; unsupported limits must fail explicitly. CUDA is outside this round.
+thread counts; unsupported limits must fail explicitly. Optional CUDA and mixed execution preserve these CPU ownership rules; see [GPU.md](GPU.md).
 
 Approved phases: (1) a real CPU vertical path, (2) composition and deferred inputs,
 (3) retained execution, (4) resources and Workflow integration, (5) CPU acceptance.
@@ -42,13 +42,13 @@ test. Bounded CPU performance testing was subsequently approved; stress testing
 still requires its separate approval gate.
 
 
-The application-owned Workflow bridge declares `ComputeRequirement::ExclusiveCpu`
+The application-owned Workflow bridge declares `ComputeRequirement::BackendManaged`
 and retains its opaque `CpuAllocation` in a `ResourceLease` implementation. Both
 crates remain independent: staged-compute has no Workflow dependency; Workflow has
 no staged or CubeCL dependency. Only the integration consumer composes them.
 Workflow reserves the whole process-visible CPU capacity, invokes backend-managed
 units directly and keeps reservation reporting truthful through the last token.
-GPU admission and optional math-owned serialization remain future work.
+Optional GPU admission is described in [GPU.md](GPU.md); math-owned serialization remains outside compute.
 
 A successful `prepare` validates requirements and constructs bound execution
 recipes. CubeCL can still compile a kernel on first dispatch; preparation does
@@ -84,7 +84,7 @@ zero-byte payloads, rejects cross-context borrowing and retains admission.
 Independent materialization must return independent mutable data; compute cannot
 infer the heap footprint of arbitrary `T`. Supplied `Host<T>` inputs remain
 caller-owned and uncharged. Allocation metadata is outside payload accounting.
-Each allocation is counted once. Budgets exclude
+Each physical allocation or retained cache payload is counted once. Budgets exclude
 upstream alignment, allocator caches, host observations, JIT memory and stacks.
 They cannot establish a hard process-memory or physical-RAM bound.
 

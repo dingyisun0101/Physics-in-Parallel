@@ -25,6 +25,8 @@ pub trait Transition<T: Value>: Send + Sync + 'static {
 
 /// Bound host controller for a retained transition; element loops belong in kernels.
 pub struct PreparedTransition<T: Value> {
+    /// Target compatibility and whole-region estimates, resolved before filling.
+    pub(crate) profile: crate::ExecutionProfile,
     /// Invocation over one independently owned live root.
     pub(crate) execute: Arc<Execute<T>>,
 }
@@ -48,8 +50,15 @@ impl<T: Value> PreparedTransition<T> {
         execute: impl Fn(&KernelContext<'_>, &mut T) -> Result<()> + Send + Sync + 'static,
     ) -> Self {
         Self {
+            profile: crate::ExecutionProfile::Cpu,
             execute: Arc::new(execute),
         }
+    }
+
+    /// Declares target compatibility and costs for retained execution.
+    pub fn with_execution(mut self, profile: crate::ExecutionProfile) -> Self {
+        self.profile = profile;
+        self
     }
 }
 

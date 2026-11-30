@@ -157,7 +157,7 @@ fn workflow_executes_and_verifies_two_independent_cpu_tasks_in_each_precision() 
                 serde_json::from_reader(path.reader("metadata.json").unwrap()).unwrap();
             assert_eq!(
                 metadata["user_metadata"]["workflow"]["compute"]["resource"],
-                "exclusive_cpu"
+                "backend_managed"
             );
             let decoders = JsonPayloadDecoderRegistry::new()
                 .with_json_field::<Vec<f64>>("values")
@@ -184,6 +184,86 @@ fn workflow_executes_and_verifies_two_independent_cpu_tasks_in_each_precision() 
         assert_eq!(
             fs::read(project.input.join("wf_configs/parameters.json")).unwrap(),
             authored
+        );
+    }
+}
+
+#[cfg(feature = "cuda")]
+#[test]
+fn workflow_admits_real_gpu_runs_and_records_actual_backend_facts() {
+    let project = Project::new(
+        json!({"initial_conditions":[1.0,2.0,3.0]}),
+        5,
+        std::thread::available_parallelism().unwrap().get(),
+        2,
+    );
+    let config = project.input.join("wf_configs");
+    let mut study: Value =
+        serde_json::from_slice(&fs::read(config.join("study.json")).unwrap()).unwrap();
+    for task in study["phases"]["simulate"]["tasks"].as_array_mut().unwrap() {
+        task["simulation"] = "staged-gpu-qualification".into();
+    }
+    fs::write(
+        config.join("study.json"),
+        serde_json::to_vec(&study).unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        config.join("parameters.json"),
+        serde_json::to_vec(
+            &json!({"staged-gpu-qualification":{"initial_conditions":[1.0,2.0,3.0]}}),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let mut runtime: Value =
+        serde_json::from_slice(&fs::read(config.join("runtime.json")).unwrap()).unwrap();
+    runtime["compute"]["execution"] =
+        json!({"mode":"mixed", "require_gpu":true, "gpu_memory_limit_bytes":1_048_576});
+    fs::write(
+        config.join("runtime.json"),
+        serde_json::to_vec(&runtime).unwrap(),
+    )
+    .unwrap();
+    let handle = project.start();
+    let status = wait(&handle);
+    assert_eq!(status.outcome, Outcome::Completed, "{status:?}");
+    let artifacts = recordings(&handle);
+    assert_eq!(artifacts.len(), 2);
+    for artifact in artifacts {
+        let metadata: Value =
+            serde_json::from_reader(artifact.reader("metadata.json").unwrap()).unwrap();
+        let compute = &metadata["user_metadata"]["workflow"]["compute"];
+        assert_eq!(compute["gpu_scope"], "process_visible");
+        assert_eq!(compute["execution"]["mode"], "mixed");
+        assert_eq!(
+            compute["environment"]["implementation"],
+            format!("staged-compute {}", staged_compute::VERSION)
+        );
+        assert!(
+            compute["environment"]["devices"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|device| device
+                    .as_str()
+                    .is_some_and(|identity| identity.starts_with("cuda:")))
+        );
+        let decoders = JsonPayloadDecoderRegistry::new()
+            .with_json_field::<Vec<f64>>("values")
+            .unwrap();
+        let series = StoredStateSeriesReader::from_artifacts(artifact, decoders)
+            .unwrap()
+            .read_stream_as_state_series("values")
+            .unwrap();
+        assert_eq!(
+            series
+                .iter()
+                .last()
+                .unwrap()
+                .payload::<Vec<f64>>("values")
+                .unwrap(),
+            &[6.0, 7.0, 8.0]
         );
     }
 }

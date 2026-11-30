@@ -4,3 +4,9 @@ Collects constraints for the complete graph before lowering. Explicit unused or 
 
 The [crate contract](../../../docs/CONTRACT.md) owns global invariants and phase scope.
 Private implementation files carry construct-level documentation.
+
+Connected placement includes initialization and retained-transition profiles before
+filling state. Unknown costs/portability select CPU conservatively. Capability and
+cost facts use compute-owned types. Estimates include crossings/observations and
+retain provenance; tests using synthetic estimates do not establish performance.
+See [GPU execution](../../../docs/GPU.md).
