@@ -135,6 +135,17 @@ without reconsidering dtype.
 Imported ready state is already bound. Composition adopts it when compatible or
 requires explicit conversion; checkpoints are never silently rebound.
 
+Unbound mathematical definitions resolve compatible requirements together before
+binding. A hard f64 requirement can override the f32 preference where other hard
+requirements permit it; conflicting hard requirements are rejected. Ordinary
+arithmetic between already-bound f32 and f64 arrays requires explicit conversion.
+Destination bindings remain fixed. Different operand roles, such as integer
+indices, Boolean masks and real values, retain operation-specific compatibility.
+Encoded inputs retain their source dtype, and backend transfers preserve the
+bound representation. Neither route permits silent numerical casts. The
+[math contract](STAGED-MATH.md#explicit-conversion-rules-and-diagnostics) records
+the user rules and proposed diagnostic severity.
+
 ## Composition and effects
 
 The shared protocol supports inputs, operations with explicit dependencies,

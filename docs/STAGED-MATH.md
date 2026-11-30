@@ -218,16 +218,83 @@ Necessary runtime checks can cost time. Core algorithms must establish their
 bounds and qualify check-free paths against PiP. Remaining checked paths require
 measurement; they are not covered by an unsupported claim of zero checking cost.
 
+## Numerical policies: mixed representations
+
+Agreed contract: resolve compatible requirements automatically before binding.
+Converting incompatible objects that already have representations requires an
+explicit conversion request.
+
+| Situation | Required behavior |
+| --- | --- |
+| Both definitions are unbound | Resolve their operation constraints together, then bind each object once. |
+| An unbound Real definition meets a hard f64 requirement | Bind it to f64 if its other hard requirements permit it. The f32 default is a preference. |
+| Explicit requirements conflict | Identify the incompatible objects and requirements before initialization. |
+| Ready f32 and f64 arrays participate in ordinary addition | Require an explicit representation conversion. |
+| An operation writes into an existing destination | Respect its fixed representation and reject incompatible arithmetic. |
+
+Compatibility is operation-specific. Integer indices, Boolean masks and real
+values can coexist without sharing one storage type. Separate subcomputations can
+retain different precision requirements, with explicit conversions where their
+arithmetic connects. Proposed conversion grammar:
+
+```rust
+let double_precision_copy =
+    single_precision_values.try_clone_as::<f64>()?;
+
+let combined_values = (&double_precision_copy)
+    .write_result_to(NewObject)
+    .tensor_addition(&double_precision_values)?;
+```
+
+The source remains f32; the independent copy binds to f64. Widening preserves the
+values already rounded during the original computation. Ordinary definitions
+resolve together, so explicit casts mainly arise when combining independently
+initialized objects or imported data.
+
+## Explicit conversion rules and diagnostics
+
+User requirement: numerical casts must never be silent. The following rules apply
+to the planned math API, initialization and input decoding as well as arithmetic:
+
+| Situation | Rule users can follow |
+| --- | --- |
+| First binding of an unbound mathematical definition | Resolve its declared requirements and report the selected representation. Rounding follows the numerical policy; its detailed rules remain under review. |
+| A ready object needs another representation | Request a consuming cast or independent converted copy explicitly. |
+| Encoded input has a different source representation | Request conversion explicitly through the input or initialization policy. Deferring decoding does not erase the source dtype. |
+| An explicit conversion may round or discard numerical information | Follow the conversion's documented precision and rounding policy. Detailed policies remain to be settled; accepting an explicit cast does not authorize unrelated conversions. |
+| Data moves between CPU and GPU | Preserve its bound numerical representation. A transfer is not permission to cast to a more convenient backend dtype. |
+
+Proposed diagnostic severity, awaiting approval: an attempted implicit conversion
+is an error. Statically known incompatibilities are compile-time errors; dynamic
+metadata incompatibilities fail preparation or input validation. Content-dependent
+conversion failures are reported when decoding or executing the explicit
+conversion, before its result is exposed as successful state.
+
+For example, a diagnostic should identify the operation, conflicting operand
+representations and corrective action:
+
+```text
+tensor_addition requires compatible real representations.
+Left operand: f32. Right operand: f64.
+Request an explicit representation conversion, or bind the definitions
+compatibly before initialization.
+```
+
+Warnings alone would allow a program to continue without an explicit conversion
+choice. The recommended error policy makes that choice enforceable. Conversion
+checks belong at the earliest applicable lifecycle stage; value-dependent checks
+retain their real execution cost.
+
 ## Remaining public-contract decisions
 
 The architectural layers, default real precision, method grammar, result
-destination selector, deferred-update model, integer overflow policy and one-time
-binding principle are settled. The following details still need concrete contract
-proposals before implementation:
+destination selector, deferred-update model, integer overflow policy,
+mixed-representation compatibility and one-time binding principle are settled.
+The following details still need concrete contract proposals before implementation:
 
 | Contract | What remains to decide | Established constraints |
 | --- | --- | --- |
-| Numerical policies | Complete rules for mixed-domain operations, representation constraint propagation, narrowing/rounding and IEEE special values; reduction accumulation defaults. | Domain changes are explicit; ready objects are not silently rebound; integer overflow errors by default, with proven-safe fast paths and explicitly requested modular/saturating operations; scientific acceptance is operation-specific. Existing concrete native behavior is a separate contract. |
+| Numerical policies | Complete rules for mixed-domain operations, narrowing/rounding and IEEE special values; reduction accumulation defaults; approval of the proposed error severity for implicit conversions. | Domain changes and casts are explicit; unbound definitions resolve compatible constraints; ready objects are not silently rebound; integer overflow errors by default, with proven-safe fast paths and explicitly requested modular/saturating operations; scientific acceptance is operation-specific. Existing concrete native behavior is a separate contract. |
 | Shapes, axes and broadcasting | Exact default shape compatibility, whether broadcasting is implicit, and how contraction/reduction axes and view overlap are expressed. | Matrix, Hadamard and tensor products remain distinct; shape changes and destination compatibility are validated. |
 | Custom initialization and operation extensions | Math-facing trait signatures, ordinary composition functions, supported native/backend lowerings and diagnostics for host-only custom work. | Reuse compute's lifecycle; math owns numerical meaning; GPU support is capability-based; ordinary users access our API. |
 

@@ -125,6 +125,13 @@ Keep consuming conversion and independent converted copies explicit. A conversio
 creates a newly bound object, preserving the current values according to its
 conversion policy. A ready object has no mutable representation setter.
 
+Numerical casts must never be silent. State explicitly when conversion is
+required, which source and target representations participate, and what numerical
+information the conversion may change. Encoded inputs retain source dtype;
+automatic backend transfers preserve representation. The
+[conversion rules](STAGED-MATH.md#explicit-conversion-rules-and-diagnostics)
+distinguish first binding from conversion and record the proposed error policy.
+
 ## Review the complete use case
 
 Examples use descriptive names such as `integer_numerator`, `state_values` and
