@@ -194,6 +194,51 @@ impl IndexedRng {
         ((self.indexed_word(step, domain, item, component, draw) >> 11) as f64) * SCALE
     }
 
+    /// Maps the high 24 bits of the same indexed word into `[0, 1)` in f32.
+    pub fn unit_f32(self, step: u64, domain: u64, item: u64, component: u64, draw: u64) -> f32 {
+        ((self.indexed_word(step, domain, item, component, draw) >> 40) as f32)
+            * (1.0 / (1_u32 << 24) as f32)
+    }
+
+    /// Native single-precision Box-Muller mapping on the same indexed coordinates.
+    pub fn standard_normal_f32(self, step: u64, domain: u64, item: u64, component: u64) -> f32 {
+        let word = self.indexed_word(step, domain, item, component, 0) >> 41;
+        let u1 = (word as f32 + 0.5) / (1_u32 << 23) as f32;
+        let u2 = self.unit_f32(step, domain, item, component, 1);
+        (-2.0 * u1.ln()).sqrt() * (std::f32::consts::TAU * u2).cos()
+    }
+
+    /// Representation-specific uniform mapping, specialized at compile time.
+    pub fn unit_as<F: crate::math::scalar::RealScalar>(
+        self,
+        step: u64,
+        domain: u64,
+        item: u64,
+        component: u64,
+        draw: u64,
+    ) -> F {
+        if F::MANTISSA_DIGITS == 24 {
+            F::from_f64(self.unit_f32(step, domain, item, component, draw) as f64)
+        } else {
+            F::from_f64(self.unit_f64(step, domain, item, component, draw))
+        }
+    }
+
+    /// Representation-specific normal mapping, specialized at compile time.
+    pub fn standard_normal_as<F: crate::math::scalar::RealScalar>(
+        self,
+        step: u64,
+        domain: u64,
+        item: u64,
+        component: u64,
+    ) -> F {
+        if F::MANTISSA_DIGITS == 24 {
+            F::from_f64(self.standard_normal_f32(step, domain, item, component) as f64)
+        } else {
+            F::from_f64(self.standard_normal(step, domain, item, component))
+        }
+    }
+
     /// Maps indexed words uniformly into `0..upper` using Lemire rejection.
     pub fn uniform_index(
         self,
@@ -274,6 +319,24 @@ impl PreparedIndexedRng {
             for (offset, value) in row.iter_mut().enumerate() {
                 let word = mix_coordinate(mix_coordinate(prefix, (component + offset) as u64), 0);
                 *value = ((word >> 11) as f64) * SCALE;
+            }
+            rest = tail;
+            item += 1;
+            component = 0;
+        }
+    }
+    pub(crate) fn fill_units_f32(self, values: &mut [f32], start: usize, components: usize) {
+        assert!(components > 0);
+        let mut item = start / components;
+        let mut component = start % components;
+        let mut rest = values;
+        while !rest.is_empty() {
+            let count = rest.len().min(components - component);
+            let (row, tail) = rest.split_at_mut(count);
+            let prefix = mix_coordinate(self.0, item as u64);
+            for (offset, value) in row.iter_mut().enumerate() {
+                let word = mix_coordinate(mix_coordinate(prefix, (component + offset) as u64), 0);
+                *value = ((word >> 40) as f32) * (1.0 / (1_u32 << 24) as f32);
             }
             rest = tail;
             item += 1;

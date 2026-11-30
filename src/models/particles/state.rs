@@ -12,13 +12,13 @@ pub use crate::engines::soa::phys_obj::ParticleStateError;
 use crate::engines::soa::phys_obj::PhysObj;
 use crate::models::particles::attrs::{ATTR_ALIVE, ATTR_M_INV, ATTR_RIGID, ParticleSelection};
 
-pub(crate) fn validate_vector_attr_f64(
+pub(crate) fn validate_vector_attr<F: crate::math::Scalar>(
     objects: &PhysObj,
     label: &'static str,
     expected_dim: usize,
     expected_n: usize,
 ) -> Result<(), ParticleStateError> {
-    let attr = objects.core.get::<f64>(label)?;
+    let attr = objects.core.get::<F>(label)?;
     validate_attr_shape(label, attr.dim(), expected_dim)?;
     validate_attr_count(label, attr.num_vectors(), expected_n)?;
     Ok(())
@@ -35,11 +35,11 @@ pub(crate) fn validate_scalar_shape(
     Ok(())
 }
 
-pub(crate) fn gather_inverse_mass(
+pub(crate) fn gather_inverse_mass_for<F: crate::math::Scalar>(
     objects: &PhysObj,
     n: usize,
-) -> Result<Vec<f64>, ParticleStateError> {
-    let m_inv = objects.core.get::<f64>(ATTR_M_INV)?;
+) -> Result<Vec<F>, ParticleStateError> {
+    let m_inv = objects.core.get::<F>(ATTR_M_INV)?;
     validate_scalar_shape(ATTR_M_INV, m_inv.dim(), m_inv.num_vectors(), n)?;
     Ok((0..n)
         .map(|i| m_inv.get(i, 0).expect("validated scalar coordinates"))
@@ -127,4 +127,13 @@ pub(crate) fn mask_labels(
         (!selection.includes_dead() && objects.core.contains(ATTR_ALIVE)).then_some(ATTR_ALIVE),
         objects.core.contains(ATTR_RIGID).then_some(ATTR_RIGID),
     ]
+}
+
+pub(crate) fn validate_vector_attr_f64(
+    objects: &PhysObj,
+    label: &'static str,
+    dim: usize,
+    n: usize,
+) -> Result<(), ParticleStateError> {
+    validate_vector_attr::<f64>(objects, label, dim, n)
 }

@@ -17,6 +17,7 @@ Acceleration is not cleared after integration; force/acceleration management is
 left to the caller.
 */
 
+use crate::math::scalar::RealScalar;
 use core::fmt;
 
 use crate::threading::try_for_each_pair_chunk_mut;
@@ -24,7 +25,7 @@ use crate::threading::try_for_each_pair_chunk_mut;
 use crate::engines::soa::phys_obj::{AttrsError, PhysObj};
 use crate::models::particles::attrs::{ATTR_A, ATTR_R, ATTR_V, ParticleSelection};
 use crate::models::particles::state::{
-    BorrowedMasks, ParticleStateError, mask_labels, validate_vector_attr_f64,
+    BorrowedMasks, ParticleStateError, mask_labels, validate_vector_attr,
 };
 
 /// Errors returned by time integrators.
@@ -75,9 +76,9 @@ impl std::error::Error for IntegratorError {
 }
 
 /// Time-integrator contract.
-pub trait Integrator: Send {
+pub trait Integrator<F: RealScalar = f64>: Send {
     /// Advances particle state by one time step.
-    fn apply(&mut self, objects: &mut PhysObj, dt: f64) -> Result<(), IntegratorError>;
+    fn apply(&mut self, objects: &mut PhysObj, dt: F) -> Result<(), IntegratorError>;
 }
 
 /// Explicit Euler integrator.
@@ -91,18 +92,22 @@ pub struct SemiImplicitEuler;
 /// Validates once and fuses each row's position/velocity update. Dense columns
 /// are borrowed; sparse mutations use the vector-list staging path. The explicit
 /// variant saves old velocity before writing either result.
-fn apply_euler(objects: &mut PhysObj, dt: f64, semi_implicit: bool) -> Result<(), IntegratorError> {
-    if !dt.is_finite() || dt <= 0.0 {
-        return Err(IntegratorError::InvalidDt { dt });
+fn apply_euler<F: RealScalar>(
+    objects: &mut PhysObj,
+    dt: F,
+    semi_implicit: bool,
+) -> Result<(), IntegratorError> {
+    if !dt.is_finite() || dt <= F::from_f64(0.0) {
+        return Err(IntegratorError::InvalidDt { dt: dt.as_f64() });
     }
-    let v = objects.core.get::<f64>(ATTR_V)?;
+    let v = objects.core.get::<F>(ATTR_V)?;
     let (dim, n) = (v.dim(), v.num_vectors());
-    validate_vector_attr_f64(objects, ATTR_A, dim, n)?;
-    validate_vector_attr_f64(objects, ATTR_R, dim, n)?;
+    validate_vector_attr::<F>(objects, ATTR_A, dim, n)?;
+    validate_vector_attr::<F>(objects, ATTR_R, dim, n)?;
     let flags = mask_labels(objects, ParticleSelection::AliveOnly);
     let ([r, v, a], flags) = objects
         .core
-        .get_mixed_mut::<f64, u8, 3, 2>([ATTR_R, ATTR_V, ATTR_A], flags)?;
+        .get_mixed_mut::<F, u8, 3, 2>([ATTR_R, ATTR_V, ATTR_A], flags)?;
     let masks = BorrowedMasks::new(flags, n)?;
     let acceleration = a.borrow_values();
     r.edit_values(|positions| {
@@ -113,7 +118,7 @@ fn apply_euler(objects: &mut PhysObj, dt: f64, semi_implicit: bool) -> Result<()
                 dim,
                 |start, positions, velocities| {
                     if masks.all_active_in(start / dim, (start + positions.len()) / dim) {
-                        crate::math::kernels::euler_f64(
+                        F::euler_into(
                             positions,
                             velocities,
                             &acceleration[start..start + positions.len()],
@@ -147,14 +152,14 @@ fn apply_euler(objects: &mut PhysObj, dt: f64, semi_implicit: bool) -> Result<()
     Ok(())
 }
 
-impl Integrator for ExplicitEuler {
-    fn apply(&mut self, objects: &mut PhysObj, dt: f64) -> Result<(), IntegratorError> {
+impl<F: RealScalar> Integrator<F> for ExplicitEuler {
+    fn apply(&mut self, objects: &mut PhysObj, dt: F) -> Result<(), IntegratorError> {
         apply_euler(objects, dt, false)
     }
 }
 
-impl Integrator for SemiImplicitEuler {
-    fn apply(&mut self, objects: &mut PhysObj, dt: f64) -> Result<(), IntegratorError> {
+impl<F: RealScalar> Integrator<F> for SemiImplicitEuler {
+    fn apply(&mut self, objects: &mut PhysObj, dt: F) -> Result<(), IntegratorError> {
         apply_euler(objects, dt, true)
     }
 }

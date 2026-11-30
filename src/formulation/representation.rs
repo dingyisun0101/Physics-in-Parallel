@@ -27,19 +27,19 @@ pub struct ComplexDomain;
 /// Ordinary users select a provided profile value and let inference carry its
 /// types. Profiles are zero-sized; they are absent from numerical element loops.
 #[derive(Clone, Copy, Debug)]
-pub struct Representation<F = f64, I = i64, U = u64>(PhantomData<(F, I, U)>);
+pub struct Representation<F = f32, I = i64, U = u64>(PhantomData<(F, I, U)>);
 
 impl Representation {
     /// Existing double-precision real arithmetic, with i64 integers/u64 counts.
-    pub const F64: Self = Self(PhantomData);
+    pub const F64: Representation<f64> = Representation(PhantomData);
 
     /// Single-precision real arithmetic, with unchanged integer/count defaults.
     pub const F32: Representation<f32> = Representation(PhantomData);
 }
 
-impl Default for Representation {
+impl<F, I, U> Default for Representation<F, I, U> {
     fn default() -> Self {
-        Self::F64
+        Self(PhantomData)
     }
 }
 

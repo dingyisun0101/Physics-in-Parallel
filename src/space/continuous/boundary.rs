@@ -75,7 +75,9 @@ impl fmt::Display for BoundaryError {
 
 impl std::error::Error for BoundaryError {}
 
-pub trait ContinuousBoundary: Sync {
+use crate::math::scalar::RealScalar;
+
+pub trait ContinuousBoundary<F: RealScalar = f64>: Sync {
     fn dim(&self) -> usize;
 
     /// Whether correctly dimensioned vectors can still produce an error.
@@ -88,9 +90,9 @@ pub trait ContinuousBoundary: Sync {
         true
     }
 
-    fn apply_position(&self, r: &mut [f64]) -> Result<(), BoundaryError>;
+    fn apply_position(&self, r: &mut [F]) -> Result<(), BoundaryError>;
 
-    fn apply_position_velocity(&self, r: &mut [f64], v: &mut [f64]) -> Result<(), BoundaryError> {
+    fn apply_position_velocity(&self, r: &mut [F], v: &mut [F]) -> Result<(), BoundaryError> {
         validate_vector_len("velocity", self.dim(), v.len())?;
         let mut flip_mask = vec![0; self.dim()];
         self.apply_position_with_velocity_flip_mask(r, &mut flip_mask)?;
@@ -102,7 +104,7 @@ pub trait ContinuousBoundary: Sync {
         Ok(())
     }
 
-    fn apply_positions(&self, positions: &mut [f64]) -> Result<(), BoundaryError> {
+    fn apply_positions(&self, positions: &mut [F]) -> Result<(), BoundaryError> {
         validate_flat_vector_list("positions", self.dim(), positions.len())?;
         let min_vectors_per_job = parallel_chunk_len(positions.len() / self.dim()).unwrap_or(1);
         positions
@@ -113,8 +115,8 @@ pub trait ContinuousBoundary: Sync {
 
     fn apply_positions_velocities(
         &self,
-        positions: &mut [f64],
-        velocities: &mut [f64],
+        positions: &mut [F],
+        velocities: &mut [F],
     ) -> Result<(), BoundaryError> {
         validate_flat_vector_list("positions", self.dim(), positions.len())?;
         validate_flat_vector_list("velocities", self.dim(), velocities.len())?;
@@ -135,7 +137,7 @@ pub trait ContinuousBoundary: Sync {
 
     fn apply_position_with_velocity_flip_mask(
         &self,
-        r: &mut [f64],
+        r: &mut [F],
         flip_mask: &mut [u8],
     ) -> Result<(), BoundaryError> {
         validate_vector_len("velocity_flip_mask", self.dim(), flip_mask.len())?;
@@ -144,7 +146,7 @@ pub trait ContinuousBoundary: Sync {
     }
 }
 
-fn validate_bounds(min: &[f64], max: &[f64]) -> Result<(), BoundaryError> {
+fn validate_bounds<F: RealScalar>(min: &[F], max: &[F]) -> Result<(), BoundaryError> {
     if min.is_empty() {
         return Err(BoundaryError::InvalidVectorDimension {
             label: "bounds",
@@ -163,8 +165,8 @@ fn validate_bounds(min: &[f64], max: &[f64]) -> Result<(), BoundaryError> {
         if !min[d].is_finite() || !max[d].is_finite() || max[d] <= min[d] {
             return Err(BoundaryError::InvalidBounds {
                 axis: d,
-                min: min[d],
-                max: max[d],
+                min: min[d].as_f64(),
+                max: max[d].as_f64(),
             });
         }
     }
@@ -200,25 +202,25 @@ fn validate_flat_vector_list(
 }
 
 #[derive(Debug, Clone)]
-pub struct PeriodicBox {
-    min: Vec<f64>,
-    max: Vec<f64>,
+pub struct PeriodicBox<F: RealScalar = f64> {
+    min: Vec<F>,
+    max: Vec<F>,
 }
 
-impl PeriodicBox {
+impl<F: RealScalar> PeriodicBox<F> {
     /// Construct a nonempty periodic box with finite, representable axis spans.
     ///
     /// A coordinate below `min[d]` re-enters from `max[d]`; a coordinate at or
     /// above `max[d]` re-enters from `min[d]`. Velocity is unchanged because a
     /// periodic boundary identifies opposite faces of the same physical space.
-    pub fn new(min: &[f64], max: &[f64]) -> Result<Self, BoundaryError> {
+    pub fn new(min: &[F], max: &[F]) -> Result<Self, BoundaryError> {
         validate_bounds(min, max)?;
         for axis in 0..min.len() {
             if !(max[axis] - min[axis]).is_finite() {
                 return Err(BoundaryError::InvalidBounds {
                     axis,
-                    min: min[axis],
-                    max: max[axis],
+                    min: min[axis].as_f64(),
+                    max: max[axis].as_f64(),
                 });
             }
         }
@@ -234,17 +236,17 @@ impl PeriodicBox {
     }
 
     #[inline]
-    pub fn min(&self) -> &[f64] {
+    pub fn min(&self) -> &[F] {
         &self.min
     }
 
     #[inline]
-    pub fn max(&self) -> &[f64] {
+    pub fn max(&self) -> &[F] {
         &self.max
     }
 }
 
-impl ContinuousBoundary for PeriodicBox {
+impl<F: RealScalar> ContinuousBoundary<F> for PeriodicBox<F> {
     fn may_fail_after_validation(&self) -> bool {
         false
     }
@@ -254,12 +256,12 @@ impl ContinuousBoundary for PeriodicBox {
         self.dim()
     }
 
-    fn apply_position_velocity(&self, r: &mut [f64], v: &mut [f64]) -> Result<(), BoundaryError> {
+    fn apply_position_velocity(&self, r: &mut [F], v: &mut [F]) -> Result<(), BoundaryError> {
         validate_vector_len("velocity", self.dim(), v.len())?;
         self.apply_position(r)
     }
 
-    fn apply_position(&self, r: &mut [f64]) -> Result<(), BoundaryError> {
+    fn apply_position(&self, r: &mut [F]) -> Result<(), BoundaryError> {
         validate_vector_len("position", self.dim(), r.len())?;
         for (d, x) in r.iter_mut().enumerate() {
             if !x.is_finite() {
@@ -278,19 +280,19 @@ impl ContinuousBoundary for PeriodicBox {
 }
 
 #[derive(Debug, Clone)]
-pub struct ClampBox {
-    min: Vec<f64>,
-    max: Vec<f64>,
+pub struct ClampBox<F: RealScalar = f64> {
+    min: Vec<F>,
+    max: Vec<F>,
 }
 
-impl ClampBox {
+impl<F: RealScalar> ClampBox<F> {
     /// Construct a clamping box from per-axis lower and upper bounds.
     ///
     /// A coordinate below the box is set to the lower face; a coordinate above
     /// the box is set to the upper face. Velocity is unchanged. This is useful
     /// for hard positional constraints or diagnostic state cleanup, but it does
     /// not model an elastic collision.
-    pub fn new(min: &[f64], max: &[f64]) -> Result<Self, BoundaryError> {
+    pub fn new(min: &[F], max: &[F]) -> Result<Self, BoundaryError> {
         validate_bounds(min, max)?;
         Ok(Self {
             min: min.to_vec(),
@@ -304,17 +306,17 @@ impl ClampBox {
     }
 
     #[inline]
-    pub fn min(&self) -> &[f64] {
+    pub fn min(&self) -> &[F] {
         &self.min
     }
 
     #[inline]
-    pub fn max(&self) -> &[f64] {
+    pub fn max(&self) -> &[F] {
         &self.max
     }
 }
 
-impl ContinuousBoundary for ClampBox {
+impl<F: RealScalar> ContinuousBoundary<F> for ClampBox<F> {
     fn may_fail_after_validation(&self) -> bool {
         false
     }
@@ -324,12 +326,12 @@ impl ContinuousBoundary for ClampBox {
         self.dim()
     }
 
-    fn apply_position_velocity(&self, r: &mut [f64], v: &mut [f64]) -> Result<(), BoundaryError> {
+    fn apply_position_velocity(&self, r: &mut [F], v: &mut [F]) -> Result<(), BoundaryError> {
         validate_vector_len("velocity", self.dim(), v.len())?;
         self.apply_position(r)
     }
 
-    fn apply_position(&self, r: &mut [f64]) -> Result<(), BoundaryError> {
+    fn apply_position(&self, r: &mut [F]) -> Result<(), BoundaryError> {
         validate_vector_len("position", self.dim(), r.len())?;
         for (d, x) in r.iter_mut().enumerate() {
             *x = x.clamp(self.min[d], self.max[d]);
@@ -339,12 +341,12 @@ impl ContinuousBoundary for ClampBox {
 }
 
 #[derive(Debug, Clone)]
-pub struct ReflectBox {
-    min: Vec<f64>,
-    max: Vec<f64>,
+pub struct ReflectBox<F: RealScalar = f64> {
+    min: Vec<F>,
+    max: Vec<F>,
 }
 
-impl ReflectBox {
+impl<F: RealScalar> ReflectBox<F> {
     /// Construct a nonempty reflecting box with finite doubled axis spans.
     ///
     /// A coordinate outside the box is mirrored back by reflecting through the
@@ -352,14 +354,14 @@ impl ReflectBox {
     /// unfolded trajectory crosses an odd number of faces. Large overshoots are
     /// handled by a remainder fold without per-position allocation. Nonfinite
     /// coordinates pass through unchanged; velocity flips follow wall parity.
-    pub fn new(min: &[f64], max: &[f64]) -> Result<Self, BoundaryError> {
+    pub fn new(min: &[F], max: &[F]) -> Result<Self, BoundaryError> {
         validate_bounds(min, max)?;
         for axis in 0..min.len() {
-            if !(2.0 * (max[axis] - min[axis])).is_finite() {
+            if !(F::from_f64(2.0) * (max[axis] - min[axis])).is_finite() {
                 return Err(BoundaryError::InvalidBounds {
                     axis,
-                    min: min[axis],
-                    max: max[axis],
+                    min: min[axis].as_f64(),
+                    max: max[axis].as_f64(),
                 });
             }
         }
@@ -375,17 +377,17 @@ impl ReflectBox {
     }
 
     #[inline]
-    pub fn min(&self) -> &[f64] {
+    pub fn min(&self) -> &[F] {
         &self.min
     }
 
     #[inline]
-    pub fn max(&self) -> &[f64] {
+    pub fn max(&self) -> &[F] {
         &self.max
     }
 }
 
-impl ContinuousBoundary for ReflectBox {
+impl<F: RealScalar> ContinuousBoundary<F> for ReflectBox<F> {
     fn may_fail_after_validation(&self) -> bool {
         false
     }
@@ -395,7 +397,7 @@ impl ContinuousBoundary for ReflectBox {
         self.dim()
     }
 
-    fn apply_position(&self, r: &mut [f64]) -> Result<(), BoundaryError> {
+    fn apply_position(&self, r: &mut [F]) -> Result<(), BoundaryError> {
         validate_vector_len("position", self.dim(), r.len())?;
         for (axis, value) in r.iter_mut().enumerate() {
             *value = reflect(*value, self.min[axis], self.max[axis]).0;
@@ -403,7 +405,7 @@ impl ContinuousBoundary for ReflectBox {
         Ok(())
     }
 
-    fn apply_position_velocity(&self, r: &mut [f64], v: &mut [f64]) -> Result<(), BoundaryError> {
+    fn apply_position_velocity(&self, r: &mut [F], v: &mut [F]) -> Result<(), BoundaryError> {
         validate_vector_len("position", self.dim(), r.len())?;
         validate_vector_len("velocity", self.dim(), v.len())?;
         for (axis, (position, velocity)) in r.iter_mut().zip(v).enumerate() {
@@ -418,7 +420,7 @@ impl ContinuousBoundary for ReflectBox {
 
     fn apply_position_with_velocity_flip_mask(
         &self,
-        r: &mut [f64],
+        r: &mut [F],
         flip_mask: &mut [u8],
     ) -> Result<(), BoundaryError> {
         validate_vector_len("position", self.dim(), r.len())?;
@@ -433,7 +435,7 @@ impl ContinuousBoundary for ReflectBox {
 }
 
 /// Avoids overflow in translating a finite coordinate far from the origin.
-fn shifted_remainder(value: f64, origin: f64, period: f64) -> f64 {
+fn shifted_remainder<F: RealScalar>(value: F, origin: F, period: F) -> F {
     let shifted = value - origin;
     if shifted.is_finite() {
         shifted.rem_euclid(period)
@@ -444,12 +446,12 @@ fn shifted_remainder(value: f64, origin: f64, period: f64) -> f64 {
 
 /// Folds the unfolded coordinate and reports reflection parity without an
 /// integer crossing count. Exact wall landings retain the existing convention.
-fn reflect(value: f64, low: f64, high: f64) -> (f64, bool) {
+fn reflect<F: RealScalar>(value: F, low: F, high: F) -> (F, bool) {
     if !value.is_finite() || (low..=high).contains(&value) {
         return (value, false);
     }
     let width = high - low;
-    let offset = shifted_remainder(value, low, 2.0 * width);
+    let offset = shifted_remainder(value, low, F::from_f64(2.0) * width);
     let folded = if offset <= width {
         low + offset
     } else {
@@ -458,7 +460,26 @@ fn reflect(value: f64, low: f64, high: f64) -> (f64, bool) {
     let flip = if value < low {
         offset >= width
     } else {
-        offset > width || offset == 0.0
+        offset > width || offset == F::from_f64(0.0)
     };
     (folded.clamp(low, high), flip)
 }
+
+macro_rules! boundary_casts {
+    ($($boundary:ident),* $(,)?) => {$(
+        impl<F: RealScalar> $boundary<F> {
+            /// Copies this geometry into another real representation, rejecting
+            /// collapsed bounds or unrepresentable required spans.
+            pub fn try_clone_as<G: RealScalar>(&self) -> Result<$boundary<G>, BoundaryError> {
+                let min: Vec<G> = self.min.iter().map(|&v| G::from_f64(v.as_f64())).collect();
+                let max: Vec<G> = self.max.iter().map(|&v| G::from_f64(v.as_f64())).collect();
+                $boundary::new(&min, &max)
+            }
+            /// Consumes this geometry into a separately validated representation.
+            pub fn try_cast<G: RealScalar>(self) -> Result<$boundary<G>, BoundaryError> {
+                self.try_clone_as()
+            }
+        }
+    )*};
+}
+boundary_casts!(PeriodicBox, ClampBox, ReflectBox);

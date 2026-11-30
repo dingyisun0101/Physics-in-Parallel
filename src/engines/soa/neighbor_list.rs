@@ -18,6 +18,7 @@ The list is non-periodic; periodic or reflective boundary policies belong in
 space or model-level code.
 */
 
+use crate::math::scalar::RealScalar;
 use ahash::AHashMap;
 use core::fmt;
 use std::ops::Range;
@@ -84,15 +85,15 @@ impl std::error::Error for NeighborListError {}
 
 /// Cell-linked list that emits candidate object pairs from neighboring cells.
 #[derive(Debug, Clone)]
-pub struct NeighborList {
+pub struct NeighborList<F: RealScalar = f64> {
     /// Spatial dimension inferred from `min`/`max`.
     dim: usize,
     /// Lower bound of each axis.
-    min: Vec<f64>,
+    min: Vec<F>,
     /// Upper bound of each axis.
-    max: Vec<f64>,
+    max: Vec<F>,
     /// Width of one cell along each axis.
-    cell_width: f64,
+    cell_width: F,
     /// Number of cells along each axis.
     cells_per_axis: Vec<usize>,
     /// Row-major-like strides for converting cell coordinates to ids.
@@ -108,20 +109,22 @@ pub struct NeighborList {
     logical_cells: usize,
 }
 
-impl NeighborList {
+impl<F: RealScalar> NeighborList<F> {
     /// Builds a nonperiodic list storing only occupied cells.
     /// Derived counts/strides are checked before allocation. High-rank grids
     /// whose stencil exceeds 65,536 offsets compare occupied cells instead;
     /// that fallback costs O(occupied_cells² × dimension) per query.
-    pub fn new(min: &[f64], max: &[f64], cell_width: f64) -> Result<Self, NeighborListError> {
-        if !cell_width.is_finite() || cell_width <= 0.0 {
-            return Err(NeighborListError::InvalidCellWidth { cell_width });
+    pub fn new(min: &[F], max: &[F], cell_width: F) -> Result<Self, NeighborListError> {
+        if !cell_width.is_finite() || cell_width <= F::from_f64(0.0) {
+            return Err(NeighborListError::InvalidCellWidth {
+                cell_width: cell_width.as_f64(),
+            });
         }
         if min.len() != max.len() || min.is_empty() {
             return Err(NeighborListError::InvalidBounds {
                 axis: 0,
-                min: min.first().copied().unwrap_or(0.0),
-                max: max.first().copied().unwrap_or(0.0),
+                min: min.first().copied().unwrap_or(F::zero()).as_f64(),
+                max: max.first().copied().unwrap_or(F::zero()).as_f64(),
             });
         }
 
@@ -133,17 +136,20 @@ impl NeighborList {
             if !lo.is_finite() || !hi.is_finite() || hi <= lo {
                 return Err(NeighborListError::InvalidBounds {
                     axis,
-                    min: lo,
-                    max: hi,
+                    min: lo.as_f64(),
+                    max: hi.as_f64(),
                 });
             }
             let count = ((hi - lo) / cell_width).ceil();
-            if !(hi - lo).is_finite() || !count.is_finite() || count >= isize::MAX as f64 {
+            if !(hi - lo).is_finite()
+                || !count.is_finite()
+                || count >= F::from_f64(isize::MAX as f64)
+            {
                 return Err(NeighborListError::Capacity {
                     context: "axis cell count",
                 });
             }
-            cells_per_axis[axis] = (count as usize).max(1);
+            cells_per_axis[axis] = (count.to_usize().expect("validated cell count")).max(1);
         }
 
         let mut strides = Vec::with_capacity(dim);
@@ -186,17 +192,17 @@ impl NeighborList {
     }
 
     /// Returns lower domain bounds.
-    pub fn min(&self) -> &[f64] {
+    pub fn min(&self) -> &[F] {
         self.min.as_slice()
     }
 
     /// Returns upper domain bounds.
-    pub fn max(&self) -> &[f64] {
+    pub fn max(&self) -> &[F] {
         self.max.as_slice()
     }
 
     /// Returns configured cell width.
-    pub fn cell_width(&self) -> f64 {
+    pub fn cell_width(&self) -> F {
         self.cell_width
     }
 
@@ -232,11 +238,7 @@ impl NeighborList {
     /// Hash lookup accelerates queries while sorted records retain pair order.
     /// `positions` must have length `dim * n_objects`, with object `i` stored at
     /// `positions[i * dim .. (i + 1) * dim]`.
-    pub fn rebuild(
-        &mut self,
-        positions: &[f64],
-        n_objects: usize,
-    ) -> Result<(), NeighborListError> {
+    pub fn rebuild(&mut self, positions: &[F], n_objects: usize) -> Result<(), NeighborListError> {
         let expected_len = self
             .dim
             .checked_mul(n_objects)
@@ -286,9 +288,9 @@ impl NeighborList {
     ///
     /// The callback receives candidates from the same or adjacent cells. The
     /// result is not distance-filtered.
-    pub fn for_each_pair_candidate<F>(&self, mut f: F)
+    pub fn for_each_pair_candidate<G>(&self, mut f: G)
     where
-        F: FnMut(usize, usize),
+        G: FnMut(usize, usize),
     {
         let mut coord = vec![0usize; self.dim];
         let mut nbr = vec![0usize; self.dim];
@@ -339,15 +341,18 @@ impl NeighborList {
     }
 
     #[inline]
-    fn coord_along_axis(&self, x: f64, axis: usize) -> usize {
+    fn coord_along_axis(&self, x: F, axis: usize) -> usize {
         let lo = self.min[axis];
         let hi = self.max[axis];
         let span = hi - lo;
         if !x.is_finite() {
             return 0;
         }
-        let clipped = x.clamp(lo, hi - f64::EPSILON.min(span * 1e-12));
-        let t = ((clipped - lo) / self.cell_width).floor() as isize;
+        let clipped = x.clamp(lo, hi - F::EPSILON.min(span * F::from_f64(1e-12)));
+        let t = ((clipped - lo) / self.cell_width)
+            .floor()
+            .to_isize()
+            .unwrap_or(isize::MAX);
         t.clamp(0, (self.cells_per_axis[axis] as isize) - 1) as usize
     }
 

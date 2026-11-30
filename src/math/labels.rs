@@ -131,6 +131,14 @@ impl CountedLabels {
 impl<L: Scalar + PrimInt + Unsigned, C: Scalar + PrimInt + Unsigned> CountedLabels<L, C> {
     /// Creates a counted field from labels already in an explicit representation.
     pub fn from_labels(labels: Vec<L>, categories: usize) -> Result<Self, LabelError> {
+        let _: C = (labels.len() as u128)
+            .try_cast()
+            .map_err(|_| LabelError::CountOverflow)?;
+        if categories > 0 {
+            let _: L = ((categories - 1) as u128)
+                .try_cast()
+                .map_err(|_| LabelError::LabelOutOfRange)?;
+        }
         let counts = label_counts(&labels, categories)?;
         Ok(Self { labels, counts })
     }
@@ -147,6 +155,20 @@ impl<L: Scalar + PrimInt + Unsigned, C: Scalar + PrimInt + Unsigned> CountedLabe
     pub fn try_cast<M: Scalar + PrimInt + Unsigned, N: Scalar + PrimInt + Unsigned>(
         self,
     ) -> Result<CountedLabels<M, N>, super::ScalarCastError> {
+        // A category can acquire the entire population during later updates.
+        // Check that lifetime bound even when every current count fits.
+        let population = self
+            .counts
+            .iter()
+            .try_fold(0_u128, |sum, count| {
+                sum.checked_add(count.to_u128().expect("unsigned scalar"))
+            })
+            .ok_or(super::ScalarCastError::RealPartOutOfRange {
+                source: "population",
+                target: core::any::type_name::<N>(),
+            })?;
+        let _: N = population.try_cast()?;
+        let _: M = (self.counts.len().saturating_sub(1) as u128).try_cast()?;
         let labels = self
             .labels
             .into_iter()
@@ -156,6 +178,36 @@ impl<L: Scalar + PrimInt + Unsigned, C: Scalar + PrimInt + Unsigned> CountedLabe
             .counts
             .into_iter()
             .map(|v| v.try_cast())
+            .collect::<Result<_, _>>()?;
+        Ok(CountedLabels { labels, counts })
+    }
+
+    /// Clones the complete field into a new representation, validating its
+    /// category domain and conserved population before allocating the copy.
+    pub fn try_clone_as<M: Scalar + PrimInt + Unsigned, N: Scalar + PrimInt + Unsigned>(
+        &self,
+    ) -> Result<CountedLabels<M, N>, super::ScalarCastError> {
+        let population = self
+            .counts
+            .iter()
+            .try_fold(0_u128, |sum, count| {
+                sum.checked_add(count.to_u128().expect("unsigned scalar"))
+            })
+            .ok_or(super::ScalarCastError::RealPartOutOfRange {
+                source: "population",
+                target: core::any::type_name::<N>(),
+            })?;
+        let _: N = population.try_cast()?;
+        let _: M = (self.counts.len().saturating_sub(1) as u128).try_cast()?;
+        let labels = self
+            .labels
+            .iter()
+            .map(|&v| v.try_cast())
+            .collect::<Result<_, _>>()?;
+        let counts = self
+            .counts
+            .iter()
+            .map(|&v| v.try_cast())
             .collect::<Result<_, _>>()?;
         Ok(CountedLabels { labels, counts })
     }

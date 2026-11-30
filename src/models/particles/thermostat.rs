@@ -17,6 +17,7 @@ particle and velocity component. The random stream is deterministic for a fixed
 `seed`, `step_counter`, particle index, and component traversal order.
 */
 
+use crate::math::scalar::RealScalar;
 use core::fmt;
 
 use crate::threading::for_each_chunk_mut;
@@ -90,21 +91,21 @@ impl std::error::Error for ThermostatError {
 }
 
 /// Generic thermostat contract for particle state.
-pub trait Thermostat: Send {
+pub trait Thermostat<F: RealScalar = f64>: Send {
     /// Applies one thermostat step with time step `dt`.
-    fn apply(&mut self, objects: &mut PhysObj, dt: f64) -> Result<(), ThermostatError>;
+    fn apply(&mut self, objects: &mut PhysObj, dt: F) -> Result<(), ThermostatError>;
 }
 
 #[derive(Debug, Clone)]
-pub struct LangevinThermostat {
-    tau_target: f64,
-    gamma: f64,
+pub struct LangevinThermostat<F: RealScalar = f64> {
+    tau_target: F,
+    gamma: F,
     rng: IndexedRng,
     step_counter: u64,
     selection: ParticleSelection,
 }
 
-impl LangevinThermostat {
+impl<F: RealScalar> LangevinThermostat<F> {
     /// Constructs a Langevin thermostat.
     ///
     /// `tau_target` is the temperature-like energy scale used in the noise
@@ -112,8 +113,8 @@ impl LangevinThermostat {
     /// non-negative. `selection` controls whether dead particles are skipped;
     /// rigid particles are always skipped.
     pub fn new(
-        tau_target: f64,
-        gamma: f64,
+        tau_target: F,
+        gamma: F,
         rng: ResolvedRng,
         selection: ParticleSelection,
     ) -> Result<Self, ThermostatError> {
@@ -136,8 +137,8 @@ impl LangevinThermostat {
     /// from defaults or host entropy. `rng` must contain both a seed and the
     /// indexed SplitMix64 method previously returned by [`Self::resolved_rng`].
     pub fn from_state(
-        tau_target: f64,
-        gamma: f64,
+        tau_target: F,
+        gamma: F,
         rng: ResolvedRng,
         step_counter: u64,
         selection: ParticleSelection,
@@ -155,13 +156,31 @@ impl LangevinThermostat {
         })
     }
 
+    pub fn try_cast<G: RealScalar>(
+        self,
+    ) -> Result<LangevinThermostat<G>, crate::math::ScalarCastError> {
+        self.try_clone_as()
+    }
+    pub fn try_clone_as<G: RealScalar>(
+        &self,
+    ) -> Result<LangevinThermostat<G>, crate::math::ScalarCastError> {
+        Ok(LangevinThermostat::from_state(
+            self.tau_target.try_cast()?,
+            self.gamma.try_cast()?,
+            self.resolved_rng(),
+            self.step_counter,
+            self.selection,
+        )
+        .expect("finite casts preserve nonnegative thermostat parameters"))
+    }
+
     #[inline]
-    pub fn tau_target(&self) -> f64 {
+    pub fn tau_target(&self) -> F {
         self.tau_target
     }
 
     #[inline]
-    pub fn gamma(&self) -> f64 {
+    pub fn gamma(&self) -> F {
         self.gamma
     }
 
@@ -181,27 +200,27 @@ impl LangevinThermostat {
     }
 }
 
-impl Thermostat for LangevinThermostat {
+impl<F: RealScalar> Thermostat<F> for LangevinThermostat<F> {
     /// Validates all masses and noise amplitudes before mutation. On error,
     /// velocities and the replay counter are unchanged for either backend.
-    fn apply(&mut self, objects: &mut PhysObj, dt: f64) -> Result<(), ThermostatError> {
+    fn apply(&mut self, objects: &mut PhysObj, dt: F) -> Result<(), ThermostatError> {
         validate_dt(dt)?;
 
         let (dim, n) = {
-            let v = objects.core.get::<f64>(ATTR_V)?;
+            let v = objects.core.get::<F>(ATTR_V)?;
             (v.dim(), v.num_vectors())
         };
 
         let flags = mask_labels(objects, self.selection);
         let ([v, mass], flags) = objects
             .core
-            .get_mixed_mut::<f64, u8, 2, 2>([ATTR_V, ATTR_M_INV], flags)?;
+            .get_mixed_mut::<F, u8, 2, 2>([ATTR_V, ATTR_M_INV], flags)?;
         validate_scalar_shape(ATTR_M_INV, mass.dim(), mass.num_vectors(), n)?;
         let m_inv_values = mass.borrow_values();
         let masks = BorrowedMasks::new(flags, n)?;
 
         let c = (-self.gamma * dt).exp();
-        let one_minus_c2 = (1.0 - c * c).max(0.0);
+        let one_minus_c2 = (F::from_f64(1.0) - c * c).max(F::from_f64(0.0));
         let step = self.step_counter;
         let rng = self.rng;
         let tau_target = self.tau_target;
@@ -212,17 +231,17 @@ impl Thermostat for LangevinThermostat {
             if masks.should_skip(i) {
                 continue;
             }
-            if !mass.is_finite() || mass <= 0.0 {
+            if !mass.is_finite() || mass <= F::from_f64(0.0) {
                 return Err(ThermostatError::InvalidParam {
                     field: ATTR_M_INV,
-                    value: mass,
+                    value: mass.as_f64(),
                 });
             }
             let sigma = (tau_target * mass * one_minus_c2).sqrt();
             if !sigma.is_finite() {
                 return Err(ThermostatError::InvalidParam {
                     field: "sigma",
-                    value: sigma,
+                    value: sigma.as_f64(),
                 });
             }
         }
@@ -235,7 +254,7 @@ impl Thermostat for LangevinThermostat {
                     }
                     let sigma = (tau_target * m_inv_values[i] * one_minus_c2).sqrt();
                     for (component, value) in values.iter_mut().enumerate() {
-                        let z = rng.standard_normal(
+                        let z = rng.standard_normal_as::<F>(
                             step,
                             DOMAIN_LANGEVIN_NORMAL,
                             i as u64,
@@ -253,17 +272,23 @@ impl Thermostat for LangevinThermostat {
 }
 
 #[inline]
-fn validate_nonnegative(field: &'static str, value: f64) -> Result<(), ThermostatError> {
-    if !value.is_finite() || value < 0.0 {
-        return Err(ThermostatError::InvalidParam { field, value });
+fn validate_nonnegative<F: RealScalar>(
+    field: &'static str,
+    value: F,
+) -> Result<(), ThermostatError> {
+    if !value.is_finite() || value < F::from_f64(0.0) {
+        return Err(ThermostatError::InvalidParam {
+            field,
+            value: value.as_f64(),
+        });
     }
     Ok(())
 }
 
 #[inline]
-fn validate_dt(dt: f64) -> Result<(), ThermostatError> {
-    if !dt.is_finite() || dt <= 0.0 {
-        return Err(ThermostatError::InvalidDt { dt });
+fn validate_dt<F: RealScalar>(dt: F) -> Result<(), ThermostatError> {
+    if !dt.is_finite() || dt <= F::from_f64(0.0) {
+        return Err(ThermostatError::InvalidDt { dt: dt.as_f64() });
     }
     Ok(())
 }

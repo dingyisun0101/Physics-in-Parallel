@@ -24,8 +24,9 @@ Clearing acceleration clears every slot. Use `set_mass` to update mass and its
 reciprocal consistently; advanced custom attributes remain available.
 
 Ordinary accessors retain canonical f64 state. `particle_columns::<f32>()` borrows
-existing f32 columns without conversion; it rejects f64 columns. This view does
-not generalize existing integrators or thermostats to f32.
+existing f32 columns without conversion; it rejects f64 columns. Native `Integrator<f32>`, `LangevinThermostat<f32>`, spring networks, boundaries
+and sampling now use those columns directly. `create_template_with::<f32>`
+creates canonical single-precision state; old concrete constructors remain f64.
 
 `AliveOnly` retains its previous behavior. `AliveAndMovable` excludes rigid
 particles as well. Selection flags and kinetic observations honor the new variant;
@@ -87,3 +88,9 @@ output and allocates nothing. Preparation time and memory are separate costs.
 [qualification](PRIMITIVE-QUALIFICATION.md) cover adoption and correctness.
 Prepared particle dynamics, ordered-event formulation and GPU execution remain
 separate migration work.
+
+Automatic bounded storage is available through `UnsignedValues`,
+`ConservedCounts` and `CategoricalLattice`. Width follows the full category domain
+and total conserved population, including future states. Advanced paired-slice
+visitors dispatch once per operation before running concrete primitive loops.
+[Representation contracts](REPRESENTATIONS.md) cover selection and casts.

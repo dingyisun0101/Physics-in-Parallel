@@ -19,6 +19,7 @@ observables. `ParticleSelection::All` intentionally ignores `ATTR_ALIVE` and is
 intended for debugging or inspecting all allocated slots.
 */
 
+use crate::math::scalar::RealScalar;
 use core::fmt;
 
 use crate::engines::soa::phys_obj::{AttrsError, PhysObj};
@@ -72,11 +73,11 @@ impl std::error::Error for ObserveError {
 
 /// Combined kinetic observation from one validated pass over included particles.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct KineticSummary {
+pub struct KineticSummary<F = f64> {
     /// Total `0.5 * |v|² / m_inv`, including rigid particles if selected.
-    pub energy: f64,
+    pub energy: F,
     /// `2 * energy / (particle_count * dimension)`, or zero for no particles.
-    pub temperature: f64,
+    pub temperature: F,
     /// Number of selected particles (rigidity does not remove degrees of freedom).
     pub particle_count: usize,
 }
@@ -93,9 +94,16 @@ pub fn kinetic_summary(
     objects: &PhysObj,
     selection: ParticleSelection,
 ) -> Result<KineticSummary, ObserveError> {
-    let velocity = objects.core.get::<f64>(ATTR_V)?;
+    kinetic_summary_as::<f64>(objects, selection)
+}
+
+pub fn kinetic_summary_as<F: RealScalar>(
+    objects: &PhysObj,
+    selection: ParticleSelection,
+) -> Result<KineticSummary<F>, ObserveError> {
+    let velocity = objects.core.get::<F>(ATTR_V)?;
     let (dim, n) = (velocity.dim(), velocity.num_vectors());
-    let mass = objects.core.get::<f64>(ATTR_M_INV)?;
+    let mass = objects.core.get::<F>(ATTR_M_INV)?;
     validate_scalar_shape(ATTR_M_INV, mass.dim(), mass.num_vectors(), n)?;
     let alive = if !selection.includes_dead() && objects.core.contains(super::attrs::ATTR_ALIVE) {
         Some(objects.core.get::<u8>(super::attrs::ATTR_ALIVE)?)
@@ -112,9 +120,9 @@ pub fn kinetic_summary(
     let masks = BorrowedMasks::new([alive, rigid], n)?;
     let velocity = velocity.borrow_values();
     let mass = mass.borrow_values();
-    let fold = |start: usize, values: &[f64]| -> Result<(f64, usize), ObserveError> {
+    let fold = |start: usize, values: &[F]| -> Result<(F, usize), ObserveError> {
         let all_alive = masks.all_active_in(start, start + values.len() / dim);
-        let mut energy = 0.0;
+        let mut energy = F::from_f64(0.0);
         let mut count = 0;
         for (index, row) in values.chunks_exact(dim).enumerate() {
             let index = start + index;
@@ -122,23 +130,23 @@ pub fn kinetic_summary(
                 continue;
             }
             let mass = mass[index];
-            if !mass.is_finite() || mass <= 0.0 {
+            if !mass.is_finite() || mass <= F::from_f64(0.0) {
                 return Err(ObserveError::InvalidState {
                     field: ATTR_M_INV,
-                    value: mass,
+                    value: mass.as_f64(),
                 });
             }
-            let mut squared = 0.0;
+            let mut squared = F::from_f64(0.0);
             for &component in row {
                 if !component.is_finite() {
                     return Err(ObserveError::InvalidState {
                         field: ATTR_V,
-                        value: component,
+                        value: component.as_f64(),
                     });
                 }
                 squared += component * component;
             }
-            energy += 0.5 * squared / mass;
+            energy += F::from_f64(0.5) * squared / mass;
             count += 1;
         }
         Ok((energy, count))
@@ -150,7 +158,7 @@ pub fn kinetic_summary(
         fold(0, &velocity)?
     } else {
         let blocks = n.div_ceil(BLOCK_ROWS);
-        let mut results = vec![Ok((0.0, 0)); blocks];
+        let mut results = vec![Ok((F::from_f64(0.0), 0)); blocks];
         crate::threading::for_each_chunk_mut_with_minimum(&mut results, 1, 2, |first, group| {
             for (offset, result) in group.iter_mut().enumerate() {
                 let start = (first + offset) * BLOCK_ROWS;
@@ -159,7 +167,7 @@ pub fn kinetic_summary(
             }
         });
         // Preserve both combination order and first-invalid-particle diagnostics.
-        let mut energy = 0.0;
+        let mut energy = F::from_f64(0.0);
         let mut count = 0;
         for result in results {
             let (partial, population) = result?;
@@ -171,9 +179,9 @@ pub fn kinetic_summary(
     Ok(KineticSummary {
         energy,
         temperature: if count == 0 {
-            0.0
+            F::from_f64(0.0)
         } else {
-            2.0 * energy / (count * dim) as f64
+            F::from_f64(2.0) * energy / F::from_f64((count * dim) as f64)
         },
         particle_count: count,
     })

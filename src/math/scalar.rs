@@ -16,8 +16,12 @@
 mod complex;
 mod number;
 mod real;
+mod real_scalar;
+pub use real_scalar::RealScalar;
+mod requirements;
 mod scalar_trait;
 
 pub use num_complex::Complex;
 pub use number::Number;
+pub use requirements::{NumericalRequirements, PrecisionError, RealPrecision, UnsignedWidth};
 pub use scalar_trait::{Scalar, ScalarCastError};

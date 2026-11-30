@@ -156,12 +156,22 @@ impl From<crate::models::ParticleStateError> for MassError {
 /// Advanced raw edits may represent zero inverse mass, but kinetic observers and
 /// thermostats require positive finite inverse mass for included particles.
 /// Dense updates allocate no storage; sparse insertion may allocate an entry.
-pub fn set_mass(objects: &mut PhysObj, particle: usize, mass: f64) -> Result<(), MassError> {
-    let inverse = 1.0 / mass;
-    if !mass.is_finite() || mass <= 0.0 || !inverse.is_finite() || inverse <= 0.0 {
-        return Err(MassError::InvalidMass { mass });
+pub fn set_mass<F: crate::math::scalar::RealScalar>(
+    objects: &mut PhysObj,
+    particle: usize,
+    mass: F,
+) -> Result<(), MassError> {
+    let inverse = F::from_f64(1.0) / mass;
+    if !mass.is_finite()
+        || mass <= F::from_f64(0.0)
+        || !inverse.is_finite()
+        || inverse <= F::from_f64(0.0)
+    {
+        return Err(MassError::InvalidMass {
+            mass: mass.as_f64(),
+        });
     }
-    let (m, m_inv) = objects.core.get_two_mut::<f64>(ATTR_M, ATTR_M_INV)?;
+    let (m, m_inv) = objects.core.get_two_mut::<F>(ATTR_M, ATTR_M_INV)?;
     let n = m.num_vectors();
     super::state::validate_scalar_shape(ATTR_M, m.dim(), n, n)?;
     super::state::validate_scalar_shape(ATTR_M_INV, m_inv.dim(), m_inv.num_vectors(), n)?;

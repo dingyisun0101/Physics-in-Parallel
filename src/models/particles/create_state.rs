@@ -17,6 +17,8 @@ Canonical template attributes:
 - `rigid`: rigid-mask scalar, initialized to zero.
 */
 
+use crate::advanced::TensorRandElement;
+use crate::math::scalar::RealScalar;
 use core::fmt;
 
 use crate::math::{Backend, RandType, TensorRandError, TensorRandFiller, VectorList};
@@ -30,7 +32,7 @@ use crate::engines::soa::phys_obj::{AttrsCore, AttrsError, AttrsMeta, PhysObj};
 use crate::models::particles::attrs::{
     ALIVE_TRUE, ATTR_A, ATTR_ALIVE, ATTR_M, ATTR_M_INV, ATTR_R, ATTR_RIGID, ATTR_V, RIGID_FALSE,
 };
-use crate::models::particles::state::{ParticleStateError, gather_inverse_mass};
+use crate::models::particles::state::{ParticleStateError, gather_inverse_mass_for};
 
 use crate::rng::domains::MAXWELL_BOLTZMANN_COMPONENT as DOMAIN_MAXWELL_BOLTZMANN_COMPONENT;
 
@@ -124,6 +126,13 @@ impl From<ParticleStateError> for MassiveParticlesError {
 /// `dim` is the vector dimension used by position, velocity, and acceleration.
 /// `num_particles` is the shared row count for all attributes.
 pub fn create_template(dim: usize, num_particles: usize) -> Result<PhysObj, MassiveParticlesError> {
+    create_template_with::<f64>(dim, num_particles)
+}
+
+pub fn create_template_with<F: RealScalar>(
+    dim: usize,
+    num_particles: usize,
+) -> Result<PhysObj, MassiveParticlesError> {
     if dim == 0 {
         return Err(MassiveParticlesError::InvalidDimension { dim });
     }
@@ -133,19 +142,19 @@ pub fn create_template(dim: usize, num_particles: usize) -> Result<PhysObj, Mass
 
     let mut core = AttrsCore::empty();
 
-    core.allocate::<f64>(ATTR_R, dim, num_particles)?;
-    core.allocate::<f64>(ATTR_V, dim, num_particles)?;
-    core.allocate::<f64>(ATTR_A, dim, num_particles)?;
+    core.allocate::<F>(ATTR_R, dim, num_particles)?;
+    core.allocate::<F>(ATTR_V, dim, num_particles)?;
+    core.allocate::<F>(ATTR_A, dim, num_particles)?;
 
     // Scalar-valued fields represented as dim=1 vector-lists.
-    let mut m = VectorList::<f64>::filled(1, num_particles, Backend::Dense, 0.0)
+    let mut m = VectorList::<F>::filled(1, num_particles, Backend::Dense, F::from_f64(0.0))
         .expect("validated particle dimensions form a vector list");
-    m.fill(1.0);
+    m.fill(F::from_f64(1.0));
     core.insert(ATTR_M, m)?;
 
-    let mut m_inv = VectorList::<f64>::filled(1, num_particles, Backend::Dense, 0.0)
+    let mut m_inv = VectorList::<F>::filled(1, num_particles, Backend::Dense, F::from_f64(0.0))
         .expect("validated particle dimensions form a vector list");
-    m_inv.fill(1.0);
+    m_inv.fill(F::from_f64(1.0));
     core.insert(ATTR_M_INV, m_inv)?;
 
     let mut alive = VectorList::<u8>::filled(1, num_particles, Backend::Dense, 0)
@@ -164,69 +173,69 @@ pub fn create_template(dim: usize, num_particles: usize) -> Result<PhysObj, Mass
 }
 
 /// Randomizes particle positions in `ATTR_R`.
-pub fn randomize_r(
+pub fn randomize_r<F: RealScalar + TensorRandElement>(
     phys_obj: &mut PhysObj,
-    method: VectorSamplingMethod<'_>,
+    method: VectorSamplingMethod<'_, F>,
     rng: ResolvedRng,
 ) -> Result<(), MassiveParticlesError> {
-    let r = phys_obj.core.get_mut::<f64>(ATTR_R)?;
+    let r = phys_obj.core.get_mut::<F>(ATTR_R)?;
     sample_vectors(r, method, rng).map_err(Into::into)
 }
 
 /// Velocity sampling strategy for canonical particle velocities.
 #[derive(Debug, Clone, PartialEq)]
-pub enum VelocitySamplingMethod<'a> {
+pub enum VelocitySamplingMethod<'a, F = f64> {
     /// Uniform velocity components in `[low, high)`.
-    Uniform { low: f64, high: f64 },
+    Uniform { low: F, high: F },
     /// Maxwell-Boltzmann-like Gaussian components with variance `tau * m_inv`.
-    MaxwellBoltzmann { tau: f64 },
+    MaxwellBoltzmann { tau: F },
     /// Independent Gaussian components with per-axis mean and standard deviation.
     GaussianPerAxis {
         /// Per-axis mean.
-        mean: &'a [f64],
+        mean: &'a [F],
         /// Per-axis standard deviation.
-        std: &'a [f64],
+        std: &'a [F],
     },
 }
 
 /// Randomizes particle velocities in `ATTR_V`.
-pub fn randomize_v(
+pub fn randomize_v<F: RealScalar + TensorRandElement>(
     phys_obj: &mut PhysObj,
-    method: VelocitySamplingMethod<'_>,
+    method: VelocitySamplingMethod<'_, F>,
     rng: ResolvedRng,
 ) -> Result<(), MassiveParticlesError> {
     match method {
         VelocitySamplingMethod::Uniform { low, high } => {
-            let v = phys_obj.core.get_mut::<f64>(ATTR_V)?;
+            let v = phys_obj.core.get_mut::<F>(ATTR_V)?;
             sample_vectors(v, VectorSamplingMethod::Uniform { low, high }, rng).map_err(Into::into)
         }
         VelocitySamplingMethod::GaussianPerAxis { mean, std } => {
-            let v = phys_obj.core.get_mut::<f64>(ATTR_V)?;
+            let v = phys_obj.core.get_mut::<F>(ATTR_V)?;
             sample_vectors(v, VectorSamplingMethod::GaussianPerAxis { mean, std }, rng)
                 .map_err(Into::into)
         }
         VelocitySamplingMethod::MaxwellBoltzmann { tau } => {
-            if !tau.is_finite() || tau < 0.0 {
-                return Err(MassiveParticlesError::InvalidTau { tau });
+            if !tau.is_finite() || tau < F::from_f64(0.0) {
+                return Err(MassiveParticlesError::InvalidTau { tau: tau.as_f64() });
             }
 
             let (dim, n) = {
-                let v = phys_obj.core.get::<f64>(ATTR_V)?;
+                let v = phys_obj.core.get::<F>(ATTR_V)?;
                 (v.dim(), v.num_vectors())
             };
 
-            let m_inv_values = gather_inverse_mass(phys_obj, n)?;
+            let m_inv_values = gather_inverse_mass_for::<F>(phys_obj, n)?;
             for (i, &m_inv_i) in m_inv_values.iter().enumerate() {
-                if !m_inv_i.is_finite() || m_inv_i < 0.0 {
+                if !m_inv_i.is_finite() || m_inv_i < F::from_f64(0.0) {
                     return Err(MassiveParticlesError::InvalidMassInv {
                         index: i,
-                        value: m_inv_i,
+                        value: m_inv_i.as_f64(),
                     });
                 }
             }
 
-            let v = phys_obj.core.get_mut::<f64>(ATTR_V)?;
-            let mut values = vec![0.0; n * dim];
+            let v = phys_obj.core.get_mut::<F>(ATTR_V)?;
+            let mut values = vec![F::from_f64(0.0); n * dim];
             let mut filler = TensorRandFiller::new(
                 RandType::Normal {
                     mean: 0.0,
@@ -235,8 +244,8 @@ pub fn randomize_v(
                 rng,
             )
             .map_err(MassiveParticlesError::Rng)?;
-            if tau == 0.0 {
-                v.fill(0.0);
+            if tau == F::from_f64(0.0) {
+                v.fill(F::from_f64(0.0));
                 return Ok(());
             }
 
@@ -249,9 +258,9 @@ pub fn randomize_v(
                 .with_min_len(crate::threading::parallel_chunk_len(n).unwrap_or(1))
                 .for_each(|(row, &m_inv_i)| {
                     let sigma = (tau * m_inv_i).sqrt();
-                    if sigma == 0.0 {
+                    if sigma == F::from_f64(0.0) {
                         for x in row.iter_mut() {
-                            *x = 0.0;
+                            *x = F::from_f64(0.0);
                         }
                         return;
                     }

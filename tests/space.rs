@@ -75,7 +75,7 @@ fn sampling_preserves_the_callers_backend() {
 #[test]
 fn boundary_geometry_and_reflection_parity() {
     use physics_in_parallel::space::{ContinuousBoundary, PeriodicBox, ReflectBox};
-    assert!(PeriodicBox::new(&[], &[]).is_err());
+    assert!(PeriodicBox::<f64>::new(&[], &[]).is_err());
     assert!(PeriodicBox::new(&[-f64::MAX], &[f64::MAX]).is_err());
     assert!(ReflectBox::new(&[0.0], &[f64::MAX]).is_err());
     let clamp = physics_in_parallel::space::ClampBox::new(&[-f64::MAX], &[f64::MAX]).unwrap();

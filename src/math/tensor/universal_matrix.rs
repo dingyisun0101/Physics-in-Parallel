@@ -383,6 +383,17 @@ impl<T: Scalar> Matrix<T> {
         Ok(())
     }
 
+    /// Consumes this object and creates the requested scalar representation.
+    /// Shape and storage backend are preserved; invalid casts return an error.
+    pub fn try_cast<U: Scalar>(self) -> Result<Matrix<U>, ScalarCastError> {
+        self.cast()
+    }
+
+    /// Creates a converted copy while preserving this object.
+    pub fn try_clone_as<U: Scalar>(&self) -> Result<Matrix<U>, ScalarCastError> {
+        self.cast()
+    }
+
     pub fn cast<U: Scalar>(&self) -> Result<Matrix<U>, ScalarCastError> {
         Ok(Matrix {
             tensor: self.tensor.cast()?,

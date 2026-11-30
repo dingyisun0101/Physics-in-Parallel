@@ -158,7 +158,7 @@ impl<P> Model<P> {
         }
     }
 
-    /// Prepares CPU execution with f64 reals, i64 integers and u64 counts.
+    /// Prepares CPU execution with f32 reals, i64 integers and u64 counts.
     pub fn prepare(self) -> Result<impl Prepared<Representation = Representation>, ModelError>
     where
         Self: Formulation,

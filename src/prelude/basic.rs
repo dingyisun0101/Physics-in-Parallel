@@ -5,17 +5,18 @@ pub use crate::formulation::{
 };
 
 pub use crate::math::{
-    Backend, Complex, CountedLabels, LabelChange, LabelError, Matrix, MatrixBuilder, MatrixError,
-    Number, RandType, Scalar, ScalarCastError, Tensor, TensorBuilder, TensorError, TensorRandError,
-    TensorRandFiller, Values, VectorList, VectorListBuilder, VectorListError, label_counts,
-    replace_label, validate_label_counts,
+    Backend, Complex, ConservedCounts, CountedLabels, LabelChange, LabelError, Matrix,
+    MatrixBuilder, MatrixError, Number, NumericalRequirements, PrecisionError, RandType,
+    RealPrecision, Scalar, ScalarCastError, Tensor, TensorBuilder, TensorError, TensorRandError,
+    TensorRandFiller, UnsignedValues, UnsignedWidth, Values, VectorList, VectorListBuilder,
+    VectorListError, label_counts, replace_label, validate_label_counts,
 };
 pub use crate::rng::{IndexedRng, ResolvedRng, RngError, RngMethod};
 pub use crate::sampling::{CountPlacementError, counts_from_frequencies, fill_with_counts};
 pub use crate::space::{
-    BoundaryCondition, BoundaryError, ClampBox, ContinuousBoundary, GraphError, KernelError,
-    KernelType, NeighborGraph, PAIRING_MAPPING_VERSION, PairGenerationError, PairGenerator,
-    PairSampler, PairingMethod, PeriodicBox, ReflectBox, SourceMode, SquareLattice,
+    BoundaryCondition, BoundaryError, CategoricalLattice, ClampBox, ContinuousBoundary, GraphError,
+    KernelError, KernelType, NeighborGraph, PAIRING_MAPPING_VERSION, PairGenerationError,
+    PairGenerator, PairSampler, PairingMethod, PeriodicBox, ReflectBox, SourceMode, SquareLattice,
     SquareLatticeGeometry, SquareLatticeGeometryError, SquareLatticeInitMethod,
     VectorSamplingError, VectorSamplingMethod, sample_vectors,
 };

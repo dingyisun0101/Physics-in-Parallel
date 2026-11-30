@@ -3,9 +3,11 @@ Core space abstractions and utilities.
 */
 #![doc = include_str!("../docs/PAIRING.md")]
 
+mod categorical;
 pub(crate) mod continuous;
 pub(crate) mod discrete;
 mod graph;
+pub use categorical::CategoricalLattice;
 pub(crate) mod io;
 pub(crate) mod stencil;
 pub use graph::{GraphError, NeighborGraph};

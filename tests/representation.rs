@@ -1,0 +1,266 @@
+//! Representation bounds, one-time binding and independent native-real references.
+use physics_in_parallel::{
+    math::scalar::{RealPrecision, UnsignedWidth},
+    math::{Backend, ConservedCounts, CountedLabels, Scalar, Tensor, UnsignedValues},
+    models::{
+        Integrator, LangevinThermostat, ParticleSelection, SemiImplicitEuler, Spring,
+        SpringNetwork, Thermostat, create_template_with,
+    },
+    rng::{IndexedRng, ResolvedRng, RngMethod},
+    space::{ContinuousBoundary, NeighborGraph, ReflectBox},
+};
+
+#[test]
+fn lifetime_bounds_select_storage_and_survive_restoration() {
+    for (maximum, width) in [
+        (255, UnsignedWidth::U8),
+        (256, UnsignedWidth::U16),
+        (65535, UnsignedWidth::U16),
+        (65536, UnsignedWidth::U32),
+        (u32::MAX as u128 + 1, UnsignedWidth::U64),
+        (u64::MAX as u128 + 1, UnsignedWidth::U128),
+    ] {
+        let values = UnsignedValues::new(vec![0_u8, 1], maximum).unwrap();
+        assert_eq!(values.width(), width);
+        let restored: UnsignedValues =
+            serde_json::from_str(&serde_json::to_string(&values).unwrap()).unwrap();
+        assert_eq!(restored.maximum(), maximum);
+        assert_eq!(restored.width(), width);
+    }
+    let counts = ConservedCounts::new(vec![200_u16, 100]).unwrap();
+    assert_eq!(counts.width(), UnsignedWidth::U16);
+    let restored: ConservedCounts = serde_json::from_str("[200,100]").unwrap();
+    assert_eq!(restored.width(), UnsignedWidth::U16);
+    assert_eq!(restored.maximum(), 300);
+    assert!(restored.try_clone_as::<u8>().is_err());
+    let defaults: physics_in_parallel::math::NumericalRequirements =
+        serde_json::from_str("{}").unwrap();
+    assert_eq!(defaults.real_precision(), RealPrecision::Single);
+    assert!(
+        serde_json::from_str::<physics_in_parallel::math::NumericalRequirements>(
+            "{\"decimal_digits\":16}"
+        )
+        .is_err()
+    );
+    assert_eq!(
+        RealPrecision::for_decimal_digits(6),
+        Some(RealPrecision::Single)
+    );
+    assert_eq!(
+        RealPrecision::for_decimal_digits(12),
+        Some(RealPrecision::Double)
+    );
+    assert_eq!(RealPrecision::for_decimal_digits(16), None);
+}
+
+#[test]
+fn consuming_and_copying_casts_preserve_objects_and_future_capacity() {
+    let values = Tensor::from_values(&[2], Backend::Dense, vec![1_i64, 255]).unwrap();
+    let copy = values.try_clone_as::<u8>().unwrap();
+    assert_eq!(values.values().collect::<Vec<_>>(), [1, 255]);
+    assert_eq!(copy.values().collect::<Vec<_>>(), [1, 255]);
+    let moved = copy.try_cast::<u16>().unwrap();
+    assert_eq!(moved.values().collect::<Vec<_>>(), [1, 255]);
+    let field =
+        CountedLabels::new(vec![0; 150].into_iter().chain(vec![1; 150]).collect(), 2).unwrap();
+    assert!(field.try_clone_as::<u8, u8>().is_err());
+    let compact = field.try_clone_as::<u8, u16>().unwrap();
+    assert_eq!(compact.counts(), [150, 150]);
+    assert_eq!(field.counts(), [150, 150]);
+    assert!(f64::MAX.try_cast::<f32>().is_err());
+}
+
+#[test]
+fn native_single_precision_particle_path_matches_independent_arithmetic() {
+    let mut particles = create_template_with::<f32>(1, 2).unwrap();
+    particles
+        .particle_columns_mut::<f32>()
+        .set_position(1, &[1.0])
+        .unwrap();
+    let mut springs = SpringNetwork::<f32>::new();
+    springs
+        .insert((0, 1), Spring::new(2.0, 0.5, None).unwrap())
+        .unwrap();
+    springs
+        .apply(&mut particles, ParticleSelection::AliveOnly)
+        .unwrap();
+    SemiImplicitEuler.apply(&mut particles, 0.125_f32).unwrap();
+    assert_eq!(
+        particles
+            .particle_columns::<f32>()
+            .velocities()
+            .unwrap()
+            .values()
+            .collect::<Vec<_>>(),
+        [0.125, -0.125]
+    );
+    assert_eq!(
+        particles
+            .particle_columns::<f32>()
+            .positions()
+            .unwrap()
+            .values()
+            .collect::<Vec<_>>(),
+        [0.015625, 0.984375]
+    );
+    assert!(particles.positions().is_err());
+    let copy = particles.try_clone_as::<f64>().unwrap();
+    assert_eq!(
+        copy.positions().unwrap().values().collect::<Vec<_>>(),
+        [0.015625, 0.984375]
+    );
+    use physics_in_parallel::advanced::PhysObjAdvanced;
+    for label in particles.attributes().labels() {
+        assert_eq!(
+            particles.attributes().id_of(label).unwrap(),
+            copy.attributes().id_of(label).unwrap()
+        );
+    }
+    let boundary = ReflectBox::<f32>::new(&[0.0], &[1.0]).unwrap();
+    let (mut r, mut v) = ([-0.25_f32], [-0.5_f32]);
+    boundary.apply_position_velocity(&mut r, &mut v).unwrap();
+    assert_eq!((r, v), ([0.25], [0.5]));
+}
+
+#[test]
+fn single_precision_thermostat_has_native_mapping_and_cast_retains_replay_counter() {
+    let config = ResolvedRng::new(91, RngMethod::IndexedSplitMix64);
+    let rng = IndexedRng::new(config).unwrap();
+    let mut particles = create_template_with::<f32>(1, 1).unwrap();
+    particles
+        .particle_columns_mut::<f32>()
+        .set_velocity(0, &[0.75])
+        .unwrap();
+    let mut thermostat =
+        LangevinThermostat::new(0.4_f32, 0.2, config, ParticleSelection::AliveOnly).unwrap();
+    let domain = physics_in_parallel::rng::domains::LANGEVIN_NORMAL;
+    let c = (-0.2_f32 * 0.125).exp();
+    let sigma = (0.4_f32 * (1.0 - c * c).max(0.0)).sqrt();
+    let expected = c * 0.75 + sigma * rng.standard_normal_f32(0, domain, 0, 0);
+    thermostat.apply(&mut particles, 0.125).unwrap();
+    let actual = particles
+        .particle_columns::<f32>()
+        .velocities()
+        .unwrap()
+        .get(0, 0)
+        .unwrap();
+    assert_eq!(actual.to_bits(), expected.to_bits());
+    let copy = thermostat.try_clone_as::<f64>().unwrap();
+    assert_eq!(copy.step_counter(), 1);
+    assert_eq!(thermostat.step_counter(), 1);
+    assert_eq!(copy.resolved_rng(), config);
+    for i in 0..1000 {
+        assert!((0.0..1.0).contains(&rng.unit_f32(0, 7, i, 0, 0)));
+    }
+}
+
+#[test]
+fn converted_graph_rebuilds_a_native_reduction_without_changing_source() {
+    let graph = NeighborGraph::new(3, [([0, 1], 0.25_f64), ([1, 2], 0.75)]).unwrap();
+    let single = graph.try_clone_as::<f32>().unwrap();
+    let mut output = [0_f32; 3];
+    single
+        .weighted_sum_into(&[1.0, 2.0, 3.0], &mut output)
+        .unwrap();
+    assert_eq!(output, [0.5, 2.5, 1.5]);
+    assert_eq!(graph.edge_count(), 2);
+}
+
+#[test]
+fn prepared_cast_is_an_independent_owned_computation_with_exact_integer_state() {
+    use physics_in_parallel::formulation::{Model, Prepared, Representation};
+    let mut model = Model::new();
+    let x = model.field("x", &[2], [1.0, 2.0]).unwrap();
+    let n = model.counts("n", &[1], [1_u128 << 100]).unwrap();
+    let model = model.evolve(x, x + 0.25).evolve(n, n + 1);
+    let mut original = model
+        .prepare_with(Representation::F64.with_count::<u128>())
+        .unwrap();
+    original.advance(3);
+    assert!(
+        original
+            .try_clone_as::<Representation<f32, i64, u32>>()
+            .is_err()
+    );
+    let mut copied = original
+        .try_clone_as::<Representation<f32, i64, u128>>()
+        .unwrap();
+    assert_eq!(copied.steps(), 3);
+    assert_eq!(
+        copied.field(n).unwrap().get(&[0]).unwrap(),
+        (1_u128 << 100) + 3
+    );
+    drop(original);
+    copied.advance(2);
+    assert_eq!(
+        copied.field(x).unwrap().values().collect::<Vec<_>>(),
+        [2.25_f32, 3.25]
+    );
+    let converted = copied.try_cast::<Representation<f64, i32, u128>>().unwrap();
+    assert_eq!(converted.steps(), 5);
+    assert_eq!(
+        converted.field(n).unwrap().get(&[0]).unwrap(),
+        (1_u128 << 100) + 5
+    );
+}
+
+#[test]
+fn natural_preparation_defaults_to_single_precision() {
+    use physics_in_parallel::formulation::{Model, Prepared};
+    let mut model = Model::new();
+    let x = model.field("x", &[1], [1.0]).unwrap();
+    let mut prepared = model.evolve(x, x + 0.1).prepare().unwrap();
+    let mut expected = 1.0_f32;
+    for _ in 0..100 {
+        expected += 0.1_f32;
+    }
+    prepared.advance(100);
+    let actual: &Tensor<f32> = prepared.field(x).unwrap();
+    assert_eq!(actual.get(&[0]).unwrap().to_bits(), expected.to_bits());
+}
+
+#[test]
+fn requirements_account_for_value_range_before_binding() {
+    use physics_in_parallel::math::NumericalRequirements;
+    let requirements = NumericalRequirements::default();
+    assert_eq!(
+        requirements.real_precision_for([0.0, 0.1, 42.0]),
+        RealPrecision::Single
+    );
+    assert_eq!(
+        requirements.real_precision_for([1e40]),
+        RealPrecision::Double
+    );
+    assert_eq!(
+        requirements.real_precision_for([1e-50]),
+        RealPrecision::Double
+    );
+    assert_eq!(
+        requirements.real_precision_for([1.6e-45]),
+        RealPrecision::Double
+    );
+}
+
+#[test]
+fn widening_a_prepared_object_preserves_its_bound_constants() {
+    use physics_in_parallel::formulation::{Model, Prepared, Representation};
+    let mut model = Model::new();
+    let x = model.field("x", &[1], [0.0]).unwrap();
+    let single = model.evolve(x, x + 0.1).prepare().unwrap();
+    let mut wider = single.try_clone_as::<Representation<f64>>().unwrap();
+    wider.advance(1);
+    assert_eq!(
+        wider.field(x).unwrap().get(&[0]).unwrap(),
+        f64::from(0.1_f32)
+    );
+}
+
+#[test]
+fn boundary_casts_reject_collapsed_geometry_without_mutating_source() {
+    let original = ReflectBox::new(&[1.0_f64], &[1.0_f64.next_up()]).unwrap();
+    assert!(original.try_clone_as::<f32>().is_err());
+    assert_eq!(original.max(), &[1.0_f64.next_up()]);
+    let ordinary = ReflectBox::new(&[0.0_f64], &[2.0]).unwrap();
+    let converted = ordinary.try_cast::<f32>().unwrap();
+    assert_eq!(converted.max(), &[2.0_f32]);
+}

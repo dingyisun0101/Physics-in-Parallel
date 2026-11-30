@@ -1,5 +1,6 @@
 //! Validated undirected spring interactions for canonical particle state.
 
+use crate::math::scalar::RealScalar;
 use core::fmt;
 use std::collections::HashSet;
 
@@ -11,7 +12,7 @@ use crate::engines::soa::{Interaction, InteractionError};
 use crate::models::laws::{Spring, SpringLawError};
 use crate::models::particles::attrs::{ATTR_A, ATTR_R, ParticleSelection};
 use crate::models::particles::state::{
-    BorrowedMasks, ParticleStateError, mask_labels, validate_scalar_shape, validate_vector_attr_f64,
+    BorrowedMasks, ParticleStateError, mask_labels, validate_scalar_shape, validate_vector_attr,
 };
 
 /// Errors returned by spring-network operations.
@@ -98,31 +99,31 @@ impl std::error::Error for SpringNetworkError {
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-struct SpringRecord {
+#[serde(deny_unknown_fields, bound(deserialize = "F: RealScalar"))]
+struct SpringRecord<F: RealScalar> {
     pair: (usize, usize),
-    law: Spring,
+    law: Spring<F>,
 }
 
 #[derive(Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-struct SpringNetworkDocument {
-    springs: Vec<SpringRecord>,
+#[serde(deny_unknown_fields, bound(deserialize = "F: RealScalar"))]
+struct SpringNetworkDocument<F: RealScalar> {
+    springs: Vec<SpringRecord<F>>,
 }
 
 /// Sparse undirected collection keyed by particle pairs.
 #[derive(Debug, Clone)]
-pub struct SpringNetwork {
-    springs: Interaction<Spring>,
+pub struct SpringNetwork<F: RealScalar = f64> {
+    springs: Interaction<Spring<F>>,
 }
 
-impl Default for SpringNetwork {
+impl<F: RealScalar> Default for SpringNetwork<F> {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl Serialize for SpringNetwork {
+impl<F: RealScalar> Serialize for SpringNetwork<F> {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: Serializer,
@@ -137,12 +138,12 @@ impl Serialize for SpringNetwork {
     }
 }
 
-impl<'de> Deserialize<'de> for SpringNetwork {
+impl<'de, F: RealScalar> Deserialize<'de> for SpringNetwork<F> {
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
     where
         D: Deserializer<'de>,
     {
-        let document = SpringNetworkDocument::deserialize(deserializer)?;
+        let document = SpringNetworkDocument::<F>::deserialize(deserializer)?;
         let mut seen = HashSet::with_capacity(document.springs.len());
         let mut network = Self::with_capacity(document.springs.len());
         for record in document.springs {
@@ -160,7 +161,7 @@ impl<'de> Deserialize<'de> for SpringNetwork {
     }
 }
 
-impl SpringNetwork {
+impl<F: RealScalar> SpringNetwork<F> {
     pub fn new() -> Self {
         Self {
             springs: Interaction::new(0, InteractionOrder::Unordered),
@@ -194,8 +195,8 @@ impl SpringNetwork {
     pub fn insert(
         &mut self,
         pair: (usize, usize),
-        law: Spring,
-    ) -> Result<Option<Spring>, SpringNetworkError> {
+        law: Spring<F>,
+    ) -> Result<Option<Spring<F>>, SpringNetworkError> {
         law.validate()?;
         let pair = validate_pair(pair)?;
         let needed = pair
@@ -213,7 +214,7 @@ impl SpringNetwork {
     /// Applies a batch atomically. Duplicate pairs in the batch are rejected.
     pub fn insert_many(
         &mut self,
-        entries: impl IntoIterator<Item = ((usize, usize), Spring)>,
+        entries: impl IntoIterator<Item = ((usize, usize), Spring<F>)>,
     ) -> Result<(), SpringNetworkError> {
         let mut checked = Vec::new();
         let mut seen = HashSet::new();
@@ -242,7 +243,7 @@ impl SpringNetwork {
         Ok(())
     }
 
-    pub fn get(&self, pair: (usize, usize)) -> Option<&Spring> {
+    pub fn get(&self, pair: (usize, usize)) -> Option<&Spring<F>> {
         let pair = canonical_pair(pair);
         if pair.1 >= self.springs.n_objects() || pair.0 == pair.1 {
             return None;
@@ -250,7 +251,10 @@ impl SpringNetwork {
         self.springs.get_pair(pair.0, pair.1).ok().flatten()
     }
 
-    pub fn remove(&mut self, pair: (usize, usize)) -> Result<Option<Spring>, SpringNetworkError> {
+    pub fn remove(
+        &mut self,
+        pair: (usize, usize),
+    ) -> Result<Option<Spring<F>>, SpringNetworkError> {
         let pair = canonical_pair(pair);
         if pair.1 >= self.springs.n_objects() || pair.0 == pair.1 {
             return Ok(None);
@@ -262,7 +266,7 @@ impl SpringNetwork {
             .map(|(_, law)| law))
     }
 
-    pub fn iter(&self) -> impl Iterator<Item = ((usize, usize), &Spring)> + '_ {
+    pub fn iter(&self) -> impl Iterator<Item = ((usize, usize), &Spring<F>)> + '_ {
         self.springs
             .iter()
             .filter(|(_, nodes, _)| nodes.nodes.len() == 2)
@@ -286,17 +290,14 @@ impl SpringNetwork {
     ) -> Result<(), SpringNetworkError> {
         let positions = objects
             .core
-            .get::<f64>(ATTR_R)
+            .get::<F>(ATTR_R)
             .map_err(ParticleStateError::from)?;
         let (dim, particle_count) = (positions.dim(), positions.num_vectors());
-        validate_vector_attr_f64(objects, ATTR_A, dim, particle_count)?;
+        validate_vector_attr::<F>(objects, ATTR_A, dim, particle_count)?;
         let flags = mask_labels(objects, selection);
         let ([positions, mass, output], flags) = objects
             .core
-            .get_mixed_mut::<f64, u8, 3, 2>(
-                [ATTR_R, super::super::attrs::ATTR_M_INV, ATTR_A],
-                flags,
-            )
+            .get_mixed_mut::<F, u8, 3, 2>([ATTR_R, super::super::attrs::ATTR_M_INV, ATTR_A], flags)
             .map_err(ParticleStateError::from)?;
         validate_scalar_shape(
             super::super::attrs::ATTR_M_INV,
@@ -308,8 +309,11 @@ impl SpringNetwork {
         let positions = positions.borrow_values();
         let masks = BorrowedMasks::new(flags, particle_count)?;
         for (particle, &value) in inverse_mass.iter().enumerate() {
-            if !value.is_finite() || value < 0.0 {
-                return Err(SpringNetworkError::InvalidInverseMass { particle, value });
+            if !value.is_finite() || value < F::from_f64(0.0) {
+                return Err(SpringNetworkError::InvalidInverseMass {
+                    particle,
+                    value: value.as_f64(),
+                });
             }
         }
 
@@ -330,13 +334,19 @@ impl SpringNetwork {
                 }
                 let i_base = i * dim;
                 let j_base = j * dim;
-                let norm_squared = (0..dim)
-                    .map(|component| {
-                        let delta = positions[i_base + component] - positions[j_base + component];
+                // Validate each coordinate range once per edge. Keeping concrete
+                // slices removes repeated component bounds checks in every width.
+                let i_position = &positions[i_base..i_base + dim];
+                let j_position = &positions[j_base..j_base + dim];
+                let norm_squared = i_position
+                    .iter()
+                    .zip(j_position)
+                    .map(|(&i, &j)| {
+                        let delta = i - j;
                         delta * delta
                     })
-                    .sum::<f64>();
-                if !norm_squared.is_finite() || norm_squared <= f64::EPSILON {
+                    .sum::<F>();
+                if !norm_squared.is_finite() || norm_squared <= F::EPSILON {
                     continue;
                 }
                 let norm = norm_squared.sqrt();
@@ -349,19 +359,49 @@ impl SpringNetwork {
                 let scale = -law.spring_constant() * (norm - law.rest_length()) / norm;
                 let i_rigid = masks.rigid(i);
                 let j_rigid = masks.rigid(j);
-                for component in 0..dim {
-                    let force =
-                        (positions[i_base + component] - positions[j_base + component]) * scale;
+                // Unordered interaction pairs are canonical (i < j), so these
+                // output vectors are disjoint and retain the same update order.
+                let (before_j, from_j) = acceleration.split_at_mut(j_base);
+                let i_acceleration = &mut before_j[i_base..i_base + dim];
+                let j_acceleration = &mut from_j[..dim];
+                let (i_mass, j_mass) = (inverse_mass[i], inverse_mass[j]);
+                for (((&i_position, &j_position), i_output), j_output) in i_position
+                    .iter()
+                    .zip(j_position)
+                    .zip(i_acceleration)
+                    .zip(j_acceleration)
+                {
+                    let force = (i_position - j_position) * scale;
                     if !i_rigid {
-                        acceleration[i_base + component] += force * inverse_mass[i];
+                        *i_output += force * i_mass;
                     }
                     if !j_rigid {
-                        acceleration[j_base + component] -= force * inverse_mass[j];
+                        *j_output -= force * j_mass;
                     }
                 }
             }
         });
         Ok(())
+    }
+
+    /// Consumes this immutable-law collection into a new real representation.
+    pub fn try_cast<G: RealScalar>(self) -> Result<SpringNetwork<G>, crate::math::ScalarCastError> {
+        self.try_clone_as()
+    }
+    /// Converts all laws together, retaining the edge arithmetic order.
+    pub fn try_clone_as<G: RealScalar>(
+        &self,
+    ) -> Result<SpringNetwork<G>, crate::math::ScalarCastError> {
+        let mut target = SpringNetwork::with_capacity(self.len());
+        target
+            .ensure_particle_bound(self.springs.n_objects())
+            .expect("existing endpoint bound");
+        for (pair, law) in self.iter() {
+            target
+                .insert(pair, law.try_clone_as()?)
+                .expect("existing valid simple topology");
+        }
+        Ok(target)
     }
 
     fn ensure_particle_bound(&mut self, needed: usize) -> Result<(), SpringNetworkError> {

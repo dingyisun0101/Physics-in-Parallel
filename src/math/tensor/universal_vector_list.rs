@@ -524,6 +524,17 @@ impl<T: Scalar> VectorList<T> {
         }
     }
 
+    /// Consumes this object and creates the requested scalar representation.
+    /// Shape and storage backend are preserved; invalid casts return an error.
+    pub fn try_cast<U: Scalar>(self) -> Result<VectorList<U>, ScalarCastError> {
+        self.cast()
+    }
+
+    /// Creates a converted copy while preserving this object.
+    pub fn try_clone_as<U: Scalar>(&self) -> Result<VectorList<U>, ScalarCastError> {
+        self.cast()
+    }
+
     pub fn cast<U: Scalar>(&self) -> Result<VectorList<U>, ScalarCastError> {
         Ok(VectorList {
             tensor: self.tensor.cast()?,

@@ -462,6 +462,7 @@ where
 mod sealed {
     pub trait Sealed {}
     impl Sealed for f64 {}
+    impl Sealed for f32 {}
     impl Sealed for i64 {}
     impl Sealed for usize {}
     impl Sealed for isize {}
@@ -496,139 +497,153 @@ pub trait TensorRandElement: sealed::Sealed + Sized + Scalar {
 }
 
 // ---------------------------- f64 ---------------------------------
-impl TensorRandElement for f64 {
-    fn try_fill_slice_indexed(
-        filler: &TensorRandFiller,
-        key: IndexedRng,
-        values: &mut [f64],
-        step: u64,
-        domain: u64,
-        components: usize,
-    ) -> Result<(), TensorRandError> {
-        let Some(chunk_len) = filler.indexed_chunk_len(values.len()) else {
-            return Ok(());
-        };
-        let prepared = key.prepare(step, domain);
-        match filler.kind {
-            RandType::Uniform { low, high } => {
-                if !(low.is_finite() && high.is_finite() && low < high) {
-                    return Err(TensorRandError::InvalidUniformBounds { low, high });
-                }
-                values
-                    .par_chunks_mut(chunk_len)
-                    .enumerate()
-                    .for_each(|(chunk_index, chunk)| {
-                        let start = chunk_index * chunk_len;
-                        prepared.fill_units(chunk, start, components);
-                        for value in chunk {
-                            *value = low + (high - low) * *value;
-                        }
-                    });
-            }
-            RandType::Normal { mean, std } => {
-                if !(std.is_finite() && std >= 0.0) {
-                    return Err(TensorRandError::InvalidNormalStd { std });
-                }
-                if std == 0.0 {
-                    values
-                        .par_chunks_mut(chunk_len)
-                        .for_each(|chunk| chunk.fill(mean));
+macro_rules! impl_float_random {
+    ($ty:ty, $units:ident, $normal:ident) => {
+        impl TensorRandElement for $ty {
+            fn try_fill_slice_indexed(
+                filler: &TensorRandFiller,
+                key: IndexedRng,
+                values: &mut [$ty],
+                step: u64,
+                domain: u64,
+                components: usize,
+            ) -> Result<(), TensorRandError> {
+                let Some(chunk_len) = filler.indexed_chunk_len(values.len()) else {
                     return Ok(());
-                }
-                values
-                    .par_chunks_mut(chunk_len)
-                    .enumerate()
-                    .for_each(|(chunk_index, chunk)| {
-                        let start = chunk_index * chunk_len;
-                        for (offset, value) in chunk.iter_mut().enumerate() {
-                            let index = start + offset;
-                            *value = mean
-                                + std
-                                    * key.standard_normal(
-                                        step,
-                                        domain,
-                                        (index / components) as u64,
-                                        (index % components) as u64,
-                                    );
+                };
+                let prepared = key.prepare(step, domain);
+                match filler.kind {
+                    RandType::Uniform { low, high } => {
+                        let (low, high) = (low as $ty, high as $ty);
+                        if !(low.is_finite() && high.is_finite() && low < high) {
+                            return Err(TensorRandError::InvalidUniformBounds {
+                                low: low as f64,
+                                high: high as f64,
+                            });
                         }
-                    });
-            }
-            RandType::Bernoulli { p } => {
-                if !(p.is_finite() && (0.0..=1.0).contains(&p)) {
-                    return Err(TensorRandError::InvalidBernoulliProbability { p });
-                }
-                values
-                    .par_chunks_mut(chunk_len)
-                    .enumerate()
-                    .for_each(|(chunk_index, chunk)| {
-                        let start = chunk_index * chunk_len;
-                        prepared.fill_units(chunk, start, components);
-                        for value in chunk {
-                            *value = if *value < p { 1.0 } else { 0.0 };
+                        values.par_chunks_mut(chunk_len).enumerate().for_each(
+                            |(chunk_index, chunk)| {
+                                let start = chunk_index * chunk_len;
+                                prepared.$units(chunk, start, components);
+                                for value in chunk {
+                                    *value = low + (high - low) * *value;
+                                }
+                            },
+                        );
+                    }
+                    RandType::Normal { mean, std } => {
+                        let (mean, std) = (mean as $ty, std as $ty);
+                        if !(std.is_finite() && std >= 0.0) {
+                            return Err(TensorRandError::InvalidNormalStd { std: std as f64 });
                         }
-                    });
-            }
-            kind => return Err(unsupported::<f64>(kind)),
-        }
-        Ok(())
-    }
-
-    fn try_fill_slice(
-        filler: &mut TensorRandFiller,
-        values: &mut [f64],
-    ) -> Result<(), TensorRandError> {
-        let Some((slices, chunk_len)) = filler.chunk_plan(values.len()) else {
-            return Ok(());
-        };
-        let rngs = &mut filler.rngs[..slices];
-        let lanes_per_job = random_lanes_per_job(slices);
-
-        match filler.kind {
-            RandType::Uniform { low, high } => {
-                let dist = Uniform::new(low, high)
-                    .map_err(|_| TensorRandError::InvalidUniformBounds { low, high })?;
-                values
-                    .par_chunks_mut(chunk_len)
-                    .zip(rngs.par_iter_mut())
-                    .with_min_len(lanes_per_job)
-                    .for_each(|(chunk, rng)| rng.fill_sample(chunk, &dist));
-            }
-            RandType::Normal { mean, std } => {
-                if !(std.is_finite() && std >= 0.0) {
-                    return Err(TensorRandError::InvalidNormalStd { std });
+                        if std == 0.0 {
+                            values
+                                .par_chunks_mut(chunk_len)
+                                .for_each(|chunk| chunk.fill(mean));
+                            return Ok(());
+                        }
+                        values.par_chunks_mut(chunk_len).enumerate().for_each(
+                            |(chunk_index, chunk)| {
+                                let start = chunk_index * chunk_len;
+                                for (offset, value) in chunk.iter_mut().enumerate() {
+                                    let index = start + offset;
+                                    *value = mean
+                                        + std
+                                            * key.$normal(
+                                                step,
+                                                domain,
+                                                (index / components) as u64,
+                                                (index % components) as u64,
+                                            );
+                                }
+                            },
+                        );
+                    }
+                    RandType::Bernoulli { p } => {
+                        if !(p.is_finite() && (0.0..=1.0).contains(&p)) {
+                            return Err(TensorRandError::InvalidBernoulliProbability { p });
+                        }
+                        values.par_chunks_mut(chunk_len).enumerate().for_each(
+                            |(chunk_index, chunk)| {
+                                let start = chunk_index * chunk_len;
+                                prepared.$units(chunk, start, components);
+                                for value in chunk {
+                                    *value = if (*value as f64) < p { 1.0 } else { 0.0 };
+                                }
+                            },
+                        );
+                    }
+                    kind => return Err(unsupported::<$ty>(kind)),
                 }
-                if std == 0.0 {
-                    values
-                        .par_chunks_mut(chunk_len)
-                        .with_min_len(lanes_per_job)
-                        .for_each(|chunk| chunk.fill(mean));
+                Ok(())
+            }
+
+            fn try_fill_slice(
+                filler: &mut TensorRandFiller,
+                values: &mut [$ty],
+            ) -> Result<(), TensorRandError> {
+                let Some((slices, chunk_len)) = filler.chunk_plan(values.len()) else {
                     return Ok(());
-                }
-                let dist = Normal::new(mean, std)
-                    .map_err(|_| TensorRandError::InvalidNormalStd { std })?;
-                values
-                    .par_chunks_mut(chunk_len)
-                    .zip(rngs.par_iter_mut())
-                    .with_min_len(lanes_per_job)
-                    .for_each(|(chunk, rng)| rng.fill_sample(chunk, &dist));
-            }
-            RandType::Bernoulli { p } => {
-                let dist = Bernoulli::new(p)
-                    .map_err(|_| TensorRandError::InvalidBernoulliProbability { p })?;
-                values
-                    .par_chunks_mut(chunk_len)
-                    .zip(rngs.par_iter_mut())
-                    .with_min_len(lanes_per_job)
-                    .for_each(|(chunk, rng)| {
-                        rng.fill_mapped_sample(chunk, &dist, |x| if x { 1.0 } else { 0.0 })
-                    });
-            }
-            kind => return Err(unsupported::<f64>(kind)),
-        }
+                };
+                let rngs = &mut filler.rngs[..slices];
+                let lanes_per_job = random_lanes_per_job(slices);
 
-        Ok(())
-    }
+                match filler.kind {
+                    RandType::Uniform { low, high } => {
+                        let (low, high) = (low as $ty, high as $ty);
+                        let dist = Uniform::new(low, high).map_err(|_| {
+                            TensorRandError::InvalidUniformBounds {
+                                low: low as f64,
+                                high: high as f64,
+                            }
+                        })?;
+                        values
+                            .par_chunks_mut(chunk_len)
+                            .zip(rngs.par_iter_mut())
+                            .with_min_len(lanes_per_job)
+                            .for_each(|(chunk, rng)| rng.fill_sample(chunk, &dist));
+                    }
+                    RandType::Normal { mean, std } => {
+                        let (mean, std) = (mean as $ty, std as $ty);
+                        if !(std.is_finite() && std >= 0.0) {
+                            return Err(TensorRandError::InvalidNormalStd { std: std as f64 });
+                        }
+                        if std == 0.0 {
+                            values
+                                .par_chunks_mut(chunk_len)
+                                .with_min_len(lanes_per_job)
+                                .for_each(|chunk| chunk.fill(mean));
+                            return Ok(());
+                        }
+                        let dist = Normal::new(mean, std)
+                            .map_err(|_| TensorRandError::InvalidNormalStd { std: std as f64 })?;
+                        values
+                            .par_chunks_mut(chunk_len)
+                            .zip(rngs.par_iter_mut())
+                            .with_min_len(lanes_per_job)
+                            .for_each(|(chunk, rng)| rng.fill_sample(chunk, &dist));
+                    }
+                    RandType::Bernoulli { p } => {
+                        let dist = Bernoulli::new(p)
+                            .map_err(|_| TensorRandError::InvalidBernoulliProbability { p })?;
+                        values
+                            .par_chunks_mut(chunk_len)
+                            .zip(rngs.par_iter_mut())
+                            .with_min_len(lanes_per_job)
+                            .for_each(|(chunk, rng)| {
+                                rng.fill_mapped_sample(chunk, &dist, |x| if x { 1.0 } else { 0.0 })
+                            });
+                    }
+                    kind => return Err(unsupported::<$ty>(kind)),
+                }
+
+                Ok(())
+            }
+        }
+    };
 }
+impl_float_random!(f64, fill_units, standard_normal);
+impl_float_random!(f32, fill_units_f32, standard_normal_f32);
 
 // ---------------------------- i64 ---------------------------------
 impl TensorRandElement for i64 {

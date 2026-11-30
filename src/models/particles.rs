@@ -8,7 +8,7 @@ integration, thermostatting, observations, and pair-interaction helpers.
 */
 
 mod access;
-pub use access::ParticleColumns;
+pub use access::{ParticleColumns, ParticleColumnsMut};
 pub(crate) mod attrs;
 pub(crate) mod boundary;
 pub(crate) mod create_state;

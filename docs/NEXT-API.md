@@ -46,7 +46,7 @@ let count_values: &Tensor<u32> = run.field(count)?;
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-Omit `prepare_with` and call `prepare()` for f64 reals/complex components,
+Omit `prepare_with` and call `prepare()` for f32 reals/complex components,
 i64 signed integers and u64 counts. `with_integer::<i8/i16/i32/i64/i128/isize>`
 and `with_count::<u8/u16/u32/u64/u128/usize>` select representations only at
 this boundary. Values that do not fit are rejected before execution.
@@ -97,7 +97,7 @@ separates the delivered surface from the proposed remaining migration.
 | Algebra | Static elementwise expressions and existing SIMD dispatch for field/field arithmetic | `matmul(a, b)`, reductions and reusable lowered intermediates |
 | RNG/sampling | Existing explicit seeded/indexed API unchanged | `random(distribution, stream.at(step, index))` expressions with prepared dtype-specific mapping |
 | Geometry | Existing topology/boundaries unchanged; prepared f32/f64 scalar Laplacian | Prepared continuous boundaries, neighbors and interleaved stencil components |
-| Particles | Existing heterogeneous `PhysObj` and f64 dynamics unchanged | `model.particles(...)` handles with canonical real columns and independent integer/flag attributes |
+| Particles | Heterogeneous `PhysObj`; native f32/f64 forces, integration, thermostats, sampling and boundaries | `model.particles(...)` handles with canonical real columns and independent integer/flag attributes |
 | Dynamics | Existing forces, integrators and thermostats unchanged | Explicit ordered `phase` / `then` composition over particle handles; parameters bind at preparation |
 | Discrete updates | Simultaneous field assignment; all integer widths | Ordered pair replacement and scatter/reduction primitives with explicit conflict policies |
 | Execution | CPU; caller-owned pool; no allocation in warmed tested updates | `prepare_on(device, representation)` with capability validation before execution |
@@ -218,7 +218,7 @@ overflow, casting, boundary resolution, update ordering or random coordinates.
 | Layer | Public contract | Compatibility requirement |
 | --- | --- | --- |
 | Numbers | One `Scalar` contract; setup numbers retain integer inputs exactly. Internal capabilities describe valid algorithms. | Preserve all existing primitive and complex scalar semantics. |
-| Representation | One preparation profile chooses real, integer and count representations. Defaults follow existing CPU behavior. | No per-element dtype switches, boxing or implicit promotion in execution. |
+| Representation | One preparation profile chooses real, integer and count representations. New preparation defaults to f32. | No per-element dtype switches, boxing or implicit promotion in execution. |
 | Containers | Existing `Tensor`, `Matrix`, `VectorList` remain the concrete numerical values. Model field handles carry domain and identity, not a width. | Keep shape, backend, output reuse, indexing and existing signatures. |
 | Algebra | Build typed scalar expressions from field handles and numbers. Preparation lowers them into concrete arithmetic. | No interpreted expression tree in the numerical loop; reuse SIMD for matching primitive kernels. |
 | Randomness | Preserve method, seed, named domain and indexed coordinates. Distribution parameters bind to the selected domain at preparation. | Preserve existing streams; record new dtype-specific mappings explicitly. |
@@ -239,8 +239,10 @@ simultaneous-update consumers and explicit Euler; it must not be replaced with
 an in-place traversal as an optimization.
 
 Representation binding validates conversion before exposing executable state.
-The default real representation is f64. A float32 profile changes the complete
-prepared real computation, not only storage. Wider accumulation is explicit.
+The default prepared real representation is f32. `Representation::F64` remains
+available when needed. A profile changes the complete prepared real computation,
+including arithmetic and random mapping. Wider accumulation is explicit.
+Legacy concrete constructors keep their f64 defaults for source compatibility.
 Integer and count representation choices are independent of real precision.
 
 Dynamic model construction may allocate setup metadata. Prepared numerical
@@ -271,3 +273,12 @@ separate: source compatibility, scientific equivalence, saved-data compatibility
 and complete preparation/f32 coverage. A successful build establishes only the
 first. Archived DSES is historical evidence and must not be mistaken for the
 current DSES simulator/dispatcher/analysis stack.
+
+## Representation conversion
+
+[Representation contracts and casts](REPRESENTATIONS.md) specify one-time binding,
+minimal bounded integer storage, native real arithmetic and explicit conversion.
+`try_cast::<Target>(self)` consumes an object; `try_clone_as::<Target>(&self)`
+creates independent target state. No dtype setter or implicit run-time widening
+exists. Prepared casts preserve the current fields, already-bound constants and
+completed-update counter, then rebuild target execution caches.

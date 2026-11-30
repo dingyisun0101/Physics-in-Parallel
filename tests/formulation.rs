@@ -29,7 +29,7 @@ impl<S: Prepared> Driver<S> {
 fn factories_and_application_owners_use_only_public_contracts() {
     let (model, x) = model_factory().unwrap();
     let mut double = Driver {
-        run: model.clone().prepare().unwrap(),
+        run: model.clone().prepare_with(Representation::F64).unwrap(),
     };
     let mut single = Driver {
         run: model.prepare_with(Representation::F32).unwrap(),
@@ -48,7 +48,7 @@ fn one_formulation_selects_precision_only_when_prepared() {
     let x = model.field("x", &[3], [1.0, -2.0, 0.25]).unwrap();
     let velocity = model.field("velocity", &[3], [0.125, 0.5, -1.0]).unwrap();
     let model = model.evolve(x, x + number(0.01) * velocity);
-    let mut double = model.clone().prepare().unwrap();
+    let mut double = model.clone().prepare_with(Representation::F64).unwrap();
     let mut single = model.prepare_with(Representation::F32).unwrap();
     double.advance(100);
     single.advance(100);
@@ -189,7 +189,7 @@ fn complex_components_follow_the_selected_real_profile() {
     let mut model = Model::new();
     let z = model.complex("wave", &[2], initial).unwrap();
     let model = model.evolve(z, z * number(multiplier) + 0.125);
-    let mut double = model.clone().prepare().unwrap();
+    let mut double = model.clone().prepare_with(Representation::F64).unwrap();
     let mut single = model.prepare_with(Representation::F32).unwrap();
     let mut expected64 = initial;
     let mut expected32 = initial.map(|v| Complex::new(v.re as f32, v.im as f32));
@@ -256,7 +256,7 @@ fn prepared_diffusion_matches_existing_f64_kernel_and_independent_f32_arithmetic
             let mut model = Model::new();
             let u = model.field("u", shape, initial.clone()).unwrap();
             let model = model.evolve(u, u + number(0.01) * laplacian(u, &geometry));
-            let mut double = model.clone().prepare().unwrap();
+            let mut double = model.clone().prepare_with(Representation::F64).unwrap();
             let mut single = model.prepare_with(Representation::F32).unwrap();
             let mut expected64 = initial.clone();
             let mut scratch = vec![0.0; initial.len()];

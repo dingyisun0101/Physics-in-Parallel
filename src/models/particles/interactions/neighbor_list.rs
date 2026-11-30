@@ -13,6 +13,7 @@ is where particle-specific rules belong: position attribute validation, cutoff
 distance checks, and optional exclusion of dead particles.
 */
 
+use crate::math::scalar::RealScalar;
 use core::fmt;
 
 use crate::engines::soa::phys_obj::{AttrsError, PhysObj};
@@ -69,21 +70,17 @@ impl std::error::Error for ParticleNeighborListError {
 
 /// Cutoff-filtered neighbor helper for canonical massive-particle objects.
 #[derive(Debug, Clone)]
-pub struct ParticleNeighborList {
+pub struct ParticleNeighborList<F: RealScalar = f64> {
     /// Engine-level nearby-cell candidate generator.
-    candidates: NeighborList,
+    candidates: NeighborList<F>,
     /// Physical cutoff distance used after candidate generation.
-    cutoff: f64,
+    cutoff: F,
     built_for: Option<usize>,
 }
 
-impl ParticleNeighborList {
+impl<F: RealScalar> ParticleNeighborList<F> {
     /// Builds a particle neighbor list over explicit rectangular bounds.
-    pub fn from_bounds(
-        min: &[f64],
-        max: &[f64],
-        cutoff: f64,
-    ) -> Result<Self, ParticleNeighborListError> {
+    pub fn from_bounds(min: &[F], max: &[F], cutoff: F) -> Result<Self, ParticleNeighborListError> {
         let candidates = NeighborList::new(min, max, cutoff)?;
         Ok(Self {
             candidates,
@@ -93,8 +90,8 @@ impl ParticleNeighborList {
     }
 
     /// Builds a particle neighbor list over `[0, dimensions[k]]` on each axis.
-    pub fn from_box(dimensions: &[f64], cutoff: f64) -> Result<Self, ParticleNeighborListError> {
-        let min = vec![0.0f64; dimensions.len()];
+    pub fn from_box(dimensions: &[F], cutoff: F) -> Result<Self, ParticleNeighborListError> {
+        let min = vec![F::zero(); dimensions.len()];
         Self::from_bounds(min.as_slice(), dimensions, cutoff)
     }
 
@@ -104,13 +101,13 @@ impl ParticleNeighborList {
     }
 
     /// Returns the physical cutoff distance.
-    pub fn cutoff(&self) -> f64 {
+    pub fn cutoff(&self) -> F {
         self.cutoff
     }
 
     /// Rebuilds nearby-cell candidates from `objects.core[ATTR_R]`.
     pub fn rebuild(&mut self, objects: &PhysObj) -> Result<(), ParticleNeighborListError> {
-        let r = objects.core.get::<f64>(ATTR_R)?;
+        let r = objects.core.get::<F>(ATTR_R)?;
         self.validate_position_dim(r.dim())?;
         self.candidates
             .rebuild(&r.borrow_values(), r.num_vectors())?;
@@ -193,7 +190,7 @@ impl ParticleNeighborList {
         selection: ParticleSelection,
         mut visitor: impl FnMut(usize, usize),
     ) -> Result<(), ParticleNeighborListError> {
-        let r = objects.core.get::<f64>(ATTR_R)?;
+        let r = objects.core.get::<F>(ATTR_R)?;
         self.validate_position_dim(r.dim())?;
         let (dim, n) = (r.dim(), r.num_vectors());
         if self.built_for != Some(n) {
@@ -217,15 +214,15 @@ impl ParticleNeighborList {
             if !masks.alive(i) || !masks.alive(j) {
                 return;
             }
-            let squared: f64 = positions[i * dim..][..dim]
+            let squared: F = positions[i * dim..][..dim]
                 .iter()
                 .zip(&positions[j * dim..][..dim])
                 .map(|(a, b)| {
-                    let difference = b - a;
+                    let difference = *b - *a;
                     difference * difference
                 })
                 .sum();
-            if squared.is_finite() && squared > 0.0 && squared < cutoff_squared {
+            if squared.is_finite() && squared > F::from_f64(0.0) && squared < cutoff_squared {
                 visitor(i, j);
             }
         });

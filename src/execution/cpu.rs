@@ -1,6 +1,6 @@
 //! Retained CPU state and simultaneous commit. No formulation AST is visible.
 use super::{Bank, Node, State};
-use crate::formulation::{Domain, Field, ModelError, Prepared, Profile, sealed};
+use crate::formulation::{Domain, Field, ModelError, Profile};
 use crate::math::Tensor;
 use crate::plan;
 
@@ -50,20 +50,24 @@ impl<R: Profile, P> Run<R, P> {
         }
     }
 }
-impl<R: Profile, P: Program<R>> sealed::Prepared for Run<R, P> {}
-impl<R: Profile, P: Program<R>> Prepared for Run<R, P> {
-    type Representation = R;
-    fn advance(&mut self, steps: usize) {
+impl<R: Profile, P: Program<R>> Run<R, P> {
+    pub(crate) fn advance(&mut self, steps: usize) {
         for _ in 0..steps {
             self.program.execute(&self.current, &mut self.next);
             self.program.commit(&mut self.current, &mut self.next);
             self.steps = self.steps.wrapping_add(1);
         }
     }
-    fn steps(&self) -> u64 {
+    pub(crate) fn restore_steps(&mut self, steps: u64) {
+        self.steps = steps;
+    }
+    pub(crate) fn steps(&self) -> u64 {
         self.steps
     }
-    fn field<D: Domain>(&self, field: Field<D>) -> Result<&Tensor<D::Element<R>>, ModelError> {
+    pub(crate) fn field<D: Domain>(
+        &self,
+        field: Field<D>,
+    ) -> Result<&Tensor<D::Element<R>>, ModelError> {
         if field.key.owner != self.owner {
             return Err(ModelError::ForeignField);
         }

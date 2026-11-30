@@ -335,7 +335,7 @@ fn langevin_thermostat_matches_scalar_ornstein_uhlenbeck_steps() {
                         let mut thermostat =
                             LangevinThermostat::from_state(tau, gamma, rng, 7, selection).unwrap();
                         for step in 7..12 {
-                            let dt = 0.013;
+                            let dt = 0.013_f64;
                             let decay = (-gamma * dt).exp();
                             for i in 0..n {
                                 if i % 7 == 0

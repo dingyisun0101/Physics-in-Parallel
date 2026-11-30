@@ -67,6 +67,21 @@ pub struct NeighborGraph<W: Scalar = f64> {
     invalid_divisor: Option<usize>,
 }
 impl<W: Scalar> NeighborGraph<W> {
+    /// Creates a converted graph, rebuilding cached normalization once.
+    pub fn try_cast<V: Scalar>(self) -> Result<NeighborGraph<V>, crate::math::ScalarCastError> {
+        self.try_clone_as()
+    }
+    /// Clones topology and converted weights, retaining edge addition order.
+    pub fn try_clone_as<V: Scalar>(
+        &self,
+    ) -> Result<NeighborGraph<V>, crate::math::ScalarCastError> {
+        let edges = self
+            .edges
+            .iter()
+            .map(|&(nodes, weight)| Ok((nodes, weight.try_cast()?)))
+            .collect::<Result<Vec<_>, crate::math::ScalarCastError>>()?;
+        Ok(NeighborGraph::new(self.node_count(), edges).expect("existing valid simple topology"))
+    }
     /// Compiles `(endpoints, weight)` pairs, rejecting self, duplicate and invalid edges.
     /// Endpoint orientation is immaterial; input order is retained within rows.
     /// Degree conversion is checked once here; only degree-normalized operations

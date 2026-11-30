@@ -65,7 +65,7 @@ fn qualify(workers: usize) {
     let u = model.field("u", &[128, 128], &initial).unwrap();
     let mut prepared = model
         .evolve(u, u + 0.01 * laplacian(u, &geometry))
-        .prepare()
+        .prepare_with(Representation::F64)
         .unwrap();
     let mut model = Model::new();
     let nested_u = model.field("u", &[128, 128], &initial).unwrap();
@@ -74,7 +74,7 @@ fn qualify(workers: usize) {
             nested_u,
             (nested_u + 0.0) + 0.01 * laplacian(nested_u, &geometry),
         )
-        .prepare()
+        .prepare_with(Representation::F64)
         .unwrap();
     let mut current = initial.clone();
     let mut scratch = vec![0.0; initial.len()];

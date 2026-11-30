@@ -13,6 +13,8 @@ The target storage is a `VectorList<f64>` with shape `[n_vectors, dim]`. Each
 row is one sampled continuous vector.
 */
 
+use crate::advanced::TensorRandElement;
+use crate::math::scalar::RealScalar;
 use core::fmt;
 
 use rayon::prelude::*;
@@ -28,29 +30,29 @@ use crate::rng::domains::{
 };
 
 #[derive(Debug, Clone, PartialEq)]
-pub enum VectorSamplingMethod<'a> {
+pub enum VectorSamplingMethod<'a, F = f64> {
     /// Uniform components in `[low, high)`.
-    Uniform { low: f64, high: f64 },
+    Uniform { low: F, high: F },
     /// Uniform random placement centered at zero.
     ///
     /// Each coordinate is sampled in `[-box_size[k] / 2, box_size[k] / 2]`.
     UniformCentered {
         /// Full box width on each axis.
-        box_size: &'a [f64],
+        box_size: &'a [F],
     },
     /// Independent Gaussian components with per-axis mean and standard deviation.
     GaussianPerAxis {
         /// Per-axis mean.
-        mean: &'a [f64],
+        mean: &'a [F],
         /// Per-axis standard deviation.
-        std: &'a [f64],
+        std: &'a [F],
     },
     /// Regular lattice coordinate plus independent Gaussian jitter per axis.
     JitteredLattice {
         /// Lattice spacing on each axis.
-        spacings: &'a [f64],
+        spacings: &'a [F],
         /// Gaussian standard deviation on each axis.
-        sigmas: &'a [f64],
+        sigmas: &'a [F],
     },
 }
 
@@ -112,22 +114,31 @@ impl std::error::Error for VectorSamplingError {
     }
 }
 
-pub fn sample_vectors(
-    vectors: &mut VectorList<f64>,
-    method: VectorSamplingMethod<'_>,
+pub fn sample_vectors<F: RealScalar + TensorRandElement>(
+    vectors: &mut VectorList<F>,
+    method: VectorSamplingMethod<'_, F>,
     rng: ResolvedRng,
 ) -> Result<(), VectorSamplingError> {
     let dim = vectors.dim();
     let n = vectors.num_vectors();
-    let mut values = vec![0.0; dim * n];
+    let mut values = vec![F::from_f64(0.0); dim * n];
 
     match method {
         VectorSamplingMethod::Uniform { low, high } => {
             if !low.is_finite() || !high.is_finite() || low >= high {
-                return Err(VectorSamplingError::InvalidUniformBounds { low, high });
+                return Err(VectorSamplingError::InvalidUniformBounds {
+                    low: low.as_f64(),
+                    high: high.as_f64(),
+                });
             }
-            let mut filler = TensorRandFiller::new(RandType::Uniform { low, high }, rng)
-                .map_err(VectorSamplingError::Rng)?;
+            let mut filler = TensorRandFiller::new(
+                RandType::Uniform {
+                    low: low.as_f64(),
+                    high: high.as_f64(),
+                },
+                rng,
+            )
+            .map_err(VectorSamplingError::Rng)?;
             filler
                 .try_fill_slice_once(&mut values, dim, DOMAIN_UNIFORM_COMPONENT)
                 .map_err(VectorSamplingError::Rng)?;
@@ -151,8 +162,8 @@ pub fn sample_vectors(
                 .with_min_len(parallel_chunk_len(n).unwrap_or(1))
                 .for_each(|row| {
                     for k in 0..dim {
-                        let half_span = 0.5 * box_size[k];
-                        row[k] = (2.0 * row[k] - 1.0) * half_span;
+                        let half_span = F::from_f64(0.5) * box_size[k];
+                        row[k] = (F::from_f64(2.0) * row[k] - F::from_f64(1.0)) * half_span;
                     }
                 });
         }
@@ -209,7 +220,7 @@ pub fn sample_vectors(
                     for k in 0..dim {
                         let grid_coord = lattice_idx % side;
                         lattice_idx /= side;
-                        let base = grid_coord as f64 * spacings[k];
+                        let base = F::from_f64(grid_coord as f64) * spacings[k];
                         row[k] = base + row[k] * sigmas[k];
                     }
                 });
@@ -235,13 +246,16 @@ fn validate_len(
     Ok(())
 }
 
-fn validate_finite(parameter: &'static str, values: &[f64]) -> Result<(), VectorSamplingError> {
+fn validate_finite<F: RealScalar>(
+    parameter: &'static str,
+    values: &[F],
+) -> Result<(), VectorSamplingError> {
     for (index, &value) in values.iter().enumerate() {
         if !value.is_finite() {
             return Err(VectorSamplingError::InvalidParameterValue {
                 parameter,
                 index,
-                value,
+                value: value.as_f64(),
                 rule: "finite",
             });
         }
@@ -249,16 +263,16 @@ fn validate_finite(parameter: &'static str, values: &[f64]) -> Result<(), Vector
     Ok(())
 }
 
-fn validate_finite_nonnegative(
+fn validate_finite_nonnegative<F: RealScalar>(
     parameter: &'static str,
-    values: &[f64],
+    values: &[F],
 ) -> Result<(), VectorSamplingError> {
     for (index, &value) in values.iter().enumerate() {
-        if !value.is_finite() || value < 0.0 {
+        if !value.is_finite() || value < F::from_f64(0.0) {
             return Err(VectorSamplingError::InvalidParameterValue {
                 parameter,
                 index,
-                value,
+                value: value.as_f64(),
                 rule: "finite and non-negative",
             });
         }

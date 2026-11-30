@@ -177,3 +177,6 @@ macro_rules! delegate_raw_storage {
 
 delegate_raw_storage!(Matrix);
 delegate_raw_storage!(VectorList);
+
+/// Scalar capability for extending concrete random-fill algorithms.
+pub use crate::math::tensor::rank_n::dense_rand::TensorRandElement;

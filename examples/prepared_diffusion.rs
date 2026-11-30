@@ -11,8 +11,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let density = model.field("density", geometry.shape(), initial)?;
     let model = model.evolve(density, density + 0.1 * laplacian(density, &geometry));
 
-    let mut double = model.clone().prepare()?;
-    let mut single = model.prepare_with(Representation::F32)?;
+    let mut double = model.clone().prepare_with(Representation::F64)?;
+    let mut single = model.prepare()?;
     double.advance(100);
     single.advance(100);
     println!(

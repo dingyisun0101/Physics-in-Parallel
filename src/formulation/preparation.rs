@@ -44,7 +44,10 @@ impl Metadata<'_> {
     }
 }
 
-trait CompileNode<D: Role>: Clone {
+trait CompileNode<D: Role>: Clone + 'static {
+    fn bind_literals<R: Profile>(&mut self) -> Result<(), ModelError> {
+        Ok(())
+    }
     const POINTWISE: bool;
     type Output<R: Profile>: execution::Node<R, D>;
     fn compile<R: Profile>(
@@ -69,6 +72,22 @@ impl<D: Role + Bank> CompileNode<D> for Field<D> {
     }
 }
 impl<D: Role> CompileNode<D> for Constant {
+    fn bind_literals<R: Profile>(&mut self) -> Result<(), ModelError> {
+        use crate::math::Scalar;
+        use num_traits::ToPrimitive;
+        let value: D::Element<R> = self.0.try_cast()?;
+        self.0 = match D::KIND {
+            0 => super::Number::Real(value.re().to_f64().expect("real profile")),
+            1 => super::Number::Integer(value.re().to_i128().expect("signed profile")),
+            2 => super::Number::Count(value.re().to_u128().expect("count profile")),
+            3 => super::Number::Complex(crate::math::Complex::new(
+                value.re().to_f64().expect("complex profile"),
+                value.im().to_f64().expect("complex profile"),
+            )),
+            _ => unreachable!("sealed mathematical domains"),
+        };
+        Ok(())
+    }
     const POINTWISE: bool = true;
     type Output<R: Profile> = plan::Constant<D::Element<R>>;
     fn compile<R: Profile>(
@@ -87,6 +106,10 @@ where
     U: CompileNode<D>,
     O: plan::Operation,
 {
+    fn bind_literals<R: Profile>(&mut self) -> Result<(), ModelError> {
+        self.0.bind_literals::<R>()?;
+        self.1.bind_literals::<R>()
+    }
     const POINTWISE: bool = L::POINTWISE && U::POINTWISE;
     type Output<R: Profile> = plan::Binary<L::Output<R>, U::Output<R>, O, D::Element<R>>;
     fn compile<R: Profile>(
@@ -140,7 +163,10 @@ impl CompileNode<Real> for Laplacian {
     }
 }
 
-trait Compile: Clone {
+trait Compile: Clone + 'static {
+    fn bind_literals<R: Profile>(&mut self) -> Result<(), ModelError> {
+        Ok(())
+    }
     type Output<R: Profile>: execution::Program<R>;
     fn compile<R: Profile>(
         &self,
@@ -164,6 +190,10 @@ where
     D: Role + Bank,
     E: CompileNode<D>,
 {
+    fn bind_literals<R: Profile>(&mut self) -> Result<(), ModelError> {
+        self.previous.bind_literals::<R>()?;
+        self.expression.bind_literals::<R>()
+    }
     type Output<R: Profile> = plan::Assign<P::Output<R>, D, E::Output<R>>;
     fn compile<R: Profile>(
         &self,
@@ -192,31 +222,130 @@ impl<P: Compile> Formulation for Model<P> {
         self,
         _: R,
     ) -> Result<impl Prepared<Representation = R>, ModelError> {
-        let metadata = Metadata {
-            owner: self.id,
-            definitions: &self.definitions,
-        };
-        let mut writes = Vec::new();
-        let program = self.program.compile::<R>(&metadata, &mut writes)?;
-        let mut current = State::<R>::new();
-        let mut next = State::<R>::new();
-        for field in &self.definitions {
-            let shape = if writes.contains(&(field.kind, field.index)) {
-                field.shape.as_slice()
-            } else {
-                &[1]
-            };
-            match field.kind {
-                0 => bind::<R, Real>(&mut current, &mut next, field, shape)?,
-                1 => bind::<R, Integer>(&mut current, &mut next, field, shape)?,
-                2 => bind::<R, Count>(&mut current, &mut next, field, shape)?,
-                3 => bind::<R, ComplexDomain>(&mut current, &mut next, field, shape)?,
-                _ => unreachable!("validated domain"),
-            }
-        }
-        Ok(execution::Run::new(self.id, current, next, program))
+        prepare::<P, R>(self)
     }
 }
+
+struct Computation<P: Compile, R: Profile> {
+    definition: Model<P>,
+    run: execution::Run<R, P::Output<R>>,
+}
+fn prepare<P: Compile, R: Profile>(
+    mut self_model: Model<P>,
+) -> Result<Computation<P, R>, ModelError> {
+    let metadata = Metadata {
+        owner: self_model.id,
+        definitions: &self_model.definitions,
+    };
+    let mut writes = Vec::new();
+    let program = self_model.program.compile::<R>(&metadata, &mut writes)?;
+    self_model.program.bind_literals::<R>()?;
+    let mut current = State::<R>::new();
+    let mut next = State::<R>::new();
+    for field in &self_model.definitions {
+        let shape = if writes.contains(&(field.kind, field.index)) {
+            field.shape.as_slice()
+        } else {
+            &[1]
+        };
+        match field.kind {
+            0 => bind::<R, Real>(&mut current, &mut next, field, shape)?,
+            1 => bind::<R, Integer>(&mut current, &mut next, field, shape)?,
+            2 => bind::<R, Count>(&mut current, &mut next, field, shape)?,
+            3 => bind::<R, ComplexDomain>(&mut current, &mut next, field, shape)?,
+            _ => unreachable!("validated domain"),
+        }
+    }
+    let run = execution::Run::new(self_model.id, current, next, program);
+    // Retain only equations and field metadata. Setup value arrays never
+    // remain beside prepared primitive state.
+    for field in &mut self_model.definitions {
+        field.values = Vec::new();
+    }
+    Ok(Computation {
+        definition: self_model,
+        run,
+    })
+}
+
+impl<P: Compile, R: Profile> sealed::Prepared for Computation<P, R> {}
+impl<P: Compile, R: Profile> Prepared for Computation<P, R> {
+    type Representation = R;
+    fn advance(&mut self, steps: usize) {
+        self.run.advance(steps);
+    }
+    fn steps(&self) -> u64 {
+        self.run.steps()
+    }
+    fn field<D: super::Domain>(
+        &self,
+        field: Field<D>,
+    ) -> Result<&Tensor<D::Element<R>>, ModelError> {
+        self.run.field(field)
+    }
+    fn try_cast<Q: Profile + Default>(
+        self,
+    ) -> Result<impl Prepared<Representation = Q> + use<P, R, Q>, ModelError> {
+        clone_computation::<P, R, Q>(&self)
+    }
+    fn try_clone_as<Q: Profile + Default>(
+        &self,
+    ) -> Result<impl Prepared<Representation = Q> + use<P, R, Q>, ModelError> {
+        clone_computation::<P, R, Q>(self)
+    }
+}
+fn clone_computation<P: Compile, R: Profile, Q: Profile>(
+    source: &Computation<P, R>,
+) -> Result<Computation<P, Q>, ModelError> {
+    use super::Number;
+    use super::field::Key;
+    use crate::math::Scalar;
+    use num_traits::ToPrimitive;
+    let mut definition = source.definition.clone();
+    for field in &mut definition.definitions {
+        let key = Key {
+            owner: definition.id,
+            identity: field.identity,
+            index: field.index,
+        };
+        field.values = match field.kind {
+            0 => source
+                .run
+                .field(Field::<Real>::new(key))?
+                .values()
+                .map(|v| Number::Real(v.to_f64().expect("real profile fits f64")))
+                .collect(),
+            1 => source
+                .run
+                .field(Field::<Integer>::new(key))?
+                .values()
+                .map(|v| Number::Integer(v.to_i128().expect("signed profile fits i128")))
+                .collect(),
+            2 => source
+                .run
+                .field(Field::<Count>::new(key))?
+                .values()
+                .map(|v| Number::Count(v.to_u128().expect("count profile fits u128")))
+                .collect(),
+            3 => source
+                .run
+                .field(Field::<ComplexDomain>::new(key))?
+                .values()
+                .map(|v| {
+                    Number::Complex(crate::math::Complex::new(
+                        v.re().to_f64().expect("real profile"),
+                        v.im().to_f64().expect("real profile"),
+                    ))
+                })
+                .collect(),
+            _ => unreachable!("validated domains"),
+        };
+    }
+    let mut converted = prepare::<P, Q>(definition)?;
+    converted.run.restore_steps(source.run.steps());
+    Ok(converted)
+}
+
 fn bind<R: Profile, D: Bank>(
     current: &mut State<R>,
     next: &mut State<R>,

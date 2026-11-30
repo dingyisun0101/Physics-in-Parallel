@@ -665,6 +665,27 @@ impl AttrsCore {
             .ok_or(AttrsError::UnknownId { id })
     }
 
+    /// Replaces a column in a newly constructed representation without changing
+    /// its stable attribute slot. Callers validate the complete conversion first.
+    pub(crate) fn replace_column<T: Scalar + Serialize>(
+        &mut self,
+        label: &str,
+        values: VectorList<T>,
+    ) -> Result<(), AttrsError> {
+        let id = self.id_of(label)?;
+        if let Some(expected) = self.n_objects
+            && values.num_vectors() != expected
+        {
+            return Err(AttrsError::InconsistentObjectCount {
+                label: label.to_owned(),
+                expected,
+                got: values.num_vectors(),
+            });
+        }
+        self.entry_mut(id)?.data = Box::new(values);
+        Ok(())
+    }
+
     /// Inserts one decoded attribute at its persisted stable slot.
     fn insert_decoded<T>(
         &mut self,

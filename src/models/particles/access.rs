@@ -1,8 +1,8 @@
 //! Semantic access to canonical particle columns. No attribute keys at call sites.
 use super::attrs::{ATTR_A, ATTR_ALIVE, ATTR_M, ATTR_M_INV, ATTR_R, ATTR_RIGID, ATTR_V};
-use crate::math::{Scalar, VectorList};
+use crate::math::VectorList;
+use crate::math::scalar::RealScalar;
 use crate::models::{ParticleSelection, ParticleStateError, PhysObj};
-use num_traits::Float;
 
 /// Borrowed particle columns with real precision selected at this boundary.
 ///
@@ -16,10 +16,10 @@ pub struct ParticleColumns<'a, F = f64> {
 
 macro_rules! real_columns {
     ($(($name:ident, $mutable:ident, $label:ident, $doc:literal)),* $(,)?) => {
-        impl<F: Scalar<Real = F> + Float> ParticleColumns<'_, F> {
+        impl<'a, F: RealScalar> ParticleColumns<'a, F> {
             $(#[doc = $doc]
             #[inline]
-            pub fn $name(&self) -> Result<&VectorList<F>, ParticleStateError> {
+            pub fn $name(&self) -> Result<&'a VectorList<F>, ParticleStateError> {
                 self.objects.attribute($label)
             })*
         }
@@ -91,7 +91,7 @@ impl PhysObj {
         Ok((0..count).map(move |i| !masks.should_skip(i)))
     }
     /// Borrows canonical real columns at the requested precision without conversion.
-    pub fn particle_columns<F: Scalar<Real = F> + Float>(&self) -> ParticleColumns<'_, F> {
+    pub fn particle_columns<F: RealScalar>(&self) -> ParticleColumns<'_, F> {
         ParticleColumns {
             objects: self,
             real: core::marker::PhantomData,
@@ -121,13 +121,93 @@ impl PhysObj {
         self.attribute(ATTR_RIGID)
     }
 }
-impl<F: Scalar<Real = F> + Float> ParticleColumns<'_, F> {
+impl<'a, F: RealScalar> ParticleColumns<'a, F> {
     /// Borrows masses in the selected representation.
-    pub fn masses(&self) -> Result<&VectorList<F>, ParticleStateError> {
+    pub fn masses(&self) -> Result<&'a VectorList<F>, ParticleStateError> {
         self.objects.attribute(ATTR_M)
     }
     /// Borrows inverse masses in the selected representation.
-    pub fn inverse_masses(&self) -> Result<&VectorList<F>, ParticleStateError> {
+    pub fn inverse_masses(&self) -> Result<&'a VectorList<F>, ParticleStateError> {
         self.objects.attribute(ATTR_M_INV)
+    }
+}
+
+/// Mutable semantic view of an object's already-selected real representation.
+/// Access never changes representation or converts values.
+pub struct ParticleColumnsMut<'a, F> {
+    objects: &'a mut PhysObj,
+    real: core::marker::PhantomData<F>,
+}
+impl PhysObj {
+    pub fn particle_columns_mut<F: crate::math::scalar::RealScalar>(
+        &mut self,
+    ) -> ParticleColumnsMut<'_, F> {
+        ParticleColumnsMut {
+            objects: self,
+            real: core::marker::PhantomData,
+        }
+    }
+}
+impl<F: crate::math::scalar::RealScalar> ParticleColumnsMut<'_, F> {
+    pub fn positions_mut(&mut self) -> Result<&mut VectorList<F>, ParticleStateError> {
+        self.objects.attribute_mut(ATTR_R)
+    }
+    pub fn velocities_mut(&mut self) -> Result<&mut VectorList<F>, ParticleStateError> {
+        self.objects.attribute_mut(ATTR_V)
+    }
+    pub fn accelerations_mut(&mut self) -> Result<&mut VectorList<F>, ParticleStateError> {
+        self.objects.attribute_mut(ATTR_A)
+    }
+    pub fn set_position(
+        &mut self,
+        particle: usize,
+        position: &[F],
+    ) -> Result<(), ParticleStateError> {
+        self.objects
+            .set_attribute_vector(ATTR_R, particle, position)
+    }
+    pub fn set_velocity(
+        &mut self,
+        particle: usize,
+        velocity: &[F],
+    ) -> Result<(), ParticleStateError> {
+        self.objects
+            .set_attribute_vector(ATTR_V, particle, velocity)
+    }
+    pub fn clear_acceleration(&mut self) -> Result<(), ParticleStateError> {
+        self.accelerations_mut()?.fill(F::zero());
+        Ok(())
+    }
+}
+
+impl PhysObj {
+    /// Converts all canonical real columns together. Flags and custom attributes
+    /// retain their own representations. This creates a new object; an existing
+    /// object never changes type during execution.
+    pub fn try_cast<F: RealScalar>(self) -> Result<Self, crate::math::ScalarCastError> {
+        let mut converted = self;
+        for label in [ATTR_R, ATTR_V, ATTR_A, ATTR_M, ATTR_M_INV] {
+            if !converted.core.contains(label) {
+                continue;
+            }
+            let column = if let Ok(value) = converted.core.get::<f64>(label) {
+                value.cast::<F>()?
+            } else if let Ok(value) = converted.core.get::<f32>(label) {
+                value.cast::<F>()?
+            } else {
+                return Err(crate::math::ScalarCastError::RealPartOutOfRange {
+                    source: "particle real column",
+                    target: core::any::type_name::<F>(),
+                });
+            };
+            converted
+                .core
+                .replace_column(label, column)
+                .expect("cast preserves row count and slot identity");
+        }
+        Ok(converted)
+    }
+    pub fn try_clone_as<F: RealScalar>(&self) -> Result<Self, crate::math::ScalarCastError> {
+        self.clone().try_cast::<F>()
     }
 }

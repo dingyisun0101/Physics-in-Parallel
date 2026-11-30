@@ -825,6 +825,17 @@ impl<T: Scalar> Tensor<T> {
     }
 
     /// Casts every logical value while preserving the backend.
+    /// Consumes this object and creates the requested scalar representation.
+    /// Shape and storage backend are preserved; invalid casts return an error.
+    pub fn try_cast<U: Scalar>(self) -> Result<Tensor<U>, ScalarCastError> {
+        self.cast()
+    }
+
+    /// Creates a converted copy while preserving this object.
+    pub fn try_clone_as<U: Scalar>(&self) -> Result<Tensor<U>, ScalarCastError> {
+        self.cast()
+    }
+
     pub fn cast<U: Scalar>(&self) -> Result<Tensor<U>, ScalarCastError> {
         if let Some(entries) = self.sparse_entries() {
             let mut entries: Vec<_> = entries.collect();

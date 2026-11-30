@@ -18,6 +18,7 @@ Particle-specific behavior is limited to storage traversal and masks:
   odd number of reflecting wall crossings.
 */
 
+use crate::math::scalar::RealScalar;
 use core::fmt;
 
 use crate::threading::try_for_each_pair_chunk_mut;
@@ -25,7 +26,7 @@ use crate::threading::try_for_each_pair_chunk_mut;
 use crate::engines::soa::phys_obj::{AttrsError, PhysObj};
 use crate::models::particles::attrs::{ATTR_R, ATTR_V, ParticleSelection};
 use crate::models::particles::state::{
-    BorrowedMasks, ParticleStateError, mask_labels, validate_vector_attr_f64,
+    BorrowedMasks, ParticleStateError, mask_labels, validate_vector_attr,
 };
 use crate::space::continuous::boundary::{
     BoundaryError as ContinuousBoundaryError, ContinuousBoundary,
@@ -75,7 +76,7 @@ impl std::error::Error for ParticleBoundaryError {
     }
 }
 
-pub trait ParticleBoundary: ContinuousBoundary + Send + Sync {
+pub trait ParticleBoundary<F: RealScalar = f64>: ContinuousBoundary<F> + Send + Sync {
     /// Apply this continuous boundary to canonical particle positions and
     /// velocities stored in `PhysObj`. Built-in boundaries borrow dense buffers.
     /// Fallible custom boundaries stage both columns and commit only on success;
@@ -83,14 +84,14 @@ pub trait ParticleBoundary: ContinuousBoundary + Send + Sync {
     fn apply_to_particles(&self, objects: &mut PhysObj) -> Result<(), ParticleBoundaryError>;
 }
 
-impl<T> ParticleBoundary for T
+impl<F: RealScalar, T> ParticleBoundary<F> for T
 where
-    T: ContinuousBoundary + Send + Sync,
+    T: ContinuousBoundary<F> + Send + Sync,
 {
     fn apply_to_particles(&self, objects: &mut PhysObj) -> Result<(), ParticleBoundaryError> {
-        let r = objects.core.get::<f64>(ATTR_R)?;
+        let r = objects.core.get::<F>(ATTR_R)?;
         let (dim, n) = (r.dim(), r.num_vectors());
-        validate_vector_attr_f64(objects, ATTR_V, dim, n)?;
+        validate_vector_attr::<F>(objects, ATTR_V, dim, n)?;
         if self.dim() != dim {
             return Err(ContinuousBoundaryError::InvalidVectorDimension {
                 label: "bounds",
@@ -102,9 +103,9 @@ where
         let flags = mask_labels(objects, ParticleSelection::AliveOnly);
         let ([r, v], flags) = objects
             .core
-            .get_mixed_mut::<f64, u8, 2, 2>([ATTR_R, ATTR_V], flags)?;
+            .get_mixed_mut::<F, u8, 2, 2>([ATTR_R, ATTR_V], flags)?;
         let masks = BorrowedMasks::new(flags, n)?;
-        let apply = |positions: &mut [f64], velocities: &mut [f64]| {
+        let apply = |positions: &mut [F], velocities: &mut [F]| {
             try_for_each_pair_chunk_mut(
                 positions,
                 velocities,

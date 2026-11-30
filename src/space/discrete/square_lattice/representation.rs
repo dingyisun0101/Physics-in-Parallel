@@ -607,6 +607,37 @@ impl<T: Scalar> SquareLattice<T> {
         self.cells.storage().data()
     }
 
+    /// Consumes the lattice into geometry, owned site values and RNG provenance.
+    /// The dense site buffer is moved without copying.
+    pub fn into_parts(mut self) -> (SquareLatticeGeometry, Vec<T>, Option<ResolvedRng>) {
+        let values = std::mem::take(&mut self.cells.storage_mut().data);
+        (self.cfg, values, self.initialization_rng)
+    }
+    /// Consumes the lattice into a new scalar representation. Geometry and
+    /// initialization provenance are preserved; conversion happens once.
+    pub fn try_cast<U: Scalar>(self) -> Result<SquareLattice<U>, crate::math::ScalarCastError> {
+        let (geometry, values, rng) = self.into_parts();
+        let values = values
+            .into_iter()
+            .map(|v| v.try_cast())
+            .collect::<Result<Vec<U>, _>>()?;
+        Ok(SquareLattice::from_parts(geometry, values, rng))
+    }
+    pub fn try_clone_as<U: Scalar>(
+        &self,
+    ) -> Result<SquareLattice<U>, crate::math::ScalarCastError> {
+        let values = self
+            .data()
+            .iter()
+            .map(|&v| v.try_cast())
+            .collect::<Result<Vec<U>, _>>()?;
+        Ok(SquareLattice::from_parts(
+            self.cfg.clone(),
+            values,
+            self.initialization_rng,
+        ))
+    }
+
     /// Returns the tensor-style lattice shape.
     #[inline]
     pub fn shape(&self) -> &[usize] {
