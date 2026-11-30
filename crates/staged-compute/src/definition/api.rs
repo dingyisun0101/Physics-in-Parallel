@@ -25,6 +25,42 @@ impl<T: Value> Clone for Definition<T> {
 }
 
 impl<T: Value> Definition<T> {
+    /// Joins two results, preserving shared dependency identity and left-to-right
+    /// initialization order. This does not copy or materialize either result.
+    pub fn zip<U: Value>(&self, other: &Definition<U>) -> Definition<(Arc<T>, Arc<U>)> {
+        Definition::from_node(Node {
+            name: "zip".into(),
+            inputs: vec![Arc::clone(&self.node), Arc::clone(&other.node)],
+            declare: Arc::new(|_| Ok(())),
+            lower: Arc::new(|_, inputs| {
+                let left = inputs[0]
+                    .downcast_ref::<T::Metadata>()
+                    .ok_or_else(|| {
+                        Error::new(Phase::Preparation, "internal left metadata mismatch")
+                    })?
+                    .clone();
+                let right = inputs[1]
+                    .downcast_ref::<U::Metadata>()
+                    .ok_or_else(|| {
+                        Error::new(Phase::Preparation, "internal right metadata mismatch")
+                    })?
+                    .clone();
+                Ok(NodePlan::new::<(Arc<T>, Arc<U>)>(
+                    (left, right),
+                    |_, values| {
+                        let left = Arc::clone(&values[0]).downcast::<T>().map_err(|_| {
+                            Error::new(Phase::Initialization, "internal left value mismatch")
+                        })?;
+                        let right = Arc::clone(&values[1]).downcast::<U>().map_err(|_| {
+                            Error::new(Phase::Initialization, "internal right value mismatch")
+                        })?;
+                        Ok((left, right))
+                    },
+                ))
+            }),
+        })
+    }
+
     /// Creates a source description without invoking its loader.
     pub fn input(input: Input<T>) -> Self {
         let metadata = input.metadata;

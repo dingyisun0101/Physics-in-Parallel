@@ -1,0 +1,19 @@
+{
+  "phase": 2,
+  "status": "correctness and external CPU integration passed",
+  "at_utc": "2026-11-30T05:39:49.244827+00:00",
+  "base_revision": "a01d0f44865a5f24ac94551e19fe0101564d72c8",
+  "unit_tests_passed": 4,
+  "integration_tests_passed": 8,
+  "precisions": [
+    "f32",
+    "f64"
+  ],
+  "gpu_execution": false,
+  "performance_measured": false,
+  "log_sha256": {
+    "basic": "9288d4e302e0ed321294c4d15d97f86be65ed4b4913e526343995f1cffa34fa9",
+    "unit": "4a86f4682dd8ba926e446e500e0dad1072b54dd8ba89728a851b2b9753536e2b",
+    "integration": "d9ea652f973322fe358079ecefa66d189f40089461294e0bf714c614fcfad70d"
+  }
+}

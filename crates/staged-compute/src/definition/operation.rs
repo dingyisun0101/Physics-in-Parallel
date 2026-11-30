@@ -7,6 +7,9 @@ use std::sync::Arc;
 /// perform numerical execution during construction, requirement collection or
 /// preparation. GPU portability requires a supported kernel implementation; an
 /// arbitrary Rust closure does not acquire that property automatically.
+/// Initializers are conservatively treated as ordered effects. Dependencies run
+/// in stable left-to-right order; distinct nodes are never deduplicated, fused or
+/// scheduled concurrently by this graph. Parallel work belongs inside a kernel.
 pub trait Operation<I: Value>: Send + Sync + 'static {
     /// Logical result contract, independent of the backend's storage handles.
     type Output: Value;

@@ -1,5 +1,7 @@
 //! External consumer fixtures for staged-compute's public contracts.
 
+#[cfg(test)]
+mod composition;
 mod fixture;
 pub use fixture::{Increment, Precision, Series, SeriesSpec, Upload};
 
