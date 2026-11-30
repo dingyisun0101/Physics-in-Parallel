@@ -1,0 +1,19 @@
+[package]
+name = "staged-compute"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+description = "Deferred definitions and reusable execution over CubeCL"
+license = "MIT"
+publish = false
+
+[features]
+default = []
+cpu = ["dep:cubecl", "cubecl/cpu", "dep:cubecl-environment"]
+
+[dependencies]
+cubecl = { version = "=0.11.4", default-features = false, features = ["std"], optional = true }
+cubecl-environment = { version = "=0.11.4", default-features = false, features = ["std"], optional = true }
+
+[lints.rust]
+missing_docs = "deny"

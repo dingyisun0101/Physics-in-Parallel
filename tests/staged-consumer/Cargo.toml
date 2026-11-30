@@ -1,0 +1,12 @@
+[package]
+name = "staged-consumer"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+staged-compute = { path = "../../crates/staged-compute", features = ["cpu"] }
+cubecl = { version = "=0.11.4", default-features = false, features = ["std", "cpu"] }
+
+[lints.rust]
+missing_docs = "deny"

@@ -1,0 +1,17 @@
+{
+  "phase": 1,
+  "status": "correctness and external CPU integration passed",
+  "at_utc": "2026-11-30T05:36:23.610235+00:00",
+  "base_revision": "84f28332c9bc73bcb69c697ea612d15da547372e",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+  "cubecl": "0.11.4",
+  "integration_tests_passed": 3,
+  "gpu_execution": false,
+  "performance_measured": false,
+  "log_sha256": {
+    "integration": "f72d7ab483891455ecd052ed9766066699b0994864bdb5bc9190dbcbbebbd09d",
+    "definition-only": "ec07b9677c241bb0947375c1f0debf35065b617f24ec1c88bc61c649820f1d58",
+    "clippy": "0972e911eb859872bc8da2ee24c4089bdd831b3bcfbd8f283424e4636281f314",
+    "backend-smoke": "3f6c159e2596751a6a6c761ad9c0a3191103146d6ca76af65c32a2974d962c19"
+  }
+}

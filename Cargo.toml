@@ -13,6 +13,11 @@ categories = ["science"]
 rust-version = "1.97"
 exclude = ["target/", ".git/", ".idea/", ".vscode/"]
 
+[workspace]
+members = ["crates/staged-compute", "tests/staged-consumer"]
+default-members = ["."]
+resolver = "3"
+
 [dependencies]
 # Number traits (real + complex)
 num-traits = "0.2.19"
