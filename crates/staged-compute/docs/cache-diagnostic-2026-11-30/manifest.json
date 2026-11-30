@@ -98,5 +98,6 @@
     "removed_bytes": 504213540,
     "preserved": "Release diagnostic binary, reusable CPU/LLVM dependency cache, frozen baselines, all versioned evidence."
   },
-  "relevant_environment_after_run": {}
+  "relevant_environment_after_run": {},
+  "archive_format": "Gzipped JSON envelope of parsed report/provenance JSON values and unchanged log text; JSON whitespace is normalized. Archive SHA-256 identifies the packaged evidence. Original per-file hashes were verified before packaging and are retained as provenance."
 }

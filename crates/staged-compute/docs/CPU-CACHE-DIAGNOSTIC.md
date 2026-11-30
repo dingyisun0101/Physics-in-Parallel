@@ -95,8 +95,11 @@ python3 tests/staged-consumer/cache_diagnostic.py --run \
 
 The [evidence manifest](cache-diagnostic-2026-11-30/manifest.json) indexes the
 seven-size addition sweep, one-million-element stencil control, longer-batch
-addition control and small/odd-length smoke checks. Archives retain every original
-JSON/log file, invocation, binary/source hash, machine envelope and timing sample.
+addition control and small/odd-length smoke checks. Archives retain parsed JSON
+report/provenance values, unchanged log text, invocations, binary/source hashes,
+machine envelopes and every timing sample. JSON whitespace is normalized during
+packaging; archive hashes identify the packaged evidence. Original per-file
+hashes were verified before packaging and are retained in provenance.
 The [comparison](cache-diagnostic-2026-11-30/comparison.json) retains every process
 median and unfiltered aggregate range. There are 285 successful fresh-process
 cases and 798 exact initial/final comparisons, including 30 smoke cases. All 19
