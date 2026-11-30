@@ -99,6 +99,16 @@ mandatory persistence requirement or physical integration method. Every width is
 covered wherever the mathematical operation is supported; target capabilities
 explain unsupported representations through the same public surface.
 
+Real values and both components of Complex values are finite by default. Non-finite
+inputs fail validation, mathematical domain violations error, and finite arithmetic
+overflowing to infinity reports numerical overflow. Subnormal values and signed
+zero retain their floating-point behavior. An explicit IEEE 754 propagation policy
+can permit exceptional values for operations that document support; it does not
+authorize implicit casts or relax integer conversion. Bounds can establish
+check-free paths; necessary kernel checks have measurable cost. The
+[special-value policy](STAGED-MATH.md#numerical-policies-nan-and-infinity) records
+the approved rules and failure behavior.
+
 ## Lifecycle and binding
 
 ```text

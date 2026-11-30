@@ -316,8 +316,8 @@ dtypes still require an explicit conversion request when the target differs.
 
 These rules apply to conversion boundaries. They do not require bitwise equality
 between arbitrary algorithms or backends, or prescribe one floating reduction
-tree. Scientific acceptance remains operation-specific. Non-finite inputs and
-the detailed mixed-domain rules remain separate decisions.
+tree. Scientific acceptance remains operation-specific. Non-finite inputs follow
+the policy below; detailed mixed-domain rules remain a separate decision.
 
 The new math API deliberately tightens the older
 [PiP cast contract](REPRESENTATIONS.md#explicit-casts), which truncates fractional
@@ -325,17 +325,49 @@ float-to-integer conversions. The new API requires users to choose truncation or
 another rounding operation explicitly. This is a planned contract change, not a
 change to existing numerical implementations or frozen evidence.
 
+## Numerical policies: NaN and infinity
+
+Agreed default: Real quantities and both components of Complex quantities contain
+finite values. Exceptional floating-point values require an explicit policy.
+
+| Situation | Default behavior |
+| --- | --- |
+| Input contains NaN or infinity | Validation error. |
+| An operation leaves its mathematical domain, such as a negative real square root | Domain error. |
+| Finite arithmetic overflows to infinity | Numerical overflow error. |
+| Subnormal values or signed zero | Valid; preserve their floating-point behavior. |
+| A conversion requests an integer from NaN or infinity | Conversion error. |
+
+A negative real square root can produce a complex result when the user explicitly
+selects the Complex codomain and the operation supports it. The domain never
+changes silently to accommodate an input.
+
+Calculations intentionally using NaN or infinity select an explicit IEEE 754
+propagation policy before preparation. Each operation documents the behavior it
+supports under that policy. This choice does not authorize implicit casts or
+relax integer-conversion rules. Finite conversion overflow still errors under the
+separately agreed conversion contract.
+
+Validation happens at the earliest applicable stage. Where bounds establish
+safety, preparation can eliminate checks. Otherwise checks are incorporated into
+numerical kernels and their actual cost enters performance qualification. A failed
+retained update follows the existing failed-instance contract. Backend lowering
+and compiler settings must honor the selected numerical policy.
+
+These are planned math contracts. This documentation change does not alter
+existing PiP kernels, compute behavior or frozen numerical evidence.
+
 ## Remaining public-contract decisions
 
 The architectural layers, default real precision, method grammar, result
 destination selector, deferred-update model, integer overflow policy,
 mixed-representation compatibility, errors for implicit casts, finite-value
-conversion and rounding, and one-time binding are settled.
+conversion and rounding, NaN/infinity handling, and one-time binding are settled.
 The following details still need concrete contract proposals before implementation:
 
 | Contract | What remains to decide | Established constraints |
 | --- | --- | --- |
-| Numerical policies | Remaining rules for mixed-domain operations and IEEE special values; reduction accumulation defaults. | Domain changes and casts are explicit; implicit conversions, including lossless widening, are errors; finite integer/real conversions follow the agreed rounding table; unbound definitions resolve compatible constraints; ready objects are not silently rebound; integer overflow errors by default, with proven-safe fast paths and explicitly requested modular/saturating operations; scientific acceptance is operation-specific. Existing concrete native behavior is a separate contract. |
+| Numerical policies | Remaining rules for mixed-domain operations; reduction accumulation defaults. | Domain changes and casts are explicit; implicit conversions, including lossless widening, are errors; finite integer/real conversions follow the agreed rounding table; Real/Complex values are finite by default, with explicit IEEE 754 propagation where supported; unbound definitions resolve compatible constraints; ready objects are not silently rebound; integer overflow errors by default, with proven-safe fast paths and explicitly requested modular/saturating operations; scientific acceptance is operation-specific. Existing concrete native behavior is a separate contract. |
 | Shapes, axes and broadcasting | Exact default shape compatibility, whether broadcasting is implicit, and how contraction/reduction axes and view overlap are expressed. | Matrix, Hadamard and tensor products remain distinct; shape changes and destination compatibility are validated. |
 | Custom initialization and operation extensions | Math-facing trait signatures, ordinary composition functions, supported native/backend lowerings and diagnostics for host-only custom work. | Reuse compute's lifecycle; math owns numerical meaning; GPU support is capability-based; ordinary users access our API. |
 
