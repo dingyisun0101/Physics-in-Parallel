@@ -20,7 +20,7 @@ Commands use an isolated reusable Cargo home/target beneath target/ with four
 build jobs and one integration-test thread. Detailed logs are under
 `target/staged-qualification/phase1/`; the versioned report records their hashes.
 
-Phases 3–5 remain pending. No performance or stress qualification is claimed.
+Phases 4–5 remain pending. No performance or stress qualification is claimed.
 
 ## Phase 2 — Composition and deferred inputs
 
@@ -38,3 +38,22 @@ f32/f64 rounding difference for 2^24 + 1. Strict Clippy passed.
 
 Representation policy and numeric kernels belong entirely to the consumer fixture.
 No mathematical precision policy or tensor type was added to compute.
+
+## Phase 3 — Retained execution
+
+Implemented explicit Transition/PreparedTransition contracts and distinct stateful
+definitions, prepared state and live instances. Stateless instances have no execute
+method. Initialization and transition requirements resolve together once. Each
+successful execute checks authoritative buffers before incrementing its completed
+transition count; any partial failure poisons observation and retry of that instance.
+There is no rollback claim or automatic retry.
+
+Four core policy tests and fourteen external CPU tests passed; strict Clippy passed.
+New cases cover both precisions, independent instances and prior snapshots, stable
+resident storage across four updates, transition-imposed f64 binding, a failure
+after a real queued write, illegal in-place rebinding, initializer panic cleanup
+and explicit nested-scope rejection instead of same-thread deadlock.
+
+Per-element arithmetic remains in CubeCL kernels. No performance measurements or
+GPU execution occurred. StatefulDefinition/PreparedState/StatefulInstance make the
+retained capability explicit; ordinary code infers these types from with_transition.

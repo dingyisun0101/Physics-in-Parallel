@@ -4,6 +4,10 @@
 mod composition;
 mod fixture;
 pub use fixture::{Increment, Precision, Series, SeriesSpec, Upload};
+mod step;
+pub use step::AddOne;
+#[cfg(test)]
+mod retained;
 
 #[cfg(test)]
 mod tests {

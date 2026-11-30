@@ -20,3 +20,9 @@ CPU execution needs the `cpu` feature and an exclusive allocation of the entire
 CPU set visible to the process. Caller/Workflow resource admission remains
 external. Optional memory limits cover staged-owned buffers, not LLVM, CubeCL
 caches, worker stacks or the complete process.
+
+A definition can declare a retained transition with `with_transition`. Its
+initialized StatefulInstance exposes `execute`, `observe` and completed-step
+metadata. A failed transition poisons that instance; snapshots and independent
+launches remain unaffected. Source and transition policies bind together before
+initialization. Mathematical clocks and update laws remain with their owner.

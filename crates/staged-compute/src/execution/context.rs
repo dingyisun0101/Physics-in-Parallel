@@ -1,5 +1,6 @@
 use crate::backend::Memory;
 use crate::{Buffer, CpuResources, Error, KernelContext, Phase, ResourceLease, Result};
+use std::cell::Cell;
 #[cfg(feature = "cpu")]
 use std::sync::atomic::AtomicUsize;
 use std::sync::{Arc, Mutex, atomic::Ordering};
@@ -8,6 +9,31 @@ use std::sync::{Arc, Mutex, atomic::Ordering};
 /// This protects backend execution; it never chooses experiments or allocates
 /// caller budgets. Workflow remains responsible for competing task admission.
 static CPU_ARENA: Mutex<()> = Mutex::new(());
+
+thread_local! {
+    /// Prevents same-thread recursion from deadlocking the non-reentrant CPU arena.
+    static IN_SCOPE: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Restores scope-entry state on every return and unwind path.
+struct ScopeEntry;
+impl ScopeEntry {
+    /// Rejects nested execution; nested work must be composed into the definition.
+    fn enter() -> Result<Self> {
+        if IN_SCOPE.with(|active| active.replace(true)) {
+            return Err(Error::new(
+                Phase::Execution,
+                "nested execution scope; compose definitions instead",
+            ));
+        }
+        Ok(Self)
+    }
+}
+impl Drop for ScopeEntry {
+    fn drop(&mut self) {
+        IN_SCOPE.with(|active| active.set(false));
+    }
+}
 
 /// Execution environment selected once and retained by prepared/live objects.
 #[derive(Clone)]
@@ -98,6 +124,7 @@ impl Context {
         incoming: Vec<Buffer>,
         operation: impl FnOnce(&KernelContext<'_>) -> Result<T>,
     ) -> Result<T> {
+        let _entry = ScopeEntry::enter()?;
         let _arena = CPU_ARENA
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);

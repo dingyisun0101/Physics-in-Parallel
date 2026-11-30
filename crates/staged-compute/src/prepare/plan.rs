@@ -107,6 +107,16 @@ impl<T: Value> Prepared<T> {
         context: &Context,
         explicit: Bindings,
     ) -> Result<Self> {
+        Self::build_with(definition, context, explicit, |_| Ok(()))
+    }
+
+    /// Adds retained-transition constraints before any lowering or initialization.
+    pub(crate) fn build_with(
+        definition: &Definition<T>,
+        context: &Context,
+        explicit: Bindings,
+        additional: impl FnOnce(&mut Requirements) -> Result<()>,
+    ) -> Result<Self> {
         let mut visited = HashSet::new();
         let mut ordered = Vec::new();
         let mut stack = vec![(Arc::clone(&definition.node), false)];
@@ -130,6 +140,7 @@ impl<T: Value> Prepared<T> {
         for node in &ordered {
             (node.declare)(&mut requirements).map_err(|error| error.in_operation(&node.name))?;
         }
+        additional(&mut requirements)?;
         let bindings = requirements.resolve(&explicit)?;
         let preparation = PrepareContext {
             context,
@@ -164,6 +175,26 @@ impl<T: Value> Prepared<T> {
             }),
             marker: PhantomData,
         })
+    }
+
+    /// Borrows root invariants fixed during preparation.
+    pub(crate) fn metadata(&self) -> &T::Metadata {
+        self.graph
+            .nodes
+            .last()
+            .expect("prepared graph has a root")
+            .plan
+            .metadata
+            .downcast_ref()
+            .expect("typed root descriptor was constructed together")
+    }
+
+    /// Supplies the same immutable binding to a retained transition's lowering.
+    pub(crate) fn preparation_context(&self) -> PrepareContext<'_> {
+        PrepareContext {
+            context: &self.graph.context,
+            bindings: &self.graph.bindings,
+        }
     }
 
     /// Returns a policy fixed during preparation, without permitting rebinding.

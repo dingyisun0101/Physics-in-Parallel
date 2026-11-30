@@ -13,9 +13,11 @@ mod prepare;
 mod resource;
 
 pub use backend::Buffer;
-pub use definition::{Definition, Operation, PreparedOperation};
+pub use definition::{
+    Definition, Operation, PreparedOperation, PreparedTransition, StatefulDefinition, Transition,
+};
 pub use error::{Error, Phase, Result};
-pub use execution::{Context, Host, Instance, KernelContext, Value};
+pub use execution::{Context, Host, Instance, KernelContext, StatefulInstance, Value};
 pub use input::Input;
-pub use prepare::{Bindings, PrepareContext, Prepared, Requirements};
+pub use prepare::{Bindings, PrepareContext, Prepared, PreparedState, Requirements};
 pub use resource::{CpuResources, ResourceLease};

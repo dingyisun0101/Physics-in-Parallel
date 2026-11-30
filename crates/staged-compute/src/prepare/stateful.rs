@@ -1,0 +1,67 @@
+use crate::{
+    Bindings, Context, Definition, Error, Phase, Prepared, PreparedTransition, Result,
+    StatefulInstance, Transition, Value,
+};
+use std::sync::Arc;
+
+/// Immutable initialization and transition executable shared across live instances.
+pub struct PreparedState<T: Value> {
+    /// Bound initialization graph and fixed metadata.
+    pub(crate) initial: Prepared<T>,
+    /// Fixed retained transition controller.
+    pub(crate) transition: Arc<PreparedTransition<T>>,
+    /// Human-readable owner for transition errors.
+    pub(crate) name: String,
+}
+
+impl<T: Value> Clone for PreparedState<T> {
+    fn clone(&self) -> Self {
+        Self {
+            initial: self.initial.clone(),
+            transition: Arc::clone(&self.transition),
+            name: self.name.clone(),
+        }
+    }
+}
+
+impl<T: Value> PreparedState<T> {
+    /// Resolves both requirement sets before lowering either execution phase.
+    pub(crate) fn build(
+        definition: &Definition<T>,
+        transition: Arc<dyn Transition<T>>,
+        context: &Context,
+        bindings: Bindings,
+    ) -> Result<Self> {
+        let name = transition.name().to_owned();
+        if name.trim().is_empty() {
+            return Err(Error::new(
+                Phase::Preparation,
+                "transition name must not be empty",
+            ));
+        }
+        let initial = Prepared::build_with(definition, context, bindings, |requirements| {
+            transition
+                .requirements(requirements)
+                .map_err(|error| error.in_operation(&name))
+        })?;
+        let prepared = transition
+            .prepare(&initial.preparation_context(), initial.metadata())
+            .map_err(|error| error.in_operation(&name))?;
+        Ok(Self {
+            initial,
+            transition: Arc::new(prepared),
+            name,
+        })
+    }
+    /// Creates independent live state without invoking its transition.
+    pub fn initialize(&self) -> Result<StatefulInstance<T>> {
+        Ok(StatefulInstance::new(
+            self.initial.initialize()?,
+            self.clone(),
+        ))
+    }
+    /// Borrows the immutable policy shared by initialization and every transition.
+    pub fn binding<P: Send + Sync + 'static>(&self) -> Option<&P> {
+        self.initial.binding()
+    }
+}

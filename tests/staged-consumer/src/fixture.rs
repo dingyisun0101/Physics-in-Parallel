@@ -24,9 +24,9 @@ pub enum Precision {
 #[derive(Clone, Debug, PartialEq)]
 pub struct SeriesSpec {
     /// Element count for this fixture's fixed-size invocation.
-    len: usize,
+    pub(crate) len: usize,
     /// Selected physical representation, fixed for this instance's lifetime.
-    precision: Precision,
+    pub(crate) precision: Precision,
 }
 
 /// Test-owned resident logical series, including a valid empty representation.
