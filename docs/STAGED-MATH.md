@@ -190,16 +190,44 @@ identity, saved data and declared replay requirements keep their own contracts.
 Immutable [stored baselines](../tests/migration/baselines/README.md) remain
 references; historical implementations need not be rerun to obtain them.
 
+## Numerical policies: integer overflow
+
+Agreed contract for the new mathematical API: integer arithmetic preserves exact
+integer meaning within its selected representation, and overflow reports an error
+by default. A ready object retains its binding after an overflow; execution never
+silently widens it. Failed retained updates follow compute's existing failed-state
+contract rather than promising rollback.
+
+Preparation chooses the smallest supported integer representation justified by
+lifetime bounds. Initial observed values alone do not establish those bounds.
+Built-in algorithms supply bounds for stored values and intermediate calculations;
+for example, a conserved total population bounds each category count. Arithmetic
+intermediates must also be safe in their selected representations.
+
+Checks can be removed where initialization validation and the operation's bounds
+establish safety. A caller's bound declaration alone does not prove that arbitrary
+updates preserve it. Proven-safe operations lower to specialized native kernels
+without overflow checks. Arithmetic whose safety remains unproven uses checked
+kernels and reports overflow as an execution error.
+
+Modular arithmetic and saturation require distinctly named operations with their
+own documented semantics. They are explicit choices rather than default overflow
+behavior. Existing concrete PiP primitive arithmetic retains its separate contract.
+
+Necessary runtime checks can cost time. Core algorithms must establish their
+bounds and qualify check-free paths against PiP. Remaining checked paths require
+measurement; they are not covered by an unsupported claim of zero checking cost.
+
 ## Remaining public-contract decisions
 
 The architectural layers, default real precision, method grammar, result
-destination selector, deferred-update model and one-time binding principle are
-settled. The following details still need concrete contract proposals before
-implementation:
+destination selector, deferred-update model, integer overflow policy and one-time
+binding principle are settled. The following details still need concrete contract
+proposals before implementation:
 
 | Contract | What remains to decide | Established constraints |
 | --- | --- | --- |
-| Numerical policies | Complete rules for mixed-domain operations, representation constraint propagation, narrowing/rounding, integer overflow and IEEE special values; reduction accumulation defaults. | Domain changes are explicit; ready objects are not silently rebound; integer widths need lifetime-safe bounds; scientific acceptance is operation-specific. Existing concrete native behavior is a separate contract. |
+| Numerical policies | Complete rules for mixed-domain operations, representation constraint propagation, narrowing/rounding and IEEE special values; reduction accumulation defaults. | Domain changes are explicit; ready objects are not silently rebound; integer overflow errors by default, with proven-safe fast paths and explicitly requested modular/saturating operations; scientific acceptance is operation-specific. Existing concrete native behavior is a separate contract. |
 | Shapes, axes and broadcasting | Exact default shape compatibility, whether broadcasting is implicit, and how contraction/reduction axes and view overlap are expressed. | Matrix, Hadamard and tensor products remain distinct; shape changes and destination compatibility are validated. |
 | Custom initialization and operation extensions | Math-facing trait signatures, ordinary composition functions, supported native/backend lowerings and diagnostics for host-only custom work. | Reuse compute's lifecycle; math owns numerical meaning; GPU support is capability-based; ordinary users access our API. |
 

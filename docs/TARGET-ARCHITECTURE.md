@@ -122,10 +122,15 @@ and already-rounded constants according to the conversion contract.
 
 F32 remains the default real requirement. Requested precision and bounds can
 require another profile; they do not establish a scientific trajectory-error
-guarantee. Integer bounds cover the entire lifetime. Unknown/unbounded growth
-requires declared bounds or an explicit overflow policy; initial observed values
-alone cannot establish a minimal permanent width. Value-dependent output sizes
-can be allocated after dependencies run without reconsidering dtype.
+guarantee. Integer bounds cover the entire lifetime; initial observed values alone
+cannot establish a minimal permanent width. In the new mathematical API, integer
+overflow reports an error by default. Bounds for values and intermediate
+calculations can establish check-free paths; declaration alone is not proof that
+arbitrary updates preserve a bound. Unproven arithmetic uses checked kernels.
+Modular and saturating behavior require explicitly named operations. Necessary
+checks have measurable cost, and core check-free algorithms must be qualified
+against PiP. Value-dependent output sizes can be allocated after dependencies run
+without reconsidering dtype.
 
 Imported ready state is already bound. Composition adopts it when compatible or
 requires explicit conversion; checkpoints are never silently rebound.
