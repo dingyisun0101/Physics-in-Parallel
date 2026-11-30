@@ -25,14 +25,15 @@ usable without creating an execution graph.
 
 ## Packages
 
-Use three independently usable packages in a workspace. Names below are working
-names, not claims of available registry names or newly published crates.
+Use three independently usable packages in a workspace. The staged family names
+below are approved target names; package extraction and publication have not yet
+occurred.
 
 | Package | Owns | Boundary |
 | --- | --- | --- |
-| `execution-core` | Typed value/operation identity; dependencies and composition; definition/binding/materialization contracts; initialization planning; executable and input ownership protocols; capability and lifecycle errors | Independent of PiP. Numeric domains, tensor layouts, physics, Serde, Rayon and a GPU API are not mandatory prerequisites. |
-| `pip-math` | Mathematical domains and expression rules; representation requirements; scalars, tensors, algebra, reductions, RNG/distributions, exact counts, generic geometry/graphs; general numerical formulations; numeric initializers and backend lowering | Uses the execution contract for deferred operations. Direct native scalar arithmetic can omit deferred, tensor, parallel, serialization and GPU features. |
-| `physics_in_parallel` | Physical state and laws; particles; physical integration, thermostats and boundaries; physical-model composition | Uses math operations and the shared lifecycle exposed through math. It does not redefine numeric domains, random filling or binding. |
+| `staged-compute` | Typed value/operation identity; dependencies and composition; definition/binding/materialization contracts; initialization planning; executable and input ownership protocols; capability and lifecycle errors | Independent of PiP. Numeric domains, tensor layouts, physics, Serde, Rayon and a GPU API are not mandatory prerequisites. |
+| `staged-math` | Mathematical domains and expression rules; representation requirements; scalars, tensors, algebra, reductions, RNG/distributions, exact counts, generic geometry/graphs; general numerical formulations; numeric initializers and backend lowering | Uses the execution contract for deferred operations. Direct native scalar arithmetic can omit deferred, tensor, parallel, serialization and GPU features. |
+| `staged-physics` | Physical state and laws; particles; physical integration, thermostats and boundaries; physical-model composition | Uses math operations and the shared lifecycle exposed through math. It does not redefine numeric domains, random filling or binding. |
 
 Math owns general tooling even when physics uses it: graphs, histograms, neighbor
 search, lattices and field formulations have no inherent particle dependency.
@@ -42,8 +43,14 @@ persistence/retention policy.
 
 Start with one math package and focused feature boundaries. Scalar-only use needs
 no separate scalar/tensor packages. The ordinary deferred frontend can enable
-execution-core; native consumers select minimal features. Hardware dependencies
-belong to optional backend adapters. The caller owns any thread pool.
+staged-compute; native consumers select minimal features. CUDA machinery belongs
+to an optional backend in staged-compute. The caller owns CPU thread pools.
+
+Direct third-party dependencies must be established, widely adopted projects with
+credible maintenance and downstream use. Assess project families together, and
+inspect their transitive dependencies and enabled features. Smaller or little-known
+crates may inform the design and serve as licensed source references; they are not
+upstream crate dependencies. Similar APIs alone do not justify another framework.
 
 Cross-package contracts are narrow, deliberate public interfaces. Implementations
 remain private or `pub(crate)` within their owner. Move mathematical types with
@@ -182,15 +189,55 @@ measurable cost: zero-cost claims apply to qualified core algorithms, not every
 facade call. Measure cross-crate inlining, profiles, memory and full controllers.
 
 The shared crate owns the execution protocol/lifecycle. Numeric lowering and
-optimization belong to math/backend implementations. Existing evaluation
-candidates include [petgraph](https://docs.rs/petgraph/latest/petgraph/algo/fn.toposort.html)
-for graph utilities, [Burn Fusion](https://burn.dev/books/burn/advanced/backend-extension/)
-for deferred tensor execution, and [CubeCL](https://github.com/tracel-ai/cubecl)
-for specialized CPU/GPU kernels and runtimes. [Polars LazyFrame](https://docs.pola.rs/api/rust/dev/polars_lazy/index.html)
-illustrates an expression/plan/materialization API. These are reusable pieces and
-design references, not adopted PiP dependencies. Deferral alone does not delay
-numeric binding: Burn's generated Fusion metadata, for example, needs output
-shape/dtype before reading tensor contents.
+optimization belong to math/backend implementations. Reuse established graph
+utilities such as [petgraph](https://docs.rs/petgraph/latest/petgraph/algo/fn.toposort.html)
+and the caller's [Rayon pool](https://docs.rs/rayon/latest/rayon/struct.ThreadPool.html).
+The first CPU implementation retains specialized native Rust kernels. CUDA
+adapters can reuse [cudarc](https://docs.rs/cudarc/latest/cudarc/driver/index.html)
+or [CubeCL](https://github.com/tracel-ai/cubecl) rather than rebuilding their driver,
+compiler and runtime machinery. No new backend dependency is adopted by this
+document. CubeCL's CPU runtime has its own global worker pool and LLVM JIT, so it
+does not currently satisfy Workflow's caller-owned CPU pool contract.
+
+[Burn Fusion](https://burn.dev/books/burn/advanced/backend-extension/) and
+[Polars LazyFrame](https://docs.pola.rs/api/rust/dev/polars_lazy/index.html) are useful
+references. Deferral alone does not delay numeric binding: Burn's generated
+Fusion metadata, for example, needs output shape/dtype before reading tensor
+contents. Small graph/execution crates such as computegraph remain design/source
+references under the upstream policy above.
+
+### Workflow and optional CubeCL integration
+
+Scientific-Workflow 0.18.1 owns task admission, CPU pool allocation, observations,
+durability and reproduction capture. An application-owned ExecutionUnit retains
+its staged state and executable. Initialize backend resources during initialization;
+preflight remains effect-free. Each successful step must complete and validate its
+output buffers before advancing scientific time. In CubeCL 0.11.4 a plain sync
+barrier does not report every failed output: use the buffer-aware completion
+contract. Explicit logical stream ownership must survive replacement Rayon pools;
+implicit per-thread streams do not establish stable task ownership.
+
+Recorded GPU payloads need math-owned optional serialization with automatic
+readback at selected observation boundaries. Member inspection stays side-effect
+free. Raw device handles are not portable checkpoints, and cloning a buffer handle
+does not establish an independent scientific snapshot. Restore authoritative
+values and representation; rebuild executable and device resources separately.
+
+Workflow currently admits CPU threads, not GPU devices or VRAM. Concurrent GPU
+units need an explicit operational admission policy before shared-device scheduling
+is qualified. Keep GPU resource policy with Workflow and backend execution with
+staged-compute. Configure CubeCL's process-wide settings/cache environment once
+before concurrent tasks; never switch the global environment per unit or use an
+uncaptured ambient cubecl.toml as scientific policy. Cache files stay outside
+authored input trees. Reproduction needs explicit backend/compiler/device/numerical
+provenance and declared dynamically loaded libraries; an ldd-only closure does not
+capture all runtime-loaded CUDA/compiler libraries.
+
+The published CubeCL 0.11.4 default LLVM GPU lowering permits FMA contraction.
+It is not a qualified implementation of our exact per-precision numerical
+contract. A strict adapter must establish the required rounding, reduction and
+RNG behavior against the stored baselines before acceptance. Optional backend
+features must also remain absent from scalar-only and Workflow client-only builds.
 
 ## Completeness and evidence
 
