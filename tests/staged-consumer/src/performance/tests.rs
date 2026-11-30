@@ -9,6 +9,51 @@ use cubecl_environment::stream::Stream;
 use staged_compute::Context;
 use std::sync::Arc;
 
+/// Scoped partitions preserve global edges, precision, ordering and independent outputs.
+#[test]
+fn pooled_native_lowering_matches_serial_at_partition_boundaries() {
+    let context = Context::cpu().unwrap();
+    for precision in [Precision::F32, Precision::F64] {
+        for kind in [
+            Kind::Add,
+            Kind::Sum,
+            Kind::Stencil,
+            Kind::Chain,
+            Kind::SeparateChain,
+        ] {
+            for len in [0, 1, 2, 3, 17, 4097, 65_537, 262_145] {
+                let spec = Spec {
+                    len,
+                    precision,
+                    kind,
+                    workers: context.resources().capacity(),
+                };
+                let plan = state::pooled_native_definition(spec)
+                    .prepare(&context)
+                    .unwrap();
+                let mut first = plan.initialize().unwrap();
+                let mut second = plan.initialize().unwrap();
+                let mut serial = state::generated_native_definition(spec)
+                    .initialize(&context)
+                    .unwrap();
+                for _ in 0..2 {
+                    first.execute().unwrap();
+                    serial.execute().unwrap();
+                }
+                assert_eq!(
+                    first.observe().unwrap(),
+                    serial.observe().unwrap(),
+                    "{spec:?}"
+                );
+                second.execute().unwrap();
+                assert_eq!(second.observe().unwrap(), spec.expected(), "{spec:?}");
+                drop((first, second, serial, plan));
+                assert_eq!(context.resident_bytes(), 0);
+            }
+        }
+    }
+}
+
 /// Direct typed generation and deferred byte decoding implement the same initializer.
 #[test]
 fn generated_native_inputs_match_deferred_decoding_in_each_precision() {
@@ -170,6 +215,19 @@ fn fusion_preserves_each_precision_rounding_order() {
                     native.observe().unwrap(),
                     expected,
                     "native rounding {spec:?}"
+                );
+                let source_copy = Source {
+                    a: source.a.clone(),
+                    b: source.b.clone(),
+                };
+                let mut pooled = state::pooled_encoded_definition(spec, Arc::new(source_copy))
+                    .initialize(&context)
+                    .unwrap();
+                pooled.execute().unwrap();
+                assert_eq!(
+                    pooled.observe().unwrap(),
+                    expected,
+                    "pooled rounding {spec:?}"
                 );
                 for lanes in [1, 2, 4, 8] {
                     let mut raw = Raw::fixed(

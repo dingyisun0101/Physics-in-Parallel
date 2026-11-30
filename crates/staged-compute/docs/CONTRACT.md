@@ -25,12 +25,13 @@ failed state cannot masquerade as a completed transition. Observation produces
 an independent host value and performs necessary transfers automatically.
 
 CPU execution supports budgeted typed CPU ownership and CubeCL 0.11.4's
-process-wide kernel pool. Primitive authors may run compiled native CPU kernels
-on the caller thread through `HostAllocation<T>`, initialized by
+process-wide kernel pool, with the approved local scoped-native extension.
+Primitive authors may run compiled native CPU kernels on the caller thread or
+use `KernelContext::cpu_scope` to submit borrowed Rust jobs to the same pool.
+Numerical state uses `HostAllocation<T>`, initialized by
 `KernelContext::allocate_host` and accessed through checked `host`/`host_mut`
 borrows. Compute supplies no mathematical operation or scalar representation.
-Resource
-admission remains caller-owned. This crate neither schedules experiments nor
+Resource admission remains caller-owned. This crate neither schedules experiments nor
 creates a second numerical worker pool. Current CubeCL cannot enforce task-private
 thread counts; unsupported limits must fail explicitly. CUDA is outside this round.
 
@@ -62,8 +63,16 @@ rules. The scoped unsafe launch callback cannot retain upstream clients/handles
 or submit work after returning. Callbacks must not recursively enter execution.
 A scope acquires the shared backend arena at its first backend access and holds
 it through checked completion/drop. While holding it, callbacks must not block
-waiting for another thread to enter that arena. Independent native CPU scopes
+waiting for another thread to enter that arena. Caller-only host operations
 do not acquire an unused backend arena or flush an empty device stream.
+Pooled native scopes acquire the arena through completion, without creating a
+CubeCL client or compiling a kernel. All borrowed jobs finish before return or
+panic propagation; detached jobs are unavailable. Nested native scopes run
+inline. Recursive compute execution from native bodies or workers is rejected.
+Scalar specialization, partitioning and grain remain primitive-owned. Native
+scope participation is bounded by the admitted process-visible CPU capacity.
+The [local patch](../../../vendor/cubecl-cpu/PATCH.md) documents the required
+workspace override for external CPU consumers; this is not a published release.
 Host<T> requires
 independent mutable data under Clone; sharing immutable data is permitted.
 

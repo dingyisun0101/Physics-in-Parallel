@@ -1,0 +1,78 @@
+{
+  "format": "staged.cpu-native-pool-cleanup.v1",
+  "archive_checksums_verified": true,
+  "final_measured_source_verified": true,
+  "removed_debug_executables": [
+    {
+      "path": "target/staged-build/debug/deps/staged_compute-1070c34832d2c830",
+      "bytes": 288960816,
+      "sha256": "a07d06b560271066e701982a82a475f43cbe928651100d5258d60588e5853be2"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_compute-6a5f79990b0dcf6f",
+      "bytes": 288973248,
+      "sha256": "63c8ed91d8889df66ad4193d6b70dc05d031b14e26d90023fdbb8076c37e5941"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_consumer-16beb49be80d56bc",
+      "bytes": 436068384,
+      "sha256": "c16773ff4137a3b225b24269b4783ef3a2484ebbd91bfb6dd4799ca09541568f"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_consumer-9fbfa5f5041b55d6",
+      "bytes": 509022592,
+      "sha256": "23931072a7fefd4ba4adc8ac1fb7134adee8a4caa78dab062286b462e728d66a"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_performance-36ce11ae01e2dc68",
+      "bytes": 285502216,
+      "sha256": "4731adcba8e452523af147ceec26285bf354df7f6283bdddb130346a54235b7e"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_performance-c46e40257094a502",
+      "bytes": 498250640,
+      "sha256": "bfa22c3d886fc64107558dd89c5d522df0cad34602049a2f683ba96a8b8788fd"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_performance-d891b6e2a96b8fa7",
+      "bytes": 500651408,
+      "sha256": "3084503706a2b57cdea62680d80dca6d056a25d2642a8c1aad23f180a196dba1"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_workflow-1ae57c50e0783dd5",
+      "bytes": 524948840,
+      "sha256": "075f82b79cdc467cca0387df3631a8e65f35cd63c043be7382230a0d9bb8b7a5"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_workflow-dc2a696fbb4ef3f7",
+      "bytes": 500651336,
+      "sha256": "dd29313ace77ae6e33b86df537d3d965f480187e7ec9bd60d69bbac5e1b63f9e"
+    },
+    {
+      "path": "target/staged-build/debug/deps/workflow-d250306c9df02fbd",
+      "bytes": 102832144,
+      "sha256": "781bfb79b3b945f7225a885ac4911eb350f08a858bb7da0def455fc34aedb2f2"
+    },
+    {
+      "path": "target/staged-build/debug/staged-performance",
+      "bytes": 498250640,
+      "sha256": "bfa22c3d886fc64107558dd89c5d522df0cad34602049a2f683ba96a8b8788fd"
+    },
+    {
+      "path": "target/staged-build/debug/staged-workflow",
+      "bytes": 524948840,
+      "sha256": "075f82b79cdc467cca0387df3631a8e65f35cd63c043be7382230a0d9bb8b7a5"
+    }
+  ],
+  "removed_debug_unique_logical_bytes": 3935861624,
+  "removed_incremental_bytes": 824708633,
+  "removed_incremental_files": 2085,
+  "removed_archived_raw_bytes": 17494422,
+  "removed_archived_raw_files": 5746,
+  "retained": [
+    "all versioned evidence archives and frozen baselines",
+    "current release benchmark",
+    "dependency and LLVM caches",
+    "vendored upstream source and licenses"
+  ]
+}

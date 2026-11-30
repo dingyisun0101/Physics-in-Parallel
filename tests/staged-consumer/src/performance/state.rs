@@ -150,6 +150,8 @@ impl Value for State {
 struct Step {
     /// Immutable plan-local launch resolution, shared without sharing numerical state.
     kernel: Option<Arc<kernel::PreparedKernel>>,
+    /// Once-selected native parallel policy; scalar/type choices remain fixed.
+    native_pool: bool,
 }
 impl Transition<State> for Step {
     fn name(&self) -> &str {
@@ -158,10 +160,16 @@ impl Transition<State> for Step {
     fn prepare(&self, _: &PrepareContext<'_>, spec: &Spec) -> Result<PreparedTransition<State>> {
         let spec = *spec;
         let kernel = self.kernel.clone();
+        let native_pool = self.native_pool;
         Ok(PreparedTransition::new(
             move |context, value: &mut State| {
                 if let Some(native) = &mut value.native {
-                    context.host_mut(native)?.execute(spec.kind);
+                    let data = context.host_mut(native)?;
+                    if native_pool {
+                        data.execute_pooled(spec.kind, context)?;
+                    } else {
+                        data.execute(spec.kind);
+                    }
                     return Ok(());
                 }
                 let buffers: Vec<_> = value.buffers.iter().collect();
@@ -203,27 +211,52 @@ pub(super) fn definition(
     }))
     .with_transition(Step {
         kernel: Some(kernel),
+        native_pool: false,
     })
 }
 
 /// Builds a typed CPU object with budget admission before numerical allocation.
 pub(super) fn native_definition(spec: Spec, source: Arc<Source>) -> StatefulDefinition<State> {
-    native_input(spec, move || {
+    native_input(spec, false, move || {
         super::native_cpu::NativeData::new(spec, &source)
     })
 }
 
 /// Generates typed CPU data directly from its deferred recipe, without byte packing.
 pub(super) fn generated_native_definition(spec: Spec) -> StatefulDefinition<State> {
-    native_input(spec, move || super::native_cpu::NativeData::generate(spec))
+    native_input(spec, false, move || {
+        super::native_cpu::NativeData::generate(spec)
+    })
+}
+
+/// Binds precompiled parallel CPU work and initializes its shared pool once.
+pub(super) fn pooled_native_definition(spec: Spec) -> StatefulDefinition<State> {
+    native_input(spec, true, move || {
+        super::native_cpu::NativeData::generate(spec)
+    })
+}
+
+/// Exercises prebound encoded inputs with the same scoped native lowering.
+#[cfg(test)]
+pub(super) fn pooled_encoded_definition(
+    spec: Spec,
+    source: Arc<Source>,
+) -> StatefulDefinition<State> {
+    native_input(spec, true, move || {
+        super::native_cpu::NativeData::new(spec, &source)
+    })
 }
 
 /// Reserves the owner's payload before invoking either typed initializer.
 fn native_input(
     spec: Spec,
+    native_pool: bool,
     initialize: impl Fn() -> super::native_cpu::NativeData + Send + Sync + 'static,
 ) -> StatefulDefinition<State> {
     Definition::input(Input::deferred(spec, move |context| {
+        if native_pool {
+            context.cpu_scope(|_| ())?;
+        }
         let sizes = spec.sizes();
         Ok(State {
             spec,
@@ -231,7 +264,10 @@ fn native_input(
             native: Some(context.allocate_host(sizes.iter().sum(), || Ok(initialize()))?),
         })
     }))
-    .with_transition(Step { kernel: None })
+    .with_transition(Step {
+        kernel: None,
+        native_pool,
+    })
 }
 
 /// Raw CubeCL control with the same buffers, stream lifetime and completion rule.

@@ -41,10 +41,14 @@ def sha(path):
 def source_files():
     """Hash executable Rust sources and all relevant resolved build contracts."""
     paths = [ROOT / "Cargo.toml", ROOT / "Cargo.lock", Path(__file__)]
-    for prefix in ["src", "crates/staged-compute", "tests/staged-consumer"]:
+    for prefix in ["src", "crates/staged-compute", "tests/staged-consumer", "vendor/cubecl-cpu"]:
         base = ROOT / prefix
         paths.extend(base.rglob("*.rs"))
         paths.extend(base.rglob("Cargo.toml"))
+    for name in ["PATCH.md", "LICENSE-MIT", "LICENSE-APACHE", ".cargo_vcs_info.json"]:
+        path = ROOT / "vendor/cubecl-cpu" / name
+        if path.exists():
+            paths.append(path)
     return {str(path.relative_to(ROOT)): sha(path) for path in sorted(set(paths))}
 
 

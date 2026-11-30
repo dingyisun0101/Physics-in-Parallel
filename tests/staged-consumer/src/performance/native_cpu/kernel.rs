@@ -45,22 +45,32 @@ fn pointwise<F: Element, const CHAIN: bool>(a: &[F], b: &[F], out: &mut [F]) {
 
 /// Periodic scalar edges and vectorizable interior preserve the original order.
 #[inline(always)]
-fn stencil<F: Element>(a: &[F], out: &mut [F]) {
-    assert_eq!(a.len(), out.len());
+fn stencil<F: Element>(a: &[F], out: &mut [F], start: usize) {
+    let end = start.checked_add(out.len()).unwrap();
+    assert!(end <= a.len());
+    if out.is_empty() {
+        return;
+    }
     match a.len() {
         0 => (),
         1 => out[0] = (a[0] + a[0]) - F::TWO * a[0],
         n => {
-            out[0] = (a[1] + a[n - 1]) - F::TWO * a[0];
-            for (((out, &right), &left), &center) in out[1..n - 1]
+            let first = usize::from(start == 0);
+            let last = out.len() - usize::from(end == n);
+            if start == 0 {
+                out[0] = (a[1] + a[n - 1]) - F::TWO * a[0];
+            }
+            for (((out, &right), &left), &center) in out[first..last]
                 .iter_mut()
-                .zip(&a[2..])
-                .zip(&a[..n - 2])
-                .zip(&a[1..n - 1])
+                .zip(&a[start + first + 1..])
+                .zip(&a[start + first - 1..])
+                .zip(&a[start + first..])
             {
                 *out = (right + left) - F::TWO * center;
             }
-            out[n - 1] = (a[0] + a[n - 2]) - F::TWO * a[n - 1];
+            if end == n {
+                out[out.len() - 1] = (a[0] + a[n - 2]) - F::TWO * a[n - 1];
+            }
         }
     }
 }
@@ -74,8 +84,8 @@ unsafe fn pointwise_avx2<F: Element, const CHAIN: bool>(a: &[F], b: &[F], out: &
 /// SIMD-specialized stencil entered only after one CPU feature check.
 #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 #[target_feature(enable = "avx2")]
-unsafe fn stencil_avx2<F: Element>(a: &[F], out: &mut [F]) {
-    stencil(a, out);
+unsafe fn stencil_avx2<F: Element>(a: &[F], out: &mut [F], start: usize) {
+    stencil(a, out, start);
 }
 
 /// Once-resolved function entries; no worker pool, per-step detection or allocation.
@@ -85,7 +95,7 @@ pub(super) struct Kernels<F> {
     /// Existing element order, three additions in one pass.
     pub(super) chain: unsafe fn(&[F], &[F], &mut [F]),
     /// Periodic stencil with scalar boundaries.
-    pub(super) stencil: unsafe fn(&[F], &mut [F]),
+    pub(super) stencil: unsafe fn(&[F], &mut [F], usize),
 }
 impl<F: Element> Kernels<F> {
     /// Resolves the supported ISA once before executing numerical work.

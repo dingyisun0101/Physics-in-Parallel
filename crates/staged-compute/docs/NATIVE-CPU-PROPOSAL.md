@@ -1,14 +1,16 @@
 # Scoped native execution in the existing CPU pool
 
-Status: dependency extension proposed for user approval. Existing native storage
-and caller-thread lowering are implemented; this pool extension is not.
+Status: explicitly approved and implemented on the test branch, under performance
+qualification. The local [dependency patch](../../../vendor/cubecl-cpu/PATCH.md)
+records its exact upstream base, lifetime guarantees and external build setup.
 
 The approved CPU fast path already avoids dispatch/JIT for small objects, while
 preserving fixed representation, independent state, admission and payload
 accounting. Completing each unfused pass before scheduling its successor resolved
-the broad pilot's sequence-throughput failures. Remaining limits include the
+the broad pilot's sequence-throughput failures. Before this extension, remaining limits included the
 serial fallback on a two-CPU allocation and first-dispatch calibration as high as
-15.5 seconds. Steady-state throughput alone cannot qualify these lifecycle costs
+15.5 seconds. The [qualification follow-up](CPU-NATIVE-POOL.md) records their
+resolution and retained failures. Steady-state throughput alone cannot qualify these lifecycle costs
 as comparable to PiP.
 
 ## Ownership and interface
@@ -19,8 +21,7 @@ as the base and retain a narrow reviewed local dependency patch on the test
 branch. No new Rayon pool, independent executor, dependency family, GPU backend,
 public mathematical API, or physical-model change is proposed.
 
-The proposed operation-author usage follows Rust's established scoped-thread
-pattern (names remain subject to implementation review):
+The operation-author API follows Rust's established scoped-thread pattern:
 
 ```rust,ignore
 context.cpu_scope(|scope| {
@@ -34,7 +35,7 @@ context.cpu_scope(|scope| {
 `staged-compute` supplies admission/lifetime checks and delegates to CubeCL.
 CubeCL owns the pool, worker placement and task completion. The primitive owns
 grain, array partitioning, representation and compiled numerical functions.
-The caller participates in work, with the total active participants bounded by
+The caller can participate in work, with the total active participants bounded by
 the accepted process-visible CPU allocation. Single-CPU work runs inline.
 
 Compute calls into the shared pool use its existing backend-arena serialization,

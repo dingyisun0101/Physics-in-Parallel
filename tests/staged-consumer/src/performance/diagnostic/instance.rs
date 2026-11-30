@@ -72,17 +72,27 @@ pub(super) fn create(
     let context = Context::cpu().unwrap();
     // This is primitive-owner policy, independent of generic compute. The
     // Crossover qualification includes odd lengths and both scalar widths. A
-    // byte grain keeps the per-array cache footprint consistent across types;
-    // reductions have two backend launches and retain twice the serial grain.
-    const INLINE_ARRAY_BYTES: usize = 512 * 1024;
-    let inline_limit =
-        INLINE_ARRAY_BYTES / spec.width() * if spec.kind == state::Kind::Sum { 2 } else { 1 };
-    if matches!(options.mode, Mode::Host | Mode::HostEncoded)
-        || (matches!(options.mode, Mode::Automatic)
-            && (spec.len <= inline_limit || context.resources().capacity() <= 2))
-    {
+    // byte grain keeps the per-array cache footprint consistent across types.
+    // Smaller allocations benefit from pooling earlier; single-CPU objects and
+    // logical-order sums remain inline at every size.
+    let inline_array_bytes = if context.resources().capacity() <= 4 {
+        256 * 1024
+    } else {
+        512 * 1024
+    };
+    let inline_limit = inline_array_bytes / spec.width();
+    if matches!(
+        options.mode,
+        Mode::Host | Mode::HostEncoded | Mode::Automatic
+    ) {
         let definition = if matches!(options.mode, Mode::HostEncoded) {
             state::native_definition(spec, Arc::new(Source::new(spec)))
+        } else if matches!(options.mode, Mode::Automatic)
+            && spec.kind != state::Kind::Sum
+            && spec.len > inline_limit
+            && context.resources().capacity() > 1
+        {
+            state::pooled_native_definition(spec)
         } else {
             state::generated_native_definition(spec)
         };

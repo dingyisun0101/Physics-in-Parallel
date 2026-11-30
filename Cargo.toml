@@ -15,8 +15,12 @@ exclude = ["target/", ".git/", ".idea/", ".vscode/"]
 
 [workspace]
 members = ["crates/staged-compute", "tests/staged-consumer"]
+exclude = ["vendor/cubecl-cpu"]
 default-members = ["."]
 resolver = "3"
+
+[patch.crates-io]
+cubecl-cpu = { path = "vendor/cubecl-cpu" }
 
 [dependencies]
 # Number traits (real + complex)

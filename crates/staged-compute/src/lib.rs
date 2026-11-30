@@ -56,6 +56,9 @@ mod prepare;
 mod resource;
 
 pub use backend::{Buffer, HostAllocation};
+/// Scoped native jobs in the same CPU pool used by CubeCL kernels.
+#[cfg(feature = "cpu")]
+pub use cubecl::cpu::native::Scope as CpuScope;
 pub use definition::{
     Definition, Operation, PreparedOperation, PreparedTransition, StatefulDefinition, Transition,
 };

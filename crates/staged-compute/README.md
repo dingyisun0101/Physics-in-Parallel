@@ -5,7 +5,8 @@ backend. All five CPU implementation phases passed on a test branch; the crate i
 
 Separate [CPU performance measurements](docs/PERFORMANCE.md) retain raw samples,
 lifecycle costs and native references. They show workload-dependent throughput
-and fixed dispatch overhead; native-speed execution is not yet qualified.
+and fixed dispatch overhead. The [scoped-native follow-up](docs/CPU-NATIVE-POOL.md)
+qualifies the automatic CPU reference primitives against PiP.
 
 The [CPU primitive optimization follow-up](docs/CPU-OPTIMIZATION.md) demonstrates
 SIMD lowering, measured plan-local launch selection and ordered pointwise fusion
@@ -18,8 +19,13 @@ object type or representation binding. There is no extra worker pool.
 Host-only execution initializes no CubeCL client and takes no unused backend
 arena lock. Deferred native recipes can fill typed storage directly after budget
 reservation; byte encoding is required only when the source is actually encoded.
+Parallel native operations use `KernelContext::cpu_scope` and borrowed jobs in
+the same CubeCL pool, holding its arena until every job completes. Nested native
+scopes run inline; panics drain jobs before reaching the retained failure contract.
+The [local dependency patch](../../vendor/cubecl-cpu/PATCH.md) records its base
+and the workspace override needed by external CPU consumers on this test branch.
 The [ongoing parity qualification](docs/CPU-PARITY.md) records cutover controls,
-remaining allocation/cold-start gaps, and the proposed CubeCL pool extension.
+historical allocation/cold-start gaps, and the scoped-native follow-up.
 
 Public APIs are selected crate-root exports. Mathematical precision rules and
 physical models belong to consuming libraries. No numeric domain, Serde, Rayon or

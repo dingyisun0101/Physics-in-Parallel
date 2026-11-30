@@ -52,7 +52,7 @@ impl<F: Element> Arrays<F> {
                     (self.kernels.add)(&self.out, &self.b, &mut self.scratch);
                     (self.kernels.add)(&self.scratch, &self.b, &mut self.out);
                 }
-                Kind::Stencil => (self.kernels.stencil)(&self.a, &mut self.out),
+                Kind::Stencil => (self.kernels.stencil)(&self.a, &mut self.out, 0),
                 Kind::Sum => {
                     self.out[0] = self
                         .a
@@ -60,6 +60,47 @@ impl<F: Element> Arrays<F> {
                         .copied()
                         .fold(F::default(), |sum, value| sum + value)
                 }
+            }
+        }
+    }
+    /// Completes each mathematical pass in the same admitted CPU pool.
+    fn execute_pooled(
+        &mut self,
+        kind: Kind,
+        context: &staged_compute::KernelContext<'_>,
+    ) -> staged_compute::Result<()> {
+        use super::parallel;
+        match kind {
+            Kind::Add => {
+                parallel::pointwise(context, &self.a, &self.b, &mut self.out, self.kernels.add)
+            }
+            Kind::Chain => {
+                parallel::pointwise(context, &self.a, &self.b, &mut self.out, self.kernels.chain)
+            }
+            Kind::SeparateChain => {
+                parallel::pointwise(context, &self.a, &self.b, &mut self.out, self.kernels.add)?;
+                parallel::pointwise(
+                    context,
+                    &self.out,
+                    &self.b,
+                    &mut self.scratch,
+                    self.kernels.add,
+                )?;
+                parallel::pointwise(
+                    context,
+                    &self.scratch,
+                    &self.b,
+                    &mut self.out,
+                    self.kernels.add,
+                )
+            }
+            Kind::Stencil => {
+                parallel::stencil(context, &self.a, &mut self.out, self.kernels.stencil)
+            }
+            // Match PiP's serial logical reduction order, including general inputs.
+            Kind::Sum => {
+                self.execute(kind);
+                Ok(())
             }
         }
     }
@@ -105,6 +146,17 @@ impl NativeData {
         match &mut self.storage {
             Storage::F32(data) => data.execute(kind),
             Storage::F64(data) => data.execute(kind),
+        }
+    }
+    /// Dispatches representation once before entering scoped native jobs.
+    pub(in crate::performance) fn execute_pooled(
+        &mut self,
+        kind: Kind,
+        context: &staged_compute::KernelContext<'_>,
+    ) -> staged_compute::Result<()> {
+        match &mut self.storage {
+            Storage::F32(data) => data.execute_pooled(kind, context),
+            Storage::F64(data) => data.execute_pooled(kind, context),
         }
     }
     /// Copies the authoritative output at the observation boundary.

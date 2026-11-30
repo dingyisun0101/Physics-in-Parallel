@@ -16,7 +16,7 @@ their successors are submitted; the enclosing transition also checks final
 completion. Both preserve immutable inputs and the same output.
 No physical model or new mathematical public API is introduced.
 
-The optimized primitive retains the winning unit/lane configuration and original
+The explicit CubeCL controls retain the winning unit/lane configuration and original
 trial timings in a plan-local OnceLock. The plan fixes the representation, shape,
 operation, resource limit and CPU context; there is no process-global selection
 cache or user-facing tuning API. Raw and staged controls share this immutable
@@ -125,16 +125,27 @@ operation order and independent observations. ISA entries are selected once per
 initialized object. Native arithmetic is primitive-owned; generic compute has no
 numeric dependency, SIMD policy, threshold or second thread pool.
 
-`automatic` selects the native-or-CubeCL recipe before initialization. The
-reference primitive's serial grain is 512 KiB per input array (twice that for
-the two-launch reduction), so the element cutoff follows the bound scalar width.
-This replaces the initially tested 16,384-element grain after direct controls at
-odd lengths exposed small stencil/reduction regressions. A CPU set with at most two visible CPUs uses native
-execution. These are owner policies under measurement, not compute defaults or
-an established cross-hardware optimum. The remaining cases use the existing
-plan-local selector. Its candidates leave scheduling room for the caller and
-device-control thread, including the resulting non-power-of-two upper width.
-The pool and admitted CPU grant do not change.
+`automatic` selects a precompiled native CPU recipe before initialization. The
+inline per-input grain is 256 KiB for allocations of up to four CPUs and
+512 KiB for larger allocations, converted to elements using the bound scalar
+width. Single-CPU objects
+execute inline. Sums retain PiP's serial logical fold at every size, including
+general inputs; they do not regroup arithmetic to obtain parallel speedup.
+
+Larger pointwise and stencil objects use the approved scoped-native extension to
+CubeCL's existing pool. A primitive-owned shared iterator lends disjoint 256 KiB
+output tiles to at most eight participants, bounded by the admitted capacity and
+the number of tiles. The caller also processes tiles. This balances work across
+unequal cores without numerical copies, per-element type dispatch, a new pool or
+unsafe data pointers. Each unfused pass drains before the next pass begins.
+These grains and the participant cap are measured reference-primitive policies,
+not generic compute defaults or a portable hardware optimum.
+
+Automatic objects start the existing pool during deferred initialization after
+CPU admission. They create no unused client, compile no LLVM kernel and run no
+JIT calibration. The explicit raw/staged CubeCL controls retain their plan-local
+selector and cold compilation costs. CubeCL still owns the workers; Workflow
+still owns experiment admission and dispatch.
 
 Version 2 diagnostic reports also retain initialization, first-dispatch cost,
 selected configuration and all calibration samples. `--auto` enables selection
@@ -150,8 +161,9 @@ whichever allowance is larger, with unfiltered repetitions and exact checks.
 deferred recipe after budget reservation. `host-encoded` separately exercises a
 deferred encoded source. Their initial/final states are checked for equality;
 neither path repacks or decodes during execution. CubeCL client startup and arena
-locking are lazy, so host-only objects start no unused backend pool and acquire
-no unused backend arena. This does not change caller/Workflow admission.
+locking are lazy. Caller-only objects start no unused backend pool and acquire
+no unused backend arena; pooled native objects hold the shared arena through
+completion without creating a client. This does not change caller/Workflow admission.
 
 `parity_analysis.py` verifies saved source stability, per-file hashes, successful
 commands, exact-check counts and zero payload after drop before comparing all

@@ -1,5 +1,10 @@
 # CPU parity qualification
 
+This is the retained qualification before the scoped-native pool extension.
+Its measurements and limitations remain historical evidence. The
+[scoped-native follow-up](CPU-NATIVE-POOL.md) records the approved implementation
+and subsequent qualification.
+
 The approved native CPU lowering removes the fixed dispatch/JIT cost from small
 objects while preserving the mathematical API, once-bound representation, owned
 state, admission and payload accounting. Qualification remains incomplete:

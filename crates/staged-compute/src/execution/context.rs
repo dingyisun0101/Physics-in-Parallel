@@ -15,6 +15,13 @@ struct ScopeEntry;
 impl ScopeEntry {
     /// Rejects nested execution; nested work must be composed into the definition.
     fn enter() -> Result<Self> {
+        #[cfg(feature = "cpu")]
+        if cubecl::cpu::native::is_active() {
+            return Err(Error::new(
+                Phase::Execution,
+                "recursive compute execution from a native CPU scope; compose work within its scope",
+            ));
+        }
         if IN_SCOPE.with(|active| active.replace(true)) {
             return Err(Error::new(
                 Phase::Execution,
