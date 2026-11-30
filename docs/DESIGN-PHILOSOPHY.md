@@ -134,7 +134,8 @@ Name shared access as a **view** and independent values as a **copy**. Creating 
 view declares borrowing rather than a numerical result, so it does not use
 `write_result_to`. A view preserves logical indices and representation; selection
 does not silently reindex. The [view/copy contract](STAGED-MATH.md#views-copies-and-storage)
-distinguishes approved direction from the detailed semantics under review.
+records the approved identity, selection, lifetime, deferred-access and independent
+copy semantics. Public signatures remain planned.
 
 Follow the [Rust API naming guidelines](https://rust-lang.github.io/api-guidelines/naming.html)
 for casing and conversion names. In particular, `into_` conveys consumption of

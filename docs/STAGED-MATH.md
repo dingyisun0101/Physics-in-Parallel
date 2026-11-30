@@ -559,10 +559,10 @@ Packing, temporary storage and backend transfers can be automatic when permitted
 Preparation accounts for their resource requirements. They must preserve logical
 indices, representation and aliasing semantics.
 
-### Detailed view and copy semantics proposed for review
+### Detailed view and copy semantics
 
-The direction above is approved. The following details specify the proposed
-contract for review before implementation or final public signatures.
+Agreed contract: the following details govern views and copies in the planned
+math API. Public signatures still require implementation and lifetime verification.
 
 **Identity and selection.** A view consists of a source object identity and an
 index mapping. It has no independent numerical state. At a logical read, its
@@ -653,14 +653,14 @@ mixed-representation compatibility, errors for implicit casts, finite-value
 conversion and rounding, NaN/infinity handling, reduction accumulation policy,
 mixed-domain rules, shape compatibility, explicit broadcasting, explicit axis
 selection and result ordering, mathematical/physical logical index sets and
-default index origins, the view/copy contract direction, and one-time binding are
+default index origins, detailed view/copy semantics, and one-time binding are
 settled.
 The following details still need concrete contract proposals before implementation:
 
 | Contract | What remains to decide | Established constraints |
 | --- | --- | --- |
 | Logical index compatibility and access | Detailed matching rules for index sets and public construction/access signatures. | Axis ordinals and default component indices start at one; explicitly declared index sets support other conventions; physical coordinates and storage offsets remain distinct; equal lengths do not imply compatible labels or spaces. |
-| Views and layout | Review the detailed semantics above, then specify selector/access signatures and supported layout lowerings. | Views explicitly borrow without copying values; copies have independent mutation; logical indices and binding are preserved; unsafe overlapping writes are rejected; backend transfers preserve numerical representation. |
+| View selectors and layout coverage | Public selector/access signatures, checked splitting interfaces and supported layout lowerings. | Detailed view/copy semantics above are approved; views explicitly borrow without copying values; copies have independent mutation; logical indices and binding are preserved; unsafe overlapping writes are rejected; backend transfers preserve numerical representation. |
 | Custom initialization and operation extensions | Math-facing trait signatures, ordinary composition functions, supported native/backend lowerings and diagnostics for host-only custom work. | Reuse compute's lifecycle; math owns numerical meaning; GPU support is capability-based; ordinary users access our API. |
 
 The remaining recommended initialization direction is to compose existing

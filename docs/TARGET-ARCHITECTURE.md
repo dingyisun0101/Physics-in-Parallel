@@ -212,7 +212,8 @@ views borrow source elements without copying them; independent copies preserve
 values, logical indices and representation with independent mutation. Automatic
 packing and transfers must preserve these semantics and enter the resource plan.
 The [view/copy contract](STAGED-MATH.md#views-copies-and-storage) records the
-approved direction and detailed semantics proposed for review.
+approved detailed semantics; selector/access signatures and lowering coverage
+remain to be specified.
 
 ## Composition and effects
 
