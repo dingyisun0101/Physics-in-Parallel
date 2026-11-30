@@ -264,3 +264,32 @@ fn boundary_casts_reject_collapsed_geometry_without_mutating_source() {
     let converted = ordinary.try_cast::<f32>().unwrap();
     assert_eq!(converted.max(), &[2.0_f32]);
 }
+
+#[test]
+fn stateful_random_fill_supports_every_integer_width_with_checked_bounds() {
+    use physics_in_parallel::prelude::basic::{RandType, TensorRandFiller};
+    macro_rules! check { ($($ty:ty),*) => {$(
+        let config=ResolvedRng::new(19,RngMethod::Pcg64);
+        let mut a=Tensor::<$ty>::zeros(&[1003],Backend::Dense).unwrap();
+        let mut b=a.clone();
+        let mut first=TensorRandFiller::new(RandType::UniformInt {low:0,high:17},config).unwrap();
+        let mut second=TensorRandFiller::new(RandType::UniformInt {low:0,high:17},config).unwrap();
+        first.fill(&mut a).unwrap(); second.fill(&mut b).unwrap();
+        assert_eq!(a.values().collect::<Vec<_>>(),b.values().collect::<Vec<_>>());
+        assert!(a.values().all(|value|value<=17));
+        assert!(a.values().any(|value|value>0));
+        TensorRandFiller::new(RandType::Bernoulli {p:1.0},config).unwrap().fill(&mut a).unwrap();
+        assert!(a.values().all(|value|value==1));
+    )*}; }
+    check!(
+        i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize
+    );
+    let mut output = Tensor::filled(&[10], Backend::Dense, 7_i8).unwrap();
+    let mut bad = TensorRandFiller::new(
+        RandType::UniformInt { low: 0, high: 128 },
+        ResolvedRng::new(19, RngMethod::Pcg64),
+    )
+    .unwrap();
+    assert!(bad.fill(&mut output).is_err());
+    assert!(output.values().all(|value| value == 7));
+}

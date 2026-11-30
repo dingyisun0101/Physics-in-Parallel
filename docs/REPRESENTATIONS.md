@@ -28,8 +28,11 @@ Use arrays, geometry, particles or `formulation` independently as needed.
 
 Arrays and graph weights accept the existing signed/unsigned widths, f32/f64 and
 complex types where mathematically meaningful. Continuous particle dynamics and
-samplers support f32/f64. Algorithms requiring real ordering do not pretend to
-support arbitrary integer or complex inputs.
+samplers support f32/f64. Stateful tensor filling supports uniform integer and
+Bernoulli sampling in every primitive integer width, with checked target bounds.
+Its legacy `UniformInt` configuration still uses inclusive i64 bounds; indexed
+integer tensor distributions remain unsupported for every width. Algorithms
+requiring real ordering do not pretend to support arbitrary integer or complex inputs.
 
 ## Bounded integers
 

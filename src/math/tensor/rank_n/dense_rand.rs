@@ -10,10 +10,11 @@ identical construction, RNG kind, and refresh sequences.
 stochastic component. Fill partitioning is an implementation detail.
 
 Supported element/distribution pairs:
-    - `f64`: `Uniform`, `Normal`, `Bernoulli`;
-    - `i64`: `UniformInt`, `Bernoulli`;
-    - `usize`: `UniformInt`;
-    - `isize`: `UniformInt`.
+    - `f32`, `f64`: `Uniform`, `Normal`, `Bernoulli`;
+    - every primitive integer width: `UniformInt`, `Bernoulli`.
+
+The legacy `UniformInt` configuration uses inclusive i64 bounds. Bounds must fit
+its target element type. Indexed integer distributions remain unsupported.
 
 Indexed fillers additionally expose exact uniform `usize` index sampling over
 `0..upper` for algorithms that select sites or storage positions directly.
@@ -466,6 +467,8 @@ mod sealed {
     impl Sealed for i64 {}
     impl Sealed for usize {}
     impl Sealed for isize {}
+    macro_rules! integers { ($($ty:ty),*) => { $(impl Sealed for $ty {})* }; }
+    integers!(i8, i16, i32, i128, u8, u16, u32, u64, u128);
 }
 
 pub trait TensorRandElement: sealed::Sealed + Sized + Scalar {
@@ -745,6 +748,17 @@ impl TensorRandElement for usize {
                     .with_min_len(lanes_per_job)
                     .for_each(|(chunk, rng)| rng.fill_sample(chunk, &dist));
             }
+            RandType::Bernoulli { p } => {
+                let dist = Bernoulli::new(p)
+                    .map_err(|_| TensorRandError::InvalidBernoulliProbability { p })?;
+                values
+                    .par_chunks_mut(chunk_len)
+                    .zip(rngs.par_iter_mut())
+                    .with_min_len(lanes_per_job)
+                    .for_each(|(chunk, rng)| {
+                        rng.fill_mapped_sample(chunk, &dist, |value| if value { 1 } else { 0 })
+                    });
+            }
             kind => return Err(unsupported::<usize>(kind)),
         }
 
@@ -795,9 +809,55 @@ impl TensorRandElement for isize {
                     .with_min_len(lanes_per_job)
                     .for_each(|(chunk, rng)| rng.fill_mapped_sample(chunk, &dist, |x| x as isize));
             }
+            RandType::Bernoulli { p } => {
+                let dist = Bernoulli::new(p)
+                    .map_err(|_| TensorRandError::InvalidBernoulliProbability { p })?;
+                values
+                    .par_chunks_mut(chunk_len)
+                    .zip(rngs.par_iter_mut())
+                    .with_min_len(lanes_per_job)
+                    .for_each(|(chunk, rng)| {
+                        rng.fill_mapped_sample(chunk, &dist, |value| if value { 1 } else { 0 })
+                    });
+            }
             kind => return Err(unsupported::<isize>(kind)),
         }
 
         Ok(())
     }
 }
+
+// Newly supported widths sample directly into their target primitive type.
+macro_rules! integer_random {
+    ($($ty:ty),* $(,)?) => {$(
+        impl TensorRandElement for $ty {
+            fn try_fill_slice_indexed(_: &TensorRandFiller, _:IndexedRng, _: &mut [Self], _:u64, _:u64, _:usize)->Result<(),TensorRandError> {
+                Err(TensorRandError::UnsupportedDistribution {scalar:stringify!($ty),distribution:"indexed"})
+            }
+            fn try_fill_slice(filler:&mut TensorRandFiller,values:&mut [Self])->Result<(),TensorRandError> {
+                let Some((slices,chunk_len))=filler.chunk_plan(values.len()) else { return Ok(()) };
+                let lanes_per_job=random_lanes_per_job(slices);
+                let rngs=&mut filler.rngs[..slices];
+                match filler.kind {
+                    RandType::UniformInt {low,high} => {
+                        let (low_t,high_t)=match (low.try_cast::<Self>(),high.try_cast::<Self>()) {
+                            (Ok(low_t),Ok(high_t)) => (low_t,high_t),
+                            _ => return Err(TensorRandError::IntegerBoundsOutOfRange {scalar:stringify!($ty),low,high}),
+                        };
+                        let dist=Uniform::<Self>::new_inclusive(low_t,high_t).map_err(|_|TensorRandError::InvalidUniformIntBounds {low,high})?;
+                        values.par_chunks_mut(chunk_len).zip(rngs.par_iter_mut()).with_min_len(lanes_per_job)
+                            .for_each(|(chunk,rng)|rng.fill_sample(chunk,&dist));
+                    }
+                    RandType::Bernoulli {p} => {
+                        let dist=Bernoulli::new(p).map_err(|_|TensorRandError::InvalidBernoulliProbability {p})?;
+                        values.par_chunks_mut(chunk_len).zip(rngs.par_iter_mut()).with_min_len(lanes_per_job)
+                            .for_each(|(chunk,rng)|rng.fill_mapped_sample(chunk,&dist,|value|if value {1} else {0}));
+                    }
+                    kind=>return Err(unsupported::<Self>(kind)),
+                }
+                Ok(())
+            }
+        }
+    )*};
+}
+integer_random!(i8, i16, i32, i128, u8, u16, u32, u64, u128);
