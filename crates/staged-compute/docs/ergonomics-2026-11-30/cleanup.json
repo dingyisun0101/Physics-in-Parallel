@@ -1,0 +1,939 @@
+{
+  "format": "staged.ergonomics.cleanup.v1",
+  "verified_archives": {
+    "source.tar.gz": {
+      "bytes": 509041,
+      "sha256": "9d536da19f648fbe961d0325d6a359a0444a56324f5338b2af6199b88b67358c"
+    },
+    "verification.tar.gz": {
+      "bytes": 27168,
+      "sha256": "794d91d63f2e9535076075ee37e60b1fe8eee768b98120c737b1859c1148ce59"
+    }
+  },
+  "removed_executables": [
+    {
+      "path": "target/staged-build/debug/staged-performance",
+      "bytes": 499576248,
+      "sha256": "5acd81607d4187910ee280999c2515ad25ebb61f92123b7c2fed72eafba0a5c0"
+    },
+    {
+      "path": "target/staged-build/debug/attractor-2d",
+      "bytes": 118369088,
+      "sha256": "d9a17fb412f3a843f2d9cc0f4cf01f7a606005dba525a26e02f2e0a9fa289a67"
+    },
+    {
+      "path": "target/staged-build/debug/workflow-dashboard",
+      "bytes": 93172832,
+      "sha256": "7e417305c96ff5ce6d2b8952ba2b64af0895b89e1fc705c4109ea17a4ca9029f"
+    },
+    {
+      "path": "target/staged-build/debug/workflow-dependency-pipeline",
+      "bytes": 118578832,
+      "sha256": "9b210a38be3a3e7a80d5f144c399faeffe0d4e04650d75c8d04d395eeaf40fa0"
+    },
+    {
+      "path": "target/staged-build/debug/workflow",
+      "bytes": 117968904,
+      "sha256": "955b54d22935869e487a428a1cb5c13311df8bc0011aff9e7a6b0dc88954a017"
+    },
+    {
+      "path": "target/staged-build/debug/workflow-standalone-study",
+      "bytes": 117958688,
+      "sha256": "0fe30cb1f35de9dbd07c485fbfd433ce4091c2f704a84f06b72e469dfbd8db9e"
+    },
+    {
+      "path": "target/staged-build/debug/staged-workflow",
+      "bytes": 526423744,
+      "sha256": "f2488532272e0d2dc7afacc62b293984f881f5f6f162bfe4120c44eb20b7f665"
+    },
+    {
+      "path": "target/staged-build/debug/deps/scientific_workflow-a5d54d034c8ba5d0",
+      "bytes": 148965856,
+      "sha256": "c47424ac5c2790d33142ca419a8c00bdc5341dc50a136cad984b4d692c6d7b21"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_consumer-772c41af78017f99",
+      "bytes": 510489552,
+      "sha256": "d3b1488d705d23d6757e24098765d4002896028381665a21f1aec9119cbe6ef9"
+    },
+    {
+      "path": "target/staged-build/debug/deps/workflow_dashboard-61755e0a7740402b",
+      "bytes": 93172832,
+      "sha256": "7e417305c96ff5ce6d2b8952ba2b64af0895b89e1fc705c4109ea17a4ca9029f"
+    },
+    {
+      "path": "target/staged-build/debug/deps/workflow-674985656a62be19",
+      "bytes": 106923488,
+      "sha256": "70395d94b31ac1f7571adfdf935535dfd92a6389cb299dab0610d3d540e47713"
+    },
+    {
+      "path": "target/staged-build/debug/deps/task_workflow-0c881ced42b76b57",
+      "bytes": 93558448,
+      "sha256": "104fdaa8197fa49f3528c6e96b5062f494d90ef6cf959c6fb4b445865c390355"
+    },
+    {
+      "path": "target/staged-build/debug/deps/workflow-2c7071d09d395a1c",
+      "bytes": 106632272,
+      "sha256": "aef576a2b2ddb7624c165423d8e32b0347bd0c81c9c386b03c10f2f561a0d671"
+    },
+    {
+      "path": "target/staged-build/debug/deps/dependencies-3ea293646436db8c",
+      "bytes": 93008160,
+      "sha256": "17bef0df508d2912f55bd3918335daeac2fd58acd745727220b7ce4ed3609da8"
+    },
+    {
+      "path": "target/staged-build/debug/deps/dependencies-cff805acbdb7c8ed",
+      "bytes": 88734176,
+      "sha256": "15141c262b3b0949e4e116cadf6f5836f93a84f0cb6f11ce31204ca1ed00c13c"
+    },
+    {
+      "path": "target/staged-build/debug/deps/observation_workflow-dc79663760b7d4cb",
+      "bytes": 92039456,
+      "sha256": "628a9d0557a13b15a8e7aad0ab1c12f1bbccee1b7ffb40a0cbcbe311c84ed7ed"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_compute-1070c34832d2c830",
+      "bytes": 288960816,
+      "sha256": "a07d06b560271066e701982a82a475f43cbe928651100d5258d60588e5853be2"
+    },
+    {
+      "path": "target/staged-build/debug/deps/integration_surface-d6f255214e3b33ba",
+      "bytes": 119356688,
+      "sha256": "49b285a03164104028f8f87776d4e0772457fdc5eed0aa0e3a78e1df61ff58d8"
+    },
+    {
+      "path": "target/staged-build/debug/deps/workflow-8bb76a1d1fc64633",
+      "bytes": 117968904,
+      "sha256": "955b54d22935869e487a428a1cb5c13311df8bc0011aff9e7a6b0dc88954a017"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_workflow-dc375419a9217411",
+      "bytes": 526423744,
+      "sha256": "f2488532272e0d2dc7afacc62b293984f881f5f6f162bfe4120c44eb20b7f665"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_workflow-8054519a717ef9ce",
+      "bytes": 501977000,
+      "sha256": "6267ec5c69884b0d432e62173c7189fb5bb556d7c68ec8035a93fa1e89cc1f94"
+    },
+    {
+      "path": "target/staged-build/debug/deps/workflow_dependency_pipeline-87205db0bd4de5ca",
+      "bytes": 118578832,
+      "sha256": "9b210a38be3a3e7a80d5f144c399faeffe0d4e04650d75c8d04d395eeaf40fa0"
+    },
+    {
+      "path": "target/staged-build/debug/deps/workflow-135187a645ca31c3",
+      "bytes": 91580160,
+      "sha256": "7f4c0991b6cdaf375d6e0b0ab3fb75c0b021c8fe6746568242dc33f49d5425fd"
+    },
+    {
+      "path": "target/staged-build/debug/deps/analysis_workflow-e2a12d2c375ad17c",
+      "bytes": 92903456,
+      "sha256": "ed4ed968c805177564be3bc47921c84400fe2e261b0e81befcf1bce2aaaf57fb"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_workflow-6badc2c003699e4c",
+      "bytes": 529673256,
+      "sha256": "904038bc7f0eac49c745a4df82cbb4d374345f18bd7a27ca0492cb8bd05bd9f2"
+    },
+    {
+      "path": "target/staged-build/debug/deps/workflow_standalone_study-10012901a5736cd5",
+      "bytes": 93345112,
+      "sha256": "308a7cedc572eb233995a56de32d89456805079d64f375ec131223a0de063170"
+    },
+    {
+      "path": "target/staged-build/debug/deps/workflow_standalone_study-f75859f862f5d602",
+      "bytes": 117958688,
+      "sha256": "0fe30cb1f35de9dbd07c485fbfd433ce4091c2f704a84f06b72e469dfbd8db9e"
+    },
+    {
+      "path": "target/staged-build/debug/deps/attractor_2d-efeb91e104b840dc",
+      "bytes": 94327672,
+      "sha256": "e43e728d959c05f13cd11f8324f5b542e53966b43e48311c0ae37af67b12177d"
+    },
+    {
+      "path": "target/staged-build/debug/deps/scientific_workflow-9dc88d0dc81b276b",
+      "bytes": 144143336,
+      "sha256": "787306d4f74f49f9ed02526cd182b4a3abb442af9b2e7c4b4e907f84392ce654"
+    },
+    {
+      "path": "target/staged-build/debug/deps/workflow_dependency_pipeline-9588ce040b741bc4",
+      "bytes": 106479744,
+      "sha256": "99057409d2acc9fca7b6e72b974f0c101d23185a726f6b59d5abff54cc874173"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_performance-6e297e78e2b4875a",
+      "bytes": 505252632,
+      "sha256": "907d7350849a67fe7a70623b6933f52ffdba2030ae9489bdc6b1886fe59e6190"
+    },
+    {
+      "path": "target/staged-build/debug/deps/workflow_standalone_study-37f36acc223af46d",
+      "bytes": 89073504,
+      "sha256": "9fbdde7101e5b8ad85529d3305e9a28964a71679f061de8bcb465df00ae71b56"
+    },
+    {
+      "path": "target/staged-build/debug/deps/scientific_workflow_macros-ceddae69a040670f",
+      "bytes": 2558976,
+      "sha256": "88ec8483343337c008611d06023b0c14411b69e2eb26ff879a64157362cbd22f"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_performance-63828ed5e4389ad2",
+      "bytes": 501977080,
+      "sha256": "68ad9ae95b2112d9d2c0d06b4d484e0c44b6c35dffaffb0fa09a1a575fb5bc3f"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_performance-d3befebce952c82d",
+      "bytes": 502851848,
+      "sha256": "73a5ff5e8e3d8f39abca83c8e31af19ad866dfe8df9fda449225f886cc0d216a"
+    },
+    {
+      "path": "target/staged-build/debug/deps/workflow_dashboard-15121d7b248387c0",
+      "bytes": 91580448,
+      "sha256": "906779feb380d3a84b639d5ccd3f726fce42de07e6006c8fdaa02817631ec18f"
+    },
+    {
+      "path": "target/staged-build/debug/deps/workflow-692466203ae60d3e",
+      "bytes": 117980120,
+      "sha256": "e83d7a77d4234343d221a98e3409bfe248cc8d3ee7c02146c903535fd66f0c94"
+    },
+    {
+      "path": "target/staged-build/debug/deps/integration_surface-b3befe00e24d4546",
+      "bytes": 115070392,
+      "sha256": "f6d87e918bb11b91e92f794e428853c2b9da031b3199fb9c4091b2c650463e0d"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_performance-dbd25b1562c79b32",
+      "bytes": 499576248,
+      "sha256": "5acd81607d4187910ee280999c2515ad25ebb61f92123b7c2fed72eafba0a5c0"
+    },
+    {
+      "path": "target/staged-build/debug/deps/scientific_workflow_macros-72f2c6696b47e33a",
+      "bytes": 2558976,
+      "sha256": "b9b3798b76b49c7b77adbba76fb4b4eb4f9108c4b89d9837fce8f3ce8d98d2cb"
+    },
+    {
+      "path": "target/staged-build/debug/deps/state_workflow-522740a6dc582b47",
+      "bytes": 112747896,
+      "sha256": "d61ea570a2434a32921e82383142bcaa2616593f329d0cdef0a4fe6012310798"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_workflow-44c97a496107bfe2",
+      "bytes": 505252560,
+      "sha256": "0f4e26aa84f3c8bdf72b318894a0fe0c97169ad4cd4d1b7509854e536be31ee7"
+    },
+    {
+      "path": "target/staged-build/debug/deps/task_workflow-5fe4f00aef80bee7",
+      "bytes": 89288104,
+      "sha256": "997303f1be1741f78c37cd6e8dc95207ca180adfc5ccc6dc7bbe55bf62b54b38"
+    },
+    {
+      "path": "target/staged-build/debug/deps/attractor_2d-cdae95883f566c30",
+      "bytes": 90059912,
+      "sha256": "028e35f32d0146664dd928eaf8fd1eef916a1af0b2467dc756daa1cffee86bcc"
+    },
+    {
+      "path": "target/staged-build/debug/deps/state_workflow-bb2035fdf04a2a0b",
+      "bytes": 108445792,
+      "sha256": "28b2e1633d4bc7493fa0d8040922c3d0c8f0ba612c42045bac5341737eed115b"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_consumer-9deaec1fdf457100",
+      "bytes": 513645896,
+      "sha256": "2183a5710a8631db49e3197c0b86e8c0bc027ba6ea8eac88ca59ccf659fdc865"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_workflow-f44dc92a975bc6e4",
+      "bytes": 503130472,
+      "sha256": "7dddd0f86681892ecc206182df9b413963606d1d9d38141d1653998714c94f06"
+    },
+    {
+      "path": "target/staged-build/debug/deps/workflow_dependency_pipeline-987fe198f9553639",
+      "bytes": 110762336,
+      "sha256": "157813bf696b379c91b9632f37c56652f14cbd77eae0be8ac951aab3c50027f0"
+    },
+    {
+      "path": "target/staged-build/debug/deps/analysis_workflow-6f8515bac6cd62cd",
+      "bytes": 88630088,
+      "sha256": "a8c412f9b46ca54d46e3f3afd9a8e991a35597abdb237e52a8edbb9df879ed65"
+    },
+    {
+      "path": "target/staged-build/debug/deps/workflow_dashboard-a2ba917a725e8e70",
+      "bytes": 93152384,
+      "sha256": "f3057173640c09b9d9e6146e3d03972b848732c3d8bdafb08e6f5d1ea5d74b29"
+    },
+    {
+      "path": "target/staged-build/debug/deps/attractor_2d-373aafdbadaa199e",
+      "bytes": 118369088,
+      "sha256": "d9a17fb412f3a843f2d9cc0f4cf01f7a606005dba525a26e02f2e0a9fa289a67"
+    },
+    {
+      "path": "target/staged-build/debug/deps/observation_workflow-f1bc4de575566a04",
+      "bytes": 87766304,
+      "sha256": "728f29905e7244ac5b9d0519d59f93d8f88149846b09f75aa1d2cb0413494b1e"
+    },
+    {
+      "path": "target/staged-build/debug/deps/workflow-30b35b878e538f74",
+      "bytes": 103746448,
+      "sha256": "71e0ca3902d958463d5e51456c39306a59a680ea93fdbe150e4d4099d037c1e2"
+    },
+    {
+      "path": "target/staged-build/debug/examples/series_simulation-44d5381b09683ae2",
+      "bytes": 499637728,
+      "sha256": "9ce0d23c0555a920138bc59a2c81d6c32d553146c2aa06c518e60b1acb8dc5e4"
+    },
+    {
+      "path": "target/staged-build/debug/examples/series_simulation",
+      "bytes": 499637728,
+      "sha256": "9ce0d23c0555a920138bc59a2c81d6c32d553146c2aa06c518e60b1acb8dc5e4"
+    },
+    {
+      "path": "target/staged-build/debug/examples/series_simulation-26347b93063671fe",
+      "bytes": 397576552,
+      "sha256": "e7d3dd3360f5139a63a4d683c63752e79f0f56fd21e7703a6b4781e87ea519d5"
+    }
+  ],
+  "executable_unique_logical_bytes_reclaimed": 10127893432,
+  "removed_disposable_directories": [
+    {
+      "path": "target/staged-build/debug/incremental/workflow-00d1csqsd90oq",
+      "bytes": 20517372
+    },
+    {
+      "path": "target/staged-build/debug/incremental/task_workflow-0b8a5ttac968g",
+      "bytes": 1197307
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_standalone_study-37tb7jpbbo0jc",
+      "bytes": 1253124
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-12wlzfcvm0cha",
+      "bytes": 42825838
+    },
+    {
+      "path": "target/staged-build/debug/incremental/observation_workflow-20wbuqxaxizyr",
+      "bytes": 309337
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_workflow-15elrbb8j759r",
+      "bytes": 460810
+    },
+    {
+      "path": "target/staged-build/debug/incremental/dependencies-1hd53d8zegp5y",
+      "bytes": 4099209
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_standalone_study-244cr9bp7rtsa",
+      "bytes": 8224284
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_dashboard-2von5nztx1q1o",
+      "bytes": 1824985
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-14azj55o5c11m",
+      "bytes": 40921272
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_workflow-33gq3nqqt5yoc",
+      "bytes": 1272228
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow-0tp26yjv8sbed",
+      "bytes": 10875728
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-2venslqrybkcf",
+      "bytes": 12954189
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow-37oqajyyltq7b",
+      "bytes": 1322106
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow_macros-04tkm8iwa2ae5",
+      "bytes": 324787
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-3ss1fs7twzuge",
+      "bytes": 40902222
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_workflow-1xf251299g4yq",
+      "bytes": 521596
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_consumer-3sorzicpe3te9",
+      "bytes": 56235001
+    },
+    {
+      "path": "target/staged-build/debug/incremental/series_simulation-1hsk4253gbwjv",
+      "bytes": 5302534
+    },
+    {
+      "path": "target/staged-build/debug/incremental/analysis_workflow-088ac51fzn7om",
+      "bytes": 5776113
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-1foflfk4xf1ss",
+      "bytes": 14152145
+    },
+    {
+      "path": "target/staged-build/debug/incremental/analysis_workflow-13kezxx1npkub",
+      "bytes": 11643499
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_consumer-3ule6eqbfs9iq",
+      "bytes": 155933917
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-02n8g1167c2rw",
+      "bytes": 42869530
+    },
+    {
+      "path": "target/staged-build/debug/incremental/attractor_2d-29yadge0uslgs",
+      "bytes": 2169501
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-1dfpnpmt3bs1k",
+      "bytes": 44879231
+    },
+    {
+      "path": "target/staged-build/debug/incremental/attractor_2d-0j3yebx4yc2cu",
+      "bytes": 10562034
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-2ha85b5z1nu9f",
+      "bytes": 3129773
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow-3pfl0yikywzhb",
+      "bytes": 9122505
+    },
+    {
+      "path": "target/staged-build/debug/incremental/dependencies-2zhzyrz72dawu",
+      "bytes": 2027038
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_dependency_pipeline-2g5kqz8ggt5ka",
+      "bytes": 1547052
+    },
+    {
+      "path": "target/staged-build/debug/incremental/observation_workflow-3nqrm3synabf6",
+      "bytes": 7742108
+    },
+    {
+      "path": "target/staged-build/debug/incremental/attractor_2d-0l9ojz54vvbio",
+      "bytes": 10079937
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-2v7g011r9gtxh",
+      "bytes": 3129773
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_dependency_pipeline-07pg5lacw1v5z",
+      "bytes": 20094359
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_consumer-3e14x4t1oem4d",
+      "bytes": 15559513
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_dependency_pipeline-06aliyvb6d3to",
+      "bytes": 10120290
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-0xuix67wh9mt3",
+      "bytes": 216249779
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_performance-1dsvr13owjfaw",
+      "bytes": 489120
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow_macros-2ed472huj1f5c",
+      "bytes": 324787
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_standalone_study-2va1bvytv6ed4",
+      "bytes": 1207438
+    },
+    {
+      "path": "target/staged-build/debug/incremental/series_simulation-20e5t3sfxink9",
+      "bytes": 947149
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_dependency_pipeline-1nzigbytzkvrv",
+      "bytes": 9962430
+    },
+    {
+      "path": "target/staged-build/debug/incremental/attractor_2d-2q4napr3d1wwz",
+      "bytes": 2206724
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_performance-1xkzgkaykvhor",
+      "bytes": 244650
+    },
+    {
+      "path": "target/staged-build/debug/incremental/series_simulation-06hxwohu4n03g",
+      "bytes": 468359
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_consumer-24gy9r9751748",
+      "bytes": 32973453
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-2u3jeo7slcig3",
+      "bytes": 14113002
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_dependency_pipeline-30fdxarn2sbng",
+      "bytes": 1573006
+    },
+    {
+      "path": "target/staged-build/debug/incremental/observation_workflow-2686qxfsq6o1g",
+      "bytes": 3837338
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-1q9xwcvmdisr0",
+      "bytes": 28180759
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_performance-2earahl8e3wxi",
+      "bytes": 2017398
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_dashboard-3fcchy8pdr4f7",
+      "bytes": 468859
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_consumer-2a89tqsoold2c",
+      "bytes": 55674142
+    },
+    {
+      "path": "target/staged-build/debug/incremental/integration_surface-2i9q4t0av8sre",
+      "bytes": 2620251
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_workflow-0l83093m6ijvx",
+      "bytes": 2600491
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_consumer-0e3c8p9la6t8c",
+      "bytes": 32008017
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_standalone_study-0oinnl43gdk27",
+      "bytes": 1233000
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-0qp27x5ywgpuo",
+      "bytes": 40944292
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_workflow-2kpqyo2a470xf",
+      "bytes": 449502
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-3cf97qjim63xk",
+      "bytes": 40902222
+    },
+    {
+      "path": "target/staged-build/debug/incremental/series_simulation-3un3iwm2oza5k",
+      "bytes": 468359
+    },
+    {
+      "path": "target/staged-build/debug/incremental/attractor_2d-0hxj6bn8kpi1i",
+      "bytes": 1511870
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_consumer-3vpjr8btjnza8",
+      "bytes": 16446572
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow_macros-1gt57ac2v2uwo",
+      "bytes": 1419029
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_consumer-1mr0fxom60zqc",
+      "bytes": 77766257
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_performance-12yozhctun7mw",
+      "bytes": 487853
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_workflow-0nutghnd6bo8i",
+      "bytes": 230436
+    },
+    {
+      "path": "target/staged-build/debug/incremental/task_workflow-07yyowa2ua322",
+      "bytes": 9015737
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow_macros-0k6585m9zozdr",
+      "bytes": 378544
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_consumer-1cc7es6ok5xon",
+      "bytes": 30222338
+    },
+    {
+      "path": "target/staged-build/debug/incremental/observation_workflow-23yqp77y31olu",
+      "bytes": 305902
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow-3hef3rpnqz2e7",
+      "bytes": 2018242
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow_macros-25b1nmd38qg48",
+      "bytes": 302755
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow-0e5d4pb78kg6u",
+      "bytes": 4001678
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-38ow8c0omyvwo",
+      "bytes": 13420241
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow-1dy5ad2boajvs",
+      "bytes": 2195465
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow-0ibwmc2oqg1k1",
+      "bytes": 5457669
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_performance-1twvhzdo1wkok",
+      "bytes": 262382
+    },
+    {
+      "path": "target/staged-build/debug/incremental/series_simulation-16x4r8i62zawn",
+      "bytes": 474118
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_dashboard-35c6s53d2zo5x",
+      "bytes": 6166259
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_performance-09nf1m8vs5yo0",
+      "bytes": 525132
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_workflow-0x0dutzpe7sp9",
+      "bytes": 1272228
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_dependency_pipeline-1um39cfvex0on",
+      "bytes": 1477656
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_dependency_pipeline-3fpphsjk8a4ki",
+      "bytes": 1451842
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_standalone_study-0aq6v2i4ce7gy",
+      "bytes": 1227562
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_consumer-1wry1fgc9u91k",
+      "bytes": 31198156
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow-2pckv0vuecna7",
+      "bytes": 1349566
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_workflow-13lhhydjkifys",
+      "bytes": 1291059
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow_macros-2fngrlfdev86u",
+      "bytes": 1419028
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow_macros-2nct1liwv2uv3",
+      "bytes": 1437579
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_performance-2omv1r6p7i977",
+      "bytes": 2017398
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_consumer-3ooli5ea10us6",
+      "bytes": 15031709
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_standalone_study-0nlhyzaikcxpp",
+      "bytes": 16107046
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-0zmn32hmrn643",
+      "bytes": 422467262
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_standalone_study-0bh90hpq8ud49",
+      "bytes": 8062076
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_workflow-14w3wpikp929z",
+      "bytes": 1291059
+    },
+    {
+      "path": "target/staged-build/debug/incremental/integration_surface-2u28m1e3bowrz",
+      "bytes": 518146
+    },
+    {
+      "path": "target/staged-build/debug/incremental/task_workflow-1zoicaeiskzbs",
+      "bytes": 1222491
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_workflow-2ctlifan25t5q",
+      "bytes": 446418
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-3j0t7roohc592",
+      "bytes": 43254810
+    },
+    {
+      "path": "target/staged-build/debug/incremental/state_workflow-292g9xpemo07p",
+      "bytes": 21326699
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_performance-0v1io2h1s7uum",
+      "bytes": 583648
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow-24zj0lp1yssk1",
+      "bytes": 1289760
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow_macros-02n8r53jworc5",
+      "bytes": 302755
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_workflow-16hmbjn019frg",
+      "bytes": 223240
+    },
+    {
+      "path": "target/staged-build/debug/incremental/analysis_workflow-2l8qnhhfkmfiv",
+      "bytes": 2154271
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_consumer-2mkzjhu98tx3b",
+      "bytes": 15908551
+    },
+    {
+      "path": "target/staged-build/debug/incremental/series_simulation-2u0onzu80lvh9",
+      "bytes": 3896137
+    },
+    {
+      "path": "target/staged-build/debug/incremental/cubecl_cpu-17ilem3g9j65m",
+      "bytes": 37339408
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-0ymona4kzgeji",
+      "bytes": 19657498
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-2pszj9m9r1p5t",
+      "bytes": 40921279
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-1orowrnwmqjp0",
+      "bytes": 22924
+    },
+    {
+      "path": "target/staged-build/debug/incremental/dependencies-3spsv5piu9eem",
+      "bytes": 268223
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow-1g5jnm9srdkvj",
+      "bytes": 3026264
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-0vi2b5ibzc39s",
+      "bytes": 12887463
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-0ja7zn5a715dx",
+      "bytes": 3361549
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-0a0ollr2cvbav",
+      "bytes": 416046507
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-0obwl5r5qxoa2",
+      "bytes": 43263744
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow-1bojf53rea2tm",
+      "bytes": 10243684
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_workflow-0rw7ipwnkbzmi",
+      "bytes": 260026
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow-31ydnz4o85iz6",
+      "bytes": 1285121
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_performance-2o999eaa1aj71",
+      "bytes": 291241
+    },
+    {
+      "path": "target/staged-build/debug/incremental/dependencies-24xh3ztct04er",
+      "bytes": 265335
+    },
+    {
+      "path": "target/staged-build/debug/incremental/integration_surface-0l73mjg08r0dm",
+      "bytes": 523471
+    },
+    {
+      "path": "target/staged-build/debug/incremental/cubecl_cpu-1tyqbnuwqjo4n",
+      "bytes": 37381461
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_dashboard-17wnzpe4rxz0u",
+      "bytes": 764812
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-24h5nm56sk6lw",
+      "bytes": 41444278
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_dashboard-30xhtul14vlfm",
+      "bytes": 710354
+    },
+    {
+      "path": "target/staged-build/debug/incremental/attractor_2d-2wfsqows3qd4h",
+      "bytes": 1482163
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_consumer-01x4aac3bioye",
+      "bytes": 67032499
+    },
+    {
+      "path": "target/staged-build/debug/incremental/state_workflow-158g4hp4e1b0k",
+      "bytes": 10695505
+    },
+    {
+      "path": "target/staged-build/debug/incremental/state_workflow-36y01nkcmk5li",
+      "bytes": 2683530
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_dashboard-1eyndkhxj2wtb",
+      "bytes": 733807
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow_macros-3i3mopxztow8s",
+      "bytes": 1437576
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_performance-3cic3lyiv15p0",
+      "bytes": 1296805
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_dashboard-3jq52ffnm9l7o",
+      "bytes": 3093720
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_consumer-3k9nuu2mtyv9x",
+      "bytes": 24249236
+    },
+    {
+      "path": "target/staged-build/debug/incremental/attractor_2d-0z0nvimp68h2a",
+      "bytes": 21076525
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow_macros-005pese86ume2",
+      "bytes": 2823513
+    },
+    {
+      "path": "target/staged-build/debug/incremental/integration_surface-1rp9lbmxcgjx7",
+      "bytes": 5314793
+    },
+    {
+      "path": "target/staged-build/debug/incremental/task_workflow-12m0kwu5ko9p3",
+      "bytes": 17998248
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow-2qtcdc21p1tia",
+      "bytes": 4439633
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-2tn3ystb8mv4f",
+      "bytes": 465821594
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-2qemx3kgkvnwe",
+      "bytes": 69945838
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow_macros-02gj2tcae1p7d",
+      "bytes": 1352023
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-3at41ul3q1t02",
+      "bytes": 2976736
+    },
+    {
+      "path": "target/staged-build/debug/incremental/state_workflow-32hl8ou0gvr8s",
+      "bytes": 2651326
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-2xx7ajtkfkxio",
+      "bytes": 82291108
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-1bw7d1lwpnfkw",
+      "bytes": 210052248
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_performance-2hqyctowq85kb",
+      "bytes": 1296805
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_workflow-114w9u21pd79u",
+      "bytes": 224652
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_performance-37g695ofkvnsf",
+      "bytes": 243730
+    },
+    {
+      "path": "target/staged-build/debug/incremental/analysis_workflow-191n3i34ccyue",
+      "bytes": 2127798
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow_macros-1n0kc55cma5h6",
+      "bytes": 378544
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_workflow-089p0d5vkhpjy",
+      "bytes": 229626102
+    },
+    {
+      "path": "target/ergonomic-python-env",
+      "bytes": 116998484
+    },
+    {
+      "path": "target/ergonomic-wheels",
+      "bytes": 4250557
+    }
+  ],
+  "archived_raw_log_bytes_removed": 174075,
+  "removed_temporary_bridge": "Scientific-Workflow/target/debug -> shared Cargo target",
+  "retained": [
+    "All source and frozen baseline assets",
+    "Verified qualification source/log archives",
+    "Reusable Cargo/LLVM caches and dependency libraries",
+    "Previously qualified release benchmark executable"
+  ],
+  "total_logical_bytes_reclaimed": 14037510652
+}

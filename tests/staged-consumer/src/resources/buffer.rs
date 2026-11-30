@@ -1,6 +1,6 @@
 //! Opaque backend buffer admission and budget recovery.
 use super::Admission;
-use staged_compute::{Context, CpuResources, Definition, Host, Input, Phase};
+use staged_compute::{CpuResources, Definition, ExecutionContext, Host, Input, Phase};
 use std::sync::{Arc, Mutex};
 
 #[test]
@@ -8,7 +8,8 @@ fn phase4_buffer_alias_retains_admission_after_context_drop() {
     let admission = Arc::new(Admission);
     let weak = Arc::downgrade(&admission);
     let context =
-        Context::cpu_with_resources(CpuResources::process().unwrap(), Some(admission)).unwrap();
+        ExecutionContext::cpu_with_resources(CpuResources::process().unwrap(), Some(admission))
+            .unwrap();
     let exported = Arc::new(Mutex::new(None));
     let output = exported.clone();
     let definition = Definition::input(Input::deferred((), move |scope| {
@@ -19,7 +20,7 @@ fn phase4_buffer_alias_retains_admission_after_context_drop() {
     drop((instance, context, definition));
     assert!(weak.upgrade().is_some());
     let buffer = exported.lock().unwrap().take().unwrap();
-    let other = Context::cpu().unwrap();
+    let other = ExecutionContext::cpu().unwrap();
     let foreign = Definition::input(Input::deferred((), move |scope| {
         scope.read(&buffer)?;
         Ok(Host::new(()))
@@ -32,9 +33,11 @@ fn phase4_buffer_alias_retains_admission_after_context_drop() {
 
 #[test]
 fn phase4_buffer_budget_rejects_exhaustion_and_recovers_without_rebinding() {
-    let context =
-        Context::cpu_with_resources(CpuResources::process().unwrap().with_memory_limit(4), None)
-            .unwrap();
+    let context = ExecutionContext::cpu_with_resources(
+        CpuResources::process().unwrap().with_memory_limit(4),
+        None,
+    )
+    .unwrap();
     let too_large =
         Definition::input(Input::owned(Host::new(vec![1.0_f64, 2.0]))).then(crate::Upload::new(2));
     let failure = too_large.initialize(&context).err().unwrap();

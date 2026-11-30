@@ -1,4 +1,4 @@
-use crate::{Phase, Prepared, Result, Value};
+use crate::{Observation, Phase, Prepared, Result, Value};
 
 /// Independent initialized state retaining its immutable binding and executable.
 ///
@@ -23,6 +23,15 @@ impl<T: Value> Instance<T> {
             .context
             .scope(Phase::Observation, self.value.buffers(), |context| {
                 self.value.observe(context)
+            })
+    }
+    /// Evaluates one typed measurement without first reading the whole value.
+    pub fn observe_with<O: Observation<T>>(&self, observation: O) -> Result<O::Output> {
+        self.prepared
+            .graph
+            .context
+            .scope(Phase::Observation, self.value.buffers(), |context| {
+                observation.observe(context, &self.value)
             })
     }
     /// Borrows a policy fixed during preparation; it cannot be changed in place.

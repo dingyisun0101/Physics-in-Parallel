@@ -1,14 +1,14 @@
 //! Retained execution, instance isolation and partial-failure integration cases.
 use crate::{AddOne, Precision, Series, SeriesSpec, Upload};
 use staged_compute::{
-    Bindings, Context, Definition, Error, Host, Input, Phase, PrepareContext, PreparedTransition,
-    Requirements, Result, Transition,
+    Bindings, Definition, Error, ExecutionContext, Host, Input, Phase, PrepareContext,
+    PreparedTransition, Requirements, Result, Transition,
 };
 
 /// Repeated transitions reuse storage and do not alter another launch or snapshot.
 #[test]
 fn phase3_independent_instances_retain_storage_and_snapshots() {
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     for precision in [Precision::F32, Precision::F64] {
         let definition = Definition::input(Input::owned(Host::new(vec![0.0_f64, 2.0, -3.0])))
             .then(Upload::new(3))
@@ -55,7 +55,7 @@ impl Transition<Series> for RequireDouble {
 /// Initialization and retained execution share one resolution, not two selections.
 #[test]
 fn phase3_transition_requirements_bind_initialization_once() {
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     let definition = Definition::input(Input::owned(Host::new(vec![16_777_216.0_f64])))
         .then(Upload::new(1))
         .with_transition(RequireDouble);
@@ -95,7 +95,7 @@ impl Transition<Series> for FailAfterWrite {
 /// Failed state cannot be observed as a coherent result or implicitly retried.
 #[test]
 fn phase3_partial_failure_is_drained_and_poisoned() {
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     let definition = Definition::input(Input::owned(Host::new(vec![1.0_f64])))
         .then(Upload::new(1))
         .with_transition(FailAfterWrite);
@@ -134,7 +134,7 @@ impl Transition<Series> for Rebind {
 /// The core detects a primitive violating the immutable-binding contract.
 #[test]
 fn phase3_in_place_rebinding_is_rejected() {
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     let mut instance = Definition::input(Input::owned(Host::new(vec![1.0_f64])))
         .then(Upload::new(1))
         .with_transition(Rebind)
@@ -154,7 +154,7 @@ fn phase3_in_place_rebinding_is_rejected() {
 /// Nested initialization is rejected explicitly instead of deadlocking the arena.
 #[test]
 fn phase3_nested_execution_returns_an_error() {
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     let captured = context.clone();
     let nested = Definition::input(Input::deferred((), move |_| {
         Definition::input(Input::owned(Host::new(1_u64))).initialize(&captured)?;
@@ -168,7 +168,7 @@ fn phase3_nested_execution_returns_an_error() {
 /// An unwinding initializer still drains and releases its partially allocated storage.
 #[test]
 fn phase3_initializer_panic_releases_partial_storage() {
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     let definition = Definition::input(Input::deferred((), |context| -> Result<Host<u64>> {
         let _partial = context.allocate(8)?;
         panic!("fixture initializer panic");

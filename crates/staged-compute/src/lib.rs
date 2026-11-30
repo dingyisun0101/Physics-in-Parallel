@@ -9,14 +9,14 @@
 //! representation policy from this crate:
 //!
 //! ```
-//! use staged_compute::{Context, Definition, Host, Input, Result};
-//! fn launch(context: &Context) -> Result<Vec<f32>> {
-//!     let definition = Definition::input(Input::owned(Host::new(vec![1.0_f32, 2.0])));
-//!     let prepared = definition.prepare(context)?;
-//!     let first = prepared.initialize()?;
-//!     let second = prepared.initialize()?;
-//!     assert_eq!(first.observe()?, second.observe()?);
-//!     first.observe()
+//! use staged_compute::{ExecutionContext, Definition, Host, Input, Result};
+//! fn observe_independent_runs(execution_context: &ExecutionContext) -> Result<Vec<f32>> {
+//!     let computation_definition = Definition::input(Input::owned(Host::new(vec![1.0_f32, 2.0])));
+//!     let prepared_computation = computation_definition.prepare(execution_context)?;
+//!     let first_run = prepared_computation.initialize()?;
+//!     let second_run = prepared_computation.initialize()?;
+//!     assert_eq!(first_run.observe()?, second_run.observe()?);
+//!     first_run.observe()
 //! }
 //! ```
 //!
@@ -63,7 +63,9 @@ pub use definition::{
     Definition, Operation, PreparedOperation, PreparedTransition, StatefulDefinition, Transition,
 };
 pub use error::{Error, Phase, Result};
-pub use execution::{Context, Host, Instance, KernelContext, StatefulInstance, Value};
+pub use execution::{
+    ExecutionContext, Host, Instance, KernelContext, Observation, StatefulInstance, Value,
+};
 pub use input::Input;
 pub use prepare::{Bindings, PrepareContext, Prepared, PreparedState, Requirements};
 pub use resource::{CpuResources, ResourceLease};

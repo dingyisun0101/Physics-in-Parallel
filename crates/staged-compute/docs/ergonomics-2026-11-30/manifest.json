@@ -1,0 +1,1379 @@
+{
+  "format": "staged.ergonomics.qualification.v1",
+  "pip_base_commit": "17d96f69dab9d3680792ead3606075fec073792d",
+  "workflow_commit": "55e2a6c1b621d7016baaf1b7a14c5d3f24c2754c",
+  "rust": {
+    "compute_and_consumer": {
+      "passed": 49,
+      "failed": 0,
+      "ignored": 0
+    },
+    "workflow_workspace_all_features": {
+      "passed": 187,
+      "failed": 0,
+      "ignored": 2
+    }
+  },
+  "python": {
+    "reader_converter_utility_tests": 49,
+    "engine_campaign_capture_tests": 16,
+    "https_api_emulator_tests": 4,
+    "nested_prefix_pipeline_observations": 6
+  },
+  "frozen_baselines": {
+    "frozen_assets_verified": 19,
+    "performance_fixture_changes": "ExecutionContext type rename and rustfmt only",
+    "files": [
+      "tests/staged-consumer/src/performance/diagnostic/instance.rs",
+      "tests/staged-consumer/src/performance/run.rs",
+      "tests/staged-consumer/src/performance/tests.rs"
+    ]
+  },
+  "pinned_dependency_source": {
+    "revision": "55e2a6c1b621d7016baaf1b7a14c5d3f24c2754c",
+    "packages": {
+      "rust": {
+        "verified_source_files": 154
+      },
+      "macros": {
+        "verified_source_files": 2
+      }
+    }
+  },
+  "limits": [
+    "No performance matrix rerun; qualified performance fixture changes are type rename and rustfmt only.",
+    "SeriesSimulation and its total are arithmetic consumer fixtures; production mathematical and physical APIs remain subsequent work.",
+    "Two existing Workflow tests stay ignored; no stress/endurance or GPU qualification.",
+    "HTTPS storage qualification uses a local API emulator."
+  ],
+  "source_files": {
+    "pip/Cargo.lock": {
+      "bytes": 147285,
+      "sha256": "79ff832c1e5b405f6e808f7cf72efd2c364e53f6c06d41b766d4fe1db316af13"
+    },
+    "pip/Cargo.toml": {
+      "bytes": 1676,
+      "sha256": "cfeadb24825db535b6491cde0919fe454fa4de49327f7b2bb95e281f4b651461"
+    },
+    "pip/crates/staged-compute/Cargo.toml": {
+      "bytes": 696,
+      "sha256": "a9ca2a1cc82d0198a471510ac35c55fdc679f49c3a9102e01d09b841904022ca"
+    },
+    "pip/crates/staged-compute/src/backend.rs": {
+      "bytes": 331,
+      "sha256": "413925ac5704f7f6732b07ac75c847948b4e851349d521694a8e02cfacf3aa3f"
+    },
+    "pip/crates/staged-compute/src/backend/buffer.rs": {
+      "bytes": 3111,
+      "sha256": "d7671a0dd42dd455efaf0959b2b1a5bf00af208abea970e720323d4ba83d3bed"
+    },
+    "pip/crates/staged-compute/src/backend/cpu.rs": {
+      "bytes": 1099,
+      "sha256": "710ada0ba99af1a9387d48ace326b125e8eae9b8d2f143fcb2698eb752b45b5a"
+    },
+    "pip/crates/staged-compute/src/backend/docs/contract.md": {
+      "bytes": 528,
+      "sha256": "8fdaabc9b114881ed1846fec93266469d240a25f14a3300a7bb61a28c939c3e9"
+    },
+    "pip/crates/staged-compute/src/backend/host.rs": {
+      "bytes": 1230,
+      "sha256": "07db69e4b2723e983dba5020434970f8b2b352abe96e1809aec4e1dc71e94753"
+    },
+    "pip/crates/staged-compute/src/definition.rs": {
+      "bytes": 346,
+      "sha256": "f58d2e83cf99df9bf023f8b8f5c455d117ef369e670c568c8c6da17425d4d714"
+    },
+    "pip/crates/staged-compute/src/definition/api.rs": {
+      "bytes": 6099,
+      "sha256": "14fd07359423d7680eb98109b672512b420e1c3952a8eafa229ec7dbbeb9efbc"
+    },
+    "pip/crates/staged-compute/src/definition/docs/contract.md": {
+      "bytes": 496,
+      "sha256": "03798bb19537e6b83d177b7d1b13576141177cd982a791ce272ce81f64602293"
+    },
+    "pip/crates/staged-compute/src/definition/node.rs": {
+      "bytes": 1233,
+      "sha256": "2a442a90135ed7b5cfd5498a7741c61a13ad40ab375ab4a37466b62c2b1263fd"
+    },
+    "pip/crates/staged-compute/src/definition/operation.rs": {
+      "bytes": 2673,
+      "sha256": "bc9394ec0f57a61a8457e6ccbf80665d71582c628d73376e113c2c2fceeb1224"
+    },
+    "pip/crates/staged-compute/src/definition/transition.rs": {
+      "bytes": 4370,
+      "sha256": "b6eb2d2b31fa3cdd523eb1c702127d86c9a64c067add9c40edd7941016ca2c3f"
+    },
+    "pip/crates/staged-compute/src/error.rs": {
+      "bytes": 110,
+      "sha256": "c21221268a41d361c0c8838b104c00fd51425cca2a9f45dd120803fe4b023a94"
+    },
+    "pip/crates/staged-compute/src/error/docs/contract.md": {
+      "bytes": 456,
+      "sha256": "68209a4e24b64bdd837cac6daa6d09cccf3ba379ec5c870985a4cfe08072cb40"
+    },
+    "pip/crates/staged-compute/src/error/failure.rs": {
+      "bytes": 2907,
+      "sha256": "734db40a4a8d92daefb44324ec6f160a6d28424a4205d7112ede5dfa96483222"
+    },
+    "pip/crates/staged-compute/src/execution.rs": {
+      "bytes": 351,
+      "sha256": "2d6a0ce434dc3a50b07f5a9d847f07d4a1250dc53ea79b4df02e3570a844ef7c"
+    },
+    "pip/crates/staged-compute/src/execution/context.rs": {
+      "bytes": 6106,
+      "sha256": "ed596d76d89635dc8dc0d43c8a6f7f3a0d7a3f025b822c1e3e64fe753bc0f2ca"
+    },
+    "pip/crates/staged-compute/src/execution/docs/contract.md": {
+      "bytes": 557,
+      "sha256": "d91ee98d12b8e6a714b3184e4928fbb3cf451824d95a4c92df524e5a4fad3965"
+    },
+    "pip/crates/staged-compute/src/execution/instance.rs": {
+      "bytes": 1654,
+      "sha256": "1c8eaab686c6b2f88916fc9aa237f630d6ec14c67ea4a342370e2cf8dab58f0d"
+    },
+    "pip/crates/staged-compute/src/execution/kernel.rs": {
+      "bytes": 7716,
+      "sha256": "add6bbc13cb9819051a0813d06943c7d3b7f92c7ca3e0187c38b5696d3b73424"
+    },
+    "pip/crates/staged-compute/src/execution/kernel/host.rs": {
+      "bytes": 3378,
+      "sha256": "0c9db7b490aef60b8d554ad84a005ee234ee07f18ad0f2c9e4e6e89a27f8e49e"
+    },
+    "pip/crates/staged-compute/src/execution/observation.rs": {
+      "bytes": 720,
+      "sha256": "4304042cb7f12fb8d2b8855f3a3d24b3ff2e8824c52c069db2f5904e3cafa9e7"
+    },
+    "pip/crates/staged-compute/src/execution/stateful.rs": {
+      "bytes": 3589,
+      "sha256": "89648eff8f1776b3846013ccfd45505359a505dd0c83f53dc2dab89d5081145c"
+    },
+    "pip/crates/staged-compute/src/execution/value.rs": {
+      "bytes": 2820,
+      "sha256": "6cc2e8842f05788bea34f020e02b6c51f32c4018a0e53d706c8f1e39afcab22d"
+    },
+    "pip/crates/staged-compute/src/input.rs": {
+      "bytes": 106,
+      "sha256": "d4c0bcdc3e511757adbcbd7c1fe8bfca9e20fcce74ab7a3fef893c367c31c571"
+    },
+    "pip/crates/staged-compute/src/input/docs/contract.md": {
+      "bytes": 531,
+      "sha256": "d1f95ef7ac416484c04a41ead6e29fc9d9eebf5412629e54f6478203131afe45"
+    },
+    "pip/crates/staged-compute/src/input/source.rs": {
+      "bytes": 1563,
+      "sha256": "6b594ec819d0a6ff6e8028622ec605269a511ba72e6f0a13ca27995ed9662c40"
+    },
+    "pip/crates/staged-compute/src/lib.rs": {
+      "bytes": 2667,
+      "sha256": "84ed8d19fdb235389a1b553306146ec61237aa205f927d401ad3afdbb82cb3ed"
+    },
+    "pip/crates/staged-compute/src/prepare.rs": {
+      "bytes": 252,
+      "sha256": "13c58154a7c9e3a8bfa6e23c374bf438802f5124b6d441b518bb82d517b31b42"
+    },
+    "pip/crates/staged-compute/src/prepare/bindings.rs": {
+      "bytes": 6619,
+      "sha256": "da1477151e05261a5e1041616b4328f7d0b840c93fcd6f703b03fe3b978c57fd"
+    },
+    "pip/crates/staged-compute/src/prepare/docs/contract.md": {
+      "bytes": 544,
+      "sha256": "b6a5e0efee2415a8da05cbe3ea10f82f344fa669533b4b75ddc9aea379f33c37"
+    },
+    "pip/crates/staged-compute/src/prepare/plan.rs": {
+      "bytes": 8626,
+      "sha256": "1c3cddfb29de6c8f99736dbc113bd751b536810e8623b44002d780e9bc87ff36"
+    },
+    "pip/crates/staged-compute/src/prepare/stateful.rs": {
+      "bytes": 2312,
+      "sha256": "1081effaccf2ce2a8fb6bfd8ff8ed34f7e57f9ed9f46bc23f6a0f645ad423136"
+    },
+    "pip/crates/staged-compute/src/resource.rs": {
+      "bytes": 131,
+      "sha256": "9c1a3223bbc8eb16714e0b02f22449a4bc9922e1729aa7f81e8d30978dad4726"
+    },
+    "pip/crates/staged-compute/src/resource/cpu.rs": {
+      "bytes": 2601,
+      "sha256": "5569e062512a7149ef738d43577f113a0791cb5e6dc1f7195c256cc76d51ebc6"
+    },
+    "pip/crates/staged-compute/src/resource/docs/contract.md": {
+      "bytes": 564,
+      "sha256": "761a9e4b946a50a259913026a7ad1a1335fcf418de040a010dedb2950d87f612"
+    },
+    "pip/tests/staged-consumer/Cargo.toml": {
+      "bytes": 1368,
+      "sha256": "4e637da7967af9980f1d55265b979f0847ad8c60caab2aee3e5a73f3bf2e0ca9"
+    },
+    "pip/tests/staged-consumer/examples/series_simulation.rs": {
+      "bytes": 791,
+      "sha256": "a7ee727c934ce031f94e09af4547cd0291fe24a55dc1990d7b1536340b7a16ef"
+    },
+    "pip/tests/staged-consumer/src/bin/staged-performance.rs": {
+      "bytes": 197,
+      "sha256": "0123fb07046cd73ceab5e492845828b29df724869eeb4fdb468bd8338d6101cb"
+    },
+    "pip/tests/staged-consumer/src/bin/staged-workflow.rs": {
+      "bytes": 217,
+      "sha256": "edbc2b3b01e43b68556861f6754a85d1a4b92b1963e06f2d865155a8a8728757"
+    },
+    "pip/tests/staged-consumer/src/composition.rs": {
+      "bytes": 6705,
+      "sha256": "a45b72c85a95d6a0fbe6c84d14c9eae85aca28dc941eb5e092c89fdb357d8782"
+    },
+    "pip/tests/staged-consumer/src/fixture.rs": {
+      "bytes": 7407,
+      "sha256": "42a405a124a76ca2deed2168b192756ee23da865294d56fcf750a18850178344"
+    },
+    "pip/tests/staged-consumer/src/lib.rs": {
+      "bytes": 3705,
+      "sha256": "caab5372caa4846afd36230b239e48619f7f71f06c3df45d7d3e537bd44bfd6e"
+    },
+    "pip/tests/staged-consumer/src/performance.rs": {
+      "bytes": 238,
+      "sha256": "b71c0b604ad298fe455df708cd4819e025a094860ba45902d6e948c6f883c5ca"
+    },
+    "pip/tests/staged-consumer/src/performance/diagnostic.rs": {
+      "bytes": 141,
+      "sha256": "c44a6a2ac84d2ec8351287a3e7f204e5715b249279c43ef29394c311a358372f"
+    },
+    "pip/tests/staged-consumer/src/performance/diagnostic/instance.rs": {
+      "bytes": 4752,
+      "sha256": "fa84ee0c83d6d6180ef06295018f94937133344d0af3088d23c2e75e87068412"
+    },
+    "pip/tests/staged-consumer/src/performance/diagnostic/options.rs": {
+      "bytes": 5864,
+      "sha256": "e238e544e60acd61dd06dd132dd8ed761181341018aed838597ba2fb95f0ce63"
+    },
+    "pip/tests/staged-consumer/src/performance/diagnostic/run.rs": {
+      "bytes": 5433,
+      "sha256": "4d235fcdfceba871633e719fba580a9dbaab404edd0372c1f092107894a65814"
+    },
+    "pip/tests/staged-consumer/src/performance/docs/contract.md": {
+      "bytes": 11267,
+      "sha256": "657eb6f3e5742bd91ffd3216338aaa2210e945323f0a0dadc7a1f2bf99191b7b"
+    },
+    "pip/tests/staged-consumer/src/performance/kernel.rs": {
+      "bytes": 214,
+      "sha256": "3e34f560f560a6696dbd833a95b8679e4b4b3ffb9ea53b36ab0598068a6a97d7"
+    },
+    "pip/tests/staged-consumer/src/performance/kernel/launch.rs": {
+      "bytes": 7614,
+      "sha256": "c7c4c2280bf095e721111ed33d141c4b0ad329d1455491bdbac74b6a1b6db113"
+    },
+    "pip/tests/staged-consumer/src/performance/kernel/selection.rs": {
+      "bytes": 5739,
+      "sha256": "4f6c50cd4dd383e0b6e947bd13d769f5d607866c2d766285455ee615dbb3e295"
+    },
+    "pip/tests/staged-consumer/src/performance/kernel/simd.rs": {
+      "bytes": 2918,
+      "sha256": "e2ffae27fb531a3ea4ece0358f2844464994afc05a15327172449a55b457d5f7"
+    },
+    "pip/tests/staged-consumer/src/performance/measurement.rs": {
+      "bytes": 2790,
+      "sha256": "2cef638d03fdd0f47ca4e7c7533c2426085fe29cf1c585398d990b43cda67f29"
+    },
+    "pip/tests/staged-consumer/src/performance/native.rs": {
+      "bytes": 4892,
+      "sha256": "d79a531e430f68399038d2db6b6b66d400c05c88e6e9b6e655d5c69b541b9b20"
+    },
+    "pip/tests/staged-consumer/src/performance/native_cpu.rs": {
+      "bytes": 152,
+      "sha256": "7bf5ddaffbc314edb22ae9966074bbdebd873637ba987be82d6732f054f084e1"
+    },
+    "pip/tests/staged-consumer/src/performance/native_cpu/data.rs": {
+      "bytes": 6663,
+      "sha256": "0b7c1278ee0038e528ddd396819a0558b692e55c7fdfac88f4d9143322ee84a6"
+    },
+    "pip/tests/staged-consumer/src/performance/native_cpu/kernel.rs": {
+      "bytes": 4388,
+      "sha256": "915924834f321c05e0b0417d05511ea3138572e4d83e0e5ebb8a2a44187c22a9"
+    },
+    "pip/tests/staged-consumer/src/performance/native_cpu/parallel.rs": {
+      "bytes": 2232,
+      "sha256": "0b25b529b8abb5336d68cece58ee7975a80e9dd1ecd1700cb2479a98e11e2498"
+    },
+    "pip/tests/staged-consumer/src/performance/native_run.rs": {
+      "bytes": 3822,
+      "sha256": "e74eae4dcc1720221a30f5ca61cb5bc5bbc5a6b26b7532bee73b565556e4c8c2"
+    },
+    "pip/tests/staged-consumer/src/performance/run.rs": {
+      "bytes": 10062,
+      "sha256": "4a8aec165515ca48f13c1c5ea6f82bd46dd7d4db39ccbeb47c623bc3f0ac5108"
+    },
+    "pip/tests/staged-consumer/src/performance/state.rs": {
+      "bytes": 12443,
+      "sha256": "2941068206f845cc329222696107652d3994be477a3bfe94f0728885c59dfd5d"
+    },
+    "pip/tests/staged-consumer/src/performance/tests.rs": {
+      "bytes": 12646,
+      "sha256": "e8dfe569daa7028f31658278e779998c7a40a94cbfe49ee2166f954935bc3744"
+    },
+    "pip/tests/staged-consumer/src/resources.rs": {
+      "bytes": 262,
+      "sha256": "fbc4054056d2047d9f63dc73618c8c48b6589cfab1c7daa5c658134ff0a9924f"
+    },
+    "pip/tests/staged-consumer/src/resources/buffer.rs": {
+      "bytes": 2274,
+      "sha256": "223a6523d490f26bb87a570c2cd955bff84f5885b1b954f9d66211f6ae32fffd"
+    },
+    "pip/tests/staged-consumer/src/resources/host.rs": {
+      "bytes": 4933,
+      "sha256": "cada565a6d6e03f21947b85ae3f4089c872c848f968a68dcbf6c582f85f45196"
+    },
+    "pip/tests/staged-consumer/src/resources/native_pool.rs": {
+      "bytes": 6783,
+      "sha256": "19c6bbf96f66b37b86daeee750e75ac2cc0cb29d686b6ba2e7938a6466dafa13"
+    },
+    "pip/tests/staged-consumer/src/retained.rs": {
+      "bytes": 6951,
+      "sha256": "feb0e52277acfcabb0f9d30c70fd8224203d905774370c0bed623e235bfee6b4"
+    },
+    "pip/tests/staged-consumer/src/simulation.rs": {
+      "bytes": 4906,
+      "sha256": "c5b2eb75f1a820e58ef8eb850a3f3baa009d0aabc619a44464b38bfa64a7dff5"
+    },
+    "pip/tests/staged-consumer/src/simulation/observation.rs": {
+      "bytes": 2995,
+      "sha256": "4e521a32983cae6b0fe16b791c041b1e2a308a78df5a1f7e74f9f69efddfaadb"
+    },
+    "pip/tests/staged-consumer/src/simulation/tests.rs": {
+      "bytes": 3384,
+      "sha256": "73c5cad2014fd5ce128ba7c803f3581ee0c5432c7e603af09dac8e5d3969406d"
+    },
+    "pip/tests/staged-consumer/src/step.rs": {
+      "bytes": 2462,
+      "sha256": "4a665b9c7d13e7b6f45d54a17d13662a9051d0c6cdc6d855cb8684e81fbeb283"
+    },
+    "pip/tests/staged-consumer/src/workflow.rs": {
+      "bytes": 117,
+      "sha256": "be3928429b80f3c4840d9d71a9332dd1200fc4fc98bf1366c91b9a15d79ea7c7"
+    },
+    "pip/tests/staged-consumer/src/workflow/unit.rs": {
+      "bytes": 3910,
+      "sha256": "e715b49881776870a4dec9c631b324ef21a48b32e340ef2d7cd409e3a3eb10ae"
+    },
+    "pip/tests/staged-consumer/tests/workflow.rs": {
+      "bytes": 13030,
+      "sha256": "2848df686139408d59437a17b36b6240b0b446d6654a05311fbaab2ad5a8add2"
+    },
+    "pip/vendor/cubecl-cpu/Cargo.toml": {
+      "bytes": 3776,
+      "sha256": "7497fadda805f414ccae603f11163f07fb07997bfb27040de0e8bf172978a7b3"
+    },
+    "pip/vendor/cubecl-cpu/PATCH.md": {
+      "bytes": 2357,
+      "sha256": "8232fb6d54a4975ff31bf8566616385d5d3d64e21512c445544d05e972b28022"
+    },
+    "pip/vendor/cubecl-cpu/src/compute/affinity/fallback.rs": {
+      "bytes": 940,
+      "sha256": "90cbb78ea3cf5d9d70a36527311b8c35c1f52bf4f3bdae5e3a314d9c68315797"
+    },
+    "pip/vendor/cubecl-cpu/src/compute/affinity/linux.rs": {
+      "bytes": 3643,
+      "sha256": "f348d396faace9ae3779971c156bdda2db790fcca2af722b36d26f6e6d18c478"
+    },
+    "pip/vendor/cubecl-cpu/src/compute/affinity/macos.rs": {
+      "bytes": 3784,
+      "sha256": "38549698fa90e64d191d5c003c8c7d7627489146f5584929bb5a28ec33814bc2"
+    },
+    "pip/vendor/cubecl-cpu/src/compute/affinity/mod.rs": {
+      "bytes": 7388,
+      "sha256": "988ca312b87c662d0271d54ed9f632b60a0160b846fee0732ccb8ee585af32a0"
+    },
+    "pip/vendor/cubecl-cpu/src/compute/affinity/windows.rs": {
+      "bytes": 10486,
+      "sha256": "b77bf953c291d93e4d0fbef0fa6e4960d9bfb2cd34079d8ccf87224c44346689"
+    },
+    "pip/vendor/cubecl-cpu/src/compute/alloc_controller.rs": {
+      "bytes": 3191,
+      "sha256": "422de30de406107d50bb0289d2929ba89feecd23aa9cb37bda68aeb6eb69ef55"
+    },
+    "pip/vendor/cubecl-cpu/src/compute/cpu_kernel.rs": {
+      "bytes": 671,
+      "sha256": "630100b9024d38a301df3aca6ccfbb4a8746c127697ed9f71d8b8f618fb39c85"
+    },
+    "pip/vendor/cubecl-cpu/src/compute/mod.rs": {
+      "bytes": 163,
+      "sha256": "b9a402b56a4ec306ecb2f7279d5cfa65f91184a07a89295846daadc436b15739"
+    },
+    "pip/vendor/cubecl-cpu/src/compute/schedule.rs": {
+      "bytes": 3645,
+      "sha256": "c64084583ee80d07a75b6e2b886951e38dd9e131a324c92760d6874753ca3f76"
+    },
+    "pip/vendor/cubecl-cpu/src/compute/server.rs": {
+      "bytes": 22248,
+      "sha256": "bfdfedccee0c0e2b026fc3ef34dfc716dc96465e28d005dbbd28b8f9a56b8764"
+    },
+    "pip/vendor/cubecl-cpu/src/compute/stream.rs": {
+      "bytes": 10552,
+      "sha256": "91cd091ee7b1b61cc80591d07675ed6a374a3cb3137ca45456f4a26c807324ba"
+    },
+    "pip/vendor/cubecl-cpu/src/compute/threadpool/compute_task.rs": {
+      "bytes": 763,
+      "sha256": "6716559db1ed7945563fc5625b544e6d3622277a9ee278a1fd3023c94659d6d8"
+    },
+    "pip/vendor/cubecl-cpu/src/compute/threadpool/mod.rs": {
+      "bytes": 6314,
+      "sha256": "5002e05a48483fccec8b8843453fda9945384b7979b6569c662e8066e44adbbe"
+    },
+    "pip/vendor/cubecl-cpu/src/compute/threadpool/scheduler/aside.rs": {
+      "bytes": 1977,
+      "sha256": "525ec671a30df508927aebf705d881157e4bf5433499c1a569f2e5f2113d1293"
+    },
+    "pip/vendor/cubecl-cpu/src/compute/threadpool/scheduler/dispatcher.rs": {
+      "bytes": 7526,
+      "sha256": "82c4ad475d177332a02f8ecc4544e0d467dcbef4411717194f8b06f997b43023"
+    },
+    "pip/vendor/cubecl-cpu/src/compute/threadpool/scheduler/dispatcher/task.rs": {
+      "bytes": 649,
+      "sha256": "6633592f0f1e34feee9d70fed671912c22c704d0b61d735df981127f3f899f5d"
+    },
+    "pip/vendor/cubecl-cpu/src/compute/threadpool/scheduler/mod.rs": {
+      "bytes": 2568,
+      "sha256": "13cc23e7891c452740c55a45d9f3bb3c74ce940d38684488733a100262b9e6e5"
+    },
+    "pip/vendor/cubecl-cpu/src/compute/threadpool/scheduler/naive.rs": {
+      "bytes": 1218,
+      "sha256": "0259dda30f63f2d7e7ea12b00b8bd41ee49b516433cb52de1c5b75985af58509"
+    },
+    "pip/vendor/cubecl-cpu/src/device.rs": {
+      "bytes": 42,
+      "sha256": "2d986c1891381899ea74df881fa24d75fdbfda5d149345cefea9f05addadf63b"
+    },
+    "pip/vendor/cubecl-cpu/src/frontend/mod.rs": {
+      "bytes": 51,
+      "sha256": "8244a6234ec7528dbb720137ac4b3b6f6d8c0230710f84f4957a6a8b396fa93e"
+    },
+    "pip/vendor/cubecl-cpu/src/frontend/unaligned_vector.rs": {
+      "bytes": 4382,
+      "sha256": "9c398a0f5a27188327c909290b789c1e05a10c656594b12c03a689ce728c6342"
+    },
+    "pip/vendor/cubecl-cpu/src/lib.rs": {
+      "bytes": 14877,
+      "sha256": "63693ba5adfc974b92974d2a4b5904e08df6f541f426530df5c1af134b3c26da"
+    },
+    "pip/vendor/cubecl-cpu/src/native.rs": {
+      "bytes": 414,
+      "sha256": "a0665691c5de28572c3ac33837503776b0d73ec8147969cfe9e6c08ec20642f2"
+    },
+    "pip/vendor/cubecl-cpu/src/native/scope.rs": {
+      "bytes": 4091,
+      "sha256": "019fbc57e01c720c84b685c8eda87053501ff814c0b05a016cf56190b8e29bb9"
+    },
+    "pip/vendor/cubecl-cpu/src/native/state.rs": {
+      "bytes": 3275,
+      "sha256": "c92ba7456b0fe0a4a9b43c2e8717b73ee56d21f0aa7ecb4d2df1bb34502c0844"
+    },
+    "pip/vendor/cubecl-cpu/src/native/task.rs": {
+      "bytes": 1901,
+      "sha256": "eb53984e33bfa35d7afe7e00e51c9b627ffba8b1730647a169c6673ad9ed092a"
+    },
+    "pip/vendor/cubecl-cpu/src/processor_times.rs": {
+      "bytes": 1638,
+      "sha256": "ba4c444878b3743ad364bf987b2415da289413f778562f52a9bf31ce06aa2d9d"
+    },
+    "pip/vendor/cubecl-cpu/src/runtime.rs": {
+      "bytes": 10072,
+      "sha256": "e9737c047862e5a4dbc3de29db1bf86ae6413ccbce9070b9e70f788fb14b7e61"
+    },
+    "workflow/Cargo.lock": {
+      "bytes": 55935,
+      "sha256": "897d409f6ce949cada96d4c8696fd9c7c797e0f67d48f3957c83bc93a04046e2"
+    },
+    "workflow/Cargo.toml": {
+      "bytes": 142,
+      "sha256": "657c4d134f0dce993e8790f65c9cbdc37a3b31f9fc1158b183b3bb0e9639c610"
+    },
+    "workflow/macros/Cargo.toml": {
+      "bytes": 403,
+      "sha256": "5009f511cf78097bb181eda8706e03b991ac609ab66e282a38908ab1c5409ea6"
+    },
+    "workflow/macros/src/lib.rs": {
+      "bytes": 1461,
+      "sha256": "5376606619d92d102b56164fea5789905c22661ed7a3e8af345102bd92b14ed4"
+    },
+    "workflow/python/pyproject.toml": {
+      "bytes": 1119,
+      "sha256": "cd634234f862809665dd9d2cfa61a49b85cec52917eb97356b737b8c04d40282"
+    },
+    "workflow/python/src/scientific_workflow/__init__.py": {
+      "bytes": 1161,
+      "sha256": "8e5d798a5b493707f29bca39d6f08623cb3e91665c6427072bb467c59180832f"
+    },
+    "workflow/python/src/scientific_workflow/_control.py": {
+      "bytes": 1791,
+      "sha256": "c2af5d511527b839d1d7721b317489c11a536b95c7bf7d41d83a2adc9c6ae5f5"
+    },
+    "workflow/python/src/scientific_workflow/_json.py": {
+      "bytes": 714,
+      "sha256": "de8e97f6a3aa17179dfde94c6a9c04bc777a2560176d3b6febc7df4e95478ff1"
+    },
+    "workflow/python/src/scientific_workflow/_snapshots.py": {
+      "bytes": 2360,
+      "sha256": "2ba0eb1a1b8a24cacee60cd0a779119cd6667e19d68b3f246c7722c034b8d5c2"
+    },
+    "workflow/python/src/scientific_workflow/api.md": {
+      "bytes": 1576,
+      "sha256": "c478b0e8af977bea3e8679c8eac5562bd3087262d972a2a58a2b709b489a7d4c"
+    },
+    "workflow/python/src/scientific_workflow/artifacts.py": {
+      "bytes": 3261,
+      "sha256": "2bcb4b4f184cf8677cd5612efdf7ff7e842e60fe1ce6b45092bde014a34b38bd"
+    },
+    "workflow/python/src/scientific_workflow/client.py": {
+      "bytes": 2702,
+      "sha256": "c7ba199cedae88e4f3ba0ef01322049b4b6a2f942026e7c56b48288a1b0dadf4"
+    },
+    "workflow/python/src/scientific_workflow/context.py": {
+      "bytes": 3516,
+      "sha256": "36e345e0a2bcdc0d9190acb2f249214ae8bdafd5595b1f232e10c0d56dbb3279"
+    },
+    "workflow/python/src/scientific_workflow/dependencies.py": {
+      "bytes": 8420,
+      "sha256": "29dd3893d4480adfdcb45cedb4e5bf9d00f8b30b76a421034ca39a8834f6f303"
+    },
+    "workflow/python/src/scientific_workflow/errors.py": {
+      "bytes": 818,
+      "sha256": "ec145469dcc6b038765a02a9a27e1295645c8d5df30316210dac3eee2707fd33"
+    },
+    "workflow/python/src/scientific_workflow/npy/__init__.py": {
+      "bytes": 733,
+      "sha256": "6fb65eee2899edfcbf99e2ea1ab907ca15a6b237a93febabe3eb919c5f9404b5"
+    },
+    "workflow/python/src/scientific_workflow/npy/__main__.py": {
+      "bytes": 30,
+      "sha256": "6d8b7d7846a845059d7a3107143f11131f63c5511d669b44085b15ec5e3d2279"
+    },
+    "workflow/python/src/scientific_workflow/npy/cli.py": {
+      "bytes": 2099,
+      "sha256": "ffb3f19b101faf44efc9da2f595cf20643d8566cb4a26b38940c4ea7c5df1864"
+    },
+    "workflow/python/src/scientific_workflow/npy/format.py": {
+      "bytes": 32234,
+      "sha256": "5f4f7f9759a150150f861783e39246fcc8c587ae5e1874f90acfc61e957e50b1"
+    },
+    "workflow/python/src/scientific_workflow/npy/planning.py": {
+      "bytes": 10287,
+      "sha256": "1c79076d8be6c32b96b2ed802d5fbd1418081cb8a6e77b91e1be85a6853c1ce0"
+    },
+    "workflow/python/src/scientific_workflow/npy/progress.py": {
+      "bytes": 1871,
+      "sha256": "f5b9fe650526b077f039e3499119c26a0b4c694e4baaa68a01692a42a7e30206"
+    },
+    "workflow/python/src/scientific_workflow/npy/workflow.py": {
+      "bytes": 13596,
+      "sha256": "b356564c67f4fff335aa615fd0345e6aba16688436bd4a74627b86727ee287c7"
+    },
+    "workflow/python/src/scientific_workflow/npy/writing.py": {
+      "bytes": 13383,
+      "sha256": "0f55367cae33051ac4f11f8a560be4c7af355ba744595b19475cf2e8f4b60d84"
+    },
+    "workflow/python/src/scientific_workflow/py.typed": {
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    "workflow/python/src/scientific_workflow/reader.py": {
+      "bytes": 24476,
+      "sha256": "69ba576798b87fc5ac0d40137e3bea959a1b8687a2f700bb4f80914a607cd0a9"
+    },
+    "workflow/python/src/scientific_workflow/reporting.py": {
+      "bytes": 2808,
+      "sha256": "584802966031869021219d23cac76b2015876ca8d2f0d1a716d645addfcdc93d"
+    },
+    "workflow/python/src/scientific_workflow/state.py": {
+      "bytes": 1459,
+      "sha256": "47d01830b554041108cc7cef0460121ecd45937783470f3761572ebb5c3904c6"
+    },
+    "workflow/rust/Cargo.toml": {
+      "bytes": 3018,
+      "sha256": "c9b2601b28033fdec3099f6b7f405f6710c0e3463875b24807b5a71731e37491"
+    },
+    "workflow/rust/src/artifact.rs": {
+      "bytes": 429,
+      "sha256": "355bb8654c366a42ddda1b86ed918bb7a7614bdbf353a1de58afa8e3e9bc0105"
+    },
+    "workflow/rust/src/artifact/access.rs": {
+      "bytes": 14055,
+      "sha256": "2b58494b95998b509beb64f15097751b2777670eeeee02d5375ddfcf6c082009"
+    },
+    "workflow/rust/src/artifact/api.md": {
+      "bytes": 1176,
+      "sha256": "af86f3de3ee7db96571dcc733735018fcd48c02a503cf39e55db96b9b2c8bd7b"
+    },
+    "workflow/rust/src/artifact/lease.rs": {
+      "bytes": 8326,
+      "sha256": "bb0bf9f4bc3144d8899a80242fada273ba7a87571c7e06af6aefa4053d822772"
+    },
+    "workflow/rust/src/artifact/reference.rs": {
+      "bytes": 5460,
+      "sha256": "3117d3452f8c4d36a0c6c7db7d7e83f616b968a38d29974dd4a286c04838607f"
+    },
+    "workflow/rust/src/bin/workflow-dashboard.rs": {
+      "bytes": 4973,
+      "sha256": "ee7ed00b9cd544b70a8cfb88266f5a20a0a350cfd8a7612a8da8bf7f9df2272e"
+    },
+    "workflow/rust/src/bin/workflow.rs": {
+      "bytes": 7323,
+      "sha256": "769f70efae2c1f6ecccca0cb891e09b1947a27673ca45c11d1384b9e05d403bc"
+    },
+    "workflow/rust/src/campaign.rs": {
+      "bytes": 2165,
+      "sha256": "7f746e7fc277254915ba6b685d20b0ac16db09e20c983e2cc71527852b46de3f"
+    },
+    "workflow/rust/src/campaign/api.md": {
+      "bytes": 1002,
+      "sha256": "90162ee911541ef6690fb7437e2c7cf90767ea58e41516ae3d5baa17b00e9651"
+    },
+    "workflow/rust/src/client.rs": {
+      "bytes": 3229,
+      "sha256": "3dc804ac7ce23791df5bd07b1894fa4073a53a72ca7bc6d0a281a1cde13e0a4a"
+    },
+    "workflow/rust/src/client/api.md": {
+      "bytes": 859,
+      "sha256": "9689ab33c3b0ab1bc43d09d1297a021f88d72c7c7ac80bd98a90fb579638a5b7"
+    },
+    "workflow/rust/src/composition.rs": {
+      "bytes": 772,
+      "sha256": "90d881a84960da3a82fbffc2ca753ead3a057779467f2670f5f7bf8caf0fdfb2"
+    },
+    "workflow/rust/src/config.rs": {
+      "bytes": 1909,
+      "sha256": "c6458a488470884309e2dac96704e2c2ccdca17b47c3fd12e40ad73d0b880b05"
+    },
+    "workflow/rust/src/config/api.md": {
+      "bytes": 976,
+      "sha256": "8b1481bd4a50ecac7e60e87ff02d0d8dfa24c3c1962b5cc89fdd7cbb6ec5614c"
+    },
+    "workflow/rust/src/config/campaign.rs": {
+      "bytes": 3368,
+      "sha256": "d13355e233f8fd28de40dbbe66746b713f26a02fb917d87ce9113051ebb08ba4"
+    },
+    "workflow/rust/src/config/document.rs": {
+      "bytes": 5614,
+      "sha256": "bfbba88ec370ba040129db6fdbc077b679d7276c4f2450807a7d1e5fff6483fc"
+    },
+    "workflow/rust/src/config/environment.rs": {
+      "bytes": 870,
+      "sha256": "58c25d6aa310355b2c5e511482e7d0c2fe3fc41e1e36c99c5b5bfb4e195907dc"
+    },
+    "workflow/rust/src/config/error.rs": {
+      "bytes": 4447,
+      "sha256": "b691ba92df1de37316f2809ceca0fa1487ef633bd25201a743b4aca8ec88c45f"
+    },
+    "workflow/rust/src/config/expansion.rs": {
+      "bytes": 16791,
+      "sha256": "b29dc87e76aa344b73743264ddf04e564be95dfcd716a816c1d9ebaa25c47998"
+    },
+    "workflow/rust/src/config/manifest.rs": {
+      "bytes": 32855,
+      "sha256": "32d3af5890408ba25aea4f864ead4685fc8c7994e321d6fb4076641de3fb21b5"
+    },
+    "workflow/rust/src/config/parameters.rs": {
+      "bytes": 3764,
+      "sha256": "04f28a153788bc377719124f924f036ba4cf1bd3b746546401318e831a78af4c"
+    },
+    "workflow/rust/src/config/program.rs": {
+      "bytes": 12026,
+      "sha256": "c4cdd5578f68a2170b824dd6827e4b2fdb363a5e95726f927b32929a876c3bba"
+    },
+    "workflow/rust/src/config/python.rs": {
+      "bytes": 8899,
+      "sha256": "7702ab4639e06250febf0f71fe741f0bcecce32d2e5371fd7951f32a7e7b6f6b"
+    },
+    "workflow/rust/src/config/runtime.rs": {
+      "bytes": 7707,
+      "sha256": "60c6e4115ad500967d0a659e331816511047c44973f6a534be2c10d1393323f6"
+    },
+    "workflow/rust/src/config/simulation.rs": {
+      "bytes": 1258,
+      "sha256": "5e9d7df6eb31e7a66a3cbc213656c59a28f40ae04f944715343eb788a864d678"
+    },
+    "workflow/rust/src/config/specification.rs": {
+      "bytes": 16374,
+      "sha256": "4c9e4e28aedc231fb2ef14ce198673a8af606b49ce8732fdbf577dd07e91e6ff"
+    },
+    "workflow/rust/src/config/store.rs": {
+      "bytes": 10318,
+      "sha256": "0287a086cdd02d230e746180861a08649472a7b58c8941365844690e6268e561"
+    },
+    "workflow/rust/src/config/tests/config_workflow.rs": {
+      "bytes": 55178,
+      "sha256": "bc3922f8164329d7e17de9c4f3b765afe3c80383327674b410bda6b5ae0ffe6a"
+    },
+    "workflow/rust/src/config/verification.rs": {
+      "bytes": 2550,
+      "sha256": "18adb8461a5e3f9d3cb252b5b4f785c86f9e39ab7cae44355e30f69d138c94f2"
+    },
+    "workflow/rust/src/engine.rs": {
+      "bytes": 321,
+      "sha256": "a419e02c41ab8b1804df9e65b45aa3e390d18a91dc9d088df05f2609bb3ddb7a"
+    },
+    "workflow/rust/src/engine/api.md": {
+      "bytes": 1293,
+      "sha256": "ab93e0565efcefb51793fa5f4d56d32b8331100e94828660814d008e5bf38e94"
+    },
+    "workflow/rust/src/engine/bootstrap.rs": {
+      "bytes": 9626,
+      "sha256": "b27207ba2017de6057d4b1e7e8199c6a089564b831808c694fbc8d808b43832b"
+    },
+    "workflow/rust/src/engine/campaign.rs": {
+      "bytes": 7052,
+      "sha256": "d21ef0c0792358ee078eb08471c06f64e279aabee63a287e2b20b1ee9670e400"
+    },
+    "workflow/rust/src/engine/journal.rs": {
+      "bytes": 15221,
+      "sha256": "e84555d5887fb2a4dbc87dca6c94dcebad0f60d7b3f3c257afcea49f519f3cf9"
+    },
+    "workflow/rust/src/engine/journal/progress.rs": {
+      "bytes": 4175,
+      "sha256": "125322ef4b7f5055986af3ff9557975a890208cb60b6b0f2b390e8b505917c82"
+    },
+    "workflow/rust/src/engine/journal/state.rs": {
+      "bytes": 2684,
+      "sha256": "c8dcb79f52ffcf283aea380e0d37c0421f0c144424d3977e38f9cde8f14f8323"
+    },
+    "workflow/rust/src/engine/journal/tests.rs": {
+      "bytes": 10007,
+      "sha256": "d30a76c85a56aef2667fb49a7bfca43a66b972ef744dcb30c7c632206f669bec"
+    },
+    "workflow/rust/src/engine/launch.rs": {
+      "bytes": 25940,
+      "sha256": "f1c90b331291274b168f79cb14d9f904cc313a66ab06504a762f175820786029"
+    },
+    "workflow/rust/src/engine/reproduction.rs": {
+      "bytes": 16647,
+      "sha256": "a5ee83191880dd65272b3bf47624e0a4e9d309725034f32b51e178b1baf20626"
+    },
+    "workflow/rust/src/engine/server.rs": {
+      "bytes": 3355,
+      "sha256": "00b89d726358bfa2c8db039ba2885f99d0c094d84d58392afb157d970e3cba7b"
+    },
+    "workflow/rust/src/error.rs": {
+      "bytes": 927,
+      "sha256": "135e69ce998799d51c25c6f76a2fa3bebe7844dd424738ae411c63de8376ccd6"
+    },
+    "workflow/rust/src/error/api.md": {
+      "bytes": 1523,
+      "sha256": "2eac503a7cfac96d477c40d04c1ee2fc5c8353e9a13b4f503df2a180a927f435"
+    },
+    "workflow/rust/src/lib.rs": {
+      "bytes": 6892,
+      "sha256": "90419345f6dbafca03f9795d2dd40aad2b5e76e8c6036fdf8239a713e94523b7"
+    },
+    "workflow/rust/src/observation.rs": {
+      "bytes": 780,
+      "sha256": "4a1d3712029259a412f1f9f79bbeb2ac807c1d1b93adc70dfccc198daa719467"
+    },
+    "workflow/rust/src/observation/api.md": {
+      "bytes": 11166,
+      "sha256": "1e137b517a6d833373c494fb8a8dceaca7546dd607d371a7ce3b72122d364e38"
+    },
+    "workflow/rust/src/observation/encoding.rs": {
+      "bytes": 3728,
+      "sha256": "10b18a1a23f9f4aca8d62903ad72fb554431b739bf3b36932c1b35e05711f0f5"
+    },
+    "workflow/rust/src/observation/error.rs": {
+      "bytes": 4080,
+      "sha256": "227eed3822c9eaae8e74e5374cd6e31254913d0d4ea73bee57ee8519deeae7e6"
+    },
+    "workflow/rust/src/observation/plan.rs": {
+      "bytes": 5739,
+      "sha256": "df88f2f2d92628ff0cf09186966a2969ef6557e970a0201735b4bdefc7a890d7"
+    },
+    "workflow/rust/src/observation/session.rs": {
+      "bytes": 2694,
+      "sha256": "c24670cc9488bd3bea52682daa3addad61890756bb4399d6f9e3a60ae8006545"
+    },
+    "workflow/rust/src/observation/stream.rs": {
+      "bytes": 7329,
+      "sha256": "01af2c110979e8fcc09835c577caacff4e3438fa34a6ee6eb5a8e134e61c391a"
+    },
+    "workflow/rust/src/observation/tests/observation_workflow.rs": {
+      "bytes": 8975,
+      "sha256": "53410108cb33c2a27bede93c8c1518629f69b4965fb6fc9985aca73fe6033b07"
+    },
+    "workflow/rust/src/persistence.rs": {
+      "bytes": 1317,
+      "sha256": "0c652822650fd0244b367996c8d24e0cdd1e53877a63e5aa482fb6b7111c5a5b"
+    },
+    "workflow/rust/src/persistence/api.md": {
+      "bytes": 1211,
+      "sha256": "546cc2b74f9f138db7cfe8910d000a214b1fe7826898ec8f0a20a50486dcf14e"
+    },
+    "workflow/rust/src/persistence/fs.rs": {
+      "bytes": 1239,
+      "sha256": "487642680d85b77109e5aca457f24091cdd2951a8319d33bb2c36e42d7a1aa0a"
+    },
+    "workflow/rust/src/persistence/inputs.rs": {
+      "bytes": 9151,
+      "sha256": "8072b9e9588ddbdafd88cf17457b7358fa4d978033b130cffe3ab4784ef45fc3"
+    },
+    "workflow/rust/src/persistence/local.rs": {
+      "bytes": 30405,
+      "sha256": "77e93a2698df74d9259d1a7ca6ee04c885767653fcb5dff5625f704730a3bfdc"
+    },
+    "workflow/rust/src/persistence/local/error.rs": {
+      "bytes": 13787,
+      "sha256": "2714ed107ae0f311ba0fb206d8fbc772fae186728dd36ebf961aac6204217fb6"
+    },
+    "workflow/rust/src/persistence/local/json_payload_decoder.rs": {
+      "bytes": 11825,
+      "sha256": "025c39b13a9359a639725e905d55ab3bdc3f9bb2f12a465b3454a4800b375617"
+    },
+    "workflow/rust/src/persistence/local/jsonl_format.rs": {
+      "bytes": 26101,
+      "sha256": "86489c36fe8e007c1dc1c353d3b4cd3441ff71d7f583d8dc23a9bf032ca5fe8b"
+    },
+    "workflow/rust/src/persistence/local/queued_state_writer.rs": {
+      "bytes": 22027,
+      "sha256": "ca76e2c1adab8687aa7f8fa9c9af5508d48ef4fd267c7eaaf3fa9dc7c8250488"
+    },
+    "workflow/rust/src/persistence/local/stored_state_series_reader.rs": {
+      "bytes": 31622,
+      "sha256": "e3108f491e80872f0120eaafb3c4ba2f134a2c4c31f2fc1fd4df6edbba2f34c5"
+    },
+    "workflow/rust/src/persistence/operational_time.rs": {
+      "bytes": 1713,
+      "sha256": "ef5571da320ac0ce2258c86270da212fb7c035e2b0b2f09aa6efe61025a06624"
+    },
+    "workflow/rust/src/persistence/plan.rs": {
+      "bytes": 775,
+      "sha256": "cc7bced4c46f6adf684a0b1a4899dd9a85fda13cd31d9b587ba0458d92f0f864"
+    },
+    "workflow/rust/src/persistence/session.rs": {
+      "bytes": 13917,
+      "sha256": "06a5e747a2879c842f107a4d61cb5fef8cfa29d2a09488ddc627e1fb0c22930d"
+    },
+    "workflow/rust/src/persistence/tests/persistence_resilience.rs": {
+      "bytes": 26180,
+      "sha256": "d1281642fa2ffaa679c947b7b14942930de087423053fc1134b6b829f4b86fdc"
+    },
+    "workflow/rust/src/persistence/tests/persistence_workflow.rs": {
+      "bytes": 18981,
+      "sha256": "e087af7bb926d54ce10133d06344c5007d92b6f055fdc26e13578e5d1d450b95"
+    },
+    "workflow/rust/src/persistence/tests/python_reader_conformance.rs": {
+      "bytes": 11250,
+      "sha256": "76071adb605c348cd9071c016b956f91b2a5c41ff6b75feaefd6a16412ac9b7f"
+    },
+    "workflow/rust/src/prelude.rs": {
+      "bytes": 842,
+      "sha256": "d5a41811b9afad0b9e892d5d95a78518bc24e7b9ef04d68b6b311e6a50fcf742"
+    },
+    "workflow/rust/src/prelude/api.md": {
+      "bytes": 3562,
+      "sha256": "bcc8907108723ae4dca01d61a2ef1d12dd0b988464bd8cee0db73b970ff5c696"
+    },
+    "workflow/rust/src/protocol.rs": {
+      "bytes": 8586,
+      "sha256": "33f63e1c6201d23c4c6c176ebef1b9b80a00f8f8729fcdaab5e1b05762d903b7"
+    },
+    "workflow/rust/src/protocol/api.md": {
+      "bytes": 862,
+      "sha256": "d88d3b06f3ae22ad0cea76cd9b9885faba07fa8b73eae1adbfaf62639978b3c9"
+    },
+    "workflow/rust/src/provenance.rs": {
+      "bytes": 512,
+      "sha256": "3dfbcd681571f54cde0356d6ad3d3f8fedbbf9833022332bd1ed21387122be55"
+    },
+    "workflow/rust/src/provenance/api.md": {
+      "bytes": 1144,
+      "sha256": "8b66a71c7c93f2a367c15457299ea10cab7505e153917845d043054de21c8a22"
+    },
+    "workflow/rust/src/provenance/capture.rs": {
+      "bytes": 5035,
+      "sha256": "b738261ac6bcfe1bfc6e65543e95ee4a2ce89c34d17e0534d7f73721aae4815d"
+    },
+    "workflow/rust/src/provenance/environment.rs": {
+      "bytes": 1836,
+      "sha256": "57782c3c90ed74b36f895332782198522b807159013e5af27ae3e0fb0bcf1a18"
+    },
+    "workflow/rust/src/provenance/recovery.rs": {
+      "bytes": 3748,
+      "sha256": "c5433e3901c5216d074d3640178d22edec994bf9e79f80d5316e77a8ed84c409"
+    },
+    "workflow/rust/src/provenance/software.rs": {
+      "bytes": 5431,
+      "sha256": "edc466e555d44615aabb82a2114f4f4ce71f2f01a8d5d03291534c6479e2d890"
+    },
+    "workflow/rust/src/python.rs": {
+      "bytes": 3288,
+      "sha256": "37d6d66215b39df39faa1bff3a031b69e3fadc9bda1790d1e3b3198b47ed1da5"
+    },
+    "workflow/rust/src/registry.rs": {
+      "bytes": 2764,
+      "sha256": "b8964068f3b9720a3f988733df4c57a6996f4ed8dcfebdaad82282b898679212"
+    },
+    "workflow/rust/src/registry/api.md": {
+      "bytes": 855,
+      "sha256": "0567986e358c228d49a1308cb4c8fd4de227c01ac39bf269517a28ca321058d7"
+    },
+    "workflow/rust/src/runtime.rs": {
+      "bytes": 1315,
+      "sha256": "668cab48a923babd222f723798113bafa4f215f62c8513c696f7ac6a8a763c6f"
+    },
+    "workflow/rust/src/runtime/api.md": {
+      "bytes": 1276,
+      "sha256": "2403114d0fddfee65ee90f8869c2433395076dcd1dd16436c91803f79be91708"
+    },
+    "workflow/rust/src/runtime/campaign.rs": {
+      "bytes": 3533,
+      "sha256": "33a3ba32df8cf146ff2ec9e4711f71b5ffb7ac2f9502aa5c8505346ec6513a44"
+    },
+    "workflow/rust/src/runtime/control.rs": {
+      "bytes": 8569,
+      "sha256": "137eaab4d0828294df51ed36b3f386d3336955ca62279fc91b4e0e45c3fd7f32"
+    },
+    "workflow/rust/src/runtime/disk.rs": {
+      "bytes": 6540,
+      "sha256": "2bcadb85dbfc65ab4101f938dcc1541481787dd75a70dd2ec1b156d165a31b53"
+    },
+    "workflow/rust/src/runtime/error.rs": {
+      "bytes": 4930,
+      "sha256": "7e7d2cc8ea775a9aac7dd488c59460e9df9967dc3ef62e20f392fc86c0906e23"
+    },
+    "workflow/rust/src/runtime/event.rs": {
+      "bytes": 2409,
+      "sha256": "1f8462471de10c5375fc245a6a3c96f634fc93d958b6227bab7f601b41deab25"
+    },
+    "workflow/rust/src/runtime/execution/mod.rs": {
+      "bytes": 20557,
+      "sha256": "8dd6cc96a2733241018d40fc76104837e3b4246cb72cf6f2f7ed9831fb96b7bc"
+    },
+    "workflow/rust/src/runtime/execution/phase.rs": {
+      "bytes": 17580,
+      "sha256": "cb84f3d7a803c9813aa83b7e7924e4cff41de4653072f586533c1520e88797d7"
+    },
+    "workflow/rust/src/runtime/execution/task.rs": {
+      "bytes": 20292,
+      "sha256": "43d352db6db0c1de5b101754005290e2b3c9ad45713d1189b357f751ac477c7c"
+    },
+    "workflow/rust/src/runtime/output.rs": {
+      "bytes": 2677,
+      "sha256": "c858079aa18d74bbb95a2e9f9fc677ac2680e4f9dc2756ec31b7c55ef7a154eb"
+    },
+    "workflow/rust/src/runtime/presentation.rs": {
+      "bytes": 4698,
+      "sha256": "a7c3612e434378a8da5f3da4a1a94f7e761910e6d791f660a86d170325cddd65"
+    },
+    "workflow/rust/src/runtime/program.rs": {
+      "bytes": 21987,
+      "sha256": "6c93b61b409cb63e8e13f6c23640adb5eb47433ff46a4a9ce51ffc35595f7b81"
+    },
+    "workflow/rust/src/runtime/resources.rs": {
+      "bytes": 13533,
+      "sha256": "1469214fcd409c8e26f78af682d160ad1ca1ae80b0b18b111f9a4ada31eec2c7"
+    },
+    "workflow/rust/src/runtime/resources/admission.rs": {
+      "bytes": 5783,
+      "sha256": "5baca72e3d196cf606c4b6dc008a6798e6dff8fc9455f3afb40a4d0082b913bc"
+    },
+    "workflow/rust/src/runtime/resources/compute.rs": {
+      "bytes": 14827,
+      "sha256": "d67aa8c45dba7d69fdb2fb5c688705878931ebb08e51ecaa93f20f75e4c46b03"
+    },
+    "workflow/rust/src/runtime/reuse/mod.rs": {
+      "bytes": 11832,
+      "sha256": "c510a748a4a7ed594f67acd99afa405869c2556b1d0bacdbd4c94180b59b1f47"
+    },
+    "workflow/rust/src/runtime/reuse/receipt.rs": {
+      "bytes": 22221,
+      "sha256": "820b89e8acc24ac054f21cb1ef52992d94c8b365931d8c8e9ba842b311acbcea"
+    },
+    "workflow/rust/src/runtime/summary.rs": {
+      "bytes": 5666,
+      "sha256": "aa07230238ba77ee62d76b3aabb31e1810dd71d6878bd4c1015116a868dfe87f"
+    },
+    "workflow/rust/src/runtime/tests/reuse_npy_filters.rs": {
+      "bytes": 4588,
+      "sha256": "8e54e45ecde376949bb1e6ce6a431b42f5e1e506e858e0513c3203565c9f0fc2"
+    },
+    "workflow/rust/src/runtime/tests/runtime_workflow.rs": {
+      "bytes": 55704,
+      "sha256": "d27a60e9c43975275877f35418b30c7eca58b6d5ead55549079b0075423370f9"
+    },
+    "workflow/rust/src/seal.rs": {
+      "bytes": 11362,
+      "sha256": "6bce054b186ef19ecc03355364e6dce11051fe1a4d9c0169ee46334c1290c91e"
+    },
+    "workflow/rust/src/seal/api.md": {
+      "bytes": 1020,
+      "sha256": "dc1c5fd284ccf06bd603e2a839bbf97ccb421ac669034de66af48c9e6e095430"
+    },
+    "workflow/rust/src/state.rs": {
+      "bytes": 812,
+      "sha256": "47a06bfe0407606dfd9aa935320746c8b522f0d80143b23283ea9572ac82df4d"
+    },
+    "workflow/rust/src/state/api.md": {
+      "bytes": 19412,
+      "sha256": "b4fbbf155b8ab73ca18598c105eb98264184f0552adabe44b9cef00aa91b752e"
+    },
+    "workflow/rust/src/state/error.rs": {
+      "bytes": 12420,
+      "sha256": "18c6a6225e74fa36abb0107894a4281c8876c5091ac85a4579830e96dc7bb730"
+    },
+    "workflow/rust/src/state/measurement.rs": {
+      "bytes": 766,
+      "sha256": "8aada2e47e4090e03998be240d980474e52030ab0524cec5b60b242a8757acf7"
+    },
+    "workflow/rust/src/state/schema.rs": {
+      "bytes": 13631,
+      "sha256": "af1c6a93c40c675dfb3f3cd50a831b794e89919dc03d77d140b1fc6b354b7e10"
+    },
+    "workflow/rust/src/state/series.rs": {
+      "bytes": 13953,
+      "sha256": "ebbc21f0dc2b470137420e7f0bf5b7e5baec8dc3124e0a9367016586249adc38"
+    },
+    "workflow/rust/src/state/state.rs": {
+      "bytes": 28960,
+      "sha256": "430c4db917866f0e63210364cdefcba9a5af8304a5829ce69c5f2f92c96a900d"
+    },
+    "workflow/rust/src/state/time.rs": {
+      "bytes": 2689,
+      "sha256": "c24a826bd00f681a5b427fd4531d4fa2a4986e99519acbbd0a6029a1ed106063"
+    },
+    "workflow/rust/src/state/value.rs": {
+      "bytes": 8164,
+      "sha256": "53d9dbceb7b9009a339944cae1f28829fb2555aa367fbcefeed01eab3a9fc8d1"
+    },
+    "workflow/rust/src/storage.rs": {
+      "bytes": 270,
+      "sha256": "c4df79559d2553477866dd9901dd84ca06dd736bda80afb636610339b457e889"
+    },
+    "workflow/rust/src/storage/api.md": {
+      "bytes": 966,
+      "sha256": "cd3644433c47c252fa1a5e83e59dd5936c1c1954ca5232b3cba11429538d888e"
+    },
+    "workflow/rust/src/storage/backend.rs": {
+      "bytes": 9152,
+      "sha256": "29c2199ec2c1ceddf3b6e11fb1109a457d8e8af76c1cb664086b1bc83c09da47"
+    },
+    "workflow/rust/src/storage/filesystem.rs": {
+      "bytes": 4270,
+      "sha256": "5c818ff83dd8cbfa89968e6a86f6ef0871f8f8603d337c28f72f9020b935f42f"
+    },
+    "workflow/rust/src/storage/gdrive.rs": {
+      "bytes": 15587,
+      "sha256": "1a08c5c3350bb9fc89ae2c5cdc6083905ffb91dda0e7e8bc47d63491f56caa41"
+    },
+    "workflow/rust/src/storage/gdrive/tests.rs": {
+      "bytes": 8556,
+      "sha256": "cc2a53a6dbf9836429c43d14d99db589278d4c5a8917e37b03c2aaa7b1aab576"
+    },
+    "workflow/rust/src/storage/https.rs": {
+      "bytes": 6243,
+      "sha256": "f75850506b5cf08f26d0005fe6decc632deff733e7543335b429b9e7deae5c63"
+    },
+    "workflow/rust/src/storage/pins.rs": {
+      "bytes": 8169,
+      "sha256": "e387cc2471782409514e1d8575036048003ac43b6382abfa936c1591623ad918"
+    },
+    "workflow/rust/src/storage/transfer.rs": {
+      "bytes": 3909,
+      "sha256": "f2adb641346b7dd630f8c0ee69ff365907d7ca0f23d57a0ad9d82c5c9ae576f3"
+    },
+    "workflow/rust/src/study.rs": {
+      "bytes": 861,
+      "sha256": "50f9e60a2d403f8a2fc2e5842fbc08cf9f75ccfebefed6f3b79075567174b41d"
+    },
+    "workflow/rust/src/study/api.md": {
+      "bytes": 945,
+      "sha256": "386670e79d5856698b28a22bf7973612dc38b27ca4e105250b18053af90ea53a"
+    },
+    "workflow/rust/src/study/compilation.rs": {
+      "bytes": 12796,
+      "sha256": "48976bed36fdff129cfb694b977de1fc6695acf941cc11c5ff6e2daa102e93b8"
+    },
+    "workflow/rust/src/study/error.rs": {
+      "bytes": 5668,
+      "sha256": "c0fe9fdcd2f4c3ea9c9035fec44c359dddadfd090ca0a1a2aba8bab83331f550"
+    },
+    "workflow/rust/src/study/plan.rs": {
+      "bytes": 23230,
+      "sha256": "44e717a0e51f2b8997aeff4994488999992a97fe93b1fb3b84a6a2e1d717b07f"
+    },
+    "workflow/rust/src/study/tests/study_workflow.rs": {
+      "bytes": 32504,
+      "sha256": "d91b70ef0914234a201f64f832723411a7415b57c52b35f133cceb876e79e63b"
+    },
+    "workflow/rust/src/task.rs": {
+      "bytes": 1659,
+      "sha256": "6a5cf0815fac4ee9e02f7696e7a470bca67b7688720d184abc5aeb6b66bff6bd"
+    },
+    "workflow/rust/src/task/api.md": {
+      "bytes": 20272,
+      "sha256": "e05da26f1df615d821903fd6627cbbc90a6f5355eb0008a5dbe51afacdc6fab6"
+    },
+    "workflow/rust/src/task/catalog.rs": {
+      "bytes": 6409,
+      "sha256": "5854de1aed79ffac0e15a266c98be2c6effbe03c3a8456b1f42981a43755ec0b"
+    },
+    "workflow/rust/src/task/context.rs": {
+      "bytes": 2434,
+      "sha256": "de9d67b34f2056ac85c0d05d5db6fc32ee39058a3b8154c62622e0b2c8a728a2"
+    },
+    "workflow/rust/src/task/definition.rs": {
+      "bytes": 7164,
+      "sha256": "fd33cab95a2aa2940c7128b0e0da666ee38364fe06021f0b376098a3637566bc"
+    },
+    "workflow/rust/src/task/dependencies.rs": {
+      "bytes": 20640,
+      "sha256": "8ecc671a87626003995145075e393ed02af38b44852b579d71158723eee84b6d"
+    },
+    "workflow/rust/src/task/dependencies/api.md": {
+      "bytes": 5302,
+      "sha256": "2b7fc70282d18d7c856df6e02436bc7ea0c6f4a27228f9d71900e33e787f68f6"
+    },
+    "workflow/rust/src/task/execution.rs": {
+      "bytes": 18446,
+      "sha256": "3f8ea550f0f97229656d7302ebe2f0dbcc662e4071d17952fa69f6dbc77fd7ba"
+    },
+    "workflow/rust/src/task/project.rs": {
+      "bytes": 4133,
+      "sha256": "754464d53aa7d55d52a222089866ca7cc7e782760c75931b890f93e06952a66a"
+    },
+    "workflow/rust/src/task/resources.rs": {
+      "bytes": 149,
+      "sha256": "35a2ee198b969ad815297826223a6f9e0f0491b1e44cccc2edbc2aea9b4d77d5"
+    },
+    "workflow/rust/src/task/resources/allocation.rs": {
+      "bytes": 1746,
+      "sha256": "028518ba94b5c2c158b0687fe7bf544bcf60d2a062e97696229b14fe93504e93"
+    },
+    "workflow/rust/src/task/simulation.rs": {
+      "bytes": 535,
+      "sha256": "4c7a35433ca72afd2ecdb47d44aaec35cbfd1955bc63a5287f6baec13d63523d"
+    },
+    "workflow/rust/src/task/simulation/api.md": {
+      "bytes": 3292,
+      "sha256": "f85f21b091c67779c4cb0b1f31cbae9219213b3d5816eb9efe774f3bdef0e491"
+    },
+    "workflow/rust/src/task/simulation/contract.rs": {
+      "bytes": 2268,
+      "sha256": "6fbf7393098703848bfacc533615df5922cc3ee967bb6f9406077db734f01854"
+    },
+    "workflow/rust/src/task/simulation/execution.rs": {
+      "bytes": 4969,
+      "sha256": "9103543ad6cfcf5db543b69aaddb91f36d35e4520cd0598a3e07646a75d341c9"
+    },
+    "workflow/rust/src/task/simulation/recording.rs": {
+      "bytes": 3072,
+      "sha256": "35eaf1011e94fddabd63a6ab845f5c607d910060600312c07a053ae34aeb0434"
+    },
+    "workflow/rust/src/task/simulation/tests.rs": {
+      "bytes": 5769,
+      "sha256": "7e8bb7a8e84516d17e376e9c1b3af5239690ce69301eb718cc4de117126642b3"
+    },
+    "workflow/rust/src/task/tests/task_workflow.rs": {
+      "bytes": 19583,
+      "sha256": "6801c95a5e37f7dc5d8d1e2822b2423799bfc67a4295753a4dffd835c9b639d4"
+    },
+    "workflow/rust/src/task/unit.rs": {
+      "bytes": 20917,
+      "sha256": "684b34e233c2f29208673abb3c22145a7e80f6bf094e3bd92d2bed9f8536e19d"
+    },
+    "workflow/rust/src/test_support.rs": {
+      "bytes": 2433,
+      "sha256": "776111a6d52a23d6d3159ed5332935f247cbd3b0d7481ad5c78a6ed5e2a404e8"
+    },
+    "workflow/rust/src/unit-authoring.md": {
+      "bytes": 4322,
+      "sha256": "dc5440daf293d5c8c2031068a5618ebe9ffe7d235129ee3ac3c35eb13c25d6e9"
+    },
+    "workflow/rust/src/workspace.rs": {
+      "bytes": 16438,
+      "sha256": "78128754b1ee9af19127e3dfa45aa3a3ca7b38f9d7015ef7187b2b6b8e7b651e"
+    },
+    "workflow/rust/src/workspace/api.md": {
+      "bytes": 993,
+      "sha256": "f25ed9fab68c0f7e8497505c40f983c94bd8de7df1fac9e12941e13d463561ab"
+    },
+    "workflow/rust/src/workspace/capture_budget.rs": {
+      "bytes": 1916,
+      "sha256": "a7e14b39718fc4ec5bfe225be41945c3ec7483396f58586d29876d259f6f1dbc"
+    },
+    "workflow/rust/src/workspace/cleanup.rs": {
+      "bytes": 3556,
+      "sha256": "5fe7f04b2af839aaafd61844a4044a9b09ac484b99383cec654bac54bec133bb"
+    },
+    "workflow/rust/src/workspace/process_guard.rs": {
+      "bytes": 3018,
+      "sha256": "8543a7d318227ddc639103dfd5ac7546fd74cacdb17f55b55c5ed9b153677620"
+    },
+    "pip/LICENSE": {
+      "bytes": 1070,
+      "sha256": "c806adc5df8145727d95ad8f9843a3e89e35e5da7a0d8f535044b8ec03de6737"
+    },
+    "pip/crates/staged-compute/LICENSE": {
+      "bytes": 1070,
+      "sha256": "c806adc5df8145727d95ad8f9843a3e89e35e5da7a0d8f535044b8ec03de6737"
+    },
+    "pip/vendor/cubecl-cpu/LICENSE-MIT": {
+      "bytes": 1105,
+      "sha256": "b3b77503e5498c5fb0a1a0b102d748d7baed9cae9f502086a3cfedad62d503a4"
+    },
+    "pip/vendor/cubecl-cpu/LICENSE-APACHE": {
+      "bytes": 10868,
+      "sha256": "bdd26d197850a30393da963f01e97c78e91d69245089c543903f96a5dab95930"
+    },
+    "workflow/rust/LICENSE": {
+      "bytes": 1070,
+      "sha256": "2015a9c7d71255b01e61301a7d358d7072f9ab0fdb8b3739660139cbf0c22adf"
+    }
+  },
+  "verification_logs": {
+    "ergonomic-baselines.json": {
+      "bytes": 308,
+      "sha256": "3e65092f9df77289bbe17c4307785285488b5bed14c8b0526cd7838400d0aa3b"
+    },
+    "ergonomic-check.log": {
+      "bytes": 1789,
+      "sha256": "d061183515c57a9258fca0678f83f76708142e9dccc79e98e5fa6191de6e2677"
+    },
+    "ergonomic-clippy-acceptance.log": {
+      "bytes": 428,
+      "sha256": "10dfb4e0db7dcfa63aa84b201c4a94dea449dea57972b559a72eecbacd60ca9c"
+    },
+    "ergonomic-clippy-final.log": {
+      "bytes": 195,
+      "sha256": "c914742846f18b142047f31bffd4c218aa46c0a49078bb14034ee71d9796a30a"
+    },
+    "ergonomic-clippy.log": {
+      "bytes": 1205,
+      "sha256": "f11337c097087eddcffecc0c0b6e9b7c0ef5710ce894ffd50d1c4b7baa792f43"
+    },
+    "ergonomic-definition-only.log": {
+      "bytes": 194,
+      "sha256": "9e61c74fef00c6ed5fb6ad864800317d87151c6023caa2fa41fc58ef28ce7fd5"
+    },
+    "ergonomic-doctests.log": {
+      "bytes": 1074,
+      "sha256": "366f9ac2c5d65811e38cc4d3d63fc39852a0937ca1730a4a1663f522e0fa0a1e"
+    },
+    "ergonomic-example.log": {
+      "bytes": 317,
+      "sha256": "8ea8bfa1ed9ff632b90b6be4acccd8e51e992fc8196f9d5bf41f7fd28e8a4009"
+    },
+    "ergonomic-features.log": {
+      "bytes": 4613,
+      "sha256": "e630ad292fa5fb59024cc890c39df23764cb39e82dd23ddc4301da67acddf401"
+    },
+    "ergonomic-handoff-check.log": {
+      "bytes": 428,
+      "sha256": "eef4290d20e73a85f3f6926c88e09ce9e7e4404eba529018e037deacf945a528"
+    },
+    "ergonomic-pinned-check.log": {
+      "bytes": 1272,
+      "sha256": "88cadd7b980ce33313d2cf3eb9be5951ddcd89370e0001a34048ed060bdbc347"
+    },
+    "ergonomic-pinned-clippy.log": {
+      "bytes": 250,
+      "sha256": "a65b91d97d4ad2a15a262b1e5c46c7f842e7cdc520d12397a3c5f5d36086defd"
+    },
+    "ergonomic-pinned-source.json": {
+      "bytes": 193,
+      "sha256": "4f44898e677bac62dd83dcdf5d07b1c9ae7fd739a4cd385d4f370e359b7a06db"
+    },
+    "ergonomic-pinned-tests.log": {
+      "bytes": 6385,
+      "sha256": "3e2b680cb946401758f726c55b0029f7279216236ab620b39601b7ae0c7de3d3"
+    },
+    "ergonomic-pipeline-tests.log": {
+      "bytes": 200,
+      "sha256": "a2f9f4705053e59cd09bf9760c4cabab960a915ed3dc052b9361ccbdab6fbfde"
+    },
+    "ergonomic-python-setup.log": {
+      "bytes": 790,
+      "sha256": "2656a3ff03e460fd36d539cf5d91125686c896e6bd903074e3742a937ca82db1"
+    },
+    "ergonomic-python-tests.log": {
+      "bytes": 29213,
+      "sha256": "489bce1093663ab9b1d7b3ca301db2dc95eb35372ce3149fa99867e1d5f4eea9"
+    },
+    "ergonomic-storage-tests.log": {
+      "bytes": 633,
+      "sha256": "ae5edb4c7bba79ad4429db5db67952cc06d56d84586669dda6be095c0d7b8a80"
+    },
+    "ergonomic-tests.log": {
+      "bytes": 6547,
+      "sha256": "4365a33ca60a71276150d9fe102a496ef296a39e006811e3f1823f08dd8a0a3b"
+    },
+    "ergonomic-unit-final.log": {
+      "bytes": 3949,
+      "sha256": "6870de3f62ed046a5db0b79cc57e22e5296c0b7f960a2ce943dae0ea8c049229"
+    },
+    "ergonomic-upgrade-tests.log": {
+      "bytes": 2495,
+      "sha256": "40b0d3e278c1728a3d4c051961f468e48e00fdf798f36d6938cf09b909e2cc73"
+    },
+    "ergonomic-visibility-check.log": {
+      "bytes": 183,
+      "sha256": "1292aba959cee8be8db221ab412ac22bec2a8db0af1cb2526a34339654122cbf"
+    },
+    "ergonomic-wheel-install.log": {
+      "bytes": 463,
+      "sha256": "dfc3575ed62061c69fe43b24c91d424c1498826da5ee3f03f0b9672eb8149e9f"
+    },
+    "ergonomic-wheel.log": {
+      "bytes": 808,
+      "sha256": "590fe3b6548fd11b9d2ff8e059e9525b9fa51d567beaaf1ffa1aeaccf243b725"
+    },
+    "ergonomic-workflow-acceptance.log": {
+      "bytes": 23889,
+      "sha256": "a512786c24e221eafb023743ac9e236df46437be287315d5dbd5df70b2f230d8"
+    },
+    "ergonomic-workflow-build.log": {
+      "bytes": 797,
+      "sha256": "100755f1132428b0e52ec1a5e34aac1228225c9993016857a8779caed2e64d1b"
+    },
+    "ergonomic-workflow-clippy-final.log": {
+      "bytes": 866,
+      "sha256": "3a9ea8ee771d346b54f1c0640ddb9bd700ee7789a14a6bd01c72653179e57e2e"
+    },
+    "ergonomic-workflow-clippy.log": {
+      "bytes": 2096,
+      "sha256": "20a1e87ae5d5f1f475fcbb07de6171ba79f0a152058beb8af9cd2260f83326fd"
+    },
+    "ergonomic-workflow-docs.log": {
+      "bytes": 1009,
+      "sha256": "fe297624e59fd78ea9d6ca3d07f97bc6ed34f787724878affdc19d9e527abf66"
+    },
+    "ergonomic-workflow-final.log": {
+      "bytes": 1012,
+      "sha256": "986ec614d6bfac7928af18822e2881d1d72220028aa5eec6c276691164c3debf"
+    },
+    "ergonomic-workflow-handoff-final.log": {
+      "bytes": 901,
+      "sha256": "8d003fdb2ac491e62cb1e0e0e73025afb82608e2baf58e034cd957cf3096370e"
+    },
+    "ergonomic-workflow-package.log": {
+      "bytes": 4086,
+      "sha256": "d3c748482ea7eb935a9f399f1e303773cbc658d50127c5b3fca1bcb2f6020825"
+    },
+    "ergonomic-workflow-regression-final.log": {
+      "bytes": 25729,
+      "sha256": "78628c14dbf88d4f2ec59d4a1cada1fdce018a873abb51c8a8535984da9caf62"
+    },
+    "ergonomic-workflow-regression-handoff.log": {
+      "bytes": 23889,
+      "sha256": "00ee7bfb2e0079c3d688262d27863e7e8a57783f15e241d94c9eb5bea395fc97"
+    },
+    "ergonomic-workflow-regression.log": {
+      "bytes": 24762,
+      "sha256": "247cb7be2988d0f351aac0fd0b0b26bdd5cbf54ed6f23b2486e0ca3ae069324d"
+    },
+    "ergonomic-workflow-tests.log": {
+      "bytes": 1107,
+      "sha256": "4f187a8dd36e559358db394710d8d55c68a66f1927e2dbf9f9a782a951a79730"
+    }
+  },
+  "archives": {
+    "source.tar.gz": {
+      "bytes": 509041,
+      "sha256": "9d536da19f648fbe961d0325d6a359a0444a56324f5338b2af6199b88b67358c"
+    },
+    "verification.tar.gz": {
+      "bytes": 27168,
+      "sha256": "794d91d63f2e9535076075ee37e60b1fe8eee768b98120c737b1859c1148ce59"
+    }
+  }
+}

@@ -4024,7 +4024,7 @@ dependencies = [
 [[package]]
 name = "scientific-workflow"
 version = "0.18.1"
-source = "git+https://github.com/dingyisun0101/Scientific-Workflow.git?rev=85fc7b2f4e7d8c70ed27d14877e6c92cd09fa309#85fc7b2f4e7d8c70ed27d14877e6c92cd09fa309"
+source = "git+https://github.com/dingyisun0101/Scientific-Workflow.git?rev=55e2a6c1b621d7016baaf1b7a14c5d3f24c2754c#55e2a6c1b621d7016baaf1b7a14c5d3f24c2754c"
 dependencies = [
  "erased-serde",
  "fs4",
@@ -4043,7 +4043,7 @@ dependencies = [
 [[package]]
 name = "scientific-workflow-macros"
 version = "0.2.2"
-source = "git+https://github.com/dingyisun0101/Scientific-Workflow.git?rev=85fc7b2f4e7d8c70ed27d14877e6c92cd09fa309#85fc7b2f4e7d8c70ed27d14877e6c92cd09fa309"
+source = "git+https://github.com/dingyisun0101/Scientific-Workflow.git?rev=55e2a6c1b621d7016baaf1b7a14c5d3f24c2754c#55e2a6c1b621d7016baaf1b7a14c5d3f24c2754c"
 dependencies = [
  "proc-macro2",
  "quote",

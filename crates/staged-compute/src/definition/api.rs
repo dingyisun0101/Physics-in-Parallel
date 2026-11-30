@@ -1,6 +1,6 @@
 use crate::definition::Node;
 use crate::prepare::NodePlan;
-use crate::{Bindings, Context, Error, Input, Operation, Phase, Prepared, Result, Value};
+use crate::{Bindings, Error, ExecutionContext, Input, Operation, Phase, Prepared, Result, Value};
 use std::{marker::PhantomData, sync::Arc};
 
 /// Immutable, reusable description of one logical result.
@@ -105,24 +105,28 @@ impl<T: Value> Definition<T> {
     }
 
     /// Binds requirements and prepares an executable without initializing state.
-    pub fn prepare(&self, context: &Context) -> Result<Prepared<T>> {
+    pub fn prepare(&self, context: &ExecutionContext) -> Result<Prepared<T>> {
         self.prepare_with(context, Bindings::new())
     }
 
     /// Prepares with explicit owner-defined policies selected at this boundary.
-    pub fn prepare_with(&self, context: &Context, bindings: Bindings) -> Result<Prepared<T>> {
+    pub fn prepare_with(
+        &self,
+        context: &ExecutionContext,
+        bindings: Bindings,
+    ) -> Result<Prepared<T>> {
         Prepared::build(self, context, bindings)
     }
 
     /// Convenience route: bind, prepare and initialize one independent instance.
-    pub fn initialize(&self, context: &Context) -> Result<crate::Instance<T>> {
+    pub fn initialize(&self, context: &ExecutionContext) -> Result<crate::Instance<T>> {
         self.prepare(context)?.initialize()
     }
 
     /// Initializes with explicit policies without exposing intermediate machinery.
     pub fn initialize_with(
         &self,
-        context: &Context,
+        context: &ExecutionContext,
         bindings: Bindings,
     ) -> Result<crate::Instance<T>> {
         self.prepare_with(context, bindings)?.initialize()

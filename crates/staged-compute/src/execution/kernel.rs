@@ -2,7 +2,7 @@ mod host;
 
 #[cfg(feature = "cpu")]
 use crate::backend::BufferInner;
-use crate::{Buffer, Context, Error, Phase, Result};
+use crate::{Buffer, Error, ExecutionContext, Phase, Result};
 use std::cell::{Cell, RefCell};
 #[cfg(feature = "cpu")]
 use std::sync::Arc;
@@ -20,7 +20,7 @@ static CPU_ARENA: Mutex<()> = Mutex::new(());
 /// exists only during checked initialization, transition or observation calls.
 pub struct KernelContext<'a> {
     /// Resource-authorized backend owner.
-    context: &'a Context,
+    context: &'a ExecutionContext,
     /// Allocations kept alive until completion, including partial failed output.
     pending: RefCell<Vec<Buffer>>,
     /// A bufferless kernel still requires checked completion, including on panic.
@@ -32,7 +32,7 @@ pub struct KernelContext<'a> {
 
 impl<'a> KernelContext<'a> {
     /// Creates a scope over caller-retained authoritative inputs.
-    pub(crate) fn new(context: &'a Context, pending: Vec<Buffer>) -> Result<Self> {
+    pub(crate) fn new(context: &'a ExecutionContext, pending: Vec<Buffer>) -> Result<Self> {
         let scope = Self {
             context,
             pending: RefCell::new(pending),

@@ -1,14 +1,16 @@
 //! Native CPU allocation admission and independent execution.
 use super::Admission;
-use staged_compute::{Context, CpuResources, Definition, Host, Input, Phase};
+use staged_compute::{CpuResources, Definition, ExecutionContext, Host, Input, Phase};
 use std::sync::{Arc, Mutex};
 
 /// Failed native initialization returns its reservation on both error paths.
 #[test]
 fn native_initializer_errors_and_panics_release_budget() {
-    let context =
-        Context::cpu_with_resources(CpuResources::process().unwrap().with_memory_limit(8), None)
-            .unwrap();
+    let context = ExecutionContext::cpu_with_resources(
+        CpuResources::process().unwrap().with_memory_limit(8),
+        None,
+    )
+    .unwrap();
     for panic in [false, true] {
         let definition = Definition::input(Input::deferred((), move |scope| {
             let _value = scope.allocate_host(8, || -> staged_compute::Result<Vec<f64>> {
@@ -31,7 +33,7 @@ fn native_initializer_errors_and_panics_release_budget() {
 #[test]
 fn independent_host_scopes_can_overlap_without_backend_submission() {
     use std::sync::{Condvar, mpsc};
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     let release = Arc::new((Mutex::new(false), Condvar::new()));
     let (tx, rx) = mpsc::channel();
     std::thread::scope(|threads| {
@@ -77,7 +79,7 @@ fn native_allocation_admission_budget_and_foreign_context_are_checked() {
     use std::sync::atomic::{AtomicUsize, Ordering};
     let admission = Arc::new(Admission);
     let weak = Arc::downgrade(&admission);
-    let context = Context::cpu_with_resources(
+    let context = ExecutionContext::cpu_with_resources(
         CpuResources::process().unwrap().with_memory_limit(8),
         Some(admission),
     )
@@ -115,7 +117,7 @@ fn native_allocation_admission_budget_and_foreign_context_are_checked() {
         scope.host(&value)?;
         Ok(Host::new(()))
     }));
-    let other = Context::cpu().unwrap();
+    let other = ExecutionContext::cpu().unwrap();
     assert_eq!(
         foreign.initialize(&other).err().unwrap().phase(),
         Phase::Execution

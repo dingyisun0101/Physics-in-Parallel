@@ -67,3 +67,11 @@ retains its `CpuAllocation` in the context's resource lease, and owns observatio
 The optional external integration fixture demonstrates two resident transitions
 per independent host observation. It uses Workflow's verified artifact reader for
 recordings; no device handle is serialized as a checkpoint.
+
+
+The [domain API grammar](docs/ERGONOMICS.md) demonstrates `define`, `start`,
+`advance_to_iteration`, and typed `observe` calls through an independently usable
+consumer model. Its runnable example imports only our APIs. Expert compute owners
+use `ExecutionContext` (the former `Context`) and `Observation<Value>` for selected
+measurements without mandatory whole-value readback. Workflow's registered
+simulation facade provides the reusable execution and recording bridge.

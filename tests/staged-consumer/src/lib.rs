@@ -6,6 +6,10 @@ mod fixture;
 pub use fixture::{Increment, Precision, Series, SeriesSpec, Upload};
 mod step;
 pub use step::AddOne;
+mod simulation;
+pub use simulation::{
+    PreparedSeriesSimulation, RunningSeriesSimulation, SeriesSimulation, SeriesTotal, SeriesValues,
+};
 #[cfg(feature = "performance")]
 mod performance;
 #[cfg(feature = "performance")]
@@ -53,7 +57,7 @@ mod tests {
     /// Public lifecycle reaches a real kernel without running loaders during planning.
     #[test]
     fn phase1_public_cpu_path_is_deferred_and_reusable() {
-        use staged_compute::{Context, Definition, Host, Input};
+        use staged_compute::{Definition, ExecutionContext, Host, Input};
         use std::sync::{
             Arc,
             atomic::{AtomicUsize, Ordering},
@@ -65,7 +69,7 @@ mod tests {
             Ok(Host::new(vec![0.0_f64, -1.0, 2.0, 15.0]))
         }));
         let definition = source.then(crate::Upload::new(4)).then(crate::Increment);
-        let context = Context::cpu().unwrap();
+        let context = ExecutionContext::cpu().unwrap();
         let prepared = definition.prepare(&context).unwrap();
         assert_eq!(loads.load(Ordering::SeqCst), 0);
         assert_eq!(context.resident_bytes(), 0);
@@ -81,8 +85,8 @@ mod tests {
     /// A source/descriptor mismatch cannot return a partially initialized instance.
     #[test]
     fn phase1_initialization_failure_releases_allocations() {
-        use staged_compute::{Context, Definition, Host, Input, Phase};
-        let context = Context::cpu().unwrap();
+        use staged_compute::{Definition, ExecutionContext, Host, Input, Phase};
+        let context = ExecutionContext::cpu().unwrap();
         let definition =
             Definition::input(Input::owned(Host::new(vec![1.0_f64]))).then(crate::Upload::new(2));
         let failure = definition.initialize(&context).err().unwrap();

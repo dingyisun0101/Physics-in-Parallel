@@ -1,7 +1,7 @@
 //! External composition, representation and immutable-input integration cases.
 use crate::{Increment, Precision, Series, Upload};
 use staged_compute::{
-    Bindings, Context, Definition, Error, Host, Input, Operation, Phase, PrepareContext,
+    Bindings, Definition, Error, ExecutionContext, Host, Input, Operation, Phase, PrepareContext,
     PreparedOperation, Requirements, Result,
 };
 use std::sync::{
@@ -12,7 +12,7 @@ use std::sync::{
 /// A diamond graph initializes its shared source once and observes both branches.
 #[test]
 fn phase2_shared_branches_execute_in_both_precisions() {
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     for precision in [Precision::F32, Precision::F64] {
         for len in [0, 1, 7, 17] {
             let calls = Arc::new(AtomicUsize::new(0));
@@ -56,7 +56,7 @@ fn phase2_shared_branches_execute_in_both_precisions() {
 /// A representation selected at preparation changes actual arithmetic, not labels.
 #[test]
 fn phase2_precision_is_selected_once_at_launch() {
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     let definition = Definition::input(Input::owned(Host::new(vec![16_777_216.0_f64])))
         .then(Upload::new(1))
         .then(Increment);
@@ -73,7 +73,7 @@ fn phase2_precision_is_selected_once_at_launch() {
 /// Separate effectful definitions remain separate, even when their outputs match.
 #[test]
 fn phase2_distinct_initializers_are_not_structurally_merged() {
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     let calls = Arc::new(AtomicUsize::new(0));
     let make = || {
         let calls = Arc::clone(&calls);
@@ -93,7 +93,7 @@ fn phase2_distinct_initializers_are_not_structurally_merged() {
 /// Encoded bytes are retained immutably and decoded only inside initialization.
 #[test]
 fn phase2_deferred_decode_owns_its_input_and_rejects_malformed_data() {
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     let bytes: Arc<[u8]> = Arc::from(1.5_f64.to_le_bytes());
     let captured = Arc::clone(&bytes);
     let calls = Arc::new(AtomicUsize::new(0));
@@ -152,7 +152,7 @@ impl Operation<Host<Vec<f64>>> for Unsupported {
 /// Both requirement conflicts and unavailable lowering fail before source filling.
 #[test]
 fn phase2_capability_and_binding_failures_precede_materialization() {
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     let calls = Arc::new(AtomicUsize::new(0));
     let loads = Arc::clone(&calls);
     let definition = Definition::input(Input::deferred((), move |_| {

@@ -1,6 +1,6 @@
 use crate::{
-    Bindings, Context, Definition, KernelContext, PrepareContext, PreparedState, Requirements,
-    Result, StatefulInstance, Value,
+    Bindings, Definition, ExecutionContext, KernelContext, PrepareContext, PreparedState,
+    Requirements, Result, StatefulInstance, Value,
 };
 use std::sync::Arc;
 
@@ -85,11 +85,15 @@ impl<T: Value> Clone for StatefulDefinition<T> {
 
 impl<T: Value> StatefulDefinition<T> {
     /// Resolves initialization and transition requirements together exactly once.
-    pub fn prepare(&self, context: &Context) -> Result<PreparedState<T>> {
+    pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedState<T>> {
         self.prepare_with(context, Bindings::new())
     }
     /// Prepares a stateful executable with explicit owner-defined policies.
-    pub fn prepare_with(&self, context: &Context, bindings: Bindings) -> Result<PreparedState<T>> {
+    pub fn prepare_with(
+        &self,
+        context: &ExecutionContext,
+        bindings: Bindings,
+    ) -> Result<PreparedState<T>> {
         PreparedState::build(
             &self.definition,
             Arc::clone(&self.transition),
@@ -98,13 +102,13 @@ impl<T: Value> StatefulDefinition<T> {
         )
     }
     /// Prepares and initializes one independent stateful instance.
-    pub fn initialize(&self, context: &Context) -> Result<StatefulInstance<T>> {
+    pub fn initialize(&self, context: &ExecutionContext) -> Result<StatefulInstance<T>> {
         self.prepare(context)?.initialize()
     }
     /// Initializes with explicit policies selected at this final boundary.
     pub fn initialize_with(
         &self,
-        context: &Context,
+        context: &ExecutionContext,
         bindings: Bindings,
     ) -> Result<StatefulInstance<T>> {
         self.prepare_with(context, bindings)?.initialize()

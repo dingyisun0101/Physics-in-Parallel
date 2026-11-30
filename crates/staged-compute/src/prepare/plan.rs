@@ -1,6 +1,6 @@
 use crate::definition::{Erased, Node};
 use crate::{
-    Bindings, Context, CpuResources, Definition, Error, Instance, KernelContext, Phase,
+    Bindings, CpuResources, Definition, Error, ExecutionContext, Instance, KernelContext, Phase,
     Requirements, Result, Value,
 };
 use std::{
@@ -11,8 +11,8 @@ use std::{
 
 /// Immutable preparation facts; no value filling or kernel submission is allowed.
 pub struct PrepareContext<'a> {
-    /// Context whose capabilities and resources the definition is bound to.
-    context: &'a Context,
+    /// ExecutionContext whose capabilities and resources the definition is bound to.
+    context: &'a ExecutionContext,
     /// Policies resolved across every dependency before lowering starts.
     bindings: &'a Bindings,
 }
@@ -76,7 +76,7 @@ struct PlannedNode {
 /// Immutable plan shared safely across independent live instances.
 pub(crate) struct Graph {
     /// Backend and resource lifetime owner.
-    pub(crate) context: Context,
+    pub(crate) context: ExecutionContext,
     /// Immutable representation/configuration resolutions.
     bindings: Bindings,
     /// Stable dependency order; graph interpretation is confined to initialization.
@@ -104,7 +104,7 @@ impl<T: Value> Prepared<T> {
     /// Collects requirements, binds once and lowers in stable dependency order.
     pub(crate) fn build(
         definition: &Definition<T>,
-        context: &Context,
+        context: &ExecutionContext,
         explicit: Bindings,
     ) -> Result<Self> {
         Self::build_with(definition, context, explicit, |_| Ok(()))
@@ -113,7 +113,7 @@ impl<T: Value> Prepared<T> {
     /// Adds retained-transition constraints before any lowering or initialization.
     pub(crate) fn build_with(
         definition: &Definition<T>,
-        context: &Context,
+        context: &ExecutionContext,
         explicit: Bindings,
         additional: impl FnOnce(&mut Requirements) -> Result<()>,
     ) -> Result<Self> {

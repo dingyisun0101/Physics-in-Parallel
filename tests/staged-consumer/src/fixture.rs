@@ -12,9 +12,12 @@ use staged_compute::{
 };
 
 /// Fixture-owned representation choice; compute itself defines no numeric policy.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[cfg_attr(feature = "workflow", derive(serde::Deserialize))]
+#[cfg_attr(feature = "workflow", serde(rename_all = "lowercase"))]
 pub enum Precision {
     /// Native single-precision CubeCL kernel.
+    #[default]
     F32,
     /// Native double-precision CubeCL kernel.
     F64,

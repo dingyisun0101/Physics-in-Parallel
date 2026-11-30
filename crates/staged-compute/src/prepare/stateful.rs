@@ -1,5 +1,5 @@
 use crate::{
-    Bindings, Context, Definition, Error, Phase, Prepared, PreparedTransition, Result,
+    Bindings, Definition, Error, ExecutionContext, Phase, Prepared, PreparedTransition, Result,
     StatefulInstance, Transition, Value,
 };
 use std::sync::Arc;
@@ -29,7 +29,7 @@ impl<T: Value> PreparedState<T> {
     pub(crate) fn build(
         definition: &Definition<T>,
         transition: Arc<dyn Transition<T>>,
-        context: &Context,
+        context: &ExecutionContext,
         bindings: Bindings,
     ) -> Result<Self> {
         let name = transition.name().to_owned();

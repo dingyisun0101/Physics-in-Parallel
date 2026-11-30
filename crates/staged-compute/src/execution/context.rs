@@ -39,7 +39,7 @@ impl Drop for ScopeEntry {
 
 /// Execution environment selected once and retained by prepared/live objects.
 #[derive(Clone)]
-pub struct Context {
+pub struct ExecutionContext {
     /// Shared runtime, immutable resource grant and accounting owner.
     pub(crate) inner: Arc<Inner>,
 }
@@ -57,7 +57,7 @@ pub(crate) struct Inner {
     pub(crate) cpu: crate::backend::Cpu,
 }
 
-impl Context {
+impl ExecutionContext {
     /// Creates a standalone CPU context using the entire process-visible CPU set.
     ///
     /// The caller owns admission policy. No numerical operation runs here.

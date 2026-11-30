@@ -87,3 +87,14 @@ caller-owned and uncharged. Allocation metadata is outside payload accounting.
 Each allocation is counted once. Budgets exclude
 upstream alignment, allocator caches, host observations, JIT memory and stacks.
 They cannot establish a hard process-memory or physical-RAM bound.
+
+
+## Domain grammar and typed observation
+
+The resource-bound public environment is `ExecutionContext`. `Observation<Value>`
+evaluates a read-only measurement in its checked KernelContext and returns an owned,
+independent host result. Instance and StatefulInstance supply `observe_with`;
+whole-value `observe()` remains an explicit snapshot operation. Failed retained
+state rejects both routes. Mathematical owners expose meaningful model nouns and
+typed `observe(measurement)` calls; scientific clocks and representation defaults
+remain outside compute. See [the grammar](ERGONOMICS.md).

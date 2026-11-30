@@ -9,7 +9,7 @@ use std::sync::Arc;
 /// deliberately absent: a new initialized object must own a new allocation.
 /// The declared byte count covers owned numerical payload, not allocator overhead.
 pub struct HostAllocation<T> {
-    /// Context identity checked before operation-author access.
+    /// ExecutionContext identity checked before operation-author access.
     pub(crate) owner: usize,
     /// Owned CPU value; mutation uses an exclusive Rust borrow.
     pub(crate) value: T,

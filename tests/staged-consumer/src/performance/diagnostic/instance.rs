@@ -7,7 +7,7 @@ use super::{
     },
     options::{Mode, Options},
 };
-use staged_compute::{Context, StatefulInstance};
+use staged_compute::{ExecutionContext, StatefulInstance};
 use std::sync::Arc;
 
 /// One owned adapter; dispatch is outside every element loop.
@@ -50,7 +50,11 @@ impl Instance {
 pub(super) fn create(
     options: &Options,
     spec: Spec,
-) -> (Option<Context>, Vec<Instance>, Option<Arc<PreparedKernel>>) {
+) -> (
+    Option<ExecutionContext>,
+    Vec<Instance>,
+    Option<Arc<PreparedKernel>>,
+) {
     if matches!(options.mode, Mode::Native | Mode::NativePair) {
         rayon::ThreadPoolBuilder::new()
             .num_threads(std::thread::available_parallelism().unwrap().get())
@@ -69,7 +73,7 @@ pub(super) fn create(
             None,
         );
     }
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     // This is primitive-owner policy, independent of generic compute. The
     // Crossover qualification includes odd lengths and both scalar widths. A
     // byte grain keeps the per-array cache footprint consistent across types.

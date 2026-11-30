@@ -5,7 +5,7 @@ use super::{
 };
 use crate::Precision;
 use serde::Serialize;
-use staged_compute::Context;
+use staged_compute::ExecutionContext;
 use std::{hint::black_box, sync::Arc, time::Instant};
 
 /// Lifecycle and retained execution measurements for a single dtype/shape/law.
@@ -60,7 +60,7 @@ struct Report {
     launch_unit_limit: usize,
     /// Shared contiguous elements per independent CubeCL work unit.
     tile: usize,
-    /// Context/client creation, separate from per-case preparation.
+    /// ExecutionContext/client creation, separate from per-case preparation.
     context_creation_ns: f64,
     /// Process state before backend initialization.
     memory_before: Memory,
@@ -88,7 +88,7 @@ pub fn run_performance() {
     }
     let memory_before = Memory::now();
     let start = Instant::now();
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     let context_creation_ns = start.elapsed().as_secs_f64() * 1e9;
     let cpu_capacity = context.resources().capacity();
     let arguments: Vec<_> = std::env::args().collect();

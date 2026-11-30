@@ -1,4 +1,4 @@
-use crate::{Error, Instance, Phase, PreparedState, Result, Value};
+use crate::{Error, Instance, Observation, Phase, PreparedState, Result, Value};
 
 /// Independently owned retained state with checked transitions and observations.
 pub struct StatefulInstance<T: Value> {
@@ -63,6 +63,11 @@ impl<T: Value> StatefulInstance<T> {
     pub fn observe(&self) -> Result<T::Snapshot> {
         self.ensure_ready()?;
         self.initial.observe()
+    }
+    /// Evaluates a typed measurement only while retained state remains coherent.
+    pub fn observe_with<O: Observation<T>>(&self, observation: O) -> Result<O::Output> {
+        self.ensure_ready()?;
+        self.initial.observe_with(observation)
     }
     /// Returns successful completed transitions, never counting a failed call.
     pub fn completed_steps(&self) -> u64 {

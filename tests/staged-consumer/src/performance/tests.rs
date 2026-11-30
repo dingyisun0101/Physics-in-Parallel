@@ -6,13 +6,13 @@ use super::{
 use crate::Precision;
 use cubecl::prelude::*;
 use cubecl_environment::stream::Stream;
-use staged_compute::Context;
+use staged_compute::ExecutionContext;
 use std::sync::Arc;
 
 /// Scoped partitions preserve global edges, precision, ordering and independent outputs.
 #[test]
 fn pooled_native_lowering_matches_serial_at_partition_boundaries() {
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     for precision in [Precision::F32, Precision::F64] {
         for kind in [
             Kind::Add,
@@ -57,7 +57,7 @@ fn pooled_native_lowering_matches_serial_at_partition_boundaries() {
 /// Direct typed generation and deferred byte decoding implement the same initializer.
 #[test]
 fn generated_native_inputs_match_deferred_decoding_in_each_precision() {
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     for precision in [Precision::F32, Precision::F64] {
         for kind in [
             Kind::Add,
@@ -100,7 +100,7 @@ fn generated_native_inputs_match_deferred_decoding_in_each_precision() {
 /// Native lowerings share representation/order, independent state and payload leases.
 #[test]
 fn native_lowerings_match_all_laws_and_release_accounted_payload() {
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     for precision in [Precision::F32, Precision::F64] {
         for kind in [
             Kind::Add,
@@ -202,7 +202,7 @@ fn fusion_preserves_each_precision_rounding_order() {
                     kind,
                     workers: 1,
                 };
-                let context = Context::cpu().unwrap();
+                let context = ExecutionContext::cpu().unwrap();
                 let source_copy = Source {
                     a: source.a.clone(),
                     b: source.b.clone(),
@@ -295,7 +295,7 @@ fn simd_tails_periodic_edges_and_fusion_match_exactly() {
 /// Tuning is deferred, resolves one immutable plan policy, and shares no live state.
 #[test]
 fn tuning_and_fusion_preserve_independent_instances_and_payload_accounting() {
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     for precision in [Precision::F32, Precision::F64] {
         for kind in [Kind::Stencil, Kind::Chain, Kind::SeparateChain] {
             let spec = Spec {

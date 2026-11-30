@@ -1,6 +1,6 @@
 //! Scoped borrowing, unwinding, recursive execution and existing JIT coexistence.
 use cubecl::prelude::*;
-use staged_compute::{Context, Definition, Host, Input, Phase};
+use staged_compute::{Definition, ExecutionContext, Host, Input, Phase};
 use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},
@@ -9,7 +9,7 @@ use std::sync::{
 /// Borrowed mutable chunks are complete before the owning value is exposed.
 #[test]
 fn native_pool_finishes_borrowed_jobs_and_nested_scopes_inline() {
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     let definition = Definition::input(Input::deferred((), |scope| {
         let mut data = vec![0_usize; 97];
         scope.cpu_scope(|jobs| {
@@ -39,7 +39,7 @@ fn native_pool_finishes_borrowed_jobs_and_nested_scopes_inline() {
 #[test]
 fn native_pool_drains_panics_before_releasing_payload_and_admission() {
     for body_panic in [false, true] {
-        let context = Context::cpu().unwrap();
+        let context = ExecutionContext::cpu().unwrap();
         let completed = Arc::new(AtomicUsize::new(0));
         let output = Arc::clone(&completed);
         let definition = Definition::input(Input::deferred((), move |scope| {
@@ -87,7 +87,7 @@ fn native_pool_drains_panics_before_releasing_payload_and_admission() {
 /// A worker cannot wait recursively on its parent's compute arena.
 #[test]
 fn native_pool_workers_reject_recursive_compute_execution() {
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     let captured = context.clone();
     let definition = Definition::input(Input::deferred((), move |scope| {
         scope.cpu_scope(|jobs| {
@@ -122,7 +122,7 @@ fn native_pool_worker_panic_poison_is_reported_by_retained_instance() {
             }))
         }
     }
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     let mut instance = Definition::input(Input::owned(Host::new(0_u8)))
         .with_transition(Fail)
         .initialize(&context)
@@ -139,7 +139,7 @@ fn native_pool_worker_panic_poison_is_reported_by_retained_instance() {
 /// Native task bodies coexist with original barrier kernels in the same workers.
 #[test]
 fn native_pool_reuses_dispatcher_after_jit_barrier_work() {
-    let context = Context::cpu().unwrap();
+    let context = ExecutionContext::cpu().unwrap();
     for _ in 0..2 {
         let native = Definition::input(Input::deferred((), |scope| {
             let mut data = [0_usize; 32];
