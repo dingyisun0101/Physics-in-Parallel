@@ -49,7 +49,7 @@ impl TensorObservation {
         self.values.byte_len()
     }
     /// Borrows already observed native values only when their representation matches.
-    /// Sparse observations materialize an independent dense host cache on first slice access.
+    /// Sparse and compact observations materialize an independent dense host cache on first slice access.
     /// This checks the type once and never casts numerical values.
     pub fn native_values<R: crate::scalar::Representation>(&self) -> Result<&[R]> {
         self.values.native_values::<R>()

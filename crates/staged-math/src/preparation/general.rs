@@ -381,6 +381,37 @@ fn validate_bounds(
         bounds: crate::scalar::IntegerBounds,
     ) -> staged_compute::Result<()> {
         let values = storage.read::<R>(context)?;
+        #[cfg(all(feature = "tensor", feature = "cpu"))]
+        if let Some((support, canonical)) = values.canonical_full() {
+            // Every omitted entry has the identical canonical positive-zero value.
+            // Keep the first invalid logical coordinate even when that zero is invalid.
+            let zero = R::storage_default();
+            let mut invalid = support
+                .first_background()
+                .filter(|_| !zero.satisfies(&bounds))
+                .map(|entry| (entry, zero));
+            for (entry, value) in support.positions().zip(canonical.iter().copied()) {
+                if invalid.is_some_and(|(first, _)| entry >= first) {
+                    break;
+                }
+                if !value.satisfies(&bounds) {
+                    invalid = Some((entry, value));
+                    break;
+                }
+            }
+            return match invalid {
+                Some((entry, value)) => Err(failure(super::diagnostic::at_local_entry::<R>(
+                    Error::new(
+                        ErrorKind::Domain,
+                        format!("value {value:?} violates fixed lifetime bounds {bounds:?}"),
+                    ),
+                    "integer lifetime bounds validation",
+                    entry,
+                    &metadata.axes,
+                ))),
+                None => Ok(()),
+            };
+        }
         for entry in 0..values.len() {
             let value = values.get(entry);
             if !value.satisfies(&bounds) {

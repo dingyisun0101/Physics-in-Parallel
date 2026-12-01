@@ -1,0 +1,13 @@
+{
+  "scope": "compact diagonal/triangular CPU checkpoint; full math and downstream qualification remain incomplete",
+  "cpu_case_count": 301,
+  "cpu_command_count": 59,
+  "cuda_compiled_cpu_case_count": 10,
+  "scalar_cuda_without_tensor": "strict Clippy passed; no device execution",
+  "current_rust_and_manifest_sources_match_cpu_archive": true,
+  "checked_source_files": 262,
+  "packed_report": "../../packed/20261201T221509141545Z/report.json",
+  "inner_product_report": "../../inner-products/20261201T221719695039Z/report.json",
+  "frozen_assets": "all 19 verified before/after; no producer builds or reference replacement",
+  "remaining": "symmetric/antisymmetric storage, canonical-entry initializer, direct compact encoding, full storage/layout/destination/algebra performance and downstream qualification"
+}

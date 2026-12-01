@@ -39,7 +39,11 @@ pub(super) fn resolve(instructions: &mut [Instruction]) -> Result<()> {
             instructions[owner].storage
         } else {
             match &instructions[index].kind {
-                InstructionKind::Addition(left, _) => instructions[*left].storage,
+                InstructionKind::Addition(left, _) => crate::object::StorageRule::Input(0)
+                    .resolve(
+                        &[instructions[*left].storage],
+                        instructions[index].axes.len(),
+                    )?,
                 #[cfg(feature = "tensor")]
                 InstructionKind::View(source, _) => instructions[*source].storage,
                 InstructionKind::Primitive(operation, inputs) => operation.storage().resolve(
@@ -47,11 +51,17 @@ pub(super) fn resolve(instructions: &mut [Instruction]) -> Result<()> {
                         .iter()
                         .map(|input| instructions[*input].storage)
                         .collect::<Vec<_>>(),
+                    instructions[index].axes.len(),
                 )?,
                 _ => Storage::Dense,
             }
         };
         instructions[index].storage = storage;
+        // An alias can have any selected shape; its original owner's support is fixed.
+        #[cfg(feature = "tensor")]
+        if storage.is_packed() && owner == index {
+            crate::object::PackedLayout::new(storage, &instructions[index].axes)?;
+        }
     }
     Ok(())
 }

@@ -2,6 +2,7 @@
 #![doc = include_str!("../docs/TENSOR-PROOFS.md")]
 #![doc = include_str!("../docs/CONTAINER-PROOFS.md")]
 #![doc = include_str!("../docs/SPARSE-STORAGE.md")]
+#![doc = include_str!("../docs/PACKED-STORAGE.md")]
 #![doc = include_str!("../docs/FILLING-AND-METRICS.md")]
 #![doc = include_str!("../docs/INNER-PRODUCTS.md")]
 mod access;

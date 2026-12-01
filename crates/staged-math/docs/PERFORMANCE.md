@@ -1,9 +1,47 @@
 # Mathematical CPU and mixed-mode measurements
 
+## Compact matrix lifecycle
+
+The [predeclared ledger](../../../tests/staged-math-consumer/packed_ledger.json)
+and [current report](qualification/packed/20261201T221509141545Z/report.json)
+cover 12 diagonal profiles and 360 samples: f32/f64, 16/4,096/1,000,000 canonical
+entries, positive-zero and nonzero-one clone sources, six variants and five
+rotated trials. Initialization always creates canonical zeros. Clone sources
+have matching native values and cardinality; the nonzero sources initialize the
+entire canonical allocation before timing. Standard Vec and unchanged PiP
+DiagonalMatrix provide direct comparisons. Staged timing includes admission,
+fixed-binding lifecycle and complete owner drop. Definition construction,
+preparation and first initialization are recorded separately. No logical dense
+matrix is allocated for the staged diagonal.
+
+| Precision | Canonical entries | Staged zero initialization | Staged / PiP | Staged nonzero clone | Staged / PiP |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| f32 | 1,000,000 | 70.738 µs | 1.010× | 139.283 µs | 1.006× |
+| f64 | 1,000,000 | 154.760 µs | 1.004× | 280.243 µs | 1.005× |
+
+Large initialization is within 1.2% and nonzero cloning within 0.7% of PiP medians
+in this bounded run. This is not universal parity: zero-only cloning is
+1.90× (f32), 1.82× (f64) slower. The [original zero-only report](qualification/packed/20261201T215811229899Z/report.json)
+and [first expanded-fixture report](qualification/packed/20261201T220402000766Z/report.json)
+are retained. The gap depends on the numerical source fixture. Allocation/page
+backing and caching are plausible explanations, not separately measured facts;
+no algorithm change is claimed to eliminate it. Tiny staged clones take about
+0.43 µs, roughly 90× the direct PiP allocation/copy in the 16-entry cases. The
+report retains every size, source fixture, absolute time and sample range.
+
+Zero/identity initialization and unchanged full-owner copies touch canonical
+entries only. Full-owner integer lifetime validation checks canonical entries
+and one constant-background witness. A million-entry diagonal occupies 4 MB as
+f32 or 1 MB when bounds `0..=7` bind it to u8. These are resident payload sizes,
+not process RSS. Selected copies, casts and most arithmetic still traverse
+logical entries; specialized diagonal/triangular products, solves and complete
+structured performance qualification remain pending. This measurement launches
+no GPU work and makes no claim about those algorithms.
+
 ## Fused CPU inner products
 
 The [predeclared ledger](../../../tests/staged-math-consumer/inner_product_ledger.json)
-and [current report](qualification/inner-products/20261201T204554037584Z/report.json)
+and [current report](qualification/inner-products/20261201T221719695039Z/report.json)
 cover ten contiguous real profiles and 300 samples: f32/f64, 1 to 1,048,576
 entries, six variants, five rotated trials. Inputs are already initialized;
 staged result admission/ownership/drop is timed. Recipe construction, preparation
@@ -14,22 +52,22 @@ rebuilt or executed.
 
 | Precision | Entries | Staged new result | Staged / PiP | Staged / nalgebra |
 | --- | ---: | ---: | ---: | ---: |
-| f32 | 1 | 0.367 µs | 107.3× | 428.0× |
-| f64 | 1 | 0.364 µs | 128.9× | 425.3× |
-| f32 | 4,096 | 1.901 µs | 1.241× | 5.957× |
-| f64 | 4,096 | 1.911 µs | 1.247× | 3.891× |
-| f32 | 1,048,576 | 399.195 µs | 1.002× | 2.868× |
-| f64 | 1,048,576 | 409.262 µs | 1.003× | 1.576× |
+| f32 | 1 | 0.363 µs | 95.388× | 423.452× |
+| f64 | 1 | 0.362 µs | 127.166× | 422.226× |
+| f32 | 4,096 | 1.905 µs | 1.245× | 5.971× |
+| f64 | 4,096 | 1.924 µs | 1.255× | 3.930× |
+| f32 | 1,048,576 | 398.032 µs | 1.002× | 2.856× |
+| f64 | 1,048,576 | 410.464 µs | 1.010× | 1.533× |
 
-The four 262,144/million-entry profiles are within 0.7% of their PiP medians in
-this run. Million-entry supplied destinations take 399.612 µs (f32) and
-407.200 µs (f64). The corresponding staged new-result samples span
-398.817–399.572 µs and 403.625–411.611 µs. The raw report retains all variability,
-setup costs and the native checked comparison. Tiny owner/lifecycle overhead
-remains substantial in relative terms; neither absolute latency nor large-array
-parity removes that gap. The [earlier optimized run](qualification/inner-products/20261201T200203773678Z/report.json)
-is retained separately. The repeat follows report-identity diagnostic fixes;
-no successful numerical-loop checks or reassociation were added.
+The four 262,144/million-entry profiles are within 1.1% of their PiP medians in
+this run. Million-entry supplied destinations take 398.188 µs (f32) and 411.862 µs (f64). Corresponding new-result sample ranges are 397.938–398.113 µs (f32) and 407.289–420.019 µs (f64).
+Tiny lifecycle overhead and faster differently ordered nalgebra reductions remain
+visible. The [diagnostic checkpoint repeat](qualification/inner-products/20261201T204554037584Z/report.json),
+[intermediate storage repeat](qualification/inner-products/20261201T220055524956Z/report.json)
+and [earlier optimized run](qualification/inner-products/20261201T200203773678Z/report.json)
+are preserved. This repeat follows compact storage and result-role/bounds support;
+no successful dense numerical-loop reassociation or additional element checks
+were introduced.
 
 The [initial report](qualification/inner-products/20261201T195335439413Z/report.json)
 is retained: large pairings were about 4× slower than PiP and 3× slower than the

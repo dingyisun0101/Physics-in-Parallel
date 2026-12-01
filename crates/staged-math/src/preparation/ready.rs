@@ -12,8 +12,14 @@ pub(crate) fn unary(
     mut output: ObjectMetadata,
     operation: impl Primitive,
 ) -> Result<Instance<ResidentValue>> {
-    output.storage = operation.storage().resolve(&[input.storage])?;
+    output.storage = operation
+        .storage()
+        .resolve(&[input.storage], output.axes.len())?;
     output.integer_bounds = operation.integer_bounds(&[input.integer_bounds]);
+    #[cfg(feature = "tensor")]
+    if output.storage.is_packed() {
+        crate::object::PackedLayout::new(output.storage, &output.axes)?;
+    }
     if output
         .integer_bounds
         .is_some_and(|bounds| !bounds.fits_representation(output.representation))
@@ -49,11 +55,16 @@ pub(crate) fn binary(
             "ready operands have different representations; request an explicit conversion",
         ));
     }
-    output.storage = operation
-        .storage()
-        .resolve(&[left_metadata.storage, right_metadata.storage])?;
+    output.storage = operation.storage().resolve(
+        &[left_metadata.storage, right_metadata.storage],
+        output.axes.len(),
+    )?;
     output.integer_bounds =
         operation.integer_bounds(&[left_metadata.integer_bounds, right_metadata.integer_bounds]);
+    #[cfg(feature = "tensor")]
+    if output.storage.is_packed() {
+        crate::object::PackedLayout::new(output.storage, &output.axes)?;
+    }
     if output
         .integer_bounds
         .is_some_and(|bounds| !bounds.fits_representation(output.representation))

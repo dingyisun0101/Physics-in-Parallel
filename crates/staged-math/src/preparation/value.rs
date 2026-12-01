@@ -1,11 +1,11 @@
 use super::runtime::ResidentStorage;
-#[cfg(feature = "sparse")]
-mod sparse;
+#[cfg(feature = "tensor")]
+mod indexed;
 #[cfg(feature = "tensor")]
 mod traversal;
 use crate::{Error, ErrorKind, Result, domain::Axis, scalar::Representation};
-#[cfg(feature = "sparse")]
-use sparse::SparseSnapshot;
+#[cfg(feature = "tensor")]
+use indexed::IndexedSnapshot;
 use staged_compute::{Buffer, KernelContext, Value};
 use std::sync::Arc;
 
@@ -39,25 +39,25 @@ pub(crate) struct NativeSnapshot {
     pub(super) stored_entries: usize,
     /// Exact native payload size, independently of metadata and erased owner.
     pub(super) bytes: usize,
-    #[cfg(feature = "sparse")]
-    sparse: bool,
+    #[cfg(feature = "tensor")]
+    indexed: bool,
     /// Host slice caches belong to the observation, never to the resident budget.
-    #[cfg(feature = "sparse")]
+    #[cfg(feature = "tensor")]
     expanded_bytes: std::sync::atomic::AtomicUsize,
 }
 
 impl NativeSnapshot {
     /// Moves a typed observation into its consumer without cloning numerical data.
     pub(crate) fn into_values<R: Representation>(self) -> Result<Vec<R>> {
-        #[cfg(feature = "sparse")]
-        if self.sparse {
+        #[cfg(feature = "tensor")]
+        if self.indexed {
             return self
                 .values
-                .downcast::<SparseSnapshot<R>>()
+                .downcast::<IndexedSnapshot<R>>()
                 .map_err(|_| {
                     Error::new(
                         ErrorKind::Representation,
-                        "sparse snapshot representation mismatch",
+                        "indexed snapshot representation mismatch",
                     )
                 })?
                 .into_values();
@@ -77,9 +77,9 @@ impl NativeSnapshot {
         Self {
             #[cfg(feature = "tensor")]
             stored_entries: values.len(),
-            #[cfg(feature = "sparse")]
-            sparse: false,
-            #[cfg(feature = "sparse")]
+            #[cfg(feature = "tensor")]
+            indexed: false,
+            #[cfg(feature = "tensor")]
             expanded_bytes: std::sync::atomic::AtomicUsize::new(0),
             bytes: std::mem::size_of_val(values.as_slice()),
             values: Box::new(values),
@@ -108,21 +108,21 @@ pub(crate) struct NativeObservation {
 impl NativeSnapshot {
     /// Exact host payload size, distinct from resident allocations and metadata.
     pub(crate) fn byte_len(&self) -> usize {
-        #[cfg(feature = "sparse")]
+        #[cfg(feature = "tensor")]
         {
             self.bytes
                 + self
                     .expanded_bytes
                     .load(std::sync::atomic::Ordering::Relaxed)
         }
-        #[cfg(not(feature = "sparse"))]
+        #[cfg(not(feature = "tensor"))]
         self.bytes
     }
     /// Checks the container type once, without numerical conversion.
     pub(crate) fn native_values<R: Representation>(&self) -> Result<&[R]> {
-        #[cfg(feature = "sparse")]
-        if self.sparse {
-            let values=self.values.downcast_ref::<SparseSnapshot<R>>().ok_or_else(||Error::new(ErrorKind::Representation,"observation has a different bound representation; native access never casts"))?.values()?;
+        #[cfg(feature = "tensor")]
+        if self.indexed {
+            let values=self.values.downcast_ref::<IndexedSnapshot<R>>().ok_or_else(||Error::new(ErrorKind::Representation,"observation has a different bound representation; native access never casts"))?.values()?;
             self.expanded_bytes.store(
                 std::mem::size_of_val(values),
                 std::sync::atomic::Ordering::Relaxed,
@@ -158,37 +158,39 @@ impl Value for ResidentValue {
     }
 }
 
-#[cfg(feature = "sparse")]
+#[cfg(feature = "tensor")]
 impl NativeSnapshot {
     /// Retains independent indexed observations without logical dense materialization.
     #[cfg(feature = "cpu")]
-    pub(super) fn new_sparse<R: Representation>(entries: Vec<(usize, R)>, length: usize) -> Self {
+    pub(super) fn new_indexed<R: Representation>(entries: Vec<(usize, R)>, length: usize) -> Self {
         Self {
             stored_entries: entries.len(),
             bytes: std::mem::size_of_val(entries.as_slice()),
-            values: Box::new(SparseSnapshot::new(entries, length)),
-            sparse: true,
+            values: Box::new(IndexedSnapshot::new(entries, length)),
+            indexed: true,
             expanded_bytes: std::sync::atomic::AtomicUsize::new(0),
         }
     }
     /// Borrows exact native entries for compressed encoding, never forcing a dense cache.
-    pub(crate) fn sparse_entries<R: Representation>(&self) -> Result<Option<SparseEntries<'_, R>>> {
-        if !self.sparse {
+    pub(crate) fn indexed_entries<R: Representation>(
+        &self,
+    ) -> Result<Option<IndexedEntries<'_, R>>> {
+        if !self.indexed {
             return Ok(None);
         }
         let data = self
             .values
-            .downcast_ref::<SparseSnapshot<R>>()
+            .downcast_ref::<IndexedSnapshot<R>>()
             .ok_or_else(|| {
                 Error::new(
                     ErrorKind::Representation,
-                    "sparse observation representation mismatch",
+                    "indexed observation representation mismatch",
                 )
             })?;
         Ok(Some((&data.entries, data.length)))
     }
 }
 
-/// Borrowed sparse payload and its full logical cardinality; no dense expansion.
-#[cfg(feature = "sparse")]
-pub(crate) type SparseEntries<'a, R> = (&'a [(usize, R)], usize);
+/// Borrowed indexed payload and its full logical cardinality; no dense expansion.
+#[cfg(feature = "tensor")]
+pub(crate) type IndexedEntries<'a, R> = (&'a [(usize, R)], usize);

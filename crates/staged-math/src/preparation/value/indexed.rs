@@ -1,15 +1,15 @@
-//! Independent sparse observations can encode directly; a full native slice is
+//! Independent indexed observations can encode directly; a full native slice is
 //! materialized only when its consumer explicitly requests native_values.
 use crate::{Error, ErrorKind, Result, scalar::Representation};
 use std::sync::OnceLock;
 
 /// Owned logical-order entries, with an optional independent dense observation cache.
-pub(super) struct SparseSnapshot<R: Representation> {
+pub(super) struct IndexedSnapshot<R: Representation> {
     pub(super) entries: Vec<(usize, R)>,
     pub(super) length: usize,
     dense: OnceLock<Result<Vec<R>>>,
 }
-impl<R: Representation> SparseSnapshot<R> {
+impl<R: Representation> IndexedSnapshot<R> {
     #[cfg(feature = "cpu")]
     pub(super) fn new(entries: Vec<(usize, R)>, length: usize) -> Self {
         Self {

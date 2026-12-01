@@ -105,9 +105,12 @@ def main():
     cargo = ["cargo", "+1.97.0"]
     suites = sorted((ROOT / "tests/staged-math-consumer/tests").glob("*.rs"))
     commands = [
+        ("frozen-before", ["python3", "tests/migration/frozen.py", "--verify-only"], None),
         ("format", cargo + ["fmt", "-p", "staged-compute", "-p", "staged-math", "-p", "staged-math-consumer", "--check"], None),
         ("clippy", cargo + ["clippy", "--offline", "-p", "staged-math-consumer", "--features", "algorithms,serde,sparse", "--all-targets", "--", "-D", "warnings"], None),
         ("inner-product-benchmark-clippy", cargo + ["clippy", "--offline", "-p", "staged-math-consumer", "--features", "native-crates,serde", "--example", "inner_product_performance", "--", "-D", "warnings"], None),
+        ("packed-benchmark-clippy", cargo + ["clippy", "--offline", "-p", "staged-math-consumer", "--features", "performance,serde", "--example", "packed_performance", "--", "-D", "warnings"], None),
+        ("tensor-definitions-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "tensor", "--", "-D", "warnings"], None),
         ("algorithm-definitions-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "algorithms", "--", "-D", "warnings"], None),
         ("sparse-definitions-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "sparse", "--", "-D", "warnings"], None),
         ("deferred-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "deferred", "--", "-D", "warnings"], None),
@@ -121,11 +124,13 @@ def main():
     for path in suites:
         command = cargo + ["test", "--offline", "-p", "staged-math-consumer", "--features", "algorithms,serde,sparse", "--test", path.stem, "-j", "2"]
         commands.append((path.stem, command, path.stem))
+    commands.append(("packed-without-sparse", cargo + ["test", "--offline", "-p", "staged-math-consumer", "--no-default-features", "--features", "cpu", "--test", "packed", "-j", "2"], "packed"))
     commands.append(("scalar-only-cpu", cargo + ["test", "--offline", "-p", "staged-math-consumer", "--no-default-features", "--features", "scalar-cpu", "--test", "scalar_deferred", "-j", "2"], "scalar_deferred"))
     commands.append(("scalar-only-sources", cargo + ["test", "--offline", "-p", "staged-math-consumer", "--no-default-features", "--features", "scalar-cpu", "--test", "scalar_sources", "-j", "2"], "scalar_sources"))
     commands.append(("serde-definitions-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "serde", "--", "-D", "warnings"], None))
     commands.append(("documentation", cargo + ["test", "--offline", "-p", "staged-math", "--features", "algorithms,cpu,serde,sparse", "--doc", "-j", "2"], None))
     commands.append(("scalar-documentation", cargo + ["test", "--offline", "-p", "staged-math", "--no-default-features", "--doc", "-j", "2"], None))
+    commands.append(("frozen-after", ["python3", "tests/migration/frozen.py", "--verify-only"], None))
     results, cleanup, incremental_cleanup = [], [], []
     free_before = shutil.disk_usage(ROOT).free
     baseline_before = digest(ROOT / "tests/migration/baselines/manifest.json")

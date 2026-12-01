@@ -5141,10 +5141,15 @@
     },
     "tensor/enum.Storage.html": {
       "chapter": "4. Mathematical indices and borrowed views",
-      "declaration": "pub enum Storage { Dense, Sparse, }",
+      "declaration": "pub enum Storage { Dense, Sparse, Diagonal, UpperTriangular, StrictUpperTriangular, LowerTriangular, StrictLowerTriangular, }",
       "fields_and_variants": [
         "variant.Dense",
-        "variant.Sparse"
+        "variant.Diagonal",
+        "variant.LowerTriangular",
+        "variant.Sparse",
+        "variant.StrictLowerTriangular",
+        "variant.StrictUpperTriangular",
+        "variant.UpperTriangular"
       ],
       "methods": {
         "method.clone": [

@@ -29,6 +29,22 @@ pub(crate) struct ResidentStorage {
 }
 
 impl ResidentStorage {
+    /// Recognizes an unchanged compact support before a copy can visit implicit zeros.
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    pub(super) fn copy_canonical<R: crate::scalar::Representation>(
+        &self,
+        context: &KernelContext<'_>,
+        axes: &[crate::domain::Axis],
+        storage: crate::object::Storage,
+    ) -> Option<staged_compute::Result<Self>> {
+        if !storage.is_packed() {
+            return None;
+        }
+        let payload: &dyn std::any::Any = self.payload.as_ref();
+        payload
+            .downcast_ref::<super::packed::PackedValue<R>>()?
+            .copy_canonical(context, axes, storage)
+    }
     /// Internal shared handle, confined to a single exclusively owned retained state.
     pub(super) fn alias(&self) -> Self {
         Self {
@@ -111,6 +127,21 @@ impl ResidentStorage {
             return Ok(ReadValues {
                 data: ReadData::Sparse(context.host(owner)?.read().map_err(|_| {
                     staged_compute::Error::new(Phase::Execution, "sparse storage lock was poisoned")
+                })?),
+                layout: Some(layout),
+            });
+        }
+        #[cfg(feature = "tensor")]
+        if let Some((owner, layout)) = self.payload.packed_read()
+            && let Some(owner) =
+                owner.downcast_ref::<Arc<HostAllocation<RwLock<super::packed::PackedData<R>>>>>()
+        {
+            return Ok(ReadValues {
+                data: ReadData::Packed(context.host(owner)?.read().map_err(|_| {
+                    staged_compute::Error::new(
+                        Phase::Execution,
+                        "compact storage lock was poisoned",
+                    )
                 })?),
                 layout: Some(layout),
             });
@@ -232,6 +263,10 @@ impl ResidentStorage {
             if let Some(target) = any.downcast_ref::<super::sparse::SparseValue<R>>() {
                 return target.copy_values(context, &values);
             }
+            #[cfg(feature = "tensor")]
+            if let Some(target) = any.downcast_ref::<super::packed::PackedValue<R>>() {
+                return target.copy_values(context, &values);
+            }
             drop(values);
             let _workspace = context.allocate_host(
                 source
@@ -275,7 +310,7 @@ impl ResidentStorage {
         )))
     }
     /// Erases one typed backend owner, retaining no per-entry dynamic dispatch.
-    #[cfg(any(feature = "cuda", all(feature = "sparse", feature = "cpu")))]
+    #[cfg(any(feature = "cuda", all(feature = "tensor", feature = "cpu")))]
     pub(super) fn from_payload(payload: impl Payload + 'static) -> Self {
         Self {
             payload: Box::new(payload),
@@ -312,6 +347,11 @@ pub(super) trait Payload: std::any::Any + Send + Sync {
     /// Optional typed sparse borrow; absence never triggers a dense readback.
     #[cfg(feature = "sparse")]
     fn sparse_read(&self) -> Option<(&dyn std::any::Any, &Layout)> {
+        None
+    }
+    /// Optional typed compact borrow; kernels see implicit zeros without dense expansion.
+    #[cfg(feature = "tensor")]
+    fn packed_read(&self) -> Option<(&dyn std::any::Any, &Layout)> {
         None
     }
     /// Preserves allocation identity without exposing a second public mutable owner.
@@ -860,17 +900,15 @@ pub(super) fn evaluate<R: Element>(
     })
 }
 
-/// Native source lowering preserves an explicitly selected sparse format.
+/// Native source lowering preserves explicitly selected compact or sparse storage.
 pub(super) fn evaluate_source<R: Element>(
     context: &KernelContext<'_>,
     program: &Program<R>,
     storage: crate::object::Storage,
 ) -> staged_compute::Result<ResidentStorage> {
-    #[cfg(feature = "sparse")]
-    if storage == crate::object::Storage::Sparse {
+    if storage != crate::object::Storage::Dense {
         let instruction = &program.instructions[0];
-        return super::sparse::produce::<R>(context, &instruction.axes, |output| {
-            use super::output::OutputEntries as _;
+        return produce_native!(R, context, storage, &instruction.axes, |output| {
             match &instruction.kind {
                 CompiledKind::Constant { token, value } => {
                     let value = value
@@ -891,7 +929,7 @@ pub(super) fn evaluate_source<R: Element>(
                             numerical_error(at_entry::<R>(
                                 error,
                                 instruction.object,
-                                "sparse native initialization",
+                                "native initialization",
                                 entry,
                                 &instruction.axes,
                             ))
@@ -902,7 +940,7 @@ pub(super) fn evaluate_source<R: Element>(
                 _ => {
                     return Err(staged_compute::Error::new(
                         Phase::Preparation,
-                        "sparse source kernel received an operation",
+                        "compressed source kernel received an operation",
                     ));
                 }
             }
@@ -1021,6 +1059,8 @@ pub(crate) struct ReadValues<'a, R: crate::scalar::Representation> {
     layout: Option<&'a Layout>,
 }
 enum ReadData<'a, R> {
+    #[cfg(feature = "tensor")]
+    Packed(RwLockReadGuard<'a, super::packed::PackedData<R>>),
     #[cfg(feature = "sparse")]
     Sparse(RwLockReadGuard<'a, super::sparse::SparseData<R>>),
     Borrowed(RwLockReadGuard<'a, Vec<R>>),
@@ -1031,6 +1071,18 @@ enum ReadData<'a, R> {
     },
 }
 impl<R: crate::scalar::Representation> ReadValues<'_, R> {
+    /// Exposes only a complete identity-order compact borrow to invariant validators.
+    /// Selected/permuted subsets retain their ordinary logical traversal.
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    pub(super) fn canonical_full(&self) -> Option<(crate::object::PackedLayout, &[R])> {
+        let ReadData::Packed(data) = &self.data else {
+            return None;
+        };
+        if self.layout?.contiguous_range() != Some(0..data.support.logical_len()) {
+            return None;
+        }
+        Some((data.support, &data.values))
+    }
     /// Sequential logical traversal retains the prepared address cursor.
     pub(crate) fn iter(&self) -> impl ExactSizeIterator<Item = R> + '_ {
         let positions = self
@@ -1045,6 +1097,8 @@ impl<R: crate::scalar::Representation> ReadValues<'_, R> {
             return layout.len();
         }
         match &self.data {
+            #[cfg(feature = "tensor")]
+            ReadData::Packed(_) => unreachable!("compact reads always have a layout"),
             ReadData::Borrowed(values) => values.len(),
             ReadData::Owned { values, .. } => values.len(),
             #[cfg(feature = "sparse")]
@@ -1054,6 +1108,8 @@ impl<R: crate::scalar::Representation> ReadValues<'_, R> {
     #[inline]
     fn physical(&self, position: usize) -> R {
         match &self.data {
+            #[cfg(feature = "tensor")]
+            ReadData::Packed(data) => data.get(position),
             ReadData::Borrowed(values) => values[position],
             ReadData::Owned { values, .. } => values[position],
             #[cfg(feature = "sparse")]
@@ -1073,6 +1129,8 @@ impl<R: crate::scalar::Representation> ReadValues<'_, R> {
     /// Dense kernels obtain their original native slice outside the entry loop.
     pub(crate) fn contiguous(&self) -> Option<&[R]> {
         let values = match &self.data {
+            #[cfg(feature = "tensor")]
+            ReadData::Packed(_) => return None,
             ReadData::Borrowed(values) => values.as_slice(),
             ReadData::Owned { values, .. } => values.as_slice(),
             #[cfg(feature = "sparse")]

@@ -207,7 +207,7 @@ impl<R: Representation> SparseValue<R> {
             }));
         }
         entries.sort_unstable_by_key(|(ordinal, _)| *ordinal);
-        Ok(NativeSnapshot::new_sparse(entries, layout.len()))
+        Ok(NativeSnapshot::new_indexed(entries, layout.len()))
     }
     /// Builds the complete replacement before the first numerical mutation.
     #[cfg(feature = "cpu")]

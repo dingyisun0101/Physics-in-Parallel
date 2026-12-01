@@ -16,5 +16,7 @@ mod primitive;
 mod storage;
 pub(crate) use definition::{ObjectDefinition, ObjectExpression};
 pub(crate) use primitive::{BindingRelation, PreparedPrimitive, Primitive, PrimitiveNode};
+#[cfg(feature = "tensor")]
+pub(crate) use storage::PackedLayout;
 pub use storage::Storage;
 pub(crate) use storage::StorageRule;

@@ -495,21 +495,29 @@ subspaces require reconstruction/subspace checks, rather than entrywise eigenvec
 comparisons. Current broader accuracy/layout/performance gaps stay explicit in
 the coverage ledger.
 
+Compact matrix storage uses the same `Matrix` and two-axis `Tensor` owners.
+`with_storage(Storage::Diagonal)`, `UpperTriangular`, `StrictUpperTriangular`,
+`LowerTriangular` and `StrictLowerTriangular` select canonical support before
+initialization, independently of type. The [compact-storage lesson](PACKED-STORAGE.md)
+explains rectangular shapes, forced zeros, checked writes and explicit general
+results. These formats need `tensor` and `cpu`, without `sparse`. Symmetric and
+antisymmetric formats and direct compact persistence remain pending.
+
 ## 9. Observation, sparse traversal and persistence
 
 An observation is independent host data. `observe`, selected `view(...).observe`
 and `observe_element` request coherent values; `native_value` / `native_values`
 check the actual representation once and never cast. `byte_len` counts owned
 numerical host payload, not the resident compute grant or every metadata byte.
-An explicit full native slice on a sparse observation materializes a dense cache.
+An explicit full native slice on a sparse or compact observation materializes a dense cache.
 Use the sparse traversal methods to keep compression.
 
 `stored_entry_count`, `for_each_stored_entry::<R>` and `stored_entries::<R>` work
 on Tensor/Matrix/Vector observations. The visitor receives mathematical indices
 in axis order. It may stop with an error; earlier application side effects remain.
 Collected `StoredEntry<R>` exposes `indices()` and `native_value()`. Dense zeros
-are visited; sparse implicit defaults are omitted, and explicit signed zeros
-remain. Stored count is therefore not nonzero count. Empty and order-zero objects
+and compact canonical zeros are visited; implicit backgrounds are omitted, and
+explicit signed zeros remain. Stored count is therefore not nonzero count. Empty and order-zero objects
 follow their mathematical cardinality. See the runnable
 [sparse guide](SPARSE-STORAGE.md), including billion-entry logical shapes without
 dense observation expansion.
@@ -519,7 +527,8 @@ source representation, axes, integer requirements and raw bytes in `EncodedObjec
 Its `schema_version`, `source_representation`, `byte_order`, `axes`,
 `integer_bounds`, `encoded_bytes` and `is_sparse` access metadata without decoding.
 `from_parts` / `from_sparse_parts` validate raw records; version constants identify
-dense schema 1 and sparse schema 2. `SourceRepresentation::domain_name` and
+dense schema 1 and sparse schema 2. Compact encoding reports an explicit error;
+convert storage before selecting one of these existing formats. `SourceRepresentation::domain_name` and
 `element_bytes` interpret source format metadata; pointer widths are explicit.
 `EncodedRepresentation` supplies native `ELEMENT_BYTES`, `encode_element` and
 `decode_element` for approved source types.

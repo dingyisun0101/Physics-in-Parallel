@@ -9,7 +9,7 @@ pub(super) struct Layout {
     /// Position of the first selected value in the owning allocation.
     base: usize,
     /// Original physical coordinates permit sparse aliases to invert their mapping.
-    #[cfg(feature = "sparse")]
+    #[cfg(feature = "tensor")]
     owner_lengths: Vec<usize>,
     /// Logical result lengths in declared order.
     lengths: Vec<usize>,
@@ -44,7 +44,7 @@ impl Layout {
     pub(super) fn permuted(&self, order: &[usize]) -> Self {
         Self {
             base: self.base,
-            #[cfg(feature = "sparse")]
+            #[cfg(feature = "tensor")]
             owner_lengths: self.owner_lengths.clone(),
             regions: self.regions.clone(),
             arguments: order.iter().map(|axis| self.arguments[*axis]).collect(),
@@ -60,7 +60,7 @@ impl Layout {
         if lengths.contains(&0) {
             return Self {
                 base: 0,
-                #[cfg(feature = "sparse")]
+                #[cfg(feature = "tensor")]
                 owner_lengths: lengths.clone(),
                 regions: lengths
                     .iter()
@@ -81,7 +81,7 @@ impl Layout {
         }
         Self {
             base: 0,
-            #[cfg(feature = "sparse")]
+            #[cfg(feature = "tensor")]
             owner_lengths: lengths.clone(),
             regions: lengths
                 .iter()
@@ -177,7 +177,7 @@ impl Layout {
         }
         Self {
             base,
-            #[cfg(feature = "sparse")]
+            #[cfg(feature = "tensor")]
             owner_lengths: self.owner_lengths.clone(),
             regions,
             arguments,
@@ -213,7 +213,7 @@ impl Layout {
                 .all(|(a, b)| a.overlaps(b))
     }
     /// Inverts a regular alias without enumerating its logical entries.
-    #[cfg(all(feature = "sparse", feature = "cpu"))]
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
     pub(super) fn ordinal(&self, mut position: usize) -> Option<usize> {
         if self.length == 0 {
             return None;

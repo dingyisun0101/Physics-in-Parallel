@@ -5,6 +5,27 @@ not completion of the [full plan](../../../docs/STAGED-MATH-IMPLEMENTATION.md).
 
 ## Active completion round
 
+The compact-storage checkpoint passes [301 CPU/documentation cases](qualification/algebra/20261201T221231182049Z/report.json)
+across 59 commands, including 68 combined and 25 scalar-only rustdoc cases
+(feature runs overlap), strict Clippy, the current public-API inventory, feature
+and layer checks, finite legacy mapping and all 19 unchanged frozen assets.
+[CUDA-compiled CPU-only checks](qualification/algebra/20261201T221231182049Z/supplementary-packed-cuda-cpu.json)
+pass strict all-target Clippy, nine compact-storage tests and the CPU-mode guard;
+[scalar CUDA compilation without Tensor](qualification/algebra/20261201T221231182049Z/scalar-cuda-independent.json)
+also passes. No GPU device work was launched. The combined qualification and
+measurement scope enforced 8 CPU equivalents and 8 GiB RAM, peaked at 7.00 GiB,
+and recorded soft reclaim without hard-limit or OOM events. Exact records,
+cleanup proofs, archives and all focused development failures are retained.
+
+The [compact lifecycle run](qualification/packed/20261201T221509141545Z/report.json)
+retains 12 profiles and 360 samples. Million-entry zero initialization is within
+1.2% and nonzero-source copying within 0.7% of PiP medians; zero-only copying
+remains 1.8–1.9× slower and tiny ownership overhead remains explicit. The
+[dense inner-product repeat](qualification/inner-products/20261201T221719695039Z/report.json)
+retains ten profiles and 300 samples, with four large profiles within 1.1% of
+PiP medians. All source fingerprints stayed unchanged during these runs. These
+measurements do not qualify the full structured algebra or downstream milestone.
+
 The diagnostic checkpoint passes [282 CPU/documentation cases](qualification/algebra/20261201T204339083618Z/report.json),
 strict Clippy, all-feature public signature auditing, feature/layer checks and
 verification of all 19 frozen assets. The [repeated bounded inner-product run](qualification/inner-products/20261201T204554037584Z/report.json)
@@ -42,6 +63,22 @@ public documentation audit are implemented in this checkpoint. The
 approved optional internal nalgebra 0.35.0 CPU dependency is now enabled only by
 `algorithms`; default scalar use retains its independent dependency graph.
 The current work adds:
+
+- Compact diagonal, upper/lower triangular and strict triangular storage through
+  the existing Matrix/Tensor API, independently of all 17 native representations.
+  One canonical support/address contract validates owners, rectangular/empty forms,
+  whole/selected/retained writes and explicit storage changes. Full-owner copies
+  touch stored entries only. Integer lifetime checks use canonical values and one
+  background witness, preserving the first failing coordinate; a million-entry
+  diagonal with bounds `0..=7` binds to u8 and 1 MB. Scalar/vector results from
+  matrix borrows receive storage valid for their own role without rebinding the
+  source or casting its numbers. The [runnable lesson](PACKED-STORAGE.md) and
+  current tutorial/index describe support rules and explicit error cases.
+  Symmetric/antisymmetric formats, canonical-entry initializer composition,
+  compact wire encoding and specialized/fully qualified algebra remain pending.
+  The finite 195-declaration map now has 89 mapped, 7 partial, 56 pending and
+  43 semantic rows; the five structured forms remain partial rather than being
+  presented as complete inherited API support.
 
 - Report-accurate general-operation diagnostics: primitive kernels supply local
   mathematical coordinates while the graph supplies its actual object ordinal

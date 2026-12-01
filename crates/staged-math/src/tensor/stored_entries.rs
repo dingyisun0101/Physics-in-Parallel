@@ -22,14 +22,14 @@ impl<R: Representation> StoredEntry<R> {
 }
 
 impl TensorObservation {
-    /// Counts stored entries: every dense value, or only explicit sparse entries.
+    /// Counts dense entries, explicit sparse entries or selected compact canonical entries.
     /// This is not a count of mathematically nonzero values; signed zero may be stored.
     pub fn stored_entry_count(&self) -> usize {
         self.values.stored_entry_count()
     }
 
     /// Visits stored entries in logical order, using one reusable coordinate buffer.
-    /// Dense zeros are included; implicit sparse defaults are omitted. The native
+    /// Dense and compact canonical zeros are included; implicit backgrounds are omitted. The native
     /// representation must match before the first callback. A callback error stops
     /// traversal; earlier callback side effects are not rolled back. No dense sparse
     /// cache, resident mutation or representation conversion is performed.

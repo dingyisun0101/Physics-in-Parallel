@@ -169,7 +169,8 @@ Source SHA-256: `4835038e4e633e8736537af8918c5411530114fbe60bfafe2ad71ea2b0d0c25
 These declarations include methods inherited by the publicly exported structured
 matrix aliases and concrete-backend-only methods retained here for reference.
 Structured representation invariants, canonical-entry filling and preservation
-are pending. Ordinary dense/sparse Matrix equivalents do not satisfy that gap.
+are partially implemented for diagonal/triangular storage; symmetric/antisymmetric storage
+and the complete inherited operation/initializer/performance qualification remain pending.
 
 | Legacy declaration | Disposition | New meaning | Evidence and remaining difference |
 | --- | --- | --- | --- |
@@ -237,13 +238,13 @@ Source SHA-256: `326c6c4ac9a66bb0dd3d700bcd510be5df3673c086f9ce4b678eb51fc8c97bb
 
 | Legacy type | Disposition | Required behavior |
 | --- | --- | --- |
-| [`DiagonalMatrix`:50](../src/math/tensor/rank_2/matrix/structured.rs#L50) | pending | Compact canonical entries, mathematical invariants, checked writes and explicit general-matrix results when structure is not preserved. |
-| [`SymmetricMatrix`:51](../src/math/tensor/rank_2/matrix/structured.rs#L51) | pending | Compact canonical entries, mathematical invariants, checked writes and explicit general-matrix results when structure is not preserved. |
-| [`AntiSymmetricMatrix`:52](../src/math/tensor/rank_2/matrix/structured.rs#L52) | pending | Compact canonical entries, mathematical invariants, checked writes and explicit general-matrix results when structure is not preserved. |
-| [`UpperTriangularMatrix`:53](../src/math/tensor/rank_2/matrix/structured.rs#L53) | pending | Compact canonical entries, mathematical invariants, checked writes and explicit general-matrix results when structure is not preserved. |
-| [`StrictUpperTriangularMatrix`:54](../src/math/tensor/rank_2/matrix/structured.rs#L54) | pending | Compact canonical entries, mathematical invariants, checked writes and explicit general-matrix results when structure is not preserved. |
-| [`LowerTriangularMatrix`:55](../src/math/tensor/rank_2/matrix/structured.rs#L55) | pending | Compact canonical entries, mathematical invariants, checked writes and explicit general-matrix results when structure is not preserved. |
-| [`StrictLowerTriangularMatrix`:56](../src/math/tensor/rank_2/matrix/structured.rs#L56) | pending | Compact canonical entries, mathematical invariants, checked writes and explicit general-matrix results when structure is not preserved. |
+| [`DiagonalMatrix`:50](../src/math/tensor/rank_2/matrix/structured.rs#L50) | partial | Storage::Diagonal / UpperTriangular / StrictUpperTriangular / LowerTriangular / StrictLowerTriangular on the common Matrix API; packed.rs covers all 17 representations, compact allocation, checked writes, views, copies and ordinary products. Canonical-entry initialization, specialized algebra, direct persistence and complete performance qualification remain pending. |
+| [`SymmetricMatrix`:51](../src/math/tensor/rank_2/matrix/structured.rs#L51) | pending | Reflected canonical entries require additional alias, initialization and checked-write invariants; not implemented. |
+| [`AntiSymmetricMatrix`:52](../src/math/tensor/rank_2/matrix/structured.rs#L52) | pending | Reflected canonical entries require additional alias, initialization and checked-write invariants; not implemented. |
+| [`UpperTriangularMatrix`:53](../src/math/tensor/rank_2/matrix/structured.rs#L53) | partial | Storage::Diagonal / UpperTriangular / StrictUpperTriangular / LowerTriangular / StrictLowerTriangular on the common Matrix API; packed.rs covers all 17 representations, compact allocation, checked writes, views, copies and ordinary products. Canonical-entry initialization, specialized algebra, direct persistence and complete performance qualification remain pending. |
+| [`StrictUpperTriangularMatrix`:54](../src/math/tensor/rank_2/matrix/structured.rs#L54) | partial | Storage::Diagonal / UpperTriangular / StrictUpperTriangular / LowerTriangular / StrictLowerTriangular on the common Matrix API; packed.rs covers all 17 representations, compact allocation, checked writes, views, copies and ordinary products. Canonical-entry initialization, specialized algebra, direct persistence and complete performance qualification remain pending. |
+| [`LowerTriangularMatrix`:55](../src/math/tensor/rank_2/matrix/structured.rs#L55) | partial | Storage::Diagonal / UpperTriangular / StrictUpperTriangular / LowerTriangular / StrictLowerTriangular on the common Matrix API; packed.rs covers all 17 representations, compact allocation, checked writes, views, copies and ordinary products. Canonical-entry initialization, specialized algebra, direct persistence and complete performance qualification remain pending. |
+| [`StrictLowerTriangularMatrix`:56](../src/math/tensor/rank_2/matrix/structured.rs#L56) | partial | Storage::Diagonal / UpperTriangular / StrictUpperTriangular / LowerTriangular / StrictLowerTriangular on the common Matrix API; packed.rs covers all 17 representations, compact allocation, checked writes, views, copies and ordinary products. Canonical-entry initialization, specialized algebra, direct persistence and complete performance qualification remain pending. |
 
 ## Public random-fill capability
 
@@ -280,7 +281,7 @@ included because their inherited methods remain externally callable.
 
 ## Audit gate
 
-Declarations and aliases: **195**; mapped: 89, partial: 2, pending: 61, semantic: 43.
+Declarations and aliases: **195**; mapped: 89, partial: 7, pending: 56, semantic: 43.
 
 Run `python3 tests/migration/audit_math_surface.py` to check that every current
 declaration and reviewed source hash still matches this map. Updating it requires

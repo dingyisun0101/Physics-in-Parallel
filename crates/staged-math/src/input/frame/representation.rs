@@ -27,9 +27,9 @@ pub enum SourceRepresentation {
     F32,
     /// Native f64 encoding with 8 bytes per element.
     F64,
-    /// Native ComplexValue<f32> encoding with 8 bytes per element.
+    /// Native `ComplexValue<f32>` encoding with 8 bytes per element.
     Complex32,
-    /// Native ComplexValue<f64> encoding with 16 bytes per element.
+    /// Native `ComplexValue<f64>` encoding with 16 bytes per element.
     Complex64,
     /// Native bool encoding with 1 bytes per element.
     Boolean,

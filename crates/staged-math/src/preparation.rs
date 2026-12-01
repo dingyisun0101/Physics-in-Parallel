@@ -16,6 +16,8 @@ pub(crate) use inner_product::InnerProduct;
 #[cfg(feature = "tensor")]
 pub(crate) use progression::ArithmeticProgression;
 mod constants;
+#[cfg(feature = "tensor")]
+mod packed;
 #[cfg(feature = "sparse")]
 mod sparse;
 #[cfg(feature = "algorithms")]

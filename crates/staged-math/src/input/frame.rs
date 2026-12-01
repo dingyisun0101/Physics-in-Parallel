@@ -298,13 +298,20 @@ pub(crate) fn encode(
     metadata: &crate::preparation::value::ObjectMetadata,
     order: ByteOrder,
 ) -> Result<EncodedObject> {
+    #[cfg(feature = "tensor")]
+    if metadata.storage.is_packed() {
+        return Err(Error::new(
+            ErrorKind::Unsupported,
+            "compact matrix encoding is not implemented; explicitly clone into dense or sparse storage before encoding",
+        ));
+    }
     fn typed<R: EncodedRepresentation>(
         values: &crate::preparation::value::NativeSnapshot,
         metadata: &crate::preparation::value::ObjectMetadata,
         order: ByteOrder,
     ) -> Result<EncodedObject> {
         #[cfg(feature = "sparse")]
-        if let Some((entries, _)) = values.sparse_entries::<R>()? {
+        if let Some((entries, _)) = values.indexed_entries::<R>()? {
             let record = R::ELEMENT_BYTES + 8;
             let length = entries.len().checked_mul(record).ok_or_else(|| {
                 Error::new(ErrorKind::Overflow, "compressed output byte count overflow")

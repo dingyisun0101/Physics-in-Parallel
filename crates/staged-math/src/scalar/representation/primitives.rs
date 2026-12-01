@@ -9,10 +9,10 @@ pub(in crate::scalar) mod sealed {
     /// Implemented only for supported concrete representations.
     pub trait Sealed {
         /// Canonical positive-zero or false background for optional sparse storage.
-        #[cfg(feature = "sparse")]
+        #[cfg(feature = "tensor")]
         fn storage_default() -> Self;
         /// Signed floating zeros remain explicit entries.
-        #[cfg(feature = "sparse")]
+        #[cfg(feature = "tensor")]
         fn is_storage_default(&self) -> bool;
     }
 }
@@ -138,8 +138,8 @@ fn overflow<T>(result: Option<T>, operation: &'static str) -> Result<T> {
 macro_rules! integer {
     ($($representation:ty),* $(,)?) => {$(
         impl sealed::Sealed for $representation {
-            #[cfg(feature="sparse")] fn storage_default()->Self { 0 }
-            #[cfg(feature="sparse")] fn is_storage_default(&self)->bool { *self == 0 }
+            #[cfg(feature="tensor")] fn storage_default()->Self { 0 }
+            #[cfg(feature="tensor")] fn is_storage_default(&self)->bool { *self == 0 }
         }
         impl Representation for $representation {
             type Domain = Integer;
@@ -193,8 +193,8 @@ integer!(
 macro_rules! real {
     ($($representation:ty),* $(,)?) => {$(
         impl sealed::Sealed for $representation {
-            #[cfg(feature="sparse")] fn storage_default()->Self { 0.0 }
-            #[cfg(feature="sparse")] fn is_storage_default(&self)->bool { self.to_bits() == 0 }
+            #[cfg(feature="tensor")] fn storage_default()->Self { 0.0 }
+            #[cfg(feature="tensor")] fn is_storage_default(&self)->bool { self.to_bits() == 0 }
         }
         impl Representation for $representation {
             type Domain = Real;
@@ -251,11 +251,11 @@ macro_rules! real {
 }
 real!(f32, f64);
 impl sealed::Sealed for bool {
-    #[cfg(feature = "sparse")]
+    #[cfg(feature = "tensor")]
     fn storage_default() -> Self {
         false
     }
-    #[cfg(feature = "sparse")]
+    #[cfg(feature = "tensor")]
     fn is_storage_default(&self) -> bool {
         !self
     }

@@ -1,0 +1,31 @@
+{
+  "scope": "CPU full-owner diagonal allocation and independent copy only; no general structured-algebra parity claim",
+  "entries": [
+    16,
+    4096,
+    1000000
+  ],
+  "representations": [
+    "f32",
+    "f64"
+  ],
+  "variants": [
+    "vec_initialize",
+    "pip_initialize",
+    "staged_initialize",
+    "vec_clone",
+    "pip_clone",
+    "staged_clone"
+  ],
+  "trials": 5,
+  "sample_target_ns": 20000000,
+  "maximum_iterations": 1000000,
+  "correctness": "initialization always uses canonical positive zero; clone sources use matched zero/one canonical fixtures, verified mathematical diagonal samples and identical canonical cardinality/native width",
+  "comparison": "paired zero allocation/drop or independent clone/drop at equal precision, canonical values and cardinality; nonzero clone sources fully initialize the canonical allocation before timing; staged includes resource admission and fixed-binding lifecycle",
+  "acceptance": "retain all absolute latencies, median ratios and ranges; descriptive first compact checkpoint, not complete algorithm qualification or a newly invented parity threshold",
+  "excluded": "symmetric and antisymmetric storage, triangular kernels, sparse/strided/batched algebra, canonical-entry initialization, persistence, GPU execution and full downstream workloads",
+  "source_fixtures": [
+    "positive_zero",
+    "one"
+  ]
+}

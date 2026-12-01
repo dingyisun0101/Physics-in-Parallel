@@ -106,7 +106,8 @@ def render():
             lines += ["These declarations include methods inherited by the publicly exported structured",
                       "matrix aliases and concrete-backend-only methods retained here for reference.",
                       "Structured representation invariants, canonical-entry filling and preservation",
-                      "are pending. Ordinary dense/sparse Matrix equivalents do not satisfy that gap.", ""]
+                      "are partially implemented for diagonal/triangular storage; symmetric/antisymmetric storage",
+                      "and the complete inherited operation/initializer/performance qualification remain pending.", ""]
         lines += ["| Legacy declaration | Disposition | New meaning | Evidence and remaining difference |",
                   "| --- | --- | --- | --- |"]
         for number, name in declarations(relative):
@@ -127,8 +128,12 @@ def render():
     for number, line in enumerate(text, 1):
         match = re.match(r"pub type (\w+)", line)
         if match:
-            counts["pending"] += 1
-            lines.append(f"| [`{match[1]}`:{number}](../src/math/tensor/{STRUCTURED}#L{number}) | pending | Compact canonical entries, mathematical invariants, checked writes and explicit general-matrix results when structure is not preserved. |")
+            implemented = match[1] not in ["SymmetricMatrix", "AntiSymmetricMatrix"]
+            status = "partial" if implemented else "pending"
+            counts[status] = counts.get(status, 0) + 1
+            note = ("Storage::Diagonal / UpperTriangular / StrictUpperTriangular / LowerTriangular / StrictLowerTriangular on the common Matrix API; packed.rs covers all 17 representations, compact allocation, checked writes, views, copies and ordinary products. Canonical-entry initialization, specialized algebra, direct persistence and complete performance qualification remain pending."
+                    if implemented else "Reflected canonical entries require additional alias, initialization and checked-write invariants; not implemented.")
+            lines.append(f"| [`{match[1]}`:{number}](../src/math/tensor/{STRUCTURED}#L{number}) | {status} | {note} |")
     random_path, random_text = source(RANDOM)
     trait_start = next(i for i, line in enumerate(random_text) if line.startswith("pub trait TensorRandElement"))
     trait_end = next(i for i in range(trait_start + 1, len(random_text)) if random_text[i] == "}")

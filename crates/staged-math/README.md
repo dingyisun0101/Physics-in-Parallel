@@ -13,7 +13,8 @@ use through containers, linear algebra, persistence and retained execution. Its
 [public API index](docs/PUBLIC-API.md) accounts for all-feature exports and generated
 method signatures. Runnable specialist lessons cover [initialization](docs/INITIALIZATION.md),
 [indexing](docs/INDEXING.md), [filling and metrics](docs/FILLING-AND-METRICS.md),
-[inner products](docs/INNER-PRODUCTS.md) and [sparse storage/traversal](docs/SPARSE-STORAGE.md).
+[inner products](docs/INNER-PRODUCTS.md) [sparse storage/traversal](docs/SPARSE-STORAGE.md) and
+[compact matrix storage](docs/PACKED-STORAGE.md).
 The full mathematical milestone and downstream cutover remain in progress.
 
 ## Native scalar use

@@ -313,6 +313,13 @@ fn copy<R: Element>(output: &ObjectMetadata) -> Result<PreparedPrimitive> {
     let axes = output.axes.clone();
     let storage = output.storage;
     Ok(Box::new(move |context, inputs| {
+        #[cfg(all(feature = "tensor", feature = "cpu"))]
+        if let Some(result) = inputs[0]
+            .storage
+            .copy_canonical::<R>(context, &axes, storage)
+        {
+            return result;
+        }
         let source = inputs[0].storage.read::<R>(context)?;
         produce_native!(R, context, storage, &axes, |values| {
             if let Some(source) = source.contiguous() {

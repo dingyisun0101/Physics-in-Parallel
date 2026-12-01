@@ -1,0 +1,18 @@
+{
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "clippy",
+    "--offline",
+    "-p",
+    "staged-math",
+    "--no-default-features",
+    "--features",
+    "cuda",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "exit_code": 0,
+  "scope": "scalar CUDA compilation without tensor/algorithms/sparse; no device execution"
+}

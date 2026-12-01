@@ -56,7 +56,7 @@ Real even for Complex inputs. A new result therefore uses
 An existing destination already specifies its mathematical domain and precision.
 For example, `.write_result_to(&mut magnitude).absolute_value()` can put a
 Complex scalar's real magnitude into an existing Real scalar. Field operations
-preserve the source's component width: a Complex<f32> or Real f32 source cannot
+preserve the source's component width: a `Complex<f32>` or Real f32 source cannot
 silently write a f64 metric. Convert the source explicitly when another field
 precision is required. Sparse destinations retain their own storage.
 

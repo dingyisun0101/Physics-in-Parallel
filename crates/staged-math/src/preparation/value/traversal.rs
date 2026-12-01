@@ -5,26 +5,24 @@ use crate::{Error, ErrorKind, Result, scalar::Representation};
 impl NativeSnapshot {
     /// Rejects a mismatched native request before allocating collected output records.
     pub(crate) fn check_representation<R: Representation>(&self) -> Result<()> {
-        #[cfg(feature = "sparse")]
-        if self.sparse_entries::<R>()?.is_some() {
+        if self.indexed_entries::<R>()?.is_some() {
             return Ok(());
         }
         self.native_values::<R>().map(|_| ())
     }
 
-    /// Counts actual stored values, including dense zeros and explicit sparse signed zeros.
+    /// Counts actual stored values, including dense/canonical zeros and sparse signed zeros.
     pub(crate) fn stored_entry_count(&self) -> usize {
         self.stored_entries
     }
 
     /// Dispatches the native observation once, before the visitor's first side effect.
-    /// Sparse entries are already sorted in this observation's logical order.
+    /// Indexed entries are already sorted in this observation's logical order.
     pub(crate) fn for_each_stored_entry<R: Representation>(
         &self,
         mut visitor: impl FnMut(usize, R) -> Result<()>,
     ) -> Result<()> {
-        #[cfg(feature = "sparse")]
-        if let Some((entries, _)) = self.sparse_entries::<R>()? {
+        if let Some((entries, _)) = self.indexed_entries::<R>()? {
             for &(ordinal, value) in entries {
                 visitor(ordinal, value)?;
             }
@@ -38,8 +36,7 @@ impl NativeSnapshot {
 
     /// Reads one logical value without expanding sparse observations or changing their caches.
     pub(crate) fn native_value_at<R: Representation>(&self, ordinal: usize) -> Result<R> {
-        #[cfg(feature = "sparse")]
-        if let Some((entries, length)) = self.sparse_entries::<R>()? {
+        if let Some((entries, length)) = self.indexed_entries::<R>()? {
             if ordinal >= length {
                 return Err(Error::new(
                     ErrorKind::Indices,

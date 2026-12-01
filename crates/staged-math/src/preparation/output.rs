@@ -13,6 +13,15 @@ macro_rules! produce_generated {
 macro_rules! produce_storage {
     ($factory:ident, $kind:ty, $context:expr, $storage:expr, $axes:expr, |$values:ident| $body:block) => {{
         use crate::preparation::output::OutputEntries as _;
+        #[cfg(feature = "tensor")]
+        if $storage.is_packed() {
+            return crate::preparation::packed::produce::<$kind>(
+                $context,
+                $storage,
+                $axes,
+                |$values| $body,
+            );
+        }
         #[cfg(feature = "sparse")]
         {
             if $storage == crate::object::Storage::Sparse {

@@ -1,5 +1,5 @@
 //! Intrinsic real-valued results take their codomain from an existing typed
-//! destination, or explicitly from NewObject.codomain::<Real>().
+//! destination, or explicitly from `NewObject.codomain::<Real>()`.
 
 /// Shares ownership rules without importing a higher mathematical object layer.
 macro_rules! metric_supplied {

@@ -1,0 +1,22 @@
+{
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math-consumer",
+        "--features",
+        "performance,serde",
+        "--example",
+        "packed_performance",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 101
+    }
+  ]
+}
