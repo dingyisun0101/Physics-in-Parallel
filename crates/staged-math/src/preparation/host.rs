@@ -123,8 +123,8 @@ where
                         evaluate(entry, value)?;
                     }
                 } else {
-                    for entry in 0..source.len() {
-                        evaluate(entry, source.get(entry))?;
+                    for (entry, value) in source.iter().enumerate() {
+                        evaluate(entry, value)?;
                     }
                 }
                 Ok(())
@@ -194,8 +194,8 @@ where
                         evaluate(entry, *left, *right)?;
                     }
                 } else {
-                    for entry in 0..left.len() {
-                        evaluate(entry, left.get(entry), right.get(entry))?;
+                    for (entry, (left, right)) in left.iter().zip(right.iter()).enumerate() {
+                        evaluate(entry, left, right)?;
                     }
                 }
                 Ok(())

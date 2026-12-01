@@ -1,6 +1,6 @@
 use crate::{
     Error,
-    domain::{Axis, IndexSet},
+    domain::{Axis, Index},
     scalar::Representation,
 };
 
@@ -17,9 +17,13 @@ pub(crate) fn at_entry<R: Representation>(
         // An entry exists only in a nonempty Cartesian product.
         let position = ordinal % axis.len();
         ordinal /= axis.len();
-        let label = match axis.index_set() {
-            IndexSet::Integers { first, .. } => (first + position as i128).to_string(),
-            IndexSet::Labels(labels) => format!("{:?}", labels[position]),
+        let label = match axis
+            .index_set()
+            .at_position(position)
+            .expect("validated mathematical coordinate")
+        {
+            Index::Integer(index) => index.to_string(),
+            Index::Label(label) => format!("{label:?}"),
         };
         indices.push(format!("{}={label}", axis.name()));
     }

@@ -2,6 +2,8 @@
 #[cfg(feature = "deferred")]
 mod indices;
 mod kinds;
+#[cfg(feature = "deferred")]
+pub(crate) use indices::Positions;
 #[cfg(feature = "tensor")]
 pub(crate) use indices::ResolvedSelection;
 #[cfg(feature = "tensor")]

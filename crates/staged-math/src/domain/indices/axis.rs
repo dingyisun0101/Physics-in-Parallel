@@ -41,6 +41,15 @@ pub enum IndexSet {
         /// Number of logical elements; zero denotes an empty domain.
         length: usize,
     },
+    /// An ordered arithmetic progression of unique integer labels, including descending order.
+    ArithmeticProgression {
+        /// First mathematical label.
+        first: i128,
+        /// Nonzero signed difference between successive labels.
+        step: i128,
+        /// Number of labels; zero explicitly denotes an empty domain.
+        length: usize,
+    },
     /// Unique named labels in declared component order.
     Labels(Arc<[Arc<str>]>),
 }
@@ -49,6 +58,21 @@ impl IndexSet {
     /// Validates mathematical labels independently of an axis name or storage layout.
     pub(crate) fn validate(&self) -> Result<()> {
         match self {
+            IndexSet::ArithmeticProgression {
+                first,
+                step,
+                length,
+            } => {
+                if *step == 0 {
+                    return Err(Error::new(
+                        ErrorKind::Indices,
+                        "integer index progression requires a nonzero step",
+                    ));
+                }
+                if *length > 0 {
+                    integer_progression_at(*first, *step, *length - 1)?;
+                }
+            }
             IndexSet::Integers { first, length } if *length > 0 => {
                 first.checked_add((*length - 1) as i128).ok_or_else(|| {
                     Error::new(
@@ -76,7 +100,7 @@ impl IndexSet {
     /// Returns cardinality rather than a maximum logical index.
     pub fn len(&self) -> usize {
         match self {
-            Self::Integers { length, .. } => *length,
+            Self::Integers { length, .. } | Self::ArithmeticProgression { length, .. } => *length,
             Self::Labels(labels) => labels.len(),
         }
     }
@@ -93,6 +117,9 @@ impl IndexSet {
             ));
         }
         match self {
+            Self::ArithmeticProgression { first, step, .. } => {
+                integer_progression_at(*first, *step, position).map(Index::Integer)
+            }
             Self::Integers { first, .. } => first
                 .checked_add(position as i128)
                 .map(Index::Integer)
@@ -104,6 +131,19 @@ impl IndexSet {
     #[cfg(feature = "tensor")]
     pub(crate) fn position(&self, index: &Index) -> Result<usize> {
         let position = match (self, index) {
+            (Self::ArithmeticProgression { first, step, .. }, Index::Integer(index)) => {
+                if (*step > 0 && index < first) || (*step < 0 && index > first) || *step == 0 {
+                    None
+                } else {
+                    let distance = index.abs_diff(*first);
+                    let increment = step.unsigned_abs();
+                    if distance.is_multiple_of(increment) {
+                        usize::try_from(distance / increment).ok()
+                    } else {
+                        None
+                    }
+                }
+            }
             (Self::Integers { first, .. }, Index::Integer(index)) => index
                 .checked_sub(*first)
                 .and_then(|offset| usize::try_from(offset).ok()),
@@ -141,6 +181,23 @@ pub struct Axis {
 }
 
 impl Axis {
+    /// Defines ordered labels `first, first + step, ...` without allocating a label list.
+    /// The step must be nonzero and every label must fit the mathematical i128 index range.
+    pub fn with_index_progression(
+        name: &str,
+        first: i128,
+        step: i128,
+        length: usize,
+    ) -> Result<Self> {
+        Self::new(
+            name,
+            IndexSet::ArithmeticProgression {
+                first,
+                step,
+                length,
+            },
+        )
+    }
     /// Defines default mathematical component indices one through length.
     pub fn with_length(name: &str, length: usize) -> Result<Self> {
         Self::new(name, IndexSet::Integers { first: 1, length })
@@ -192,11 +249,20 @@ impl Axis {
         Self::new(name, IndexSet::Labels(labels.into()))
     }
     /// Validates a locally named logical index slot.
-    pub(crate) fn new(name: &str, indices: IndexSet) -> Result<Self> {
+    pub(crate) fn new(name: &str, mut indices: IndexSet) -> Result<Self> {
         if name.is_empty() {
             return Err(Error::new(ErrorKind::Indices, "axis name must be nonempty"));
         }
         indices.validate()?;
+        if let IndexSet::ArithmeticProgression {
+            first,
+            step,
+            length,
+        } = indices
+            && (step == 1 || length <= 1)
+        {
+            indices = IndexSet::Integers { first, length };
+        }
         Ok(Self {
             name: Arc::from(name),
             indices,
@@ -222,6 +288,29 @@ impl Axis {
     pub fn is_empty(&self) -> bool {
         self.indices.is_empty()
     }
+}
+
+/// Monotone unsigned coordinates cover the complete signed index range. Unlike
+/// signed multiply-then-add, this accepts valid progressions crossing i128::MIN
+/// to i128::MAX even when their displacement alone exceeds i128::MAX.
+pub(super) fn integer_progression_at(first: i128, step: i128, ordinal: usize) -> Result<i128> {
+    let origin = (first as u128) ^ (1_u128 << 127);
+    let distance = step.unsigned_abs().checked_mul(ordinal as u128);
+    let position = distance.and_then(|distance| {
+        if step < 0 {
+            origin.checked_sub(distance)
+        } else {
+            origin.checked_add(distance)
+        }
+    });
+    position
+        .map(|position| (position ^ (1_u128 << 127)) as i128)
+        .ok_or_else(|| {
+            Error::new(
+                ErrorKind::Indices,
+                "integer index progression exceeds the supported label range",
+            )
+        })
 }
 
 /// Checks local names and representable total size before any numerical filling.

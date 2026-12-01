@@ -1,0 +1,339 @@
+#![cfg(feature = "cpu")]
+use staged_math::{
+    ErrorKind, NewObject, ThisObject, WriteResultTo,
+    domain::{Integer, Real},
+    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    initialization, input,
+    scalar::{IntegerBounds, ScalarValue},
+    tensor::{Axis, Index, IndexSet, Selection, Tensor},
+};
+
+#[test]
+fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_labels() {
+    let context = ExecutionContext::cpu().unwrap();
+    let source = Tensor::from_initializer(
+        [
+            Axis::with_integer_indices("row", -2..=2).unwrap(),
+            Axis::with_length("column", 4).unwrap(),
+        ],
+        input::native_values((0..20).map(|entry| entry as f32).collect()),
+    )
+    .unwrap();
+    let selected = source
+        .view(
+            Selection::new()
+                .select_progression("row", 2, -2, 3)
+                .unwrap()
+                .select_progression("column", 2, 2, 2)
+                .unwrap(),
+        )
+        .unwrap();
+    let prepared = selected.prepare(&context).unwrap();
+    let ready = prepared.initialize().unwrap();
+    assert_eq!(
+        ready.observe().unwrap().native_values::<f32>().unwrap(),
+        &[17., 19., 9., 11., 1., 3.]
+    );
+    assert_eq!(
+        selected.axes()[0].index_set(),
+        &IndexSet::ArithmeticProgression {
+            first: 2,
+            step: -2,
+            length: 3
+        }
+    );
+    let nested = selected
+        .permuted_view(["column", "row"])
+        .unwrap()
+        .view(Selection::new().select_range("row", -2..=0).unwrap())
+        .unwrap();
+    assert_eq!(
+        nested
+            .initialize(&context)
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_values::<f32>()
+            .unwrap(),
+        &[9., 1., 11., 3.]
+    );
+    let sum = (&nested).write_result_to(NewObject).summation().unwrap();
+    assert_eq!(
+        sum.initialize(&context)
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_value::<f32>()
+            .unwrap(),
+        24.
+    );
+    let mut independent = ready.try_clone().unwrap();
+    independent.write_native_values(&[0_f32; 6]).unwrap();
+    assert_eq!(
+        ready.observe().unwrap().native_values::<f32>().unwrap(),
+        &[17., 19., 9., 11., 1., 3.]
+    );
+    let empty = source
+        .view(
+            Selection::new()
+                .select_progression("row", 100, -7, 0)
+                .unwrap(),
+        )
+        .unwrap();
+    assert!(
+        empty
+            .initialize(&context)
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_values::<f32>()
+            .unwrap()
+            .is_empty()
+    );
+}
+
+#[test]
+fn interleaved_mutable_selections_are_exactly_disjoint_and_writes_follow_declared_order() {
+    let context = ExecutionContext::cpu().unwrap();
+    let source = Tensor::<Real>::from_initializer(
+        [Axis::with_length("site", 8).unwrap()],
+        initialization::zeros(),
+    )
+    .unwrap();
+    let mut ready = source.initialize(&context).unwrap();
+    let odd = Selection::new()
+        .select_progression("site", 1, 2, 4)
+        .unwrap();
+    let even = Selection::new()
+        .select_progression("site", 2, 2, 4)
+        .unwrap();
+    let reversed = Selection::new()
+        .select_progression("site", 7, -2, 4)
+        .unwrap();
+    {
+        let mut selections = ready.split_views_mut([odd.clone(), even.clone()]).unwrap();
+        selections[0]
+            .write_native_values(&[10_f32, 20., 30., 40.])
+            .unwrap();
+        selections[1]
+            .write_native_values(&[1_f32, 2., 3., 4.])
+            .unwrap();
+    }
+    assert_eq!(
+        ready.observe().unwrap().native_values::<f32>().unwrap(),
+        &[10., 1., 20., 2., 30., 3., 40., 4.]
+    );
+    assert_eq!(
+        ready
+            .view(reversed.clone())
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_values::<f32>()
+            .unwrap(),
+        &[40., 30., 20., 10.]
+    );
+    assert_eq!(
+        ready
+            .split_views_mut([odd, reversed.clone()])
+            .err()
+            .unwrap()
+            .kind(),
+        ErrorKind::Aliasing
+    );
+    ready
+        .view_mut(reversed)
+        .unwrap()
+        .write_native_values(&[4_f32, 3., 2., 1.])
+        .unwrap();
+    assert_eq!(
+        ready.observe().unwrap().native_values::<f32>().unwrap(),
+        &[1., 1., 2., 2., 3., 3., 4., 4.]
+    );
+}
+
+#[test]
+fn retained_progressions_enforce_actual_membership_and_permanent_alias_bounds() {
+    let context = ExecutionContext::cpu().unwrap();
+    let source = Tensor::<Integer>::from_initializer(
+        [Axis::with_length("site", 8).unwrap()],
+        initialization::zeros(),
+    )
+    .unwrap()
+    .with_integer_bounds(IntegerBounds::inclusive(0..=9).unwrap())
+    .unwrap();
+    let odd = source
+        .view(
+            Selection::new()
+                .select_progression("site", 1, 2, 4)
+                .unwrap(),
+        )
+        .unwrap()
+        .with_integer_bounds(IntegerBounds::inclusive(0..=1).unwrap())
+        .unwrap();
+    let mut even = source
+        .view(
+            Selection::new()
+                .select_progression("site", 8, -2, 4)
+                .unwrap(),
+        )
+        .unwrap();
+    let increment = Tensor::from_initializer(
+        even.axes().to_vec(),
+        initialization::constant(staged_math::integer!(2)),
+    )
+    .unwrap();
+    let update = (&mut even)
+        .write_result_to(ThisObject)
+        .tensor_addition(&increment)
+        .unwrap();
+    let prepared = ObjectCollection::new()
+        .include(&source)
+        .include(&odd)
+        .include(&even)
+        .with_transition(UpdatePlan::ordered().include(update))
+        .prepare(&context)
+        .unwrap();
+    let mut state = prepared.initialize().unwrap();
+    for _ in 0..3 {
+        state.execute().unwrap();
+    }
+    assert_eq!(
+        state
+            .observe(&source)
+            .unwrap()
+            .native_values::<u8>()
+            .unwrap(),
+        &[0, 6, 0, 6, 0, 6, 0, 6]
+    );
+    assert_eq!(
+        state.observe(&odd).unwrap().native_values::<u8>().unwrap(),
+        &[0; 4]
+    );
+    let update = (&mut even)
+        .write_result_to(ThisObject)
+        .tensor_addition(&increment)
+        .unwrap();
+    assert_eq!(
+        ObjectCollection::new()
+            .include(&odd)
+            .with_transition(UpdatePlan::ordered().include(update))
+            .prepare(&context)
+            .err()
+            .unwrap()
+            .kind(),
+        ErrorKind::Aliasing
+    );
+}
+
+#[test]
+fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
+    assert!(Axis::with_index_progression("site", 0, 0, 1).is_err());
+    assert!(Axis::with_index_progression("site", i128::MAX, 1, 2).is_err());
+    assert!(
+        Selection::new()
+            .select_progression("site", 1, 0, 3)
+            .is_err()
+    );
+    let context = ExecutionContext::cpu().unwrap();
+    let source = Tensor::<Integer>::from_initializer(
+        [Axis::with_index_progression("site", i128::MIN, i128::MAX, 3).unwrap()],
+        initialization::generated_native(|indices| {
+            let Index::Integer(site) = indices[0] else {
+                unreachable!()
+            };
+            ScalarValue::try_from_native(site)
+        }),
+    )
+    .unwrap();
+    let last = source
+        .view(Selection::new().fix_index("site", i128::MAX - 1).unwrap())
+        .unwrap();
+    assert_eq!(
+        last.initialize(&context)
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_values::<i128>()
+            .unwrap(),
+        &[i128::MAX - 1]
+    );
+    let gaps = Tensor::<Real>::from_initializer(
+        [Axis::with_index_progression("site", 1, 2, 4).unwrap()],
+        initialization::zeros(),
+    )
+    .unwrap();
+    assert!(
+        gaps.view(
+            Selection::new()
+                .select_progression("site", 1, 3, 3)
+                .unwrap()
+        )
+        .is_err()
+    );
+    assert!(
+        gaps.view(
+            Selection::new()
+                .select_progression("site", 1, 2, 5)
+                .unwrap()
+        )
+        .is_err()
+    );
+    assert!(
+        gaps.view(Selection::new().fix_index("site", 2).unwrap())
+            .is_err()
+    );
+    let exceptional = Tensor::from_initializer(
+        [Axis::with_length("site", 4).unwrap()],
+        input::native_values(vec![0_f32, f32::MAX, 0., f32::MAX]),
+    )
+    .unwrap();
+    let selected = exceptional
+        .view(
+            Selection::new()
+                .select_progression("site", 4, -2, 2)
+                .unwrap(),
+        )
+        .unwrap();
+    let invalid = (&selected)
+        .write_result_to(NewObject)
+        .tensor_addition(&selected)
+        .unwrap();
+    let error = invalid.initialize(&context).err().unwrap();
+    assert_eq!(error.kind(), ErrorKind::Overflow);
+    assert!(error.to_string().contains("site=4"), "{error}");
+}
+
+#[cfg(feature = "serde")]
+#[test]
+fn progression_encoding_preserves_direction_full_width_steps_and_current_values() {
+    use staged_math::input::{ByteOrder, EncodedObject};
+    let context = ExecutionContext::cpu().unwrap();
+    let source = Tensor::from_initializer(
+        [Axis::with_index_progression("site", i128::MIN, i128::MAX, 3).unwrap()],
+        input::native_values(vec![1_i16, 2, 3]),
+    )
+    .unwrap()
+    .initialize(&context)
+    .unwrap();
+    let encoded = source.encoded_object(ByteOrder::LittleEndian).unwrap();
+    let text = serde_json::to_string(&encoded).unwrap();
+    assert!(text.contains(&format!("\"{}\"", i128::MAX)));
+    let value: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let restored: EncodedObject = serde_json::from_value(value).unwrap();
+    assert_eq!(restored.axes(), source.axes());
+    assert_eq!(
+        restored
+            .tensor_definition::<Integer>()
+            .unwrap()
+            .initialize(&context)
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_values::<i16>()
+            .unwrap(),
+        &[1, 2, 3]
+    );
+    let malformed = text.replace(&format!("\"step\":\"{}\"", i128::MAX), "\"step\":\"0\"");
+    assert!(serde_json::from_str::<EncodedObject>(&malformed).is_err());
+}

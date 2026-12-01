@@ -140,8 +140,8 @@ fn binary<R: Element, const OP: u8>(
                         evaluate(entry, *left, value)?;
                     }
                 } else {
-                    for entry in 0..left.len() {
-                        evaluate(entry, left.get(entry), value)?;
+                    for (entry, left) in left.iter().enumerate() {
+                        evaluate(entry, left, value)?;
                     }
                 }
             } else if let (Some(left), Some(right)) = (left.contiguous(), right.contiguous()) {
@@ -149,8 +149,8 @@ fn binary<R: Element, const OP: u8>(
                     evaluate(entry, *left, *right)?;
                 }
             } else {
-                for entry in 0..left.len() {
-                    evaluate(entry, left.get(entry), right.get(entry))?;
+                for (entry, (left, right)) in left.iter().zip(right.iter()).enumerate() {
+                    evaluate(entry, left, right)?;
                 }
             }
             Ok(())
@@ -237,8 +237,8 @@ fn unary<R: Element, const OP: u8>(output: &ObjectMetadata) -> Result<PreparedPr
                     evaluate(entry, *value)?;
                 }
             } else {
-                for entry in 0..source.len() {
-                    evaluate(entry, source.get(entry))?;
+                for (entry, value) in source.iter().enumerate() {
+                    evaluate(entry, value)?;
                 }
             }
             Ok(())
@@ -292,7 +292,7 @@ fn copy<R: Element>(output: &ObjectMetadata) -> Result<PreparedPrimitive> {
             if let Some(source) = source.contiguous() {
                 values.extend_from_slice(source);
             } else {
-                values.extend((0..source.len()).map(|entry| source.get(entry)));
+                values.extend(source.iter());
             }
             Ok(())
         })
@@ -381,8 +381,7 @@ where
     Ok(Box::new(move |context, inputs| {
         let source = inputs[0].storage.read::<S>(context)?;
         DenseStorage::native::<T>(context, &axes, |values| {
-            for entry in 0..source.len() {
-                let original = source.get(entry);
+            for (entry, original) in source.iter().enumerate() {
                 let converted = T::convert_explicitly(original).map_err(|error| {
                     failure(super::diagnostic::at_entry::<T>(
                         error,

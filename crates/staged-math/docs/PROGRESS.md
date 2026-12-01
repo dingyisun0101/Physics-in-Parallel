@@ -10,6 +10,14 @@ approved optional internal nalgebra 0.35.0 CPU dependency is now enabled only by
 `algorithms`; default scalar use retains its independent dependency graph.
 The current work adds:
 
+- Signed arithmetic-progression axes and regular strided/reversed selections,
+  composed with nested/permuted views. Exact progression intersection and
+  containment prove interleaved disjoint writes and enforce retained alias
+  bounds at their actual coordinates. Full-width label arithmetic and encoded
+  origins/steps avoid floating metadata. Sequential strided copies, mappings,
+  arithmetic and reductions use carry cursors rather than per-entry division.
+  See [indexing](INDEXING.md) for the ordering and empty-selection rules.
+
 - Native scalar unary parity and shared checked magnitude kernels. Principal
   complex square roots scale their components to handle maximum and subnormal
   finite inputs. Explicit canonical `domain_embedding` and codomain arithmetic
@@ -107,6 +115,14 @@ strict Clippy, definition-only dependency checks and unchanged frozen assets.
 The corresponding [GPU checkpoint](qualification/algebra-gpu/20261201T115219773910Z/report.json)
 passes both actual-device consumer tests with no absent-device skips. Neither
 report qualifies a new GPU arithmetic kernel or complete mathematical coverage.
+
+The [regular-view checkpoint](qualification/algebra/20261201T120310595487Z/report.json)
+passes 156 CPU/documentation cases, including independent exact-set alias proofs,
+and the [device check](qualification/algebra-gpu/20261201T120455198783Z/report.json)
+passes both f32/f64 GPU consumer tests with reversed strided writes/restoration.
+All 19 frozen assets remain unchanged. Disposal of closed incremental caches
+reclaimed 2,375,688,192 filesystem bytes; sources, evidence, references and release
+outputs were preserved in the recorded cleanup.
 
 Checkpoint cleanup reclaimed 3.19 GiB of disposable incremental cache and about
 4.5 GB of test debug sections. Archived sources/results, all 19 frozen baseline

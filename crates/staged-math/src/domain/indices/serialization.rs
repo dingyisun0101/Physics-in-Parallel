@@ -3,12 +3,29 @@ use super::{Axis, IndexSet};
 #[derive(serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) enum IndexSetWire {
-    Integers { first: String, length: usize },
+    Integers {
+        first: String,
+        length: usize,
+    },
+    ArithmeticProgression {
+        first: String,
+        step: String,
+        length: usize,
+    },
     Labels(std::sync::Arc<[std::sync::Arc<str>]>),
 }
 impl From<IndexSet> for IndexSetWire {
     fn from(indices: IndexSet) -> Self {
         match indices {
+            IndexSet::ArithmeticProgression {
+                first,
+                step,
+                length,
+            } => Self::ArithmeticProgression {
+                first: first.to_string(),
+                step: step.to_string(),
+                length,
+            },
             IndexSet::Integers { first, length } => Self::Integers {
                 first: first.to_string(),
                 length,
@@ -21,6 +38,25 @@ impl TryFrom<IndexSetWire> for IndexSet {
     type Error = crate::Error;
     fn try_from(wire: IndexSetWire) -> crate::Result<Self> {
         let indices = match wire {
+            IndexSetWire::ArithmeticProgression {
+                first,
+                step,
+                length,
+            } => Self::ArithmeticProgression {
+                first: first.parse::<i128>().map_err(|_| {
+                    crate::Error::new(
+                        crate::ErrorKind::Indices,
+                        "encoded progression origin is not a supported decimal integer",
+                    )
+                })?,
+                step: step.parse::<i128>().map_err(|_| {
+                    crate::Error::new(
+                        crate::ErrorKind::Indices,
+                        "encoded progression step is not a supported decimal integer",
+                    )
+                })?,
+                length,
+            },
             IndexSetWire::Integers { first, length } => Self::Integers {
                 first: first.parse::<i128>().map_err(|_| {
                     crate::Error::new(

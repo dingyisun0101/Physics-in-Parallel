@@ -1,4 +1,5 @@
 use crate::domain::Axis;
+use crate::domain::Positions;
 #[cfg(feature = "tensor")]
 use crate::domain::ResolvedSelection;
 
@@ -11,8 +12,10 @@ pub(super) struct Layout {
     lengths: Vec<usize>,
     /// Once-computed physical strides for those mathematical arguments.
     strides: Vec<usize>,
-    /// Rectangular coordinates in the original owning allocation's axis order.
-    regions: Vec<std::ops::Range<usize>>,
+    /// Signed traversal is separate from unsigned addresses and stride magnitudes.
+    reversed: Vec<bool>,
+    /// Exact coordinate progressions in the original allocation's axis order.
+    regions: Vec<Positions>,
     /// Original owning arguments represented by the current logical arguments.
     arguments: Vec<usize>,
     /// Prevalidated cardinality, including order-zero and empty index sets.
@@ -20,6 +23,19 @@ pub(super) struct Layout {
 }
 
 impl Layout {
+    /// Iterates logical addresses with carry arithmetic rather than per-entry
+    /// division. Contiguous layouts use a plain range and allocate no coordinates.
+    pub(super) fn positions(&self) -> PositionIterator<'_> {
+        if let Some(range) = self.contiguous_range() {
+            return PositionIterator::linear(range.start, range.len());
+        }
+        PositionIterator {
+            layout: Some(self),
+            coordinates: vec![0; self.lengths.len()],
+            current: self.base,
+            remaining: self.length,
+        }
+    }
     /// Reorders index slots without touching values or changing logical labels.
     #[cfg(feature = "tensor")]
     pub(super) fn permuted(&self, order: &[usize]) -> Self {
@@ -29,6 +45,7 @@ impl Layout {
             arguments: order.iter().map(|axis| self.arguments[*axis]).collect(),
             lengths: order.iter().map(|axis| self.lengths[*axis]).collect(),
             strides: order.iter().map(|axis| self.strides[*axis]).collect(),
+            reversed: order.iter().map(|axis| self.reversed[*axis]).collect(),
             length: self.length,
         }
     }
@@ -38,9 +55,13 @@ impl Layout {
         if lengths.contains(&0) {
             return Self {
                 base: 0,
-                regions: lengths.iter().map(|length| 0..*length).collect(),
+                regions: lengths
+                    .iter()
+                    .map(|length| Positions::full(*length))
+                    .collect(),
                 arguments: (0..lengths.len()).collect(),
                 strides: vec![0; lengths.len()],
+                reversed: vec![false; lengths.len()],
                 lengths,
                 length: 0,
             };
@@ -53,10 +74,14 @@ impl Layout {
         }
         Self {
             base: 0,
-            regions: lengths.iter().map(|length| 0..*length).collect(),
+            regions: lengths
+                .iter()
+                .map(|length| Positions::full(*length))
+                .collect(),
             arguments: (0..lengths.len()).collect(),
             lengths,
             strides,
+            reversed: vec![false; axes.len()],
             length: stride,
         }
     }
@@ -71,8 +96,14 @@ impl Layout {
             return Some(self.base..self.base);
         }
         let mut expected = 1;
-        for (length, stride) in self.lengths.iter().zip(&self.strides).rev() {
-            if *length > 1 && *stride != expected {
+        for ((length, stride), reversed) in self
+            .lengths
+            .iter()
+            .zip(&self.strides)
+            .zip(&self.reversed)
+            .rev()
+        {
+            if *length > 1 && (*stride != expected || *reversed) {
                 return None;
             }
             expected *= length;
@@ -82,8 +113,19 @@ impl Layout {
     /// Uses prepared strides only; no names or representation tags enter this loop.
     pub(super) fn position(&self, mut ordinal: usize) -> usize {
         let mut position = self.base;
-        for (length, stride) in self.lengths.iter().zip(&self.strides).rev() {
-            position += (ordinal % length) * stride;
+        for ((length, stride), reversed) in self
+            .lengths
+            .iter()
+            .zip(&self.strides)
+            .zip(&self.reversed)
+            .rev()
+        {
+            let distance = (ordinal % length) * stride;
+            if *reversed {
+                position -= distance;
+            } else {
+                position += distance;
+            }
             ordinal /= length;
         }
         position
@@ -93,24 +135,34 @@ impl Layout {
     pub(super) fn selected(&self, axes: &[Axis], selection: &ResolvedSelection) -> Self {
         let mut base = self.base;
         let mut strides = Vec::new();
+        let mut reversed = Vec::new();
         let mut arguments = Vec::new();
         let mut regions = self.regions.clone();
-        for (logical, ((axis, range), stride)) in axes
+        for (logical, ((axis, positions), stride)) in axes
             .iter()
-            .zip(&selection.ranges)
+            .zip(&selection.positions)
             .zip(&self.strides)
             .enumerate()
         {
             let original = self.arguments[logical];
-            let start = regions[original].start;
-            regions[original] = start + range.start..start + range.end;
-            base += range.start * stride;
+            regions[original] = regions[original].selected(positions);
+            let distance = positions.first * stride;
+            if self.reversed[logical] {
+                base -= distance;
+            } else {
+                base += distance;
+            }
             if selection
                 .axes
                 .iter()
                 .any(|selected| selected.name() == axis.name())
             {
-                strides.push(*stride);
+                strides.push(if positions.length > 1 {
+                    *stride * positions.step
+                } else {
+                    *stride
+                });
+                reversed.push(self.reversed[logical] ^ positions.reversed);
                 arguments.push(self.arguments[logical]);
             }
         }
@@ -120,6 +172,7 @@ impl Layout {
             arguments,
             lengths: selection.axes.iter().map(Axis::len).collect(),
             strides,
+            reversed,
             length: if selection.axes.iter().any(Axis::is_empty) {
                 0
             } else {
@@ -135,7 +188,7 @@ impl Layout {
                     .regions
                     .iter()
                     .zip(&other.regions)
-                    .all(|(a, b)| a.start <= b.start && b.end <= a.end))
+                    .all(|(a, b)| a.contains(b)))
     }
     /// Tests exact intersection for the supported regular rectangular alias mappings.
     pub(super) fn overlaps(&self, other: &Self) -> bool {
@@ -146,25 +199,85 @@ impl Layout {
                 .regions
                 .iter()
                 .zip(&other.regions)
-                .all(|(a, b)| a.start < b.end && b.start < a.end)
+                .all(|(a, b)| a.overlaps(b))
     }
     /// Tests whether one logical output entry is subject to an overlapping alias bound.
     pub(super) fn entry_is_within(&self, mut ordinal: usize, other: &Self) -> bool {
         for (original, region) in self.regions.iter().enumerate() {
             if !self.arguments.contains(&original)
-                && !other.regions[original].contains(&region.start)
+                && !other.regions[original].contains_position(region.first)
             {
                 return false;
             }
         }
         for (logical, length) in self.lengths.iter().enumerate().rev() {
             let original = self.arguments[logical];
-            let coordinate = self.regions[original].start + ordinal % length;
+            let coordinate = self.regions[original].at(ordinal % length);
             ordinal /= length;
-            if !other.regions[original].contains(&coordinate) {
+            if !other.regions[original].contains_position(coordinate) {
                 return false;
             }
         }
         true
     }
 }
+
+/// One cursor per object traversal; no dtype, labels or allocation enters next().
+pub(super) struct PositionIterator<'a> {
+    layout: Option<&'a Layout>,
+    coordinates: Vec<usize>,
+    current: usize,
+    remaining: usize,
+}
+impl PositionIterator<'_> {
+    /// Already contiguous observations need no layout object or coordinate buffer.
+    pub(super) fn linear(first: usize, length: usize) -> Self {
+        Self {
+            layout: None,
+            coordinates: Vec::new(),
+            current: first,
+            remaining: length,
+        }
+    }
+}
+impl Iterator for PositionIterator<'_> {
+    type Item = usize;
+    #[inline]
+    fn next(&mut self) -> Option<usize> {
+        if self.remaining == 0 {
+            return None;
+        }
+        let result = self.current;
+        self.remaining -= 1;
+        if self.remaining == 0 {
+            return Some(result);
+        }
+        if let Some(layout) = self.layout {
+            for axis in (0..self.coordinates.len()).rev() {
+                if self.coordinates[axis] + 1 < layout.lengths[axis] {
+                    self.coordinates[axis] += 1;
+                    if layout.reversed[axis] {
+                        self.current -= layout.strides[axis];
+                    } else {
+                        self.current += layout.strides[axis];
+                    }
+                    break;
+                }
+                self.coordinates[axis] = 0;
+                let distance = (layout.lengths[axis] - 1) * layout.strides[axis];
+                if layout.reversed[axis] {
+                    self.current += distance;
+                } else {
+                    self.current -= distance;
+                }
+            }
+        } else {
+            self.current += 1;
+        }
+        Some(result)
+    }
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        (self.remaining, Some(self.remaining))
+    }
+}
+impl ExactSizeIterator for PositionIterator<'_> {}

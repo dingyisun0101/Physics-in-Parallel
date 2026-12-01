@@ -69,6 +69,7 @@ def main():
         ("algorithm-definitions-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "algorithms", "--", "-D", "warnings"], None),
         ("deferred-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "deferred", "--", "-D", "warnings"], None),
         ("boundaries", ["python3", "tests/staged-math-consumer/check_boundaries.py"], None),
+        ("library-proofs", cargo + ["test", "--offline", "-p", "staged-math", "--features", "algorithms,cpu,serde", "--lib", "-j", "2"], None),
         ("frozen", ["python3", "tests/migration/frozen.py", "--verify-only"], None),
     ]
     for path in suites:

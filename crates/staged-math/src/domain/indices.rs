@@ -1,7 +1,9 @@
 //! Logical argument labels shared by mathematical object signatures.
 mod axis;
+mod progression;
 #[cfg(feature = "tensor")]
 mod selection;
+pub(crate) use progression::Positions;
 #[cfg(feature = "serde")]
 mod serialization;
 pub use axis::{Axis, Index, IndexSet};

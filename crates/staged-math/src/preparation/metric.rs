@@ -80,8 +80,8 @@ fn metric<R: Metric>(
         let source = inputs[0].storage.read::<R>(context)?;
         DenseStorage::native::<R::Real>(context, &axes, |values| {
             if !reduction {
-                for entry in 0..source.len() {
-                    let magnitude = source.get(entry).magnitude().map_err(failure)?;
+                for value in source.iter() {
+                    let magnitude = value.magnitude().map_err(failure)?;
                     values.push(if squared {
                         magnitude.multiplication(magnitude).map_err(failure)?
                     } else {
@@ -91,8 +91,8 @@ fn metric<R: Metric>(
             } else {
                 let mut scale = R::Real::zero();
                 let mut sum = R::Real::one();
-                for entry in 0..source.len() {
-                    let magnitude = source.get(entry).magnitude().map_err(failure)?;
+                for value in source.iter() {
+                    let magnitude = value.magnitude().map_err(failure)?;
                     if maximum {
                         if magnitude > scale {
                             scale = magnitude;

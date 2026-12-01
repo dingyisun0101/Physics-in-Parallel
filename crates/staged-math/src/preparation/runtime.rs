@@ -180,8 +180,7 @@ impl DenseStorage {
             metadata: &ObjectMetadata,
         ) -> staged_compute::Result<()> {
             let values = source.read::<R>(context)?;
-            for entry in 0..values.len() {
-                let value = values.get(entry);
+            for value in values.iter() {
                 value.validate().map_err(numerical_error)?;
                 if let Some(bounds) = metadata.integer_bounds
                     && !value.satisfies(&bounds)
@@ -206,8 +205,14 @@ impl DenseStorage {
                         "destination allocation lock was poisoned",
                     )
                 })?;
-                for entry in 0..values.len() {
-                    output[target.layout.position(entry)] = values.get(entry);
+                if let (Some(range), Some(source)) =
+                    (target.layout.contiguous_range(), values.contiguous())
+                {
+                    output[range].copy_from_slice(source);
+                } else {
+                    for (position, value) in target.layout.positions().zip(values.iter()) {
+                        output[position] = value;
+                    }
                 }
                 return Ok(());
             }
@@ -422,8 +427,8 @@ impl<R: Element> NativeValue<R> {
         if let Some(range) = layout.contiguous_range() {
             destination[range].copy_from_slice(source);
         } else {
-            for (entry, value) in source.iter().enumerate() {
-                destination[layout.position(entry)] = *value;
+            for (position, value) in layout.positions().zip(source) {
+                destination[position] = *value;
             }
         }
         Ok(())
@@ -439,7 +444,7 @@ impl<R: Element> NativeValue<R> {
         if let Some(range) = layout.contiguous_range() {
             snapshot.extend_from_slice(&values[range]);
         } else {
-            snapshot.extend((0..layout.len()).map(|index| values[layout.position(index)]));
+            snapshot.extend(layout.positions().map(|position| values[position]));
         }
         Ok(NativeSnapshot::new(snapshot))
     }
@@ -662,9 +667,14 @@ where
                         }
                         return Ok(());
                     }
-                    for entry in 0..length {
-                        let left = left_values[left.layout.position(entry)];
-                        let right = right_values[right.layout.position(entry)];
+                    for (entry, (left_position, right_position)) in left
+                        .layout
+                        .positions()
+                        .zip(right.layout.positions())
+                        .enumerate()
+                    {
+                        let left = left_values[left_position];
+                        let right = right_values[right_position];
                         output.push(if bounds.is_some() {
                             left.native_addition(right)
                         } else {
@@ -740,17 +750,17 @@ where
                             sum = sum.native_addition(*value);
                         }
                     } else {
-                        for entry in 0..source.layout.len() {
-                            sum = sum.native_addition(entries[source.layout.position(entry)]);
+                        for position in source.layout.positions() {
+                            sum = sum.native_addition(entries[position]);
                         }
                     }
                     if sum.validate().is_err() {
                         // Nonfinite addition-only partials cannot become finite again.
                         // Replay only a failed fold to locate its first unsafe entry.
                         let mut partial = zero;
-                        for entry in 0..source.layout.len() {
+                        for (entry, position) in source.layout.positions().enumerate() {
                             partial = partial
-                                .checked_addition(entries[source.layout.position(entry)])
+                                .checked_addition(entries[position])
                                 .map_err(|error| entry_error(error, entry))?;
                         }
                         return Err(numerical_error(crate::Error::new(
@@ -765,9 +775,9 @@ where
                             .map_err(|error| entry_error(error, entry))?;
                     }
                 } else {
-                    for entry in 0..source.layout.len() {
+                    for (entry, position) in source.layout.positions().enumerate() {
                         sum = sum
-                            .checked_addition(entries[source.layout.position(entry)])
+                            .checked_addition(entries[position])
                             .map_err(|error| entry_error(error, entry))?;
                     }
                 }
@@ -945,6 +955,15 @@ enum ReadData<'a, R> {
     },
 }
 impl<R: crate::scalar::Representation> ReadValues<'_, R> {
+    /// Sequential logical traversal uses prepared carries for strided input.
+    pub(crate) fn iter(&self) -> impl ExactSizeIterator<Item = R> + '_ {
+        let values = self.values();
+        let positions = self
+            .layout
+            .map(Layout::positions)
+            .unwrap_or_else(|| super::layout::PositionIterator::linear(0, values.len()));
+        positions.map(|position| values[position])
+    }
     /// Logical element count, independent of a larger aliased allocation.
     pub(crate) fn len(&self) -> usize {
         self.layout.map_or(self.values().len(), Layout::len)

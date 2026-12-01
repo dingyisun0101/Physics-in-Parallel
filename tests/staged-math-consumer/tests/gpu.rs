@@ -318,7 +318,48 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                     .unwrap(),
                 &[9 as $native, 16 as $native]
             );
-            drop((state, source, restored));
+            let strided = Selection::new()
+                .fix_index("row", 1)
+                .unwrap()
+                .select_progression("column", 3, -2, 2)
+                .unwrap();
+            assert_eq!(
+                state
+                    .view(strided.clone())
+                    .unwrap()
+                    .observe()
+                    .unwrap()
+                    .native_values::<$native>()
+                    .unwrap(),
+                &[16 as $native, 588.0625 as $native]
+            );
+            state
+                .view_mut(strided.clone())
+                .unwrap()
+                .write_native_values(&[7 as $native, 5 as $native])
+                .unwrap();
+            let encoded_strided = state
+                .view(strided)
+                .unwrap()
+                .observe()
+                .unwrap()
+                .encoded_object(staged_math::input::ByteOrder::LittleEndian)
+                .unwrap();
+            let restored_strided = encoded_strided
+                .tensor_definition::<Real>()
+                .unwrap()
+                .initialize(&context)
+                .unwrap();
+            assert_eq!(restored_strided.axes(), encoded_strided.axes());
+            assert_eq!(
+                restored_strided
+                    .observe()
+                    .unwrap()
+                    .native_values::<$native>()
+                    .unwrap(),
+                &[7 as $native, 5 as $native]
+            );
+            drop((state, source, restored, restored_strided));
             assert_eq!(context.resident_bytes(), 0);
         }};
     }
