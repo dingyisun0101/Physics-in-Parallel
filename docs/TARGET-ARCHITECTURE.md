@@ -217,6 +217,10 @@ packing and transfers must preserve these semantics and enter the resource plan.
 The [view/copy contract](STAGED-MATH.md#views-copies-and-storage) records the
 approved detailed semantics; selector/access signatures and lowering coverage
 remain to be specified.
+The [concrete math API draft](STAGED-MATH-API.md) and
+[phased implementation plan](STAGED-MATH-IMPLEMENTATION.md) turn those contracts
+into planned signatures, coverage and qualification gates. They do not claim
+implemented mathematical kernels or a compile-checked public interface.
 
 ## Composition and effects
 

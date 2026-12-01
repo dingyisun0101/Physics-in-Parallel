@@ -19,7 +19,8 @@ The next round adds [extracted numerical primitives](PRIMITIVES.md) and
 ## Staged family design
 
 - [Design philosophy and naming vocabulary](DESIGN-PHILOSOPHY.md): intention-revealing interfaces and explicit result destinations.
-- [Math layers, planned API and remaining decisions](STAGED-MATH.md).
+- [Math layers and agreed contracts](STAGED-MATH.md).
+- [Concrete math API draft](STAGED-MATH-API.md) and [phased implementation plan](STAGED-MATH-IMPLEMENTATION.md).
 - [Complete target architecture](TARGET-ARCHITECTURE.md).
 - [Implemented CPU/mixed compute foundation](../crates/staged-compute/docs/GPU.md) and [GPU qualification](../crates/staged-compute/docs/GPU-QUALIFICATION.md).
 

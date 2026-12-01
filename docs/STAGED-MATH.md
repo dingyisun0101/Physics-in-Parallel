@@ -10,6 +10,9 @@ require review; routine API choices follow the design philosophy.
 The [design philosophy](DESIGN-PHILOSOPHY.md) governs naming and documentation.
 The [target architecture](TARGET-ARCHITECTURE.md) records the wider staged family,
 Workflow ownership and numerical acceptance contract.
+The [concrete API draft](STAGED-MATH-API.md) and
+[phased implementation plan](STAGED-MATH-IMPLEMENTATION.md) specify the next work;
+they do not claim an implemented or compile-checked math API.
 
 ## Internal mathematical layers
 
@@ -696,8 +699,8 @@ They do not introduce a second execution or initialization protocol.
   function to implement a new trait.
 - Built-in initializers and numerical operations compose through the same
   dependency graph; operations retain their result-destination rules. Reusing a
-  definition preserves its identity; it does not request another random draw. Random recipes retain
-  explicit method, seed and stream identity.
+  definition preserves its identity; it does not request another random draw.
+  Random recipes retain explicit method, seed and stream identity.
 - A genuinely new primitive uses the existing compute operation lifecycle behind
   a math-facing extension interface. Reuse that contract; do not add a duplicate
   `Initializer` lifecycle trait without a demonstrated missing capability.
