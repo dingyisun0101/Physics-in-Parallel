@@ -18,15 +18,24 @@ in a separate consumer package. The qualified subset includes:
 - A dense CPU path across all twelve integer widths, real/complex f32/f64 and
   Boolean inputs/views, using compute's memory budget and
   initialization/observation lifecycle. Preparation does not fill arrays.
-  Connected addition/view constraints resolve before filling; typed inputs
+  Scalar execution is independently usable without the tensor feature. Shared
+  graph/compiler support never imports public tensor operations. Connected
+  addition/view/broadcast/summation constraints resolve before filling; typed inputs
   retain their representation. Independent launches have separate charged storage.
 - Inclusive integer lifetime requirements select a minimal width before filling;
   addition derives bounds for its result. Every initialized object is validated
   against its requirements. Initial values alone are not lifetime bounds.
+- Full logical-order summation returns a deferred Scalar, including strided and
+  empty inputs. Integer intermediate bounds cannot be hidden by final bounds.
+- The [numerical contract](NUMERICAL-CONTRACT.md) is a correctness admission gate.
+  Raw arithmetic/rounding rejects nonfinite input; validated owners avoid repeated
+  input checks. Unsafe complex division intermediates error specifically. Deferred
+  errors preserve numerical categories and original mathematical coordinates.
 - Finite initialization-local ranges prove safe native addition loops; failed
   proofs fall back to checked execution rather than rejecting valid paired data.
 
-The [retained report](qualification/foundation/report.json) records commands,
+The [implemented coverage ledger](COVERAGE.md) names operations, actual backends,
+precision/ordering limits and consumer evidence. The [retained report](qualification/foundation/report.json) records commands,
 feature variants, actual pass/failure counts, compiler and source fingerprints.
 Compiler checks include prohibited implicit casts/domains, single-use adapters,
 private modules, escaping/invalidated ready views and conflicting mutable borrows.
@@ -36,8 +45,9 @@ scalar-only, definition and CPU feature runs overlap; they are not distinct case
 Formatting, Clippy with warnings denied, Cargo dependency checks, implemented
 layer-import checks and all 19 frozen baseline assets pass. Scalar-only use has
 no compute/CubeCL/Rayon/Serde dependency. Tensor definitions add compute without
-enabling its CPU/GPU backend. Internal tensor sharing is limited to the tensor
-module rather than exposed crate-wide.
+enabling its CPU/GPU backend. Common support is private to the crate; tensor/scalar wrappers share graph and
+compiler machinery through narrow interfaces. Tensor-specific ownership remains
+limited to the tensor module.
 
 ## Remaining work
 
@@ -52,8 +62,8 @@ and compiles last-use releases instead of retaining every intermediate array.
 
 The API proof set covers implemented interfaces, not every method in the target
 draft. Complete Phase 1 numerical/performance qualification and Phase 2's
-multi-object relational binding, scalar/container
-wrappers, reductions and CUDA vertical slice. The current real-only equality
+multi-object relational binding, vector/matrix
+wrappers, broader reductions and CUDA vertical slice. The current real-only equality
 component is not advertised as the full per-object resolver.
 
 Ready mutable views currently establish access capabilities, without a mutation

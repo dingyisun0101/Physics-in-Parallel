@@ -22,6 +22,21 @@ pub(crate) enum InitializerKind<D: Domain> {
 }
 
 impl<D: Domain> Initializer<D> {
+    /// Converts recipe meaning into the shared object graph, without filling data.
+    pub(crate) fn into_definition(
+        self,
+        axes: std::sync::Arc<[crate::domain::Axis]>,
+    ) -> crate::Result<crate::object::ObjectDefinition<D>> {
+        use crate::object::{ObjectDefinition, ObjectExpression};
+        self.validate_length(crate::domain::validate_axes(&axes)?)?;
+        let expression = match self.kind {
+            InitializerKind::Zero(_) => ObjectExpression::Literal(std::sync::Arc::from("0")),
+            InitializerKind::One(_) => ObjectExpression::Literal(std::sync::Arc::from("1")),
+            InitializerKind::Constant(scalar) => ObjectExpression::Broadcast(scalar.definition),
+            InitializerKind::Native(values) => ObjectExpression::Native(values),
+        };
+        ObjectDefinition::new(axes, expression)
+    }
     /// Checks known input cardinality without decoding or creating ready state.
     pub(crate) fn validate_length(&self, expected: usize) -> crate::Result<()> {
         let length = match &self.kind {

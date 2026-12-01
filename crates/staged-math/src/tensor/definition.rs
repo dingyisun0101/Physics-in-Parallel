@@ -1,51 +1,24 @@
-use super::{
-    Axis, Selection,
-    axis::{compatible_axes, validate_axes},
-    selection::ResolvedSelection,
-};
 use crate::{
     NewObject, Result, ResultWriter, ThisObject,
-    domain::{Domain, NumericDomain},
+    domain::{Axis, Domain, Integer, NumericDomain, Selection, compatible_axes},
     initialization::Initializer,
+    object::ObjectDefinition,
+    scalar::{IntegerBounds, Representation, Scalar},
 };
-use std::{marker::PhantomData, sync::Arc};
+use std::marker::PhantomData;
 
-/// Immutable numerical definition; cloning shares identity, not ready mutable state.
+/// Immutable tensor definition; cloning shares identity, not ready mutable state.
 #[derive(Clone, Debug)]
 pub struct Tensor<D: Domain> {
-    /// Mathematical IR is lowered to compute after its constraints are resolved.
-    pub(in crate::tensor) node: Arc<TensorNode<D>>,
-    /// A hard first-binding constraint; never a cast of supplied numerical input.
-    pub(in crate::tensor) representation: Option<&'static str>,
-    /// Required throughout the object's lifetime, not inferred from its first fill.
-    pub(in crate::tensor) integer_bounds: Option<crate::scalar::IntegerBounds>,
+    /// Common numerical graph is independent of the public container wrapper.
+    pub(crate) definition: ObjectDefinition<D>,
 }
 
-/// One mathematical definition node, with no filled numerical values.
-#[derive(Debug)]
-pub(in crate::tensor) struct TensorNode<D: Domain> {
-    /// Logical indices in declared mathematical order.
-    pub(in crate::tensor) axes: Arc<[Axis]>,
-    /// The mathematical operation or source, not an execution scheduler.
-    pub(in crate::tensor) expression: TensorExpression<D>,
-}
-
-/// Numerical meaning to lower after first-binding requirements are solved.
-#[derive(Debug)]
-pub(in crate::tensor) enum TensorExpression<D: Domain> {
-    /// Initial values described by a mathematical recipe.
-    Initialize(Initializer<D>),
-    /// Entrywise addition with validated logical index compatibility.
-    Addition(Tensor<D>, Tensor<D>),
-    /// Aliased access to selected source elements; no new element storage.
-    View(Tensor<D>, ResolvedSelection),
-}
-
-/// Exclusive construction access to a view definition, without a ready data borrow.
+/// Exclusive construction access; updates retain owned identities, not this borrow.
 pub struct TensorViewMut<'a, D: Domain> {
-    /// Owned source/mapping identity can move into an update recipe.
+    /// Prevalidated source and region mapping.
     definition: Tensor<D>,
-    /// Prevents conflicting ordinary construction borrows while this view is live.
+    /// Prevents conflicting construction borrows while the capability is live.
     exclusive: PhantomData<&'a mut Tensor<D>>,
 }
 
@@ -55,112 +28,76 @@ pub struct TensorViewMut<'a, D: Domain> {
 pub struct TensorUpdate<D: Domain> {
     /// Destination identity, including any view mapping.
     pub(in crate::tensor) destination: Tensor<D>,
-    /// New values read according to the enclosing ordered/simultaneous plan.
+    /// New values follow the enclosing ordered/simultaneous plan.
     pub(in crate::tensor) values: Tensor<D>,
 }
 
 impl<D: Domain> Tensor<D> {
-    /// Describes initial values and validates indices without filling a buffer.
+    /// Validates mathematical indices and describes filling without creating data.
     pub fn from_initializer(
         axes: impl IntoIterator<Item = Axis>,
         initializer: Initializer<D>,
     ) -> Result<Self> {
-        let axes: Arc<[Axis]> = axes.into_iter().collect();
-        let length = validate_axes(&axes)?;
-        initializer.validate_length(length)?;
         Ok(Self {
-            node: Arc::new(TensorNode {
-                axes,
-                expression: TensorExpression::Initialize(initializer),
-            }),
-            representation: None,
-            integer_bounds: None,
+            definition: initializer.into_definition(axes.into_iter().collect())?,
         })
     }
-    /// Borrows logical axes without binding a representation or traversing data.
+    /// Borrows logical axes without binding representation or traversing values.
     pub fn axes(&self) -> &[Axis] {
-        &self.node.axes
+        self.definition.axes()
     }
-    /// Creates an owned view definition retaining the source identity and labels.
+    /// Describes a view retaining source identity and original logical labels.
     pub fn view(&self, selection: Selection) -> Result<Self> {
-        let selection = selection.resolve(self.axes())?;
         Ok(Self {
-            node: Arc::new(TensorNode {
-                axes: Arc::clone(&selection.axes),
-                expression: TensorExpression::View(self.clone(), selection),
-            }),
-            representation: None,
-            integer_bounds: self.integer_bounds,
+            definition: self.definition.view(selection)?,
         })
     }
-    /// Declares exclusive view construction access; returned updates own identities.
+    /// Borrows exclusive view construction access; returned updates own identities.
     pub fn view_mut(&mut self, selection: Selection) -> Result<TensorViewMut<'_, D>> {
         Ok(TensorViewMut {
             definition: self.view(selection)?,
             exclusive: PhantomData,
         })
     }
-    /// Adds a hard first-binding requirement without converting supplied values.
-    pub fn with_representation<R: crate::scalar::Representation<Domain = D>>(
-        mut self,
-    ) -> Result<Self> {
-        let name = std::any::type_name::<R>();
-        if self.representation.is_some_and(|existing| existing != name) {
-            return Err(crate::Error::new(
-                crate::ErrorKind::Representation,
-                "conflicting first-binding constraints on the same definition",
-            ));
-        }
-        self.representation = Some(name);
-        Ok(self)
+    /// Adds a hard first-binding requirement; existing input is never cast.
+    pub fn with_representation<R: Representation<Domain = D>>(self) -> Result<Self> {
+        Ok(Self {
+            definition: self.definition.with_representation::<R>()?,
+        })
     }
 }
-
-impl Tensor<crate::domain::Integer> {
-    /// Declares inclusive lifetime requirements used for minimal integer binding.
-    /// Ready writes must preserve these bounds; this is not an unchecked promise.
-    pub fn with_integer_bounds(mut self, bounds: crate::scalar::IntegerBounds) -> Result<Self> {
-        if self
-            .integer_bounds
-            .is_some_and(|previous| previous != bounds)
-        {
-            return Err(crate::Error::new(
-                crate::ErrorKind::Domain,
-                "conflicting lifetime bounds on the same object",
-            ));
-        }
-        self.integer_bounds = Some(bounds);
-        Ok(self)
+impl Tensor<Integer> {
+    /// Declares lifetime requirements used for minimal checked integer binding.
+    pub fn with_integer_bounds(self, bounds: IntegerBounds) -> Result<Self> {
+        Ok(Self {
+            definition: self.definition.with_integer_bounds(bounds)?,
+        })
     }
 }
-
 impl<D: Domain> TensorUpdate<D> {
-    /// Borrows the destination's logical index signature for diagnostics.
+    /// Borrows the destination's mathematical index signature.
     pub fn destination_axes(&self) -> &[Axis] {
         self.destination.axes()
     }
-    /// Borrows the new values' signature without executing the update.
+    /// Borrows the new values' signature without performing the update.
     pub fn value_axes(&self) -> &[Axis] {
         self.values.axes()
     }
 }
-
 impl<D: NumericDomain> ResultWriter<&Tensor<D>, NewObject> {
     /// Describes entrywise addition with exact logical index compatibility.
     pub fn tensor_addition(self, right: &Tensor<D>) -> Result<Tensor<D>> {
-        compatible_axes(self.source.axes(), right.axes())?;
         Ok(Tensor {
-            node: Arc::new(TensorNode {
-                axes: Arc::clone(&self.source.node.axes),
-                expression: TensorExpression::Addition(self.source.clone(), right.clone()),
-            }),
-            representation: None,
-            integer_bounds: None,
+            definition: self.source.definition.addition(&right.definition)?,
         })
+    }
+    /// Sums all logical entries into a scalar with unchanged accumulation precision.
+    pub fn summation(self) -> Result<Scalar<D>> {
+        Ok(Scalar::from_definition(self.source.definition.sum()))
     }
 }
 impl<D: NumericDomain> ResultWriter<&mut Tensor<D>, ThisObject> {
-    /// Describes an owned future update; no borrowed callback is retained.
+    /// Describes a future update; no borrowed callback is retained.
     pub fn tensor_addition(self, right: &Tensor<D>) -> Result<TensorUpdate<D>> {
         let values = ResultWriter {
             source: &*self.source,
@@ -174,7 +111,7 @@ impl<D: NumericDomain> ResultWriter<&mut Tensor<D>, ThisObject> {
     }
 }
 impl<D: NumericDomain> ResultWriter<&Tensor<D>, &mut Tensor<D>> {
-    /// Describes writing into an existing compatible destination without resizing.
+    /// Describes writing into a compatible destination without resizing it.
     pub fn tensor_addition(self, right: &Tensor<D>) -> Result<TensorUpdate<D>> {
         compatible_axes(self.source.axes(), self.destination.axes())?;
         let values = ResultWriter {
@@ -189,7 +126,7 @@ impl<D: NumericDomain> ResultWriter<&Tensor<D>, &mut Tensor<D>> {
     }
 }
 impl<D: NumericDomain> ResultWriter<&mut TensorViewMut<'_, D>, ThisObject> {
-    /// Produces an owned graph update without extending a borrowed view to static.
+    /// Owns graph identities without extending a construction borrow to static.
     pub fn tensor_addition(self, right: &Tensor<D>) -> Result<TensorUpdate<D>> {
         ResultWriter {
             source: &mut self.source.definition,

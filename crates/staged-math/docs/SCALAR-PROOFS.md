@@ -1,0 +1,41 @@
+Deferred scalar definitions use the same destination grammar as native values:
+
+```
+use staged_math::{real, NewObject, WriteResultTo};
+let initial = real!(0.1);
+let increment = real!(0.25);
+let combined = (&initial).write_result_to(NewObject).scalar_addition(&increment)?;
+assert!(combined.literal_descriptor().is_none());
+# Ok::<(), staged_math::Error>(())
+```
+
+An operation requires a conscious result destination:
+
+```compile_fail
+use staged_math::real;
+let value = real!(1.0);
+let _result = value.scalar_addition(&value);
+```
+
+Mathematical domains do not change implicitly, even before representation binding:
+
+```compile_fail
+use staged_math::{integer, real, NewObject, WriteResultTo};
+let count = integer!(2);
+let length = real!(3.0);
+let _result = (&count).write_result_to(NewObject).scalar_addition(&length);
+```
+
+Initialized scalar owners cannot clone into aliases of mutable state:
+
+```compile_fail
+use staged_math::{domain::Real, scalar::ScalarState};
+fn alias(owner: ScalarState<Real>) { let _alias = owner.clone(); }
+```
+
+The fixed representation has no setter:
+
+```compile_fail
+use staged_math::{domain::Real, scalar::ScalarState};
+fn rebind(owner: &mut ScalarState<Real>) { owner.set_representation::<f64>(); }
+```

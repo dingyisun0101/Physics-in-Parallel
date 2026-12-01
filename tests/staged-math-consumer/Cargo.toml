@@ -6,8 +6,10 @@ publish = false
 
 [features]
 default = []
+deferred = ["staged-math/deferred"]
+scalar-cpu = ["deferred", "staged-math/cpu"]
 tensor = ["staged-math/tensor"]
-cpu = ["tensor", "staged-math/cpu"]
+cpu = ["tensor", "scalar-cpu"]
 cuda = ["cpu", "staged-math/cuda"]
 performance = ["dep:physics_in_parallel"]
 

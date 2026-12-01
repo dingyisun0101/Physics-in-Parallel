@@ -20,23 +20,60 @@ impl<D: Domain> Literal<D> {
 /// Immutable mathematical scalar definition, distinct from a bound native value.
 #[derive(Clone, Debug)]
 pub struct Scalar<D: Domain> {
-    /// Exact source literal; arithmetic definition nodes are added in Phase 2.
-    pub(crate) literal: Literal<D>,
+    /// Shared numerical identity; the scalar has an order-zero signature.
+    pub(crate) definition: crate::object::ObjectDefinition<D>,
+    /// Original token exists only for a literal, not a computed expression.
+    literal: Option<Literal<D>>,
 }
-
 impl<D: Domain> Scalar<D> {
-    /// Retains an already validated mathematical token descriptor.
+    /// Retains exact source text without selecting a machine representation.
     pub(crate) fn token(text: &str) -> Self {
+        let text: Arc<str> = Arc::from(text);
         Self {
-            literal: Literal {
-                text: Arc::from(text),
+            definition: crate::object::ObjectDefinition::literal(Arc::clone(&text)),
+            literal: Some(Literal {
+                text,
                 domain: PhantomData,
-            },
+            }),
         }
     }
-    /// Borrows the exact literal descriptor without binding its representation.
-    pub fn literal(&self) -> &Literal<D> {
-        &self.literal
+    /// Wraps a scalar result produced by a higher mathematical layer.
+    pub(crate) fn from_definition(definition: crate::object::ObjectDefinition<D>) -> Self {
+        debug_assert!(definition.axes().is_empty());
+        Self {
+            definition,
+            literal: None,
+        }
+    }
+    /// Describes initialization without choosing a numerical representation.
+    pub fn from_initializer(
+        initializer: crate::initialization::Initializer<D>,
+    ) -> crate::Result<Self> {
+        Ok(Self::from_definition(
+            initializer.into_definition(Arc::from([]))?,
+        ))
+    }
+    /// Borrows the exact source token when this definition is a literal.
+    pub fn literal_descriptor(&self) -> Option<&Literal<D>> {
+        self.literal.as_ref()
+    }
+    /// Adds a hard first-binding requirement, never an implicit cast.
+    pub fn with_representation<R: crate::scalar::Representation<Domain = D>>(
+        self,
+    ) -> crate::Result<Self> {
+        Ok(Self {
+            definition: self.definition.with_representation::<R>()?,
+            literal: self.literal,
+        })
+    }
+}
+impl Scalar<Integer> {
+    /// Supplies checked lifetime requirements for minimal integer representation.
+    pub fn with_integer_bounds(self, bounds: crate::scalar::IntegerBounds) -> crate::Result<Self> {
+        Ok(Self {
+            definition: self.definition.with_integer_bounds(bounds)?,
+            literal: self.literal,
+        })
     }
 }
 

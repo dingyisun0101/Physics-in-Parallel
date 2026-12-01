@@ -8,6 +8,8 @@ use std::sync::{Arc, OnceLock};
 
 /// One statically specialized instruction with all names and strides resolved.
 pub(super) struct CompiledInstruction<R: Element> {
+    /// Logical labels retained for failure diagnostics, never traversed on success.
+    pub(super) axes: Arc<[crate::domain::Axis]>,
     /// Native address mapping prepared independently of numerical contents.
     pub(super) layout: Arc<Layout>,
     /// Numerical meaning with matching source representations already checked.
@@ -38,7 +40,13 @@ pub(super) enum CompiledKind<R: Element> {
     },
     /// Exactly ordered native elementwise addition.
     Addition(usize, usize),
+    /// Repeats a single scalar value into an independent destination.
+    Broadcast(usize),
+    /// Full reduction with fixed accumulation representation.
+    #[cfg(feature = "tensor")]
+    Sum(usize),
     /// Metadata-only alias of one preceding allocation.
+    #[cfg(feature = "tensor")]
     View(usize),
 }
 
@@ -47,7 +55,9 @@ impl<R: Element> CompiledKind<R> {
     pub(super) fn dependencies(&self) -> [Option<usize>; 2] {
         match self {
             Self::Addition(left, right) => [Some(*left), Some(*right)],
-            Self::View(source) => [Some(*source), None],
+            #[cfg(feature = "tensor")]
+            Self::View(source) | Self::Sum(source) => [Some(*source), None],
+            Self::Broadcast(source) => [Some(*source), None],
             _ => [None, None],
         }
     }
@@ -59,7 +69,15 @@ impl<R: Element> Program<R> {
         let mut compiled: Vec<CompiledInstruction<R>> = Vec::with_capacity(instructions.len());
         let mut last_use = vec![None; instructions.len()];
         for (index, instruction) in instructions.iter().enumerate() {
-            let mut layout = Arc::new(Layout::dense(&instruction.axes));
+            let layout = match &instruction.kind {
+                #[cfg(feature = "tensor")]
+                InstructionKind::View(source, selection) => Arc::new(
+                    compiled[*source]
+                        .layout
+                        .selected(&instructions[*source].axes, selection),
+                ),
+                _ => Arc::new(Layout::dense(&instruction.axes)),
+            };
             let kind = match &instruction.kind {
                 InstructionKind::Constant(token) => CompiledKind::Constant {
                     token: Arc::from(
@@ -77,19 +95,25 @@ impl<R: Element> Program<R> {
                     facts: OnceLock::new(),
                 },
                 InstructionKind::Addition(left, right) => CompiledKind::Addition(*left, *right),
-                InstructionKind::View(source, selection) => {
-                    layout = Arc::new(
-                        compiled[*source]
-                            .layout
-                            .selected(&instructions[*source].axes, selection),
-                    );
-                    CompiledKind::View(*source)
+                InstructionKind::Broadcast(source) => {
+                    if !instructions[*source].axes.is_empty() {
+                        return Err(crate::Error::new(
+                            crate::ErrorKind::Indices,
+                            "constant initialization requires a scalar source",
+                        ));
+                    }
+                    CompiledKind::Broadcast(*source)
                 }
+                #[cfg(feature = "tensor")]
+                InstructionKind::Sum(source) => CompiledKind::Sum(*source),
+                #[cfg(feature = "tensor")]
+                InstructionKind::View(source, _) => CompiledKind::View(*source),
             };
             for dependency in kind.dependencies().into_iter().flatten() {
                 last_use[dependency] = Some(index);
             }
             compiled.push(CompiledInstruction {
+                axes: Arc::clone(&instruction.axes),
                 layout,
                 kind,
                 integer_bounds: instruction.integer_bounds,

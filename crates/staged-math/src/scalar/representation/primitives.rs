@@ -1,3 +1,4 @@
+use super::super::kernel::{ArithmeticKernel, DivisionKernel, ValidatedPair};
 use crate::{
     Error, ErrorKind, Result,
     domain::{Boolean, Domain, Integer, Real},
@@ -24,13 +25,25 @@ pub trait Representation:
 }
 
 /// Checked elementary arithmetic available across supported numerical widths.
-pub trait ScalarArithmetic: Representation {
+pub trait ScalarArithmetic: Representation + ArithmeticKernel {
     /// Addition preserving the selected domain and representation.
-    fn addition(self, right: Self) -> Result<Self>;
+    fn addition(self, right: Self) -> Result<Self> {
+        self.validate()?;
+        right.validate()?;
+        Self::addition_validated(ValidatedPair::new(self, right))
+    }
     /// Subtraction preserving the selected domain and representation.
-    fn subtraction(self, right: Self) -> Result<Self>;
+    fn subtraction(self, right: Self) -> Result<Self> {
+        self.validate()?;
+        right.validate()?;
+        Self::subtraction_validated(ValidatedPair::new(self, right))
+    }
     /// Multiplication preserving the selected domain and representation.
-    fn multiplication(self, right: Self) -> Result<Self>;
+    fn multiplication(self, right: Self) -> Result<Self> {
+        self.validate()?;
+        right.validate()?;
+        Self::multiplication_validated(ValidatedPair::new(self, right))
+    }
     /// Addition under explicit IEEE propagation, when this representation supports it.
     fn ieee_addition(self, right: Self) -> Result<Self> {
         self.addition(right)
@@ -46,9 +59,13 @@ pub trait ScalarArithmetic: Representation {
 }
 
 /// Division with an unchanged real or complex codomain.
-pub trait ScalarDivision: ScalarArithmetic {
+pub trait ScalarDivision: ScalarArithmetic + DivisionKernel {
     /// Checked division; zero denominator is a domain error.
-    fn division(self, right: Self) -> Result<Self>;
+    fn division(self, right: Self) -> Result<Self> {
+        self.validate()?;
+        right.validate()?;
+        Self::division_validated(ValidatedPair::new(self, right))
+    }
     /// Division under explicit IEEE propagation for documented representations.
     fn ieee_division(self, right: Self) -> Result<Self> {
         self.division(right)
@@ -91,18 +108,22 @@ macro_rules! integer {
             type Domain = Integer;
             fn validate(self) -> Result<()> { Ok(()) }
         }
-        impl ScalarArithmetic for $representation {
+        impl ScalarArithmetic for $representation {}
+        impl ArithmeticKernel for $representation {
             #[inline]
-            fn addition(self, right: Self) -> Result<Self> {
-                overflow(self.checked_add(right), "integer addition overflow")
+            fn addition_validated(pair: ValidatedPair<Self>) -> Result<Self> {
+                let (left, right) = pair.values();
+                overflow(left.checked_add(right), "integer addition overflow")
             }
             #[inline]
-            fn subtraction(self, right: Self) -> Result<Self> {
-                overflow(self.checked_sub(right), "integer subtraction overflow")
+            fn subtraction_validated(pair: ValidatedPair<Self>) -> Result<Self> {
+                let (left, right) = pair.values();
+                overflow(left.checked_sub(right), "integer subtraction overflow")
             }
             #[inline]
-            fn multiplication(self, right: Self) -> Result<Self> {
-                overflow(self.checked_mul(right), "integer multiplication overflow")
+            fn multiplication_validated(pair: ValidatedPair<Self>) -> Result<Self> {
+                let (left, right) = pair.values();
+                overflow(left.checked_mul(right), "integer multiplication overflow")
             }
         }
         impl IntegerArithmetic for $representation {
@@ -143,28 +164,36 @@ macro_rules! real {
             fn ieee_addition(self, right: Self) -> Result<Self> { Ok(self + right) }
             fn ieee_subtraction(self, right: Self) -> Result<Self> { Ok(self - right) }
             fn ieee_multiplication(self, right: Self) -> Result<Self> { Ok(self * right) }
+        }
+        impl ArithmeticKernel for $representation {
             #[inline]
-            fn addition(self, right: Self) -> Result<Self> {
-                let result = self + right;
+            fn addition_validated(pair: ValidatedPair<Self>) -> Result<Self> {
+                let (left, right) = pair.values();
+                let result = left + right;
                 if result.is_finite() { Ok(result) } else { Err(Error::new(ErrorKind::Overflow, "real addition overflow")) }
             }
             #[inline]
-            fn subtraction(self, right: Self) -> Result<Self> {
-                let result = self - right;
+            fn subtraction_validated(pair: ValidatedPair<Self>) -> Result<Self> {
+                let (left, right) = pair.values();
+                let result = left - right;
                 if result.is_finite() { Ok(result) } else { Err(Error::new(ErrorKind::Overflow, "real subtraction overflow")) }
             }
             #[inline]
-            fn multiplication(self, right: Self) -> Result<Self> {
-                let result = self * right;
+            fn multiplication_validated(pair: ValidatedPair<Self>) -> Result<Self> {
+                let (left, right) = pair.values();
+                let result = left * right;
                 if result.is_finite() { Ok(result) } else { Err(Error::new(ErrorKind::Overflow, "real multiplication overflow")) }
             }
         }
         impl ScalarDivision for $representation {
             fn ieee_division(self, right: Self) -> Result<Self> { Ok(self / right) }
+        }
+        impl DivisionKernel for $representation {
             #[inline]
-            fn division(self, right: Self) -> Result<Self> {
+            fn division_validated(pair: ValidatedPair<Self>) -> Result<Self> {
+                let (left, right) = pair.values();
                 if right == 0.0 { return Err(Error::new(ErrorKind::Domain, "real division by zero")); }
-                let result = self / right;
+                let result = left / right;
                 if result.is_finite() { Ok(result) } else { Err(Error::new(ErrorKind::Overflow, "real division overflow")) }
             }
         }

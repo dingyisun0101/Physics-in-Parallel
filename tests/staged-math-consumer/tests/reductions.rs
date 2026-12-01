@@ -1,0 +1,199 @@
+#![cfg(feature = "cpu")]
+use staged_math::{
+    NewObject, WriteResultTo,
+    domain::{Integer, Real},
+    execution::ExecutionContext,
+    initialization, input,
+    scalar::{ComplexValue, IntegerBounds},
+    tensor::{Axis, Selection, Tensor},
+};
+
+#[test]
+fn full_summation_returns_a_scalar_in_logical_order_and_source_precision() {
+    let context = ExecutionContext::cpu().unwrap();
+    let source = Tensor::<Real>::from_initializer(
+        [Axis::with_length("sample", 4).unwrap()],
+        input::native_values(vec![1e20_f32, 1.0, -1e20, 3.0]),
+    )
+    .unwrap();
+    let total = (&source).write_result_to(NewObject).summation().unwrap();
+    let plan = total.prepare(&context).unwrap();
+    assert!(
+        plan.binding_report()
+            .objects
+            .last()
+            .unwrap()
+            .axes
+            .is_empty()
+    );
+    assert_eq!(context.resident_bytes(), 0);
+    let state = plan.initialize().unwrap();
+    assert_eq!(state.observe().unwrap().native_value::<f32>().unwrap(), 3.0);
+    assert_eq!(context.resident_bytes(), 4);
+    drop(state);
+    assert_eq!(context.resident_bytes(), 0);
+
+    let complex = Tensor::from_initializer(
+        [Axis::with_length("sample", 2).unwrap()],
+        input::native_values(vec![
+            ComplexValue::new(1_f64, 2.0),
+            ComplexValue::new(3_f64, -4.0),
+        ]),
+    )
+    .unwrap();
+    assert_eq!(
+        (&complex)
+            .write_result_to(NewObject)
+            .summation()
+            .unwrap()
+            .initialize(&context)
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_value::<ComplexValue<f64>>()
+            .unwrap(),
+        ComplexValue::new(4.0, -2.0)
+    );
+}
+
+#[test]
+fn strided_and_empty_summation_follow_mathematical_selection() {
+    let context = ExecutionContext::cpu().unwrap();
+    let source = Tensor::<Real>::from_initializer(
+        [
+            Axis::with_integer_indices("site", -2..=2).unwrap(),
+            Axis::with_labels("component", ["x", "y"]).unwrap(),
+        ],
+        input::native_values((0..10).map(f64::from).collect()),
+    )
+    .unwrap();
+    let component = source
+        .view(Selection::new().fix_index("component", "y").unwrap())
+        .unwrap();
+    let state = (&component)
+        .write_result_to(NewObject)
+        .summation()
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    assert_eq!(
+        state.observe().unwrap().native_value::<f64>().unwrap(),
+        25.0
+    );
+    assert_eq!(context.resident_bytes(), 8);
+    drop(state);
+    let empty = Tensor::<Real>::from_initializer(
+        [
+            Axis::with_length("empty", 0).unwrap(),
+            Axis::with_length("large", usize::MAX).unwrap(),
+        ],
+        initialization::zeros(),
+    )
+    .unwrap();
+    let state = (&empty)
+        .write_result_to(NewObject)
+        .summation()
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    assert_eq!(
+        state
+            .observe()
+            .unwrap()
+            .native_value::<f32>()
+            .unwrap()
+            .to_bits(),
+        0_f32.to_bits()
+    );
+    assert_eq!(context.resident_bytes(), 4);
+}
+
+#[test]
+fn integer_binding_accounts_for_partial_sums_even_with_a_tighter_result_bound() {
+    let context = ExecutionContext::cpu().unwrap();
+    let source = Tensor::<Integer>::from_initializer(
+        [Axis::with_length("sample", 4).unwrap()],
+        initialization::ones(),
+    )
+    .unwrap()
+    .with_integer_bounds(IntegerBounds::inclusive(-100..=100).unwrap())
+    .unwrap();
+    let total = (&source)
+        .write_result_to(NewObject)
+        .summation()
+        .unwrap()
+        .with_integer_bounds(IntegerBounds::inclusive(0..=100).unwrap())
+        .unwrap();
+    let prepared = total.prepare(&context).unwrap();
+    assert!(
+        prepared
+            .binding_report()
+            .objects
+            .iter()
+            .all(|object| object.representation == "i16")
+    );
+    assert!(
+        prepared
+            .binding_report()
+            .objects
+            .last()
+            .unwrap()
+            .intermediate_integer_bounds
+            .is_some()
+    );
+    assert_eq!(
+        prepared
+            .initialize()
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_value::<i16>()
+            .unwrap(),
+        4
+    );
+    assert!(
+        total
+            .with_representation::<i8>()
+            .unwrap()
+            .prepare(&context)
+            .is_err()
+    );
+}
+
+#[test]
+fn intermediate_overflow_never_masquerades_as_a_valid_final_sum() {
+    let context = ExecutionContext::cpu().unwrap();
+    let floats = Tensor::<Real>::from_initializer(
+        [Axis::with_length("sample", 3).unwrap()],
+        input::native_values(vec![f32::MAX, f32::MAX, -f32::MAX]),
+    )
+    .unwrap();
+    let total = (&floats).write_result_to(NewObject).summation().unwrap();
+    assert!(
+        total
+            .initialize(&context)
+            .err()
+            .unwrap()
+            .to_string()
+            .contains("Overflow")
+    );
+    assert_eq!(context.resident_bytes(), 0);
+    // Wrapping would hide the overflowing partial sum and return i8::MAX.
+    let integers = Tensor::<Integer>::from_initializer(
+        [Axis::with_length("sample", 3).unwrap()],
+        input::native_values(vec![i8::MAX, 1, -1]),
+    )
+    .unwrap();
+    let total = (&integers).write_result_to(NewObject).summation().unwrap();
+    for _ in 0..2 {
+        assert!(
+            total
+                .initialize(&context)
+                .err()
+                .unwrap()
+                .to_string()
+                .contains("Overflow")
+        );
+        assert_eq!(context.resident_bytes(), 0);
+    }
+}

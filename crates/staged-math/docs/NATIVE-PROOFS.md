@@ -26,6 +26,13 @@ Scalar implementation modules are not extension points:
 use staged_math::scalar::native;
 ```
 
+Validated kernel proofs are private; consumers cannot skip input checks:
+
+```compile_fail
+use staged_math::scalar::kernel::ValidatedPair;
+let _proof = ValidatedPair::new(f32::NAN, 1.0);
+```
+
 Exceptional-value policies cannot change silently between operands:
 
 ```compile_fail

@@ -1,0 +1,126 @@
+#[cfg(feature = "tensor")]
+use crate::domain::{ResolvedSelection, Selection};
+use crate::{
+    Error, ErrorKind, Result,
+    domain::{Axis, Domain, compatible_axes, validate_axes},
+    initialization::NativeValues,
+    scalar::{IntegerBounds, Representation},
+};
+use std::{marker::PhantomData, sync::Arc};
+
+/// Stable mathematical identity and first-binding requirements, without live data.
+#[derive(Clone, Debug)]
+pub(crate) struct ObjectDefinition<D: Domain> {
+    /// Shared definition identity is distinct from an independently initialized owner.
+    pub(crate) node: Arc<ObjectNode<D>>,
+    /// Hard first binding never casts an existing input.
+    pub(crate) representation: Option<&'static str>,
+    /// Lifetime bounds remain requirements on every initialized value and later write.
+    pub(crate) integer_bounds: Option<IntegerBounds>,
+}
+
+/// Mathematical shape and meaning used by scalar and container frontends.
+#[derive(Debug)]
+pub(crate) struct ObjectNode<D: Domain> {
+    /// Order-zero scalars have no axes and exactly one element.
+    pub(crate) axes: Arc<[Axis]>,
+    /// Numerical meaning, with no execution controller or backend handle.
+    pub(crate) expression: ObjectExpression<D>,
+    /// Domain identity is statically established by the public frontend.
+    domain: PhantomData<D>,
+}
+
+/// Definition dependencies retain owned identities rather than construction borrows.
+#[derive(Debug)]
+pub(crate) enum ObjectExpression<D: Domain> {
+    /// Exact literal is interpreted directly in the eventual representation.
+    Literal(Arc<str>),
+    /// Typed immutable input cannot be silently converted.
+    Native(NativeValues),
+    /// Entrywise addition ties operand and result representations.
+    Addition(ObjectDefinition<D>, ObjectDefinition<D>),
+    /// A scalar initializer fills an independent destination when executed.
+    Broadcast(ObjectDefinition<D>),
+    /// A metadata-only alias; this is not an independent numerical copy.
+    #[cfg(feature = "tensor")]
+    View(ObjectDefinition<D>, ResolvedSelection),
+    /// Reduces every entry in logical order into an order-zero scalar.
+    #[cfg(feature = "tensor")]
+    Sum(ObjectDefinition<D>),
+}
+
+impl<D: Domain> ObjectDefinition<D> {
+    /// Constructs a well-shaped definition, without allocating numerical payload.
+    pub(crate) fn new(axes: Arc<[Axis]>, expression: ObjectExpression<D>) -> Result<Self> {
+        validate_axes(&axes)?;
+        Ok(Self {
+            node: Arc::new(ObjectNode {
+                axes,
+                expression,
+                domain: PhantomData,
+            }),
+            representation: None,
+            integer_bounds: None,
+        })
+    }
+    /// Exact scalar token construction is validated by the literal macro/preparer.
+    pub(crate) fn literal(text: Arc<str>) -> Self {
+        Self::new(Arc::from([]), ObjectExpression::Literal(text))
+            .expect("empty scalar signature is valid")
+    }
+    /// Borrows mathematical argument domains, never byte strides.
+    pub(crate) fn axes(&self) -> &[Axis] {
+        &self.node.axes
+    }
+    /// Describes the same mathematical operation for scalar and tensor frontends.
+    pub(crate) fn addition(&self, right: &Self) -> Result<Self> {
+        compatible_axes(self.axes(), right.axes())?;
+        Self::new(
+            Arc::clone(&self.node.axes),
+            ObjectExpression::Addition(self.clone(), right.clone()),
+        )
+    }
+    /// Resolves a view while retaining the source's actual index labels.
+    #[cfg(feature = "tensor")]
+    pub(crate) fn view(&self, selection: Selection) -> Result<Self> {
+        let selection = selection.resolve(self.axes())?;
+        let mut view = Self::new(
+            Arc::clone(&selection.axes),
+            ObjectExpression::View(self.clone(), selection),
+        )?;
+        view.integer_bounds = self.integer_bounds;
+        Ok(view)
+    }
+    /// Declares a same-representation sum into a mathematical scalar.
+    #[cfg(feature = "tensor")]
+    pub(crate) fn sum(&self) -> Self {
+        Self::new(Arc::from([]), ObjectExpression::Sum(self.clone()))
+            .expect("empty scalar signature is valid")
+    }
+    /// Adds a hard constraint without changing already represented source values.
+    pub(crate) fn with_representation<R: Representation<Domain = D>>(mut self) -> Result<Self> {
+        let name = std::any::type_name::<R>();
+        if self.representation.is_some_and(|existing| existing != name) {
+            return Err(Error::new(
+                ErrorKind::Representation,
+                "conflicting first-binding constraints on the same definition",
+            ));
+        }
+        self.representation = Some(name);
+        Ok(self)
+    }
+    /// Adds a lifetime requirement; aliases cannot independently rebind one object.
+    pub(crate) fn with_integer_bounds(mut self, bounds: IntegerBounds) -> Result<Self> {
+        if self
+            .integer_bounds
+            .is_some_and(|existing| existing != bounds)
+        {
+            return Err(Error::new(
+                ErrorKind::Domain,
+                "conflicting lifetime bounds on the same object",
+            ));
+        }
+        self.integer_bounds = Some(bounds);
+        Ok(self)
+    }
+}

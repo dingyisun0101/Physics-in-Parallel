@@ -13,7 +13,7 @@ macro_rules! operation {
                 let result = if P::PROPAGATE_NONFINITE {
                     self.source.value.$ieee(right.value)?
                 } else {
-                    self.source.value.$implementation(right.value)?
+                    super::kernel::$implementation(self.source.value, right.value)?
                 };
                 Ok(ScalarValue::from_validated(result))
             }
@@ -25,7 +25,7 @@ macro_rules! operation {
                 let result = if P::PROPAGATE_NONFINITE {
                     self.source.value.$ieee(right.value)?
                 } else {
-                    self.source.value.$implementation(right.value)?
+                    super::kernel::$implementation(self.source.value, right.value)?
                 };
                 self.source.value = result;
                 Ok(())
@@ -40,7 +40,7 @@ macro_rules! operation {
                 let result = if P::PROPAGATE_NONFINITE {
                     self.source.value.$ieee(right.value)?
                 } else {
-                    self.source.value.$implementation(right.value)?
+                    super::kernel::$implementation(self.source.value, right.value)?
                 };
                 self.destination.value = result;
                 Ok(())

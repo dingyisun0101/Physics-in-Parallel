@@ -20,17 +20,19 @@ def main():
     environment = os.environ.copy()
     environment.setdefault("CARGO_HOME", str(ROOT / "target/staged-cargo-home"))
     environment.setdefault("CARGO_TARGET_DIR", str(ROOT / "target/staged-build"))
-    command = ["cargo", "+1.97.0", "test", "--offline", "--no-run", "--message-format=json",
-               "-p", "staged-math", "-p", "staged-math-consumer",
-               "--features", "staged-math-consumer/cpu", "-j", "2"]
-    output = subprocess.check_output(command, cwd=ROOT, env=environment, text=True)
     executables = set()
-    for line in output.splitlines():
-        entry = json.loads(line)
-        if entry.get("reason") == "compiler-artifact" and entry.get("executable"):
-            package = entry["package_id"]
-            if "/crates/staged-math#" in package or "/tests/staged-math-consumer#" in package:
-                executables.add(Path(entry["executable"]).resolve())
+    for features in ["", "deferred", "scalar-cpu", "tensor", "cpu"]:
+        command = ["cargo", "+1.97.0", "test", "--offline", "--no-run", "--message-format=json",
+                   "-p", "staged-math", "-p", "staged-math-consumer", "-j", "2"]
+        if features:
+            command += ["--features", f"staged-math-consumer/{features}"]
+        output = subprocess.check_output(command, cwd=ROOT, env=environment, text=True)
+        for line in output.splitlines():
+            entry = json.loads(line)
+            if entry.get("reason") == "compiler-artifact" and entry.get("executable"):
+                package = entry["package_id"]
+                if "/crates/staged-math#" in package or "/tests/staged-math-consumer#" in package:
+                    executables.add(Path(entry["executable"]).resolve())
     strip = shutil.which("strip")
     records = []
     if strip:

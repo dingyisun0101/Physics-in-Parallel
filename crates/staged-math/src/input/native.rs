@@ -9,3 +9,8 @@ pub fn native_values<R: Representation>(values: Vec<R>) -> Initializer<R::Domain
         kind: InitializerKind::Native(NativeValues::new(values)),
     }
 }
+
+/// Retains one already typed scalar input without requiring a one-entry Vec.
+pub fn native_value<R: Representation>(value: R) -> Initializer<R::Domain> {
+    native_values(vec![value])
+}

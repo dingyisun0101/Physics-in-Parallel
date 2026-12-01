@@ -15,6 +15,10 @@ pub mod execution;
 pub mod initialization;
 #[cfg(feature = "deferred")]
 pub mod input;
+#[cfg(feature = "deferred")]
+mod object;
+#[cfg(feature = "deferred")]
+mod preparation;
 #[cfg(feature = "tensor")]
 pub mod tensor;
 

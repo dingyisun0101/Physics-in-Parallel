@@ -50,7 +50,8 @@ impl IndexSet {
         self.len() == 0
     }
     /// Converts an externally supplied logical label to a checked internal position.
-    pub(in crate::tensor) fn position(&self, index: &Index) -> Result<usize> {
+    #[cfg(feature = "tensor")]
+    pub(crate) fn position(&self, index: &Index) -> Result<usize> {
         let position = match (self, index) {
             (Self::Integers { first, .. }, Index::Integer(index)) => index
                 .checked_sub(*first)
@@ -142,7 +143,7 @@ impl Axis {
         Self::new(name, IndexSet::Labels(labels.into()))
     }
     /// Validates a locally named logical index slot.
-    pub(in crate::tensor) fn new(name: &str, indices: IndexSet) -> Result<Self> {
+    pub(crate) fn new(name: &str, indices: IndexSet) -> Result<Self> {
         if name.is_empty() {
             return Err(Error::new(ErrorKind::Indices, "axis name must be nonempty"));
         }
@@ -170,7 +171,7 @@ impl Axis {
 }
 
 /// Checks local names and representable total size before any numerical filling.
-pub(in crate::tensor) fn validate_axes(axes: &[Axis]) -> Result<usize> {
+pub(crate) fn validate_axes(axes: &[Axis]) -> Result<usize> {
     let mut names = std::collections::HashSet::new();
     for axis in axes {
         if !names.insert(axis.name()) {
@@ -194,7 +195,7 @@ pub(in crate::tensor) fn validate_axes(axes: &[Axis]) -> Result<usize> {
 }
 
 /// Compares mathematical labels by slot; selection names are not space identity.
-pub(in crate::tensor) fn compatible_axes(left: &[Axis], right: &[Axis]) -> Result<()> {
+pub(crate) fn compatible_axes(left: &[Axis], right: &[Axis]) -> Result<()> {
     if left.len() != right.len()
         || left
             .iter()

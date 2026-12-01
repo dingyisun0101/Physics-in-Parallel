@@ -1,4 +1,6 @@
-use crate::tensor::{Axis, selection::ResolvedSelection};
+use crate::domain::Axis;
+#[cfg(feature = "tensor")]
+use crate::domain::ResolvedSelection;
 
 /// Prepared regular addressing, independent of logical index origins and names.
 #[derive(Clone)]
@@ -67,6 +69,7 @@ impl Layout {
         position
     }
     /// Composes a checked regular region while preserving its selected labels.
+    #[cfg(feature = "tensor")]
     pub(super) fn selected(&self, axes: &[Axis], selection: &ResolvedSelection) -> Self {
         let mut base = self.base;
         let mut strides = Vec::new();

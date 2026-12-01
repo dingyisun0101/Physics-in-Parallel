@@ -29,9 +29,13 @@ def main():
         ("format", cargo + ["fmt"] + packages + ["--check"]),
         ("boundaries", ["python3", "tests/staged-math-consumer/check_boundaries.py"]),
         ("scalar-only", cargo + ["test"] + packages + ["--offline", "--no-default-features", "-j", "2"]),
+        ("scalar-definitions", cargo + ["test"] + packages + ["--offline", "--features", "staged-math-consumer/deferred", "-j", "2"]),
+        ("scalar-cpu", cargo + ["test"] + packages + ["--offline", "--features", "staged-math-consumer/scalar-cpu", "-j", "2"]),
+        ("scalar-cpu-clippy", cargo + ["clippy"] + packages + ["--offline", "--features", "staged-math-consumer/scalar-cpu", "--all-targets", "--", "-D", "warnings"]),
         ("definitions", cargo + ["test"] + packages + ["--offline", "--features", "staged-math-consumer/tensor", "-j", "2"]),
         ("cpu-consumer", cargo + ["test"] + packages + ["--offline", "--features", "staged-math-consumer/cpu", "-j", "2"]),
         ("clippy", cargo + ["clippy"] + packages + ["--offline", "--features", "staged-math-consumer/cpu,staged-math-consumer/performance", "--all-targets", "--", "-D", "warnings"]),
+        ("retained-performance-evidence", ["python3", "tests/staged-math-consumer/verify_evidence.py"]),
         ("frozen-assets", ["python3", "tests/migration/frozen.py", "--verify-only"]),
     ]
     EVIDENCE.mkdir(parents=True, exist_ok=True)

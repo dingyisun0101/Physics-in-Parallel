@@ -11,7 +11,7 @@ pub enum ErrorKind {
     Indices,
     /// First-binding or already-bound numerical requirements conflict.
     Representation,
-    /// An explicitly requested exact conversion would change the mathematical value.
+    /// An exact conversion or an algorithm's stated accuracy cannot be guaranteed.
     Inexact,
     /// A requested view or operation has unsafe aliasing.
     Aliasing,

@@ -10,6 +10,24 @@ pub(super) struct Interval<R> {
 }
 
 impl<R: ScalarArithmetic + PartialOrd> Interval<R> {
+    /// Exact integer interval arithmetic bounds every partial sum. Floating
+    /// sequential rounding requires a different proof and must not call this.
+    #[cfg(feature = "tensor")]
+    pub(super) fn integer_summation(mut self, length: usize, zero: R) -> Option<Self> {
+        self.include(zero);
+        let mut count = length;
+        let mut result = Self::singleton(zero);
+        while count != 0 {
+            if count & 1 != 0 {
+                result = result.addition(self)?;
+            }
+            count >>= 1;
+            if count != 0 {
+                self = self.addition(self)?;
+            }
+        }
+        Some(result)
+    }
     /// Borrows the endpoints of a proven enclosing interval.
     pub(super) fn endpoints(&self) -> (R, R) {
         (self.minimum, self.maximum)

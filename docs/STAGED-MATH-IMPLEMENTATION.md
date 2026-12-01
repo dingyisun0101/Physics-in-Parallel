@@ -1,9 +1,10 @@
 # staged-math: phased implementation and qualification plan
 
-Status: proposed implementation scope. The
+Status: approved scope, implementation in progress on the test branch. The
 [API draft](STAGED-MATH-API.md) concretizes the [agreed contracts](STAGED-MATH.md).
-This document does not claim that the crate, examples, tests or benchmarks exist.
-Existing compute qualification remains evidence for compute alone.
+The [progress record](../crates/staged-math/docs/PROGRESS.md) separates actual
+implementation and qualification from remaining work. Existing compute
+qualification remains evidence for compute alone.
 
 ## Scope and sequence
 
@@ -19,6 +20,10 @@ coverage/evidence report. Numerical phases also record their approved integratio
 and performance checks. A phase can be functionally complete with an explicitly
 reported performance failure, but cannot be described as performance-qualified.
 Do not advance a dependent cutover while its correctness gate is failing.
+Every supported operation must satisfy the [numerical contract](../crates/staged-math/docs/NUMERICAL-CONTRACT.md)
+or report a specific error. This includes intermediate calculations, not only
+final finiteness. New operations require independent references and adversarial
+failure cases before support is advertised.
 
 | Phase | Implementation | Integrated completion gate |
 | --- | --- | --- |

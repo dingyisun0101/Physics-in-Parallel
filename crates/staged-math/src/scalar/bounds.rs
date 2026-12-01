@@ -82,8 +82,37 @@ impl IntegerBounds {
     }
 
     /// Reports whether this interval requires a signed integer representation.
+    #[cfg(feature = "deferred")]
     pub(crate) fn includes_negative_values(&self) -> bool {
         matches!(self.minimum, Endpoint::Negative(_))
+    }
+
+    /// Encloses every partial sum, including the initial additive identity.
+    #[cfg(feature = "tensor")]
+    pub(crate) fn summation(self, length: usize) -> Option<Self> {
+        let minimum = match self.minimum {
+            Endpoint::Negative(magnitude) => {
+                let magnitude = magnitude.checked_mul(length as u128)?;
+                if magnitude == 0 {
+                    Endpoint::Nonnegative(0)
+                } else {
+                    Endpoint::Negative(magnitude)
+                }
+            }
+            _ => Endpoint::Nonnegative(0),
+        };
+        let maximum = match self.maximum {
+            Endpoint::Nonnegative(magnitude) => {
+                Endpoint::Nonnegative(magnitude.checked_mul(length as u128)?)
+            }
+            _ => Endpoint::Nonnegative(0),
+        };
+        if let Endpoint::Negative(magnitude) = minimum
+            && (magnitude > (1_u128 << 127) || maximum > Endpoint::Nonnegative(i128::MAX as u128))
+        {
+            return None;
+        }
+        Some(Self { minimum, maximum })
     }
 
     /// Selects the smallest supported width covering this complete interval.
@@ -117,6 +146,7 @@ impl IntegerBounds {
     }
 
     /// Derives lifetime bounds for unchanged-precision addition where representable.
+    #[cfg(feature = "deferred")]
     pub(crate) fn addition(self, right: Self) -> Option<Self> {
         fn sum(left: Endpoint, right: Endpoint) -> Option<Endpoint> {
             match (left, right) {

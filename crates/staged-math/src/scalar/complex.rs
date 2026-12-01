@@ -1,7 +1,9 @@
+use super::kernel::{ArithmeticKernel, DivisionKernel, ValidatedPair};
 use super::{ComplexValue, ExplicitConversion, Representation, ScalarArithmetic, ScalarDivision};
 use crate::{Error, ErrorKind, Result, domain::Complex};
 
-/// Adds finite complex representations using their own component precision.
+/// Complex component formulas retain their bound precision. Division refuses
+/// intermediate overflow/underflow that could disguise an incorrect finite result.
 macro_rules! complex {
     ($($component:ty),*) => {$(
         impl super::representation::primitives::sealed::Sealed for ComplexValue<$component> {}
@@ -14,28 +16,74 @@ macro_rules! complex {
             fn ieee_addition(self, right: Self) -> Result<Self> { Ok(self + right) }
             fn ieee_subtraction(self, right: Self) -> Result<Self> { Ok(self - right) }
             fn ieee_multiplication(self, right: Self) -> Result<Self> { Ok(self * right) }
-            fn addition(self, right: Self) -> Result<Self> {
-                let result = self + right;
+        }
+        impl ArithmeticKernel for ComplexValue<$component> {
+            #[inline]
+            fn addition_validated(pair: ValidatedPair<Self>) -> Result<Self> {
+                let (left, right) = pair.values();
+                let result = left + right;
                 result.validate().map_err(|_| Error::new(ErrorKind::Overflow, "complex addition overflow"))?;
                 Ok(result)
             }
-            fn subtraction(self, right: Self) -> Result<Self> {
-                let result = self - right;
+            #[inline]
+            fn subtraction_validated(pair: ValidatedPair<Self>) -> Result<Self> {
+                let (left, right) = pair.values();
+                let result = left - right;
                 result.validate().map_err(|_| Error::new(ErrorKind::Overflow, "complex subtraction overflow"))?;
                 Ok(result)
             }
-            fn multiplication(self, right: Self) -> Result<Self> {
-                let result = self * right;
+            #[inline]
+            fn multiplication_validated(pair: ValidatedPair<Self>) -> Result<Self> {
+                let (left, right) = pair.values();
+                let result = left * right;
                 result.validate().map_err(|_| Error::new(ErrorKind::Overflow, "complex multiplication overflow"))?;
                 Ok(result)
             }
         }
         impl ScalarDivision for ComplexValue<$component> {
-            fn ieee_division(self, right: Self) -> Result<Self> { Ok(self / right) }
-            fn division(self, right: Self) -> Result<Self> {
+            fn ieee_division(self, right: Self) -> Result<Self> {
+                if self.re.is_finite() && self.im.is_finite()
+                    && right.re.is_finite() && right.im.is_finite()
+                    && (right.re != 0.0 || right.im != 0.0) {
+                    // IEEE propagation does not authorize a finite answer corrupted
+                    // by an unsafe intermediate in an otherwise finite calculation.
+                    return Self::division_validated(ValidatedPair::new(self, right));
+                }
+                Ok(self / right)
+            }
+        }
+        impl DivisionKernel for ComplexValue<$component> {
+            fn division_validated(pair: ValidatedPair<Self>) -> Result<Self> {
+                let (left, right) = pair.values();
                 if right.re == 0.0 && right.im == 0.0 { return Err(Error::new(ErrorKind::Domain, "complex division by zero")); }
-                let result = self / right;
-                result.validate().map_err(|_| Error::new(ErrorKind::Overflow, "complex division overflow"))?;
+                fn failure(kind: ErrorKind, step: &str) -> Error {
+                    Error::new(kind, format!("complex division in {}: {step}", stringify!($component)))
+                }
+                fn product(left: $component, right: $component, step: &str) -> Result<$component> {
+                    let result = left * right;
+                    if !result.is_finite() {
+                        return Err(failure(ErrorKind::Overflow, &format!("{step} overflow")));
+                    }
+                    if left != 0.0 && right != 0.0 && (result == 0.0 || result.is_subnormal()) {
+                        return Err(failure(ErrorKind::Inexact, &format!("{step} underflow could be amplified by division")));
+                    }
+                    Ok(result)
+                }
+                let real_square = product(right.re, right.re, "denominator real square")?;
+                let imaginary_square = product(right.im, right.im, "denominator imaginary square")?;
+                let denominator = real_square + imaginary_square;
+                if !denominator.is_finite() {
+                    return Err(failure(ErrorKind::Overflow, "denominator squared magnitude overflow"));
+                }
+                let real_numerator = product(left.re, right.re, "real numerator first product")?
+                    + product(left.im, right.im, "real numerator second product")?;
+                let imaginary_numerator = product(left.im, right.re, "imaginary numerator first product")?
+                    - product(left.re, right.im, "imaginary numerator second product")?;
+                if !real_numerator.is_finite() || !imaginary_numerator.is_finite() {
+                    return Err(failure(ErrorKind::Overflow, "numerator component sum overflow"));
+                }
+                let result = Self::new(real_numerator / denominator, imaginary_numerator / denominator);
+                result.validate().map_err(|_| failure(ErrorKind::Overflow, "quotient component overflow"))?;
                 Ok(result)
             }
         }

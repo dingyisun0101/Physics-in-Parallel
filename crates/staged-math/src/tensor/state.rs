@@ -1,60 +1,14 @@
-use super::prepare::runtime::DenseStorage;
-use super::{Axis, Selection, selection::ResolvedSelection};
+use crate::domain::{Axis, ResolvedSelection, Selection};
+use crate::preparation::value::{NativeSnapshot, ObjectMetadata, ResidentValue};
 use crate::{Error, ErrorKind, Result, domain::Domain};
-use staged_compute::{Buffer, Instance, KernelContext, Value};
+use staged_compute::{Instance, KernelContext};
 use std::{marker::PhantomData, sync::Arc};
-
-/// Immutable first-binding descriptor; numerical source types remain identifiable.
-#[derive(Clone, Debug, PartialEq)]
-pub(in crate::tensor) struct TensorMetadata {
-    /// Declared mathematical axis order and index sets.
-    pub(in crate::tensor) axes: Arc<[Axis]>,
-    /// Fixed numerical representation name, not a requested future conversion.
-    pub(in crate::tensor) representation: &'static str,
-    /// Immutable lifetime requirement retained for future writes and conversions.
-    pub(in crate::tensor) integer_bounds: Option<crate::scalar::IntegerBounds>,
-}
-
-/// Resident storage supplied by the mathematical owner to compute's lifecycle.
-pub(in crate::tensor) struct ResidentTensor {
-    /// Immutable logical binding, validated independently of its physical buffer.
-    pub(in crate::tensor) metadata: TensorMetadata,
-    /// Typed payload retains compute's memory accounting and admission lease.
-    pub(in crate::tensor) storage: DenseStorage,
-}
-
-/// Typed independent host values; this is not a resident storage alias.
-pub(in crate::tensor) struct NativeSnapshot {
-    /// One owned Vec<R>; erasure never changes a value's representation.
-    values: Box<dyn std::any::Any + Send + Sync>,
-    /// Exact native payload size, independently of metadata and erased owner.
-    bytes: usize,
-}
-
-impl NativeSnapshot {
-    /// Captures independent native values without numerical conversion.
-    pub(in crate::tensor) fn new<R: crate::scalar::Representation>(values: Vec<R>) -> Self {
-        Self {
-            bytes: std::mem::size_of_val(values.as_slice()),
-            values: Box::new(values),
-        }
-    }
-}
-
-impl std::fmt::Debug for NativeSnapshot {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter
-            .debug_struct("NativeSnapshot")
-            .field("bytes", &self.bytes)
-            .finish_non_exhaustive()
-    }
-}
 
 /// Independent host observation retaining logical indices and representation.
 #[derive(Debug)]
 pub struct TensorObservation {
     /// Mathematical identity of the observed entries, not physical strides.
-    pub(in crate::tensor) metadata: TensorMetadata,
+    pub(in crate::tensor) metadata: ObjectMetadata,
     /// Owned typed observation; not an alias of resident mutable storage.
     pub(in crate::tensor) values: NativeSnapshot,
 }
@@ -74,38 +28,12 @@ impl TensorObservation {
     }
     /// Reports owned host payload, separately from backend resident allocation.
     pub fn byte_len(&self) -> usize {
-        self.values.bytes
+        self.values.byte_len()
     }
     /// Borrows already observed native values only when their representation matches.
     /// This checks the type once and never casts or copies elements.
     pub fn native_values<R: crate::scalar::Representation>(&self) -> Result<&[R]> {
-        self.values
-            .values
-            .downcast_ref::<Vec<R>>()
-            .map(Vec::as_slice)
-            .ok_or_else(|| {
-                Error::new(
-                    ErrorKind::Representation,
-                    "observation has a different bound representation; native access never casts",
-                )
-            })
-    }
-}
-
-impl Value for ResidentTensor {
-    type Metadata = TensorMetadata;
-    type Snapshot = TensorObservation;
-    fn metadata(&self) -> TensorMetadata {
-        self.metadata.clone()
-    }
-    fn buffers(&self) -> Vec<Buffer> {
-        Vec::new()
-    }
-    fn observe(&self, context: &KernelContext<'_>) -> staged_compute::Result<TensorObservation> {
-        Ok(TensorObservation {
-            metadata: self.metadata.clone(),
-            values: self.storage.snapshot(context)?,
-        })
+        self.values.native_values::<R>()
     }
 }
 
@@ -114,9 +42,9 @@ impl Value for ResidentTensor {
 /// Memory accounting and admission follow compute's initialization lifecycle.
 pub struct TensorState<D: Domain> {
     /// Compute owns resources, numerical buffers and initialization lifetime.
-    pub(in crate::tensor) instance: Instance<ResidentTensor>,
+    pub(in crate::tensor) instance: Instance<ResidentValue>,
     /// Metadata is available without observing or transferring numerical values.
-    pub(in crate::tensor) metadata: TensorMetadata,
+    pub(in crate::tensor) metadata: ObjectMetadata,
     /// Mathematical domain is independent of the bound physical representation.
     pub(in crate::tensor) domain: PhantomData<D>,
 }
@@ -156,6 +84,10 @@ impl<D: Domain> TensorState<D> {
     pub fn observe(&self) -> Result<TensorObservation> {
         self.instance
             .observe()
+            .map(|observed| TensorObservation {
+                metadata: observed.metadata,
+                values: observed.values,
+            })
             .map_err(|error| Error::new(ErrorKind::Execution, error.to_string()))
     }
     /// Borrows a read-only ready region; no elements are copied or transferred.
@@ -235,12 +167,12 @@ impl<D: Domain> ReadyTensorViewMut<'_, D> {
 /// Read-only measurement, distinct from mutation of authoritative resident state.
 struct SelectedObservation<'a>(&'a ResolvedSelection);
 
-impl staged_compute::Observation<ResidentTensor> for SelectedObservation<'_> {
+impl staged_compute::Observation<ResidentValue> for SelectedObservation<'_> {
     type Output = TensorObservation;
     fn observe(
         &self,
         context: &KernelContext<'_>,
-        value: &ResidentTensor,
+        value: &ResidentValue,
     ) -> staged_compute::Result<Self::Output> {
         let mut metadata = value.metadata.clone();
         metadata.axes = Arc::clone(&self.0.axes);

@@ -1,11 +1,15 @@
 use super::bounds::Interval;
 use crate::{
     Error, ErrorKind, Result,
-    scalar::{ComplexValue, IntegerBounds, Representation, ScalarArithmetic},
+    scalar::{ComplexValue, IntegerBounds, Representation},
 };
 
 /// Static numerical capability chosen once for the complete dense loop.
 pub(super) trait Element: Representation + IntegerRequirement {
+    /// Addition-only finite sums cannot return to finite after nonfinite overflow.
+    /// Integer wrapping has no such property and requires checked partial sums.
+    #[cfg(feature = "tensor")]
+    const SUM_CHECK_AT_END: bool;
     /// Range facts valid only for this initialization's immutable values.
     type Bounds: Copy + Send + Sync + 'static;
     /// Parses directly into the selected representation without an f64 hub.
@@ -18,8 +22,14 @@ pub(super) trait Element: Representation + IntegerRequirement {
     fn addition_bounds(left: Self::Bounds, right: Self::Bounds) -> Option<Self::Bounds>;
     /// Checked fallback when no range proof is available.
     fn checked_addition(self, right: Self) -> Result<Self>;
-    /// Native addition used only following a successful proof.
-    fn proven_addition(self, right: Self) -> Self;
+    /// Raw machine addition. Integer safety requires a range proof; finite
+    /// outputs must be established before publication, including deferred sum checks.
+    fn native_addition(self, right: Self) -> Self;
+    /// Proves every integer partial sum representable from immutable current data.
+    #[cfg(feature = "tensor")]
+    fn integer_summation_bounds(_: Self::Bounds, _: usize, _: Self) -> Option<Self::Bounds> {
+        None
+    }
     /// Conservatively proves all entries satisfy an integer lifetime requirement.
     fn within_integer_bounds(_: Self::Bounds, _: &IntegerBounds) -> bool {
         false
@@ -73,16 +83,22 @@ fn parse<R: Representation + std::str::FromStr>(token: &str) -> Result<R> {
 
 /// Integer and real intervals use monotonic addition with checked endpoints.
 macro_rules! ordered {
-    ($($representation:ty),* $(,)?) => {$(
+    ($defer_sum_check:expr; $($representation:ty),* $(,)?) => {$(
         impl Element for $representation {
+            #[cfg(feature = "tensor")]
+    const SUM_CHECK_AT_END: bool = $defer_sum_check;
             type Bounds = Interval<Self>;
             fn parse_literal(token: &str) -> Result<Self> { parse(token) }
             fn singleton(value: Self) -> Self::Bounds { Interval::singleton(value) }
             fn include(bounds: &mut Self::Bounds, value: Self) { bounds.include(value); }
             fn addition_bounds(left: Self::Bounds, right: Self::Bounds) -> Option<Self::Bounds> { left.addition(right) }
-            fn checked_addition(self, right: Self) -> Result<Self> { self.addition(right) }
+            fn checked_addition(self, right: Self) -> Result<Self> { crate::scalar::validated_addition(self, right) }
             #[inline]
-            fn proven_addition(self, right: Self) -> Self { self + right }
+            fn native_addition(self, right: Self) -> Self { self + right }
+            #[cfg(feature = "tensor")]
+            fn integer_summation_bounds(bounds: Self::Bounds, length: usize, zero: Self) -> Option<Self::Bounds> {
+                if $defer_sum_check { None } else { bounds.integer_summation(length, zero) }
+            }
             fn within_integer_bounds(facts: Self::Bounds, bounds: &IntegerBounds) -> bool {
                 let (minimum, maximum) = facts.endpoints();
                 minimum.satisfies(bounds) && maximum.satisfies(bounds)
@@ -90,14 +106,15 @@ macro_rules! ordered {
         }
     )*};
 }
-ordered!(
-    i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize, f32, f64
-);
+ordered!(false; i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize);
+ordered!(true; f32,f64);
 
 /// Complex addition is monotonic in each independent finite component.
 macro_rules! complex {
     ($($component:ty),*) => {$(
         impl Element for ComplexValue<$component> {
+            #[cfg(feature = "tensor")]
+    const SUM_CHECK_AT_END: bool = true;
             type Bounds = (Interval<$component>, Interval<$component>);
             fn parse_literal(token: &str) -> Result<Self> { parse::<$component>(token).map(|real| Self::new(real, 0.0)) }
             fn singleton(value: Self) -> Self::Bounds { (Interval::singleton(value.re), Interval::singleton(value.im)) }
@@ -105,15 +122,17 @@ macro_rules! complex {
             fn addition_bounds(left: Self::Bounds, right: Self::Bounds) -> Option<Self::Bounds> {
                 Some((left.0.addition(right.0)?, left.1.addition(right.1)?))
             }
-            fn checked_addition(self, right: Self) -> Result<Self> { self.addition(right) }
+            fn checked_addition(self, right: Self) -> Result<Self> { crate::scalar::validated_addition(self, right) }
             #[inline]
-            fn proven_addition(self, right: Self) -> Self { self + right }
+            fn native_addition(self, right: Self) -> Self { self + right }
         }
     )*};
 }
 complex!(f32, f64);
 
 impl Element for bool {
+    #[cfg(feature = "tensor")]
+    const SUM_CHECK_AT_END: bool = false;
     type Bounds = ();
     fn parse_literal(token: &str) -> Result<Self> {
         match token {
@@ -136,7 +155,7 @@ impl Element for bool {
             "Boolean values do not admit numerical addition",
         ))
     }
-    fn proven_addition(self, _: Self) -> Self {
+    fn native_addition(self, _: Self) -> Self {
         unreachable!("Boolean addition has no range proof")
     }
 }

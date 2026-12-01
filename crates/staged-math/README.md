@@ -5,7 +5,9 @@ The [design contracts](../../docs/STAGED-MATH.md),
 [target API](../../docs/STAGED-MATH-API.md) and
 [implementation plan](../../docs/STAGED-MATH-IMPLEMENTATION.md) distinguish the
 implemented subset below from future coverage.
-The [progress record](docs/PROGRESS.md) links retained qualification evidence.
+The [numerical operation contract](docs/NUMERICAL-CONTRACT.md) requires a valid
+result or a specific error for every supported operation. The
+[progress record](docs/PROGRESS.md) links retained qualification evidence.
 
 ## Native scalar use
 
@@ -44,7 +46,15 @@ zero cost. Performance must distinguish mathematical checks from facade overhead
 
 ## Deferred CPU use
 
-Enable `tensor` for definitions and `cpu` for this initialized execution path:
+Enable `deferred` for scalar definitions and `cpu` for their execution; neither
+requires the tensor API. For example, `real!(0.1)` and `real!(0.25)` use
+`.write_result_to(NewObject).scalar_addition(&increment)`, then
+`.prepare(&context)?.initialize()?`. Preparation binds precision without filling
+numbers. Scalar-only execution shares the compiler with tensors and never imports
+an upper mathematical layer. Literal definitions expose
+`literal_descriptor() -> Option<&Literal<_>>`; computed scalars have no literal.
+
+Also enable `tensor` for container definitions and this initialized execution path:
 
 ```rust
 use staged_math::{
@@ -69,7 +79,7 @@ assert_eq!(observed.native_values::<f32>()?, &[0.35_f32; 5]);
 # Ok::<(), staged_math::Error>(())
 ```
 
-Real definitions prefer f32. Hard compatible f64 constraints, finite literal
+Real definitions prefer f32. Hard compatible f64 constraints, finite nonzero literal
 representability requirements or existing f64 inputs retain f64. Conflicting
 constraints fail before numerical allocation.
 Literal macros retain exact tokens rather than evaluating an intermediate f64.
@@ -92,7 +102,8 @@ let populations = Tensor::<Integer>::from_initializer(
 ```
 
 This binds to u16. Addition derives result bounds from operand lifetime bounds,
-which can require a wider first binding for the connected component. A hard
+which can require a wider first binding for the connected component. Summation
+also accounts for every intermediate partial sum, even with a tighter final bound. A hard
 representation must cover those requirements. Out-of-bounds values fail rather
 than rebinding storage. Initial observed values alone never select an integer's
 lifetime bound.
@@ -110,8 +121,9 @@ borrows; multiple mutable capabilities require a checked disjoint split.
 ## Current coverage and limits
 
 Implemented dense execution covers numerical CPU initialization, constant and
-native inputs, addition and basic view mappings, plus Boolean inputs/views. It is an initial vertical slice,
-not completion of Phase 2. Addition/view edges impose equality constraints in one
+native inputs, scalar/tensor addition, full logical-order summation into a scalar
+and basic view mappings, plus Boolean inputs/views. It is an initial vertical slice,
+not completion of Phase 2. Addition/view/broadcast/summation edges impose equality constraints in one
 connected component; the full multi-object relational resolver remains planned.
 
 Update recipes own definition identities and are must-use, but attaching/executing

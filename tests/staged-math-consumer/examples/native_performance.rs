@@ -10,24 +10,54 @@ use std::{hint::black_box, io::Write, time::Instant};
 trait Element: ScalarArithmetic + PipScalar {
     /// Generates exactly representable bounded setup inputs in the chosen precision.
     fn sample(index: usize) -> Self;
+    /// Inputs were validated during setup; check only the new result.
+    fn checked_sum(self, right: Self) -> Self;
 }
 /// Every primitive integer and floating representation runs the same controller.
 macro_rules! primitive {
     ($($kind:ty),*) => {$(impl Element for $kind {
         fn sample(index: usize) -> Self { (index % 3) as Self }
+        fn checked_sum(self, right: Self) -> Self { self.checked_add(right).expect("bounded integer addition") }
     })*};
 }
 primitive!(
-    i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize, f32, f64
+    i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize
 );
+macro_rules! real {
+    ($($kind:ty),*) => {$(impl Element for $kind {
+        fn sample(index: usize) -> Self { (index % 3) as Self }
+        fn checked_sum(self, right: Self) -> Self {
+            let result = self + right;
+            assert!(result.is_finite(), "finite addition overflow");
+            result
+        }
+    })*};
+}
+real!(f32, f64);
 impl Element for ComplexValue<f32> {
     fn sample(index: usize) -> Self {
         Self::new((index % 3) as f32, 0.5_f32)
+    }
+    fn checked_sum(self, right: Self) -> Self {
+        let result = self + right;
+        assert!(
+            result.re.is_finite() && result.im.is_finite(),
+            "finite complex addition overflow"
+        );
+        result
     }
 }
 impl Element for ComplexValue<f64> {
     fn sample(index: usize) -> Self {
         Self::new((index % 3) as f64, 0.5_f64)
+    }
+    fn checked_sum(self, right: Self) -> Self {
+        let result = self + right;
+        assert!(
+            result.re.is_finite() && result.im.is_finite(),
+            "finite complex addition overflow"
+        );
+        result
     }
 }
 
@@ -43,9 +73,7 @@ fn pip_kernel<R: Element>(left: &[R], right: &[R], destination: &mut [R]) {
 #[inline(never)]
 fn checked_kernel<R: Element>(left: &[R], right: &[R], destination: &mut [R]) {
     for ((left, right), destination) in left.iter().zip(right).zip(destination) {
-        *destination = left
-            .addition(*right)
-            .expect("bounded fixture addition is valid");
+        *destination = left.checked_sum(*right);
     }
 }
 

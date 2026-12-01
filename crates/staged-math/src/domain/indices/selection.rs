@@ -20,11 +20,11 @@ enum Selector {
 
 /// Checked selected indices and their source-position ranges.
 #[derive(Clone, Debug)]
-pub(in crate::tensor) struct ResolvedSelection {
+pub(crate) struct ResolvedSelection {
     /// Result axes retain their labels rather than being rebased.
-    pub(in crate::tensor) axes: Arc<[Axis]>,
+    pub(crate) axes: Arc<[Axis]>,
     /// Source ordinal ranges used only internally for conservative overlap proofs.
-    pub(in crate::tensor) ranges: Vec<std::ops::Range<usize>>,
+    pub(crate) ranges: Vec<std::ops::Range<usize>>,
 }
 
 impl Selection {
@@ -76,7 +76,7 @@ impl Selection {
         Ok(())
     }
     /// Resolves names and checked labels once, outside numerical element loops.
-    pub(in crate::tensor) fn resolve(&self, axes: &[Axis]) -> Result<ResolvedSelection> {
+    pub(crate) fn resolve(&self, axes: &[Axis]) -> Result<ResolvedSelection> {
         if self
             .selectors
             .iter()
@@ -127,7 +127,7 @@ impl Selection {
 
 impl ResolvedSelection {
     /// Proves Cartesian regions disjoint without enumerating numerical elements.
-    pub(in crate::tensor) fn disjoint(&self, other: &Self) -> bool {
+    pub(crate) fn disjoint(&self, other: &Self) -> bool {
         self.ranges.iter().any(|range| range.is_empty())
             || other.ranges.iter().any(|range| range.is_empty())
             || self

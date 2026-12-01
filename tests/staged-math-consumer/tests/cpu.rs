@@ -22,7 +22,7 @@ fn prepare_does_not_fill_and_initializations_have_independent_admission() {
         .unwrap();
     let plan = combined.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
-    assert_eq!(plan.binding_report().objects.len(), 3);
+    assert_eq!(plan.binding_report().objects.len(), 5);
     assert!(
         plan.binding_report()
             .objects

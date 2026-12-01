@@ -1,0 +1,99 @@
+# Numerical operation contract
+
+Every supported operation must satisfy its declared mathematical, representation,
+index, ordering and numerical policy, or return an error explaining the failure.
+An unchecked placeholder, a fabricated zero, silent cast, clamped integer or
+unqualified backend fallback is not a supported implementation. A finite final
+value alone does not establish that intermediate calculations were valid.
+
+## What success means
+
+Integer arithmetic is exact in the fixed representation. Every partial result
+must fit, even if a later operation could bring it back into range. Floor division
+rounds toward negative infinity. Euclidean division satisfies
+`a = b*q + r`, with `0 <= r < |b|`. Zero divisors error. The unrepresentable
+signed `MIN / -1` pair also errors for remainder; it never wraps.
+
+Real operations use their bound f32/f64 precision and native rounding, including
+gradual underflow and signed zero. Rounding methods retain the Real domain;
+`nearest_integer` resolves ties to even. Complex component arithmetic uses the
+same component precision and its documented component formula. This is a finite
+precision numerical contract, not exact real arithmetic or a universal guarantee
+about a scientific model's conditioning. No reassociation, wider accumulation or
+different reduction order is silently substituted.
+
+Finite Real/Complex inputs and outputs are the default. Raw checked capability
+methods validate inputs too. A private operand proof lets validated scalar
+objects and prepared arrays avoid repeating input validation. The proof cannot
+be constructed by consumers. Output checks are removed only when a conservative
+range proof establishes safety; an inconclusive proof retains checked execution.
+
+`Ieee754Propagation` explicitly permits documented IEEE exceptional input/output
+propagation. It does not relax integer overflow, conversions, index compatibility
+or algorithm safety. Finite complex division still refuses unsafe intermediate
+calculations under this policy.
+
+Explicit floating conversion can round or underflow; exact conversion rejects
+changed values. This differs from initial literal binding: a nonzero exact literal
+that would become zero chooses a viable precision or errors. A hard f32 request
+is never silently changed to f64. Real-to-integer conversion requires integrality
+and range; Complex-to-Real conversion requires zero imaginary component.
+
+Summation starts at the additive identity and visits entries in declared logical
+axis order, with the last axis varying fastest. Views retain original labels.
+Empty sums return the additive identity in the bound representation. Integer
+partial-sum bounds participate in first binding independently of final bounds.
+Floating addition-only overflow cannot later return to finite; successful folds
+need one final finite check, and failed folds replay to locate the first unsafe
+partial sum. This optimization does not apply to arbitrary operations.
+
+## Explicit current limitation: complex division
+
+The current CPU/native implementation uses the component formula
+`(a+bi)/(c+di) = ((ac+bd) + (bc-ad)i)/(c*c+d*d)`.
+It checks intermediate overflow, and rejects nonzero product underflow into zero
+or subnormal values because subsequent division could amplify the lost precision.
+Such a request can error even when its mathematical quotient is representable.
+This is deliberate until a scaled algorithm has its own qualification. In
+particular, `1/(MAX+MAX*i)` must never silently return a false finite zero.
+Ordinary rounding/cancellation within the stated component formula remains
+finite precision arithmetic; applications requiring stronger accuracy must request
+an appropriate representation/qualified algorithm rather than infer it from
+finiteness. GPU complex division is not currently supported.
+
+## Errors and ownership
+
+Errors expose a machine-readable `ErrorKind` and an explanation. Deferred
+numerical errors retain their original category through compute, together with
+the lifecycle phase, object ordinal, operation, representation and failing
+mathematical coordinates where applicable. Object ordinals identify preparation
+report entries; they are not mathematical element indices. `Inexact` also covers
+an algorithm intermediate that cannot meet its accuracy contract.
+
+Native operation failures leave in-place and supplied destinations unchanged.
+Failed consuming casts return the unchanged source. Failed initialization never
+publishes a ready object and releases charged payload; retrying does not reuse a
+partial result. Payload allocation/readback uses fallible allocation and compute
+resource admission. This does not promise recovery from process termination or
+an operating-system kill.
+
+Unsupported mathematical domain combinations fail to compile. Unsupported
+representations, shapes, requirements and backend requests return explicit errors
+at the earliest boundary with sufficient information. Empty inputs do not make an
+unsupported domain or backend admissible. Currently unimplemented operations do
+not acquire successful stub methods.
+
+## Admission rule for new operations
+
+Before advertising an operation, record its domain/codomain, representations,
+layout/index rules, destinations/alias rules, numerical algorithm and accuracy,
+partial-result requirements and actual backend support. Provide independent small
+references and failure tests for each supported combination, including empty,
+boundary, exceptional and adversarial cases. Qualify optimized and fallback
+paths against the same contract. A failed correctness gate blocks cutover; a
+performance result cannot waive it. Scientific tolerances must be justified by
+the method and observable, never enlarged merely to accept a failure.
+
+The [progress record](PROGRESS.md) and retained consumer reports describe tested
+coverage. They are evidence for that coverage, not a proof over all possible
+programs, scientific models, platforms or future operations.

@@ -1,15 +1,15 @@
 use super::runtime;
-use crate::tensor::{
-    Axis, Tensor, TensorState,
-    axis::validate_axes,
-    definition::TensorExpression,
-    selection::ResolvedSelection,
-    state::{ResidentTensor, TensorMetadata},
-};
+#[cfg(feature = "tensor")]
+use crate::domain::ResolvedSelection;
 use crate::{
     Error, ErrorKind, Result,
     domain::{Boolean, Complex, Domain, Integer, Real},
-    initialization::{InitializerKind, NativeValues},
+    initialization::NativeValues,
+};
+use crate::{
+    domain::{Axis, validate_axes},
+    object::{ObjectDefinition, ObjectExpression},
+    preparation::value::{ObjectMetadata, ResidentValue},
 };
 use staged_compute::{Definition, ExecutionContext, Prepared};
 use std::{collections::HashMap, marker::PhantomData, sync::Arc};
@@ -27,6 +27,8 @@ pub struct ObjectBinding {
     pub axes: Arc<[Axis]>,
     /// Declared or derived lifetime requirement, independent of initial values.
     pub integer_bounds: Option<crate::scalar::IntegerBounds>,
+    /// Algorithm accumulator requirements, distinct from the stored result's bounds.
+    pub intermediate_integer_bounds: Option<crate::scalar::IntegerBounds>,
 }
 
 /// Per-object binding evidence available before numerical state is filled.
@@ -37,29 +39,25 @@ pub struct BindingReport {
 }
 
 /// A prepared computation that can initialize independent numerical owners.
-pub struct PreparedTensor<D: Domain> {
+pub(crate) struct PreparedObject<D: Domain> {
     /// Backend lifecycle; numerical policy is already fixed by the math owner.
-    compute: Prepared<ResidentTensor>,
+    pub(crate) compute: Prepared<ResidentValue>,
     /// Binding information independent of live numerical values.
-    report: BindingReport,
+    pub(crate) report: BindingReport,
     /// Root metadata used by borrowed ready views.
-    metadata: TensorMetadata,
+    pub(crate) metadata: ObjectMetadata,
     /// Mathematical domain, with no per-element runtime tag.
     domain: PhantomData<D>,
 }
 
-impl<D: Domain> PreparedTensor<D> {
+impl<D: Domain> PreparedObject<D> {
     /// Borrows all bindings without initializing arrays or requesting observation.
     pub fn binding_report(&self) -> &BindingReport {
         &self.report
     }
     /// Allocates and fills one independent instance using the fixed plan.
-    pub fn initialize(&self) -> Result<TensorState<D>> {
-        Ok(TensorState {
-            instance: self.compute.initialize().map_err(execution_error)?,
-            metadata: self.metadata.clone(),
-            domain: PhantomData,
-        })
+    pub(crate) fn initialize(&self) -> Result<staged_compute::Instance<ResidentValue>> {
+        self.compute.initialize().map_err(execution_error)
     }
 }
 
@@ -72,6 +70,8 @@ pub(super) struct Instruction {
     pub(super) kind: InstructionKind,
     /// Declared or derived lifetime bounds, checked on every initialized object.
     pub(super) integer_bounds: Option<crate::scalar::IntegerBounds>,
+    /// Internal partial-sum ranges participate in selection even for bounded results.
+    pub(super) intermediate_integer_bounds: Option<crate::scalar::IntegerBounds>,
 }
 
 /// Small bound program; instruction dispatch is outside all numerical loops.
@@ -83,20 +83,26 @@ pub(super) enum InstructionKind {
     Native(NativeValues),
     /// Addition ties the operands' and result's representations.
     Addition(usize, usize),
+    /// Copies one scalar into each destination entry.
+    Broadcast(usize),
+    /// Full logical-order reduction into an order-zero scalar.
+    #[cfg(feature = "tensor")]
+    Sum(usize),
     /// A metadata mapping aliases one preceding allocation within the launch.
+    #[cfg(feature = "tensor")]
     View(usize, ResolvedSelection),
 }
 
-impl<D: Domain> Tensor<D> {
+impl<D: Domain> ObjectDefinition<D> {
     /// Resolves constraints and lowers numerical meaning without filling arrays.
-    pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedTensor<D>> {
+    pub(crate) fn prepare(&self, context: &ExecutionContext) -> Result<PreparedObject<D>> {
         let mut instructions = Vec::new();
         let mut seen = HashMap::new();
         let mut required = None;
         gather(self, &mut instructions, &mut seen, &mut required)?;
         derive_integer_bounds(&mut instructions);
         let representation = select_representation::<D>(&instructions, required)?;
-        let metadata = TensorMetadata {
+        let metadata = ObjectMetadata {
             axes: Arc::clone(&self.node.axes),
             representation,
             integer_bounds: instructions
@@ -113,20 +119,17 @@ impl<D: Domain> Tensor<D> {
                     representation,
                     axes: Arc::clone(&instruction.axes),
                     integer_bounds: instruction.integer_bounds,
+                    intermediate_integer_bounds: instruction.intermediate_integer_bounds,
                 })
                 .collect(),
         };
         let definition = Definition::input(runtime::input(&instructions, metadata.clone())?);
-        Ok(PreparedTensor {
+        Ok(PreparedObject {
             compute: definition.prepare(context).map_err(execution_error)?,
             report,
             metadata,
             domain: PhantomData,
         })
-    }
-    /// Prepares and initializes once without exposing intermediate machinery.
-    pub fn initialize(&self, context: &ExecutionContext) -> Result<TensorState<D>> {
-        self.prepare(context)?.initialize()
     }
 }
 
@@ -145,17 +148,17 @@ fn require(selected: &mut Option<&'static str>, next: &'static str) -> Result<()
 
 /// Gathers alias constraints before deduplicating identity, avoiding lost requests.
 fn gather<D: Domain>(
-    tensor: &Tensor<D>,
+    object: &ObjectDefinition<D>,
     instructions: &mut Vec<Instruction>,
     seen: &mut HashMap<usize, usize>,
     required: &mut Option<&'static str>,
 ) -> Result<usize> {
-    if let Some(representation) = tensor.representation {
+    if let Some(representation) = object.representation {
         require(required, representation)?;
     }
-    let identity = Arc::as_ptr(&tensor.node) as usize;
+    let identity = Arc::as_ptr(&object.node) as usize;
     if let Some(index) = seen.get(&identity) {
-        if let Some(bounds) = tensor.integer_bounds {
+        if let Some(bounds) = object.integer_bounds {
             let existing = &mut instructions[*index].integer_bounds;
             if existing.is_some_and(|existing| existing != bounds) {
                 return Err(Error::new(
@@ -167,33 +170,38 @@ fn gather<D: Domain>(
         }
         return Ok(*index);
     }
-    validate_axes(tensor.axes())?;
-    let kind = match &tensor.node.expression {
-        TensorExpression::Initialize(initializer) => match &initializer.kind {
-            InitializerKind::Zero(_) => InstructionKind::Constant(Arc::from("0")),
-            InitializerKind::One(_) => InstructionKind::Constant(Arc::from("1")),
-            InitializerKind::Constant(scalar) => {
-                InstructionKind::Constant(Arc::from(scalar.literal().token()))
-            }
-            InitializerKind::Native(values) => {
-                require(required, values.representation)?;
-                InstructionKind::Native(values.clone())
-            }
-        },
-        TensorExpression::Addition(left, right) => InstructionKind::Addition(
+    validate_axes(object.axes())?;
+    let kind = match &object.node.expression {
+        ObjectExpression::Literal(token) => InstructionKind::Constant(Arc::clone(token)),
+        ObjectExpression::Native(values) => {
+            require(required, values.representation)?;
+            InstructionKind::Native(values.clone())
+        }
+        ObjectExpression::Broadcast(scalar) => {
+            InstructionKind::Broadcast(gather(scalar, instructions, seen, required)?)
+        }
+        #[cfg(feature = "tensor")]
+        ObjectExpression::Sum(source) =>
+        {
+            #[cfg(feature = "tensor")]
+            InstructionKind::Sum(gather(source, instructions, seen, required)?)
+        }
+        ObjectExpression::Addition(left, right) => InstructionKind::Addition(
             gather(left, instructions, seen, required)?,
             gather(right, instructions, seen, required)?,
         ),
-        TensorExpression::View(source, selection) => InstructionKind::View(
+        #[cfg(feature = "tensor")]
+        ObjectExpression::View(source, selection) => InstructionKind::View(
             gather(source, instructions, seen, required)?,
             selection.clone(),
         ),
     };
     let index = instructions.len();
     instructions.push(Instruction {
-        axes: Arc::clone(&tensor.node.axes),
+        axes: Arc::clone(&object.node.axes),
         kind,
-        integer_bounds: tensor.integer_bounds,
+        integer_bounds: object.integer_bounds,
+        intermediate_integer_bounds: None,
     });
     seen.insert(identity, index);
     Ok(index)
@@ -221,7 +229,14 @@ fn select_representation<D: Domain>(
     if TypeId::of::<D>() == TypeId::of::<Integer>() {
         let bounds: Vec<_> = instructions
             .iter()
-            .filter_map(|instruction| instruction.integer_bounds)
+            .flat_map(|instruction| {
+                [
+                    instruction.integer_bounds,
+                    instruction.intermediate_integer_bounds,
+                ]
+                .into_iter()
+                .flatten()
+            })
             .collect();
         if let Some(required) = required {
             if bounds
@@ -282,13 +297,25 @@ fn select_representation<D: Domain>(
                 .chars()
                 .filter(|character| !character.is_ascii_whitespace() && *character != '_')
                 .collect();
-            if !token.parse::<f64>().is_ok_and(f64::is_finite) {
+            let nonzero = token.split(['e', 'E']).next().is_some_and(|significand| {
+                significand
+                    .bytes()
+                    .any(|digit| matches!(digit, b'1'..=b'9'))
+            });
+            let fits_double = token
+                .parse::<f64>()
+                .is_ok_and(|value| value.is_finite() && (value != 0.0 || !nonzero));
+            if !fits_double {
                 return Err(Error::new(
                     ErrorKind::Representation,
-                    "literal exceeds every supported finite representation",
+                    format!(
+                        "nonzero literal {token:?} overflows or underflows every supported finite representation"
+                    ),
                 ));
             }
-            needs_double |= !token.parse::<f32>().is_ok_and(f32::is_finite);
+            needs_double |= !token
+                .parse::<f32>()
+                .is_ok_and(|value| value.is_finite() && (value != 0.0 || !nonzero));
         }
     }
     if required == Some(single) && needs_double {
@@ -303,6 +330,17 @@ fn select_representation<D: Domain>(
 /// Propagates operation meanings after all aliases have supplied their constraints.
 fn derive_integer_bounds(instructions: &mut [Instruction]) {
     for index in 0..instructions.len() {
+        #[cfg(feature = "tensor")]
+        if let InstructionKind::Sum(source) = instructions[index].kind {
+            instructions[index].intermediate_integer_bounds =
+                instructions[source].integer_bounds.and_then(|bounds| {
+                    bounds.summation(if instructions[source].axes.iter().any(Axis::is_empty) {
+                        0
+                    } else {
+                        instructions[source].axes.iter().map(Axis::len).product()
+                    })
+                });
+        }
         if instructions[index].integer_bounds.is_some() {
             continue;
         }
@@ -311,13 +349,25 @@ fn derive_integer_bounds(instructions: &mut [Instruction]) {
                 .integer_bounds
                 .zip(instructions[right].integer_bounds)
                 .and_then(|(left, right)| left.addition(right)),
+            #[cfg(feature = "tensor")]
             InstructionKind::View(source, _) => instructions[source].integer_bounds,
+            InstructionKind::Broadcast(source) => instructions[source].integer_bounds,
+            #[cfg(feature = "tensor")]
+            InstructionKind::Sum(_) => instructions[index].intermediate_integer_bounds,
             _ => None,
         };
     }
 }
 
 /// Retains the backend phase/error explanation at the mathematical facade.
-pub(in crate::tensor) fn execution_error(error: staged_compute::Error) -> Error {
+pub(crate) fn execution_error(error: staged_compute::Error) -> Error {
+    // Preserve machine-readable numerical causes through the backend boundary.
+    let mut source = std::error::Error::source(&error);
+    while let Some(cause) = source {
+        if let Some(numerical) = cause.downcast_ref::<Error>() {
+            return Error::new(numerical.kind(), error.to_string());
+        }
+        source = cause.source();
+    }
     Error::new(ErrorKind::Execution, error.to_string())
 }
