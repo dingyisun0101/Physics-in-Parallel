@@ -77,6 +77,15 @@ partial result. Payload allocation/readback uses fallible allocation and compute
 resource admission. This does not promise recovery from process termination or
 an operating-system kill.
 
+Joint preparation gathers every included alias requirement before selecting a
+representation. Independent equality components select independently; connected
+addition, view, broadcast and summation objects agree without implicit casts.
+An initialized collection has fixed bindings. Lookup cannot impose a new
+representation or different integer lifetime bounds. Failure in any component
+releases all partially initialized components and returns no ready collection.
+Diagnostics use the collection's global report ordinals, including when a
+component executes through a separate typed controller.
+
 Unsupported mathematical domain combinations fail to compile. Unsupported
 representations, shapes, requirements and backend requests return explicit errors
 at the earliest boundary with sufficient information. Empty inputs do not make an

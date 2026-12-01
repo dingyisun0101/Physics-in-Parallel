@@ -89,3 +89,22 @@ impl<D: Domain> Scalar<D> {
         self.prepare(context)?.initialize()
     }
 }
+
+impl<D: Domain> crate::execution::object::Sealed for Scalar<D> {
+    fn capture(&self) -> crate::preparation::CapturedObject {
+        crate::preparation::CapturedObject::new(self.definition.clone())
+    }
+    fn object_key(&self) -> usize {
+        self.definition.key()
+    }
+    fn object_requirements(&self) -> crate::preparation::ObjectRequirements {
+        crate::preparation::ObjectRequirements::of(&self.definition)
+    }
+}
+impl<D: Domain> crate::execution::MathematicalObject for Scalar<D> {
+    type Observation = ScalarObservation;
+
+    fn from_observation(observed: NativeObservation) -> Self::Observation {
+        ScalarObservation { observed }
+    }
+}

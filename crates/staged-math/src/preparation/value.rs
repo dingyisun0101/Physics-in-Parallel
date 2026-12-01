@@ -51,7 +51,7 @@ impl std::fmt::Debug for NativeSnapshot {
 
 /// Independent typed host payload before a public object's observation wrapper.
 #[derive(Debug)]
-pub(crate) struct NativeObservation {
+pub struct NativeObservation {
     /// Logical identity and immutable numerical binding.
     pub(crate) metadata: ObjectMetadata,
     /// Owned native payload, never a mutable resident alias.

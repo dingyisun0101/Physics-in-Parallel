@@ -164,27 +164,41 @@ where
         first_launch::<R, _>(&matrix, &expected, &context),
     ];
     drop((reference, expected));
-    let repetitions = 65_536_usize.div_ceil(length * steps).max(1);
+    let time_variant = |variant, repetitions| {
+        let started = Instant::now();
+        match variant {
+            0 => {
+                for _ in 0..repetitions {
+                    drop(black_box(pip_initialize(
+                        black_box(&source),
+                        black_box(steps),
+                    )));
+                }
+            }
+            1 => repeated_launch::<R, _>(&tensor, repetitions),
+            2 => repeated_launch::<R, _>(&vector, repetitions),
+            3 => repeated_launch::<R, _>(&matrix, repetitions),
+            _ => unreachable!(),
+        }
+        started.elapsed().as_secs_f64() * 1e9
+    };
+    // Short trials amplify scheduler/frequency transitions. Calibrate a common
+    // launch count before measurement, without changing the workload or budget.
+    let mut repetitions = 65_536_usize.div_ceil(length * steps).max(1);
+    loop {
+        let shortest = (0..4)
+            .map(|variant| time_variant(variant, repetitions))
+            .fold(f64::INFINITY, f64::min);
+        if shortest >= 5_000_000.0 {
+            break;
+        }
+        repetitions = repetitions.checked_mul(2).unwrap();
+    }
     let mut samples = [Vec::new(), Vec::new(), Vec::new(), Vec::new()];
     for trial in 0..9 {
         for offset in 0..4 {
             let variant = (trial + offset) % 4;
-            let started = Instant::now();
-            match variant {
-                0 => {
-                    for _ in 0..repetitions {
-                        drop(black_box(pip_initialize(
-                            black_box(&source),
-                            black_box(steps),
-                        )));
-                    }
-                }
-                1 => repeated_launch::<R, _>(&tensor, repetitions),
-                2 => repeated_launch::<R, _>(&vector, repetitions),
-                3 => repeated_launch::<R, _>(&matrix, repetitions),
-                _ => unreachable!(),
-            }
-            samples[variant].push(started.elapsed().as_secs_f64() * 1e9 / repetitions as f64);
+            samples[variant].push(time_variant(variant, repetitions) / repetitions as f64);
         }
     }
     let warm_ns = samples.each_ref().map(|samples| median(samples));
@@ -195,7 +209,7 @@ where
         .iter()
         .all(|value| *value <= warm_ns[1] * 1.10 + 100.0);
     println!(
-        "{{\"representation\":\"{}\",\"length\":{length},\"steps\":{steps},\"construction_ns\":{construction_ns:?},\"preparation_ns\":{preparation_ns:?},\"first_launch_ns\":{first_launch_ns:?},\"warm_ns\":{warm_ns:?},\"pip_budget_pass\":{pip_budget},\"wrapper_budget_pass\":{wrapper_budget},\"resident_payload_bytes\":{},\"samples\":{samples:?}}}",
+        "{{\"representation\":\"{}\",\"length\":{length},\"steps\":{steps},\"repetitions\":{repetitions},\"construction_ns\":{construction_ns:?},\"preparation_ns\":{preparation_ns:?},\"first_launch_ns\":{first_launch_ns:?},\"warm_ns\":{warm_ns:?},\"pip_budget_pass\":{pip_budget},\"wrapper_budget_pass\":{wrapper_budget},\"resident_payload_bytes\":{},\"samples\":{samples:?}}}",
         std::any::type_name::<R>(),
         length * std::mem::size_of::<R>()
     );

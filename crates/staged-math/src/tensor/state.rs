@@ -135,6 +135,30 @@ impl<D: Domain> TensorState<D> {
             .collect())
     }
 }
+
+impl<D: Domain> crate::execution::object::Sealed for crate::tensor::Tensor<D> {
+    fn capture(&self) -> crate::preparation::CapturedObject {
+        crate::preparation::CapturedObject::new(self.definition.clone())
+    }
+    fn object_key(&self) -> usize {
+        self.definition.key()
+    }
+    fn object_requirements(&self) -> crate::preparation::ObjectRequirements {
+        crate::preparation::ObjectRequirements::of(&self.definition)
+    }
+}
+impl<D: Domain> crate::execution::MathematicalObject for crate::tensor::Tensor<D> {
+    type Observation = TensorObservation;
+
+    fn from_observation(
+        observed: crate::preparation::value::NativeObservation,
+    ) -> Self::Observation {
+        TensorObservation {
+            metadata: observed.metadata,
+            values: observed.values,
+        }
+    }
+}
 impl<D: Domain> ReadyTensorView<'_, D> {
     /// Copies only this region into an independent host observation.
     pub fn observe(&self) -> Result<TensorObservation> {

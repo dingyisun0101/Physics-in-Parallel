@@ -1,0 +1,97 @@
+use super::{ExecutionContext, MathematicalObject};
+use crate::{
+    Result,
+    preparation::{
+        CapturedObject, CollectionBindings, PreparedCollection, ResidentObjects, observe_root,
+        prepare_collection,
+    },
+};
+use std::sync::Arc;
+
+/// Included definitions prepared together with per-object representation rules.
+#[derive(Default)]
+pub struct ObjectCollection {
+    /// Root recipes own their identities; include never fills numerical values.
+    roots: Vec<CapturedObject>,
+}
+impl ObjectCollection {
+    /// Starts an empty definition collection; include at least one object to prepare.
+    pub fn new() -> Self {
+        Self::default()
+    }
+    /// Includes a definition by identity, preserving any alias-specific requirements.
+    /// Repeated identities are retained once after their constraints agree.
+    pub fn include<O: MathematicalObject + ?Sized>(mut self, object: &O) -> Self {
+        self.roots.push(object.capture());
+        self
+    }
+    /// Resolves all roots and shared dependencies before filling any numerical data.
+    pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedObjectCollection> {
+        Ok(PreparedObjectCollection {
+            prepared: prepare_collection(&self.roots, context)?,
+        })
+    }
+    /// Prepares and initializes one independent collection owner.
+    pub fn initialize(&self, context: &ExecutionContext) -> Result<ObjectCollectionState> {
+        self.prepare(context)?.initialize()
+    }
+}
+
+/// Reusable joint preparation with fixed representations for every included object.
+pub struct PreparedObjectCollection {
+    prepared: PreparedCollection,
+}
+impl PreparedObjectCollection {
+    /// Borrows all bindings and explicit retained output ordinals before filling.
+    pub fn binding_report(&self) -> &super::BindingReport {
+        &self.prepared.bindings.report
+    }
+    /// Reports one included object's selected representation without observing values.
+    pub fn representation_of<O: MathematicalObject + ?Sized>(
+        &self,
+        object: &O,
+    ) -> Result<&'static str> {
+        let slot = self
+            .prepared
+            .bindings
+            .slot(object.object_key(), object.object_requirements())?;
+        Ok(self.prepared.bindings.metadata[slot].representation)
+    }
+    /// Initializes an independent collection; shared dependencies fill once per launch.
+    pub fn initialize(&self) -> Result<ObjectCollectionState> {
+        Ok(ObjectCollectionState {
+            instance: self.prepared.initialize()?,
+            bindings: Arc::clone(&self.prepared.bindings),
+        })
+    }
+}
+
+/// One ready collection owner; aliases cannot escape as independently mutable states.
+pub struct ObjectCollectionState {
+    instance: staged_compute::Instance<ResidentObjects>,
+    bindings: Arc<CollectionBindings>,
+}
+impl ObjectCollectionState {
+    /// Borrows fixed per-object bindings without numerical observation.
+    pub fn binding_report(&self) -> &super::BindingReport {
+        &self.bindings.report
+    }
+    /// Reports a fixed representation, rejecting new incompatible lookup requirements.
+    pub fn representation_of<O: MathematicalObject + ?Sized>(
+        &self,
+        object: &O,
+    ) -> Result<&'static str> {
+        let slot = self
+            .bindings
+            .slot(object.object_key(), object.object_requirements())?;
+        Ok(self.bindings.metadata[slot].representation)
+    }
+    /// Observes only the requested included object into independent host values.
+    /// The original definition identifies it; this does not cast or rebind it.
+    pub fn observe<O: MathematicalObject + ?Sized>(&self, object: &O) -> Result<O::Observation> {
+        let slot = self
+            .bindings
+            .slot(object.object_key(), object.object_requirements())?;
+        Ok(O::from_observation(observe_root(&self.instance, slot)?))
+    }
+}

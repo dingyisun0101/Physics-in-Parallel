@@ -9,6 +9,8 @@
   "trial_order": "rotate the first of all four variants for each paired trial",
   "threads": 1,
   "target_element_additions_per_sample": 65536,
+  "minimum_calibration_sample_ns": 5000000,
+  "calibration": "Double a common repetition count until every variant takes at least 5 ms in calibration; exclude calibration from the nine retained paired trials. Retain actual repetition counts.",
   "comparison_budget": {
     "pip_maximum_relative_cost": 1.20,
     "pip_absolute_allowance_ns_per_launch": 2000,

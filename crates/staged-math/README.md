@@ -158,6 +158,55 @@ tensor view interface, preserving original labels and allocation.
 Matrix products, transposes and vector-specific products remain separate planned
 operations. A ranked wrapper does not advertise those operations by itself.
 
+## Preparing several objects together
+
+`ObjectCollection` resolves shared identity and operation constraints across all
+included definitions. Disconnected objects can choose different representations;
+collection membership does not impose a global width. This works with scalar-only
+CPU execution and with enabled tensor/vector/matrix definitions:
+
+```rust
+use staged_math::{
+    execution::{ExecutionContext, ObjectCollection}, integer, real,
+    scalar::IntegerBounds,
+};
+
+let temperature = real!(0.25);
+let count = integer!(7)
+    .with_integer_bounds(IntegerBounds::inclusive(0..=100)?)?;
+let definitions = ObjectCollection::new().include(&temperature).include(&count);
+let context = ExecutionContext::cpu()?;
+let prepared = definitions.prepare(&context)?;
+assert_eq!(prepared.representation_of(&temperature)?, "f32");
+assert_eq!(prepared.representation_of(&count)?, "u8");
+let state = prepared.initialize()?;
+assert_eq!(state.observe(&temperature)?.native_value::<f32>()?, 0.25);
+assert_eq!(state.observe(&count)?.native_value::<u8>()?, 7);
+# Ok::<(), staged_math::Error>(())
+```
+
+All aliases contribute requirements before selection. Addition, broadcast, views
+and same-precision summation connect compatible representations. Typed inputs
+retain their type. Conflicting aliases or connected inputs error before filling;
+an independent f64 object does not widen unrelated f32 or Integer objects.
+`binding_report()` records each object's domain, representation, equality
+component, indices and bounds. `outputs` identifies explicitly retained object
+ordinals in first-include order, with duplicate identities deduplicated.
+
+The original definition identifies an included object for `observe` and
+`representation_of`. Observations keep the scalar/vector/matrix/tensor role and
+copy only the requested object's logical values. Transitive dependencies are
+retained as outputs only when explicitly included. Shared dependencies initialize
+once; source/view outputs can share one charged allocation. Each launch owns an
+independent collection. A failed launch releases all partial outputs and never
+exposes a ready collection.
+
+Ready collections have no Clone or representation setter. Lookup rejects a
+foreign definition or a new incompatible requirement. Collection access currently
+provides independent observations; ready-view writes and retained transitions
+remain later-phase work. General codomain/conversion relationships are not yet
+lowered by this equality-component resolver.
+
 ## Current coverage and limits
 
 Implemented dense execution covers numerical CPU initialization, constant and

@@ -1,13 +1,15 @@
 use super::{
     element::Element,
+    instruction::{Instruction, InstructionKind},
     layout::Layout,
-    plan::{Instruction, InstructionKind},
 };
 use crate::{Result, scalar::IntegerBounds};
 use std::sync::{Arc, OnceLock};
 
 /// One statically specialized instruction with all names and strides resolved.
 pub(super) struct CompiledInstruction<R: Element> {
+    /// Stable global ordinal used by error diagnostics across components.
+    pub(super) object: usize,
     /// Logical labels retained for failure diagnostics, never traversed on success.
     pub(super) axes: Arc<[crate::domain::Axis]>,
     /// Native address mapping prepared independently of numerical contents.
@@ -24,6 +26,8 @@ pub(super) struct Program<R: Element> {
     pub(super) instructions: Vec<CompiledInstruction<R>>,
     /// Precomputed last-use releases need no per-launch reference-count work list.
     pub(super) release_after: Vec<Vec<usize>>,
+    /// Requested results are retained even when they have later consumers.
+    pub(super) roots: Vec<usize>,
 }
 
 /// Backend-independent typed meanings; no runtime representation tag enters a loop.
@@ -66,6 +70,19 @@ impl<R: Element> CompiledKind<R> {
 impl<R: Element> Program<R> {
     /// Specializes metadata and shares only immutable input; never fills arrays.
     pub(super) fn compile(instructions: &[Instruction]) -> Result<Self> {
+        Self::compile_roots(instructions, &[instructions.len() - 1])
+    }
+    pub(super) fn compile_roots(instructions: &[Instruction], roots: &[usize]) -> Result<Self> {
+        let mut retained = vec![false; instructions.len()];
+        for root in roots {
+            let retained = retained.get_mut(*root).ok_or_else(|| {
+                crate::Error::new(
+                    crate::ErrorKind::Execution,
+                    "requested output is outside the compiled mathematical program",
+                )
+            })?;
+            *retained = true;
+        }
         let mut compiled: Vec<CompiledInstruction<R>> = Vec::with_capacity(instructions.len());
         let mut last_use = vec![None; instructions.len()];
         for (index, instruction) in instructions.iter().enumerate() {
@@ -113,6 +130,7 @@ impl<R: Element> Program<R> {
                 last_use[dependency] = Some(index);
             }
             compiled.push(CompiledInstruction {
+                object: instruction.object,
                 axes: Arc::clone(&instruction.axes),
                 layout,
                 kind,
@@ -121,13 +139,16 @@ impl<R: Element> Program<R> {
         }
         let mut release_after = vec![Vec::new(); instructions.len()];
         for (source, last) in last_use.into_iter().enumerate() {
-            if let Some(last) = last {
+            if let Some(last) = last
+                && !retained[source]
+            {
                 release_after[last].push(source);
             }
         }
         Ok(Self {
             instructions: compiled,
             release_after,
+            roots: roots.to_vec(),
         })
     }
 }

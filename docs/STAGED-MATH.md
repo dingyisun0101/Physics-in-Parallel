@@ -68,11 +68,14 @@ shape, conversion and representation rules. Compute coordinates generic binding,
 preparation, resource management and execution. All connected objects must be
 compatible for their operations; they need not share one global representation.
 
-The current compute binding machinery resolves typed policy equality. The
-math-specific per-object representation resolver and relational compatibility
-rules are future implementation work. Runtime binding selects supported compiled
-specializations or backend kernels; it does not create new Rust types at runtime.
-Type selection and mode dispatch remain outside numerical element loops.
+Compute resolves generic policy equality and owns execution resources/lifecycle.
+Math now resolves per-object equality components for its implemented operations,
+including jointly included heterogeneous roots. All alias requirements contribute
+before selection, and independent components can bind differently. General
+domain-changing/conversion relations remain later coverage. Runtime binding
+selects supported compiled specializations or backend kernels; it does not create
+new Rust types at runtime. Type selection and mode dispatch remain outside
+numerical element loops.
 
 An imported ready object retains its saved binding. Incompatible ready objects
 require an explicit conversion. Consuming casts and independent converted copies

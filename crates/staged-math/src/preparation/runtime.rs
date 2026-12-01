@@ -3,8 +3,8 @@ use super::value::{NativeSnapshot, ObjectMetadata, ResidentValue};
 use super::{
     compiled::{CompiledKind, Program},
     element::Element,
+    instruction::Instruction,
     layout::Layout,
-    plan::Instruction,
 };
 #[cfg(feature = "tensor")]
 use crate::domain::{Axis, ResolvedSelection};
@@ -183,10 +183,10 @@ fn allocate<R>(
 }
 
 /// Evaluates compiled instructions; each arithmetic loop has one concrete R.
-fn evaluate<R: Element>(
+fn evaluate_values<R: Element>(
     context: &KernelContext<'_>,
     program: &Program<R>,
-) -> staged_compute::Result<DenseStorage>
+) -> staged_compute::Result<Vec<Option<NativeValue<R>>>>
 where
     R::Bounds: Send + Sync,
 {
@@ -202,7 +202,7 @@ where
                     .map_err(|error| {
                         numerical_error(at_entry::<R>(
                             error,
-                            index,
+                            instruction.object,
                             "constant initialization",
                             0,
                             &[],
@@ -230,7 +230,7 @@ where
                             value.validate().map_err(|error| {
                                 at_entry::<R>(
                                     error,
-                                    index,
+                                    instruction.object,
                                     "native initialization",
                                     entry,
                                     &instruction.axes,
@@ -291,7 +291,7 @@ where
                             output.push(left.checked_addition(*right).map_err(|error| {
                                 numerical_error(at_entry::<R>(
                                     error,
-                                    index,
+                                    instruction.object,
                                     "tensor/scalar addition",
                                     entry,
                                     &instruction.axes,
@@ -309,7 +309,7 @@ where
                             left.checked_addition(right).map_err(|error| {
                                 numerical_error(at_entry::<R>(
                                     error,
-                                    index,
+                                    instruction.object,
                                     "tensor/scalar addition",
                                     entry,
                                     &instruction.axes,
@@ -366,7 +366,7 @@ where
                 let entry_error = |error, entry| {
                     numerical_error(at_entry::<R>(
                         error,
-                        index,
+                        instruction.object,
                         "summation partial sum",
                         entry,
                         source_axes,
@@ -438,7 +438,7 @@ where
                             entries[value.layout.position(entry)]
                         ),
                     ),
-                    index,
+                    instruction.object,
                     "integer requirement",
                     entry,
                     &instruction.axes,
@@ -450,6 +450,15 @@ where
         }
         values.push(Some(value));
     }
+    Ok(values)
+}
+
+/// The standalone owner keeps its existing allocation-free output selection.
+fn evaluate<R: Element>(
+    context: &KernelContext<'_>,
+    program: &Program<R>,
+) -> staged_compute::Result<DenseStorage> {
+    let mut values = evaluate_values(context, program)?;
     let root = values.pop().flatten().ok_or_else(|| {
         staged_compute::Error::new(Phase::Preparation, "empty mathematical program")
     })?;
@@ -474,4 +483,69 @@ fn empty_buffer<R>(length: usize, phase: Phase) -> staged_compute::Result<Vec<R>
         ))
     })?;
     Ok(values)
+}
+
+/// Erases only one already compiled component controller, not numerical entries.
+pub(super) type ComponentLoader =
+    Box<dyn Fn(&KernelContext<'_>) -> staged_compute::Result<Vec<ResidentValue>> + Send + Sync>;
+
+/// Resolves the representation once, reusing the same typed kernels as standalone owners.
+pub(super) fn component(
+    component: &super::graph::BoundComponent,
+) -> crate::Result<ComponentLoader> {
+    macro_rules! dispatch {
+        ($($representation:ty),* $(,)?) => {$(if component.representation == std::any::type_name::<$representation>() {
+            return compiled_component::<$representation>(component);
+        })*};
+    }
+    dispatch!(
+        i8,
+        i16,
+        i32,
+        i64,
+        i128,
+        isize,
+        u8,
+        u16,
+        u32,
+        u64,
+        u128,
+        usize,
+        f32,
+        f64,
+        ComplexValue<f32>,
+        ComplexValue<f64>,
+        bool
+    );
+    Err(crate::Error::new(
+        crate::ErrorKind::Unsupported,
+        "unsupported bound component representation",
+    ))
+}
+fn compiled_component<R: Element>(
+    component: &super::graph::BoundComponent,
+) -> crate::Result<ComponentLoader> {
+    let program = Program::<R>::compile_roots(&component.instructions, &component.roots)?;
+    let metadata = component.metadata.clone();
+    Ok(Box::new(move |context| {
+        let mut values = evaluate_values(context, &program)?;
+        metadata
+            .iter()
+            .zip(&program.roots)
+            .map(|(metadata, root)| {
+                let root = values[*root].take().ok_or_else(|| {
+                    staged_compute::Error::new(
+                        Phase::Initialization,
+                        "requested mathematical output was not retained",
+                    )
+                })?;
+                Ok(ResidentValue {
+                    metadata: metadata.clone(),
+                    storage: DenseStorage {
+                        payload: Box::new(root),
+                    },
+                })
+            })
+            .collect()
+    }))
 }

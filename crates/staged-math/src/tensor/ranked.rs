@@ -93,6 +93,19 @@ macro_rules! ranked_container {
                 })
             }
         }
+        impl<D: crate::domain::Domain> crate::execution::object::Sealed for $definition<D> {
+            fn capture(&self) -> crate::preparation::CapturedObject { crate::execution::object::Sealed::capture(&self.tensor) }
+            fn object_key(&self) -> usize { crate::execution::object::Sealed::object_key(&self.tensor) }
+            fn object_requirements(&self) -> crate::preparation::ObjectRequirements { crate::execution::object::Sealed::object_requirements(&self.tensor) }
+
+        }
+        impl<D: crate::domain::Domain> crate::execution::MathematicalObject for $definition<D> {
+            type Observation = $observation;
+
+            fn from_observation(observed: crate::preparation::value::NativeObservation) -> Self::Observation {
+                $observation { tensor: <crate::tensor::Tensor<D> as crate::execution::MathematicalObject>::from_observation(observed) }
+            }
+        }
 
         /// Reusable preparation with the container's order and numerical bindings fixed.
         #[repr(transparent)]

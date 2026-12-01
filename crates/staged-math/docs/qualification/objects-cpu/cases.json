@@ -1,0 +1,21 @@
+{
+  "format": "staged-math.objects-cpu-cases.v1",
+  "operation": "typed Real tensor addition chain plus independent bounded Integer scalar and Boolean scalar",
+  "representations": ["f32", "f64"],
+  "lengths": [1, 16, 4096, 1048576],
+  "steps": [1, 16, 64],
+  "variants": ["pip_allocating_with_native_scalars", "three_independent_prepared_owners", "joint_object_collection"],
+  "samples_per_variant": 9,
+  "trial_order": "rotate the first of all three variants for each paired trial",
+  "threads": 1,
+  "target_element_additions_per_sample": 65536,
+  "comparison_budget": {
+    "pip_maximum_relative_cost": 1.20,
+    "pip_absolute_allowance_ns_per_launch": 2000,
+    "collection_maximum_relative_cost": 1.10,
+    "collection_absolute_allowance_ns_per_launch": 100,
+    "rationale": "Keep the existing full initialization triage budget against PiP; separately compare joint initialization with equivalent independently prepared staged objects. Retain failures and relative gaps without changing budgets from observed data."
+  },
+  "memory": "Same strict budget of three Real arrays plus two scalar bytes for each staged variant; output Integer binds to u8 and Boolean to bool independently of Real precision.",
+  "scope": "CPU independent equality components and joint initialization only; no retained writes, GPU or downstream qualification."
+}

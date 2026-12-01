@@ -36,12 +36,13 @@ def verify(family, third_key, third_ledger_key, budget_flag):
         assert len(case["samples"]) == len(ledger["variants"])
         assert all(math.isfinite(value) and value > 0 for samples in case["samples"] for value in samples)
         assert all(len(samples) == ledger["samples_per_variant"] for samples in case["samples"])
-        if family == "container-cpu":
+        if family in {"container-cpu", "objects-cpu"}:
             warm = [statistics.median(samples) for samples in case["samples"]]
             assert warm == case["warm_ns"]
             budget = ledger["comparison_budget"]
             assert case["pip_budget_pass"] == all(value <= warm[0] * budget["pip_maximum_relative_cost"] + budget["pip_absolute_allowance_ns_per_launch"] for value in warm[1:])
-            assert case["wrapper_budget_pass"] == all(value <= warm[1] * budget["wrapper_maximum_relative_cost"] + budget["wrapper_absolute_allowance_ns_per_launch"] for value in warm[2:])
+            compared = "wrapper" if family == "container-cpu" else "collection"
+            assert case[f"{compared}_budget_pass"] == all(value <= warm[1] * budget[f"{compared}_maximum_relative_cost"] + budget[f"{compared}_absolute_allowance_ns_per_launch"] for value in warm[2:])
     with tarfile.open(report_path.parent / "source.tar.gz") as archive:
         ledger_name = str((base / "cases.json").relative_to(ROOT))
         assert json.load(archive.extractfile(ledger_name)) == ledger
@@ -56,3 +57,4 @@ if __name__ == "__main__":
     verify("native-scalar", "destination", "destinations", "all_facade_budgets_passed")
     verify("dense-cpu", "steps", "steps", "all_declared_budgets_passed")
     verify("container-cpu", "steps", "steps", "all_declared_budgets_passed")
+    verify("objects-cpu", "steps", "steps", "all_declared_budgets_passed")

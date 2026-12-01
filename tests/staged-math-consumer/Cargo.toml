@@ -29,3 +29,7 @@ required-features = ["performance", "cpu"]
 name = "container_performance"
 required-features = ["performance", "cpu"]
 
+[[example]]
+name = "object_collection_performance"
+required-features = ["performance", "cpu"]
+

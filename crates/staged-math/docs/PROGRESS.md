@@ -31,6 +31,11 @@ in a separate consumer package. The qualified subset includes:
   share the tensor implementation. Component/row/column accessors preserve
   mathematical argument order. Wrappers add no storage fields or numerical
   copies; explicit general tensor access cannot replace their shape.
+- ObjectCollection prepares heterogeneous scalar/container roots together. Shared
+  aliases and operation constraints resolve before initialization; independent
+  equality components select their own representations. Included roots retain
+  shared dependencies once, and failed initialization releases every partial
+  output. The same resolver also serves standalone objects.
 - The [numerical contract](NUMERICAL-CONTRACT.md) is a correctness admission gate.
   Raw arithmetic/rounding rejects nonfinite input; validated owners avoid repeated
   input checks. Unsafe complex division intermediates error specifically. Deferred
@@ -70,11 +75,18 @@ existing full-initialization budget and the stricter wrapper/Tensor budget pass.
 The source archive, exact case identities, raw samples and original budget ledger
 are independently checked without rerunning historical measurements.
 
+The [joint-object comparison](PERFORMANCE.md#joint-object-initialization) covers
+24 cases with mixed real, bounded integer and Boolean objects. Joint preparation
+meets the declared PiP and separate-owner budgets; joint/separate median time
+ratios range from 0.787 to 1.019. A tiny collection still takes about 0.449 µs,
+roughly 11× the direct PiP/native-field reference. The dense and ranked-container
+corpora are rerun when shared binding/runtime changes; earlier evidence is kept.
+
 The API proof set covers implemented interfaces, not every method in the target
-draft. Complete Phase 1 numerical/performance qualification and Phase 2's
-multi-object relational binding,
-broader reductions and CUDA vertical slice. The current homogeneous equality
-component is not advertised as the full per-object resolver.
+draft. Complete Phase 1 numerical/performance qualification and Phase 2's CUDA
+vertical slice and broader reductions. Per-object binding currently admits the
+implemented equality relationships; general domain-changing and explicit
+conversion relationships remain future coverage.
 
 Ready mutable views currently establish access capabilities, without a mutation
 method. Retained update attachment/execution, ready writes, tensor conversions,

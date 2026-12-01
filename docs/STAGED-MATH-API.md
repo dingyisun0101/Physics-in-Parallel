@@ -232,6 +232,25 @@ assume compute's `'static` callback can retain an ordinary borrowed view.
 
 ## Binding, preparation and ready state
 
+`execution::ObjectCollection::new().include(&definition)` constructs a joint set
+of retained outputs. It accepts scalar and enabled container definitions; the
+collection itself does not require the tensor feature. `prepare(&context)`
+collects every alias constraint before solving disconnected equality components.
+Independent objects can select different representations. Connected typed inputs
+must agree without casts. `binding_report()` names components and retained output
+ordinals; `representation_of(&definition)` checks one included root directly.
+
+`initialize()` returns one `ObjectCollectionState` owner. Its
+`observe(&definition)` returns the existing scalar/vector/matrix/tensor observation
+type, preserving the frontend role. Only explicitly included roots are selectable;
+the original definition identifies them. Duplicated identities are retained once,
+shared views keep the same allocation, and repeated launches are independent.
+Failed initialization publishes no collection and releases every partial output.
+Foreign roots and lookup requirements conflicting with a fixed representation or
+integer lifetime bound error. Collection membership never creates a global width.
+General codomain/conversion relations and retained collection updates remain later
+coverage.
+
 `with_representation::<R>()` on a definition adds a hard first-binding constraint;
 it is not a cast. `with_integer_bounds(bounds)` supplies lifetime requirements
 for integer storage. A declared bound is not proof that arbitrary updates are
@@ -247,9 +266,11 @@ let host_observation = calculation_state.observe()?;
 
 The convenience `definition.initialize(&execution_context)` performs preparation
 and initialization. A prepared plan can initialize multiple independent states.
-The binding report identifies each object's selected domain, representation,
-index signature, selected implementation, placement and planned scratch. It must
-not pretend the current compute equality resolver is already the math solver.
+The implemented binding report identifies each object's domain, representation,
+index signature, equality component and integer requirements, plus the retained
+output ordinals. Selected implementation, placement and scratch reporting remain
+planned extensions. Math owns the current equality resolver; compute owns resource
+admission and execution. General codomain/conversion relationships remain planned.
 
 Real defaults to f32; hard requirements can resolve compatible unbound definitions
 differently. Integer selection uses supported widths justified by lifetime bounds.
