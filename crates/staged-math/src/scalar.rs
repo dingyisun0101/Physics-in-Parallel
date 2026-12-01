@@ -1,4 +1,5 @@
 //! Direct native scalar values and narrowly scoped numerical capabilities.
+mod bounds;
 mod codomain;
 mod complex;
 mod conversion;
@@ -9,6 +10,7 @@ mod operations;
 mod policy;
 mod representation;
 mod rounding;
+pub use bounds::IntegerBounds;
 pub use codomain::DomainArithmetic;
 pub use conversion::{ConversionFailure, ExplicitConversion};
 #[cfg(feature = "deferred")]

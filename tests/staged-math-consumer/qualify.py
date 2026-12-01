@@ -31,7 +31,7 @@ def main():
         ("scalar-only", cargo + ["test"] + packages + ["--offline", "--no-default-features", "-j", "2"]),
         ("definitions", cargo + ["test"] + packages + ["--offline", "--features", "staged-math-consumer/tensor", "-j", "2"]),
         ("cpu-consumer", cargo + ["test"] + packages + ["--offline", "--features", "staged-math-consumer/cpu", "-j", "2"]),
-        ("clippy", cargo + ["clippy"] + packages + ["--offline", "--features", "staged-math-consumer/cpu", "--all-targets", "--", "-D", "warnings"]),
+        ("clippy", cargo + ["clippy"] + packages + ["--offline", "--features", "staged-math-consumer/cpu,staged-math-consumer/performance", "--all-targets", "--", "-D", "warnings"]),
         ("frozen-assets", ["python3", "tests/migration/frozen.py", "--verify-only"]),
     ]
     EVIDENCE.mkdir(parents=True, exist_ok=True)
@@ -67,7 +67,7 @@ def main():
               "baseline_manifest_unchanged": before == after,
               "rustc": subprocess.check_output(["rustc", "+1.97.0", "-Vv"], text=True),
               "source_sha256": {str(path.relative_to(ROOT)): digest(path) for path in sorted(set(paths))},
-              "scope": "foundation and initial real CPU path; not GPU, full math, performance or downstream qualification"}
+              "scope": "native scalar and typed dense CPU foundation; not GPU, full math, performance or downstream qualification"}
     (EVIDENCE / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     if not report["all_commands_passed"] or not report["baseline_manifest_unchanged"]:
         raise SystemExit(1)

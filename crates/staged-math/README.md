@@ -42,7 +42,7 @@ is a type parameter: no mode field is stored or inspected dynamically.
 does not allocate. This is not a claim that necessary overflow/finite checks have
 zero cost. Performance must distinguish mathematical checks from facade overhead.
 
-## Deferred real CPU use
+## Deferred CPU use
 
 Enable `tensor` for definitions and `cpu` for this initialized execution path:
 
@@ -69,10 +69,39 @@ assert_eq!(observed.native_values::<f32>()?, &[0.35_f32; 5]);
 # Ok::<(), staged_math::Error>(())
 ```
 
-Real definitions default to f32. Hard compatible f64 constraints or existing
-f64 inputs retain f64. Conflicting constraints fail before numerical allocation.
+Real definitions prefer f32. Hard compatible f64 constraints, finite literal
+representability requirements or existing f64 inputs retain f64. Conflicting
+constraints fail before numerical allocation.
 Literal macros retain exact tokens rather than evaluating an intermediate f64.
 Repeated initialization creates independent arrays and admission reservations.
+
+The same initialization, input, view and addition grammar supports every native
+integer width and both complex component precisions. Boolean inputs and views
+retain Boolean storage; they do not gain numerical arithmetic. `native_values`
+retains its source representation, including full-width u128 values.
+
+For untyped integers, declare lifetime bounds once:
+
+```rust
+use staged_math::{domain::Integer, initialization, integer, scalar::IntegerBounds, tensor::{Axis, Tensor}};
+let populations = Tensor::<Integer>::from_initializer(
+    [Axis::with_length("category", 8)?], initialization::constant(integer!(0)),
+)?
+.with_integer_bounds(IntegerBounds::inclusive(0..=1_000)?)?;
+# Ok::<(), staged_math::Error>(())
+```
+
+This binds to u16. Addition derives result bounds from operand lifetime bounds,
+which can require a wider first binding for the connected component. A hard
+representation must cover those requirements. Out-of-bounds values fail rather
+than rebinding storage. Initial observed values alone never select an integer's
+lifetime bound.
+
+Dense initialization collects finite range facts during source validation.
+When endpoint sums prove all results representable, the core addition loop uses
+native arithmetic without per-entry checks. Inconclusive proofs retain checked
+execution. These facts belong to one immutable initialization and cannot justify
+unchecked future mutations.
 
 Range and fixed-index view definitions retain original logical labels and alias
 the source allocation within an initialization. Ready views have actual owner
@@ -80,15 +109,15 @@ borrows; multiple mutable capabilities require a checked disjoint split.
 
 ## Current coverage and limits
 
-Implemented dense execution covers Real f32/f64 CPU initialization, constant and
-native inputs, addition and basic view mappings. It is an initial vertical slice,
+Implemented dense execution covers numerical CPU initialization, constant and
+native inputs, addition and basic view mappings, plus Boolean inputs/views. It is an initial vertical slice,
 not completion of Phase 2. Addition/view edges impose equality constraints in one
 connected component; the full multi-object relational resolver remains planned.
 
 Update recipes own definition identities and are must-use, but attaching/executing
 retained tensor updates is not implemented yet. Ready mutable view capabilities
 have no write or host-pointer escape method yet. Tensor casts, other algebra,
-staged integer/complex execution, GPU math kernels, persistence, structures,
+GPU math kernels, persistence, structures,
 formulations and downstream cutover remain unqualified work in later phases.
 
 CPU allocations use compute's budgeted native storage and lifecycle. No second

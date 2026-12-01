@@ -35,6 +35,7 @@ impl<R: Representation> ScalarValue<R> {
 }
 impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> {
     /// Retains a value already checked under the statically selected policy.
+    #[inline(always)]
     pub(in crate::scalar) fn from_validated(value: R) -> Self {
         Self {
             value,
@@ -42,6 +43,7 @@ impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> {
         }
     }
     /// Returns the native value unchanged, without a numerical cast.
+    #[inline(always)]
     pub fn native_value(self) -> R {
         self.value
     }

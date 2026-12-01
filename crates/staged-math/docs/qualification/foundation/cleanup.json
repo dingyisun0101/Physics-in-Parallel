@@ -3,42 +3,42 @@
   "files": [
     {
       "path": "target/staged-build/debug/deps/conversions-e7d7491e07ebc1fa",
-      "logical_bytes_before": 322302504,
-      "logical_bytes_after": 70863184,
-      "allocated_bytes_before": 321859584,
-      "allocated_bytes_after": 70868992,
+      "logical_bytes_before": 326284064,
+      "logical_bytes_after": 70903896,
+      "allocated_bytes_before": 325840896,
+      "allocated_bytes_after": 70909952,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/cpu-54968ee59a2ff9ee",
-      "logical_bytes_before": 399880208,
-      "logical_bytes_after": 146249016,
-      "allocated_bytes_before": 399265792,
-      "allocated_bytes_after": 146255872,
+      "logical_bytes_before": 407507776,
+      "logical_bytes_after": 148764000,
+      "allocated_bytes_before": 406867968,
+      "allocated_bytes_after": 148770816,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/definitions-48df89aab6727051",
-      "logical_bytes_before": 322576144,
-      "logical_bytes_after": 70978216,
-      "allocated_bytes_before": 322129920,
-      "allocated_bytes_after": 70983680,
+      "logical_bytes_before": 326662936,
+      "logical_bytes_after": 71046672,
+      "allocated_bytes_before": 326217728,
+      "allocated_bytes_after": 71053312,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/native-0aefaaff171fd043",
-      "logical_bytes_before": 322213840,
-      "logical_bytes_after": 70851904,
-      "allocated_bytes_before": 321769472,
-      "allocated_bytes_after": 70856704,
+      "logical_bytes_before": 326190448,
+      "logical_bytes_after": 70890584,
+      "allocated_bytes_before": 325746688,
+      "allocated_bytes_after": 70897664,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/policy-dfc466b50a1d2bb1",
-      "logical_bytes_before": 321867480,
-      "logical_bytes_after": 70722152,
-      "allocated_bytes_before": 321425408,
-      "allocated_bytes_after": 70729728,
+      "logical_bytes_before": 325952376,
+      "logical_bytes_after": 70766736,
+      "allocated_bytes_before": 325509120,
+      "allocated_bytes_after": 70774784,
       "test_discovery_after_strip": "pass"
     },
     {
@@ -58,6 +58,6 @@
       "test_discovery_after_strip": "pass"
     }
   ],
-  "logical_bytes_reclaimed": 1480512288,
-  "allocated_bytes_reclaimed": 1477644288
+  "logical_bytes_reclaimed": 1501562296,
+  "allocated_bytes_reclaimed": 1498664960
 }

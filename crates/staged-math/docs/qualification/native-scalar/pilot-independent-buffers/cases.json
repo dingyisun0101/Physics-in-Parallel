@@ -1,0 +1,19 @@
+{
+  "format": "staged-math.native-scalar-cases.v1",
+  "operation": "scalar_addition",
+  "representations": ["i8", "i16", "i32", "i64", "i128", "isize", "u8", "u16", "u32", "u64", "u128", "usize", "f32", "f64", "complex-f32", "complex-f64"],
+  "lengths": [1, 16, 4096, 1048576],
+  "destinations": ["existing_destination", "new_object", "in_place"],
+  "variants": ["pip_native_unchecked", "direct_checked_kernel", "staged_scalar_facade"],
+  "samples_per_variant": 9,
+  "trial_order": "rotate the first variant for each paired trial",
+  "threads": 1,
+  "target_elements_per_sample": 131072,
+  "comparison_budget": {
+    "reference": "direct checked kernel with the same numerical policy",
+    "maximum_relative_cost": 1.1,
+    "absolute_allowance_ns_per_element": 0.5,
+    "rationale": "Bound facade overhead, allowing sub-nanosecond fixed-call and timing noise in tiny cases; report all costs relative to unchecked PiP separately. This is not a threshold for accepting policy cost or tensor/model performance."
+  },
+  "limits": "Native scalar addition only. Setup/validation is outside the core timing and recorded separately. No claim of full numerical, tensor, GPU, or downstream performance qualification."
+}

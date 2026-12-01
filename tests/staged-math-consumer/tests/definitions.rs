@@ -52,6 +52,10 @@ fn logical_labels_are_preserved_and_index_sets_must_match() {
 
 #[test]
 fn construction_does_not_fill_values_and_update_outlives_construction_borrow() {
+    assert!(staged_math::scalar::valid_literal_token("- 1.25e-2", true));
+    assert!(!staged_math::scalar::valid_literal_token("1 2", true));
+    assert!(!staged_math::scalar::valid_literal_token("1e 2", true));
+    assert!(real!(-1.25).literal().token().contains("1.25"));
     let literal = real!(0.10000000000000000000000000000001);
     assert_eq!(
         literal.literal().token(),

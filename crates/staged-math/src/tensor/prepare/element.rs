@@ -1,0 +1,142 @@
+use super::bounds::Interval;
+use crate::{
+    Error, ErrorKind, Result,
+    scalar::{ComplexValue, IntegerBounds, Representation, ScalarArithmetic},
+};
+
+/// Static numerical capability chosen once for the complete dense loop.
+pub(super) trait Element: Representation + IntegerRequirement {
+    /// Range facts valid only for this initialization's immutable values.
+    type Bounds: Copy;
+    /// Parses directly into the selected representation without an f64 hub.
+    fn parse_literal(token: &str) -> Result<Self>;
+    /// Range of a known finite value.
+    fn singleton(value: Self) -> Self::Bounds;
+    /// Includes another validated source entry during its existing validation pass.
+    fn include(bounds: &mut Self::Bounds, value: Self);
+    /// Proves native addition cannot overflow; None retains checked execution.
+    fn addition_bounds(left: Self::Bounds, right: Self::Bounds) -> Option<Self::Bounds>;
+    /// Checked fallback when no range proof is available.
+    fn checked_addition(self, right: Self) -> Result<Self>;
+    /// Native addition used only following a successful proof.
+    fn proven_addition(self, right: Self) -> Self;
+    /// Conservatively proves all entries satisfy an integer lifetime requirement.
+    fn within_integer_bounds(_: Self::Bounds, _: &IntegerBounds) -> bool {
+        false
+    }
+}
+
+/// Static domain capability; ordinary loops never inspect a runtime domain tag.
+pub(super) trait IntegerRequirement: Representation {
+    /// Checks one value against an integer-only requirement.
+    fn satisfies(self, bounds: &IntegerBounds) -> bool;
+}
+macro_rules! integer_requirement {
+    ($($representation:ty),*) => {$(impl IntegerRequirement for $representation {
+        #[inline]
+        fn satisfies(self, bounds: &IntegerBounds) -> bool { bounds.contains(self) }
+    })*};
+}
+integer_requirement!(
+    i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize
+);
+macro_rules! noninteger_requirement {
+    ($($representation:ty),*) => {$(impl IntegerRequirement for $representation {
+        fn satisfies(self, _: &IntegerBounds) -> bool { false }
+    })*};
+}
+noninteger_requirement!(f32, f64, ComplexValue<f32>, ComplexValue<f64>, bool);
+
+/// Direct parsing is part of first binding, not an implicit cast from f64.
+fn parse<R: Representation + std::str::FromStr>(token: &str) -> Result<R> {
+    // Integer -0 denotes zero and can inhabit unsigned storage. Real -0 retains
+    // its IEEE sign; no representation-independent token is silently changed.
+    let token = if std::any::TypeId::of::<R::Domain>()
+        == std::any::TypeId::of::<crate::domain::Integer>()
+        && token
+            .strip_prefix('-')
+            .is_some_and(|digits| !digits.is_empty() && digits.bytes().all(|digit| digit == b'0'))
+    {
+        "0"
+    } else {
+        token
+    };
+    let value = token.parse::<R>().map_err(|_| {
+        Error::new(
+            ErrorKind::Representation,
+            "literal is invalid or out of range for the bound representation",
+        )
+    })?;
+    value.validate()?;
+    Ok(value)
+}
+
+/// Integer and real intervals use monotonic addition with checked endpoints.
+macro_rules! ordered {
+    ($($representation:ty),* $(,)?) => {$(
+        impl Element for $representation {
+            type Bounds = Interval<Self>;
+            fn parse_literal(token: &str) -> Result<Self> { parse(token) }
+            fn singleton(value: Self) -> Self::Bounds { Interval::singleton(value) }
+            fn include(bounds: &mut Self::Bounds, value: Self) { bounds.include(value); }
+            fn addition_bounds(left: Self::Bounds, right: Self::Bounds) -> Option<Self::Bounds> { left.addition(right) }
+            fn checked_addition(self, right: Self) -> Result<Self> { self.addition(right) }
+            #[inline]
+            fn proven_addition(self, right: Self) -> Self { self + right }
+            fn within_integer_bounds(facts: Self::Bounds, bounds: &IntegerBounds) -> bool {
+                let (minimum, maximum) = facts.endpoints();
+                minimum.satisfies(bounds) && maximum.satisfies(bounds)
+            }
+        }
+    )*};
+}
+ordered!(
+    i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize, f32, f64
+);
+
+/// Complex addition is monotonic in each independent finite component.
+macro_rules! complex {
+    ($($component:ty),*) => {$(
+        impl Element for ComplexValue<$component> {
+            type Bounds = (Interval<$component>, Interval<$component>);
+            fn parse_literal(token: &str) -> Result<Self> { parse::<$component>(token).map(|real| Self::new(real, 0.0)) }
+            fn singleton(value: Self) -> Self::Bounds { (Interval::singleton(value.re), Interval::singleton(value.im)) }
+            fn include(bounds: &mut Self::Bounds, value: Self) { bounds.0.include(value.re); bounds.1.include(value.im); }
+            fn addition_bounds(left: Self::Bounds, right: Self::Bounds) -> Option<Self::Bounds> {
+                Some((left.0.addition(right.0)?, left.1.addition(right.1)?))
+            }
+            fn checked_addition(self, right: Self) -> Result<Self> { self.addition(right) }
+            #[inline]
+            fn proven_addition(self, right: Self) -> Self { self + right }
+        }
+    )*};
+}
+complex!(f32, f64);
+
+impl Element for bool {
+    type Bounds = ();
+    fn parse_literal(token: &str) -> Result<Self> {
+        match token {
+            "0" => Ok(false),
+            "1" => Ok(true),
+            _ => Err(Error::new(
+                ErrorKind::Domain,
+                "Boolean initialization requires a truth value",
+            )),
+        }
+    }
+    fn singleton(_: Self) {}
+    fn include(_: &mut (), _: Self) {}
+    fn addition_bounds(_: (), _: ()) -> Option<()> {
+        None
+    }
+    fn checked_addition(self, _: Self) -> Result<Self> {
+        Err(Error::new(
+            ErrorKind::Domain,
+            "Boolean values do not admit numerical addition",
+        ))
+    }
+    fn proven_addition(self, _: Self) -> Self {
+        unreachable!("Boolean addition has no range proof")
+    }
+}

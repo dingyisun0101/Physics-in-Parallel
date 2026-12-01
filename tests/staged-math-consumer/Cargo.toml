@@ -9,7 +9,13 @@ default = []
 tensor = ["staged-math/tensor"]
 cpu = ["tensor", "staged-math/cpu"]
 cuda = ["cpu", "staged-math/cuda"]
+performance = ["dep:physics_in_parallel"]
 
 [dependencies]
 staged-math = { path = "../../crates/staged-math" }
+physics_in_parallel = { path = "../..", optional = true }
+
+[[example]]
+name = "native_performance"
+required-features = ["performance"]
 

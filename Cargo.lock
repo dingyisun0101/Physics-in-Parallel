@@ -4368,6 +4368,7 @@ dependencies = [
 name = "staged-math-consumer"
 version = "0.0.0"
 dependencies = [
+ "physics_in_parallel",
  "staged-math",
 ]
 

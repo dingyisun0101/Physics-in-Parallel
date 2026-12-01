@@ -121,6 +121,13 @@ fn selected_definitions_preserve_alias_payload_and_signed_index_labels() {
     );
     let observed = owner.observe().unwrap();
     assert_eq!(observed.native_values::<f64>().unwrap(), &[3., 5.]);
+    let last_site = owner
+        .view(Selection::new().select_range("site", 0..=0).unwrap())
+        .unwrap();
+    let region = last_site.observe().unwrap();
+    assert_eq!(region.native_values::<f64>().unwrap(), &[5.]);
+    assert_eq!(region.byte_len(), 8);
+    drop(last_site);
     assert_eq!(
         observed.axes()[0].index_set(),
         &IndexSet::Integers {
@@ -194,4 +201,295 @@ fn invalid_input_or_overflow_cannot_expose_ready_state_or_leak_admission() {
             .unwrap()
             .is_empty()
     );
+}
+
+#[test]
+fn finite_range_proofs_preserve_native_results_and_inconclusive_cases_fall_back() {
+    let context = ExecutionContext::cpu().unwrap();
+    for (left, right, expected) in [
+        (
+            vec![-8_f32, -0.0, 3.0],
+            vec![2_f32, 0.0, 7.0],
+            vec![-6_f32, 0.0, 10.0],
+        ),
+        // Independent extrema can overflow even when every paired sum is finite.
+        (vec![f32::MAX, 0.0], vec![0.0, f32::MAX], vec![f32::MAX; 2]),
+    ] {
+        let axis = Axis::with_length("sample", left.len()).unwrap();
+        let left =
+            Tensor::<Real>::from_initializer([axis.clone()], input::native_values(left)).unwrap();
+        let right = Tensor::<Real>::from_initializer([axis], input::native_values(right)).unwrap();
+        let sum = (&left)
+            .write_result_to(NewObject)
+            .tensor_addition(&right)
+            .unwrap();
+        let observed = sum.initialize(&context).unwrap().observe().unwrap();
+        let values = observed.native_values::<f32>().unwrap();
+        assert_eq!(
+            values.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+            expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>()
+        );
+    }
+    assert_eq!(context.resident_bytes(), 0);
+    let forged = staged_math::scalar::Scalar::from_real_token("1 2");
+    let invalid = Tensor::<Real>::from_initializer(
+        [Axis::with_length("sample", 2).unwrap()],
+        initialization::constant(forged),
+    )
+    .unwrap();
+    assert!(invalid.initialize(&context).is_err());
+    assert_eq!(context.resident_bytes(), 0);
+}
+
+#[test]
+fn the_same_dense_algorithm_preserves_every_native_numerical_representation() {
+    use staged_math::{
+        domain::NumericDomain,
+        scalar::{ComplexValue, Representation, ScalarArithmetic},
+    };
+    fn check<R: Representation + ScalarArithmetic>(left: Vec<R>, right: Vec<R>, expected: &[R])
+    where
+        R::Domain: NumericDomain,
+    {
+        let context = ExecutionContext::cpu().unwrap();
+        let axis = Axis::with_length("sample", left.len()).unwrap();
+        let left =
+            Tensor::<R::Domain>::from_initializer([axis.clone()], input::native_values(left))
+                .unwrap();
+        let right =
+            Tensor::<R::Domain>::from_initializer([axis], input::native_values(right)).unwrap();
+        let sum = (&left)
+            .write_result_to(NewObject)
+            .tensor_addition(&right)
+            .unwrap();
+        let plan = sum.prepare(&context).unwrap();
+        assert_eq!(context.resident_bytes(), 0);
+        assert!(
+            plan.binding_report()
+                .objects
+                .iter()
+                .all(|object| object.representation == std::any::type_name::<R>())
+        );
+        let first = plan.initialize().unwrap();
+        let second = plan.initialize().unwrap();
+        assert_eq!(
+            context.resident_bytes(),
+            std::mem::size_of_val(expected) * 2
+        );
+        assert_eq!(
+            first.observe().unwrap().native_values::<R>().unwrap(),
+            expected
+        );
+        assert_eq!(
+            second.observe().unwrap().native_values::<R>().unwrap(),
+            expected
+        );
+        drop((first, second));
+        assert_eq!(context.resident_bytes(), 0);
+    }
+    macro_rules! integer {
+        ($($representation:ty),*) => {$(check(vec![<$representation>::MAX - 1, 0], vec![1, 2], &[<$representation>::MAX, 2]);)*};
+    }
+    integer!(
+        i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize
+    );
+    check(vec![0.25_f32, -0.5], vec![0.5, 1.0], &[0.75, 0.5]);
+    check(vec![0.25_f64, -0.5], vec![0.5, 1.0], &[0.75, 0.5]);
+    check(
+        vec![ComplexValue::new(1_f32, -2.0)],
+        vec![ComplexValue::new(3_f32, 4.0)],
+        &[ComplexValue::new(4_f32, 2.0)],
+    );
+    check(
+        vec![ComplexValue::new(1_f64, -2.0)],
+        vec![ComplexValue::new(3_f64, 4.0)],
+        &[ComplexValue::new(4_f64, 2.0)],
+    );
+}
+
+#[test]
+fn boolean_inputs_and_large_real_literals_bind_without_casting() {
+    use staged_math::domain::Boolean;
+    let context = ExecutionContext::cpu().unwrap();
+    let axis = Axis::with_length("sample", 2).unwrap();
+    let flags = Tensor::<Boolean>::from_initializer(
+        [axis.clone()],
+        input::native_values(vec![false, true]),
+    )
+    .unwrap();
+    assert_eq!(
+        flags
+            .initialize(&context)
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_values::<bool>()
+            .unwrap(),
+        &[false, true]
+    );
+    let large =
+        Tensor::<Real>::from_initializer([axis], initialization::constant(real!(1e300))).unwrap();
+    let plan = large.prepare(&context).unwrap();
+    assert_eq!(plan.binding_report().objects[0].representation, "f64");
+    assert_eq!(context.resident_bytes(), 0);
+    assert_eq!(
+        plan.initialize()
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_values::<f64>()
+            .unwrap(),
+        &[1e300; 2]
+    );
+    assert_eq!(
+        large
+            .with_representation::<f32>()
+            .unwrap()
+            .prepare(&context)
+            .err()
+            .unwrap()
+            .kind(),
+        ErrorKind::Representation
+    );
+}
+
+#[test]
+fn integer_lifetime_bounds_select_minimal_width_and_cover_derived_results() {
+    use staged_math::{domain::Integer, integer, scalar::IntegerBounds};
+    let context = ExecutionContext::cpu().unwrap();
+    let axis = Axis::with_length("site", 3).unwrap();
+    let zero =
+        Tensor::<Integer>::from_initializer([axis.clone()], initialization::constant(integer!(-0)))
+            .unwrap()
+            .with_integer_bounds(IntegerBounds::inclusive(0..=0).unwrap())
+            .unwrap();
+    assert_eq!(
+        zero.initialize(&context)
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_values::<u8>()
+            .unwrap(),
+        &[0; 3]
+    );
+    let counts = Tensor::<Integer>::from_initializer(
+        [axis.clone()],
+        initialization::constant(integer!(100)),
+    )
+    .unwrap()
+    .with_integer_bounds(IntegerBounds::inclusive(0..=200).unwrap())
+    .unwrap();
+    let doubled = (&counts)
+        .write_result_to(NewObject)
+        .tensor_addition(&counts)
+        .unwrap();
+    let plan = doubled.prepare(&context).unwrap();
+    assert!(
+        plan.binding_report()
+            .objects
+            .iter()
+            .all(|object| object.representation == "u16")
+    );
+    assert_eq!(context.resident_bytes(), 0);
+    assert_eq!(
+        plan.initialize()
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_values::<u16>()
+            .unwrap(),
+        &[200; 3]
+    );
+    assert!(
+        counts
+            .clone()
+            .with_representation::<u8>()
+            .unwrap()
+            .prepare(&context)
+            .is_ok()
+    );
+    assert!(
+        doubled
+            .with_representation::<u8>()
+            .unwrap()
+            .prepare(&context)
+            .is_err()
+    );
+    let outside = Tensor::<Integer>::from_initializer(
+        [axis.clone()],
+        initialization::constant(integer!(201)),
+    )
+    .unwrap()
+    .with_integer_bounds(IntegerBounds::inclusive(0..=200).unwrap())
+    .unwrap();
+    assert!(outside.initialize(&context).is_err());
+    assert_eq!(context.resident_bytes(), 0);
+    let negative =
+        Tensor::<Integer>::from_initializer([axis], initialization::constant(integer!(-128)))
+            .unwrap()
+            .with_integer_bounds(IntegerBounds::inclusive(-128..=127).unwrap())
+            .unwrap();
+    let plan = negative.prepare(&context).unwrap();
+    assert_eq!(plan.binding_report().objects[0].representation, "i8");
+    assert_eq!(
+        plan.initialize()
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_values::<i8>()
+            .unwrap(),
+        &[-128; 3]
+    );
+    assert_eq!(
+        IntegerBounds::inclusive(0_u128..=u128::MAX)
+            .unwrap()
+            .representation_name(),
+        "u128"
+    );
+    assert!(
+        IntegerBounds::inclusive(0_u128..=u128::MAX)
+            .unwrap()
+            .contains(u128::MAX)
+    );
+    assert_eq!(
+        IntegerBounds::inclusive(i128::MIN..=i128::MAX)
+            .unwrap()
+            .representation_name(),
+        "i128"
+    );
+    assert!(IntegerBounds::inclusive(std::ops::RangeInclusive::new(2, 1)).is_err());
+}
+
+#[test]
+fn empty_index_products_are_empty_independently_of_axis_order() {
+    let context = ExecutionContext::cpu().unwrap();
+    for empty_position in 0..3 {
+        let axes: Vec<_> = (0..3)
+            .map(|axis| {
+                Axis::with_length(
+                    &format!("axis_{axis}"),
+                    if axis == empty_position {
+                        0
+                    } else {
+                        usize::MAX
+                    },
+                )
+                .unwrap()
+            })
+            .collect();
+        let definition = Tensor::<Real>::from_initializer(axes, initialization::zeros()).unwrap();
+        let state = definition.initialize(&context).unwrap();
+        assert_eq!(state.representation_name(), "f32");
+        assert!(
+            state
+                .view(Selection::new())
+                .unwrap()
+                .observe()
+                .unwrap()
+                .native_values::<f32>()
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!(context.resident_bytes(), 0);
+    }
 }

@@ -86,6 +86,11 @@ use staged_math::real;
 let _expression = real!(1.0 + 2.0);
 ```
 
+```compile_fail
+use staged_math::real;
+let _adjacent_literals = real!(1 2);
+```
+
 Tensor lowering remains a private implementation detail:
 
 ```compile_fail

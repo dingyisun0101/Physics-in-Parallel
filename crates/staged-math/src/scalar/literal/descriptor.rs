@@ -50,11 +50,19 @@ pub const fn valid_token(text: &str, real: bool) -> bool {
     let mut point = false;
     let mut exponent = false;
     let mut sign_allowed = true;
+    let mut trailing_space = false;
     while index < bytes.len() {
         let character = bytes[index];
         index += 1;
         match character {
-            b' ' | b'\t' | b'\n' => {}
+            b' ' | b'\t' | b'\n' | b'\r' => {
+                // stringify! may separate the leading sign from its literal.
+                // Whitespace after digits may only terminate the token.
+                if digits > 0 {
+                    trailing_space = true;
+                }
+            }
+            _ if trailing_space => return false,
             b'+' | b'-' if sign_allowed => {
                 sign_allowed = false;
             }
@@ -99,17 +107,23 @@ impl Scalar<Integer> {
 /// Describes a decimal real literal without selecting f32 or f64.
 #[macro_export]
 macro_rules! real {
-    ($($token:tt)+) => {{
-        const _: () = assert!($crate::scalar::valid_literal_token(stringify!($($token)+), true), "real! requires an unsuffixed decimal literal");
-        $crate::scalar::Scalar::<$crate::domain::Real>::from_real_token(stringify!($($token)+))
+    ($value:literal) => {{
+        const _: () = assert!(
+            $crate::scalar::valid_literal_token(stringify!($value), true),
+            "real! requires an unsuffixed decimal literal"
+        );
+        $crate::scalar::Scalar::<$crate::domain::Real>::from_real_token(stringify!($value))
     }};
 }
 
 /// Describes an integer literal without selecting a signed or unsigned width.
 #[macro_export]
 macro_rules! integer {
-    ($($token:tt)+) => {{
-        const _: () = assert!($crate::scalar::valid_literal_token(stringify!($($token)+), false), "integer! requires an unsuffixed decimal integer literal");
-        $crate::scalar::Scalar::<$crate::domain::Integer>::from_integer_token(stringify!($($token)+))
+    ($value:literal) => {{
+        const _: () = assert!(
+            $crate::scalar::valid_literal_token(stringify!($value), false),
+            "integer! requires an unsuffixed decimal integer literal"
+        );
+        $crate::scalar::Scalar::<$crate::domain::Integer>::from_integer_token(stringify!($value))
     }};
 }

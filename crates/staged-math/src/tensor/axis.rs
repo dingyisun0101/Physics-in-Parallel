@@ -172,13 +172,18 @@ impl Axis {
 /// Checks local names and representable total size before any numerical filling.
 pub(in crate::tensor) fn validate_axes(axes: &[Axis]) -> Result<usize> {
     let mut names = std::collections::HashSet::new();
-    axes.iter().try_fold(1_usize, |size, axis| {
+    for axis in axes {
         if !names.insert(axis.name()) {
             return Err(Error::new(
                 ErrorKind::Indices,
                 "axis names must resolve uniquely within an object",
             ));
         }
+    }
+    if axes.iter().any(Axis::is_empty) {
+        return Ok(0);
+    }
+    axes.iter().try_fold(1_usize, |size, axis| {
         size.checked_mul(axis.len()).ok_or_else(|| {
             Error::new(
                 ErrorKind::Indices,

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Reclaim debug sections from this task's successfully qualified test binaries."""
 from pathlib import Path
+import hashlib
 import json
 import os
 import shutil
@@ -14,6 +15,8 @@ def main():
     evidence = ROOT / "crates/staged-math/docs/qualification/foundation/report.json"
     report = json.loads(evidence.read_text())
     assert report["all_commands_passed"], "retain failed builds for diagnosis"
+    for name, expected in report["source_sha256"].items():
+        assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == expected, name
     environment = os.environ.copy()
     environment.setdefault("CARGO_HOME", str(ROOT / "target/staged-cargo-home"))
     environment.setdefault("CARGO_TARGET_DIR", str(ROOT / "target/staged-build"))

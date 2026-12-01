@@ -11,6 +11,8 @@ pub(in crate::tensor) struct TensorMetadata {
     pub(in crate::tensor) axes: Arc<[Axis]>,
     /// Fixed numerical representation name, not a requested future conversion.
     pub(in crate::tensor) representation: &'static str,
+    /// Immutable lifetime requirement retained for future writes and conversions.
+    pub(in crate::tensor) integer_bounds: Option<crate::scalar::IntegerBounds>,
 }
 
 /// Resident storage supplied by the mathematical owner to compute's lifecycle.
@@ -22,12 +24,30 @@ pub(in crate::tensor) struct ResidentTensor {
 }
 
 /// Typed independent host values; this is not a resident storage alias.
-#[derive(Debug)]
-pub(in crate::tensor) enum NativeSnapshot {
-    /// Single-precision values, with no intermediate f64 conversion.
-    F32(Vec<f32>),
-    /// Double-precision values, retaining their original bit patterns.
-    F64(Vec<f64>),
+pub(in crate::tensor) struct NativeSnapshot {
+    /// One owned Vec<R>; erasure never changes a value's representation.
+    values: Box<dyn std::any::Any + Send + Sync>,
+    /// Exact native payload size, independently of metadata and erased owner.
+    bytes: usize,
+}
+
+impl NativeSnapshot {
+    /// Captures independent native values without numerical conversion.
+    pub(in crate::tensor) fn new<R: crate::scalar::Representation>(values: Vec<R>) -> Self {
+        Self {
+            bytes: std::mem::size_of_val(values.as_slice()),
+            values: Box::new(values),
+        }
+    }
+}
+
+impl std::fmt::Debug for NativeSnapshot {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("NativeSnapshot")
+            .field("bytes", &self.bytes)
+            .finish_non_exhaustive()
+    }
 }
 
 /// Independent host observation retaining logical indices and representation.
@@ -44,25 +64,23 @@ impl TensorObservation {
     pub fn axes(&self) -> &[Axis] {
         &self.metadata.axes
     }
+    /// Borrows the immutable integer lifetime requirement when one was declared or derived.
+    pub fn integer_bounds(&self) -> Option<&crate::scalar::IntegerBounds> {
+        self.metadata.integer_bounds.as_ref()
+    }
     /// Reports the actual numerical representation without converting values.
     pub fn representation_name(&self) -> &'static str {
         self.metadata.representation
     }
     /// Reports owned host payload, separately from backend resident allocation.
     pub fn byte_len(&self) -> usize {
-        match &self.values {
-            NativeSnapshot::F32(values) => values.len() * std::mem::size_of::<f32>(),
-            NativeSnapshot::F64(values) => values.len() * std::mem::size_of::<f64>(),
-        }
+        self.values.bytes
     }
     /// Borrows already observed native values only when their representation matches.
     /// This checks the type once and never casts or copies elements.
     pub fn native_values<R: crate::scalar::Representation>(&self) -> Result<&[R]> {
-        let values: &dyn std::any::Any = match &self.values {
-            NativeSnapshot::F32(values) => values,
-            NativeSnapshot::F64(values) => values,
-        };
-        values
+        self.values
+            .values
             .downcast_ref::<Vec<R>>()
             .map(Vec::as_slice)
             .ok_or_else(|| {
@@ -122,6 +140,14 @@ pub struct ReadyTensorViewMut<'a, D: Domain> {
 }
 
 impl<D: Domain> TensorState<D> {
+    /// Reports the representation fixed before initialization, without observation.
+    pub fn representation_name(&self) -> &'static str {
+        self.metadata.representation
+    }
+    /// Borrows the immutable integer lifetime requirement when declared or derived.
+    pub fn integer_bounds(&self) -> Option<&crate::scalar::IntegerBounds> {
+        self.metadata.integer_bounds.as_ref()
+    }
     /// Borrows logical axes without host observation or dtype rebinding.
     pub fn axes(&self) -> &[Axis] {
         &self.metadata.axes
@@ -178,6 +204,10 @@ impl<D: Domain> TensorState<D> {
     }
 }
 impl<D: Domain> ReadyTensorView<'_, D> {
+    /// Copies only this region into an independent host observation.
+    pub fn observe(&self) -> Result<TensorObservation> {
+        self.owner.observe_selection(&self.selection)
+    }
     /// Borrows selected mathematical axes, preserving original labels.
     pub fn axes(&self) -> &[Axis] {
         &self.selection.axes
@@ -188,6 +218,10 @@ impl<D: Domain> ReadyTensorView<'_, D> {
     }
 }
 impl<D: Domain> ReadyTensorViewMut<'_, D> {
+    /// Observes the selected region while retaining its exclusive access capability.
+    pub fn observe(&self) -> Result<TensorObservation> {
+        self.owner.observe_selection(&self.selection)
+    }
     /// Borrows selected mathematical axes without changing exclusive access.
     pub fn axes(&self) -> &[Axis] {
         &self.selection.axes
@@ -195,5 +229,35 @@ impl<D: Domain> ReadyTensorViewMut<'_, D> {
     /// Reports the fixed source representation; views cannot rebind it.
     pub fn representation_name(&self) -> &'static str {
         self.owner.metadata.representation
+    }
+}
+
+/// Read-only measurement, distinct from mutation of authoritative resident state.
+struct SelectedObservation<'a>(&'a ResolvedSelection);
+
+impl staged_compute::Observation<ResidentTensor> for SelectedObservation<'_> {
+    type Output = TensorObservation;
+    fn observe(
+        &self,
+        context: &KernelContext<'_>,
+        value: &ResidentTensor,
+    ) -> staged_compute::Result<Self::Output> {
+        let mut metadata = value.metadata.clone();
+        metadata.axes = Arc::clone(&self.0.axes);
+        Ok(TensorObservation {
+            metadata,
+            values: value
+                .storage
+                .snapshot_selection(context, &value.metadata.axes, self.0)?,
+        })
+    }
+}
+
+impl<D: Domain> TensorState<D> {
+    /// Reuses compute's observation scope, returning an independent selected copy.
+    fn observe_selection(&self, selection: &ResolvedSelection) -> Result<TensorObservation> {
+        self.instance
+            .observe_with(SelectedObservation(selection))
+            .map_err(|error| Error::new(ErrorKind::Execution, error.to_string()))
     }
 }

@@ -17,18 +17,15 @@ pub(crate) enum InitializerKind<D: Domain> {
     One(PhantomData<D>),
     /// One shared scalar definition supplies every entry.
     Constant(Scalar<D>),
-    /// Already rounded single-precision input; source dtype must be retained.
-    NativeF32(std::sync::Arc<Vec<f32>>),
-    /// Already rounded double-precision input; source dtype must be retained.
-    NativeF64(std::sync::Arc<Vec<f64>>),
+    /// Already represented input; binding retains its exact dtype.
+    Native(super::source::NativeValues),
 }
 
 impl<D: Domain> Initializer<D> {
     /// Checks known input cardinality without decoding or creating ready state.
     pub(crate) fn validate_length(&self, expected: usize) -> crate::Result<()> {
         let length = match &self.kind {
-            InitializerKind::NativeF32(values) => Some(values.len()),
-            InitializerKind::NativeF64(values) => Some(values.len()),
+            InitializerKind::Native(values) => Some(values.length),
             _ => None,
         };
         if length.is_some_and(|length| length != expected) {

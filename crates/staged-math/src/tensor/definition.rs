@@ -17,6 +17,8 @@ pub struct Tensor<D: Domain> {
     pub(in crate::tensor) node: Arc<TensorNode<D>>,
     /// A hard first-binding constraint; never a cast of supplied numerical input.
     pub(in crate::tensor) representation: Option<&'static str>,
+    /// Required throughout the object's lifetime, not inferred from its first fill.
+    pub(in crate::tensor) integer_bounds: Option<crate::scalar::IntegerBounds>,
 }
 
 /// One mathematical definition node, with no filled numerical values.
@@ -72,6 +74,7 @@ impl<D: Domain> Tensor<D> {
                 expression: TensorExpression::Initialize(initializer),
             }),
             representation: None,
+            integer_bounds: None,
         })
     }
     /// Borrows logical axes without binding a representation or traversing data.
@@ -87,6 +90,7 @@ impl<D: Domain> Tensor<D> {
                 expression: TensorExpression::View(self.clone(), selection),
             }),
             representation: None,
+            integer_bounds: self.integer_bounds,
         })
     }
     /// Declares exclusive view construction access; returned updates own identities.
@@ -112,6 +116,24 @@ impl<D: Domain> Tensor<D> {
     }
 }
 
+impl Tensor<crate::domain::Integer> {
+    /// Declares inclusive lifetime requirements used for minimal integer binding.
+    /// Ready writes must preserve these bounds; this is not an unchecked promise.
+    pub fn with_integer_bounds(mut self, bounds: crate::scalar::IntegerBounds) -> Result<Self> {
+        if self
+            .integer_bounds
+            .is_some_and(|previous| previous != bounds)
+        {
+            return Err(crate::Error::new(
+                crate::ErrorKind::Domain,
+                "conflicting lifetime bounds on the same object",
+            ));
+        }
+        self.integer_bounds = Some(bounds);
+        Ok(self)
+    }
+}
+
 impl<D: Domain> TensorUpdate<D> {
     /// Borrows the destination's logical index signature for diagnostics.
     pub fn destination_axes(&self) -> &[Axis] {
@@ -133,6 +155,7 @@ impl<D: NumericDomain> ResultWriter<&Tensor<D>, NewObject> {
                 expression: TensorExpression::Addition(self.source.clone(), right.clone()),
             }),
             representation: None,
+            integer_bounds: None,
         })
     }
 }
