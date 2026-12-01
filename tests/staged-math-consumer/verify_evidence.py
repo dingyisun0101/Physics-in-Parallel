@@ -2,6 +2,7 @@
 """Audit retained performance evidence without rerunning historical measurements."""
 from itertools import product
 from pathlib import Path
+import gzip
 import hashlib
 import json
 import math
@@ -80,10 +81,53 @@ def verify_gpu():
     print("GPU foundation: real-device checks, zero hardware-test skips and source archive verified")
 
 
+def verify_native_crates():
+    """Keep different allocation contracts separate and recompute native ratios."""
+    base = EVIDENCE / "native-crates"
+    path = base / json.loads((base / "latest.json").read_text())["report"]
+    report = json.loads(path.read_text())
+    assert report["all_declared_cases_ran"] and report["all_exact_checks_passed"]
+    assert report["source_unchanged_during_run"] and report["exit_code"] == 0
+    ledger = report["case_ledger"]
+    expected = {(profile, representation, length, steps)
+                for profile, representation in product(ledger["profiles"], ledger["representations"])
+                for length, steps in ledger["workloads"]}
+    identities = [(case["profile"], case["representation"], case["length"], case["steps"])
+                  for case in report["cases"]]
+    assert len(identities) == len(set(identities)) and set(identities) == expected
+    raw = [json.loads(line) for line in gzip.decompress((path.parent / "cases.jsonl.gz").read_bytes()).decode().splitlines()]
+    assert len(raw) == len(report["cases"])
+    for case, original in zip(report["cases"], raw, strict=True):
+        assert all(case[key] == value for key, value in original.items())
+        variants = ledger["profiles"][case["profile"]]
+        assert case["correctness"] == "exact" and case["repetitions"] > 0
+        assert len(case["samples"]) == len(variants)
+        assert all(len(values) == ledger["samples_per_variant"] for values in case["samples"])
+        assert all(math.isfinite(value) and value > 0 for values in case["samples"] for value in values)
+        warm = [statistics.median(values) for values in case["samples"]]
+        assert warm == case["warm_ns"]
+        times = dict(zip(variants, warm, strict=True))
+        assert times == case["median_ns_by_variant"]
+        if case["profile"] == "allocating_launch":
+            assert case["staged_relative_cost"] == {
+                name: times["staged_cpu"] / value for name, value in times.items() if name != "staged_cpu"}
+    assert report["affinity"] and len(report["affinity"]) == ledger["threads"] == 1
+    for name, version in ledger["dependency_versions"].items():
+        dependency = report["reference_dependencies"][name]
+        assert dependency["version"] == version
+        assert not {"blas", "rayon"} & set(dependency["features"])
+    with tarfile.open(path.parent / "source.tar.gz") as archive:
+        assert json.load(archive.extractfile(str((base / "cases.json").relative_to(ROOT)))) == ledger
+        for name, digest in report["source_sha256"].items():
+            assert hashlib.sha256(archive.extractfile(name).read()).hexdigest() == digest, name
+    print(f"native crates: {len(identities)} exact cases, allocation profiles, raw samples and sources verified")
+
+
 if __name__ == "__main__":
     verify("native-scalar", "destination", "destinations", "all_facade_budgets_passed")
     verify("dense-cpu", "steps", "steps", "all_declared_budgets_passed")
     verify("container-cpu", "steps", "steps", "all_declared_budgets_passed")
     verify("objects-cpu", "steps", "steps", "all_declared_budgets_passed")
     verify("mixed", "steps", "steps", "all_declared_budgets_passed")
+    verify_native_crates()
     verify_gpu()

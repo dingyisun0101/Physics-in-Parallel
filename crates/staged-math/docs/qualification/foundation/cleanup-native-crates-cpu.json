@@ -1,0 +1,429 @@
+{
+  "operation": "strip debug sections from current passed CPU test artifacts identified in hashed qualification logs",
+  "gate": "All recorded Rust sources and Cargo manifests/lock still match the passed qualification; subsequent documentation and Python qualification-runner edits are not compiled into these binaries.",
+  "files": [
+    {
+      "path": "target/staged-build/debug/deps/arithmetic_contract-1add763618c8aba6",
+      "logical_before": 18076656,
+      "logical_after": 1635384,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/arithmetic_contract-3e248cb41be4ec1b",
+      "logical_before": 331985104,
+      "logical_after": 71249056,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/arithmetic_contract-84a55c9312341835",
+      "logical_before": 17581896,
+      "logical_after": 1629504,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/arithmetic_contract-a73dc23bf090991e",
+      "logical_before": 8667040,
+      "logical_after": 1528552,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/arithmetic_contract-f56b3fe6a0687158",
+      "logical_before": 331469768,
+      "logical_after": 71241208,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/containers-4f013e78f5833646",
+      "logical_before": 413502224,
+      "logical_after": 149972104,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/containers-7bf6b93b96e603ef",
+      "logical_before": 17744224,
+      "logical_after": 1503456,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/containers-7e2201ff1b427690",
+      "logical_before": 6986512,
+      "logical_after": 1055936,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/containers-85fb72f8804275d5",
+      "logical_before": 6986512,
+      "logical_after": 1055936,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/containers-e75c3c254c43a6ab",
+      "logical_before": 6986512,
+      "logical_after": 1055936,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/conversions-446e8355806b1b78",
+      "logical_before": 17277376,
+      "logical_after": 1339848,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/conversions-49af3da0199b3b5b",
+      "logical_before": 331290944,
+      "logical_after": 70970696,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/conversions-a5cceac0851c45d4",
+      "logical_before": 330772736,
+      "logical_after": 70962432,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/conversions-ae29470c7f57acc0",
+      "logical_before": 16777088,
+      "logical_after": 1333888,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/conversions-e19438f7738c8aa5",
+      "logical_before": 7814632,
+      "logical_after": 1236008,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/cpu-3bc5e66ba3e38f75",
+      "logical_before": 6986312,
+      "logical_after": 1055872,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/cpu-8ea4f3cefabc9b49",
+      "logical_before": 6986312,
+      "logical_after": 1055872,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/cpu-b0100bbaf57fa8dc",
+      "logical_before": 6986312,
+      "logical_after": 1055872,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/cpu-d0dc46703683d98b",
+      "logical_before": 412874424,
+      "logical_after": 149774728,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/cpu-f5f7ab37945ed732",
+      "logical_before": 6986312,
+      "logical_after": 1055872,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/definitions-8a6d43c676091eba",
+      "logical_before": 331657928,
+      "logical_after": 71116560,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/definitions-8f210cde6bc74739",
+      "logical_before": 6986536,
+      "logical_after": 1055944,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/definitions-a647be6b23d9cf35",
+      "logical_before": 17734272,
+      "logical_after": 1491080,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/definitions-a6fd64ee7b29ce49",
+      "logical_before": 6986536,
+      "logical_after": 1055944,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/definitions-eb3768507f6aeb0e",
+      "logical_before": 6986536,
+      "logical_after": 1055944,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/diagnostics-18cd34ee082bc096",
+      "logical_before": 409611840,
+      "logical_after": 148727592,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/diagnostics-99076fcf834024a5",
+      "logical_before": 6986536,
+      "logical_after": 1055944,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/diagnostics-9f402f49b8639521",
+      "logical_before": 411151880,
+      "logical_after": 149261048,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/diagnostics-a6fd9c32e14b856d",
+      "logical_before": 6986536,
+      "logical_after": 1055944,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/diagnostics-b4e36fc183bbf985",
+      "logical_before": 6986536,
+      "logical_after": 1055944,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/gpu-054af7d90737c232",
+      "logical_before": 6986312,
+      "logical_after": 1055872,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/gpu-2eaef74dc42274c9",
+      "logical_before": 6986312,
+      "logical_after": 1055872,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/gpu-5632507a69fe08b2",
+      "logical_before": 6986312,
+      "logical_after": 1055872,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/gpu-5c016842c00f7f55",
+      "logical_before": 6986312,
+      "logical_after": 1055872,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/gpu-adc6c9d7b0b0fe2b",
+      "logical_before": 6986312,
+      "logical_after": 1055872,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/native-009583509145d5ee",
+      "logical_before": 331217016,
+      "logical_after": 70968088,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/native-4c5eef30f8ed86c1",
+      "logical_before": 330698696,
+      "logical_after": 70959792,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/native-9dd798fb9ec935d2",
+      "logical_before": 16703240,
+      "logical_after": 1331664,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/native-e5ec73c42e28cedf",
+      "logical_before": 7762280,
+      "logical_after": 1233264,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/native-eca8955a8be6a359",
+      "logical_before": 17202992,
+      "logical_after": 1337328,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/object_collection-118c7e9f50f042e8",
+      "logical_before": 6986696,
+      "logical_after": 1055992,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/object_collection-32d1fdcf67041da9",
+      "logical_before": 6986696,
+      "logical_after": 1055992,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/object_collection-75d811c729a19c20",
+      "logical_before": 411485080,
+      "logical_after": 149932848,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/object_collection-88271ebdb8d435a3",
+      "logical_before": 410123536,
+      "logical_after": 149455184,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/object_collection-ddfa480ba4675152",
+      "logical_before": 6986696,
+      "logical_after": 1055992,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/policy-45838ed147046d85",
+      "logical_before": 16428088,
+      "logical_after": 1188024,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/policy-4a4b312ee3ab7df2",
+      "logical_before": 16928520,
+      "logical_after": 1193648,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/policy-b1703a33666ae47a",
+      "logical_before": 330953808,
+      "logical_after": 70829496,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/policy-dbe5e23ba5982434",
+      "logical_before": 7466392,
+      "logical_after": 1090104,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/policy-efeedc3c21b9377e",
+      "logical_before": 330435488,
+      "logical_after": 70821200,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/reductions-97618311fc6107c5",
+      "logical_before": 411186184,
+      "logical_after": 149276040,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/reductions-b893dcf4701565a2",
+      "logical_before": 6986512,
+      "logical_after": 1055936,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/reductions-cd9da2ca47a9e0c6",
+      "logical_before": 6986512,
+      "logical_after": 1055936,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/reductions-cdc64d53486bd8f4",
+      "logical_before": 6986512,
+      "logical_after": 1055936,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/reductions-d329a8ca82757ab5",
+      "logical_before": 6986512,
+      "logical_after": 1055936,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/scalar_deferred-3669b12fc5e1c45b",
+      "logical_before": 6986640,
+      "logical_after": 1055976,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/scalar_deferred-4213392de2697e58",
+      "logical_before": 6986624,
+      "logical_after": 1055968,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/scalar_deferred-7f7c45479aedc11f",
+      "logical_before": 409751712,
+      "logical_after": 148780160,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/scalar_deferred-b3954af072bd22fb",
+      "logical_before": 410590440,
+      "logical_after": 149101088,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/scalar_deferred-e1ac999e048f4c78",
+      "logical_before": 6986640,
+      "logical_after": 1055976,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_math-046bfb97304c12e6",
+      "logical_before": 1055944,
+      "logical_after": 1055944,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_math-3c6616d171499bda",
+      "logical_before": 70264944,
+      "logical_after": 70264944,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_math-8ae5f6cca5375c24",
+      "logical_before": 70264944,
+      "logical_after": 70264944,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_math-a21fe6dbcb8f7f0d",
+      "logical_before": 1055944,
+      "logical_after": 1055944,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_math-b1a303eb91062ab4",
+      "logical_before": 1055944,
+      "logical_after": 1055944,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_math_consumer-03f27665162bb93d",
+      "logical_before": 6986656,
+      "logical_after": 1056016,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_math_consumer-29616348c95082de",
+      "logical_before": 6986656,
+      "logical_after": 1056016,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_math_consumer-b69aa94622386b93",
+      "logical_before": 6986656,
+      "logical_after": 1056016,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_math_consumer-d38a5874c4fdcabc",
+      "logical_before": 6986656,
+      "logical_after": 1056016,
+      "test_discovery": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_math_consumer-e0cff3234412f1d6",
+      "logical_before": 6986656,
+      "logical_after": 1056016,
+      "test_discovery": "pass"
+    }
+  ],
+  "filesystem_free_before": 1709342720,
+  "filesystem_free_after": 6777397248,
+  "net_filesystem_free_bytes_change": 5068054528
+}

@@ -1,0 +1,23 @@
+{
+  "operation": "strip debug sections from exactly qualified native benchmark executables",
+  "all_measured_source_hashes_still_match": true,
+  "filesystem_free_bytes_before": 6775627776,
+  "filesystem_free_bytes_after": 6775865344,
+  "files": [
+    {
+      "path": "target/staged-build/release/examples/native_crates_performance",
+      "logical_bytes_before": 96035832,
+      "logical_bytes_after": 95798440,
+      "text_sha256_before_and_after": "5d1ac20e1d8b202071e2fbe928e750aff39239bf48070e7e3181dae1f35e238d",
+      "executable_code_unchanged": true
+    },
+    {
+      "path": "target/staged-build/release/examples/native_crates_performance-10ac34f468b90921",
+      "logical_bytes_before": 95798440,
+      "logical_bytes_after": 95798440,
+      "text_sha256_before_and_after": "5d1ac20e1d8b202071e2fbe928e750aff39239bf48070e7e3181dae1f35e238d",
+      "executable_code_unchanged": true
+    }
+  ],
+  "net_filesystem_free_bytes_change": 237568
+}

@@ -1,0 +1,16 @@
+{
+  "format": "staged-math.native-crates-cases.v1",
+  "representations": ["f32", "f64"],
+  "workloads": [[1, 1], [4096, 1], [4096, 16], [1048576, 1], [1048576, 64], [8388608, 1], [8388608, 96]],
+  "profiles": {
+    "allocating_launch": ["staged_cpu", "pip", "ndarray", "nalgebra", "std_vec"],
+    "preallocated_kernel": ["ndarray", "nalgebra", "std_vec"]
+  },
+  "dependency_versions": {"ndarray": "0.17.2", "nalgebra": "0.35.0"},
+  "samples_per_variant": 9,
+  "minimum_calibration_sample_ns": 5000000,
+  "trial_order": "rotate first variant each trial; common adaptive repetition count within each profile",
+  "threads": 1,
+  "acceptance": "Exploratory comparison: exact correctness and complete retained samples are required; no post-measurement speed threshold or parity claim.",
+  "scope": "Contiguous real constant-initialized addition chains, preserving addition order and precision. Allocating launches include source fill, new result per operation and all per-launch drops; staged construction, preparation, first initialization and observation are separate. Preallocated kernels exclude allocation, input fill and drop and have no current staged equivalent. Native references do not implement staged finite-result errors; quarter fixtures have exact bounded results. One pinned CPU core, std-only ndarray/nalgebra features, no BLAS or Rayon features. Not matrix multiplication, solvers, reductions, strided arithmetic, GPU or multicore throughput."
+}

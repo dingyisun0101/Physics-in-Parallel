@@ -14,7 +14,7 @@
         "--check"
       ],
       "exit_code": 0,
-      "seconds": 0.1152,
+      "seconds": 0.0992,
       "passed": 0,
       "failed": 0,
       "ignored": 0,
@@ -27,7 +27,7 @@
         "tests/staged-math-consumer/check_boundaries.py"
       ],
       "exit_code": 0,
-      "seconds": 0.307,
+      "seconds": 0.2771,
       "passed": 0,
       "failed": 0,
       "ignored": 0,
@@ -49,11 +49,11 @@
         "2"
       ],
       "exit_code": 0,
-      "seconds": 0.3891,
+      "seconds": 0.421,
       "passed": 23,
       "failed": 0,
       "ignored": 0,
-      "log_sha256": "4df5d9f1747451506f3fd8ef1eda92af9e7b36fb18003f909d4604bdf8b01855"
+      "log_sha256": "f7a1b8964419e21be6a82e9edc06f4cce522308614278a72c5e94d53ac36cfa4"
     },
     {
       "name": "scalar-definitions",
@@ -72,11 +72,11 @@
         "2"
       ],
       "exit_code": 0,
-      "seconds": 0.5059,
+      "seconds": 0.4772,
       "passed": 33,
       "failed": 0,
       "ignored": 0,
-      "log_sha256": "0cc56ab82d33941cfcc1eae3dfa743a295bea7d8cc612b77a51839483cb0780d"
+      "log_sha256": "22d923737018b53b7c6bb8118d5096b3a60b5decf233f29560a802828cb2a56b"
     },
     {
       "name": "scalar-cpu",
@@ -95,11 +95,11 @@
         "2"
       ],
       "exit_code": 0,
-      "seconds": 1.5988,
+      "seconds": 3.9561,
       "passed": 44,
       "failed": 0,
       "ignored": 0,
-      "log_sha256": "61b6f19523698dac929c33a3f5e8a162313159d8202791c057387150dbbd8b1a"
+      "log_sha256": "c28d0697000a6ca9bb43c136927a45caa9033098dc884cd9eeb7b8fc844f0c18"
     },
     {
       "name": "scalar-cpu-clippy",
@@ -120,11 +120,11 @@
         "warnings"
       ],
       "exit_code": 0,
-      "seconds": 0.3021,
+      "seconds": 0.2151,
       "passed": 0,
       "failed": 0,
       "ignored": 0,
-      "log_sha256": "f591e097f22f91dd5c31fbbf7e587d80c0a4e0ed594f9c9012a544f38c52d926"
+      "log_sha256": "4f27ac380b22e1d975eee20ce727fa8cbc09061177f6253af0777fd4de7b7506"
     },
     {
       "name": "definitions",
@@ -143,11 +143,11 @@
         "2"
       ],
       "exit_code": 0,
-      "seconds": 0.5894,
+      "seconds": 0.5692,
       "passed": 56,
       "failed": 0,
       "ignored": 0,
-      "log_sha256": "7c3e5bc79890b29493ab5eb8fd1516edf562d34084dd2dc5d442f9d15fc73026"
+      "log_sha256": "dd662ae2924e550d0f4a3ee1057e22e54986cbe7d04a7da8b68ee36601f65d8c"
     },
     {
       "name": "cpu-consumer",
@@ -166,11 +166,11 @@
         "2"
       ],
       "exit_code": 0,
-      "seconds": 1.9754,
+      "seconds": 1.9794,
       "passed": 88,
       "failed": 0,
       "ignored": 0,
-      "log_sha256": "5345261d2c112adec342cb28d42743dbceb5d59ae0e2e1d6abcac82169669436"
+      "log_sha256": "4643641ac5428a9ee78115102efe9abf0b5b91f9e04111e7b3cf0320b52c524d"
     },
     {
       "name": "clippy",
@@ -191,11 +191,36 @@
         "warnings"
       ],
       "exit_code": 0,
-      "seconds": 0.2491,
+      "seconds": 0.2248,
       "passed": 0,
       "failed": 0,
       "ignored": 0,
-      "log_sha256": "732186322402325172940531d8d6d7cfac85dc902585b2bef6715ad6839dacfd"
+      "log_sha256": "299f16a2c523be18fef769975d2df00e0505521db047540feea3a74b94666887"
+    },
+    {
+      "name": "native-crates-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "--locked",
+        "-p",
+        "staged-math-consumer",
+        "--features",
+        "native-crates",
+        "--example",
+        "native_crates_performance",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 0.2155,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "4f27ac380b22e1d975eee20ce727fa8cbc09061177f6253af0777fd4de7b7506"
     },
     {
       "name": "retained-performance-evidence",
@@ -204,11 +229,11 @@
         "tests/staged-math-consumer/verify_evidence.py"
       ],
       "exit_code": 0,
-      "seconds": 0.0975,
+      "seconds": 0.109,
       "passed": 0,
       "failed": 0,
       "ignored": 0,
-      "log_sha256": "7df2fe6e28c8fef7c49b906fef5396883bc35f962b04adee9ac9eccba6e3e73c"
+      "log_sha256": "b393fa6034cedc04143cb172f20b8a7bfda3c447cbb6a326f170130d7dedb0e1"
     },
     {
       "name": "frozen-assets",
@@ -218,7 +243,7 @@
         "--verify-only"
       ],
       "exit_code": 0,
-      "seconds": 0.1585,
+      "seconds": 0.1546,
       "passed": 0,
       "failed": 0,
       "ignored": 0,
@@ -231,7 +256,7 @@
   "baseline_manifest_unchanged": true,
   "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)\nbinary: rustc\ncommit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3\ncommit-date: 2026-07-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.97.0\nLLVM version: 22.1.6\n",
   "source_sha256": {
-    "Cargo.lock": "b453bb724b36e9a5cd02ab0c0f5b24e45e6dc4aed5c17f2ae98a8e92dad26e18",
+    "Cargo.lock": "09473a0b065414e8c69ebf9a3e2e231cda3c689b90502baa8e8d8e79f5f9ff4c",
     "Cargo.toml": "d3532bd69e87d2b02619eacd31424f72c0de6a3975ded72b1ee94695a0151fd7",
     "crates/staged-math/Cargo.toml": "477249b6b51a4e3b6d75c6eba8431bbf4f5792494a1d5091989a6bc8290fbfb4",
     "crates/staged-math/README.md": "3abf90cb9804220eb15cd14cad5744d54cfad7d74238d7fabd7788794db6895d",
@@ -241,8 +266,8 @@
     "crates/staged-math/docs/NATIVE-PROOFS.md": "3caeff600767885043e22a6da035abe1ac4699486fc5b32c0d138234ce29a5c4",
     "crates/staged-math/docs/NUMERICAL-CONTRACT.md": "1e78a92120b4655441b0cef45fb3809e14c118956de2214e44eff36fc2d87944",
     "crates/staged-math/docs/OBJECT-COLLECTION-PROOFS.md": "2dd09784a4c95276344f5316a14a466eba4f374d4d2f5b1a31a3661ffdf04843",
-    "crates/staged-math/docs/PERFORMANCE.md": "7e713c59387d1e1e09212abb0bd9e3e0d0376934a28d13b97e0a7b9e953e1de7",
-    "crates/staged-math/docs/PROGRESS.md": "a4436d95af2d5a465b5112bad80667a46102968605ff150066565e5a9265be37",
+    "crates/staged-math/docs/PERFORMANCE.md": "4aa9b3d4ffb85c2ffe690f07a270a9ddcb2b1b85db71ad096c4c2ab498c751f7",
+    "crates/staged-math/docs/PROGRESS.md": "120cb5ef33a4245347b80175d68fce769b5221f3a93f9e7931bb139e7419f48a",
     "crates/staged-math/docs/SCALAR-INDEPENDENCE.md": "0a254dbba324cfd570a88f385fc023c114ea8f9fdb21592cc21e1d8912619df8",
     "crates/staged-math/docs/SCALAR-PROOFS.md": "259768628b384df279373f3e97cc282ecebe555afe26a6da5b3ffbe20647d434",
     "crates/staged-math/docs/TENSOR-PROOFS.md": "60b119fa7f3be5fa4e4eb97728279f0c6857a87aacf3c4f69804ee1d657d75a5",
@@ -308,21 +333,23 @@
     "crates/staged-math/src/tensor/state.rs": "269138ac52a418bab056810403c494498873273d2559881c7b021be9bd4b8a1a",
     "crates/staged-math/src/tensor/vector.rs": "16c7247e2cbb4f3f3afed0949e1e35b7e5675d68c4c3e74cfdbdd53d59f30bdb",
     "crates/staged-math/src/tensor.rs": "ecb3824f663958c36bc95482bbb8c5fe09ea4f6b88f6843979c6e505a7d46b4c",
-    "tests/staged-math-consumer/Cargo.toml": "ce7bd67db70648691c230081a4608ebeeefbdfc42a25dcf1f89cf84256f5b36c",
-    "tests/staged-math-consumer/check_boundaries.py": "a369a067b9d7a217759a2e3104e63ad261d2854fedc5daff2d19055f946412b0",
+    "tests/staged-math-consumer/Cargo.toml": "df81067899278f370b4e9d9b3b4c346a6af3d3b60dcfeb95dd59e81ca71d95f1",
+    "tests/staged-math-consumer/check_boundaries.py": "a458282f543214dda6952fbc45607d1d296b1a949df10319ad0fdd7efe0c91b7",
     "tests/staged-math-consumer/cleanup.py": "b44786c2e25ae785daf4cd319e8c84f9deda89537810bd6b4139e658b56664d7",
     "tests/staged-math-consumer/container_performance.py": "7c4538d2fe8dfa6b04573fe42b838e7507371b4713a856dd9186ed37922a99fa",
     "tests/staged-math-consumer/dense_performance.py": "0fd1b6e2549ea3f7307f9c6715bf464e483e806a64f7abcd6f01bd4582272d5c",
     "tests/staged-math-consumer/examples/container_performance.rs": "8ed515d8514da2c4d405be3220127be7609e1fd8caa5566ff71a6668329d13a3",
     "tests/staged-math-consumer/examples/dense_performance.rs": "9a83c1fd91841f160a70784a042486203279223b9be433aba9480144fb0b1466",
     "tests/staged-math-consumer/examples/gpu_performance.rs": "c04758958f269d6a2b57508dd1ea3eb28677abe95aaf6226330b81883365246d",
+    "tests/staged-math-consumer/examples/native_crates_performance.rs": "186c3f5ebe0626d2f3b2acec65976a7733ffdbee3a0fd2a113c37c9fd49b0c18",
     "tests/staged-math-consumer/examples/native_performance.rs": "4af395cbf84c1a130982b1dcf47039ca96225ebaee887da9f7b975341e446d49",
     "tests/staged-math-consumer/examples/object_collection_performance.rs": "33c0e035c8611615ae38f6278a81665707f01b8cc33df96c73d35452cb7ed642",
     "tests/staged-math-consumer/mixed_performance.py": "4cdb386e29bf79b01c0adbc97a438a630cf0e6feadab1347146e1665029ba623",
+    "tests/staged-math-consumer/native_crates_performance.py": "417a48720b4c694330d3fd17d1288089ec4c28e12d304259334b5e03a049660a",
     "tests/staged-math-consumer/object_collection_performance.py": "d6c82c16edf2c2d7ff287c677393655c564932563fc8d53a3fa81bbdbf74b31e",
     "tests/staged-math-consumer/performance.py": "7b198e69de09fe80eb4fa480a46040c3071a69cfe69b8b13298354cca27331dc",
-    "tests/staged-math-consumer/qualify.py": "dda83792e62733ab34b9295d1eb33a0c5a8dc0355089e2be383ec3a0491c7560",
-    "tests/staged-math-consumer/qualify_gpu.py": "09837a0a4112548ac6f58bbb8a2aff8d76e40003115df1f55ae5c9fd47ade6f7",
+    "tests/staged-math-consumer/qualify.py": "235814a6870f6d4f9da00644e65f01e17841a23ed9ff0d011e657402d5d1f87d",
+    "tests/staged-math-consumer/qualify_gpu.py": "5121a6fee16f53e324641622a103d60c8d25481806f0aa4e215e25a4218af6dc",
     "tests/staged-math-consumer/src/lib.rs": "ec64af40e115aaf762a46fb561144d7f48b4f93e3ee0fe6cfc68daf5fb0c7f06",
     "tests/staged-math-consumer/tests/arithmetic_contract.rs": "49a210668160ccd2e51fc0119305a1be2ed23b577e13d278399a7a7964676d92",
     "tests/staged-math-consumer/tests/containers.rs": "ce174e52f6b4f40b7ededd5d5816644fb0056db46c74f3f3bf6d1700853620c9",
@@ -336,7 +363,7 @@
     "tests/staged-math-consumer/tests/policy.rs": "f0e999e6c618d9cd87fb7392d6269539b2b51f345578f0d842b0ad10ccb1b4c6",
     "tests/staged-math-consumer/tests/reductions.rs": "ce447b41d6d63e8d31566dc294f2bea9f05e19ec3bf334617c27396a252cd33f",
     "tests/staged-math-consumer/tests/scalar_deferred.rs": "d70b858f5d587ea993a5d483a509ca013ce382355a88a9fdb011046f17209cfc",
-    "tests/staged-math-consumer/verify_evidence.py": "b10e48824fb3a4bd88d917548d2b5657e842cf38546f29229dcd4c1b4fbab8e9"
+    "tests/staged-math-consumer/verify_evidence.py": "211c4b299eb5a6366b4c5c34b2d11b88833a7bf3c288523ba8d8347f66e693c0"
   },
   "scope": "native scalar and typed dense CPU foundation; not GPU, full math, performance or downstream qualification"
 }

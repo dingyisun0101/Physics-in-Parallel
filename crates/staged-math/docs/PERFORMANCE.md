@@ -1,5 +1,95 @@
 # Mathematical CPU and mixed-mode measurements
 
+## Native CPU crates
+
+The [native crate run index](qualification/native-crates/latest.json) identifies
+run `20261201T062023661215Z`. The reference crates are pinned benchmark-only
+dependencies: [ndarray 0.17.2](https://docs.rs/ndarray/0.17.2/ndarray/) and
+[nalgebra 0.35.0](https://docs.rs/nalgebra/0.35.0/nalgebra/). Neither is a
+staged-math runtime dependency. Their enabled features are recorded from Cargo's
+resolved graph: ndarray `std`; nalgebra `std,matrixmultiply`. No reference Rayon
+or BLAS feature is enabled. A standard-library Vec control and existing PiP are
+measured alongside them.
+
+All 28 declared case profiles completed with exact correctness checks: seven
+length/chain combinations, f32/f64 and two allocation contracts. This produces
+112 variant measurements and 1,008 retained timing samples. The CPU is an Intel
+Core i9-13900KF, pinned to core 0 with one admitted thread. All variants use the
+same Rust 1.97.0 release build and workspace optimization profile, without added
+CPU-specific or floating-point flags. The source archive, lockfile, selected
+features, environment, dynamic libraries and raw samples are retained. Source
+hashes remained unchanged during the run; maximum runtime RSS was 431,632 KiB.
+
+Each allocating launch fills one contiguous quarter-valued source and computes
+`result = source + source`, then adds the original source `steps - 1` times.
+It allocates a new result for each operation and drops all per-launch owners.
+Both native operands are borrowed explicitly to avoid owned-buffer recycling.
+Staged warm launches reuse their prepared typed controller. Definition
+construction, preparation, first initialization and full observation are measured
+separately and excluded from the warm times below. These are CPU timings only.
+
+Median warm allocating times are:
+
+| Entries / additions | Precision | Staged CPU | ndarray | nalgebra | Staged / ndarray | Staged / nalgebra |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 / 1 | f32 | 0.272 µs | 0.015 µs | 0.013 µs | 18.46× | 20.82× |
+| 1 / 1 | f64 | 0.268 µs | 0.015 µs | 0.013 µs | 18.11× | 20.55× |
+| 4,096 / 16 | f32 | 5.456 µs | 3.652 µs | 3.548 µs | 1.494× | 1.538× |
+| 4,096 / 16 | f64 | 11.262 µs | 10.206 µs | 10.143 µs | 1.103× | 1.110× |
+| 1,048,576 / 64 | f32 | 14.580 ms | 14.565 ms | 14.557 ms | 1.001× | 1.002× |
+| 1,048,576 / 64 | f64 | 37.036 ms | 36.940 ms | 36.997 ms | 1.003× | 1.001× |
+| 8,388,608 / 96 | f32 | 973.452 ms | 973.421 ms | 971.616 ms | 1.000× | 1.002× |
+| 8,388,608 / 96 | f64 | 1978.408 ms | 1976.586 ms | 1982.741 ms | 1.001× | 0.998× |
+
+Across every million-entry and eight-million-entry case, including single
+additions, staged is within 2.1% of both reference crates' medians. This is an
+observed range on this machine, not a statistical equivalence or universal
+performance claim. Small operations retain material overhead. The 4,096-entry
+single f32 addition takes 0.591 µs through staged versus 0.335 µs for ndarray and
+0.282 µs for nalgebra: 1.76× and 2.10× respectively. PiP and Vec results for every
+case remain in the report rather than being omitted when they are faster.
+Single-addition million-entry trials are noisier: the largest full sample range
+is 46.6% of its median (nalgebra f32). The reported 2.1% difference between medians
+must not be interpreted as that level of measurement accuracy.
+
+Staged retains its finite-input/result error policy, including conservative range
+proofs that admit unchecked inner loops when safe. Native references use ordinary
+floating arithmetic without equivalent errors. Every fixture's intermediate
+values are exactly representable and bounded by 24.25, and every output entry is
+checked exactly before timing. The comparison does not isolate the cost of the
+execution API from the cost of its numerical policy.
+
+The separate preallocated profile owns inputs and outputs before timing. Its
+first addition overwrites the destination and subsequent additions update that
+destination in place, preserving the same arithmetic order. It excludes filling
+inputs, allocation, dropping owners and staged execution. Public ndarray Zip and
+in-place addition, nalgebra `add_to` and in-place addition, and native slices
+implement this profile. Staged has no current ready-destination equivalent, so
+there is no claimed staged preallocated comparison.
+
+For the eight-million-entry/96-addition cases:
+
+| Precision | ndarray preallocated | nalgebra preallocated | Vec preallocated | Staged allocating / fastest native preallocated |
+| --- | ---: | ---: | ---: | ---: |
+| f32 | 236.891 ms | 239.203 ms | 240.230 ms | 4.11× |
+| f64 | 517.636 ms | 517.128 ms | 517.284 ms | 3.83× |
+
+These cross-profile ratios include differences in allocation, page commitment,
+buffer traffic and cache residency. They identify a practical target for reusable
+destinations and eligible internal buffer reuse; they do not establish a 4×
+arithmetic-kernel deficit. Preallocated arrays for all three native variants
+remain allocated throughout that profile. Each profile independently calibrates
+a common repetition count to at least 5 ms for every variant, then records nine
+trials with rotating variant order. No speed acceptance threshold was set or
+retrofitted for this exploratory comparison.
+
+Reproduce with `python3 tests/staged-math-consumer/native_crates_performance.py`.
+Verify all retained case identities, medians, ratios, samples, feature selections
+and source archives with `python3 tests/staged-math-consumer/verify_evidence.py`.
+This corpus does not measure reductions, matrix products, solvers, decompositions,
+strided arithmetic, multicore scaling, GPU execution or downstream scientific
+models. Those require their own comparable native references as implemented.
+
 ## Native scalar addition
 
 The [latest run index](qualification/native-scalar/latest.json) identifies the

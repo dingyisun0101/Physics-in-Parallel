@@ -1,0 +1,16 @@
+{
+  "status": "failed environment attempt",
+  "command": [
+    "python3",
+    "tests/staged-math-consumer/qualify_gpu.py"
+  ],
+  "execution_environment": "filesystem sandbox without GPU device access",
+  "compute_device_results": {
+    "passed": 8,
+    "failed": 8,
+    "ignored": 0
+  },
+  "failure": "required GPU unavailable: Some(NoDevice)",
+  "hardware_inventory_exit_code": 9,
+  "report_limitation": "The original runner raised CalledProcessError while reading nvidia-smi and did not finish report.json; its source archive and test log remain intact. A subsequent runner fix records hardware inventory failures in the report."
+}

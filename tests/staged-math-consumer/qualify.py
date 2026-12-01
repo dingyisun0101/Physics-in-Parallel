@@ -35,6 +35,7 @@ def main():
         ("definitions", cargo + ["test"] + packages + ["--offline", "--features", "staged-math-consumer/tensor", "-j", "2"]),
         ("cpu-consumer", cargo + ["test"] + packages + ["--offline", "--features", "staged-math-consumer/cpu", "-j", "2"]),
         ("clippy", cargo + ["clippy"] + packages + ["--offline", "--features", "staged-math-consumer/cpu,staged-math-consumer/performance", "--all-targets", "--", "-D", "warnings"]),
+        ("native-crates-clippy", cargo + ["clippy", "--offline", "--locked", "-p", "staged-math-consumer", "--features", "native-crates", "--example", "native_crates_performance", "--", "-D", "warnings"]),
         ("retained-performance-evidence", ["python3", "tests/staged-math-consumer/verify_evidence.py"]),
         ("frozen-assets", ["python3", "tests/migration/frozen.py", "--verify-only"]),
     ]

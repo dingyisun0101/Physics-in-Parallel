@@ -55,10 +55,12 @@ def main():
             print(result.stdout, flush=True)
             break
     stable = all(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest for name, digest in hashes.items())
+    hardware = subprocess.run(["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"],
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     report = {"format": "staged-math.gpu-foundation.v1", "base_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
               "source_sha256": hashes, "source_unchanged_during_run": stable, "results": results,
-              "all_commands_passed": len(results) == len(commands) and all(result["exit_code"] == 0 for result in results),
-              "hardware": subprocess.check_output(["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"], text=True),
+              "all_commands_passed": hardware.returncode == 0 and len(results) == len(commands) and all(result["exit_code"] == 0 for result in results),
+              "hardware": hardware.stdout, "hardware_inventory_exit_code": hardware.returncode,
               "scope": "Real CUDA f32/f64 initialization/addition/ordered summation, memory/failure/coherence and automatic public mixed placement. Kernel tests use disclosed synthetic placement; public tests use the actual conservative model. Not performance, broad algebra or downstream qualification."}
     (run / "report.json").write_text(json.dumps(report, indent=2)+"\n")
     (EVIDENCE / "latest.json").write_text(json.dumps({"report": str((run / "report.json").relative_to(EVIDENCE))}, indent=2)+"\n")

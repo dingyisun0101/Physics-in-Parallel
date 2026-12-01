@@ -12,10 +12,13 @@ tensor = ["staged-math/tensor"]
 cpu = ["tensor", "scalar-cpu"]
 cuda = ["cpu", "staged-math/cuda"]
 performance = ["dep:physics_in_parallel"]
+native-crates = ["performance", "cpu", "dep:ndarray", "dep:nalgebra"]
 
 [dependencies]
 staged-math = { path = "../../crates/staged-math" }
 physics_in_parallel = { path = "../..", optional = true }
+ndarray = { version = "=0.17.2", default-features = false, features = ["std"], optional = true }
+nalgebra = { version = "=0.35.0", default-features = false, features = ["std"], optional = true }
 
 [[example]]
 name = "native_performance"
@@ -36,4 +39,8 @@ required-features = ["performance", "cpu"]
 [[example]]
 name = "gpu_performance"
 required-features = ["performance", "cuda"]
+
+[[example]]
+name = "native_crates_performance"
+required-features = ["native-crates"]
 

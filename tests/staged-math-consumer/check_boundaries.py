@@ -58,7 +58,7 @@ def main():
     manifest = tomllib.loads((CRATE / "Cargo.toml").read_text())
     assert manifest["features"]["default"] == []
     scalar = dependency_names("")
-    forbidden = {"staged-compute", "cubecl", "cubecl-cpu", "rayon", "serde"}
+    forbidden = {"staged-compute", "cubecl", "cubecl-cpu", "rayon", "serde", "ndarray", "nalgebra"}
     assert not forbidden & set(scalar), scalar
     tensor = dependency_names("tensor")
     assert "staged-compute" in tensor

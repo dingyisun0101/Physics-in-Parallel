@@ -1,0 +1,2279 @@
+{
+  "format": "staged-math.native-crates-performance.v1",
+  "case_ledger": {
+    "format": "staged-math.native-crates-cases.v1",
+    "representations": [
+      "f32",
+      "f64"
+    ],
+    "workloads": [
+      [
+        1,
+        1
+      ],
+      [
+        4096,
+        1
+      ],
+      [
+        4096,
+        16
+      ],
+      [
+        1048576,
+        1
+      ],
+      [
+        1048576,
+        64
+      ],
+      [
+        8388608,
+        1
+      ],
+      [
+        8388608,
+        96
+      ]
+    ],
+    "profiles": {
+      "allocating_launch": [
+        "staged_cpu",
+        "pip",
+        "ndarray",
+        "nalgebra",
+        "std_vec"
+      ],
+      "preallocated_kernel": [
+        "ndarray",
+        "nalgebra",
+        "std_vec"
+      ]
+    },
+    "dependency_versions": {
+      "ndarray": "0.17.2",
+      "nalgebra": "0.35.0"
+    },
+    "samples_per_variant": 9,
+    "minimum_calibration_sample_ns": 5000000,
+    "trial_order": "rotate first variant each trial; common adaptive repetition count within each profile",
+    "threads": 1,
+    "acceptance": "Exploratory comparison: exact correctness and complete retained samples are required; no post-measurement speed threshold or parity claim.",
+    "scope": "Contiguous real constant-initialized addition chains, preserving addition order and precision. Allocating launches include source fill, new result per operation and all per-launch drops; staged construction, preparation, first initialization and observation are separate. Preallocated kernels exclude allocation, input fill and drop and have no current staged equivalent. Native references do not implement staged finite-result errors; quarter fixtures have exact bounded results. One pinned CPU core, std-only ndarray/nalgebra features, no BLAS or Rayon features. Not matrix multiplication, solvers, reductions, strided arithmetic, GPU or multicore throughput."
+  },
+  "base_commit": "d0cdf0da137d257f85b326eca04d3a1b90f1bc84",
+  "command": [
+    "taskset",
+    "-c",
+    "0",
+    "/usr/bin/time",
+    "-v",
+    "-o",
+    "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/crates/staged-math/docs/qualification/native-crates/20261201T062023661215Z/runtime-time.txt",
+    "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/release/examples/native_crates_performance"
+  ],
+  "build_command": [
+    "cargo",
+    "+1.97.0",
+    "build",
+    "--offline",
+    "--locked",
+    "--release",
+    "-j",
+    "2",
+    "-p",
+    "staged-math-consumer",
+    "--features",
+    "native-crates",
+    "--example",
+    "native_crates_performance"
+  ],
+  "exit_code": 0,
+  "affinity": [
+    0
+  ],
+  "cases_expected": 28,
+  "cases_recorded": 28,
+  "all_declared_cases_ran": true,
+  "all_exact_checks_passed": true,
+  "source_unchanged_during_run": true,
+  "reference_dependencies": {
+    "nalgebra": {
+      "version": "0.35.0",
+      "features": [
+        "matrixmultiply",
+        "std"
+      ],
+      "source": "registry+https://github.com/rust-lang/crates.io-index"
+    },
+    "ndarray": {
+      "version": "0.17.2",
+      "features": [
+        "std"
+      ],
+      "source": "registry+https://github.com/rust-lang/crates.io-index"
+    }
+  },
+  "maximum_runtime_rss_kib": 431632,
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)\nbinary: rustc\ncommit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3\ncommit-date: 2026-07-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.97.0\nLLVM version: 22.1.6\n",
+  "cpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           39 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  32\nOn-line CPU(s) list:                     0-31\nVendor ID:                               GenuineIntel\nModel name:                              13th Gen Intel(R) Core(TM) i9-13900KF\nCPU family:                              6\nModel:                                   183\nThread(s) per core:                      2\nCore(s) per socket:                      24\nSocket(s):                               1\nStepping:                                1\nCPU(s) scaling MHz:                      44%\nCPU max MHz:                             5300.0000\nCPU min MHz:                             800.0000\nBogoMIPS:                                5990.40\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb intel_pt sha_ni xsaveopt xsavec xgetbv1 xsaves split_lock_detect user_shstk avx_vnni dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp hwp_pkg_req hfi vnmi umip pku ospke waitpkg gfni vaes vpclmulqdq rdpid movdiri movdir64b fsrm md_clear serialize arch_lbr ibt flush_l1d arch_capabilities\nVirtualization:                          VT-x\nL1d cache:                               896 KiB (24 instances)\nL1i cache:                               1.3 MiB (24 instances)\nL2 cache:                                32 MiB (12 instances)\nL3 cache:                                36 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-31\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Mitigation; Clear Register File\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI BHI_DIS_S\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB before exit to userspace\n",
+  "dynamic_libraries": "\tlinux-vdso.so.1 (0x000076cbbb888000)\n\tlibm.so.6 => /usr/lib/x86_64-linux-gnu/libm.so.6 (0x000076cbb68da000)\n\tlibstdc++.so.6 => /usr/lib/x86_64-linux-gnu/libstdc++.so.6 (0x000076cbb6600000)\n\tlibgcc_s.so.1 => /usr/lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000076cbbb836000)\n\tlibc.so.6 => /usr/lib/x86_64-linux-gnu/libc.so.6 (0x000076cbb6200000)\n\t/lib64/ld-linux-x86-64.so.2 (0x000076cbbb88a000)\n",
+  "compiler_environment": {},
+  "thread_environment": {
+    "RAYON_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "source_sha256": {
+    "Cargo.lock": "09473a0b065414e8c69ebf9a3e2e231cda3c689b90502baa8e8d8e79f5f9ff4c",
+    "Cargo.toml": "d3532bd69e87d2b02619eacd31424f72c0de6a3975ded72b1ee94695a0151fd7",
+    "crates/staged-compute/Cargo.toml": "60cc8bda979e2bff1cdd9b5fed6915af6f5659d50aba2c5f250149d16785fd60",
+    "crates/staged-compute/src/backend/buffer.rs": "5f1e1f3f205b9495b62139db0a187ee513dd8bca19b3304d8b7caad91ad0e2a4",
+    "crates/staged-compute/src/backend/coherence/ranges.rs": "b8a757044031658e4b257ee2f79c102dbf667c25deb4d0ca9cc1987763a34fac",
+    "crates/staged-compute/src/backend/coherence/residency.rs": "396d46b4b58c41288aba6a249dbe75f8b696c24385e87defe44cea574bc0ee8d",
+    "crates/staged-compute/src/backend/coherence.rs": "9ba559ec72db9fbc947dd429da3112b676d13da1b7dc74c99dd27b87b85ebaaf",
+    "crates/staged-compute/src/backend/cpu.rs": "710ada0ba99af1a9387d48ace326b125e8eae9b8d2f143fcb2698eb752b45b5a",
+    "crates/staged-compute/src/backend/cuda.rs": "2e3d522963f41c96653c1c44eb7fb8bb102cad8b1d1d66ee060fcb07ca08977b",
+    "crates/staged-compute/src/backend/host.rs": "07db69e4b2723e983dba5020434970f8b2b352abe96e1809aec4e1dc71e94753",
+    "crates/staged-compute/src/backend.rs": "60139505f2aaf3e2b705161ec875c59369090b6b7eadf8c1ed8f6bdc3e92ca33",
+    "crates/staged-compute/src/definition/api.rs": "377184e45e0800a96f11fab65b340f8c9db4911b135cbb6f5a876e38cd3429d5",
+    "crates/staged-compute/src/definition/node.rs": "2a442a90135ed7b5cfd5498a7741c61a13ad40ab375ab4a37466b62c2b1263fd",
+    "crates/staged-compute/src/definition/operation.rs": "0305f1d7d16fcfc52e1cb390b8f76ba8d716b673802fd70e9cedaa9d5d691f19",
+    "crates/staged-compute/src/definition/transition.rs": "02f2db664fe9cb0f9b2443778cebb195a1b645a8c188d99abd049e8cac2982c7",
+    "crates/staged-compute/src/definition.rs": "f58d2e83cf99df9bf023f8b8f5c455d117ef369e670c568c8c6da17425d4d714",
+    "crates/staged-compute/src/environment/cuda.rs": "355eadd199309828284fe6859f7e36517068732a120cc7ffb45bf49f3f08b3ad",
+    "crates/staged-compute/src/environment/inspection.rs": "fbafcd49e2949f6f8fb432077a1b722a9ba267969ba6a707578e461d5ce85e6b",
+    "crates/staged-compute/src/environment/report.rs": "40279e76f78fc47ee0a65b606dce97edb91a8cb75f09a22b99b9f6e6ff3121dc",
+    "crates/staged-compute/src/environment.rs": "bb9a417ff645d97bda0cf5ce98400fc94ce2f73a542ad56593c8dd19ab2a4bb5",
+    "crates/staged-compute/src/error/failure.rs": "734db40a4a8d92daefb44324ec6f160a6d28424a4205d7112ede5dfa96483222",
+    "crates/staged-compute/src/error.rs": "c21221268a41d361c0c8838b104c00fd51425cca2a9f45dd120803fe4b023a94",
+    "crates/staged-compute/src/execution/configuration.rs": "2ca05894744a0f0e4f50e302b9db8b9ce2fe210c83cd08f6bcde1c0604fd628b",
+    "crates/staged-compute/src/execution/context.rs": "9de38c0cf3850ceeab803026d9ce2db4d92f8c8a7ae62e481e9b9a14e339999d",
+    "crates/staged-compute/src/execution/instance.rs": "b3bf4843a5175b9331750537462a1c82609512f7ec32245924b15859548ba619",
+    "crates/staged-compute/src/execution/kernel/access.rs": "d0eff6b31d351fffb1ada76da9113f005a29561194b20d763b80a7d38ca7ca5e",
+    "crates/staged-compute/src/execution/kernel/host.rs": "0c9db7b490aef60b8d554ad84a005ee234ee07f18ad0f2c9e4e6e89a27f8e49e",
+    "crates/staged-compute/src/execution/kernel/scope.rs": "187311f1fa69322a57642dc2c75a632378d4071c7a39bec703c6ce3c7921116e",
+    "crates/staged-compute/src/execution/kernel/transfer.rs": "a21a2c33629deae7855eff0831592de42f884689d9919988b123abfe732468f8",
+    "crates/staged-compute/src/execution/kernel.rs": "88789c8bafe08acb1278c159b247c162b1e6f51b141ea2387a4d0b28083aec0e",
+    "crates/staged-compute/src/execution/observation.rs": "16ef0afab0a7439cbddf6287cdd0481ca9c68411ff3ccdfda8f549bd2c75bf44",
+    "crates/staged-compute/src/execution/stateful.rs": "03323df2376428d10bc69ee9a4ce9c407647e80d3e5ab26fffb109f91bcc3556",
+    "crates/staged-compute/src/execution/target.rs": "8d837bed464c511b0668628d74c49e2ec1c4c1c3b510ecaec085bda9813d1a63",
+    "crates/staged-compute/src/execution/tests.rs": "4101e49631bc0cb7056e41fc6fa874bf649ca5f439aa5657f3c1d5b028f19aa5",
+    "crates/staged-compute/src/execution/value.rs": "6cc2e8842f05788bea34f020e02b6c51f32c4018a0e53d706c8f1e39afcab22d",
+    "crates/staged-compute/src/execution/verification.rs": "5517e3e4ff522f089220f70647128bc6b8d4049a94fa90f5a01b9a2f52720ffb",
+    "crates/staged-compute/src/execution.rs": "a41de26695e92033f59174af441bd5f2c5d53e8f3f2989637a784d98ca1af5c1",
+    "crates/staged-compute/src/input/source.rs": "b904e79b783188dffb95fedc5b0a1013f62024a3f908495bb44602fd5a449e60",
+    "crates/staged-compute/src/input.rs": "d4c0bcdc3e511757adbcbd7c1fe8bfca9e20fcce74ab7a3fef893c367c31c571",
+    "crates/staged-compute/src/lib.rs": "7ab93cde96512bac0d79cb473e67041049cc21d64686002a41fbb3ed87298049",
+    "crates/staged-compute/src/prepare/bindings.rs": "da1477151e05261a5e1041616b4328f7d0b840c93fcd6f703b03fe3b978c57fd",
+    "crates/staged-compute/src/prepare/placement/capabilities.rs": "7ae72d8fbe38728737400228273e96f01e5b9d63da102b610843914b3adffe37",
+    "crates/staged-compute/src/prepare/placement/profile.rs": "ffd12028ac690bf79337d391ed3652971ced53979fbfa1258aebbd95eee458ea",
+    "crates/staged-compute/src/prepare/placement/selection.rs": "cef6be4f4dcaf4cb919a7f00982b27e2c9ae90d1529fdf876b6507707bf47d8c",
+    "crates/staged-compute/src/prepare/placement.rs": "13c4c5efeeeb9b6405c8f5635070a6b0257b921295470187a48d8f46693d73fe",
+    "crates/staged-compute/src/prepare/plan.rs": "e84b41597031ead0d8a9a55e6911af1000e6c8b54b5b3e6f370e57377754ab9c",
+    "crates/staged-compute/src/prepare/stateful.rs": "79bdd38860213cdf37f86ca4692dfbb8f0db3dd1b08057763b99e244f8c73b60",
+    "crates/staged-compute/src/prepare.rs": "68865be90c0128c6f311ae3fbba831c36c41822344276aa37194d2c02e8fff36",
+    "crates/staged-compute/src/resource/cpu.rs": "5569e062512a7149ef738d43577f113a0791cb5e6dc1f7195c256cc76d51ebc6",
+    "crates/staged-compute/src/resource.rs": "9c1a3223bbc8eb16714e0b02f22449a4bc9922e1729aa7f81e8d30978dad4726",
+    "crates/staged-math/Cargo.toml": "477249b6b51a4e3b6d75c6eba8431bbf4f5792494a1d5091989a6bc8290fbfb4",
+    "crates/staged-math/docs/qualification/native-crates/cases.json": "c2074526c64825615971ce6325eb89e6f242f3b2dab53cf21ed2af3cced488e6",
+    "crates/staged-math/src/destination/writer.rs": "8e47fb5393bb74ea96991fb557d20846848333256810a39159579e20acc34430",
+    "crates/staged-math/src/destination.rs": "01e14eab2dd06d1c70cb76e0cc0a724877ef8e9770f69c583fed0a5dec3e5f41",
+    "crates/staged-math/src/domain/indices/axis.rs": "a33b604d5106bbc57ba53257ab3c3ba5bf1fd037d25360cb140cce8bda4e416c",
+    "crates/staged-math/src/domain/indices/selection.rs": "c97de16360d0c41e1a1f6b7ffd08c2c9e1fef7cfe1db67e0f81c1dfbbc4c89cc",
+    "crates/staged-math/src/domain/indices.rs": "a78e57945cf7fb9656b8c55b12a774e2086e5ce1525ae04718b4bd1ba7764f8b",
+    "crates/staged-math/src/domain/kinds.rs": "d8471711e8c12cd8993129afe06f15b91b940372fc786f2b08881ea0e84d3810",
+    "crates/staged-math/src/domain.rs": "9be773e3bfc41eb3d3794c0e1557f5b0dff292bbd5b3d7fc0865348fc28f5af4",
+    "crates/staged-math/src/error/diagnostic.rs": "4418192e9d38413cf35f9d6729c112d5142778c88502e4ca659d28fe2e59aa49",
+    "crates/staged-math/src/error.rs": "fa61f468aff5bd7111ed6d60da755a3ba09e511c4ff29557f5859f61af15f5b5",
+    "crates/staged-math/src/execution/object.rs": "a61374e7a3e35de1c9b9657ff2ed801c3ced1cc937cce3f55410f530ec32916b",
+    "crates/staged-math/src/execution/objects.rs": "65e00ef165ef34878d131813d9f21588131c78c878f2d29d2970a1cbef17232f",
+    "crates/staged-math/src/execution.rs": "85a0f4edf75cd9053d9ebf9731a009b8c7b15412cf8c604669490e6776d738bf",
+    "crates/staged-math/src/initialization/recipe.rs": "0bf108806caed407546a27b7fd48295331e821ba28f90ab05d81a619c1e3b182",
+    "crates/staged-math/src/initialization/source.rs": "12985f4a840fa4cd14f7b33f0fb5928918a9bf916cadd60340365079aae0b920",
+    "crates/staged-math/src/initialization.rs": "19817d44c6e57a7cd2d8677aefe58f5460e7451502f432900b9ddaaee9797f25",
+    "crates/staged-math/src/input/native.rs": "2bcef3be51ac46ea0009b1b82f0251e00baa2d82bfc5922a92601e03bba03916",
+    "crates/staged-math/src/input.rs": "5cff89b268a1b3456a4fca4ff9929172e485a5e8e8887c0ba4d68e00a2484803",
+    "crates/staged-math/src/lib.rs": "9bde03aeaebf20adb7ae3513b755e9310b383045a9dc7c9349f5a902c61b1109",
+    "crates/staged-math/src/object/definition.rs": "2f35c15bea0eb4cc5d790a56a5a86c5c05f3961777409b0258c0222a506daf0f",
+    "crates/staged-math/src/object.rs": "df19502a9a6194a9eadd0794e979c5e31612ea2ea5bc56d5408a3224d51aee1b",
+    "crates/staged-math/src/preparation/bounds.rs": "986323ee799d4e8292024e85b2372d063bb7aaf479fc0d9df1dc4ba6a5531a15",
+    "crates/staged-math/src/preparation/collection.rs": "5a661b0a74fd5a0271343bd36da01a535f7d5ae6fe169f42ff761b3f3d02fcb3",
+    "crates/staged-math/src/preparation/collector.rs": "e6c5c152e7e578e3dab2554c5a9cb21ae3547b8c5d6ae03490315d4472eb89c6",
+    "crates/staged-math/src/preparation/compiled.rs": "657119fe8ab7fd9b2787a5f2dd3b3043c0b2c8271d9044a7985c1662974fc5a7",
+    "crates/staged-math/src/preparation/cuda/kernels.rs": "dd4d13218df0404167442f85cf592ece0f84fda6906fef636447e632f90d6410",
+    "crates/staged-math/src/preparation/cuda/real.rs": "6d5defd4b09922696ac90e52f946d8d131f404a510f7cbb8c452722b0ece134b",
+    "crates/staged-math/src/preparation/cuda/tests.rs": "d4cf0e039ac33c52394cc05bfd43c7ff32e414cc9bc757d409ecb98f7173e1fa",
+    "crates/staged-math/src/preparation/cuda.rs": "3cb7d521e2cddd9f9ac8eb2ba8b18e08de54f1d2f6829618b91e94ad0f914ac6",
+    "crates/staged-math/src/preparation/diagnostic.rs": "edd5378f773444956778e547d726be0c26d55c2150b01f32c2d77ef946055bbc",
+    "crates/staged-math/src/preparation/element.rs": "b2c6aaa835329e6ef23170500495417a0a6ae736474abf09d62750741a2db6f9",
+    "crates/staged-math/src/preparation/graph.rs": "05eb6c4620bf9f8ee5d167aedc5ab83726896d05c589baad876bd52310df6009",
+    "crates/staged-math/src/preparation/instruction.rs": "ffb5b6adc3ec6664c17ac55ced35b11dc6e81d473b41cf175de37bd157ea4875",
+    "crates/staged-math/src/preparation/layout.rs": "5e4627df3bc439675f7f81afe4b2ab146646d4b8056f8d86f44343468c94800b",
+    "crates/staged-math/src/preparation/plan.rs": "8d80b162299bb394785e315aca026c66c7839393657048e816878357d7ebb110",
+    "crates/staged-math/src/preparation/resolve.rs": "1f4e2d52400db83f5d958bbac21d946b7a30ad0a37ab8f77f3afb85fe2656e01",
+    "crates/staged-math/src/preparation/runtime.rs": "99b517462e7736ad76125409d3e02686d535d836452a40cbd0b010dc31a5432c",
+    "crates/staged-math/src/preparation/value.rs": "1d18a127710d805a4f2d9d7d72fcca8ef468bb45f12e8058d4f132affdfa75e2",
+    "crates/staged-math/src/preparation.rs": "f2796955e5b210adb011da16584b7e711e12dedfd53518fb220e26e5f5f4cadf",
+    "crates/staged-math/src/scalar/bounds.rs": "2dee38d65ba4cdf53981e8d1674673dde6e563a58ce3c48ca74fbc42c6b52caf",
+    "crates/staged-math/src/scalar/codomain.rs": "c15c7e25edecdb204afc78ef63748de601ebc3e7fa3e381740f1b92a62ba92e7",
+    "crates/staged-math/src/scalar/complex.rs": "6d7540eabcd036285f8b69adfa0b9bb91cbc72266964b14a7916ef7a6fd606d3",
+    "crates/staged-math/src/scalar/conversion/numeric.rs": "735a9476f044d27d7e26701292c8e81d0164ba4aff772e71787f4c5e6f95af88",
+    "crates/staged-math/src/scalar/conversion.rs": "2065afacc2b6d6f2a32509ae8fc6c3b534f44f32754e00cc34fac1a53e8013be",
+    "crates/staged-math/src/scalar/deferred.rs": "8b7ff2d7423b5a4da256b681d12e5e50b545a6f2aa4efd9a6163d9611ac86468",
+    "crates/staged-math/src/scalar/kernel.rs": "43c5b34b695193adb1bf754cb1761bd662afb18f77e9ac273b79c83b5e9bc754",
+    "crates/staged-math/src/scalar/literal/descriptor.rs": "082cc04f4bc4a6381de83f0ca7006ed2b873ed4d2573d712241cafd9c70ce4b2",
+    "crates/staged-math/src/scalar/literal.rs": "23b91b93ee6ee66ddec36633dac24436d36fdfbff2da7c0cea28923e1f8cdb47",
+    "crates/staged-math/src/scalar/native.rs": "1131d271e48ecd66602f0c88f9cd918606c35da01ee616028dae7c46ef4369b4",
+    "crates/staged-math/src/scalar/operations.rs": "9aefaf09e4c1e90bfaa0302be2abd119b16507f557aa3a286489692b700640a0",
+    "crates/staged-math/src/scalar/policy.rs": "e4753f3e5e0c30267f082f9f084daeb6ad88019bac32b0c85c49036846242449",
+    "crates/staged-math/src/scalar/representation/primitives.rs": "d45819c4fb0fa9ad5a76d575eaac64a738544b9c76d5053eca49d17770329dd1",
+    "crates/staged-math/src/scalar/representation.rs": "85747a8dd30d84572ab48d38edb40a66a5341317b027be33bf337d93a2f41aa6",
+    "crates/staged-math/src/scalar/rounding.rs": "d9706cf1c869bb0c04cc05b55fe4ed8ac7c6c7e1f93a1954698079f4cdbada1e",
+    "crates/staged-math/src/scalar/state.rs": "f6b15db3e74124b9e092e92ee4ad3c3cae4a0ec29908003baacbf29ae70223da",
+    "crates/staged-math/src/scalar.rs": "8a5c34310c6652a33482c0a46c711ba16dc133795cb9262bbc9aca8026d261da",
+    "crates/staged-math/src/tensor/definition.rs": "46b12aa935ec7c78dc2373c13446bff0ee26fcc17cd7ab0f54f49bdb9aa6e96a",
+    "crates/staged-math/src/tensor/matrix.rs": "1ed95548bc0c0f1681b39b5ddf07e83c6b51eb6287f0bd05b59b0ede63306720",
+    "crates/staged-math/src/tensor/prepare.rs": "7ee98369f8ce1698808b2e4b9d542616a7d16dd8c777e9d32bc871bab0be5711",
+    "crates/staged-math/src/tensor/ranked.rs": "c7e39197928906a44b420e298d041f649dc79c1563c6eb6563eef824ca72d490",
+    "crates/staged-math/src/tensor/state.rs": "269138ac52a418bab056810403c494498873273d2559881c7b021be9bd4b8a1a",
+    "crates/staged-math/src/tensor/vector.rs": "16c7247e2cbb4f3f3afed0949e1e35b7e5675d68c4c3e74cfdbdd53d59f30bdb",
+    "crates/staged-math/src/tensor.rs": "ecb3824f663958c36bc95482bbb8c5fe09ea4f6b88f6843979c6e505a7d46b4c",
+    "src/math/io/json.rs": "c0244095e90389b28c97776000a00009761eb9adf03250d7abbd6aa8c7e25fe7",
+    "src/math/io/matrix.rs": "7534bad10fcaca896e9c01c1f0f6c1e0788b48eff9a4e24131455676750a579c",
+    "src/math/io/tensor.rs": "d7c487e8b4ad29e3e168bfa2cc08f9518cdbfd46ebc65dc8a29a972cafefbd1f",
+    "src/math/io/vector_list.rs": "06ca7f211329b9166ea50db1cae9fcb638b33e105465b6aff86ed78ca0bec8aa",
+    "src/math/io.rs": "8158d748f65e475a152057dc771155fbf421774f39af1515db3290608c6eb03f",
+    "src/math/kernels.rs": "92c779eb40e297f750377f147fdeaaad9297a539b009a0e9aa3d03704e5df172",
+    "src/math/labels.rs": "c6e1365ff4e631120c5f6700721c59a888985b9c4797dd66e88568655a5accb9",
+    "src/math/scalar/complex.rs": "5c6e0e8c1a7cce1187741eb664dda71c4ca8d7063634a8a6b204f2e0d942fa35",
+    "src/math/scalar/number.rs": "cc1720419e9d820b123673acde1012ff3fcfd95e906b518f47eca01e8e25a2e9",
+    "src/math/scalar/real.rs": "960a0e3534cc038dd4ecc8679ef4584e9f9c68f063b383c5e502cf1dc7c5c998",
+    "src/math/scalar/real_scalar.rs": "4e057c53af0c462b5c6287f7080a7031863e379dbd1701fd2f39f7f26bd3ea10",
+    "src/math/scalar/requirements.rs": "f747a69e5c859278bdea8be5849a777355638ea4f34534d9b407a79709bc013c",
+    "src/math/scalar/scalar_trait.rs": "07ca70ea525010efd70d109571a18b6f25a3983fd547caeff587f3513f89d80c",
+    "src/math/scalar.rs": "a32b8d3f2b824dd254c5a6606947744ef08a4be37da2b259fc9eac102bf5da3d",
+    "src/math/tensor/rank_2/matrix/generic.rs": "4835038e4e633e8736537af8918c5411530114fbe60bfafe2ad71ea2b0d0c258",
+    "src/math/tensor/rank_2/matrix/matrix_backend_trait.rs": "bbf40949c7e4459c60bc9069fa7a13810e75e0bf6e903834691e03798cab6c95",
+    "src/math/tensor/rank_2/matrix/structured.rs": "326c6c4ac9a66bb0dd3d700bcd510be5df3673c086f9ce4b678eb51fc8c97bb5",
+    "src/math/tensor/rank_2/matrix.rs": "de925d1efdbefe3b0f82178f1656cf1b9bfd191e674bbf85c5ead305306c3187",
+    "src/math/tensor/rank_2/vector_list/generic.rs": "a7dbb560bbfce30af085e46559d862b96268e23732fa1fb5ff1b9583f0efde95",
+    "src/math/tensor/rank_2/vector_list.rs": "d4303b593d97e2396f8a6b5e2c5778cb06b84f5975d6e0eb39c6312718e5bb3f",
+    "src/math/tensor/rank_2.rs": "01ffb230bb0911bb433833a09630208f4fffd6906e6b7a1211a8e3af767efc5f",
+    "src/math/tensor/rank_n/dense.rs": "c69fe8e1351b0d7758b3905c7c6e919ae84d713305576246369a92439a319e3a",
+    "src/math/tensor/rank_n/dense_rand.rs": "d7abdb0610dac737368b217796a7c13fbf0b40a68e01b19b37cd7af5626547c7",
+    "src/math/tensor/rank_n/errors.rs": "89de627a2f8a3bb129fbad6a0c2b0a061b66ce703ba6a40d768e3a8ab49eec17",
+    "src/math/tensor/rank_n/generic.rs": "951cfb054024ef140e392ef9ec70703f9b25f24797624f6a66bbf94be3823948",
+    "src/math/tensor/rank_n/layout.rs": "e8a319b683127179e6a7a593d7ee715a99f8980a315cd8c88aaa24a3dd320ab5",
+    "src/math/tensor/rank_n/ops.rs": "3498123ad30745d0f6e0e711d354cf4f118e38f3fcf0b97ee3e43b2337f311bf",
+    "src/math/tensor/rank_n/sparse.rs": "fcb91a04d8ec04f2b624a5016a93705044aaff3999dcad53583c07a40fc10b8e",
+    "src/math/tensor/rank_n/tensor_trait.rs": "37af7d897a31ebef2f0b0bb5dba973b10842a31166536e127b672066f139a3c7",
+    "src/math/tensor/rank_n.rs": "45cdb7b083076a07878035c94fed556ffbe2b34a1a4948b27aee332f26aa11c6",
+    "src/math/tensor/universal.rs": "83b674e985ef39ef20dccb77b7ed7873d75cd016cb2f87751340ef1a4f9a037e",
+    "src/math/tensor/universal_matrix.rs": "8c4795ac385d58853bae4f3805c108c04bee23828da90b98593282197a5b8853",
+    "src/math/tensor/universal_vector_list.rs": "3b046a780850e7691d0111aff0a08e71c74458094bd347eee30fd802c3e0e2cd",
+    "src/math/tensor.rs": "f13789bb1ef0e1bf3b8fa37e01b40787262b99232d333734658eb43be70f9e80",
+    "src/math/unsigned_values.rs": "765d2904cf527ab3b67a254929cd7fc86fa72fea617716af3b14e3c84414299e",
+    "src/parallel.rs": "d5efa6432b845cf06559c71673807c64234bff584ef7824155c09666a5a65bb2",
+    "tests/staged-math-consumer/Cargo.toml": "df81067899278f370b4e9d9b3b4c346a6af3d3b60dcfeb95dd59e81ca71d95f1",
+    "tests/staged-math-consumer/examples/container_performance.rs": "8ed515d8514da2c4d405be3220127be7609e1fd8caa5566ff71a6668329d13a3",
+    "tests/staged-math-consumer/examples/dense_performance.rs": "9a83c1fd91841f160a70784a042486203279223b9be433aba9480144fb0b1466",
+    "tests/staged-math-consumer/examples/gpu_performance.rs": "c04758958f269d6a2b57508dd1ea3eb28677abe95aaf6226330b81883365246d",
+    "tests/staged-math-consumer/examples/native_crates_performance.rs": "186c3f5ebe0626d2f3b2acec65976a7733ffdbee3a0fd2a113c37c9fd49b0c18",
+    "tests/staged-math-consumer/examples/native_performance.rs": "4af395cbf84c1a130982b1dcf47039ca96225ebaee887da9f7b975341e446d49",
+    "tests/staged-math-consumer/examples/object_collection_performance.rs": "33c0e035c8611615ae38f6278a81665707f01b8cc33df96c73d35452cb7ed642",
+    "tests/staged-math-consumer/native_crates_performance.py": "417a48720b4c694330d3fd17d1288089ec4c28e12d304259334b5e03a049660a"
+  },
+  "cases": [
+    {
+      "profile": "allocating_launch",
+      "representation": "f32",
+      "length": 1,
+      "steps": 1,
+      "repetitions": 524288,
+      "construction_ns": 10646,
+      "preparation_ns": 23119,
+      "first_initialization_ns": 5964,
+      "observation_ns": 678,
+      "correctness": "exact",
+      "warm_ns": [
+        271.51637840270996,
+        38.38864517211914,
+        14.710243225097656,
+        13.04022216796875,
+        13.006572723388672
+      ],
+      "samples": [
+        [
+          271.738561630249,
+          272.55887603759766,
+          271.51637840270996,
+          271.46810150146484,
+          271.7236499786377,
+          271.6902675628662,
+          271.31032943725586,
+          271.30164527893066,
+          271.4519901275635
+        ],
+        [
+          38.68679237365723,
+          38.74124526977539,
+          38.335378646850586,
+          38.54723930358887,
+          38.38864517211914,
+          38.41243362426758,
+          38.27933120727539,
+          38.198455810546875,
+          38.30224418640137
+        ],
+        [
+          14.696470260620117,
+          14.779584884643555,
+          14.76970100402832,
+          14.69172477722168,
+          14.710243225097656,
+          14.718948364257812,
+          14.764226913452148,
+          14.682720184326172,
+          14.706233978271484
+        ],
+        [
+          13.055879592895508,
+          13.081878662109375,
+          13.02023696899414,
+          13.039772033691406,
+          13.064208984375,
+          13.04022216796875,
+          13.05841064453125,
+          13.039995193481445,
+          13.025136947631836
+        ],
+        [
+          13.001462936401367,
+          13.013338088989258,
+          13.012285232543945,
+          12.9962158203125,
+          13.016000747680664,
+          12.977607727050781,
+          12.988994598388672,
+          13.006572723388672,
+          13.012380599975586
+        ]
+      ],
+      "median_ns_by_variant": {
+        "staged_cpu": 271.51637840270996,
+        "pip": 38.38864517211914,
+        "ndarray": 14.710243225097656,
+        "nalgebra": 13.04022216796875,
+        "std_vec": 13.006572723388672
+      },
+      "staged_relative_cost": {
+        "pip": 7.072830447267426,
+        "ndarray": 18.45764031552289,
+        "nalgebra": 20.821453415851085,
+        "std_vec": 20.875320822561036
+      }
+    },
+    {
+      "profile": "preallocated_kernel",
+      "representation": "f32",
+      "length": 1,
+      "steps": 1,
+      "repetitions": 8388608,
+      "correctness": "exact",
+      "warm_ns": [
+        2.2801222801208496,
+        1.7082539796829224,
+        0.9494527578353882
+      ],
+      "samples": [
+        [
+          2.280356526374817,
+          2.304917097091675,
+          2.278279662132263,
+          2.2797226905822754,
+          2.2798503637313843,
+          2.2808754444122314,
+          2.280867338180542,
+          2.2801222801208496,
+          2.2797144651412964
+        ],
+        [
+          1.708669900894165,
+          1.7074469327926636,
+          1.708295226097107,
+          1.706888198852539,
+          1.7071053981781006,
+          1.707289457321167,
+          1.7088090181350708,
+          1.709052562713623,
+          1.7082539796829224
+        ],
+        [
+          0.9494527578353882,
+          0.9495420455932617,
+          0.9490474462509155,
+          0.948812961578369,
+          0.949320912361145,
+          0.9495813846588135,
+          0.949742555618286,
+          0.9505629539489747,
+          0.9493571519851683
+        ]
+      ],
+      "median_ns_by_variant": {
+        "ndarray": 2.2801222801208496,
+        "nalgebra": 1.7082539796829224,
+        "std_vec": 0.9494527578353882
+      }
+    },
+    {
+      "profile": "allocating_launch",
+      "representation": "f64",
+      "length": 1,
+      "steps": 1,
+      "repetitions": 524288,
+      "construction_ns": 1424,
+      "preparation_ns": 9330,
+      "first_initialization_ns": 2815,
+      "observation_ns": 535,
+      "correctness": "exact",
+      "warm_ns": [
+        268.0846710205078,
+        38.93748092651367,
+        14.799333572387695,
+        13.042022705078125,
+        12.992076873779297
+      ],
+      "samples": [
+        [
+          268.0323829650879,
+          268.23865699768066,
+          268.07672691345215,
+          268.0846710205078,
+          268.09992599487305,
+          268.06964683532715,
+          268.0805854797363,
+          268.4535541534424,
+          268.2561664581299
+        ],
+        [
+          38.93608093261719,
+          38.93748092651367,
+          39.10589027404785,
+          38.895009994506836,
+          39.05573272705078,
+          39.31611633300781,
+          38.841583251953125,
+          39.4341983795166,
+          38.90806007385254
+        ],
+        [
+          14.841428756713867,
+          14.750659942626953,
+          14.845525741577148,
+          14.7213134765625,
+          14.692283630371094,
+          14.81239128112793,
+          14.799333572387695,
+          14.741056442260742,
+          14.805198669433594
+        ],
+        [
+          13.075424194335938,
+          13.038858413696289,
+          13.042022705078125,
+          13.036855697631836,
+          13.040687561035156,
+          13.056890487670898,
+          13.046096801757812,
+          13.038570404052734,
+          13.048084259033203
+        ],
+        [
+          12.985685348510742,
+          12.993856430053711,
+          12.989704132080078,
+          12.993173599243164,
+          12.992076873779297,
+          12.994163513183594,
+          12.990821838378906,
+          12.98747444152832,
+          12.994661331176758
+        ]
+      ],
+      "median_ns_by_variant": {
+        "staged_cpu": 268.0846710205078,
+        "pip": 38.93748092651367,
+        "ndarray": 14.799333572387695,
+        "nalgebra": 13.042022705078125,
+        "std_vec": 12.992076873779297
+      },
+      "staged_relative_cost": {
+        "pip": 6.8850029493808655,
+        "ndarray": 18.114644805404946,
+        "nalgebra": 20.555451948118804,
+        "std_vec": 20.63447388935623
+      }
+    },
+    {
+      "profile": "preallocated_kernel",
+      "representation": "f64",
+      "length": 1,
+      "steps": 1,
+      "repetitions": 8388608,
+      "correctness": "exact",
+      "warm_ns": [
+        2.278021216392517,
+        1.708683967590332,
+        0.9494981765747069
+      ],
+      "samples": [
+        [
+          2.2780121564865112,
+          2.2749927043914795,
+          2.274685502052307,
+          2.2781074047088623,
+          2.2803767919540405,
+          2.279028296470642,
+          2.280059576034546,
+          2.278021216392517,
+          2.2779873609542847
+        ],
+        [
+          1.7089394330978394,
+          1.7098509073257446,
+          1.708669662475586,
+          1.709370493888855,
+          1.7105768918991089,
+          1.7084943056106567,
+          1.7083733081817627,
+          1.7084124088287354,
+          1.708683967590332
+        ],
+        [
+          0.9494981765747069,
+          0.9494010210037231,
+          0.9480830430984496,
+          0.95037841796875,
+          0.9502761363983155,
+          0.9501227140426636,
+          0.9489622116088867,
+          0.9513608217239379,
+          0.9491024017333984
+        ]
+      ],
+      "median_ns_by_variant": {
+        "ndarray": 2.278021216392517,
+        "nalgebra": 1.708683967590332,
+        "std_vec": 0.9494981765747069
+      }
+    },
+    {
+      "profile": "allocating_launch",
+      "representation": "f32",
+      "length": 4096,
+      "steps": 1,
+      "repetitions": 32768,
+      "construction_ns": 1928,
+      "preparation_ns": 10956,
+      "first_initialization_ns": 3894,
+      "observation_ns": 920,
+      "correctness": "exact",
+      "warm_ns": [
+        590.770751953125,
+        346.9130859375,
+        335.184814453125,
+        281.75799560546875,
+        311.05426025390625
+      ],
+      "samples": [
+        [
+          589.8874816894531,
+          612.4470520019531,
+          589.9048156738281,
+          591.6787414550781,
+          590.7536010742188,
+          591.9844665527344,
+          589.639892578125,
+          590.818115234375,
+          590.770751953125
+        ],
+        [
+          345.6095886230469,
+          346.4525146484375,
+          347.4545593261719,
+          346.54534912109375,
+          347.10394287109375,
+          347.5771789550781,
+          346.9130859375,
+          347.14593505859375,
+          346.0244445800781
+        ],
+        [
+          335.184814453125,
+          346.28033447265625,
+          346.8822937011719,
+          336.47314453125,
+          335.6629943847656,
+          334.06671142578125,
+          335.1231994628906,
+          334.5979919433594,
+          335.0476379394531
+        ],
+        [
+          281.21893310546875,
+          308.0026550292969,
+          283.3669738769531,
+          285.8614807128906,
+          282.0553283691406,
+          280.93280029296875,
+          281.58514404296875,
+          280.9215087890625,
+          281.75799560546875
+        ],
+        [
+          307.4718933105469,
+          319.4881896972656,
+          315.77105712890625,
+          306.73626708984375,
+          309.43316650390625,
+          305.2279357910156,
+          315.4079284667969,
+          311.05426025390625,
+          324.75640869140625
+        ]
+      ],
+      "median_ns_by_variant": {
+        "staged_cpu": 590.770751953125,
+        "pip": 346.9130859375,
+        "ndarray": 335.184814453125,
+        "nalgebra": 281.75799560546875,
+        "std_vec": 311.05426025390625
+      },
+      "staged_relative_cost": {
+        "pip": 1.7029359107530424,
+        "ndarray": 1.7625224248807465,
+        "nalgebra": 2.0967310996219286,
+        "std_vec": 1.899253048233105
+      }
+    },
+    {
+      "profile": "preallocated_kernel",
+      "representation": "f32",
+      "length": 4096,
+      "steps": 1,
+      "repetitions": 65536,
+      "correctness": "exact",
+      "warm_ns": [
+        138.4393310546875,
+        146.79989624023438,
+        142.14317321777344
+      ],
+      "samples": [
+        [
+          138.4293670654297,
+          138.65432739257812,
+          138.48080444335938,
+          138.43643188476562,
+          138.4393310546875,
+          138.42323303222656,
+          138.4013214111328,
+          138.70587158203125,
+          138.49781799316406
+        ],
+        [
+          144.45172119140625,
+          144.74082946777344,
+          150.22789001464844,
+          153.1178436279297,
+          142.58885192871094,
+          146.99380493164062,
+          147.18505859375,
+          145.32659912109375,
+          146.79989624023438
+        ],
+        [
+          142.14317321777344,
+          153.74606323242188,
+          147.17491149902344,
+          149.02896118164062,
+          150.5769805908203,
+          140.6519317626953,
+          139.4045867919922,
+          139.50308227539062,
+          139.61044311523438
+        ]
+      ],
+      "median_ns_by_variant": {
+        "ndarray": 138.4393310546875,
+        "nalgebra": 146.79989624023438,
+        "std_vec": 142.14317321777344
+      }
+    },
+    {
+      "profile": "allocating_launch",
+      "representation": "f64",
+      "length": 4096,
+      "steps": 1,
+      "repetitions": 8192,
+      "construction_ns": 1851,
+      "preparation_ns": 9941,
+      "first_initialization_ns": 3552,
+      "observation_ns": 1312,
+      "correctness": "exact",
+      "warm_ns": [
+        1265.6435546875,
+        1313.423828125,
+        965.056884765625,
+        959.9229736328125,
+        960.2502441406249
+      ],
+      "samples": [
+        [
+          1266.1885986328125,
+          1263.9302978515625,
+          1262.0479736328125,
+          1267.3978271484375,
+          1265.6435546875,
+          1262.806396484375,
+          1263.34814453125,
+          1266.503173828125,
+          1265.7322998046875
+        ],
+        [
+          1312.137939453125,
+          1313.423828125,
+          1313.7120361328125,
+          1311.49560546875,
+          1334.8797607421875,
+          1312.40478515625,
+          1347.4678955078125,
+          1311.6834716796875,
+          1314.12060546875
+        ],
+        [
+          964.7901611328125,
+          965.056884765625,
+          964.90234375,
+          964.0952148437501,
+          965.5029296875,
+          964.2396240234376,
+          965.6634521484375,
+          965.6884765625,
+          966.4925537109376
+        ],
+        [
+          958.8731689453126,
+          964.0211181640624,
+          958.9608154296874,
+          958.4710693359375,
+          959.037841796875,
+          963.7954101562499,
+          960.4832763671876,
+          960.0141601562501,
+          959.9229736328125
+        ],
+        [
+          959.3937988281251,
+          963.4227294921875,
+          958.5755615234375,
+          959.9849853515625,
+          959.3138427734375,
+          969.7296142578125,
+          964.3203125,
+          960.7845458984376,
+          960.2502441406249
+        ]
+      ],
+      "median_ns_by_variant": {
+        "staged_cpu": 1265.6435546875,
+        "pip": 1313.423828125,
+        "ndarray": 965.056884765625,
+        "nalgebra": 959.9229736328125,
+        "std_vec": 960.2502441406249
+      },
+      "staged_relative_cost": {
+        "pip": 0.9636215877812194,
+        "ndarray": 1.311470416580548,
+        "nalgebra": 1.3184844924564032,
+        "std_vec": 1.318035129290893
+      }
+    },
+    {
+      "profile": "preallocated_kernel",
+      "representation": "f64",
+      "length": 4096,
+      "steps": 1,
+      "repetitions": 16384,
+      "correctness": "exact",
+      "warm_ns": [
+        453.5697021484375,
+        449.33636474609375,
+        444.40460205078125
+      ],
+      "samples": [
+        [
+          453.33599853515625,
+          452.91766357421875,
+          455.60906982421875,
+          452.964599609375,
+          452.95159912109375,
+          453.5697021484375,
+          492.4156494140625,
+          467.96636962890625,
+          453.82073974609375
+        ],
+        [
+          451.22918701171875,
+          448.0784912109375,
+          448.1053466796875,
+          451.25213623046875,
+          448.041259765625,
+          448.75152587890625,
+          474.720703125,
+          471.7578125,
+          449.33636474609375
+        ],
+        [
+          443.6019287109375,
+          444.34637451171875,
+          443.72509765625,
+          444.40460205078125,
+          444.05487060546875,
+          447.67950439453125,
+          476.253173828125,
+          444.8021240234375,
+          444.831298828125
+        ]
+      ],
+      "median_ns_by_variant": {
+        "ndarray": 453.5697021484375,
+        "nalgebra": 449.33636474609375,
+        "std_vec": 444.40460205078125
+      }
+    },
+    {
+      "profile": "allocating_launch",
+      "representation": "f32",
+      "length": 4096,
+      "steps": 16,
+      "repetitions": 2048,
+      "construction_ns": 3020,
+      "preparation_ns": 17771,
+      "first_initialization_ns": 9199,
+      "observation_ns": 653,
+      "correctness": "exact",
+      "warm_ns": [
+        5456.38232421875,
+        5043.1845703125,
+        3651.54736328125,
+        3548.0439453125,
+        3656.8984375
+      ],
+      "samples": [
+        [
+          5479.4873046875,
+          5457.70458984375,
+          5454.61962890625,
+          5451.248046875,
+          5436.93408203125,
+          5456.38232421875,
+          5464.58984375,
+          5451.72509765625,
+          5458.2861328125
+        ],
+        [
+          5047.96142578125,
+          5054.591796875,
+          5048.2265625,
+          5039.359375,
+          5043.1845703125,
+          5042.76318359375,
+          5075.3486328125,
+          5039.9755859375,
+          5034.7841796875
+        ],
+        [
+          3650.125,
+          3651.54736328125,
+          3676.21142578125,
+          3652.470703125,
+          3649.33447265625,
+          3636.025390625,
+          3647.08349609375,
+          3656.82275390625,
+          3666.52001953125
+        ],
+        [
+          3556.2724609375,
+          3548.431640625,
+          3550.99462890625,
+          3549.94140625,
+          3545.44189453125,
+          3547.48876953125,
+          3543.923828125,
+          3544.697265625,
+          3548.0439453125
+        ],
+        [
+          3668.1826171875,
+          3667.41943359375,
+          3655.92236328125,
+          3658.1767578125,
+          3667.22314453125,
+          3648.03759765625,
+          3645.75732421875,
+          3652.880859375,
+          3656.8984375
+        ]
+      ],
+      "median_ns_by_variant": {
+        "staged_cpu": 5456.38232421875,
+        "pip": 5043.1845703125,
+        "ndarray": 3651.54736328125,
+        "nalgebra": 3548.0439453125,
+        "std_vec": 3656.8984375
+      },
+      "staged_relative_cost": {
+        "pip": 1.0819319118992003,
+        "ndarray": 1.4942657951219043,
+        "nalgebra": 1.5378564663573155,
+        "std_vec": 1.4920792626521364
+      }
+    },
+    {
+      "profile": "preallocated_kernel",
+      "representation": "f32",
+      "length": 4096,
+      "steps": 16,
+      "repetitions": 2048,
+      "correctness": "exact",
+      "warm_ns": [
+        3111.37109375,
+        3123.490234375,
+        3071.1435546875
+      ],
+      "samples": [
+        [
+          3113.67236328125,
+          3110.83984375,
+          3106.44921875,
+          3111.37109375,
+          3116.8359375,
+          3113.2666015625,
+          3174.3125,
+          3109.78076171875,
+          3103.52197265625
+        ],
+        [
+          3112.27392578125,
+          3127.76953125,
+          3128.67822265625,
+          3123.5478515625,
+          3117.7734375,
+          3123.490234375,
+          3116.1162109375,
+          3117.1806640625,
+          3127.37646484375
+        ],
+        [
+          3052.94921875,
+          3086.90380859375,
+          3098.49169921875,
+          3071.1435546875,
+          3076.14990234375,
+          3034.1259765625,
+          3070.56494140625,
+          3106.515625,
+          3060.51025390625
+        ]
+      ],
+      "median_ns_by_variant": {
+        "ndarray": 3111.37109375,
+        "nalgebra": 3123.490234375,
+        "std_vec": 3071.1435546875
+      }
+    },
+    {
+      "profile": "allocating_launch",
+      "representation": "f64",
+      "length": 4096,
+      "steps": 16,
+      "repetitions": 512,
+      "construction_ns": 2522,
+      "preparation_ns": 14493,
+      "first_initialization_ns": 17234,
+      "observation_ns": 1063,
+      "correctness": "exact",
+      "warm_ns": [
+        11261.712890625,
+        15600.6640625,
+        10206.408203125,
+        10143.15234375,
+        10123.96484375
+      ],
+      "samples": [
+        [
+          11262.48046875,
+          11264.34765625,
+          11254.0625,
+          11249.365234375,
+          11243.81640625,
+          11264.169921875,
+          11259.044921875,
+          11261.712890625,
+          11265.95703125
+        ],
+        [
+          15625.310546875,
+          15593.595703125,
+          15588.71484375,
+          15600.6640625,
+          15600.162109375,
+          15650.96875,
+          15590.83984375,
+          15654.988281250002,
+          15631.19140625
+        ],
+        [
+          10206.408203125,
+          10211.650390625,
+          10208.25390625,
+          10203.7265625,
+          10215.98046875,
+          10192.34375,
+          10199.3125,
+          10239.595703125,
+          10193.1640625
+        ],
+        [
+          10143.15234375,
+          10156.0390625,
+          10139.330078125,
+          10130.849609375,
+          10146.19140625,
+          10133.4296875,
+          10159.873046875,
+          10155.921875,
+          10141.3359375
+        ],
+        [
+          10117.876953125,
+          10121.271484375,
+          10142.470703125,
+          10138.708984375,
+          10120.71875,
+          10123.96484375,
+          10130.205078125,
+          10123.236328125,
+          10126.939453125
+        ]
+      ],
+      "median_ns_by_variant": {
+        "staged_cpu": 11261.712890625,
+        "pip": 15600.6640625,
+        "ndarray": 10206.408203125,
+        "nalgebra": 10143.15234375,
+        "std_vec": 10123.96484375
+      },
+      "staged_relative_cost": {
+        "pip": 0.7218739436672618,
+        "ndarray": 1.1033962846182153,
+        "nalgebra": 1.1102774077493014,
+        "std_vec": 1.1123816671071696
+      }
+    },
+    {
+      "profile": "preallocated_kernel",
+      "representation": "f64",
+      "length": 4096,
+      "steps": 16,
+      "repetitions": 1024,
+      "correctness": "exact",
+      "warm_ns": [
+        7999.617187499999,
+        7997.1162109375,
+        7990.0517578125
+      ],
+      "samples": [
+        [
+          8002.620117187499,
+          7999.940429687501,
+          8007.323242187501,
+          7999.573242187501,
+          7998.1943359375,
+          7999.617187499999,
+          8037.17578125,
+          7996.730468749999,
+          7995.052734375
+        ],
+        [
+          7997.1162109375,
+          7994.429687499999,
+          7990.2255859375,
+          8005.797851562501,
+          7997.857421875001,
+          7986.808593750001,
+          7993.6689453125,
+          8100.540039062501,
+          8035.362304687499
+        ],
+        [
+          7987.4013671875,
+          7990.423828125,
+          7987.532226562499,
+          7990.071289062499,
+          7982.4140625,
+          7990.734374999999,
+          7990.512695312499,
+          7990.0517578125,
+          7987.282226562501
+        ]
+      ],
+      "median_ns_by_variant": {
+        "ndarray": 7999.617187499999,
+        "nalgebra": 7997.1162109375,
+        "std_vec": 7990.0517578125
+      }
+    },
+    {
+      "profile": "allocating_launch",
+      "representation": "f32",
+      "length": 1048576,
+      "steps": 1,
+      "repetitions": 4,
+      "construction_ns": 1757,
+      "preparation_ns": 11794,
+      "first_initialization_ns": 1304823,
+      "observation_ns": 152949,
+      "correctness": "exact",
+      "warm_ns": [
+        1417248.0,
+        1422343.25,
+        1405101.75,
+        1402246.0,
+        1399967.0
+      ],
+      "samples": [
+        [
+          1438053.75,
+          1586869.0,
+          1882417.5,
+          1412445.25,
+          1395685.25,
+          1434838.25,
+          1402866.75,
+          1396086.5,
+          1417248.0
+        ],
+        [
+          1430522.5,
+          1412826.25,
+          1572548.25,
+          1422343.25,
+          1420477.0,
+          1427054.75,
+          1407664.75,
+          1407906.0,
+          1423546.5
+        ],
+        [
+          1422650.0,
+          1657498.75,
+          1538715.25,
+          1401586.0,
+          1392931.0,
+          1395265.5,
+          1434838.75,
+          1405101.75,
+          1399578.5
+        ],
+        [
+          2039582.5,
+          1539722.75,
+          1468814.25,
+          1390224.25,
+          1402246.0,
+          1405615.25,
+          1396618.75,
+          1401660.75,
+          1386594.0
+        ],
+        [
+          1399967.0,
+          1577517.0,
+          1674949.0,
+          1434769.75,
+          1399014.0,
+          1408347.0,
+          1398392.5,
+          1399320.25,
+          1396420.0
+        ]
+      ],
+      "median_ns_by_variant": {
+        "staged_cpu": 1417248.0,
+        "pip": 1422343.25,
+        "ndarray": 1405101.75,
+        "nalgebra": 1402246.0,
+        "std_vec": 1399967.0
+      },
+      "staged_relative_cost": {
+        "pip": 0.9964177071884722,
+        "ndarray": 1.0086443917673578,
+        "nalgebra": 1.0106985507535768,
+        "std_vec": 1.0123438623910421
+      }
+    },
+    {
+      "profile": "preallocated_kernel",
+      "representation": "f32",
+      "length": 1048576,
+      "steps": 1,
+      "repetitions": 64,
+      "correctness": "exact",
+      "warm_ns": [
+        148963.21875,
+        150433.625,
+        149791.203125
+      ],
+      "samples": [
+        [
+          149180.578125,
+          149865.8125,
+          148963.21875,
+          148580.265625,
+          149644.609375,
+          147377.046875,
+          148944.09375,
+          149876.78125,
+          147998.609375
+        ],
+        [
+          150910.203125,
+          150433.625,
+          150936.984375,
+          148241.40625,
+          149644.59375,
+          151165.609375,
+          148640.984375,
+          149303.921875,
+          151402.296875
+        ],
+        [
+          150319.46875,
+          148808.859375,
+          149369.3125,
+          150532.9375,
+          150074.890625,
+          147073.234375,
+          150269.640625,
+          149597.171875,
+          149791.203125
+        ]
+      ],
+      "median_ns_by_variant": {
+        "ndarray": 148963.21875,
+        "nalgebra": 150433.625,
+        "std_vec": 149791.203125
+      }
+    },
+    {
+      "profile": "allocating_launch",
+      "representation": "f64",
+      "length": 1048576,
+      "steps": 1,
+      "repetitions": 2,
+      "construction_ns": 1822,
+      "preparation_ns": 11199,
+      "first_initialization_ns": 2998949,
+      "observation_ns": 317017,
+      "correctness": "exact",
+      "warm_ns": [
+        3114406.5,
+        3168180.0,
+        3164265.0,
+        3111995.0,
+        3192950.0
+      ],
+      "samples": [
+        [
+          3064121.5,
+          3097253.5,
+          3220685.0,
+          2974668.0,
+          3233804.0,
+          3114406.5,
+          3132677.0,
+          3078601.5,
+          3355604.5
+        ],
+        [
+          3048430.5,
+          3278007.0,
+          3233183.0,
+          3132516.5,
+          3103534.5,
+          3168180.0,
+          3218163.0,
+          3046142.5,
+          3196203.0
+        ],
+        [
+          3037821.5,
+          3146456.5,
+          3164265.0,
+          3199170.5,
+          3101830.5,
+          3139281.0,
+          3436491.0,
+          3185080.0,
+          3218432.5
+        ],
+        [
+          3033233.5,
+          3132870.0,
+          3111995.0,
+          3181875.5,
+          2989707.5,
+          3183671.0,
+          3082272.0,
+          3305901.5,
+          3066563.0
+        ],
+        [
+          3514216.5,
+          2967259.0,
+          3192950.0,
+          3014949.5,
+          3341046.0,
+          3313836.5,
+          2979406.0,
+          3250518.5,
+          3124131.5
+        ]
+      ],
+      "median_ns_by_variant": {
+        "staged_cpu": 3114406.5,
+        "pip": 3168180.0,
+        "ndarray": 3164265.0,
+        "nalgebra": 3111995.0,
+        "std_vec": 3192950.0
+      },
+      "staged_relative_cost": {
+        "pip": 0.9830270060413234,
+        "ndarray": 0.9842432602831938,
+        "nalgebra": 1.000774904843999,
+        "std_vec": 0.9754009614932899
+      }
+    },
+    {
+      "profile": "preallocated_kernel",
+      "representation": "f64",
+      "length": 1048576,
+      "steps": 1,
+      "repetitions": 16,
+      "correctness": "exact",
+      "warm_ns": [
+        334894.5,
+        338827.9375,
+        336581.0
+      ],
+      "samples": [
+        [
+          339422.1875,
+          339059.5,
+          327596.4375,
+          330918.0,
+          338645.625,
+          332080.3125,
+          334894.5,
+          337434.6875,
+          326080.625
+        ],
+        [
+          339040.3125,
+          332047.1875,
+          347165.4375,
+          333423.8125,
+          338827.9375,
+          342862.0625,
+          333840.1875,
+          332054.8125,
+          340173.0
+        ],
+        [
+          340670.5625,
+          337051.125,
+          334731.8125,
+          348293.875,
+          327913.625,
+          328762.25,
+          339938.9375,
+          336581.0,
+          327358.75
+        ]
+      ],
+      "median_ns_by_variant": {
+        "ndarray": 334894.5,
+        "nalgebra": 338827.9375,
+        "std_vec": 336581.0
+      }
+    },
+    {
+      "profile": "allocating_launch",
+      "representation": "f32",
+      "length": 1048576,
+      "steps": 64,
+      "repetitions": 1,
+      "construction_ns": 6336,
+      "preparation_ns": 38244,
+      "first_initialization_ns": 14594378,
+      "observation_ns": 175431,
+      "correctness": "exact",
+      "warm_ns": [
+        14579517.0,
+        19751627.0,
+        14564779.0,
+        14556569.0,
+        14541900.0
+      ],
+      "samples": [
+        [
+          14579517.0,
+          14573979.0,
+          14895088.0,
+          14594981.0,
+          14596963.0,
+          14573377.0,
+          14581815.0,
+          14562990.0,
+          14562905.0
+        ],
+        [
+          19793377.0,
+          19740295.0,
+          20331662.0,
+          19727419.0,
+          19752465.0,
+          19751627.0,
+          19762648.0,
+          19730381.0,
+          19708938.0
+        ],
+        [
+          14563361.0,
+          14573190.0,
+          14575238.0,
+          14569699.0,
+          14564779.0,
+          14575179.0,
+          14557064.0,
+          14544296.0,
+          14547476.0
+        ],
+        [
+          14561565.0,
+          14545136.0,
+          14571164.0,
+          14788603.0,
+          14575196.0,
+          14556133.0,
+          14556569.0,
+          14554608.0,
+          14538955.0
+        ],
+        [
+          14525147.0,
+          14562999.0,
+          14595619.0,
+          14635789.0,
+          14559051.0,
+          14539756.0,
+          14541900.0,
+          14537522.0,
+          14535434.0
+        ]
+      ],
+      "median_ns_by_variant": {
+        "staged_cpu": 14579517.0,
+        "pip": 19751627.0,
+        "ndarray": 14564779.0,
+        "nalgebra": 14556569.0,
+        "std_vec": 14541900.0
+      },
+      "staged_relative_cost": {
+        "pip": 0.7381425844058315,
+        "ndarray": 1.0010118931430405,
+        "nalgebra": 1.0015764703894166,
+        "std_vec": 1.0025868008994698
+      }
+    },
+    {
+      "profile": "preallocated_kernel",
+      "representation": "f32",
+      "length": 1048576,
+      "steps": 64,
+      "repetitions": 1,
+      "correctness": "exact",
+      "warm_ns": [
+        9527257.0,
+        9605137.0,
+        9499097.0
+      ],
+      "samples": [
+        [
+          9578828.0,
+          9576094.0,
+          9394253.0,
+          9538825.0,
+          9546524.0,
+          9489996.0,
+          9372155.0,
+          9527257.0,
+          9521165.0
+        ],
+        [
+          9648659.0,
+          9453367.0,
+          9605137.0,
+          9743857.0,
+          9551736.0,
+          9624010.0,
+          9557445.0,
+          9549323.0,
+          9668617.0
+        ],
+        [
+          9562895.0,
+          9451534.0,
+          9499097.0,
+          9566790.0,
+          9449506.0,
+          9520764.0,
+          9608224.0,
+          9470777.0,
+          9443266.0
+        ]
+      ],
+      "median_ns_by_variant": {
+        "ndarray": 9527257.0,
+        "nalgebra": 9605137.0,
+        "std_vec": 9499097.0
+      }
+    },
+    {
+      "profile": "allocating_launch",
+      "representation": "f64",
+      "length": 1048576,
+      "steps": 64,
+      "repetitions": 1,
+      "construction_ns": 7797,
+      "preparation_ns": 28477,
+      "first_initialization_ns": 36199600,
+      "observation_ns": 331653,
+      "correctness": "exact",
+      "warm_ns": [
+        37036075.0,
+        45900476.0,
+        36940353.0,
+        36996619.0,
+        37257852.0
+      ],
+      "samples": [
+        [
+          37273013.0,
+          37325202.0,
+          39710028.0,
+          36915111.0,
+          36804690.0,
+          37057995.0,
+          36833759.0,
+          37036075.0,
+          36357974.0
+        ],
+        [
+          45900476.0,
+          46389936.0,
+          47657346.0,
+          45147895.0,
+          45725248.0,
+          45958607.0,
+          48093226.0,
+          45650264.0,
+          45528155.0
+        ],
+        [
+          38719499.0,
+          38490526.0,
+          37546013.0,
+          36940353.0,
+          36553094.0,
+          37819122.0,
+          36899749.0,
+          36436963.0,
+          36804757.0
+        ],
+        [
+          36996619.0,
+          40051465.0,
+          37307560.0,
+          36901551.0,
+          36906267.0,
+          38061400.0,
+          37109060.0,
+          36928748.0,
+          36759897.0
+        ],
+        [
+          38289130.0,
+          39899399.0,
+          37275225.0,
+          37257852.0,
+          36887418.0,
+          39697690.0,
+          36822393.0,
+          37107710.0,
+          36572826.0
+        ]
+      ],
+      "median_ns_by_variant": {
+        "staged_cpu": 37036075.0,
+        "pip": 45900476.0,
+        "ndarray": 36940353.0,
+        "nalgebra": 36996619.0,
+        "std_vec": 37257852.0
+      },
+      "staged_relative_cost": {
+        "pip": 0.8068777979557337,
+        "ndarray": 1.0025912583997234,
+        "nalgebra": 1.0010664758312104,
+        "std_vec": 0.9940475097705579
+      }
+    },
+    {
+      "profile": "preallocated_kernel",
+      "representation": "f64",
+      "length": 1048576,
+      "steps": 64,
+      "repetitions": 1,
+      "correctness": "exact",
+      "warm_ns": [
+        19971479.0,
+        19977513.0,
+        19710910.0
+      ],
+      "samples": [
+        [
+          19928484.0,
+          19983419.0,
+          20000675.0,
+          19990253.0,
+          19928862.0,
+          19852689.0,
+          19899958.0,
+          19971479.0,
+          20043516.0
+        ],
+        [
+          19937199.0,
+          19977513.0,
+          20094504.0,
+          20098317.0,
+          20100208.0,
+          20133396.0,
+          19916197.0,
+          19924967.0,
+          19891533.0
+        ],
+        [
+          19815097.0,
+          19732458.0,
+          19594125.0,
+          19516848.0,
+          19588783.0,
+          19710910.0,
+          19724870.0,
+          19751331.0,
+          19647600.0
+        ]
+      ],
+      "median_ns_by_variant": {
+        "ndarray": 19971479.0,
+        "nalgebra": 19977513.0,
+        "std_vec": 19710910.0
+      }
+    },
+    {
+      "profile": "allocating_launch",
+      "representation": "f32",
+      "length": 8388608,
+      "steps": 1,
+      "repetitions": 1,
+      "construction_ns": 1908,
+      "preparation_ns": 11996,
+      "first_initialization_ns": 10527085,
+      "observation_ns": 1572672,
+      "correctness": "exact",
+      "warm_ns": [
+        11232168.0,
+        11017621.0,
+        11158500.0,
+        11002616.0,
+        11039150.0
+      ],
+      "samples": [
+        [
+          11112097.0,
+          11180010.0,
+          11343767.0,
+          11310748.0,
+          11204967.0,
+          11164660.0,
+          11252582.0,
+          11232168.0,
+          11247185.0
+        ],
+        [
+          10946311.0,
+          11017621.0,
+          10988463.0,
+          11071437.0,
+          11130849.0,
+          11177299.0,
+          10905955.0,
+          10821663.0,
+          11029672.0
+        ],
+        [
+          11336364.0,
+          11075074.0,
+          11151891.0,
+          11069595.0,
+          11312406.0,
+          11353359.0,
+          11196119.0,
+          11158500.0,
+          11151735.0
+        ],
+        [
+          11002616.0,
+          11196405.0,
+          10956383.0,
+          10788811.0,
+          10947559.0,
+          11075366.0,
+          11170977.0,
+          11010047.0,
+          10835733.0
+        ],
+        [
+          11019943.0,
+          11286585.0,
+          11246158.0,
+          10937498.0,
+          10863628.0,
+          10941918.0,
+          11134233.0,
+          11039150.0,
+          11260474.0
+        ]
+      ],
+      "median_ns_by_variant": {
+        "staged_cpu": 11232168.0,
+        "pip": 11017621.0,
+        "ndarray": 11158500.0,
+        "nalgebra": 11002616.0,
+        "std_vec": 11039150.0
+      },
+      "staged_relative_cost": {
+        "pip": 1.0194730786255943,
+        "ndarray": 1.0066019626293856,
+        "nalgebra": 1.0208634019400478,
+        "std_vec": 1.0174848607003257
+      }
+    },
+    {
+      "profile": "preallocated_kernel",
+      "representation": "f32",
+      "length": 8388608,
+      "steps": 1,
+      "repetitions": 2,
+      "correctness": "exact",
+      "warm_ns": [
+        2695016.0,
+        2711329.5,
+        2640560.0
+      ],
+      "samples": [
+        [
+          2674932.5,
+          2728611.0,
+          2747284.5,
+          2652993.5,
+          2695016.0,
+          2617924.0,
+          2758844.5,
+          2790808.0,
+          2655577.0
+        ],
+        [
+          2729337.0,
+          2622412.0,
+          2726693.0,
+          2703109.0,
+          2660932.5,
+          2799341.5,
+          2724635.5,
+          2656559.0,
+          2711329.5
+        ],
+        [
+          2629292.0,
+          2622224.5,
+          2764036.0,
+          2719755.5,
+          2640560.0,
+          2579676.0,
+          2747733.5,
+          2652335.5,
+          2629251.5
+        ]
+      ],
+      "median_ns_by_variant": {
+        "ndarray": 2695016.0,
+        "nalgebra": 2711329.5,
+        "std_vec": 2640560.0
+      }
+    },
+    {
+      "profile": "allocating_launch",
+      "representation": "f64",
+      "length": 8388608,
+      "steps": 1,
+      "repetitions": 1,
+      "construction_ns": 2169,
+      "preparation_ns": 11873,
+      "first_initialization_ns": 34109639,
+      "observation_ns": 19217269,
+      "correctness": "exact",
+      "warm_ns": [
+        36744822.0,
+        36527978.0,
+        36795153.0,
+        36468757.0,
+        36646678.0
+      ],
+      "samples": [
+        [
+          36129944.0,
+          36903835.0,
+          36895923.0,
+          36921729.0,
+          36623762.0,
+          36423746.0,
+          37096937.0,
+          36744822.0,
+          36470284.0
+        ],
+        [
+          36544020.0,
+          36762916.0,
+          36518332.0,
+          36759691.0,
+          36387034.0,
+          36527978.0,
+          36617750.0,
+          36384449.0,
+          36450625.0
+        ],
+        [
+          36926519.0,
+          36771003.0,
+          36795153.0,
+          37286165.0,
+          36844783.0,
+          36867745.0,
+          36756973.0,
+          36418881.0,
+          36754272.0
+        ],
+        [
+          37185346.0,
+          36537691.0,
+          36334785.0,
+          36468757.0,
+          36378634.0,
+          36300589.0,
+          36385650.0,
+          36603396.0,
+          36605175.0
+        ],
+        [
+          36589122.0,
+          36633512.0,
+          36656371.0,
+          36646678.0,
+          36685499.0,
+          36509862.0,
+          36984099.0,
+          36579713.0,
+          36646899.0
+        ]
+      ],
+      "median_ns_by_variant": {
+        "staged_cpu": 36744822.0,
+        "pip": 36527978.0,
+        "ndarray": 36795153.0,
+        "nalgebra": 36468757.0,
+        "std_vec": 36646678.0
+      },
+      "staged_relative_cost": {
+        "pip": 1.0059363811487183,
+        "ndarray": 0.9986321296177244,
+        "nalgebra": 1.0075699042882102,
+        "std_vec": 1.002678114507405
+      }
+    },
+    {
+      "profile": "preallocated_kernel",
+      "representation": "f64",
+      "length": 8388608,
+      "steps": 1,
+      "repetitions": 1,
+      "correctness": "exact",
+      "warm_ns": [
+        5508046.0,
+        5457368.0,
+        5415580.0
+      ],
+      "samples": [
+        [
+          5508046.0,
+          5422424.0,
+          5742854.0,
+          5574169.0,
+          5372294.0,
+          5473371.0,
+          5711309.0,
+          5581062.0,
+          5443624.0
+        ],
+        [
+          5437112.0,
+          5461662.0,
+          5457368.0,
+          5509619.0,
+          5416713.0,
+          5402315.0,
+          5498031.0,
+          5501873.0,
+          5431482.0
+        ],
+        [
+          5355182.0,
+          5415580.0,
+          5416535.0,
+          5377383.0,
+          5425368.0,
+          5406550.0,
+          5429474.0,
+          5488957.0,
+          5372095.0
+        ]
+      ],
+      "median_ns_by_variant": {
+        "ndarray": 5508046.0,
+        "nalgebra": 5457368.0,
+        "std_vec": 5415580.0
+      }
+    },
+    {
+      "profile": "allocating_launch",
+      "representation": "f32",
+      "length": 8388608,
+      "steps": 96,
+      "repetitions": 1,
+      "construction_ns": 9881,
+      "preparation_ns": 36677,
+      "first_initialization_ns": 981822590,
+      "observation_ns": 9524092,
+      "correctness": "exact",
+      "warm_ns": [
+        973452390.0,
+        957370831.0,
+        973420783.0,
+        971616340.0,
+        974322618.0
+      ],
+      "samples": [
+        [
+          984237125.0,
+          966553189.0,
+          967807499.0,
+          968616765.0,
+          972846369.0,
+          973689686.0,
+          973452390.0,
+          975873439.0,
+          979011258.0
+        ],
+        [
+          956978916.0,
+          971346160.0,
+          951429719.0,
+          952986222.0,
+          957896452.0,
+          963046451.0,
+          956997854.0,
+          957370831.0,
+          961628061.0
+        ],
+        [
+          991252532.0,
+          968530749.0,
+          970244309.0,
+          973420783.0,
+          974693034.0,
+          982101934.0,
+          969956704.0,
+          972016857.0,
+          973477231.0
+        ],
+        [
+          973815852.0,
+          966940929.0,
+          965792021.0,
+          966479016.0,
+          971714950.0,
+          971164689.0,
+          971616340.0,
+          975597566.0,
+          971980558.0
+        ],
+        [
+          973166964.0,
+          970556963.0,
+          974322618.0,
+          978863248.0,
+          974975112.0,
+          973909549.0,
+          972129171.0,
+          977319640.0,
+          974379459.0
+        ]
+      ],
+      "median_ns_by_variant": {
+        "staged_cpu": 973452390.0,
+        "pip": 957370831.0,
+        "ndarray": 973420783.0,
+        "nalgebra": 971616340.0,
+        "std_vec": 974322618.0
+      },
+      "staged_relative_cost": {
+        "pip": 1.0167976279193742,
+        "ndarray": 1.000032470027918,
+        "nalgebra": 1.0018896862109175,
+        "std_vec": 0.9991068379365078
+      }
+    },
+    {
+      "profile": "preallocated_kernel",
+      "representation": "f32",
+      "length": 8388608,
+      "steps": 96,
+      "repetitions": 1,
+      "correctness": "exact",
+      "warm_ns": [
+        236891217.0,
+        239203429.0,
+        240230082.0
+      ],
+      "samples": [
+        [
+          248447268.0,
+          237666374.0,
+          233621251.0,
+          235167856.0,
+          234462446.0,
+          231638179.0,
+          242752257.0,
+          236891217.0,
+          239745917.0
+        ],
+        [
+          239408288.0,
+          234445664.0,
+          247555295.0,
+          244710654.0,
+          239203429.0,
+          235143772.0,
+          242511975.0,
+          237015182.0,
+          234692529.0
+        ],
+        [
+          237739112.0,
+          241120477.0,
+          243526066.0,
+          259442033.00000003,
+          243518313.0,
+          234029070.0,
+          236045739.0,
+          240230082.0,
+          230826675.0
+        ]
+      ],
+      "median_ns_by_variant": {
+        "ndarray": 236891217.0,
+        "nalgebra": 239203429.0,
+        "std_vec": 240230082.0
+      }
+    },
+    {
+      "profile": "allocating_launch",
+      "representation": "f64",
+      "length": 8388608,
+      "steps": 96,
+      "repetitions": 1,
+      "construction_ns": 11737,
+      "preparation_ns": 37629,
+      "first_initialization_ns": 1983118845,
+      "observation_ns": 19285905,
+      "correctness": "exact",
+      "warm_ns": [
+        1978407529.0,
+        1949492093.0,
+        1976586466.0,
+        1982741389.0,
+        1981378368.0
+      ],
+      "samples": [
+        [
+          1978407529.0,
+          1980228385.0,
+          1976963979.0,
+          1982339605.0,
+          1977512521.0,
+          1978132727.9999998,
+          1991260640.0000002,
+          1978088466.0,
+          1983020540.0
+        ],
+        [
+          1957416586.0,
+          1949844905.0,
+          1970162811.0,
+          1949052945.0,
+          1949492093.0,
+          1948684570.0,
+          1952411241.0,
+          1948417773.0,
+          1947823963.0
+        ],
+        [
+          1976498851.0,
+          1977303489.0,
+          1975447937.9999998,
+          1979450927.0,
+          1974605206.0,
+          1982532435.0,
+          1976823234.0,
+          1976575441.0,
+          1976586466.0
+        ],
+        [
+          1993289804.0,
+          1978199114.0000002,
+          1979138085.9999998,
+          1990038432.0,
+          1980228878.0000002,
+          2005235554.0,
+          1985065953.0,
+          1980322906.0,
+          1982741389.0
+        ],
+        [
+          1980788792.0,
+          1981157237.0000002,
+          1984955566.0,
+          1980458728.0,
+          1979544920.0,
+          1997166498.0,
+          1990497871.0,
+          1981378368.0,
+          1981468328.0
+        ]
+      ],
+      "median_ns_by_variant": {
+        "staged_cpu": 1978407529.0,
+        "pip": 1949492093.0,
+        "ndarray": 1976586466.0,
+        "nalgebra": 1982741389.0,
+        "std_vec": 1981378368.0
+      },
+      "staged_relative_cost": {
+        "pip": 1.0148322920127895,
+        "ndarray": 1.0009213171451514,
+        "nalgebra": 0.9978142081342308,
+        "std_vec": 0.9985006200491636
+      }
+    },
+    {
+      "profile": "preallocated_kernel",
+      "representation": "f64",
+      "length": 8388608,
+      "steps": 96,
+      "repetitions": 1,
+      "correctness": "exact",
+      "warm_ns": [
+        517636325.0,
+        517127590.0,
+        517284406.00000006
+      ],
+      "samples": [
+        [
+          516665387.99999994,
+          517636325.0,
+          514985419.00000006,
+          519813025.00000006,
+          515364814.0,
+          527010691.0,
+          520566215.0,
+          516524070.0,
+          519635850.0
+        ],
+        [
+          517127590.0,
+          517418006.99999994,
+          516668494.00000006,
+          517681312.0,
+          518032334.00000006,
+          525616646.0,
+          516731876.00000006,
+          517047375.99999994,
+          516169542.0
+        ],
+        [
+          516908186.0,
+          517686793.99999994,
+          517390448.0,
+          518121558.00000006,
+          514734694.00000006,
+          517284406.00000006,
+          516922734.99999994,
+          516575666.00000006,
+          517466608.99999994
+        ]
+      ],
+      "median_ns_by_variant": {
+        "ndarray": 517636325.0,
+        "nalgebra": 517127590.0,
+        "std_vec": 517284406.00000006
+      }
+    }
+  ],
+  "scope": "Contiguous real constant-initialized addition chains, preserving addition order and precision. Allocating launches include source fill, new result per operation and all per-launch drops; staged construction, preparation, first initialization and observation are separate. Preallocated kernels exclude allocation, input fill and drop and have no current staged equivalent. Native references do not implement staged finite-result errors; quarter fixtures have exact bounded results. One pinned CPU core, std-only ndarray/nalgebra features, no BLAS or Rayon features. Not matrix multiplication, solvers, reductions, strided arithmetic, GPU or multicore throughput."
+}

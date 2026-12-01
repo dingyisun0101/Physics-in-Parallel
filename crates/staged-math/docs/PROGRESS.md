@@ -65,6 +65,15 @@ limited to the tensor module.
 
 ## Remaining work
 
+The [native CPU crate comparison](PERFORMANCE.md#native-cpu-crates) covers 28
+exactly checked allocating/preallocated case profiles against pinned ndarray,
+nalgebra and native Vec references. All million-entry and eight-million-entry
+allocating cases are within 2.1% of both crate medians on one core. Tiny prepared
+launches remain about 18–21× their native allocating equivalents; the largest
+preallocated native chains take about a quarter of staged allocating time.
+Reusable destinations and safe buffer reuse remain explicit performance work;
+neither comparison establishes full algebra coverage or universal parity.
+
 The [native performance report](PERFORMANCE.md) retains all 192 scalar cases.
 Facade overhead meets its predeclared checked-kernel budget, but policy costs
 against unchecked PiP remain material. The separately retained dense CPU corpus
