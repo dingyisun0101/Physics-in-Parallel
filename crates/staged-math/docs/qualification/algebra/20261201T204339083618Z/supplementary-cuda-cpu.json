@@ -1,0 +1,6 @@
+{
+  "scope": "All-feature strict Clippy and CUDA-compiled CPU-only test; no GPU work launched",
+  "strict_clippy_passed": true,
+  "cpu_only_test_passed": 1,
+  "numerical_sources": "Same Rust sources as the CPU report"
+}

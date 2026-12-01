@@ -1,0 +1,36 @@
+{
+  "policy": "one active task job; at most 30% physical CPU/RAM; GPU performance excluded",
+  "command": [
+    "bash",
+    "-c",
+    "CARGO_HOME=\"$PWD/target/staged-cargo-home\" CARGO_TARGET_DIR=\"$PWD/target/staged-build\" cargo +1.97.0 clippy --offline -p staged-math-consumer --features algorithms,cuda,sparse,serde --all-targets -- -D warnings > /tmp/staged-object-diagnostics-cuda-clippy.log 2>&1 && CARGO_HOME=\"$PWD/target/staged-cargo-home\" CARGO_TARGET_DIR=\"$PWD/target/staged-build\" cargo +1.97.0 test --offline -p staged-math-consumer --features cuda,sparse --test gpu cpu_mode_with_cuda_compiled_never_initializes_a_gpu -j 2 > /tmp/staged-object-diagnostics-cuda-cpu.log 2>&1"
+  ],
+  "visible_cpu_count": 32,
+  "physical_memory_bytes": 32881102848,
+  "allowed_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "cpu_equivalents": 8,
+  "memory_limit_bytes": 8589934592,
+  "verified": {
+    "cpu.max": [
+      800000,
+      100000
+    ],
+    "memory.max": 8589934592,
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261201T204917126641Z.scope"
+  },
+  "exit_code": 0,
+  "usage": {
+    "cpu.stat": "usage_usec 41665087\nuser_usec 38052698\nsystem_usec 3612388\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 311\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+    "memory.peak": "2025222144",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+  }
+}

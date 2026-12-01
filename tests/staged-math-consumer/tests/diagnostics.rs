@@ -141,3 +141,226 @@ fn impossible_payload_capacity_returns_an_error_without_publishing_state() {
     assert!(error.to_string().contains("Resource"), "{error}");
     assert_eq!(context.resident_bytes(), 0);
 }
+
+#[cfg(feature = "cpu")]
+#[test]
+fn general_collection_errors_use_the_report_object_instead_of_a_kernel_local_zero() {
+    use staged_math::{
+        execution::ObjectCollection,
+        tensor::{Axis, Tensor},
+    };
+    let context = ExecutionContext::cpu().unwrap();
+    let independent = real!(0.25);
+    let axes = [Axis::with_integer_indices("site", -4..=-3).unwrap()];
+    let populations =
+        Tensor::from_initializer(axes.clone(), input::native_values(vec![0_u8, 2])).unwrap();
+    let removals = Tensor::from_initializer(axes, input::native_values(vec![1_u8, 0])).unwrap();
+    let result = (&populations)
+        .write_result_to(NewObject)
+        .tensor_subtraction(&removals)
+        .unwrap();
+    let prepared = ObjectCollection::new()
+        .include(&independent)
+        .include(&result)
+        .prepare(&context)
+        .unwrap();
+    let expected = prepared.binding_report().outputs[1];
+    assert!(expected > 0);
+    let error = prepared.initialize().err().unwrap();
+    assert_eq!(error.kind(), ErrorKind::Overflow);
+    let message = error.to_string();
+    for detail in [
+        format!("object {expected}"),
+        "subtraction".into(),
+        "u8".into(),
+        "site=-4".into(),
+    ] {
+        assert!(message.contains(&detail), "{message}");
+    }
+    assert!(!message.contains("object 0"), "{message}");
+    assert_eq!(context.resident_bytes(), 0);
+}
+
+#[cfg(feature = "cpu")]
+#[test]
+fn general_builtin_sums_and_lifetime_checks_keep_original_coordinates() {
+    use staged_math::{
+        execution::ObjectCollection,
+        scalar::IntegerBounds,
+        tensor::{Axis, Tensor},
+    };
+    let context = ExecutionContext::cpu().unwrap();
+    let independent = real!(0.25);
+    let source = Tensor::from_initializer(
+        [Axis::with_index_progression("site", 9, -2, 3).unwrap()],
+        input::native_values(vec![f32::MAX, f32::MAX, -f32::MAX]),
+    )
+    .unwrap();
+    // A primitive forces the general graph's builtin sum rather than its fast-path compiler.
+    let conjugated = (&source).write_result_to(NewObject).conjugation().unwrap();
+    let total = (&conjugated)
+        .write_result_to(NewObject)
+        .summation()
+        .unwrap();
+    let prepared = ObjectCollection::new()
+        .include(&independent)
+        .include(&total)
+        .prepare(&context)
+        .unwrap();
+    let expected = prepared.binding_report().outputs[1];
+    let error = prepared.initialize().err().unwrap();
+    assert_eq!(error.kind(), ErrorKind::Overflow);
+    let message = error.to_string();
+    assert!(message.contains(&format!("object {expected}")), "{message}");
+    assert!(
+        message.contains("summation partial sum") && message.contains("site=7"),
+        "{message}"
+    );
+
+    let source = Tensor::from_initializer(
+        [Axis::with_integer_indices("site", -4..=-3).unwrap()],
+        input::native_values(vec![0_i16, 5]),
+    )
+    .unwrap();
+    let copy = (&source)
+        .write_result_to(NewObject)
+        .independent_copy()
+        .unwrap()
+        .with_integer_bounds(IntegerBounds::inclusive(0..=4).unwrap())
+        .unwrap();
+    let prepared = ObjectCollection::new()
+        .include(&independent)
+        .include(&copy)
+        .prepare(&context)
+        .unwrap();
+    let expected = prepared.binding_report().outputs[1];
+    let error = prepared.initialize().err().unwrap();
+    assert_eq!(error.kind(), ErrorKind::Domain);
+    let message = error.to_string();
+    assert!(message.contains(&format!("object {expected}")), "{message}");
+    assert!(
+        message.contains("site=-3") && message.contains("5"),
+        "{message}"
+    );
+    assert_eq!(context.resident_bytes(), 0);
+}
+
+#[cfg(feature = "cpu")]
+#[test]
+fn retained_error_identifies_the_failing_future_operation_and_poisons_once() {
+    use staged_math::{
+        ThisObject,
+        execution::{ObjectCollection, UpdatePlan},
+        tensor::{Axis, Tensor},
+    };
+    let context = ExecutionContext::cpu().unwrap();
+    let independent = real!(0.25);
+    let axis = Axis::with_integer_indices("site", -2..=-2).unwrap();
+    let mut population =
+        Tensor::from_initializer([axis.clone()], input::native_values(vec![120_i8])).unwrap();
+    let negative_increment =
+        Tensor::from_initializer([axis], input::native_values(vec![-5_i8])).unwrap();
+    let update = (&mut population)
+        .write_result_to(ThisObject)
+        .tensor_subtraction(&negative_increment)
+        .unwrap();
+    let experiment = ObjectCollection::new()
+        .include(&independent)
+        .include(&population)
+        .with_transition(UpdatePlan::ordered().include(update));
+    let prepared = experiment.prepare(&context).unwrap();
+    let expected = prepared.binding_report().objects.last().unwrap().object;
+    let mut state = prepared.initialize().unwrap();
+    state.execute().unwrap();
+    let error = state.execute().unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::Overflow);
+    let message = error.to_string();
+    assert!(message.contains(&format!("object {expected}")), "{message}");
+    assert!(
+        message.contains("site=-2") && message.contains("subtraction"),
+        "{message}"
+    );
+    assert!(!message.contains("object 0"), "{message}");
+    assert_eq!(state.completed_steps(), 1);
+    assert!(state.is_failed());
+    assert!(state.execute().is_err());
+    drop((state, prepared));
+    assert_eq!(context.resident_bytes(), 0);
+}
+
+#[cfg(feature = "algorithms")]
+#[test]
+fn dense_native_product_and_triangular_errors_retain_the_graph_report_identity() {
+    use staged_math::{
+        execution::ObjectCollection,
+        tensor::{Axis, Matrix, Vector},
+    };
+    let context = ExecutionContext::cpu().unwrap();
+    let independent = real!(0.25);
+    let operator = Matrix::from_initializer(
+        Axis::with_integer_indices("equation", -1..=-1).unwrap(),
+        Axis::with_labels("component", ["x"]).unwrap(),
+        input::native_values(vec![f32::MAX]),
+    )
+    .unwrap();
+    let right = Matrix::from_initializer(
+        Axis::with_labels("input", ["x"]).unwrap(),
+        Axis::with_labels("response", ["stress"]).unwrap(),
+        input::native_values(vec![2_f32]),
+    )
+    .unwrap();
+    let result = (&operator)
+        .write_result_to(NewObject)
+        .matrix_multiplication(&right)
+        .unwrap();
+    let prepared = ObjectCollection::new()
+        .include(&independent)
+        .include(&result)
+        .prepare(&context)
+        .unwrap();
+    let expected = prepared.binding_report().outputs[1];
+    let error = prepared.initialize().err().unwrap();
+    assert_eq!(error.kind(), ErrorKind::Overflow);
+    let message = error.to_string();
+    for detail in [
+        format!("object {expected}"),
+        "matrix multiplication".into(),
+        "equation=-1".into(),
+        "response=\"stress\"".into(),
+    ] {
+        assert!(message.contains(&detail), "{message}");
+    }
+    assert!(!message.contains("object 0"), "{message}");
+
+    let equation = Axis::with_integer_indices("equation", -1..=0).unwrap();
+    let operator = Matrix::from_initializer(
+        equation.clone(),
+        equation.renamed("unknown").unwrap(),
+        input::native_values(vec![1_f64, 0., 1., 1.]),
+    )
+    .unwrap();
+    let right = Vector::from_initializer(equation, input::native_values(vec![1_f64, 1.])).unwrap();
+    let result = (&operator)
+        .write_result_to(NewObject)
+        .upper_triangular_solve(&right)
+        .unwrap();
+    let prepared = ObjectCollection::new()
+        .include(&independent)
+        .include(&result)
+        .prepare(&context)
+        .unwrap();
+    let expected = prepared.binding_report().outputs[1];
+    let error = prepared.initialize().err().unwrap();
+    assert_eq!(error.kind(), ErrorKind::Domain);
+    let message = error.to_string();
+    for detail in [
+        format!("object {expected}"),
+        "upper triangular".into(),
+        "equation=0".into(),
+        "unknown=-1".into(),
+    ] {
+        assert!(message.contains(&detail), "{message}");
+    }
+    assert!(!message.contains("object 0"), "{message}");
+    assert_eq!(context.resident_bytes(), 0);
+}

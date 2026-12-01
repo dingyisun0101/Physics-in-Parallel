@@ -1,7 +1,7 @@
 use super::value::ResidentValue;
 #[cfg(feature = "cpu")]
 use super::{
-    diagnostic::at_entry,
+    diagnostic::at_local_entry,
     element::Element,
     value::{NativeSnapshot, ObjectMetadata},
 };
@@ -117,18 +117,17 @@ fn validate(
         for (entry, value) in values.native_values::<R>()?.iter().enumerate() {
             value
                 .validate()
-                .map_err(|error| at_entry::<R>(error, 0, "ready write", entry, axes))?;
+                .map_err(|error| at_local_entry::<R>(error, "ready write", entry, axes))?;
             if let Some(bounds) = metadata.integer_bounds
                 && !value.satisfies(&bounds)
             {
-                return Err(at_entry::<R>(
+                return Err(at_local_entry::<R>(
                     Error::new(
                         ErrorKind::Domain,
                         format!(
                             "write violates the destination's fixed lifetime bounds {bounds:?}"
                         ),
                     ),
-                    0,
                     "ready write",
                     entry,
                     axes,

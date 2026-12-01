@@ -1,6 +1,7 @@
 //! Typed object DAGs separate numerical dependencies from representation equality.
 use super::{
     compiled::Program,
+    diagnostic::ObjectDiagnostic,
     element::Element,
     graph::BoundGraph,
     instruction::{Instruction, InstructionKind},
@@ -12,6 +13,8 @@ use crate::{Error, ErrorKind, Result, object::PreparedPrimitive, scalar::Complex
 /// Prepared callbacks dispatch once per object, never once per scalar entry.
 pub(super) struct GeneralPlan {
     kernels: Vec<PreparedPrimitive>,
+    /// Report identity is attached at graph boundaries, never invented in local kernels.
+    diagnostics: Vec<ObjectDiagnostic>,
     dependencies: Vec<Vec<usize>>,
     metadata: Vec<ObjectMetadata>,
     release_after: Vec<Vec<usize>>,
@@ -28,6 +31,7 @@ impl GeneralPlan {
         })?;
         let roots = graph.report.outputs.clone();
         let mut kernels = Vec::new();
+        let mut diagnostics = Vec::new();
         let mut dependencies = Vec::new();
         let mut last_use = vec![None; instructions.len()];
         for (index, instruction) in instructions.iter().enumerate() {
@@ -41,16 +45,30 @@ impl GeneralPlan {
                 .iter()
                 .map(|source| metadata[*source].clone())
                 .collect::<Vec<_>>();
+            let operation = match &instruction.kind {
+                InstructionKind::Constant(_) => "constant initialization",
+                InstructionKind::Native(_) => "native input initialization",
+                InstructionKind::Primitive(operation, _) => operation.name(),
+                InstructionKind::Addition(..) => "addition",
+                InstructionKind::Broadcast(_) => "constant broadcast",
+                #[cfg(feature = "tensor")]
+                InstructionKind::Sum(_) => "summation",
+                #[cfg(feature = "tensor")]
+                InstructionKind::View(..) => "selected view",
+            };
+            let diagnostic = ObjectDiagnostic::new(instruction.object, operation);
             let kernel = match &instruction.kind {
                 InstructionKind::Primitive(operation, _) => {
-                    operation.prepare(&metadata[index], &inputs)?
+                    operation.prepare(&metadata[index], &inputs)
                 }
-                _ => lower_builtin(instruction, &metadata[index])?,
-            };
+                _ => lower_builtin(instruction, &metadata[index]),
+            }
+            .map_err(|error| diagnostic.preparation_failure(error))?;
             for source in &sources {
                 last_use[*source] = Some(index);
             }
             kernels.push(kernel);
+            diagnostics.push(diagnostic);
             dependencies.push(sources);
         }
         let mut release_after = vec![Vec::new(); instructions.len()];
@@ -63,6 +81,7 @@ impl GeneralPlan {
         }
         Ok(Self {
             kernels,
+            diagnostics,
             dependencies,
             metadata: metadata.clone(),
             release_after,
@@ -131,14 +150,11 @@ impl GeneralPlan {
                         .expect("prepared dependency is live")
                 })
                 .collect::<Vec<_>>();
-            let storage = kernel(context, &inputs)?;
+            let storage = kernel(context, &inputs)
+                .map_err(|error| self.diagnostics[index].execution_failure(error))?;
             if let Some(bounds) = self.metadata[index].integer_bounds {
-                validate_bounds(
-                    context,
-                    &storage,
-                    self.metadata[index].representation,
-                    bounds,
-                )?;
+                validate_bounds(context, &storage, &self.metadata[index], bounds)
+                    .map_err(|error| self.diagnostics[index].execution_failure(error))?;
             }
             values.push(Some(ResidentValue {
                 metadata: self.metadata[index].clone(),
@@ -194,14 +210,11 @@ impl GeneralSelection {
                         .expect("prepared dependency is live")
                 })
                 .collect::<Vec<_>>();
-            let storage = plan.kernels[*node](context, &inputs)?;
+            let storage = plan.kernels[*node](context, &inputs)
+                .map_err(|error| plan.diagnostics[*node].execution_failure(error))?;
             if let Some(bounds) = plan.metadata[*node].integer_bounds {
-                validate_bounds(
-                    context,
-                    &storage,
-                    plan.metadata[*node].representation,
-                    bounds,
-                )?;
+                validate_bounds(context, &storage, &plan.metadata[*node], bounds)
+                    .map_err(|error| plan.diagnostics[*node].execution_failure(error))?;
             }
             values[*node] = Some(ResidentValue {
                 metadata: plan.metadata[*node].clone(),
@@ -281,15 +294,23 @@ fn builtin<R: Element>(
             let right = inputs[1].storage.read::<R>(context)?;
             produce_native!(R, context, storage, &axes, |values| {
                 if let (Some(left), Some(right)) = (left.contiguous(), right.contiguous()) {
-                    for (left, right) in left.iter().zip(right) {
-                        values.push_checked(left.checked_addition(*right).map_err(failure)?)?;
+                    for (entry, (left, right)) in left.iter().zip(right).enumerate() {
+                        values.push_checked(left.checked_addition(*right).map_err(|error| {
+                            failure(super::diagnostic::at_local_entry::<R>(
+                                error, "addition", entry, &axes,
+                            ))
+                        })?)?;
                     }
                 } else {
                     for entry in 0..left.len() {
                         values.push_checked(
-                            left.get(entry)
-                                .checked_addition(right.get(entry))
-                                .map_err(failure)?,
+                            left.get(entry).checked_addition(right.get(entry)).map_err(
+                                |error| {
+                                    failure(super::diagnostic::at_local_entry::<R>(
+                                        error, "addition", entry, &axes,
+                                    ))
+                                },
+                            )?,
                         )?;
                     }
                 }
@@ -320,7 +341,14 @@ fn builtin<R: Element>(
             let source = inputs[0].storage.read::<R>(context)?;
             let mut sum = R::parse_literal("0").map_err(failure)?;
             for entry in 0..source.len() {
-                sum = sum.checked_addition(source.get(entry)).map_err(failure)?;
+                sum = sum.checked_addition(source.get(entry)).map_err(|error| {
+                    failure(super::diagnostic::at_local_entry::<R>(
+                        error,
+                        "summation partial sum",
+                        entry,
+                        &inputs[0].metadata.axes,
+                    ))
+                })?;
             }
             produce_native!(R, context, storage, &axes, |values| {
                 values.push_checked(sum)?;
@@ -343,29 +371,33 @@ pub(crate) fn failure(error: Error) -> staged_compute::Error {
 fn validate_bounds(
     context: &staged_compute::KernelContext<'_>,
     storage: &ResidentStorage,
-    representation: &str,
+    metadata: &ObjectMetadata,
     bounds: crate::scalar::IntegerBounds,
 ) -> staged_compute::Result<()> {
     fn typed<R: Element>(
         context: &staged_compute::KernelContext<'_>,
         storage: &ResidentStorage,
+        metadata: &ObjectMetadata,
         bounds: crate::scalar::IntegerBounds,
     ) -> staged_compute::Result<()> {
         let values = storage.read::<R>(context)?;
         for entry in 0..values.len() {
-            if !values.get(entry).satisfies(&bounds) {
-                return Err(failure(Error::new(
-                    ErrorKind::Domain,
-                    format!(
-                        "result violates fixed lifetime bounds at logical ordinal {}",
-                        entry + 1
+            let value = values.get(entry);
+            if !value.satisfies(&bounds) {
+                return Err(failure(super::diagnostic::at_local_entry::<R>(
+                    Error::new(
+                        ErrorKind::Domain,
+                        format!("value {value:?} violates fixed lifetime bounds {bounds:?}"),
                     ),
+                    "integer lifetime bounds validation",
+                    entry,
+                    &metadata.axes,
                 )));
             }
         }
         Ok(())
     }
-    macro_rules! dispatch { ($($kind:ty),*)=>{$(if representation==std::any::type_name::<$kind>() { return typed::<$kind>(context,storage,bounds); })*}; }
+    macro_rules! dispatch { ($($kind:ty),*)=>{$(if metadata.representation==std::any::type_name::<$kind>() { return typed::<$kind>(context,storage,metadata,bounds); })*}; }
     dispatch!(
         i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize
     );

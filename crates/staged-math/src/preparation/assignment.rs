@@ -114,9 +114,8 @@ fn scaling<R: Element>(output: &ObjectMetadata, component: usize) -> Result<Prep
                     .get(ordinal)
                     .multiplication(scales.get(scale))
                     .map_err(|error| {
-                        failure(super::diagnostic::at_entry::<R>(
+                        failure(super::diagnostic::at_local_entry::<R>(
                             error,
-                            0,
                             "axis scalar multiplication",
                             ordinal,
                             &axes,

@@ -108,9 +108,8 @@ fn progression<R: Element>(output: &ObjectMetadata, axis: usize) -> Result<Prepa
                     // maximum is valid even when adding its difference would overflow.
                     if term + 1 < terms {
                         current = current.checked_addition(difference).map_err(|error| {
-                            failure(super::diagnostic::at_entry::<R>(
+                            failure(super::diagnostic::at_local_entry::<R>(
                                 error,
-                                0,
                                 "arithmetic progression initialization",
                                 (prefix * terms + term + 1) * trailing,
                                 &axes,

@@ -53,9 +53,8 @@ where
                     values.push_checked(
                         function(&indices)
                             .map_err(|error| {
-                                failure(super::diagnostic::at_entry::<R>(
+                                failure(super::diagnostic::at_local_entry::<R>(
                                     error,
-                                    0,
                                     "custom initialization",
                                     entry,
                                     &axes,
@@ -111,9 +110,8 @@ where
                     values.push_checked(
                         function(ScalarValue::from_validated(value))
                             .map_err(|error| {
-                                failure(super::diagnostic::at_entry::<R>(
+                                failure(super::diagnostic::at_local_entry::<R>(
                                     error,
-                                    0,
                                     "custom mapping",
                                     entry,
                                     &axes,
@@ -186,9 +184,8 @@ where
                             ScalarValue::from_validated(right),
                         )
                         .map_err(|error| {
-                            failure(super::diagnostic::at_entry::<R>(
+                            failure(super::diagnostic::at_local_entry::<R>(
                                 error,
-                                0,
                                 "custom binary mapping",
                                 entry,
                                 &axes,

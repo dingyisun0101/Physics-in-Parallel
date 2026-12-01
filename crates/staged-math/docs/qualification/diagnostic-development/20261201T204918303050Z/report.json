@@ -1,0 +1,5 @@
+{
+  "scope": "Focused correctness and intermediate full qualification logs; final immutable CPU report retained separately",
+  "full_qualification": "../../algebra/20261201T204339083618Z/report.json",
+  "performance": "../../inner-products/20261201T204554037584Z/report.json"
+}

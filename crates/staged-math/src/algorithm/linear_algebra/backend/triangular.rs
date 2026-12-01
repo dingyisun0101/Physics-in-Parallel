@@ -89,7 +89,6 @@ fn lower<R: Field>(output: &ObjectMetadata, upper: bool) -> Result<PreparedPrimi
                         ErrorKind::Domain,
                         "singular triangular system: zero diagonal",
                     ),
-                    0,
                     "triangular solve",
                     row * rows + row,
                     &inputs[0].metadata.axes,
@@ -107,7 +106,6 @@ fn lower<R: Field>(output: &ObjectMetadata, upper: bool) -> Result<PreparedPrimi
                                 if upper { "upper" } else { "lower" }
                             ),
                         ),
-                        0,
                         "triangular solve",
                         row * rows + column,
                         &inputs[0].metadata.axes,

@@ -92,7 +92,16 @@ An initialized collection has fixed bindings. Lookup cannot impose a new
 representation or different integer lifetime bounds. Failure in any component
 releases all partially initialized components and returns no ready collection.
 Diagnostics use the collection's global report ordinals, including when a
-component executes through a separate typed controller.
+component executes through a separate typed controller. General primitive
+kernels report local mathematical coordinates; the prepared graph attaches the
+actual report object and operation on failure, including retained transitions.
+A kernel must not invent object zero when it does not own report identity.
+Immediate ready operations have no report ordinal and use operation/coordinate
+context. General-graph additions, sums and lifetime-bound validation retain
+original mathematical labels, not flattened ordinal-only diagnostics. Failure decoration preserves the compute source chain until the math error
+boundary; the public math error retains the numerical category and complete
+display context. It does not expose a typed backend error chain. Decoration adds
+no formatting or entry validation on successful numerical paths.
 
 CUDA f32/f64 addition validates native sources and checks every new result. A
 compact first-failure status is read before initialization publishes a ready

@@ -38,9 +38,8 @@ impl<R: Representation> Primitive for IndexedNative<R> {
                 values.resize_checked(length, R::storage_default())?;
                 for (ordinal, value) in entries.iter().copied() {
                     value.validate().map_err(|error| {
-                        failure(super::diagnostic::at_entry::<R>(
+                        failure(super::diagnostic::at_local_entry::<R>(
                             error,
-                            0,
                             "indexed native initialization",
                             ordinal,
                             &axes,
@@ -111,9 +110,8 @@ impl<R: crate::input::EncodedRepresentation> Primitive for IndexedEncoded<R> {
                     })?;
                     let value = R::decode_element(&record[8..], order).map_err(failure)?;
                     value.validate().map_err(|error| {
-                        failure(super::diagnostic::at_entry::<R>(
+                        failure(super::diagnostic::at_local_entry::<R>(
                             error,
-                            0,
                             "compressed encoded initialization",
                             ordinal,
                             &axes,

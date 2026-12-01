@@ -102,8 +102,8 @@ fn checked_fold<R: Element, const CONJUGATE: bool>(
             Ok(())
         })();
         result.map_err(|error| {
-            failure(super::diagnostic::at_entry::<R>(
-                error, 0, operation, ordinal, axes,
+            failure(super::diagnostic::at_local_entry::<R>(
+                error, operation, ordinal, axes,
             ))
         })
     };

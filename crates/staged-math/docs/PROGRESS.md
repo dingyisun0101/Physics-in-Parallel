@@ -5,6 +5,16 @@ not completion of the [full plan](../../../docs/STAGED-MATH-IMPLEMENTATION.md).
 
 ## Active completion round
 
+The diagnostic checkpoint passes [282 CPU/documentation cases](qualification/algebra/20261201T204339083618Z/report.json),
+strict Clippy, all-feature public signature auditing, feature/layer checks and
+verification of all 19 frozen assets. The [repeated bounded inner-product run](qualification/inner-products/20261201T204554037584Z/report.json)
+retains ten profiles and 300 samples; four large f32/f64 profiles remain within
+0.7% of PiP medians. Tiny lifecycle overhead and faster differently ordered
+nalgebra reductions remain explicit. Sources stayed unchanged in both runs.
+The sequential combined scope enforced 8 CPU equivalents and 8 GiB RAM, peaked
+at 7.00 GiB, and recorded soft reclaim without hard-limit/OOM events. No device
+work was launched. The full math/downstream milestone remains unfinished.
+
 The stored-entry/tutorial checkpoint passes [278 CPU/documentation cases](qualification/algebra/20261201T203356811314Z/report.json),
 including 67 combined and 25 scalar-only rustdoc cases (feature runs overlap),
 all consumer suites, strict Clippy, independent feature/layer checks, all-feature
@@ -32,6 +42,16 @@ public documentation audit are implemented in this checkpoint. The
 approved optional internal nalgebra 0.35.0 CPU dependency is now enabled only by
 `algorithms`; default scalar use retains its independent dependency graph.
 The current work adds:
+
+- Report-accurate general-operation diagnostics: primitive kernels supply local
+  mathematical coordinates while the graph supplies its actual object ordinal
+  and precise operation. Retained transitions preserve that identity through
+  subgraph selection. General builtin sums/additions and integer lifetime checks
+  also retain original labels. Immediate writes no longer invent a report-local
+  object zero. Error decoration occurs only on failure and preserves numerical
+  categories and compute source chains until the public math error boundary;
+  no per-entry checks or formatting were added to
+  successful kernels. Focused collection/retained/bounds checks pass.
 
 - A consolidated [current public-API tutorial](TUTORIAL.md) covering the standalone
   scalar layer through initialization, mathematical indexing, preparation,

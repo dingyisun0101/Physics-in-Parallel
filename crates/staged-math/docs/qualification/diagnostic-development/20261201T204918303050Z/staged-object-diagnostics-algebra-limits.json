@@ -1,0 +1,36 @@
+{
+  "policy": "one active task job; at most 30% physical CPU/RAM; GPU performance excluded",
+  "command": [
+    "bash",
+    "-c",
+    "CARGO_HOME=\"$PWD/target/staged-cargo-home\" CARGO_TARGET_DIR=\"$PWD/target/staged-build\" cargo +1.97.0 fmt --all && CARGO_HOME=\"$PWD/target/staged-cargo-home\" CARGO_TARGET_DIR=\"$PWD/target/staged-build\" cargo +1.97.0 test --offline -p staged-math-consumer --features algorithms,sparse --test diagnostics -j 2 > /tmp/staged-object-diagnostics-algebra.log 2>&1"
+  ],
+  "visible_cpu_count": 32,
+  "physical_memory_bytes": 32881102848,
+  "allowed_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "cpu_equivalents": 8,
+  "memory_limit_bytes": 8589934592,
+  "verified": {
+    "cpu.max": [
+      800000,
+      100000
+    ],
+    "memory.max": 8589934592,
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261201T204240147446Z.scope"
+  },
+  "exit_code": 0,
+  "usage": {
+    "cpu.stat": "usage_usec 21059643\nuser_usec 19441592\nsystem_usec 1618050\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 134\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+    "memory.peak": "1731948544",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+  }
+}

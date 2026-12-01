@@ -127,9 +127,8 @@ fn binary<R: Element, const OP: u8>(
         produce_native!(R, context, storage, &axes, |values| {
             let mut evaluate = |entry, a, b| {
                 values.push_checked(binary_entry::<R, OP>(a, b).map_err(|error| {
-                    failure(super::diagnostic::at_entry::<R>(
+                    failure(super::diagnostic::at_local_entry::<R>(
                         error,
-                        0,
                         "entrywise arithmetic",
                         entry,
                         &axes,
@@ -201,7 +200,18 @@ impl Primitive for UnaryPrimitive {
         }
     }
     fn name(&self) -> &'static str {
-        "unary arithmetic"
+        match self.0 {
+            Unary::Negation => "negation",
+            Unary::Conjugation => "conjugation",
+            Unary::AbsoluteValue => "absolute value",
+            Unary::SquareRoot => "principal square root",
+            Unary::Floor => "floor",
+            Unary::Ceiling => "ceiling",
+            Unary::Truncation => "truncation",
+            Unary::NearestInteger => "nearest integer",
+            Unary::LogicalNegation => "logical negation",
+            Unary::SquaredMagnitude => "squared magnitude",
+        }
     }
     fn binding(&self) -> BindingRelation {
         BindingRelation::SameRepresentation
@@ -233,9 +243,8 @@ fn unary<R: Element, const OP: u8>(output: &ObjectMetadata) -> Result<PreparedPr
         produce_native!(R, context, storage, &axes, |values| {
             let mut evaluate = |entry, value| {
                 values.push_checked(unary_entry::<R, OP>(value).map_err(|error| {
-                    failure(super::diagnostic::at_entry::<R>(
+                    failure(super::diagnostic::at_local_entry::<R>(
                         error,
-                        0,
                         "unary arithmetic",
                         entry,
                         &axes,
@@ -404,9 +413,8 @@ where
         produce_native!(T, context, storage, &axes, |values| {
             for (entry, original) in source.iter().enumerate() {
                 let converted = T::convert_explicitly(original).map_err(|error| {
-                    failure(super::diagnostic::at_entry::<T>(
+                    failure(super::diagnostic::at_local_entry::<T>(
                         error,
-                        0,
                         "explicit conversion",
                         entry,
                         &axes,

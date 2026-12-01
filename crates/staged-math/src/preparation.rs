@@ -52,7 +52,7 @@ mod compiled;
 mod cuda;
 mod diagnostic;
 #[cfg(feature = "algorithms")]
-pub(crate) use diagnostic::at_entry as kernel_entry_error;
+pub(crate) use diagnostic::at_local_entry as kernel_entry_error;
 mod element;
 #[cfg(feature = "algorithms")]
 pub(crate) use element::Element as KernelElement;

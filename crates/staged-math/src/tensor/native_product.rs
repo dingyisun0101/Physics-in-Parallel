@@ -49,7 +49,6 @@ fn publish<R: Field>(
                     ErrorKind::Overflow,
                     "matrix product overflowed the selected representation",
                 ),
-                0,
                 "matrix multiplication",
                 row * result.ncols() + column,
                 &output.axes,
