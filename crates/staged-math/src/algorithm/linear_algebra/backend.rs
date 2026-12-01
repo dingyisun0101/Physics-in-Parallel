@@ -157,7 +157,11 @@ fn matrix<R: Field>(
     value: &ResidentValue,
 ) -> staged_compute::Result<DMatrix<R>> {
     let rows = value.metadata.axes[0].len();
-    let columns = value.metadata.axes[1].len();
+    let columns = value
+        .metadata
+        .axes
+        .get(1)
+        .map_or(1, crate::domain::Axis::len);
     let source = value.storage.read::<R>(context)?;
     if source.len() == 0 {
         return Ok(DMatrix::from_vec(rows, columns, Vec::new()));
@@ -634,7 +638,7 @@ where
         if matches!(data.factor, Factor::Empty(_)) {
             return empty_component::<R>(context, output, false);
         }
-        let rhs_columns = rhs.metadata.axes[1].len();
+        let rhs_columns = rhs.metadata.axes.get(1).map_or(1, crate::domain::Axis::len);
         let entries = data
             .original
             .nrows()

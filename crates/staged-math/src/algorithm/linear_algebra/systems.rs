@@ -1,72 +1,68 @@
 //! Direct solve conveniences retain the same algorithms and explicit destinations.
 use super::backend::{Method, SolvePrimitive, TriangularSolve};
+use super::right_hand_side::{
+    InitializedLinearSystemRightHandSide, LinearSystemRightHandSide, solution_axes,
+};
 use crate::{
     NewObject, Result, ResultWriter,
-    domain::{Axis, FieldDomain},
+    domain::FieldDomain,
     object::Primitive,
-    tensor::{Matrix, MatrixState, MatrixUpdate, Tensor, TensorState},
+    tensor::{
+        Matrix, MatrixState, MatrixUpdate, Tensor, TensorState, Vector, VectorState, VectorUpdate,
+    },
 };
 
-/// Validates operator/RHS indices once, before lowering any numerical work.
-fn output_axes(operator: &[Axis], right: &[Axis], square: bool) -> Result<Vec<Axis>> {
-    if operator[0].index_set() != right[0].index_set()
-        || (square && operator[0].index_set() != operator[1].index_set())
-    {
-        return Err(crate::Error::new(
-            crate::ErrorKind::Indices,
-            "linear solve requires matching operator/RHS row indices and the declared square operator",
-        ));
-    }
-    let axes = vec![operator[1].clone(), right[1].clone()];
-    crate::domain::validate_axes(&axes)?;
-    Ok(axes)
-}
-fn define<D: FieldDomain>(
+fn define<D: FieldDomain, R: LinearSystemRightHandSide<D>>(
     source: &Matrix<D>,
-    right: &Matrix<D>,
+    right: &R,
     square: bool,
     operation: impl Primitive + 'static,
-) -> Result<Matrix<D>> {
+) -> Result<R> {
+    let right = right.rhs_tensor();
     let definition = crate::object::ObjectDefinition::primitive(
-        output_axes(source.axes(), right.axes(), square)?.into(),
+        solution_axes(source.axes(), right.axes(), square)?.into(),
         vec![
             crate::preparation::CapturedObject::new(source.as_tensor().definition.clone()),
-            crate::preparation::CapturedObject::new(right.as_tensor().definition.clone()),
+            crate::preparation::CapturedObject::new(right.definition.clone()),
         ],
         operation,
     )?;
-    Matrix::from_tensor(&Tensor::from_definition(definition))
+    R::solution(Tensor::from_definition(definition))
 }
-fn execute<D: FieldDomain>(
+fn execute<D: FieldDomain, R: InitializedLinearSystemRightHandSide<D>>(
     source: &MatrixState<D>,
-    right: &MatrixState<D>,
+    right: &R,
     square: bool,
     operation: impl Primitive,
-) -> Result<MatrixState<D>> {
+) -> Result<R> {
+    let right = right.rhs_tensor();
     let mut output = source.as_tensor().bound_metadata().clone();
-    output.axes = output_axes(source.axes(), right.axes(), square)?.into();
+    output.axes = solution_axes(source.axes(), right.axes(), square)?.into();
     let instance = crate::preparation::ready_binary(
         &*source.as_tensor().instance()?,
         source.as_tensor().bound_metadata(),
-        &*right.as_tensor().instance()?,
-        right.as_tensor().bound_metadata(),
+        &*right.instance()?,
+        right.bound_metadata(),
         output,
         operation,
     )?;
-    MatrixState::from_tensor_state(TensorState::from_instance(instance))
+    R::solution(TensorState::from_instance(instance))
 }
 /// Defines all ownership destinations around one selected system algorithm.
 macro_rules! system_method {
     ($method:ident,$square:literal,$operation:expr,$documentation:literal) => {
         impl<D: FieldDomain> ResultWriter<&Matrix<D>, NewObject> {
             #[doc=$documentation]
-            pub fn $method(self, right: &Matrix<D>) -> Result<Matrix<D>> {
+            pub fn $method<R: LinearSystemRightHandSide<D>>(self, right: &R) -> Result<R> {
                 define(self.source, right, $square, $operation)
             }
         }
         impl<D: FieldDomain> ResultWriter<&MatrixState<D>, NewObject> {
             #[doc=$documentation]
-            pub fn $method(self, right: &MatrixState<D>) -> Result<MatrixState<D>> {
+            pub fn $method<R: InitializedLinearSystemRightHandSide<D>>(
+                self,
+                right: &R,
+            ) -> Result<R> {
                 execute(self.source, right, $square, $operation)
             }
         }
@@ -103,6 +99,28 @@ macro_rules! system_method {
                 self.destination.assign_state(&result)
             }
         }
+        impl<D: FieldDomain> ResultWriter<&Matrix<D>, &mut Vector<D>> {
+            /// Defines a vector solve into an existing compatible vector destination.
+            pub fn $method(self, right: &Vector<D>) -> Result<VectorUpdate<D>> {
+                let values = ResultWriter {
+                    source: self.source,
+                    destination: NewObject,
+                }
+                .$method(right)?;
+                VectorUpdate::from_assignment(self.destination, values)
+            }
+        }
+        impl<D: FieldDomain> ResultWriter<&MatrixState<D>, &mut VectorState<D>> {
+            /// Writes a checked vector solution without changing the destination's binding.
+            pub fn $method(self, right: &VectorState<D>) -> Result<()> {
+                let values = ResultWriter {
+                    source: self.source,
+                    destination: NewObject,
+                }
+                .$method(right)?;
+                self.destination.assign_result(&values)
+            }
+        }
         impl<D: FieldDomain> ResultWriter<&mut MatrixState<D>, crate::ThisObject> {
             /// Replaces values after a complete checked solve; numerical errors preserve this owner.
             pub fn $method(self, right: &MatrixState<D>) -> Result<()> {
@@ -116,10 +134,10 @@ macro_rules! system_method {
         }
         impl<D: FieldDomain> ResultWriter<Matrix<D>, NewObject> {
             /// Consumes the operator definition on success; failure recovers it unchanged.
-            pub fn $method(
+            pub fn $method<R: LinearSystemRightHandSide<D>>(
                 self,
-                right: &Matrix<D>,
-            ) -> std::result::Result<Matrix<D>, Box<crate::OperationFailure<Matrix<D>>>> {
+                right: &R,
+            ) -> std::result::Result<R, Box<crate::OperationFailure<Matrix<D>>>> {
                 ResultWriter {
                     source: &self.source,
                     destination: NewObject,
@@ -130,11 +148,10 @@ macro_rules! system_method {
         }
         impl<D: FieldDomain> ResultWriter<MatrixState<D>, NewObject> {
             /// Consumes on success; an unsuccessful solve returns the original operator owner.
-            pub fn $method(
+            pub fn $method<R: InitializedLinearSystemRightHandSide<D>>(
                 self,
-                right: &MatrixState<D>,
-            ) -> std::result::Result<MatrixState<D>, Box<crate::OperationFailure<MatrixState<D>>>>
-            {
+                right: &R,
+            ) -> std::result::Result<R, Box<crate::OperationFailure<MatrixState<D>>>> {
                 ResultWriter {
                     source: &self.source,
                     destination: NewObject,

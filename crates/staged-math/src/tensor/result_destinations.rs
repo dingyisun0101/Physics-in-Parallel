@@ -10,7 +10,7 @@ use crate::{
 
 impl<D: Domain> VectorUpdate<D> {
     /// Preserves the vector's one-axis contract without exposing a mutable tensor handle.
-    fn from_assignment(destination: &Vector<D>, values: Vector<D>) -> Result<Self> {
+    pub(crate) fn from_assignment(destination: &Vector<D>, values: Vector<D>) -> Result<Self> {
         Ok(Self {
             tensor: super::TensorUpdate::from_assignment(&destination.tensor, values.tensor)?,
         })

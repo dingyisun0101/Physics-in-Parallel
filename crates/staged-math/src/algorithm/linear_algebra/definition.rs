@@ -1,5 +1,9 @@
 //! Reusable CPU factors with representation-independent definitions and explicit result destinations.
+mod ownership;
 use super::backend::{self, FactorMetadata, FactorValue, Method, Piece};
+use super::right_hand_side::{
+    InitializedLinearSystemRightHandSide, LinearSystemRightHandSide, solution_axes,
+};
 use crate::tensor::{Matrix, MatrixState, PreparedTensor, TensorState, VectorState};
 use crate::{
     Error, ErrorKind, NewObject, Result, ResultWriter,
@@ -108,6 +112,13 @@ fn validate<D: FieldDomain, A: FactorizationAlgorithm>(source: &Matrix<D>) -> Re
     Ok(())
 }
 impl<D: FieldDomain, A: FactorizationAlgorithm> Factorization<D, A> {
+    /// Adds a first-binding precision requirement without filling or casting the operator.
+    pub fn with_representation<R: crate::scalar::Representation<Domain = D>>(
+        mut self,
+    ) -> Result<Self> {
+        self.source = self.source.with_representation::<R>()?;
+        Ok(self)
+    }
     fn new(source: &Matrix<D>) -> Result<Self> {
         validate::<D, A>(source)?;
         Ok(Self {
@@ -221,24 +232,18 @@ impl<D: FieldDomain, A: FactorizationAlgorithm> FactorizationState<D, A> {
             .map_err(execution_error)?;
         Ok(TensorState::from_instance(instance))
     }
-    fn solve(&self, right: &MatrixState<D>, least_squares: bool) -> Result<MatrixState<D>> {
+    fn solve<R: InitializedLinearSystemRightHandSide<D>>(
+        &self,
+        right: &R,
+        least_squares: bool,
+    ) -> Result<R> {
+        let right = right.rhs_tensor();
         let axes = self.source_axes();
-        if axes[0].index_set() != right.row_axis().index_set() {
-            return Err(Error::new(
-                ErrorKind::Indices,
-                "right-hand side rows do not match the operator rows",
-            ));
-        }
+        let output_axes = solution_axes(axes, right.axes(), !least_squares)?;
         if self.representation_name() != right.representation_name() {
             return Err(Error::new(
                 ErrorKind::Representation,
                 "right-hand side precision differs from retained factors; convert explicitly",
-            ));
-        }
-        if !least_squares && axes[0].index_set() != axes[1].index_set() {
-            return Err(Error::new(
-                ErrorKind::Indices,
-                "linear-system solve requires a square operator with identical row and column index sets",
             ));
         }
         if method::<A>() == Method::Qr && axes[0].len() < axes[1].len() {
@@ -247,8 +252,6 @@ impl<D: FieldDomain, A: FactorizationAlgorithm> FactorizationState<D, A> {
                 "underdetermined least squares requires SVD",
             ));
         }
-        let output_axes = vec![axes[1].clone(), right.column_axis().clone()];
-        crate::domain::validate_axes(&output_axes)?;
         let metadata = ObjectMetadata {
             axes: output_axes.into(),
             representation: self.representation_name(),
@@ -258,14 +261,14 @@ impl<D: FieldDomain, A: FactorizationAlgorithm> FactorizationState<D, A> {
         let instance = self
             .instance
             .derive_with(
-                &*right.as_tensor().instance()?,
+                &*right.instance()?,
                 metadata,
                 move |context, factor, right| {
                     backend::solve(context, factor, right, &output, least_squares)
                 },
             )
             .map_err(execution_error)?;
-        MatrixState::from_tensor_state(TensorState::from_instance(instance))
+        R::solution(TensorState::from_instance(instance))
     }
 }
 
@@ -393,7 +396,7 @@ impl<D: FieldDomain> ResultWriter<&MatrixState<D>, NewObject> {
 
 impl<D: FieldDomain, A: LinearSystemSolver> ResultWriter<&FactorizationState<D, A>, NewObject> {
     /// Reuses retained factors for linear solve; rank or residual failures report an error.
-    pub fn linear_solve(self, right: &MatrixState<D>) -> Result<MatrixState<D>> {
+    pub fn linear_solve<R: InitializedLinearSystemRightHandSide<D>>(self, right: &R) -> Result<R> {
         self.source.solve(right, false)
     }
 }
@@ -409,7 +412,7 @@ impl<D: FieldDomain, A: LinearSystemSolver>
 
 impl<D: FieldDomain, A: LeastSquaresSolver> ResultWriter<&FactorizationState<D, A>, NewObject> {
     /// Reuses retained factors for least squares; rank or residual failures report an error.
-    pub fn least_squares(self, right: &MatrixState<D>) -> Result<MatrixState<D>> {
+    pub fn least_squares<R: InitializedLinearSystemRightHandSide<D>>(self, right: &R) -> Result<R> {
         self.source.solve(right, true)
     }
 }
@@ -674,29 +677,22 @@ impl<D: FieldDomain>
     }
 }
 
-impl<D: FieldDomain, A: LinearSystemSolver> ResultWriter<&Factorization<D, A>, NewObject> {
-    /// Describes a deferred linear solve in the shared mathematical graph.
-    pub fn linear_solve(self, right: &Matrix<D>) -> Result<Matrix<D>> {
-        let source = &self.source.source;
-        if source.row_axis().index_set() != right.row_axis().index_set() {
-            return Err(Error::new(
-                ErrorKind::Indices,
-                "right-hand side rows do not match operator rows",
-            ));
-        }
-        if !false && source.row_axis().index_set() != source.column_axis().index_set() {
-            return Err(Error::new(
-                ErrorKind::Indices,
-                "linear-system solve requires identical operator row and column index sets",
-            ));
-        }
+impl<D: FieldDomain, A: FactorizationAlgorithm> Factorization<D, A> {
+    /// Shared definition lowering retains RHS role and does no numerical filling.
+    fn solution_definition<R: LinearSystemRightHandSide<D>>(
+        &self,
+        right: &R,
+        least_squares: bool,
+    ) -> Result<R> {
+        let source = &self.source;
+        let right = right.rhs_tensor();
+        let axes = solution_axes(source.axes(), right.axes(), !least_squares)?;
         if method::<A>() == Method::Qr && source.row_axis().len() < source.column_axis().len() {
             return Err(Error::new(
                 ErrorKind::Domain,
                 "underdetermined least squares requires SVD",
             ));
         }
-        let axes = vec![source.column_axis().clone(), right.column_axis().clone()];
         let definition = crate::object::ObjectDefinition::primitive(
             axes.into(),
             vec![
@@ -705,50 +701,23 @@ impl<D: FieldDomain, A: LinearSystemSolver> ResultWriter<&Factorization<D, A>, N
             ],
             backend::SolvePrimitive {
                 method: method::<A>(),
-                maximum_iterations: self.source.maximum_iterations,
-                least_squares: false,
+                maximum_iterations: self.maximum_iterations,
+                least_squares,
             },
         )?;
-        Matrix::from_tensor(&crate::tensor::Tensor::from_definition(definition))
+        R::solution(crate::tensor::Tensor::from_definition(definition))
     }
 }
-
+impl<D: FieldDomain, A: LinearSystemSolver> ResultWriter<&Factorization<D, A>, NewObject> {
+    /// Defines a vector or multiple-column solve, retaining the RHS mathematical role.
+    pub fn linear_solve<R: LinearSystemRightHandSide<D>>(self, right: &R) -> Result<R> {
+        self.source.solution_definition(right, false)
+    }
+}
 impl<D: FieldDomain, A: LeastSquaresSolver> ResultWriter<&Factorization<D, A>, NewObject> {
-    /// Describes a deferred least squares in the shared mathematical graph.
-    pub fn least_squares(self, right: &Matrix<D>) -> Result<Matrix<D>> {
-        let source = &self.source.source;
-        if source.row_axis().index_set() != right.row_axis().index_set() {
-            return Err(Error::new(
-                ErrorKind::Indices,
-                "right-hand side rows do not match operator rows",
-            ));
-        }
-        if !true && source.row_axis().index_set() != source.column_axis().index_set() {
-            return Err(Error::new(
-                ErrorKind::Indices,
-                "linear-system solve requires identical operator row and column index sets",
-            ));
-        }
-        if method::<A>() == Method::Qr && source.row_axis().len() < source.column_axis().len() {
-            return Err(Error::new(
-                ErrorKind::Domain,
-                "underdetermined least squares requires SVD",
-            ));
-        }
-        let axes = vec![source.column_axis().clone(), right.column_axis().clone()];
-        let definition = crate::object::ObjectDefinition::primitive(
-            axes.into(),
-            vec![
-                crate::execution::object::Sealed::capture(source),
-                crate::execution::object::Sealed::capture(right),
-            ],
-            backend::SolvePrimitive {
-                method: method::<A>(),
-                maximum_iterations: self.source.maximum_iterations,
-                least_squares: true,
-            },
-        )?;
-        Matrix::from_tensor(&crate::tensor::Tensor::from_definition(definition))
+    /// Defines vector or multiple-column least squares in the shared graph.
+    pub fn least_squares<R: LinearSystemRightHandSide<D>>(self, right: &R) -> Result<R> {
+        self.source.solution_definition(right, true)
     }
 }
 

@@ -25,7 +25,7 @@ impl Primitive for TriangularSolve {
     ) -> Result<PreparedPrimitive> {
         if inputs.len() != 2
             || inputs[0].axes.len() != 2
-            || inputs[1].axes.len() != 2
+            || !(1..=2).contains(&inputs[1].axes.len())
             || inputs[0].axes[0].index_set() != inputs[0].axes[1].index_set()
             || inputs[0].axes[0].index_set() != inputs[1].axes[0].index_set()
         {
@@ -34,7 +34,8 @@ impl Primitive for TriangularSolve {
                 "triangular solve requires a square operator and matching right-hand-side row indices",
             ));
         }
-        let expected = [inputs[0].axes[1].clone(), inputs[1].axes[1].clone()];
+        let expected =
+            super::super::right_hand_side::solution_axes(&inputs[0].axes, &inputs[1].axes, true)?;
         crate::domain::compatible_axes(&expected, &output.axes)?;
         macro_rules! dispatch {($($kind:ty),*) => {$(if output.representation==std::any::type_name::<$kind>() { return lower::<$kind>(output,self.upper); })*};}
         dispatch!(f32, f64, ComplexValue<f32>, ComplexValue<f64>);
@@ -49,7 +50,11 @@ fn lower<R: Field>(output: &ObjectMetadata, upper: bool) -> Result<PreparedPrimi
     let output = output.clone();
     Ok(Box::new(move |context, inputs| {
         let rows = inputs[0].metadata.axes[0].len();
-        let columns = inputs[1].metadata.axes[1].len();
+        let columns = inputs[1]
+            .metadata
+            .axes
+            .get(1)
+            .map_or(1, crate::domain::Axis::len);
         let bytes = rows
             .checked_mul(rows)
             .and_then(|matrix| {

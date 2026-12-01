@@ -1,0 +1,329 @@
+#![cfg(feature = "algorithms")]
+use staged_math::{
+    ErrorKind, NewObject, WriteResultTo,
+    algorithm::{InitializedLinearSystemRightHandSide, LinearSystemRightHandSide},
+    domain::FieldDomain,
+    execution::ExecutionContext,
+    input,
+    tensor::{Axis, Matrix, MatrixState, Vector},
+};
+
+/// Public role bounds suffice for a generic consumer; no backend or private trait is named.
+fn define_solve<D: FieldDomain, R: LinearSystemRightHandSide<D>>(
+    operator: &Matrix<D>,
+    right: &R,
+) -> staged_math::Result<R> {
+    operator.write_result_to(NewObject).linear_solve(right)
+}
+fn solve<D: FieldDomain, R: InitializedLinearSystemRightHandSide<D>>(
+    operator: &MatrixState<D>,
+    right: &R,
+) -> staged_math::Result<R> {
+    operator.write_result_to(NewObject).linear_solve(right)
+}
+
+#[test]
+fn vector_systems_preserve_role_indices_and_all_four_field_precisions() {
+    use staged_math::scalar::ComplexValue;
+    let context = ExecutionContext::cpu().unwrap();
+    macro_rules! check {
+        ($native:ty,$value:expr,$magnitude:expr,$tolerance:expr) => {{
+            let value = $value;
+            let magnitude = $magnitude;
+            let row = Axis::with_integer_indices("equation", -1..=0).unwrap();
+            let column = row.renamed("unknown").unwrap();
+            let operator = Matrix::from_initializer(
+                row.clone(),
+                column.clone(),
+                input::native_values(vec![value(4.), value(1.), value(1.), value(3.)]),
+            )
+            .unwrap();
+            let right =
+                Vector::from_initializer(row, input::native_values(vec![value(1.), value(2.)]))
+                    .unwrap();
+            let solution = define_solve(&operator, &right).unwrap();
+            assert_eq!(solution.component_axis(), &column);
+            let observed = solution.initialize(&context).unwrap().observe().unwrap();
+            for (actual, expected) in observed
+                .native_values::<$native>()
+                .unwrap()
+                .iter()
+                .zip([value(1. / 11.), value(7. / 11.)])
+            {
+                assert!(magnitude(*actual - expected) < $tolerance);
+            }
+            let operator = operator.initialize(&context).unwrap();
+            let right = right.initialize(&context).unwrap();
+            let solution = solve(&operator, &right).unwrap();
+            for (actual, expected) in solution
+                .observe()
+                .unwrap()
+                .native_values::<$native>()
+                .unwrap()
+                .iter()
+                .zip([value(1. / 11.), value(7. / 11.)])
+            {
+                assert!(magnitude(*actual - expected) < $tolerance);
+            }
+            let positive = (&operator)
+                .write_result_to(NewObject)
+                .positive_definite_solve(&right)
+                .unwrap();
+            for (actual, expected) in positive
+                .observe()
+                .unwrap()
+                .native_values::<$native>()
+                .unwrap()
+                .iter()
+                .zip([value(1. / 11.), value(7. / 11.)])
+            {
+                assert!(magnitude(*actual - expected) < $tolerance);
+            }
+            let factors = (&operator)
+                .write_result_to(NewObject)
+                .lu_factorization()
+                .unwrap();
+            let factored = (&factors)
+                .write_result_to(NewObject)
+                .linear_solve(&right)
+                .unwrap();
+            for (actual, expected) in factored
+                .observe()
+                .unwrap()
+                .native_values::<$native>()
+                .unwrap()
+                .iter()
+                .zip([value(1. / 11.), value(7. / 11.)])
+            {
+                assert!(magnitude(*actual - expected) < $tolerance);
+            }
+            let mut destination =
+                Vector::from_initializer(column, input::native_values(vec![value(0.); 2]))
+                    .unwrap()
+                    .initialize(&context)
+                    .unwrap();
+            (&operator)
+                .write_result_to(&mut destination)
+                .linear_solve(&right)
+                .unwrap();
+            assert_eq!(
+                destination
+                    .observe()
+                    .unwrap()
+                    .native_values::<$native>()
+                    .unwrap(),
+                solution
+                    .observe()
+                    .unwrap()
+                    .native_values::<$native>()
+                    .unwrap()
+            );
+            let consumed = operator
+                .write_result_to(NewObject)
+                .linear_solve(&right)
+                .unwrap();
+            assert_eq!(
+                consumed
+                    .observe()
+                    .unwrap()
+                    .native_values::<$native>()
+                    .unwrap(),
+                solution
+                    .observe()
+                    .unwrap()
+                    .native_values::<$native>()
+                    .unwrap()
+            );
+        }};
+    }
+    // Accuracy criteria are specified by precision before observing solutions.
+    check!(
+        f32,
+        |value: f64| value as f32,
+        |value: f32| value.abs() as f64,
+        2e-5
+    );
+    check!(f64, |value: f64| value, |value: f64| value.abs(), 1e-12);
+    check!(
+        ComplexValue<f32>,
+        |value: f64| ComplexValue::new(value as f32, 0.),
+        |value: ComplexValue<f32>| value.norm() as f64,
+        2e-5
+    );
+    check!(
+        ComplexValue<f64>,
+        |value: f64| ComplexValue::new(value, 0.),
+        |value: ComplexValue<f64>| value.norm(),
+        1e-12
+    );
+    assert_eq!(context.resident_bytes(), 0);
+}
+
+#[test]
+fn vector_triangular_and_least_squares_paths_use_the_same_checked_algorithms() {
+    let context = ExecutionContext::cpu().unwrap();
+    let row = Axis::with_length("equation", 2).unwrap();
+    let column = row.renamed("unknown").unwrap();
+    let lower = Matrix::from_initializer(
+        row.clone(),
+        column.clone(),
+        input::native_values(vec![2_f64, 0., 1., 3.]),
+    )
+    .unwrap();
+    let right =
+        Vector::from_initializer(row.clone(), input::native_values(vec![2_f64, 7.])).unwrap();
+    let solution = (&lower)
+        .write_result_to(NewObject)
+        .lower_triangular_solve(&right)
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    assert_eq!(
+        solution.observe().unwrap().native_values::<f64>().unwrap(),
+        &[1., 2.]
+    );
+    let upper = Matrix::from_initializer(
+        row.clone(),
+        column,
+        input::native_values(vec![2_f64, 1., 0., 3.]),
+    )
+    .unwrap()
+    .initialize(&context)
+    .unwrap();
+    let right = Vector::from_initializer(row, input::native_values(vec![4_f64, 6.]))
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    assert_eq!(
+        (&upper)
+            .write_result_to(NewObject)
+            .upper_triangular_solve(&right)
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_values::<f64>()
+            .unwrap(),
+        &[1., 2.]
+    );
+    let row = Axis::with_integer_indices("equation", -1..=1).unwrap();
+    let column = Axis::with_labels("unknown", ["x", "y"]).unwrap();
+    let operator = Matrix::from_initializer(
+        row.clone(),
+        column,
+        input::native_values(vec![1_f64, 0., 0., 1., 1., 1.]),
+    )
+    .unwrap();
+    let right = Vector::from_initializer(row, input::native_values(vec![1_f64, 2., 3.])).unwrap();
+    let solution = (&operator)
+        .write_result_to(NewObject)
+        .least_squares(&right)
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    for (actual, expected) in solution
+        .observe()
+        .unwrap()
+        .native_values::<f64>()
+        .unwrap()
+        .iter()
+        .zip([1., 2.])
+    {
+        assert!((actual - expected).abs() < 1e-12);
+    }
+    let factor = (&operator)
+        .write_result_to(NewObject)
+        .qr_factorization()
+        .unwrap();
+    let solution = (&factor)
+        .write_result_to(NewObject)
+        .least_squares(&right)
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    for (actual, expected) in solution
+        .observe()
+        .unwrap()
+        .native_values::<f64>()
+        .unwrap()
+        .iter()
+        .zip([1., 2.])
+    {
+        assert!((actual - expected).abs() < 1e-12);
+    }
+    let factor = factor.initialize(&context).unwrap();
+    let right = right.initialize(&context).unwrap();
+    let solution = (&factor)
+        .write_result_to(NewObject)
+        .least_squares(&right)
+        .unwrap();
+    for (actual, expected) in solution
+        .observe()
+        .unwrap()
+        .native_values::<f64>()
+        .unwrap()
+        .iter()
+        .zip([1., 2.])
+    {
+        assert!((actual - expected).abs() < 1e-12);
+    }
+}
+
+#[test]
+fn empty_and_singular_vector_systems_report_precise_dispositions() {
+    let context = ExecutionContext::cpu().unwrap();
+    let row = Axis::with_length("equation", 0).unwrap();
+    let operator = Matrix::from_initializer(
+        row.clone(),
+        Axis::with_length("unknown", 3).unwrap(),
+        input::native_values(Vec::<f64>::new()),
+    )
+    .unwrap();
+    let right = Vector::from_initializer(row, input::native_values(Vec::<f64>::new())).unwrap();
+    let solution = (&operator)
+        .write_result_to(NewObject)
+        .least_squares(&right)
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    assert_eq!(
+        solution.observe().unwrap().native_values::<f64>().unwrap(),
+        &[0.; 3]
+    );
+    let row = Axis::with_length("equation", 2).unwrap();
+    let operator = Matrix::from_initializer(
+        row.clone(),
+        row.renamed("unknown").unwrap(),
+        input::native_values(vec![1_f64, 2., 2., 4.]),
+    )
+    .unwrap()
+    .initialize(&context)
+    .unwrap();
+    let right = Vector::from_initializer(row.clone(), input::native_values(vec![3_f64, 6.]))
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    let failure = operator
+        .write_result_to(NewObject)
+        .linear_solve(&right)
+        .err()
+        .unwrap();
+    assert_eq!(failure.error().kind(), ErrorKind::Domain);
+    let recovered = failure.into_source();
+    assert_eq!(
+        recovered.observe().unwrap().native_values::<f64>().unwrap(),
+        &[1., 2., 2., 4.]
+    );
+    let narrow = Vector::from_initializer(row, input::native_values(vec![3_f32, 6.]))
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    assert_eq!(
+        (&recovered)
+            .write_result_to(NewObject)
+            .linear_solve(&narrow)
+            .err()
+            .unwrap()
+            .kind(),
+        ErrorKind::Representation
+    );
+}

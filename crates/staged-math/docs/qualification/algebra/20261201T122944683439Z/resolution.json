@@ -1,0 +1,6 @@
+{
+  "failure": "consumer test used nonexistent initialization::identity instead of initialization::identity_matrix",
+  "affected": "new factor first-binding consumer test; compilation stopped before numerical execution",
+  "resolution": "corrected constructor name; focused factor_ownership suite passed 4 tests",
+  "original_report_preserved": true
+}

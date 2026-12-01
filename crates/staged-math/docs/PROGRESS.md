@@ -10,6 +10,14 @@ approved optional internal nalgebra 0.35.0 CPU dependency is now enabled only by
 `algorithms`; default scalar use retains its independent dependency graph.
 The current work adds:
 
+- Direct, triangular, positive-definite and retained-factor solves now accept
+  Vector and Matrix right-hand sides through the same method names. Static RHS
+  roles return Vector or Matrix without dummy column axes. Public generic RHS
+  bounds expose no backend types. Supplies and consuming forms preserve original
+  bindings and recover source/factor owners on failure. Factor recipes accept
+  late precision requirements; factor/spectral extraction also supports consuming
+  and supplied storage. The existing numerical kernels and diagnostics remain shared.
+
 - Mathematical point access and explicit local axis renaming/reindexing, shared
   across Tensor/Matrix/Vector definitions, observations and ready owners. Reindexed
   aliases preserve original storage coordinates and constraints. Gram products
@@ -138,6 +146,14 @@ asset verification. Its [device checkpoint](qualification/algebra-gpu/20261201T1
 passes both real-device tests, including coherent direct point observation and
 writes at f32/f64. New-operation performance and the complete tutorial remain
 unfinished; these reports establish only their stated correctness/integration scope.
+
+The [vector/factor checkpoint](qualification/algebra/20261201T123015699279Z/report.json)
+passes 171 CPU/documentation cases, strict feature/layer checks and all 19 frozen
+assets. The initial stopped run is retained with its resolution: a new consumer
+test used the wrong identity-constructor name and was corrected before the passing
+run. Closed incremental-cache cleanup reclaimed 1,925,054,464 filesystem bytes.
+This change adds CPU algorithm coverage; the preceding actual-device checkpoint
+remains GPU evidence for its separate supported operations.
 
 Checkpoint cleanup reclaimed 3.19 GiB of disposable incremental cache and about
 4.5 GB of test debug sections. Archived sources/results, all 19 frozen baseline
