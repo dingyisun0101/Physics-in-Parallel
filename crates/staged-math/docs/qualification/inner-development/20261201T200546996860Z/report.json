@@ -1,0 +1,7 @@
+{
+  "scope": "development logs and capped execution records; immutable-source integrated qualification follows",
+  "logs": [
+    "staged-inner-fast-tests.log",
+    "staged-inner-precision-tests.log"
+  ]
+}

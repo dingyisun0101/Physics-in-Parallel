@@ -55,8 +55,8 @@ Source SHA-256: `83b674e985ef39ef20dccb77b7ed7873d75cd016cb2f87751340ef1a4f9a037
 | [`sqrt`:542](../src/math/tensor/universal.rs#L542) | semantic | square_root | `native_unary.rs`. Principal branch, explicit admissible codomain; negative Real input errors unless explicitly embedded in Complex. |
 | [`transpose`:547](../src/math/tensor/universal.rs#L547) | mapped | Matrix::transpose / hermitian_transpose; general Tensor axis_permutation and conjugation | `ranked_destinations.rs`.  |
 | [`hermitian_transpose`:553](../src/math/tensor/universal.rs#L553) | mapped | Matrix::transpose / hermitian_transpose; general Tensor axis_permutation and conjugation | `ranked_destinations.rs`.  |
-| [`dot`:593](../src/math/tensor/universal.rs#L593) | partial | Vector bilinear_inner_product / hermitian_inner_product; explicit Tensor contraction | `algebra.rs`. Arbitrary-order Hermitian full contraction still needs conjugation composition; no implicit flattening API. |
-| [`hermitian_dot`:609](../src/math/tensor/universal.rs#L609) | partial | Vector bilinear_inner_product / hermitian_inner_product; explicit Tensor contraction | `algebra.rs`. Arbitrary-order Hermitian full contraction still needs conjugation composition; no implicit flattening API. |
+| [`dot`:593](../src/math/tensor/universal.rs#L593) | mapped | Tensor / Vector bilinear_inner_product and hermitian_inner_product | `tensor_inner_products.rs`. Fused logical-order pairing returns Scalar directly; ordered index sets must agree by argument position. |
+| [`hermitian_dot`:609](../src/math/tensor/universal.rs#L609) | mapped | Tensor / Vector bilinear_inner_product and hermitian_inner_product | `tensor_inner_products.rs`. Fused logical-order pairing returns Scalar directly; ordered index sets must agree by argument position. |
 | [`norm_squared_real`:624](../src/math/tensor/universal.rs#L624) | semantic | squared_euclidean_norm / euclidean_norm; Matrix uses Frobenius names | `filling_and_metrics.rs`. The scalar result is Real. Integer-to-Real is an explicit codomain change. |
 | [`norm`:642](../src/math/tensor/universal.rs#L642) | semantic | squared_euclidean_norm / euclidean_norm; Matrix uses Frobenius names | `filling_and_metrics.rs`. The scalar result is Real. Integer-to-Real is an explicit codomain change. |
 | [`cross`:647](../src/math/tensor/universal.rs#L647) | mapped | Vector::cross_product / exterior_product | `ranked_destinations.rs`. Three ordered components for cross product; explicit free-axis names for exterior product. |
@@ -280,7 +280,7 @@ included because their inherited methods remain externally callable.
 
 ## Audit gate
 
-Declarations and aliases: **195**; mapped: 85, partial: 4, pending: 63, semantic: 43.
+Declarations and aliases: **195**; mapped: 87, partial: 2, pending: 63, semantic: 43.
 
 Run `python3 tests/migration/audit_math_surface.py` to check that every current
 declaration and reviewed source hash still matches this map. Updating it requires

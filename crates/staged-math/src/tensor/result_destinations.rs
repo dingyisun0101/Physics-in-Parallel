@@ -93,6 +93,8 @@ result_destinations!(NumericDomain;Vector,VectorState=>Scalar,ScalarState,Scalar
 result_destinations!(NumericDomain;Vector,VectorState=>Scalar,ScalarState,ScalarUpdate;hermitian_inner_product(right:&Vector<D> =>&VectorState<D>));
 result_destinations!(NumericDomain;Matrix,MatrixState=>Scalar,ScalarState,ScalarUpdate;trace());
 result_destinations!(NumericDomain;Tensor,TensorState=>Scalar,ScalarState,ScalarUpdate;summation());
+result_destinations!(NumericDomain;Tensor,TensorState=>Scalar,ScalarState,ScalarUpdate;bilinear_inner_product(right:&Tensor<D> =>&TensorState<D>));
+result_destinations!(NumericDomain;Tensor,TensorState=>Scalar,ScalarState,ScalarUpdate;hermitian_inner_product(right:&Tensor<D> =>&TensorState<D>));
 
 impl<D: NumericDomain> ResultWriter<&Vector<D>, &mut Matrix<D>> {
     /// Defines a wedge-product update using the destination's declared row and column names.

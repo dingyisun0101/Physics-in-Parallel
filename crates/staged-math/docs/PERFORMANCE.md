@@ -1,5 +1,55 @@
 # Mathematical CPU and mixed-mode measurements
 
+## Fused CPU inner products
+
+The [predeclared ledger](../../../tests/staged-math-consumer/inner_product_ledger.json)
+and [current report](qualification/inner-products/20261201T200203773678Z/report.json)
+cover ten contiguous real profiles and 300 samples: f32/f64, 1 to 1,048,576
+entries, six variants, five rotated trials. Inputs are already initialized;
+staged result admission/ownership/drop is timed. Recipe construction, preparation
+and first full initialization are recorded separately. Each result is checked
+exactly against `6 * entries`. PiP, checked/unchecked Vec and pinned nalgebra
+0.35.0 provide independent CPU comparisons; historical frozen producers are not
+rebuilt or executed.
+
+| Precision | Entries | Staged new result | Staged / PiP | Staged / nalgebra |
+| --- | ---: | ---: | ---: | ---: |
+| f32 | 1 | 0.358 µs | 104.3× | 416.6× |
+| f64 | 1 | 0.356 µs | 133.3× | 414.8× |
+| f32 | 4,096 | 1.906 µs | 1.242× | 5.918× |
+| f64 | 4,096 | 1.929 µs | 1.258× | 3.923× |
+| f32 | 1,048,576 | 398.455 µs | 1.003× | 2.867× |
+| f64 | 1,048,576 | 409.392 µs | 0.997× | 1.501× |
+
+The four 262,144/million-entry profiles are within 0.6% of their PiP medians in
+this run. Million-entry supplied destinations take 398.328 µs (f32) and
+412.603 µs (f64). The corresponding staged new-result samples span
+397.708–398.879 µs and 408.164–417.238 µs. The raw report retains all variability,
+setup costs and the native checked comparison. Tiny owner/lifecycle overhead
+remains substantial in relative terms; neither absolute latency nor large-array
+parity removes that gap.
+
+The [initial report](qualification/inner-products/20261201T195335439413Z/report.json)
+is retained: large pairings were about 4× slower than PiP and 3× slower than the
+checked native fold. The qualified candidate moves successful field finite
+checks to the end of the same ordered fold, replaying checked operations only
+to identify a failure. It preserves multiplication and accumulation order,
+including signed-zero/subnormal/cancellation cases. Integers keep per-operation
+overflow checks. No product array is created.
+
+Nalgebra's pinned `base/blas.rs` implementation uses eight accumulators and a
+different reduction order. Its faster results here do not establish equivalence
+to the prescribed single logical fold for arbitrary inputs. The benchmark data
+give exact results for both algorithms; broader numerical/algorithm selection
+remains separate work.
+
+All timing uses one pinned CPU. Build/test scopes enforce the user's
+[resource ceiling](../../../docs/STAGED-MATH-RESOURCE-BUDGET.md); the optimized
+build/measurement peaked at 2.38 GiB RAM. These are bounded warm contiguous Real
+CPU measurements, not performance qualification for sparse/strided/Complex/
+Integer, GPU, multicore, complete initialization, linear algebra or downstream
+scientific applications. All frozen numerical assets stayed unchanged.
+
 ## Native CPU crates
 
 The [native crate run index](qualification/native-crates/latest.json) identifies

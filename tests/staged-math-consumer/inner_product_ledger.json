@@ -1,0 +1,16 @@
+{
+  "format": "staged-math.inner-product-ledger.v1",
+  "representations": ["f32", "f64"],
+  "entries": [1, 16, 4096, 262144, 1048576],
+  "variants": ["vec_unchecked", "vec_checked", "nalgebra", "pip", "staged_new", "staged_supplied"],
+  "trials": 5,
+  "sample_target_ns": 20000000,
+  "maximum_iterations": 1000000,
+  "kernel_threads": 1,
+  "input": "left entries 2; right entries 3; every result exactly 6 * entries in both precisions",
+  "timed": "warm bilinear pairing over already initialized operands; staged result ownership/admission/drop is included; supplied destinations retain fixed bindings",
+  "setup": "record recipe construction, full pairing preparation and first initialization separately; native container construction and observation excluded from warm samples",
+  "comparison": "PiP and native unchecked folds expose policy cost; checked Vec validates every product and partial sum with finite native inputs; nalgebra is the pinned established CPU reference",
+  "excluded": "sparse, strided, complex, integer, GPU, multicore and full initialization performance; no universal parity claim",
+  "gate": "report absolute times, relative medians and raw variability; preserve failures and do not change numerical reference assets"
+}

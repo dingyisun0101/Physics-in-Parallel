@@ -39,31 +39,19 @@ super::ranked_operations::ranked_operations!(Vector, VectorState, VectorUpdate);
 impl<D: crate::domain::NumericDomain> crate::ResultWriter<&Vector<D>, crate::NewObject> {
     /// Contracts components without conjugation, in declared component order.
     pub fn bilinear_inner_product(self, right: &Vector<D>) -> Result<crate::scalar::Scalar<D>> {
-        let result = super::algebra::contraction(
-            self.source.as_tensor(),
-            right.as_tensor(),
-            [(
-                self.source.component_axis().name(),
-                right.component_axis().name(),
-            )],
-            false,
-            [] as [(&str, &str); 0],
-        )?;
-        Ok(crate::scalar::Scalar::from_definition(result.definition))
+        crate::ResultWriter {
+            source: self.source.as_tensor(),
+            destination: crate::NewObject,
+        }
+        .bilinear_inner_product(right.as_tensor())
     }
     /// Contracts the conjugated left components against right components.
     pub fn hermitian_inner_product(self, right: &Vector<D>) -> Result<crate::scalar::Scalar<D>> {
-        let result = super::algebra::contraction(
-            self.source.as_tensor(),
-            right.as_tensor(),
-            [(
-                self.source.component_axis().name(),
-                right.component_axis().name(),
-            )],
-            true,
-            [] as [(&str, &str); 0],
-        )?;
-        Ok(crate::scalar::Scalar::from_definition(result.definition))
+        crate::ResultWriter {
+            source: self.source.as_tensor(),
+            destination: crate::NewObject,
+        }
+        .hermitian_inner_product(right.as_tensor())
     }
     /// Computes the oriented three-component cross product in declared component order.
     pub fn cross_product(self, right: &Vector<D>) -> Result<Vector<D>> {

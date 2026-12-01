@@ -86,7 +86,8 @@ def main():
                        CARGO_TARGET_DIR=str(ROOT / "target/staged-build"))
     paths = [ROOT / "Cargo.toml", ROOT / "Cargo.lock"]
     paths.extend(ROOT / path for path in [
-        "docs/STAGED-MATH-PIP-API-MAP.md", "tests/migration/audit_math_surface.py",
+        "docs/STAGED-MATH-PIP-API-MAP.md", "docs/STAGED-MATH-RESOURCE-BUDGET.md",
+        "tests/migration/audit_math_surface.py",
         "src/math/tensor/universal.rs", "src/math/tensor/universal_matrix.rs",
         "src/math/tensor/universal_vector_list.rs", "src/math/tensor/rank_2/matrix/generic.rs",
         "src/math/tensor/rank_2/matrix/structured.rs", "src/math/tensor/rank_n/dense_rand.rs",
@@ -106,6 +107,7 @@ def main():
     commands = [
         ("format", cargo + ["fmt", "-p", "staged-compute", "-p", "staged-math", "-p", "staged-math-consumer", "--check"], None),
         ("clippy", cargo + ["clippy", "--offline", "-p", "staged-math-consumer", "--features", "algorithms,serde,sparse", "--all-targets", "--", "-D", "warnings"], None),
+        ("inner-product-benchmark-clippy", cargo + ["clippy", "--offline", "-p", "staged-math-consumer", "--features", "native-crates,serde", "--example", "inner_product_performance", "--", "-D", "warnings"], None),
         ("algorithm-definitions-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "algorithms", "--", "-D", "warnings"], None),
         ("sparse-definitions-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "sparse", "--", "-D", "warnings"], None),
         ("deferred-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "deferred", "--", "-D", "warnings"], None),

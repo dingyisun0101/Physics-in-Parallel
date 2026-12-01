@@ -48,7 +48,7 @@ group("abs", "semantic", "absolute_value; Complex uses an explicit Real codomain
 group("norm_squared", "semantic", "entrywise squared_magnitude", "squared_magnitude.rs", "This old name describes entrywise squares, not a reduced norm; Complex results are Real.")
 group("sqrt", "semantic", "square_root", "native_unary.rs", "Principal branch, explicit admissible codomain; negative Real input errors unless explicitly embedded in Complex.")
 group("transpose hermitian_transpose", "mapped", "Matrix::transpose / hermitian_transpose; general Tensor axis_permutation and conjugation", "ranked_destinations.rs")
-group("dot hermitian_dot", "partial", "Vector bilinear_inner_product / hermitian_inner_product; explicit Tensor contraction", "algebra.rs", "Arbitrary-order Hermitian full contraction still needs conjugation composition; no implicit flattening API.")
+group("dot hermitian_dot", "mapped", "Tensor / Vector bilinear_inner_product and hermitian_inner_product", "tensor_inner_products.rs", "Fused logical-order pairing returns Scalar directly; ordered index sets must agree by argument position.")
 group("norm_squared_real norm", "semantic", "squared_euclidean_norm / euclidean_norm; Matrix uses Frobenius names", "filling_and_metrics.rs", "The scalar result is Real. Integer-to-Real is an explicit codomain change.")
 group("cross wedge", "mapped", "Vector::cross_product / exterior_product", "ranked_destinations.rs", "Three ordered components for cross product; explicit free-axis names for exterior product.")
 group("matmul matmul_into", "mapped", "matrix_multiplication or explicit named-axis contraction", "ranked_destinations.rs", "A supplied destination keeps its own storage; every output is checked before publication.")

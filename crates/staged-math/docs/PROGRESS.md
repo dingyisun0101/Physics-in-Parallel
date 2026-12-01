@@ -5,10 +5,32 @@ not completion of the [full plan](../../../docs/STAGED-MATH-IMPLEMENTATION.md).
 
 ## Active completion round
 
+The fused inner-product checkpoint passes [236 CPU/documentation cases](qualification/algebra/20261201T200645534175Z/report.json),
+including 56 runnable documentation cases, strict Clippy, independent feature and
+layer checks, the finite API-map audit and verification of all 19 frozen assets.
+A supplementary CUDA-enabled strict Clippy run and CPU-only mode test pass;
+this checkpoint launches no GPU work under the resource ceiling. Kernel CPU/RAM
+limits were verified before each job; the full CPU gate peaked at 6.66 GiB, with
+no memory-limit or OOM events. Sources stayed unchanged throughout qualification.
+The [bounded inner-product comparison](PERFORMANCE.md#fused-cpu-inner-products)
+places four large real profiles within 0.6% of PiP medians; tiny lifecycle costs
+and faster nalgebra reductions remain explicit limitations. This qualifies this
+operation group, not the full math milestone or downstream applications.
+
 The full math milestone and complete public tutorial remain in progress. The
 approved optional internal nalgebra 0.35.0 CPU dependency is now enabled only by
 `algorithms`; default scalar use retains its independent dependency graph.
 The current work adds:
+
+- Fused complete bilinear and Hermitian inner products over Tensor of any order,
+  with Vector sharing the same primitive. The result is Scalar, with explicit
+  new/supplied/consuming/retained destinations. Native contiguous loops avoid
+  numerical index decoding and product arrays; strided/sparse inputs retain
+  logical-order traversal. Integer execution checks every product and partial
+  sum; field execution checks the completed fold and replays checked operations
+  on failure to identify its first mathematical coordinate. The
+  [pairing tutorial](INNER-PRODUCTS.md) describes precision, empty and ownership
+  rules; integrated qualification is recorded above.
 
 - Representation-deferred arithmetic progression recipes for Tensor/Vector/Matrix,
   composed through the existing `InitializerRecipe` contract. The result follows
@@ -319,6 +341,12 @@ compiler machinery through narrow interfaces. Tensor-specific ownership remains
 limited to the tensor module.
 
 ## Remaining work
+
+The continuing task now runs heavy jobs sequentially within the user's
+[30% resource ceiling](../../../docs/STAGED-MATH-RESOURCE-BUDGET.md). The wrapper
+verifies actual kernel CPU/memory caps, records peaks and never retries uncapped.
+Current inner-product performance evidence covers one pinned CPU; new GPU
+performance or stress runs are excluded from this capped checkpoint.
 
 The [finite legacy API map](../../../docs/STAGED-MATH-PIP-API-MAP.md) now assigns
 an individual row to each audited facade method, inherited structured-matrix

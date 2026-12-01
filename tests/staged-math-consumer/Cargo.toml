@@ -48,3 +48,7 @@ required-features = ["performance", "cuda"]
 name = "native_crates_performance"
 required-features = ["native-crates"]
 
+[[example]]
+name = "inner_product_performance"
+required-features = ["native-crates", "serde"]
+

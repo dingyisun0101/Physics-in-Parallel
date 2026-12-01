@@ -3,9 +3,7 @@ use super::{MatrixState, TensorState, VectorState};
 use crate::{
     Error, ErrorKind, NewObject, Result, ResultWriter,
     domain::{FieldDomain, NumericDomain, Real},
-    preparation::{
-        AxisMetric, MetricPrimitive, Normalization, ProductPrimitive, TracePrimitive, VectorProduct,
-    },
+    preparation::{AxisMetric, MetricPrimitive, Normalization, TracePrimitive, VectorProduct},
 };
 fn real_component(representation: &'static str) -> &'static str {
     if representation == "f64"
@@ -172,21 +170,7 @@ impl<D: NumericDomain> ResultWriter<&VectorState<D>, NewObject> {
         right: &VectorState<D>,
         conjugate_left: bool,
     ) -> Result<crate::scalar::ScalarState<D>> {
-        crate::domain::compatible_axes(self.source.axes(), right.axes())?;
-        self.source
-            .tensor
-            .derived_with(
-                &right.tensor,
-                Vec::new(),
-                ProductPrimitive {
-                    native: crate::tensor::product_provider(),
-                    left: vec![0],
-                    right: vec![0],
-                    contracted: vec![self.source.component_axis().len()],
-                    conjugate_left,
-                },
-            )?
-            .into_scalar()
+        super::inner_product::initialized(&self.source.tensor, &right.tensor, conjugate_left)
     }
     /// Computes the oriented three-component cross product in the unchanged domain.
     pub fn cross_product(self, right: &VectorState<D>) -> Result<VectorState<D>> {

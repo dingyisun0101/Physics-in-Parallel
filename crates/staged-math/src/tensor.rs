@@ -3,6 +3,7 @@
 #![doc = include_str!("../docs/CONTAINER-PROOFS.md")]
 #![doc = include_str!("../docs/SPARSE-STORAGE.md")]
 #![doc = include_str!("../docs/FILLING-AND-METRICS.md")]
+#![doc = include_str!("../docs/INNER-PRODUCTS.md")]
 mod access;
 mod algebra;
 mod assignment;
@@ -16,6 +17,7 @@ mod encoding;
 mod entries;
 mod generated;
 mod initialization;
+mod inner_product;
 mod matrix;
 #[cfg(feature = "algorithms")]
 mod native_product;

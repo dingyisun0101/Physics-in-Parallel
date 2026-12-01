@@ -1,0 +1,7 @@
+{
+  "scope": "CUDA compilation/strict Clippy plus CPU-mode check only; no device work launched under resource limit",
+  "strict_clippy_passed": true,
+  "cpu_mode_test_passed": 1,
+  "source_report": "report.json",
+  "resource_limits": "supplementary-cuda-cpu-resource-limits.json"
+}
