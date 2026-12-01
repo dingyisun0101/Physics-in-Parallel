@@ -2,7 +2,9 @@
 mod arithmetic;
 mod frontend;
 mod mapping;
-pub(crate) use frontend::{binary_method, definition_copies, unary_method};
+pub(crate) use frontend::{
+    binary_method, consuming_unary, definition_copies, ready_unary_method, unary_method,
+};
 pub(crate) use mapping::host_mappings;
 mod definition;
 mod embedding;

@@ -49,6 +49,13 @@ impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> {
     }
 }
 
+/// Native constants already have their component precision selected by their type.
+macro_rules! imaginary_unit {($($component:ty),*)=>{$(impl ScalarValue<super::ComplexValue<$component>> {
+    /// Constructs the positive imaginary unit directly in this native component precision.
+    pub fn imaginary_unit()->Self {Self::from_validated(super::ComplexValue::new(0.0,1.0))}
+})*};}
+imaginary_unit!(f32, f64);
+
 impl<R: Representation, P: NonFinitePolicy, Destination> crate::WriteResultTo<Destination>
     for ScalarValue<R, P>
 {

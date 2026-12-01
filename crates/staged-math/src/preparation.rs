@@ -1,8 +1,10 @@
 //! Shared first-binding compiler and lifecycle, independent of public math layers.
 mod allocation;
 mod arithmetic;
+mod constants;
 #[cfg(feature = "algorithms")]
 pub(crate) use allocation::host_allocation;
+pub(crate) use constants::{CartesianComponents, ImaginaryUnit};
 mod metric;
 pub(crate) use metric::MetricPrimitive;
 #[cfg(feature = "tensor")]

@@ -1,4 +1,17 @@
 mod consuming;
+crate::object::unary_method!(
+    Tensor,
+    TensorUpdate,
+    crate::domain::OrderedNumericDomain,
+    squared_magnitude,
+    SquaredMagnitude,
+    "Defines entrywise unchanged-domain squared magnitude for Integer and Real."
+);
+crate::object::consuming_unary!(
+    Tensor,
+    crate::domain::OrderedNumericDomain,
+    squared_magnitude
+);
 crate::object::embedding_grammar!(Tensor;
     tensor_addition=>Addition:NumericDomain,
     tensor_subtraction=>Subtraction:NumericDomain,

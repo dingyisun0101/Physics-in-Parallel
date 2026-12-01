@@ -187,6 +187,8 @@ impl Primitive for UnaryPrimitive {
     ) -> Option<crate::scalar::IntegerBounds> {
         match self.0 {
             Unary::Negation => inputs[0]?.negation(),
+            Unary::AbsoluteValue => inputs[0]?.absolute_value(),
+            Unary::SquaredMagnitude => inputs[0]?.squared_magnitude(),
             Unary::Conjugation => inputs[0],
             _ => None,
         }
@@ -211,6 +213,7 @@ impl Primitive for UnaryPrimitive {
                 Unary::Truncation => unary::<R, { Unary::Truncation as u8 }>(output),
                 Unary::NearestInteger => unary::<R, { Unary::NearestInteger as u8 }>(output),
                 Unary::LogicalNegation => unary::<R, { Unary::LogicalNegation as u8 }>(output),
+                Unary::SquaredMagnitude => unary::<R, { Unary::SquaredMagnitude as u8 }>(output),
             }
         )
     }
@@ -263,6 +266,8 @@ fn unary_entry<R: Element, const OP: u8>(value: R) -> Result<R> {
         value.truncation()
     } else if OP == Unary::NearestInteger as u8 {
         value.nearest_integer()
+    } else if OP == Unary::SquaredMagnitude as u8 {
+        value.multiplication(value)
     } else {
         value.logical_negation()
     }

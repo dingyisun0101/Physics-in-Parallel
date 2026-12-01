@@ -68,6 +68,7 @@ macro_rules! ranked_operations {
         super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::NumericDomain] D; negation());
         super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::NumericDomain] D; conjugation());
         super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::OrderedNumericDomain] D; absolute_value());
+        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::OrderedNumericDomain] D; squared_magnitude());
         super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::FieldDomain] D; square_root());
         super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::FieldDomain] D; euclidean_normalization());
         super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Integer; floor_division(right:&$object<crate::domain::Integer> => &$state<crate::domain::Integer>; &right.tensor));

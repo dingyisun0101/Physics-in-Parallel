@@ -144,3 +144,26 @@ fn explicit_native_codomain_operations_keep_the_component_precision() {
     assert_eq!(failure.error().kind(), ErrorKind::Overflow);
     assert_eq!(failure.into_source(), largest);
 }
+
+#[test]
+fn unchanged_domain_squared_magnitude_checks_every_ordered_native_width() {
+    macro_rules! check {($($kind:ty),*)=>{$(
+        let mut value=ScalarValue::try_from_native(3 as $kind).unwrap();
+        let mut supplied=ScalarValue::try_from_native(0 as $kind).unwrap();
+        (&value).write_result_to(&mut supplied).squared_magnitude().unwrap();
+        assert_eq!(supplied.native_value(),9 as $kind);
+        (&mut value).write_result_to(ThisObject).squared_magnitude().unwrap();
+        assert_eq!(value.native_value(),9 as $kind);
+        assert_eq!(value.write_result_to(NewObject).squared_magnitude().unwrap().native_value(),81 as $kind);
+    )*};}
+    check!(
+        i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize, f32, f64
+    );
+    let maximum = ScalarValue::try_from_native(255_u8).unwrap();
+    let failure = maximum
+        .write_result_to(NewObject)
+        .squared_magnitude()
+        .unwrap_err();
+    assert_eq!(failure.error().kind(), ErrorKind::Overflow);
+    assert_eq!(failure.into_source().native_value(), 255);
+}

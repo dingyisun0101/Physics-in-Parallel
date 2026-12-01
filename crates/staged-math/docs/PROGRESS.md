@@ -10,6 +10,13 @@ approved optional internal nalgebra 0.35.0 CPU dependency is now enabled only by
 `algorithms`; default scalar use retains its independent dependency graph.
 The current work adds:
 
+- Exact textual scalar sources and precision-unresolved Complex Cartesian/imaginary
+  initialization. Cartesian components share width before execution and are copied
+  directly, preserving both signed zeros and branch cuts. Same-domain squared
+  magnitude now spans native/scalar/tensor/ranked Integer and Real operations.
+  Proven integer squared/absolute-value intervals participate in first binding;
+  an unbound 0–20 source and its squares therefore select u16 together.
+
 - Direct, triangular, positive-definite and retained-factor solves now accept
   Vector and Matrix right-hand sides through the same method names. Static RHS
   roles return Vector or Matrix without dummy column axes. Public generic RHS
@@ -154,6 +161,15 @@ test used the wrong identity-constructor name and was corrected before the passi
 run. Closed incremental-cache cleanup reclaimed 1,925,054,464 filesystem bytes.
 This change adds CPU algorithm coverage; the preceding actual-device checkpoint
 remains GPU evidence for its separate supported operations.
+
+The [scalar-source checkpoint](qualification/algebra/20261201T124647041306Z/report.json)
+passes 182 CPU/documentation cases (including overlapping scalar-only runs), strict
+feature/layer checks and all frozen assets. The corresponding
+[device regression](qualification/algebra-gpu/20261201T130055836380Z/report.json)
+passes both actual f32/f64 GPU consumer tests. Removing only debug symbols from
+16 candidate test executables reclaimed 3,152,666,624 filesystem bytes; every code
+section hash and test listing was preserved. The separate closed incremental
+cleanup reclaimed 1,082,171,392 bytes. Release outputs and references remain intact.
 
 Checkpoint cleanup reclaimed 3.19 GiB of disposable incremental cache and about
 4.5 GB of test debug sections. Archived sources/results, all 19 frozen baseline

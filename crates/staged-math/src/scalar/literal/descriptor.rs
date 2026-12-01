@@ -125,6 +125,18 @@ pub const fn valid_token(text: &str, real: bool) -> bool {
 }
 
 impl Scalar<Real> {
+    /// Retains a validated decimal/scientific token from configuration without parsing through f64.
+    /// Numerical representability is checked when preparation selects the first binding.
+    pub fn from_decimal(text: impl AsRef<str>) -> crate::Result<Self> {
+        let text = text.as_ref();
+        if !valid_token(text, true) {
+            return Err(crate::Error::new(
+                crate::ErrorKind::Domain,
+                "real decimal source requires an unsuffixed finite decimal or scientific token",
+            ));
+        }
+        Ok(Self::token(text))
+    }
     /// Creates a descriptor from validated macro tokens, with no intermediate f64.
     #[doc(hidden)]
     pub fn from_real_token(token: &'static str) -> Self {
@@ -132,6 +144,18 @@ impl Scalar<Real> {
     }
 }
 impl Scalar<Integer> {
+    /// Retains an exact decimal integer from configuration without selecting a machine width.
+    /// Supply lifetime bounds or an explicit representation before standalone initialization.
+    pub fn from_decimal(text: impl AsRef<str>) -> crate::Result<Self> {
+        let text = text.as_ref();
+        if !valid_token(text, false) {
+            return Err(crate::Error::new(
+                crate::ErrorKind::Domain,
+                "integer decimal source requires an unsuffixed decimal integer token",
+            ));
+        }
+        Ok(Self::token(text))
+    }
     /// Creates an exact integer descriptor from validated macro tokens.
     #[doc(hidden)]
     pub fn from_integer_token(token: &'static str) -> Self {

@@ -160,30 +160,36 @@ pub(super) fn bind_with_equalities(
     // pretending those mathematical domains have identical representations.
     let mut precision_parents: Vec<_> = (0..components.len()).collect();
     for (index, instruction) in instructions.iter().enumerate() {
-        if let InstructionKind::Primitive(operation, inputs) = &instruction.kind
-            && let crate::object::BindingRelation::ComponentWidth(operand) = operation.binding()
-        {
-            let source = *inputs.get(operand).ok_or_else(|| {
-                Error::new(
-                    ErrorKind::Domain,
-                    "component-width relationship names a missing operand",
-                )
-            })?;
-            if !matches!(
-                instruction.domain,
-                super::resolve::DomainKind::Real | super::resolve::DomainKind::Complex
-            ) || !matches!(
-                instructions[source].domain,
-                super::resolve::DomainKind::Real | super::resolve::DomainKind::Complex
-            ) {
-                return Err(Error::new(
-                    ErrorKind::Domain,
-                    "component-width relationship requires real or complex mathematical domains",
-                ));
+        if let InstructionKind::Primitive(operation, inputs) = &instruction.kind {
+            let sources = match operation.binding() {
+                crate::object::BindingRelation::ComponentWidth(operand) => {
+                    std::slice::from_ref(inputs.get(operand).ok_or_else(|| {
+                        Error::new(
+                            ErrorKind::Domain,
+                            "component-width relationship names a missing operand",
+                        )
+                    })?)
+                }
+                crate::object::BindingRelation::ComponentWidths => inputs.as_slice(),
+                _ => continue,
+            };
+            for &source in sources {
+                if !matches!(
+                    instruction.domain,
+                    super::resolve::DomainKind::Real | super::resolve::DomainKind::Complex
+                ) || !matches!(
+                    instructions[source].domain,
+                    super::resolve::DomainKind::Real | super::resolve::DomainKind::Complex
+                ) {
+                    return Err(Error::new(
+                        ErrorKind::Domain,
+                        "component-width relationship requires real or complex mathematical domains",
+                    ));
+                }
+                let left = representative(&mut precision_parents, component_for[index]);
+                let right = representative(&mut precision_parents, component_for[source]);
+                precision_parents[left.max(right)] = left.min(right);
             }
-            let left = representative(&mut precision_parents, component_for[index]);
-            let right = representative(&mut precision_parents, component_for[source]);
-            precision_parents[left.max(right)] = left.min(right);
         }
     }
     let mut precision_groups = HashMap::<usize, Vec<usize>>::new();

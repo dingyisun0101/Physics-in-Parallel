@@ -23,4 +23,5 @@ pub(crate) enum UnaryArithmetic {
     Truncation,
     NearestInteger,
     LogicalNegation,
+    SquaredMagnitude,
 }

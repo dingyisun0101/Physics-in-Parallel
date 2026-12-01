@@ -26,6 +26,16 @@ Scalar implementation modules are not extension points:
 use staged_math::scalar::native;
 ```
 
+Squared magnitude preserves the Integer/Real domain. Complex magnitude requires
+an explicit Real destination so it cannot be mistaken for the complex square:
+
+```compile_fail
+use staged_math::{NewObject, WriteResultTo, scalar::{ComplexValue, ScalarValue}};
+let complex_value = ScalarValue::try_from_native(ComplexValue::new(1_f32, 2.0))?;
+let _ambiguous_domain = (&complex_value).write_result_to(NewObject).squared_magnitude()?;
+# Ok::<(), staged_math::Error>(())
+```
+
 Validated kernel proofs are private; consumers cannot skip input checks:
 
 ```compile_fail

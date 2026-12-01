@@ -23,6 +23,21 @@ let _double_precision_ratio = ratio.with_representation::<f64>()?;
 # Ok::<(), staged_math::Error>(())
 ```
 
+Configuration tokens and Cartesian components also remain mathematical
+definitions. Cartesian construction copies components directly when initialized,
+including signed zeros; every component agrees with the selected field width.
+
+```
+use staged_math::{NewObject, WriteResultTo, domain::{Complex, Real}, scalar::{ComplexValue, Scalar}};
+let real_component = Scalar::<Real>::from_decimal("0.125")?;
+let imaginary_component = Scalar::<Real>::from_decimal("-0.0")?;
+let value = Scalar::<Complex>::from_cartesian(&real_component, &imaginary_component)?
+    .with_representation::<ComplexValue<f64>>()?;
+let imaginary_unit = Scalar::<Complex>::imaginary_unit();
+let _rotated = (&value).write_result_to(NewObject).scalar_multiplication(&imaginary_unit)?;
+# Ok::<(), staged_math::Error>(())
+```
+
 An operation requires a conscious result destination:
 
 ```compile_fail

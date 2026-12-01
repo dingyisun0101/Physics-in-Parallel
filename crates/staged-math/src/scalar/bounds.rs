@@ -191,6 +191,27 @@ impl IntegerBounds {
             _ => None,
         }
     }
+    /// Absolute value includes signed minima as nonnegative magnitudes before width selection.
+    #[cfg(feature = "deferred")]
+    pub(crate) fn absolute_value(self) -> Option<Self> {
+        let left = self.minimum.parts().1;
+        let right = self.maximum.parts().1;
+        let crosses_zero =
+            self.minimum <= Endpoint::Nonnegative(0) && self.maximum >= Endpoint::Nonnegative(0);
+        Self::checked(
+            Endpoint::Nonnegative(if crosses_zero { 0 } else { left.min(right) }),
+            Endpoint::Nonnegative(left.max(right)),
+        )
+    }
+    /// Squared magnitude has a nonnegative range, including intervals crossing zero.
+    #[cfg(feature = "deferred")]
+    pub(crate) fn squared_magnitude(self) -> Option<Self> {
+        let absolute = self.absolute_value()?;
+        Self::checked(
+            Endpoint::Nonnegative(absolute.minimum.parts().1.checked_pow(2)?),
+            Endpoint::Nonnegative(absolute.maximum.parts().1.checked_pow(2)?),
+        )
+    }
     /// Negation can change signedness and must be included before width selection.
     #[cfg(feature = "deferred")]
     pub(crate) fn negation(self) -> Option<Self> {

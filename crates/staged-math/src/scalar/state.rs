@@ -12,6 +12,7 @@ use crate::{
     },
 };
 use std::marker::PhantomData;
+mod cartesian;
 mod conversion;
 mod embedding;
 mod magnitude;

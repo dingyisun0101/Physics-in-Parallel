@@ -15,6 +15,8 @@ pub(crate) enum BindingRelation {
     SameRepresentation,
     /// Result uses the real/complex component width of the indicated operand.
     ComponentWidth(usize),
+    /// Every operand and result share component precision while retaining their mathematical domains.
+    ComponentWidths,
     /// An explicit conversion or independent mathematical result has its own binding.
     Independent,
 }

@@ -1,4 +1,10 @@
 //! Executable destination grammar for fixed-binding numerical owners.
+crate::object::ready_unary_method!(
+    ScalarState,
+    crate::domain::OrderedNumericDomain,
+    squared_magnitude,
+    SquaredMagnitude
+);
 use super::ScalarState;
 use crate::{
     NewObject, Result, ResultWriter, ThisObject,

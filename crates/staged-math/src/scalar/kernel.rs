@@ -10,5 +10,6 @@ pub(in crate::scalar) use binary::{
 pub use magnitude::MagnitudeKernel;
 pub(crate) use magnitude::magnitude;
 pub(in crate::scalar) use magnitude::squared_magnitude;
+pub(in crate::scalar) use unary::same_domain_squared_magnitude;
 pub use unary::{AbsoluteValueKernel, SquareRootKernel, ValidatedScalar};
 pub(crate) use unary::{absolute_value, conjugation, negation, square_root};

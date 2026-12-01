@@ -44,6 +44,13 @@ pub(crate) fn absolute_value<R: ScalarAbsoluteValue>(value: R) -> Result<R> {
 pub(crate) fn square_root<R: ScalarSquareRoot>(value: R) -> Result<R> {
     R::square_root_validated(ValidatedScalar::new(value))
 }
+/// The unchanged ordered domain squares directly; signed minima need no prior absolute value.
+#[inline]
+pub(in crate::scalar) fn same_domain_squared_magnitude<R: ScalarAbsoluteValue>(
+    value: R,
+) -> Result<R> {
+    super::multiplication(value, value)
+}
 
 /// Signed minima have no same-width additive inverse.
 macro_rules! signed {($($kind:ty),*)=>{$(impl AbsoluteValueKernel for $kind {

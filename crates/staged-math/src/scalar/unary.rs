@@ -4,6 +4,15 @@ use crate::{NewObject, Result, ResultWriter, ThisObject};
 
 /// Absolute value with unchanged integer or real domain and fixed representation.
 pub trait ScalarAbsoluteValue: ScalarArithmetic + AbsoluteValueKernel {
+    /// Validates raw input and computes squared magnitude in the unchanged ordered domain.
+    fn squared_magnitude(self) -> Result<Self> {
+        self.validate()?;
+        super::kernel::same_domain_squared_magnitude(self)
+    }
+    /// Explicit IEEE same-domain squared magnitude; integer multiplication remains checked.
+    fn ieee_squared_magnitude(self) -> Result<Self> {
+        self.ieee_multiplication(self)
+    }
     /// Validates raw input, then checks that its absolute value is representable.
     fn absolute_value(self) -> Result<Self> {
         self.validate()?;
@@ -128,6 +137,13 @@ unary!(
     absolute_value,
     ieee_absolute_value,
     "Computes same-domain absolute value; unrepresentable signed minima report overflow."
+);
+unary!(
+    ScalarAbsoluteValue,
+    squared_magnitude,
+    same_domain_squared_magnitude,
+    ieee_squared_magnitude,
+    "Computes same-domain squared magnitude with checked result representability."
 );
 unary!(
     ScalarSquareRoot,

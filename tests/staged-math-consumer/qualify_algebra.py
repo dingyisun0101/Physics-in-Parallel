@@ -76,6 +76,7 @@ def main():
         command = cargo + ["test", "--offline", "-p", "staged-math-consumer", "--features", "algorithms,serde", "--test", path.stem, "-j", "2"]
         commands.append((path.stem, command, path.stem))
     commands.append(("scalar-only-cpu", cargo + ["test", "--offline", "-p", "staged-math-consumer", "--no-default-features", "--features", "scalar-cpu", "--test", "scalar_deferred", "-j", "2"], "scalar_deferred"))
+    commands.append(("scalar-only-sources", cargo + ["test", "--offline", "-p", "staged-math-consumer", "--no-default-features", "--features", "scalar-cpu", "--test", "scalar_sources", "-j", "2"], "scalar_sources"))
     commands.append(("serde-definitions-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "serde", "--", "-D", "warnings"], None))
     commands.append(("documentation", cargo + ["test", "--offline", "-p", "staged-math", "--features", "algorithms,cpu,serde", "--doc", "-j", "2"], None))
     results, cleanup, incremental_cleanup = [], [], []

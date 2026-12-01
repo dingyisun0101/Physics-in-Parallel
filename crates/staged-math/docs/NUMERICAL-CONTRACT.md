@@ -39,6 +39,14 @@ that would become zero chooses a viable precision or errors. A hard f32 request
 is never silently changed to f64. Real-to-integer conversion requires integrality
 and range; Complex-to-Real conversion requires zero imaginary component.
 
+Exact decimal source tokens remain text until first binding and parse directly
+into the selected representation. Cartesian Complex construction copies both
+components directly, including signed zeros; every real component must agree
+with the result's component width. Imaginary-unit definitions are unresolved
+until preparation. Squared magnitude preserves the Integer/Real domain;
+Complex magnitude requires an explicitly requested Real result. Proven integer
+absolute-value and squared ranges participate in unbound width selection.
+
 Summation starts at the additive identity and visits entries in declared logical
 axis order, with the last axis varying fastest. Views retain original labels.
 Empty sums return the additive identity in the bound representation. Integer

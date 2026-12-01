@@ -80,6 +80,19 @@ impl<D: NumericDomain> ResultWriter<&Scalar<D>, &mut Scalar<D>> {
 }
 
 use crate::object::{binary_method, definition_copies, unary_method};
+unary_method!(
+    Scalar,
+    ScalarUpdate,
+    crate::domain::OrderedNumericDomain,
+    squared_magnitude,
+    SquaredMagnitude,
+    "Defines unchanged-domain squared magnitude for Integer and Real."
+);
+crate::object::consuming_unary!(
+    Scalar,
+    crate::domain::OrderedNumericDomain,
+    squared_magnitude
+);
 binary_method!(
     Scalar,
     ScalarUpdate,

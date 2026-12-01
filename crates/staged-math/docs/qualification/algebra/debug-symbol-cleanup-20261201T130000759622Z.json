@@ -1,0 +1,103 @@
+{
+  "scope": "debug symbols of candidate test executables only; each executable code section unchanged and test listing verified; no numerical test rerun claimed",
+  "preserved": "all executable code, sources, references, evidence, dependency archives and release outputs",
+  "filesystem_bytes_reclaimed": 3152666624,
+  "files": [
+    {
+      "path": "target/staged-build/debug/deps/domain_embedding-1faedd2787e345c2",
+      "bytes_before": 454560288,
+      "bytes_after": 160586120,
+      "text_sha256": "ec3eeb19de497c247bd286b5a1bbd2abb8fe035ffe3782d9a7bf552f67ae8496"
+    },
+    {
+      "path": "target/staged-build/debug/deps/factor_ownership-71f8fe1b7521c0fd",
+      "bytes_before": 453142688,
+      "bytes_after": 159031528,
+      "text_sha256": "cc1db060637501702440a12b1cc22acbc2818d262c71188032bee8d51230b7b3"
+    },
+    {
+      "path": "target/staged-build/debug/deps/linear_algebra-f427a2b9c246b007",
+      "bytes_before": 451667016,
+      "bytes_after": 159515240,
+      "text_sha256": "78bebb5ec6a73080d557e0f8da7b669fd13f752b98edbbc61731b28a377ca3b6"
+    },
+    {
+      "path": "target/staged-build/debug/deps/native_unary-bff91079033906e1",
+      "bytes_before": 8676240,
+      "bytes_after": 1585632,
+      "text_sha256": "23d03e951e1c02f454009cd39d051529a68743c86b40c7325bf4d7b0129f0b6f"
+    },
+    {
+      "path": "target/staged-build/debug/deps/ranked_destinations-bcd77e0e05bbafd4",
+      "bytes_before": 452767648,
+      "bytes_after": 157777472,
+      "text_sha256": "e51371b10c61878966b3cf152176ee105c94a464b506c2a070c9a58cbacc81d0"
+    },
+    {
+      "path": "target/staged-build/debug/deps/reindex_access-baf23620d381b05d",
+      "bytes_before": 451930736,
+      "bytes_after": 156844560,
+      "text_sha256": "328a6d6ea75550774d120020e32a0a638bd6383ea41bb900975f2caa44ed7998"
+    },
+    {
+      "path": "target/staged-build/debug/deps/squared_magnitude-7f312569f99f7639",
+      "bytes_before": 448812232,
+      "bytes_after": 154958192,
+      "text_sha256": "e30d4e2bc7fc6664c0f3045c2f315249dbf85bb8f892d460253d849ca858ca9f"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_compute-ac8a2f73d1d5accf",
+      "bytes_before": 470288712,
+      "bytes_after": 162011280,
+      "text_sha256": "1bc595fc308840dbe4b3e345aacb561071904160dbbdf3860739e76533929353"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_compute-e595ff5888427327",
+      "bytes_before": 396265536,
+      "bytes_after": 145879904,
+      "text_sha256": "7b3b78becf4b373a6e20f7993607c393c44f0f4dc8c468a922d5e039084c9396"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_math-245acdd0ba8293f7",
+      "bytes_before": 8138016,
+      "bytes_after": 1125168,
+      "text_sha256": "1bab706f1b2ac42a728bbbf9df1b81c32fa6deb77d162c1d67b966df50b253d6"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_math-2a4b1ac7f0a17e55",
+      "bytes_before": 6986432,
+      "bytes_after": 1055944,
+      "text_sha256": "d9939f9388125709e6fccb1b4f5cedda9b122daca9478e42de403ad1fa46dfff"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_math-88ea144d8b4a0e4d",
+      "bytes_before": 285736088,
+      "bytes_after": 70329000,
+      "text_sha256": "3679ef412831f102ed2ed6bba95a20bc50b3157f7e59bb614050cdcd7cbb789d"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_math_consumer-51bf92eec134b867",
+      "bytes_before": 6986656,
+      "bytes_after": 1056016,
+      "text_sha256": "760fa41b39571f9577ec9ec3347debd306475ec196c3a4a7ad0d7e7374571d67"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_math_consumer-82715661f0ec7903",
+      "bytes_before": 6986656,
+      "bytes_after": 1056016,
+      "text_sha256": "9f317962be727f5f2d34446dee4d70fd5e9f6dfcc5478271dabc71b5e98942f7"
+    },
+    {
+      "path": "target/staged-build/debug/deps/strided_views-385a2cfebc8671fb",
+      "bytes_before": 450582720,
+      "bytes_after": 154728304,
+      "text_sha256": "e6f354201d3a0dd3f132cabec2aebc3ff7398250dcdd8de568131b3a778ab332"
+    },
+    {
+      "path": "target/staged-build/debug/deps/vector_systems-71ecb1b1eae0dfb1",
+      "bytes_before": 453077936,
+      "bytes_after": 158697544,
+      "text_sha256": "73f80fd4061c9ea1ee80a083de8ff6cf9d845de2fb82b84485ee4fc97034a683"
+    }
+  ]
+}
