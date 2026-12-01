@@ -1074,11 +1074,14 @@ impl<R: crate::scalar::Representation> ReadValues<'_, R> {
     /// Exposes only a complete identity-order compact borrow to invariant validators.
     /// Selected/permuted subsets retain their ordinary logical traversal.
     #[cfg(all(feature = "tensor", feature = "cpu"))]
-    pub(super) fn canonical_full(&self) -> Option<(crate::object::PackedLayout, &[R])> {
+    pub(crate) fn canonical_full(&self) -> Option<(crate::object::PackedLayout, &[R])> {
         let ReadData::Packed(data) = &self.data else {
             return None;
         };
         if self.layout?.contiguous_range() != Some(0..data.support.logical_len()) {
+            return None;
+        }
+        if data.support.storage().is_reflected() {
             return None;
         }
         Some((data.support, &data.values))

@@ -1222,6 +1222,12 @@
       "fields_and_variants": [],
       "methods": {}
     },
+    "initialization/fn.canonical_entries.html": {
+      "chapter": "3. Definitions, initializers and source data",
+      "declaration": "pub fn canonical_entries<Recipe>( storage: Storage, recipe: Recipe, ) -> CanonicalEntries<Recipe>",
+      "fields_and_variants": [],
+      "methods": {}
+    },
     "initialization/fn.constant.html": {
       "chapter": "3. Definitions, initializers and source data",
       "declaration": "pub fn constant<D: Domain>(value: Scalar<D>) -> Initializer<D>",
@@ -1273,6 +1279,24 @@
         ]
       }
     },
+    "initialization/struct.CanonicalEntries.html": {
+      "chapter": "3. Definitions, initializers and source data",
+      "declaration": "pub struct CanonicalEntries<Recipe> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.clone": [
+          "impl<Recipe: Clone> Clone for CanonicalEntries<Recipe> :: fn clone(&self) -> CanonicalEntries<Recipe>"
+        ],
+        "method.define": [
+          "impl<D, Source> InitializerRecipe<Matrix<D>> for Sourcewhere D: Domain, Source: InitializerRecipe<Tensor<D>>, :: fn define(self, axes: &[Axis]) -> Result<Matrix<D>, Error>",
+          "impl<D, Source> InitializerRecipe<Vector<D>> for Sourcewhere D: Domain, Source: InitializerRecipe<Tensor<D>>, :: fn define(self, axes: &[Axis]) -> Result<Vector<D>, Error>",
+          "impl<D: Domain, Recipe: InitializerRecipe<Tensor<D>>> InitializerRecipe<Tensor<D>> for CanonicalEntries<Recipe> :: fn define(self, axes: &[Axis]) -> Result<Tensor<D>>"
+        ],
+        "method.fmt": [
+          "impl<Recipe: Debug> Debug for CanonicalEntries<Recipe> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ]
+      }
+    },
     "initialization/struct.GeneratedNative.html": {
       "chapter": "3. Definitions, initializers and source data",
       "declaration": "pub struct GeneratedNative<R: Representation, F> { /* private fields */ }",
@@ -1317,6 +1341,12 @@
           " :: fn define(self, axes: &[Axis]) -> Result<Object>"
         ]
       }
+    },
+    "input/constant.COMPACT_ENCODED_OBJECT_SCHEMA_VERSION.html": {
+      "chapter": "9. Observation, sparse traversal and persistence",
+      "declaration": "pub const COMPACT_ENCODED_OBJECT_SCHEMA_VERSION: u32 = 3;",
+      "fields_and_variants": [],
+      "methods": {}
     },
     "input/constant.ENCODED_OBJECT_SCHEMA_VERSION.html": {
       "chapter": "9. Observation, sparse traversal and persistence",
@@ -1475,6 +1505,9 @@
         "method.clone": [
           "impl Clone for EncodedObject :: fn clone(&self) -> EncodedObject"
         ],
+        "method.compact_storage": [
+          "impl EncodedObject :: pub fn compact_storage(&self) -> Option<Storage>"
+        ],
         "method.converted_matrix_definition": [
           "impl EncodedObject :: pub fn converted_matrix_definition<T: Representation>( &self, ) -> Result<Matrix<T::Domain>>"
         ],
@@ -1507,6 +1540,9 @@
         ],
         "method.fmt": [
           "impl Debug for EncodedObject :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.from_compact_parts": [
+          "impl EncodedObject :: pub fn from_compact_parts( storage: Storage, source_representation: SourceRepresentation, byte_order: ByteOrder, axes: impl IntoIterator<Item = Axis>, integer_bounds: Option<IntegerBounds>, bytes: impl Into<Arc<[u8]>>, ) -> Result<Self>"
         ],
         "method.from_parts": [
           "impl EncodedObject :: pub fn from_parts( schema_version: u32, source_representation: SourceRepresentation, byte_order: ByteOrder, axes: impl IntoIterator<Item = Axis>, integer_bounds: Option<IntegerBounds>, bytes: impl Into<Arc<[u8]>>, ) -> Result<Self>"
@@ -5141,14 +5177,16 @@
     },
     "tensor/enum.Storage.html": {
       "chapter": "4. Mathematical indices and borrowed views",
-      "declaration": "pub enum Storage { Dense, Sparse, Diagonal, UpperTriangular, StrictUpperTriangular, LowerTriangular, StrictLowerTriangular, }",
+      "declaration": "pub enum Storage { Dense, Sparse, Diagonal, UpperTriangular, StrictUpperTriangular, LowerTriangular, StrictLowerTriangular, Symmetric, Antisymmetric, }",
       "fields_and_variants": [
+        "variant.Antisymmetric",
         "variant.Dense",
         "variant.Diagonal",
         "variant.LowerTriangular",
         "variant.Sparse",
         "variant.StrictLowerTriangular",
         "variant.StrictUpperTriangular",
+        "variant.Symmetric",
         "variant.UpperTriangular"
       ],
       "methods": {
@@ -5558,6 +5596,7 @@
         ],
         "method.define": [
           "impl<D, Source> InitializerRecipe<Tensor<D>> for Sourcewhere D: Domain, Source: Into<Initializer<D>>, :: fn define(self, axes: &[Axis]) -> Result<Tensor<D>, Error>",
+          "impl<D: Domain, Recipe: InitializerRecipe<Tensor<D>>> InitializerRecipe<Tensor<D>> for CanonicalEntries<Recipe> :: fn define(self, axes: &[Axis]) -> Result<Tensor<D>>",
           "impl<D: NumericDomain> InitializerRecipe<Tensor<D>> for ArithmeticProgression<D> :: fn define(self, axes: &[Axis]) -> Result<Tensor<D>>",
           "impl<R: Representation, F> InitializerRecipe<Tensor<<R as Representation>::Domain>> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Tensor<R::Domain>>",
           "impl<R: Representation> InitializerRecipe<Tensor<<R as Representation>::Domain>> for NativeEntries<R> :: fn define(self, axes: &[Axis]) -> Result<Tensor<R::Domain>>"

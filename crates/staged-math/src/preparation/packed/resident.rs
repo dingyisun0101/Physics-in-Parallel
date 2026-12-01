@@ -1,5 +1,5 @@
 //! Views preserve the original compact support; checked writes cannot alter unselected entries.
-use super::{PackedData, check_background};
+use super::{PackedData, check_background, reflection_failure};
 use crate::preparation::{
     layout::Layout,
     runtime::{Payload, ReadValues},
@@ -79,6 +79,22 @@ impl<R: Representation> PackedValue<R> {
             staged_compute::Error::new(Phase::Observation, "compact storage lock was poisoned")
         })?;
         let mut entries = Vec::new();
+        if self.storage.is_reflected() {
+            entries
+                .try_reserve_exact(layout.len())
+                .map_err(|error| staged_compute::Error::caused_by(Phase::Resource, error))?;
+            entries.extend(
+                layout
+                    .positions()
+                    .enumerate()
+                    .filter(|(_, position)| {
+                        data.support.address(*position).is_some()
+                            || data.support.reflected_position(*position).is_some()
+                    })
+                    .map(|(ordinal, position)| (ordinal, data.get(position))),
+            );
+            return Ok(NativeSnapshot::new_indexed(entries, layout.len()));
+        }
         entries
             .try_reserve_exact(data.values.len().min(layout.len()))
             .map_err(|error| staged_compute::Error::caused_by(Phase::Resource, error))?;
@@ -100,6 +116,7 @@ impl<R: Representation> PackedValue<R> {
         context: &KernelContext<'_>,
         layout: &Layout,
         source: impl Fn() -> I,
+        source_at: impl Fn(usize) -> R,
     ) -> staged_compute::Result<()> {
         if source().len() != layout.len() {
             return Err(staged_compute::Error::new(
@@ -111,7 +128,53 @@ impl<R: Representation> PackedValue<R> {
             staged_compute::Error::new(Phase::Execution, "compact storage lock was poisoned")
         })?;
         for (position, value) in layout.positions().zip(source()) {
-            if data.support.address(position).is_none() {
+            let canonical = data.support.address(position);
+            let reflected = data.support.reflected_position(position);
+            if self.storage.is_reflected() && (canonical.is_some() || reflected.is_some()) {
+                if self.storage == Storage::Antisymmetric {
+                    value.storage_inverse().map_err(|_| {
+                        reflection_failure::<R>(
+                            position,
+                            self.storage,
+                            &self.owner_axes,
+                            "additive inverse does not fit the fixed representation",
+                        )
+                    })?;
+                }
+                let transposed = data.support.transpose_position(position);
+                if transposed != position {
+                    if let Some(other) = layout.ordinal(transposed) {
+                        let other = source_at(other);
+                        let expected = if self.storage == Storage::Antisymmetric {
+                            other.storage_inverse().map_err(|_| {
+                                reflection_failure::<R>(
+                                    position,
+                                    self.storage,
+                                    &self.owner_axes,
+                                    "additive inverse does not fit the fixed representation",
+                                )
+                            })?
+                        } else {
+                            other
+                        };
+                        if !value.same_storage_value(expected) {
+                            return Err(reflection_failure::<R>(
+                                position,
+                                self.storage,
+                                &self.owner_axes,
+                                "write supplies inconsistent reflected entries",
+                            ));
+                        }
+                    } else if !value.same_storage_value(data.get(position)) {
+                        return Err(reflection_failure::<R>(
+                            position,
+                            self.storage,
+                            &self.owner_axes,
+                            "write would change an unselected reflected entry; select both reflected entries",
+                        ));
+                    }
+                }
+            } else if canonical.is_none() {
                 check_background(value, position, self.storage, &self.owner_axes)?;
             }
         }
@@ -128,7 +191,12 @@ impl<R: Representation> PackedValue<R> {
         context: &KernelContext<'_>,
         source: &ReadValues<'_, R>,
     ) -> staged_compute::Result<()> {
-        self.write_values(context, &self.layout, || source.iter())
+        self.write_values(
+            context,
+            &self.layout,
+            || source.iter(),
+            |ordinal| source.get(ordinal),
+        )
     }
     /// Shared alias descriptor; the original support never changes when axes are selected.
     fn with_layout(&self, layout: Layout) -> Box<dyn Payload> {
@@ -149,7 +217,12 @@ impl<R: Representation> PackedValue<R> {
         let values = values
             .native_values::<R>()
             .map_err(crate::preparation::general::failure)?;
-        self.write_values(context, layout, || values.iter().copied())
+        self.write_values(
+            context,
+            layout,
+            || values.iter().copied(),
+            |ordinal| values[ordinal],
+        )
     }
 }
 impl<R: Representation> Payload for PackedValue<R> {

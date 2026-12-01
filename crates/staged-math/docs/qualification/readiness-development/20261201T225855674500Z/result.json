@@ -1,0 +1,23 @@
+{
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "test",
+    "--offline",
+    "-p",
+    "staged-math-consumer",
+    "--features",
+    "serde",
+    "--test",
+    "reflected",
+    "--test",
+    "packed",
+    "--test",
+    "canonical_initializers",
+    "--test",
+    "compact_encoding",
+    "-j",
+    "2"
+  ],
+  "exit_code": 0
+}

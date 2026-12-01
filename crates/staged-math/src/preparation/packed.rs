@@ -8,6 +8,9 @@ use crate::{
     scalar::Representation,
 };
 use staged_compute::{KernelContext, Phase};
+pub(super) mod canonical;
+#[cfg(feature = "cpu")]
+pub(super) mod product;
 #[cfg(feature = "cpu")]
 mod resident;
 #[cfg(feature = "cpu")]
@@ -23,6 +26,19 @@ pub(super) struct PackedData<R> {
 impl<R: Representation> PackedData<R> {
     /// Reads the original owner's logical ordinal without materializing background zeros.
     pub(super) fn get(&self, position: usize) -> R {
+        if let Some(reflected) = self.support.reflected_position(position) {
+            let value = self.values[self
+                .support
+                .address(reflected)
+                .expect("reflected canonical support")];
+            return if self.support.storage() == Storage::Antisymmetric {
+                value
+                    .storage_inverse()
+                    .expect("validated reflected additive inverse")
+            } else {
+                value
+            };
+        }
         self.support
             .address(position)
             .map_or_else(R::storage_default, |address| self.values[address])
@@ -40,16 +56,54 @@ impl<R: Representation> PackedOutput<'_, R> {
     /// Checks support before any mutation of this uncommitted result.
     fn store(&mut self, position: usize, value: R) -> staged_compute::Result<()> {
         if let Some(address) = self.data.support.address(position) {
+            if self.storage == Storage::Antisymmetric {
+                value.storage_inverse().map_err(|error| {
+                    super::general::failure(super::diagnostic::at_local_entry::<R>(
+                        error,
+                        "antisymmetric reflection",
+                        position,
+                        self.axes,
+                    ))
+                })?;
+            }
             if address == self.data.values.len() {
                 self.data.values.push(value);
             } else {
                 self.data.values[address] = value;
             }
             Ok(())
+        } else if self.data.support.reflected_position(position).is_some() {
+            if self.data.get(position).same_storage_value(value) {
+                Ok(())
+            } else {
+                Err(reflection_failure::<R>(
+                    position,
+                    self.storage,
+                    self.axes,
+                    "reflected input disagrees with its canonical entry",
+                ))
+            }
         } else {
             check_background(value, position, self.storage, self.axes)
         }
     }
+}
+/// Structural diagnostics retain the original mathematical coordinate and fixed format.
+pub(super) fn reflection_failure<R: Representation>(
+    position: usize,
+    storage: Storage,
+    axes: &[Axis],
+    message: &str,
+) -> staged_compute::Error {
+    super::general::failure(super::diagnostic::at_local_entry::<R>(
+        crate::Error::new(
+            crate::ErrorKind::Domain,
+            format!("{} storage: {message}", storage.name()),
+        ),
+        "reflected matrix validation",
+        position,
+        axes,
+    ))
 }
 /// Rejects information loss, including a signed zero outside the fixed support.
 pub(super) fn check_background<R: Representation>(

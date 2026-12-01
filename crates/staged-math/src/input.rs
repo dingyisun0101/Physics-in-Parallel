@@ -5,6 +5,8 @@ mod entries;
 pub use entries::{NativeEntries, native_entries};
 mod encoded;
 mod frame;
+#[cfg(feature = "tensor")]
+pub use frame::COMPACT_ENCODED_OBJECT_SCHEMA_VERSION;
 #[cfg(feature = "sparse")]
 pub use frame::SPARSE_ENCODED_OBJECT_SCHEMA_VERSION;
 pub(crate) use frame::encode as encode_object;

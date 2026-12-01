@@ -9,6 +9,8 @@ macro_rules! complex {
         impl super::representation::primitives::sealed::Sealed for ComplexValue<$component> {
             #[cfg(feature="tensor")] fn storage_default()->Self { Self::new(0.0,0.0) }
             #[cfg(feature="tensor")] fn is_storage_default(&self)->bool { self.re.to_bits()==0 && self.im.to_bits()==0 }
+            #[cfg(feature="tensor")] fn storage_inverse(self)->Result<Self> {Ok(Self::new(-self.re,-self.im))}
+            #[cfg(feature="tensor")] fn same_storage_value(self,right:Self)->bool { self.re.to_bits()==right.re.to_bits() && self.im.to_bits()==right.im.to_bits() }
         }
         impl Representation for ComplexValue<$component> {
             type Domain = Complex;

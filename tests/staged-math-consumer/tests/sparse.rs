@@ -763,7 +763,7 @@ fn implicit_sparse_zeros_cannot_evade_integer_lifetime_requirements() {
 
 #[cfg(feature = "algorithms")]
 #[test]
-fn dense_factorizations_and_solves_require_an_explicit_sparse_conversion() {
+fn dense_factorizations_require_conversion_but_sparse_triangular_solves_read_directly() {
     let context = ExecutionContext::cpu().unwrap();
     let matrix = Matrix::<Real>::from_initializer(
         Axis::with_length("row", 2).unwrap(),
@@ -790,15 +790,15 @@ fn dense_factorizations_and_solves_require_an_explicit_sparse_conversion() {
     .unwrap()
     .initialize(&context)
     .unwrap();
+    let direct = (&ready)
+        .write_result_to(NewObject)
+        .lower_triangular_solve(&right)
+        .unwrap();
     assert_eq!(
-        (&ready)
-            .write_result_to(NewObject)
-            .lower_triangular_solve(&right)
-            .err()
-            .unwrap()
-            .kind(),
-        ErrorKind::Unsupported
+        direct.observe().unwrap().native_values::<f32>().unwrap(),
+        &[1., 2.]
     );
+    assert_eq!(ready.storage(), Storage::Sparse);
     let dense = ready.try_clone_with_storage(Storage::Dense).unwrap();
     let solution = (&dense)
         .write_result_to(NewObject)

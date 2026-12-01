@@ -1,0 +1,17 @@
+{
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "test",
+    "--offline",
+    "-p",
+    "staged-math-consumer",
+    "--features",
+    "cpu",
+    "--test",
+    "canonical_initializers",
+    "-j",
+    "2"
+  ],
+  "exit_code": 0
+}

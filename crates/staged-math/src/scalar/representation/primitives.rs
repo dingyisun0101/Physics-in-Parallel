@@ -14,6 +14,16 @@ pub(in crate::scalar) mod sealed {
         /// Signed floating zeros remain explicit entries.
         #[cfg(feature = "tensor")]
         fn is_storage_default(&self) -> bool;
+        /// Checked reflected additive inverse for antisymmetric physical storage.
+        #[cfg(feature = "tensor")]
+        fn storage_inverse(self) -> crate::Result<Self>
+        where
+            Self: Sized;
+        /// Exact native storage equality, preserving signed component zeros.
+        #[cfg(feature = "tensor")]
+        fn same_storage_value(self, right: Self) -> bool
+        where
+            Self: Sized;
     }
 }
 
@@ -140,6 +150,8 @@ macro_rules! integer {
         impl sealed::Sealed for $representation {
             #[cfg(feature="tensor")] fn storage_default()->Self { 0 }
             #[cfg(feature="tensor")] fn is_storage_default(&self)->bool { *self == 0 }
+            #[cfg(feature="tensor")] fn storage_inverse(self)->Result<Self> { overflow((0 as Self).checked_sub(self), "antisymmetric reflection overflows the selected integer representation") }
+            #[cfg(feature="tensor")] fn same_storage_value(self,right:Self)->bool {self==right}
         }
         impl Representation for $representation {
             type Domain = Integer;
@@ -195,6 +207,8 @@ macro_rules! real {
         impl sealed::Sealed for $representation {
             #[cfg(feature="tensor")] fn storage_default()->Self { 0.0 }
             #[cfg(feature="tensor")] fn is_storage_default(&self)->bool { self.to_bits() == 0 }
+            #[cfg(feature="tensor")] fn storage_inverse(self)->Result<Self> {Ok(-self)}
+            #[cfg(feature="tensor")] fn same_storage_value(self,right:Self)->bool {self.to_bits()==right.to_bits()}
         }
         impl Representation for $representation {
             type Domain = Real;
@@ -258,6 +272,21 @@ impl sealed::Sealed for bool {
     #[cfg(feature = "tensor")]
     fn is_storage_default(&self) -> bool {
         !self
+    }
+    #[cfg(feature = "tensor")]
+    fn storage_inverse(self) -> Result<Self> {
+        if self {
+            Err(Error::new(
+                ErrorKind::Domain,
+                "a nonzero Boolean has no additive inverse for antisymmetric storage",
+            ))
+        } else {
+            Ok(false)
+        }
+    }
+    #[cfg(feature = "tensor")]
+    fn same_storage_value(self, right: Self) -> bool {
+        self == right
     }
 }
 impl Representation for bool {

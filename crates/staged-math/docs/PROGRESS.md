@@ -5,6 +5,30 @@ not completion of the [full plan](../../../docs/STAGED-MATH-IMPLEMENTATION.md).
 
 ## Active completion round
 
+The structured-initialization/persistence checkpoint passes [312 CPU/documentation cases](qualification/algebra/20261201T230815658086Z/report.json)
+across 63 commands. Strict Clippy, the 132-export/3,573-signature public audit,
+independent feature/layer checks and all 19 frozen assets pass. Sources stayed
+unchanged during qualification. The verified scope retained eight CPU equivalents
+and 8 GiB RAM; peak memory was 7.00 GiB, with no hard-limit/OOM events. The full
+run reclaimed 4.06 GB of test metadata, following 3.96 GB of focused cleanup.
+The earlier full run's obsolete unsupported sparse-solve assertion and its failure
+remain archived; it was replaced with a direct numerical solve assertion.
+
+All seven compact storage families now share Matrix/Tensor bindings. Canonical
+initializer composition and schema-three deferred compact persistence are
+implemented. Reflected writes validate exact pairs and cannot change an
+unselected mirror. Complex symmetry does not conjugate; invalid antisymmetric
+inverses fail before publication. Structurally bounded products avoid implicit
+zeros, and compact/sparse triangular substitution reads the original operator
+without a dense coefficient copy. Independent references cover all native
+symmetric widths, signed/Boolean inverse failures, selected aliases, both byte
+orders and a million-entry diagonal product/solve. Reflected observations
+currently materialize selected mirrors. This is functional checkpoint evidence;
+representative structured-algebra performance, complete operation/layout support,
+scientific primitives, retained restoration/Workflow and downstream migration
+remain readiness work. No GPU device work was launched.
+
+
 The compact-storage checkpoint passes [301 CPU/documentation cases](qualification/algebra/20261201T221231182049Z/report.json)
 across 59 commands, including 68 combined and 25 scalar-only rustdoc cases
 (feature runs overlap), strict Clippy, the current public-API inventory, feature
@@ -74,8 +98,9 @@ The current work adds:
   matrix borrows receive storage valid for their own role without rebinding the
   source or casting its numbers. The [runnable lesson](PACKED-STORAGE.md) and
   current tutorial/index describe support rules and explicit error cases.
-  Symmetric/antisymmetric formats, canonical-entry initializer composition,
-  compact wire encoding and specialized/fully qualified algebra remain pending.
+  Canonical initializer composition, reflected formats and compact encoding are
+  implemented in the later checkpoint above. Broader algebra/layout/performance
+  qualification remains pending.
   The finite 195-declaration map now has 89 mapped, 7 partial, 56 pending and
   43 semantic rows; the five structured forms remain partial rather than being
   presented as complete inherited API support.

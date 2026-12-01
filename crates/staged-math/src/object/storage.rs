@@ -27,6 +27,12 @@ pub enum Storage {
     /// Stores entries strictly below the diagonal; the diagonal is implicit zero.
     #[cfg(feature = "tensor")]
     StrictLowerTriangular,
+    /// Stores the upper triangle and reflects equal values without conjugation.
+    #[cfg(feature = "tensor")]
+    Symmetric,
+    /// Stores the strict upper triangle; reflection is its checked additive inverse.
+    #[cfg(feature = "tensor")]
+    Antisymmetric,
 }
 impl Storage {
     /// Stable storage name used by binding reports.
@@ -45,6 +51,10 @@ impl Storage {
             Self::LowerTriangular => "lower triangular",
             #[cfg(feature = "tensor")]
             Self::StrictLowerTriangular => "strict lower triangular",
+            #[cfg(feature = "tensor")]
+            Self::Symmetric => "symmetric",
+            #[cfg(feature = "tensor")]
+            Self::Antisymmetric => "antisymmetric",
         }
     }
     /// Distinguishes compact matrix formats before selecting a typed kernel.
@@ -58,8 +68,15 @@ impl Storage {
             | Self::UpperTriangular
             | Self::StrictUpperTriangular
             | Self::LowerTriangular
-            | Self::StrictLowerTriangular => true,
+            | Self::StrictLowerTriangular
+            | Self::Symmetric
+            | Self::Antisymmetric => true,
         }
+    }
+    /// Reflected formats share physical entries across a transposed pair of indices.
+    #[cfg(feature = "tensor")]
+    pub(crate) fn is_reflected(self) -> bool {
+        matches!(self, Self::Symmetric | Self::Antisymmetric)
     }
 }
 /// Independent result storage policy; dtype equality never forces storage equality.

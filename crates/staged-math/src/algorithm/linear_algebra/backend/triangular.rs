@@ -23,14 +23,10 @@ impl Primitive for TriangularSolve {
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],
     ) -> Result<PreparedPrimitive> {
-        if output.storage != crate::object::Storage::Dense
-            || inputs
-                .iter()
-                .any(|input| input.storage != crate::object::Storage::Dense)
-        {
+        if output.storage != crate::object::Storage::Dense {
             return Err(Error::new(
                 ErrorKind::Unsupported,
-                "dense triangular solve requires explicitly dense operands and result storage",
+                "triangular solve produces dense independent solutions; supplied destinations retain their own storage",
             ));
         }
         if inputs.len() != 2
@@ -59,6 +55,12 @@ impl Primitive for TriangularSolve {
 fn lower<R: Field>(output: &ObjectMetadata, upper: bool) -> Result<PreparedPrimitive> {
     let output = output.clone();
     Ok(Box::new(move |context, inputs| {
+        if inputs
+            .iter()
+            .any(|input| input.metadata.storage != crate::object::Storage::Dense)
+        {
+            return compact::<R>(context, inputs, &output, upper);
+        }
         let rows = inputs[0].metadata.axes[0].len();
         let columns = inputs[1]
             .metadata
@@ -138,4 +140,157 @@ fn lower<R: Field>(output: &ObjectMetadata, upper: bool) -> Result<PreparedPrimi
         }
         publish::<R>(context, &output, solution)
     }))
+}
+
+/// Storage-preserving reads perform substitution without an implicit dense operator copy.
+fn compact<R: Field>(
+    context: &KernelContext<'_>,
+    inputs: &[&ResidentValue],
+    output: &ObjectMetadata,
+    upper: bool,
+) -> staged_compute::Result<ResidentStorage> {
+    use crate::object::Storage;
+    let rows = inputs[0].metadata.axes[0].len();
+    let columns = inputs[1]
+        .metadata
+        .axes
+        .get(1)
+        .map_or(1, crate::domain::Axis::len);
+    let coefficients = inputs[0].storage.read::<R>(context)?;
+    let right = inputs[1].storage.read::<R>(context)?;
+    let zero = R::parse_literal("0").map_err(failure)?;
+    #[cfg(feature = "cpu")]
+    let support = coefficients
+        .canonical_full()
+        .map(|(support, _)| support.storage());
+    #[cfg(not(feature = "cpu"))]
+    let support: Option<Storage> = None;
+    let diagonal = support == Some(Storage::Diagonal);
+    let proven = diagonal
+        || if upper {
+            matches!(
+                support,
+                Some(Storage::UpperTriangular | Storage::StrictUpperTriangular)
+            )
+        } else {
+            matches!(
+                support,
+                Some(Storage::LowerTriangular | Storage::StrictLowerTriangular)
+            )
+        };
+    for row in 0..rows {
+        if coefficients.get(row * rows + row) == zero {
+            return Err(failure(crate::preparation::kernel_entry_error::<R>(
+                Error::new(
+                    ErrorKind::Domain,
+                    "singular triangular system: zero diagonal",
+                ),
+                "triangular solve",
+                row * rows + row,
+                &inputs[0].metadata.axes,
+            )));
+        }
+        if !proven {
+            let outside = if upper { 0..row } else { row + 1..rows };
+            for column in outside {
+                if coefficients.get(row * rows + column) != zero {
+                    return Err(failure(crate::preparation::kernel_entry_error::<R>(
+                        Error::new(
+                            ErrorKind::Domain,
+                            "operator has a nonzero value outside its declared triangle",
+                        ),
+                        "triangular solve",
+                        row * rows + column,
+                        &inputs[0].metadata.axes,
+                    )));
+                }
+            }
+        }
+    }
+    ResidentStorage::native::<R>(context, &output.axes, |solution| {
+        solution.resize(rows * columns, zero);
+        for step in 0..rows {
+            let row = if upper { rows - 1 - step } else { step };
+            let start = if diagonal {
+                row
+            } else if upper {
+                row + 1
+            } else {
+                0
+            };
+            let end = if diagonal {
+                row
+            } else if upper {
+                rows
+            } else {
+                row
+            };
+            for column in 0..columns {
+                let mut sum = zero;
+                for component in start..end {
+                    let term = coefficients
+                        .get(row * rows + component)
+                        .multiplication(solution[component * columns + column])
+                        .map_err(failure)?;
+                    sum = sum.checked_addition(term).map_err(failure)?;
+                }
+                let value = right
+                    .get(row * columns + column)
+                    .subtraction(sum)
+                    .and_then(|value| value.division(coefficients.get(row * rows + row)))
+                    .map_err(|error| {
+                        failure(crate::preparation::kernel_entry_error::<R>(
+                            error,
+                            "triangular solve",
+                            row * columns + column,
+                            &output.axes,
+                        ))
+                    })?;
+                solution[row * columns + column] = value;
+            }
+        }
+        // A rowwise scaled backward-error check uses the same logical operator,
+        // including every selected/permuted value, without a dense residual matrix.
+        let tolerance = R::epsilon() * R::dimension(rows.max(1)) * R::dimension(64);
+        for row in 0..rows {
+            let range = if diagonal {
+                row..row + 1
+            } else if upper {
+                row..rows
+            } else {
+                0..row + 1
+            };
+            for column in 0..columns {
+                let mut sum = zero;
+                let mut scale = right.get(row * columns + column).modulus();
+                for component in range.clone() {
+                    let coefficient = coefficients.get(row * rows + component);
+                    let value = solution[component * columns + column];
+                    scale += coefficient.modulus() * value.modulus();
+                    sum = sum
+                        .checked_addition(coefficient.multiplication(value).map_err(failure)?)
+                        .map_err(failure)?;
+                }
+                let residual = sum
+                    .subtraction(right.get(row * columns + column))
+                    .map_err(failure)?
+                    .modulus();
+                if !scale.is_finite()
+                    || !residual.is_finite()
+                    || residual > tolerance.clone() * scale
+                {
+                    return Err(failure(crate::preparation::kernel_entry_error::<R>(
+                        Error::new(
+                            ErrorKind::Inexact,
+                            "triangular solution failed the rowwise scaled residual check",
+                        ),
+                        "triangular solve",
+                        row * columns + column,
+                        &output.axes,
+                    )));
+                }
+            }
+        }
+        Ok(())
+    })
 }

@@ -1,4 +1,4 @@
-# Compact diagonal and triangular matrices
+# Compact structured matrices
 
 Enable `tensor` for definitions and `cpu` for execution. Compact formats need no
 `sparse` feature, additional dependency or worker pool. Select storage with
@@ -12,10 +12,12 @@ Enable `tensor` for definitions and `cpu` for execution. Compact formats need no
 | `Storage::StrictUpperTriangular` | Row position < column position |
 | `Storage::LowerTriangular` | Row position ≥ column position |
 | `Storage::StrictLowerTriangular` | Row position > column position |
+| `Storage::Symmetric` | Upper triangle; transposed entries are equal, without conjugation |
+| `Storage::Antisymmetric` | Strict upper triangle; transposed entries are checked additive inverses |
 
 Positions refer to the declared mathematical order. Signed or categorical labels
 are never compared as allocation offsets. Triangular matrices may be rectangular;
-empty and singleton index sets are valid. Diagonal matrices require the same row
+empty and singleton index sets are valid. Diagonal and reflected matrices require the same row
 and column index sets, with independent local axis names.
 
 Only canonical values occupy the contiguous native payload. Canonical zeros
@@ -48,10 +50,10 @@ assert_eq!(matrix.observe()?.native_values::<f64>()?, &[1.,0.,0.,0.,1.,0.,0.,0.,
 let general = matrix.try_clone_with_storage(Storage::Dense)?;
 assert_eq!(general.storage(), Storage::Dense);
 assert_eq!(matrix.storage(), Storage::Diagonal);
-// Direct compact persistence is pending; an explicit conversion makes the saved format clear.
-let saved = general.encoded_object(input::ByteOrder::LittleEndian)?;
-let restored = saved.tensor_definition::<Real>()?
-    .with_storage(Storage::Diagonal)?.initialize(&context)?;
+// Schema three retains the structure and canonical values directly.
+let saved = matrix.encoded_object(input::ByteOrder::LittleEndian)?;
+assert_eq!(saved.compact_storage(), Some(Storage::Diagonal));
+let restored = saved.tensor_definition::<Real>()?.initialize(&context)?;
 assert_eq!(restored.storage(), Storage::Diagonal);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
@@ -62,16 +64,32 @@ implicit background. Full-owner integer lifetime checks validate canonical entri
 and one witness for the constant background, preserving the first failing
 mathematical coordinate. A million-entry diagonal with bounds `0..=7` therefore
 uses u8 and one million payload bytes, without scanning a trillion zeros.
-Native logical-order inputs and generated initializers
-validate every supplied logical entry; a canonical-entry initializer remains
-pending. An unchanged full-owner `try_clone` copies only canonical values. Casts,
+Native logical-order inputs and generated initializers validate every supplied
+logical entry. Use `initialization::canonical_entries(storage, recipe)` to compose
+an ordinary deferred recipe over only the independent entries. Its nested recipe
+receives one one-based axis named `entry`, in canonical row-then-column order.
+For example, `canonical_entries(Storage::Diagonal,
+initialization::arithmetic_progression(real!(1), real!(1)))` describes a diagonal
+without fixing precision or constructing the implicit background. The adapter
+selects storage, so another `with_storage` call is unnecessary. It accepts the
+same built-ins, native/encoded inputs and custom mathematical recipes as Tensor.
+Wrong cardinalities or noncompact storage are errors. An unchanged full-owner `try_clone` copies only canonical values. Casts,
 most arithmetic and general copies of selected/permuted objects currently visit
 the logical entries, even though their outputs remain compact. Do not infer sparse
 or diagonal algorithmic complexity from compact allocation alone.
 
 Views preserve the original owner's support through selection and permutation.
 A selected write checks the complete input before committing and preserves every
-unselected entry. No implicit mirror write occurs. `permuted_view` creates an
+unselected entry. For reflected formats, a changed off-diagonal value requires
+both reflected positions in the selection. A single-position or row write may
+change its diagonal or leave existing reflected values unchanged; it cannot
+silently mutate the opposite row. Full writes must supply consistent pairs.
+Symmetric Complex values are reflected without conjugation: Hermitian symmetry
+is a different mathematical condition. Antisymmetric values must admit an exact
+additive inverse in their fixed representation. Signed integer minima, nonzero
+unsigned integers and nonzero Booleans fail with a numerical error. Diagonals
+are canonical positive zero; stored and reflected component zeros preserve their
+signs. Native full inputs must supply those exact reflected bits. `permuted_view` creates an
 alias; `axis_permutation` creates an independent result. A copied transpose of an
 upper-triangular matrix cannot retain upper-triangular support unless its values
 also satisfy that support.
@@ -88,16 +106,40 @@ Choose a general result explicitly: on a deferred result use
 in-place destinations retain their own fixed support and reject invalid writes.
 A shape-changing result needs storage valid for its new role. Matrix products
 that preserve triangular support execute through the existing named grammar;
-optimized compact products, solves and broader qualification remain pending.
+Full identity-order diagonal/triangular products and matrix-vector actions bound
+the contracted interval by structural support. Products with a proven compact
+result fill only its canonical positions; a diagonal-by-diagonal product uses
+O(n) work and payload. Other mappings retain the general logical kernel.
+Triangular solves accept compact/sparse operands through native logical reads,
+with no dense coefficient copy. Full diagonal operators use O(n times RHS count)
+substitution and a rowwise scaled backward-error check. Independent solutions
+are dense; supplied destinations retain their own fixed support. General
+factorizations still require an explicit dense source. Broader storage/layout
+and representative performance qualification remains in progress.
 
 `stored_entry_count`, `stored_entries` and `for_each_stored_entry` report selected
 canonical entries in the observation's logical order, including zeros. Point
 observation does not expand the background. A full `native_values` slice explicitly
 creates an independent dense host cache, whose bytes are included in `byte_len`.
-Snapshots never alias resident mutable values. Direct compact encoding reports
-`Unsupported`; conversion to an existing dense/sparse wire format is explicit.
+Snapshots never alias resident mutable values. Reflected-format observations
+currently capture both selected sides as independent indexed values; their
+stored-entry counts and byte sizes describe that observation. This explicit
+observation cost differs from the compact resident payload; kernels continue to
+read the canonical allocation directly. Point observations capture only the
+requested entry.
 
-Symmetric and antisymmetric storage is not implemented in this checkpoint.
-Reflected entries require additional alias and write rules before those formats
-can share this machinery safely. This guide does not claim complete structured
-algebra, persistence, CUDA execution or performance parity.
+`EncodedObject` schema three stores the exact native canonical values and a stable
+compact-format name. `COMPACT_ENCODED_OBJECT_SCHEMA_VERSION`,
+`from_compact_parts` and `compact_storage` describe this contract. Constructors
+and Serde validate structure, labels, version and byte count without decoding
+numerical values. The recorded dtype is a hard source requirement; explicit
+conversion is available through the ordinary converted-definition methods.
+Each initialization creates an independent ready owner. Malformed numerical
+bytes fail at initialization and release partial allocations. Encoding selected
+or permuted values validates their declared resulting structure; incompatible
+views require an explicit compatible storage conversion. Dense schema one and
+indexed sparse schema two retain their own meanings. Files, atomic replacement
+and checkpoint lifecycle remain application policy.
+
+This guide does not claim complete structured algebra, CUDA execution or
+performance parity. The coverage and qualification reports retain those limits.

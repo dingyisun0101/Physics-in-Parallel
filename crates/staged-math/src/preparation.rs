@@ -18,6 +18,8 @@ pub(crate) use progression::ArithmeticProgression;
 mod constants;
 #[cfg(feature = "tensor")]
 mod packed;
+#[cfg(feature = "tensor")]
+pub(crate) use packed::canonical::CanonicalEntries;
 #[cfg(feature = "sparse")]
 mod sparse;
 #[cfg(feature = "algorithms")]

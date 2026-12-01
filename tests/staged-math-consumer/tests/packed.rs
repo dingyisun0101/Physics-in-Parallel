@@ -71,6 +71,28 @@ fn compact_owners_cover_every_native_width_without_casts_or_sparse_dependency() 
                 let observed = ready.observe().unwrap();
                 assert_eq!(observed.stored_entry_count(), count);
                 assert_eq!(observed.native_values::<$r>().unwrap(), values);
+                for order in [input::ByteOrder::LittleEndian, input::ByteOrder::BigEndian] {
+                    let saved = independent.encoded_object(order).unwrap();
+                    assert_eq!(
+                        saved.schema_version(),
+                        input::COMPACT_ENCODED_OBJECT_SCHEMA_VERSION
+                    );
+                    assert_eq!(saved.compact_storage(), Some(format));
+                    assert_eq!(
+                        saved.encoded_bytes().len(),
+                        count * std::mem::size_of::<$r>()
+                    );
+                    let restored = saved
+                        .tensor_definition::<<$r as staged_math::scalar::Representation>::Domain>()
+                        .unwrap()
+                        .initialize(&context)
+                        .unwrap();
+                    assert_eq!(restored.storage(), format);
+                    assert_eq!(
+                        restored.observe().unwrap().native_values::<$r>().unwrap(),
+                        values
+                    );
+                }
                 assert_eq!(observed.stored_entry_count(), count);
                 assert_eq!(ready.try_clone_as::<$r>().unwrap().storage(), format);
                 ready.write_native_values(&[$zero; 9]).unwrap();
@@ -482,12 +504,18 @@ fn explicit_zero_support_does_not_erase_signed_zeros_or_silently_change_persiste
         observation.stored_entries::<f32>().unwrap_err().kind(),
         ErrorKind::Representation
     );
+    let saved = ready
+        .encoded_object(input::ByteOrder::LittleEndian)
+        .unwrap();
+    let restored = saved
+        .tensor_definition::<Real>()
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    assert_eq!(restored.storage(), Storage::Diagonal);
     assert_eq!(
-        ready
-            .encoded_object(input::ByteOrder::LittleEndian)
-            .unwrap_err()
-            .kind(),
-        ErrorKind::Unsupported
+        restored.observe().unwrap().native_values::<f64>().unwrap()[0].to_bits(),
+        (-0_f64).to_bits()
     );
     ready.write_native_values(&[2_f64, 0., 0., 4.]).unwrap();
     assert_eq!(entries[0].native_value().to_bits(), (-0_f64).to_bits());

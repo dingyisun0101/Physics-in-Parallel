@@ -20,10 +20,12 @@ impl PackedLayout {
                 "compact matrix storage requires a two-axis owner; explicitly convert to dense or sparse storage for a different result shape",
             ));
         }
-        if storage == Storage::Diagonal && axes[0].index_set() != axes[1].index_set() {
+        if (storage == Storage::Diagonal || storage.is_reflected())
+            && axes[0].index_set() != axes[1].index_set()
+        {
             return Err(Error::new(
                 ErrorKind::Indices,
-                "diagonal matrix row and column index sets must agree",
+                "diagonal or reflected matrix row and column index sets must agree",
             ));
         }
         let mut layout = Self {
@@ -40,7 +42,6 @@ impl PackedLayout {
         Ok(layout)
     }
     /// Exact canonical cardinality, including stored zero entries.
-    #[cfg(feature = "cpu")]
     pub(crate) fn stored_len(self) -> usize {
         self.stored
     }
@@ -54,6 +55,8 @@ impl PackedLayout {
             Storage::Diagonal | Storage::LowerTriangular => 1,
             Storage::UpperTriangular => self.columns,
             Storage::StrictUpperTriangular | Storage::StrictLowerTriangular => 0,
+            Storage::Antisymmetric => 0,
+            Storage::Symmetric => return None,
             _ => unreachable!("validated compact matrix support"),
         })
     }
@@ -86,14 +89,15 @@ impl PackedLayout {
         (first <= column && column < end).then(|| self.prefix(row) + column - first)
     }
     /// Visits canonical entries without scanning the implicit background.
-    #[cfg(feature = "cpu")]
     pub(crate) fn positions(self) -> impl Iterator<Item = usize> {
         let rows = if self.stored == 0 {
             0
         } else {
             match self.storage {
-                Storage::UpperTriangular => self.rows.min(self.columns),
-                Storage::StrictUpperTriangular => self.rows.min(self.columns.saturating_sub(1)),
+                Storage::UpperTriangular | Storage::Symmetric => self.rows.min(self.columns),
+                Storage::StrictUpperTriangular | Storage::Antisymmetric => {
+                    self.rows.min(self.columns.saturating_sub(1))
+                }
                 _ => self.rows,
             }
         };
@@ -106,8 +110,10 @@ impl PackedLayout {
     fn row_support(self, row: usize) -> (usize, usize) {
         match self.storage {
             Storage::Diagonal => (row, row + 1),
-            Storage::UpperTriangular => (row.min(self.columns), self.columns),
-            Storage::StrictUpperTriangular => ((row + 1).min(self.columns), self.columns),
+            Storage::UpperTriangular | Storage::Symmetric => (row.min(self.columns), self.columns),
+            Storage::StrictUpperTriangular | Storage::Antisymmetric => {
+                ((row + 1).min(self.columns), self.columns)
+            }
             Storage::LowerTriangular => (0, (row + 1).min(self.columns)),
             Storage::StrictLowerTriangular => (0, row.min(self.columns)),
             _ => unreachable!("validated compact matrix storage"),
@@ -118,11 +124,11 @@ impl PackedLayout {
         let row = row as u128;
         let columns = self.columns as u128;
         let count = match self.storage {
-            Storage::UpperTriangular => {
+            Storage::UpperTriangular | Storage::Symmetric => {
                 let active = row.min(columns);
                 active * columns - active * active.saturating_sub(1) / 2
             }
-            Storage::StrictUpperTriangular => {
+            Storage::StrictUpperTriangular | Storage::Antisymmetric => {
                 let active = row.min(columns.saturating_sub(1));
                 active * columns.saturating_sub(1) - active * active.saturating_sub(1) / 2
             }
@@ -138,5 +144,18 @@ impl PackedLayout {
         };
         // The support is a subset of the previously checked logical cardinality.
         count as usize
+    }
+    /// Original logical position of a transposed pair, independent of label magnitudes.
+    pub(crate) fn transpose_position(self, position: usize) -> usize {
+        (position % self.columns) * self.columns + position / self.columns
+    }
+    /// Lower reflected entries share the upper canonical address; diagonals remain distinct.
+    pub(crate) fn reflected_position(self, position: usize) -> Option<usize> {
+        (self.storage.is_reflected() && position / self.columns > position % self.columns)
+            .then(|| self.transpose_position(position))
+    }
+    /// Distinguishes reflection from constant background during bound checks and reads.
+    pub(crate) fn storage(self) -> Storage {
+        self.storage
     }
 }

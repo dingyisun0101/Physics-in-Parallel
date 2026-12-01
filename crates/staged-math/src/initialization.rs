@@ -1,6 +1,10 @@
 //! Mathematical recipes; constructing them never allocates numerical buffers.
 #![doc = include_str!("../docs/INITIALIZATION.md")]
+#[cfg(feature = "tensor")]
+mod canonical;
 mod custom;
+#[cfg(feature = "tensor")]
+pub use canonical::{CanonicalEntries, canonical_entries};
 mod generated;
 pub use generated::{GeneratedNative, generated_native};
 #[cfg(feature = "tensor")]

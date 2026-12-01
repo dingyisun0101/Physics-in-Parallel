@@ -133,3 +133,30 @@ Raw file inputs follow the same deferred lifecycle. `input::EncodedInput` and
 recorded source representation is required information, not an implicit cast.
 See the sparse guide for compressed encoding and restoration. Filesystem paths,
 atomic writes and checkpoint policy belong to the application.
+
+## Compact canonical composition
+
+`canonical_entries(storage, recipe)` adapts an ordinary one-axis recipe to a
+compact Matrix or two-axis Tensor. `CanonicalEntries<Recipe>` retains that recipe
+and storage intent; construction and preparation do not fill values. The nested
+recipe receives a one-based `entry` axis with exactly the independent-entry count,
+in row-then-column order. Mathematical recipes keep precision unresolved; native
+inputs retain their existing representation. The outer object selects it once.
+
+```rust
+# #[cfg(all(feature="cpu",feature="tensor"))] {
+use staged_math::{domain::Real, execution::ExecutionContext, initialization, real,
+                  tensor::{Axis, Matrix, Storage}};
+let rows = Axis::with_integer_indices("row", -1..=1)?;
+let diagonal = Matrix::<Real>::from_initializer(
+    rows.clone(), rows.renamed("column")?,
+    initialization::canonical_entries(Storage::Diagonal,
+        initialization::arithmetic_progression(real!(1), real!(1))),
+)?.with_representation::<f64>()?.initialize(&ExecutionContext::cpu()?)?;
+assert_eq!(diagonal.observe()?.native_values::<f64>()?, &[1.,0.,0.,0.,2.,0.,0.,0.,3.]);
+# }
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+The adapter rejects noncompact storage, wrong matrix shapes and wrong nested
+cardinalities. Reflected values obey the [structured-storage contract](PACKED-STORAGE.md).

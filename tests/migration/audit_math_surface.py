@@ -106,8 +106,8 @@ def render():
             lines += ["These declarations include methods inherited by the publicly exported structured",
                       "matrix aliases and concrete-backend-only methods retained here for reference.",
                       "Structured representation invariants, canonical-entry filling and preservation",
-                      "are partially implemented for diagonal/triangular storage; symmetric/antisymmetric storage",
-                      "and the complete inherited operation/initializer/performance qualification remain pending.", ""]
+                      "are implemented for all seven compact storage families; the complete inherited",
+                      "operation/layout/performance qualification remains pending.", ""]
         lines += ["| Legacy declaration | Disposition | New meaning | Evidence and remaining difference |",
                   "| --- | --- | --- | --- |"]
         for number, name in declarations(relative):
@@ -128,11 +128,9 @@ def render():
     for number, line in enumerate(text, 1):
         match = re.match(r"pub type (\w+)", line)
         if match:
-            implemented = match[1] not in ["SymmetricMatrix", "AntiSymmetricMatrix"]
-            status = "partial" if implemented else "pending"
+            status = "partial"
             counts[status] = counts.get(status, 0) + 1
-            note = ("Storage::Diagonal / UpperTriangular / StrictUpperTriangular / LowerTriangular / StrictLowerTriangular on the common Matrix API; packed.rs covers all 17 representations, compact allocation, checked writes, views, copies and ordinary products. Canonical-entry initialization, specialized algebra, direct persistence and complete performance qualification remain pending."
-                    if implemented else "Reflected canonical entries require additional alias, initialization and checked-write invariants; not implemented.")
+            note = ("The common Matrix API supplies all seven Storage forms; packed.rs, reflected.rs and canonical_initializers.rs cover native representations, canonical recipe composition, checked whole/selected/retained writes and independent copies. compact_encoding.rs covers schema-three deferred persistence. structured_algebra.rs covers structurally bounded products and direct compact triangular substitution. Complete inherited operation/layout and representative performance qualification remains pending.")
             lines.append(f"| [`{match[1]}`:{number}](../src/math/tensor/{STRUCTURED}#L{number}) | {status} | {note} |")
     random_path, random_text = source(RANDOM)
     trait_start = next(i for i, line in enumerate(random_text) if line.startswith("pub trait TensorRandElement"))

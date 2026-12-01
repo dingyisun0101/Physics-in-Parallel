@@ -144,6 +144,21 @@ fn product<R: Element>(
     Ok(Box::new(move |context, inputs| {
         let a = inputs[0].storage.read::<R>(context)?;
         let b = inputs[1].storage.read::<R>(context)?;
+        #[cfg(feature = "cpu")]
+        if !conjugate
+            && let Some(result) = super::packed::product::try_product(
+                context,
+                &axes,
+                storage,
+                &left,
+                &right,
+                &contraction,
+                &a,
+                &b,
+            )
+        {
+            return result;
+        }
         produce_native!(R, context, storage, &axes, |values| {
             for output in 0..output_len {
                 let mut sum = R::parse_literal("0").map_err(failure)?;

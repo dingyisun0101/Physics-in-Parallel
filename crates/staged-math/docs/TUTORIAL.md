@@ -497,11 +497,11 @@ the coverage ledger.
 
 Compact matrix storage uses the same `Matrix` and two-axis `Tensor` owners.
 `with_storage(Storage::Diagonal)`, `UpperTriangular`, `StrictUpperTriangular`,
-`LowerTriangular` and `StrictLowerTriangular` select canonical support before
+`LowerTriangular`, `StrictLowerTriangular`, `Symmetric` and `Antisymmetric` select canonical support before
 initialization, independently of type. The [compact-storage lesson](PACKED-STORAGE.md)
 explains rectangular shapes, forced zeros, checked writes and explicit general
-results. These formats need `tensor` and `cpu`, without `sparse`. Symmetric and
-antisymmetric formats and direct compact persistence remain pending.
+results, reflected-write rules, canonical recipe composition and direct compact
+persistence. These formats need `tensor` and `cpu`, without `sparse`.
 
 ## 9. Observation, sparse traversal and persistence
 
@@ -527,8 +527,9 @@ source representation, axes, integer requirements and raw bytes in `EncodedObjec
 Its `schema_version`, `source_representation`, `byte_order`, `axes`,
 `integer_bounds`, `encoded_bytes` and `is_sparse` access metadata without decoding.
 `from_parts` / `from_sparse_parts` validate raw records; version constants identify
-dense schema 1 and sparse schema 2. Compact encoding reports an explicit error;
-convert storage before selecting one of these existing formats. `SourceRepresentation::domain_name` and
+dense schema 1, sparse schema 2 and compact matrix schema 3.
+`COMPACT_ENCODED_OBJECT_SCHEMA_VERSION`, `from_compact_parts` and
+`compact_storage` describe the compact contract; canonical bytes remain raw until launch. `SourceRepresentation::domain_name` and
 `element_bytes` interpret source format metadata; pointer widths are explicit.
 `EncodedRepresentation` supplies native `ELEMENT_BYTES`, `encode_element` and
 `decode_element` for approved source types.

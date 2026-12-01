@@ -6,6 +6,8 @@ use crate::{
     scalar::{ComplexValue, IntegerBounds, Representation},
 };
 use std::sync::Arc;
+#[cfg(feature = "tensor")]
+mod compact;
 mod representation;
 pub use representation::SourceRepresentation;
 
@@ -14,24 +16,37 @@ pub const ENCODED_OBJECT_SCHEMA_VERSION: u32 = 1;
 /// Compressed indexed encoding; indices are fixed-width u64 in the declared byte order.
 #[cfg(feature = "sparse")]
 pub const SPARSE_ENCODED_OBJECT_SCHEMA_VERSION: u32 = 2;
+/// Compact matrix encoding; canonical values follow declared row-then-column order.
+#[cfg(feature = "tensor")]
+pub const COMPACT_ENCODED_OBJECT_SCHEMA_VERSION: u32 = 3;
+
+/// Wire layout metadata is checked before retaining a source or decoding values.
+#[derive(Clone)]
+struct FrameFormat {
+    /// Numerical wire version, independently of the package release.
+    schema_version: u32,
+    /// Schema-two records carry an explicit logical ordinal per value.
+    sparse: bool,
+    /// Schema-three support code; validated independently of numerical bytes.
+    compact: Option<String>,
+}
 
 /// Validated source metadata and raw bytes, with no decoded or initialized numerical owner.
 #[derive(Clone)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(try_from = "ObjectWire", into = "ObjectWire"))]
 pub struct EncodedObject {
-    schema_version: u32,
+    format: FrameFormat,
     source_representation: SourceRepresentation,
     byte_order: ByteOrder,
     axes: Arc<[Axis]>,
     integer_bounds: Option<IntegerBounds>,
     bytes: Arc<[u8]>,
-    sparse: bool,
 }
 impl std::fmt::Debug for EncodedObject {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("EncodedObject")
-            .field("schema_version", &self.schema_version)
+            .field("schema_version", &self.format.schema_version)
             .field("source_representation", &self.source_representation)
             .field("axes", &self.axes)
             .field("byte_count", &self.bytes.len())
@@ -49,13 +64,16 @@ impl EncodedObject {
         bytes: impl Into<Arc<[u8]>>,
     ) -> Result<Self> {
         Self::validated_parts(
-            schema_version,
+            FrameFormat {
+                schema_version,
+                sparse: false,
+                compact: None,
+            },
             source_representation,
             byte_order,
             axes,
             integer_bounds,
             bytes,
-            false,
         )
     }
     /// Validates compressed raw entries without decoding their numerical values.
@@ -70,24 +88,31 @@ impl EncodedObject {
         bytes: impl Into<Arc<[u8]>>,
     ) -> Result<Self> {
         Self::validated_parts(
-            SPARSE_ENCODED_OBJECT_SCHEMA_VERSION,
+            FrameFormat {
+                schema_version: SPARSE_ENCODED_OBJECT_SCHEMA_VERSION,
+                sparse: true,
+                compact: None,
+            },
             source_representation,
             byte_order,
             axes,
             integer_bounds,
             bytes,
-            true,
         )
     }
     fn validated_parts(
-        schema_version: u32,
+        format: FrameFormat,
         source_representation: SourceRepresentation,
         byte_order: ByteOrder,
         axes: impl IntoIterator<Item = Axis>,
         integer_bounds: Option<IntegerBounds>,
         bytes: impl Into<Arc<[u8]>>,
-        sparse: bool,
     ) -> Result<Self> {
+        let FrameFormat {
+            schema_version,
+            sparse,
+            ref compact,
+        } = format;
         #[cfg(not(feature = "sparse"))]
         if sparse {
             return Err(Error::new(
@@ -95,8 +120,23 @@ impl EncodedObject {
                 "compressed encoded objects require the sparse feature",
             ));
         }
+        #[cfg(not(feature = "tensor"))]
+        if compact.is_some() {
+            return Err(Error::new(
+                ErrorKind::Unsupported,
+                "compact encoded objects require the tensor feature",
+            ));
+        }
+        if sparse && compact.is_some() {
+            return Err(Error::new(
+                ErrorKind::Domain,
+                "an encoded object cannot be both sparse and compact",
+            ));
+        }
         if schema_version
-            != if sparse {
+            != if compact.is_some() {
+                3
+            } else if sparse {
                 2
             } else {
                 ENCODED_OBJECT_SCHEMA_VERSION
@@ -109,6 +149,13 @@ impl EncodedObject {
         }
         let axes: Arc<[Axis]> = axes.into_iter().collect::<Vec<_>>().into();
         let length = crate::domain::validate_axes(&axes)?;
+        #[cfg(feature = "tensor")]
+        let length = match compact {
+            Some(name) => {
+                crate::object::PackedLayout::new(compact::storage(name)?, &axes)?.stored_len()
+            }
+            None => length,
+        };
         let width = source_representation.element_bytes()?;
         let bytes = bytes.into();
         if sparse {
@@ -157,22 +204,21 @@ impl EncodedObject {
             }
         }
         Ok(Self {
-            schema_version,
+            format,
             source_representation,
             byte_order,
             axes,
             integer_bounds,
             bytes,
-            sparse,
         })
     }
     /// Reports whether numerical bytes use compressed indexed records.
     pub fn is_sparse(&self) -> bool {
-        self.sparse
+        self.format.sparse
     }
     /// Reports the numerical wire schema, independently of the crate version.
     pub fn schema_version(&self) -> u32 {
-        self.schema_version
+        self.format.schema_version
     }
     /// Reports the encoded source type; initialization cannot silently reinterpret it.
     pub fn source_representation(&self) -> SourceRepresentation {
@@ -247,12 +293,28 @@ impl EncodedObject {
         portable_conversion: bool,
     ) -> Result<crate::object::ObjectDefinition<D>> {
         #[cfg(feature = "sparse")]
-        if self.sparse {
+        if self.format.sparse {
             let mut definition = self.source_representation.sparse_definition::<D>(
                 Arc::clone(&self.bytes),
                 self.byte_order,
                 Arc::clone(&self.axes),
                 portable_conversion,
+            )?;
+            definition.integer_bounds = self.integer_bounds;
+            return Ok(definition);
+        }
+        #[cfg(feature = "tensor")]
+        if let Some(name) = &self.format.compact {
+            let storage = compact::storage(name)?;
+            let support = crate::object::PackedLayout::new(storage, &self.axes)?;
+            let entries = crate::object::ObjectDefinition::<D>::new(
+                Arc::from([Axis::with_length("entry", support.stored_len())?]),
+                crate::object::ObjectExpression::Native(self.native_source(portable_conversion)?),
+            )?;
+            let mut definition = crate::object::ObjectDefinition::primitive(
+                Arc::clone(&self.axes),
+                vec![crate::preparation::CapturedObject::new(entries)],
+                crate::preparation::CanonicalEntries(storage),
             )?;
             definition.integer_bounds = self.integer_bounds;
             return Ok(definition);
@@ -298,18 +360,15 @@ pub(crate) fn encode(
     metadata: &crate::preparation::value::ObjectMetadata,
     order: ByteOrder,
 ) -> Result<EncodedObject> {
-    #[cfg(feature = "tensor")]
-    if metadata.storage.is_packed() {
-        return Err(Error::new(
-            ErrorKind::Unsupported,
-            "compact matrix encoding is not implemented; explicitly clone into dense or sparse storage before encoding",
-        ));
-    }
     fn typed<R: EncodedRepresentation>(
         values: &crate::preparation::value::NativeSnapshot,
         metadata: &crate::preparation::value::ObjectMetadata,
         order: ByteOrder,
     ) -> Result<EncodedObject> {
+        #[cfg(feature = "tensor")]
+        if metadata.storage.is_packed() {
+            return compact::encode::<R>(values, metadata, order);
+        }
         #[cfg(feature = "sparse")]
         if let Some((entries, _)) = values.indexed_entries::<R>()? {
             let record = R::ELEMENT_BYTES + 8;
@@ -400,6 +459,8 @@ pub(crate) fn encode(
 struct ObjectWire {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     sparse: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    compact: Option<String>,
     schema_version: u32,
     source_representation: SourceRepresentation,
     byte_order: ByteOrder,
@@ -411,8 +472,9 @@ struct ObjectWire {
 impl From<EncodedObject> for ObjectWire {
     fn from(value: EncodedObject) -> Self {
         Self {
-            sparse: value.sparse,
-            schema_version: value.schema_version,
+            sparse: value.format.sparse,
+            compact: value.format.compact,
+            schema_version: value.format.schema_version,
             source_representation: value.source_representation,
             byte_order: value.byte_order,
             axes: value.axes,
@@ -426,13 +488,16 @@ impl TryFrom<ObjectWire> for EncodedObject {
     type Error = Error;
     fn try_from(value: ObjectWire) -> Result<Self> {
         Self::validated_parts(
-            value.schema_version,
+            FrameFormat {
+                schema_version: value.schema_version,
+                sparse: value.sparse,
+                compact: value.compact,
+            },
             value.source_representation,
             value.byte_order,
             value.axes.iter().cloned(),
             value.integer_bounds,
             value.bytes,
-            value.sparse,
         )
     }
 }
