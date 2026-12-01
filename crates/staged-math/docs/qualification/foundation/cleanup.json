@@ -3,7 +3,7 @@
   "files": [
     {
       "path": "target/staged-build/debug/deps/arithmetic_contract-1add763618c8aba6",
-      "logical_bytes_before": 15229904,
+      "logical_bytes_before": 15232848,
       "logical_bytes_after": 1603456,
       "allocated_bytes_before": 15237120,
       "allocated_bytes_after": 1605632,
@@ -11,39 +11,79 @@
     },
     {
       "path": "target/staged-build/debug/deps/arithmetic_contract-3e248cb41be4ec1b",
-      "logical_bytes_before": 328718744,
+      "logical_bytes_before": 328721688,
       "logical_bytes_after": 71219872,
-      "allocated_bytes_before": 328269824,
+      "allocated_bytes_before": 328273920,
       "allocated_bytes_after": 71225344,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/arithmetic_contract-3f33559aebead607",
-      "logical_bytes_before": 8667008,
+      "logical_bytes_before": 1528520,
       "logical_bytes_after": 1528520,
-      "allocated_bytes_before": 8663040,
+      "allocated_bytes_before": 1531904,
       "allocated_bytes_after": 1531904,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/arithmetic_contract-84a55c9312341835",
-      "logical_bytes_before": 14764208,
+      "logical_bytes_before": 1597336,
       "logical_bytes_after": 1597336,
-      "allocated_bytes_before": 14770176,
+      "allocated_bytes_before": 1597440,
       "allocated_bytes_after": 1597440,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/arithmetic_contract-f56b3fe6a0687158",
-      "logical_bytes_before": 328233736,
+      "logical_bytes_before": 71212464,
       "logical_bytes_after": 71212464,
-      "allocated_bytes_before": 327790592,
+      "allocated_bytes_before": 71217152,
       "allocated_bytes_after": 71217152,
       "test_discovery_after_strip": "pass"
     },
     {
+      "path": "target/staged-build/debug/deps/containers-4f013e78f5833646",
+      "logical_bytes_before": 411133064,
+      "logical_bytes_after": 149925296,
+      "allocated_bytes_before": 410484736,
+      "allocated_bytes_after": 149929984,
+      "test_discovery_after_strip": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/containers-6c9cd6f14eda87e3",
+      "logical_bytes_before": 6986512,
+      "logical_bytes_after": 1055936,
+      "allocated_bytes_before": 6987776,
+      "allocated_bytes_after": 1056768,
+      "test_discovery_after_strip": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/containers-7bf6b93b96e603ef",
+      "logical_bytes_before": 14926840,
+      "logical_bytes_after": 1471584,
+      "allocated_bytes_before": 14934016,
+      "allocated_bytes_after": 1474560,
+      "test_discovery_after_strip": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/containers-7e2201ff1b427690",
+      "logical_bytes_before": 6986512,
+      "logical_bytes_after": 1055936,
+      "allocated_bytes_before": 6987776,
+      "allocated_bytes_after": 1056768,
+      "test_discovery_after_strip": "pass"
+    },
+    {
+      "path": "target/staged-build/debug/deps/containers-85fb72f8804275d5",
+      "logical_bytes_before": 6986512,
+      "logical_bytes_after": 1055936,
+      "allocated_bytes_before": 6987776,
+      "allocated_bytes_after": 1056768,
+      "test_discovery_after_strip": "pass"
+    },
+    {
       "path": "target/staged-build/debug/deps/conversions-446e8355806b1b78",
-      "logical_bytes_before": 14430576,
+      "logical_bytes_before": 14433520,
       "logical_bytes_after": 1307920,
       "allocated_bytes_before": 14438400,
       "allocated_bytes_after": 1310720,
@@ -51,7 +91,7 @@
     },
     {
       "path": "target/staged-build/debug/deps/conversions-49af3da0199b3b5b",
-      "logical_bytes_before": 328024584,
+      "logical_bytes_before": 328027528,
       "logical_bytes_after": 70941512,
       "allocated_bytes_before": 327581696,
       "allocated_bytes_after": 70946816,
@@ -59,41 +99,41 @@
     },
     {
       "path": "target/staged-build/debug/deps/conversions-a5cceac0851c45d4",
-      "logical_bytes_before": 327536704,
+      "logical_bytes_before": 70933688,
       "logical_bytes_after": 70933688,
-      "allocated_bytes_before": 327094272,
+      "allocated_bytes_before": 70938624,
       "allocated_bytes_after": 70938624,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/conversions-ae29470c7f57acc0",
-      "logical_bytes_before": 13959344,
+      "logical_bytes_before": 1301720,
       "logical_bytes_after": 1301720,
-      "allocated_bytes_before": 13963264,
+      "allocated_bytes_before": 1302528,
       "allocated_bytes_after": 1302528,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/conversions-fe875c0fcf563c7d",
-      "logical_bytes_before": 7814664,
+      "logical_bytes_before": 1236040,
       "logical_bytes_after": 1236040,
-      "allocated_bytes_before": 7815168,
+      "allocated_bytes_before": 1236992,
       "allocated_bytes_after": 1236992,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/cpu-3bc5e66ba3e38f75",
-      "logical_bytes_before": 6986312,
+      "logical_bytes_before": 1055872,
       "logical_bytes_after": 1055872,
-      "allocated_bytes_before": 6991872,
+      "allocated_bytes_before": 1056768,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/cpu-614e10368df5e122",
-      "logical_bytes_before": 6986312,
+      "logical_bytes_before": 1055872,
       "logical_bytes_after": 1055872,
-      "allocated_bytes_before": 6987776,
+      "allocated_bytes_before": 1056768,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
@@ -107,31 +147,31 @@
     },
     {
       "path": "target/staged-build/debug/deps/cpu-d0dc46703683d98b",
-      "logical_bytes_before": 410490528,
+      "logical_bytes_before": 410493464,
       "logical_bytes_after": 149723120,
-      "allocated_bytes_before": 409845760,
+      "allocated_bytes_before": 409849856,
       "allocated_bytes_after": 149729280,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/cpu-f5f7ab37945ed732",
-      "logical_bytes_before": 6986312,
+      "logical_bytes_before": 1055872,
       "logical_bytes_after": 1055872,
-      "allocated_bytes_before": 6991872,
+      "allocated_bytes_before": 1056768,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/definitions-7f4fee46be7823d3",
-      "logical_bytes_before": 6986536,
+      "logical_bytes_before": 1055944,
       "logical_bytes_after": 1055944,
-      "allocated_bytes_before": 6987776,
+      "allocated_bytes_before": 1056768,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/definitions-8a6d43c676091eba",
-      "logical_bytes_before": 328418720,
+      "logical_bytes_before": 328421664,
       "logical_bytes_after": 71087720,
       "allocated_bytes_before": 327979008,
       "allocated_bytes_after": 71094272,
@@ -139,15 +179,15 @@
     },
     {
       "path": "target/staged-build/debug/deps/definitions-8f210cde6bc74739",
-      "logical_bytes_before": 6986536,
+      "logical_bytes_before": 1055944,
       "logical_bytes_after": 1055944,
-      "allocated_bytes_before": 6991872,
+      "allocated_bytes_before": 1056768,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/definitions-a647be6b23d9cf35",
-      "logical_bytes_before": 14914664,
+      "logical_bytes_before": 14917616,
       "logical_bytes_after": 1459488,
       "allocated_bytes_before": 14917632,
       "allocated_bytes_after": 1462272,
@@ -155,31 +195,31 @@
     },
     {
       "path": "target/staged-build/debug/deps/definitions-a6fd64ee7b29ce49",
-      "logical_bytes_before": 6986536,
+      "logical_bytes_before": 1055944,
       "logical_bytes_after": 1055944,
-      "allocated_bytes_before": 6991872,
+      "allocated_bytes_before": 1056768,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/diagnostics-18cd34ee082bc096",
-      "logical_bytes_before": 406904576,
+      "logical_bytes_before": 148562768,
       "logical_bytes_after": 148562768,
-      "allocated_bytes_before": 406257664,
+      "allocated_bytes_before": 148570112,
       "allocated_bytes_after": 148570112,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/diagnostics-99076fcf834024a5",
-      "logical_bytes_before": 6986536,
+      "logical_bytes_before": 1055944,
       "logical_bytes_after": 1055944,
-      "allocated_bytes_before": 6991872,
+      "allocated_bytes_before": 1056768,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/diagnostics-9f402f49b8639521",
-      "logical_bytes_before": 408649960,
+      "logical_bytes_before": 408652904,
       "logical_bytes_after": 149169240,
       "allocated_bytes_before": 408002560,
       "allocated_bytes_after": 149176320,
@@ -189,21 +229,21 @@
       "path": "target/staged-build/debug/deps/diagnostics-a6fd9c32e14b856d",
       "logical_bytes_before": 6986536,
       "logical_bytes_after": 1055944,
-      "allocated_bytes_before": 6991872,
-      "allocated_bytes_after": 1056768,
-      "test_discovery_after_strip": "pass"
-    },
-    {
-      "path": "target/staged-build/debug/deps/diagnostics-f0570a5e311586a3",
-      "logical_bytes_before": 6986536,
-      "logical_bytes_after": 1055944,
       "allocated_bytes_before": 6987776,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
     {
+      "path": "target/staged-build/debug/deps/diagnostics-f0570a5e311586a3",
+      "logical_bytes_before": 1055944,
+      "logical_bytes_after": 1055944,
+      "allocated_bytes_before": 1056768,
+      "allocated_bytes_after": 1056768,
+      "test_discovery_after_strip": "pass"
+    },
+    {
       "path": "target/staged-build/debug/deps/native-009583509145d5ee",
-      "logical_bytes_before": 327950664,
+      "logical_bytes_before": 327953600,
       "logical_bytes_after": 70938904,
       "allocated_bytes_before": 327507968,
       "allocated_bytes_after": 70946816,
@@ -211,55 +251,55 @@
     },
     {
       "path": "target/staged-build/debug/deps/native-4c5eef30f8ed86c1",
-      "logical_bytes_before": 327462664,
+      "logical_bytes_before": 70931048,
       "logical_bytes_after": 70931048,
-      "allocated_bytes_before": 327016448,
+      "allocated_bytes_before": 70938624,
       "allocated_bytes_after": 70938624,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/native-736106776857ffae",
-      "logical_bytes_before": 7762280,
+      "logical_bytes_before": 1233264,
       "logical_bytes_after": 1233264,
-      "allocated_bytes_before": 7766016,
+      "allocated_bytes_before": 1236992,
       "allocated_bytes_after": 1236992,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/native-9dd798fb9ec935d2",
-      "logical_bytes_before": 13885496,
+      "logical_bytes_before": 1299496,
       "logical_bytes_after": 1299496,
-      "allocated_bytes_before": 13893632,
+      "allocated_bytes_before": 1302528,
       "allocated_bytes_after": 1302528,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/native-eca8955a8be6a359",
-      "logical_bytes_before": 14356184,
+      "logical_bytes_before": 14359128,
       "logical_bytes_after": 1305400,
-      "allocated_bytes_before": 14360576,
+      "allocated_bytes_before": 14364672,
       "allocated_bytes_after": 1306624,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/policy-26dd7b46ebf02472",
-      "logical_bytes_before": 7466408,
+      "logical_bytes_before": 1090120,
       "logical_bytes_after": 1090120,
-      "allocated_bytes_before": 7467008,
+      "allocated_bytes_before": 1093632,
       "allocated_bytes_after": 1093632,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/policy-45838ed147046d85",
-      "logical_bytes_before": 13610360,
+      "logical_bytes_before": 1155872,
       "logical_bytes_after": 1155872,
-      "allocated_bytes_before": 13615104,
+      "allocated_bytes_before": 1159168,
       "allocated_bytes_after": 1159168,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/policy-4a4b312ee3ab7df2",
-      "logical_bytes_before": 14081712,
+      "logical_bytes_before": 14084656,
       "logical_bytes_after": 1161720,
       "allocated_bytes_before": 14086144,
       "allocated_bytes_after": 1163264,
@@ -267,33 +307,33 @@
     },
     {
       "path": "target/staged-build/debug/deps/policy-b1703a33666ae47a",
-      "logical_bytes_before": 327687456,
+      "logical_bytes_before": 327690400,
       "logical_bytes_after": 70800312,
-      "allocated_bytes_before": 327241728,
+      "allocated_bytes_before": 327245824,
       "allocated_bytes_after": 70807552,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/policy-efeedc3c21b9377e",
-      "logical_bytes_before": 327199464,
+      "logical_bytes_before": 70792456,
       "logical_bytes_after": 70792456,
-      "allocated_bytes_before": 326754304,
+      "allocated_bytes_before": 70799360,
       "allocated_bytes_after": 70799360,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/reductions-5ba2acc1cd68c539",
-      "logical_bytes_before": 6986512,
+      "logical_bytes_before": 1055936,
       "logical_bytes_after": 1055936,
-      "allocated_bytes_before": 6987776,
+      "allocated_bytes_before": 1056768,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/reductions-97618311fc6107c5",
-      "logical_bytes_before": 408684248,
+      "logical_bytes_before": 408687184,
       "logical_bytes_after": 149185080,
-      "allocated_bytes_before": 408035328,
+      "allocated_bytes_before": 408039424,
       "allocated_bytes_after": 149192704,
       "test_discovery_after_strip": "pass"
     },
@@ -301,45 +341,45 @@
       "path": "target/staged-build/debug/deps/reductions-b893dcf4701565a2",
       "logical_bytes_before": 6986512,
       "logical_bytes_after": 1055936,
-      "allocated_bytes_before": 6991872,
+      "allocated_bytes_before": 6987776,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/reductions-cdc64d53486bd8f4",
-      "logical_bytes_before": 6986512,
+      "logical_bytes_before": 1055936,
       "logical_bytes_after": 1055936,
-      "allocated_bytes_before": 6991872,
+      "allocated_bytes_before": 1056768,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/reductions-d329a8ca82757ab5",
-      "logical_bytes_before": 6986512,
+      "logical_bytes_before": 1055936,
       "logical_bytes_after": 1055936,
-      "allocated_bytes_before": 6991872,
+      "allocated_bytes_before": 1056768,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/scalar_deferred-3669b12fc5e1c45b",
-      "logical_bytes_before": 6986640,
+      "logical_bytes_before": 1055976,
       "logical_bytes_after": 1055976,
-      "allocated_bytes_before": 6991872,
+      "allocated_bytes_before": 1056768,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/scalar_deferred-7f7c45479aedc11f",
-      "logical_bytes_before": 407195400,
+      "logical_bytes_before": 148663056,
       "logical_bytes_after": 148663056,
-      "allocated_bytes_before": 406544384,
+      "allocated_bytes_before": 148668416,
       "allocated_bytes_after": 148668416,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/scalar_deferred-b3954af072bd22fb",
-      "logical_bytes_before": 408023848,
+      "logical_bytes_before": 408026784,
       "logical_bytes_after": 148980320,
       "allocated_bytes_before": 407375872,
       "allocated_bytes_after": 148987904,
@@ -347,9 +387,9 @@
     },
     {
       "path": "target/staged-build/debug/deps/scalar_deferred-df9ca45942b27b31",
-      "logical_bytes_before": 6986640,
+      "logical_bytes_before": 1055976,
       "logical_bytes_after": 1055976,
-      "allocated_bytes_before": 6987776,
+      "allocated_bytes_before": 1056768,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
@@ -357,23 +397,23 @@
       "path": "target/staged-build/debug/deps/scalar_deferred-e1ac999e048f4c78",
       "logical_bytes_before": 6986640,
       "logical_bytes_after": 1055976,
-      "allocated_bytes_before": 6991872,
+      "allocated_bytes_before": 6987776,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/staged_math-046bfb97304c12e6",
-      "logical_bytes_before": 6986432,
+      "logical_bytes_before": 1055944,
       "logical_bytes_after": 1055944,
-      "allocated_bytes_before": 6991872,
+      "allocated_bytes_before": 1056768,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/staged_math-3c6616d171499bda",
-      "logical_bytes_before": 285670888,
+      "logical_bytes_before": 70264944,
       "logical_bytes_after": 70264944,
-      "allocated_bytes_before": 285224960,
+      "allocated_bytes_before": 70270976,
       "allocated_bytes_after": 70270976,
       "test_discovery_after_strip": "pass"
     },
@@ -389,15 +429,15 @@
       "path": "target/staged-build/debug/deps/staged_math-a21fe6dbcb8f7f0d",
       "logical_bytes_before": 6986432,
       "logical_bytes_after": 1055944,
-      "allocated_bytes_before": 6991872,
+      "allocated_bytes_before": 6987776,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/staged_math-b1a303eb91062ab4",
-      "logical_bytes_before": 6986432,
+      "logical_bytes_before": 1055944,
       "logical_bytes_after": 1055944,
-      "allocated_bytes_before": 6991872,
+      "allocated_bytes_before": 1056768,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
@@ -405,15 +445,15 @@
       "path": "target/staged-build/debug/deps/staged_math_consumer-03f27665162bb93d",
       "logical_bytes_before": 6986656,
       "logical_bytes_after": 1056016,
-      "allocated_bytes_before": 6991872,
+      "allocated_bytes_before": 6987776,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/staged_math_consumer-13c8a31cfa27f235",
-      "logical_bytes_before": 6986656,
+      "logical_bytes_before": 1056016,
       "logical_bytes_after": 1056016,
-      "allocated_bytes_before": 6987776,
+      "allocated_bytes_before": 1056768,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
@@ -427,21 +467,21 @@
     },
     {
       "path": "target/staged-build/debug/deps/staged_math_consumer-b69aa94622386b93",
-      "logical_bytes_before": 6986656,
+      "logical_bytes_before": 1056016,
       "logical_bytes_after": 1056016,
-      "allocated_bytes_before": 6991872,
+      "allocated_bytes_before": 1056768,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     },
     {
       "path": "target/staged-build/debug/deps/staged_math_consumer-d38a5874c4fdcabc",
-      "logical_bytes_before": 6986656,
+      "logical_bytes_before": 1056016,
       "logical_bytes_after": 1056016,
-      "allocated_bytes_before": 6991872,
+      "allocated_bytes_before": 1056768,
       "allocated_bytes_after": 1056768,
       "test_discovery_after_strip": "pass"
     }
   ],
-  "logical_bytes_reclaimed": 4590778352,
-  "allocated_bytes_reclaimed": 4582002688
+  "logical_bytes_reclaimed": 2940193656,
+  "allocated_bytes_reclaimed": 2934231040
 }

@@ -118,6 +118,46 @@ Range and fixed-index view definitions retain original logical labels and alias
 the source allocation within an initialization. Ready views have actual owner
 borrows; multiple mutable capabilities require a checked disjoint split.
 
+## Vectors and matrices
+
+`Vector` requires one component axis. `Matrix` requires row and column axes in
+that order. Their definitions, prepared plans, ready states and observations
+preserve those invariants and use the same graph, bindings, storage and numerical
+kernels as `Tensor`:
+
+```rust
+use staged_math::{
+    domain::Real, execution::ExecutionContext, initialization, real,
+    tensor::{Axis, Matrix}, NewObject, WriteResultTo,
+};
+
+let row_axis = Axis::with_integer_indices("site", -1..=0)?;
+let column_axis = Axis::with_labels("component", ["x", "y", "z"])?;
+let field = Matrix::<Real>::from_initializer(
+    row_axis, column_axis, initialization::constant(real!(0.25)),
+)?;
+let doubled_field = (&field).write_result_to(NewObject).tensor_addition(&field)?;
+let context = ExecutionContext::cpu()?;
+let state = doubled_field.initialize(&context)?;
+let observed = state.observe()?;
+assert_eq!(observed.row_axis().len(), 2);
+assert_eq!(observed.column_axis().len(), 3);
+assert_eq!(observed.native_values::<f32>()?, &[0.5; 6]);
+# Ok::<(), staged_math::Error>(())
+```
+
+`tensor_addition` preserves the Vector/Matrix wrapper; `summation` returns a
+Scalar. Their other destination forms describe owned future update recipes.
+`Vector::from_tensor(&source)` and `Matrix::from_tensor(&source)` check the order
+and share definition identity without filling/copying values. `as_tensor()`
+explicitly borrows the general interface; `into_tensor()` moves the same owner or
+observation. There is no mutable tensor escape that could replace the wrapper's
+shape. A selection may remove axes, so `view()` explicitly returns the general
+tensor view interface, preserving original labels and allocation.
+
+Matrix products, transposes and vector-specific products remain separate planned
+operations. A ranked wrapper does not advertise those operations by itself.
+
 ## Current coverage and limits
 
 Implemented dense execution covers numerical CPU initialization, constant and

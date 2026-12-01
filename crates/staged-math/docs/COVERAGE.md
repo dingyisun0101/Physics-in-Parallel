@@ -25,6 +25,7 @@ casts between widths or mathematical domains.
 | `tensor_addition` | Integer, Real, Complex | Dense CPU new object, exact ordered index-set compatibility; contiguous and regular view addressing. Other destinations describe owned update recipes only. Range proof or checked per-entry fallback. | `cpu.rs`, `diagnostics.rs`, `TENSOR-PROOFS.md` |
 | `summation` | Integer, Real, Complex | Dense CPU full logical-order fold into a Scalar, new object only; source precision unchanged; strided/empty input and intermediate overflow covered. | `reductions.rs`, `diagnostics.rs` |
 | Range/fixed-index views and selected observation | All supported representations | Dense CPU regular injective mappings. Original signed/integer/component labels retained. Ready ownership borrows and checked disjoint mutable capabilities; no ready write operation yet. | `definitions.rs`, `cpu.rs`, `reductions.rs`, `TENSOR-PROOFS.md` |
+| Vector and Matrix wrappers | All supported representations; numerical operations require NumericDomain | One component axis or row-then-column axes, across definition/prepared/state/observation. Same storage/compiler; addition preserves the wrapper, summation returns Scalar, general views may remove axes. Checked borrowed definition wrapping; consuming tensor access moves existing owners. | `containers.rs`, `CONTAINER-PROOFS.md` |
 
 The external consumer files live under `tests/staged-math-consumer/tests`.
 Qualification runs native, deferred-only, scalar CPU, tensor-definition and
@@ -33,7 +34,7 @@ and dependency checks reject upward imports in shared compiler support and ensur
 scalar-only execution does not require the tensor feature.
 
 Current performance evidence covers scalar addition and contiguous prepared CPU
-addition chains only. Matrix/vector wrappers, other tensor algebra, retained
+addition chains only. Other tensor algebra, retained
 updates, ready writes, tensor casts, encoded persistence and downstream scientific
 cutover remain incomplete. Absence here means unimplemented/unqualified; it must
 not be inferred from a similar native operation or another compute backend.

@@ -110,6 +110,14 @@ and algebraic matrix rank remain distinct concepts. Matrix and vector wrappers
 preserve their invariants and share the container implementation rather than
 copying data through adapters.
 
+The implemented wrappers use `tensor_addition` for compatible entrywise addition
+and preserve Vector/Matrix result types. `summation` returns Scalar. Each has
+its own prepared, ready-state and observation type. `as_tensor()` borrows the
+general interface; `into_tensor()` moves the same owner without copying its
+payload. `from_tensor(&definition)` checks order and shares definition identity.
+General selections can remove axes and therefore return the tensor view interface.
+No mutable tensor escape can replace a ranked object's shape.
+
 The initial recipe family comprises `zeros`, `ones`, `constant`, identity-matrix
 initialization, typed/encoded input, declared coordinate values and explicit
 random distributions. Distribution parameters are mathematical definitions;

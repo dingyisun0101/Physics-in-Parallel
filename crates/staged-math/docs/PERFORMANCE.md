@@ -104,3 +104,46 @@ verified without rerunning measurements:
 ```sh
 python3 tests/staged-math-consumer/verify_evidence.py
 ```
+
+## Ranked container comparison
+
+The [container run index](qualification/container-cpu/latest.json) identifies run
+`20261201T030129809577Z`. All 72 declared cases ran through four variants: PiP,
+Tensor, Vector and Matrix, with nine rotating paired trials per variant. Values
+and arithmetic order match exactly before timing. The staged variants share the
+same immutable typed input and each launch has the same three-array charged
+payload limit. A matrix has one row and `length` columns in this timing corpus;
+asymmetric multirow/strided layouts have separate correctness tests.
+
+All cases pass the existing PiP budget of 1.20× plus 2 µs per launch. Vector and
+Matrix also pass a predeclared wrapper budget of 1.10× Tensor plus 100 ns per
+launch. Source hashes remained unchanged during measurement. No budgets were
+adjusted after measurement; the archived source includes the original case ledger.
+
+Across million-entry cases, median Vector/Tensor ratios range from 0.974 to
+1.031; Matrix/Tensor from 0.984 to 1.026. Across the full corpus the respective
+ranges are 0.962–1.079 and 0.968–1.079. These are measured ratios, not a claim of
+exactly zero elapsed-time overhead or statistical significance. The wrappers are
+transparent one-field owners; they add no storage fields, payload copies or
+numerical loops. Consumer checks cover that layout and unchanged allocation when
+moving a ready wrapper into the general Tensor interface.
+
+For million-entry cases, median wrapper/Tensor ratios were:
+
+| Representation | Vector: one addition | Matrix: one addition | Vector: 64 additions | Matrix: 64 additions |
+| --- | ---: | ---: | ---: | ---: |
+| i8 | 0.983 | 0.999 | 0.999 | 0.997 |
+| u32 | 1.007 | 0.998 | 0.997 | 1.001 |
+| f32 | 0.986 | 0.988 | 1.004 | 1.005 |
+| f64 | 1.031 | 1.026 | 0.999 | 0.999 |
+| Complex f32 | 0.993 | 1.012 | 1.002 | 1.004 |
+| Complex f64 | 1.021 | 1.005 | 1.000 | 1.001 |
+
+The existing tiny-launch gap remains: one-element single-addition Vector and
+Matrix launches take 0.223–0.238 µs, about 5.52–6.21× PiP. This stays visible even
+though absolute allowances pass. Maximum process RSS was 151,372 KiB.
+
+This qualifies contiguous prepared addition initialization through these wrappers,
+not matrix products, retained mutation, GPU or downstream models. Reproduce with
+`python3 tests/staged-math-consumer/container_performance.py`; each run preserves
+its own reports, raw samples, source archive and failures.

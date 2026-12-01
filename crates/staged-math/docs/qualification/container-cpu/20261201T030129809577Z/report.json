@@ -1,0 +1,6233 @@
+{
+  "format": "staged-math.container-cpu-performance.v1",
+  "case_ledger": {
+    "format": "staged-math.container-cpu-cases.v1",
+    "operation": "typed input followed by repeated allocating tensor_addition of the initial input",
+    "representations": [
+      "i8",
+      "u32",
+      "f32",
+      "f64",
+      "complex-f32",
+      "complex-f64"
+    ],
+    "lengths": [
+      1,
+      16,
+      4096,
+      1048576
+    ],
+    "steps": [
+      1,
+      16,
+      64
+    ],
+    "variants": [
+      "pip_dense_allocating",
+      "staged_tensor",
+      "staged_vector",
+      "staged_matrix"
+    ],
+    "samples_per_variant": 9,
+    "trial_order": "rotate the first of all four variants for each paired trial",
+    "threads": 1,
+    "target_element_additions_per_sample": 65536,
+    "comparison_budget": {
+      "pip_maximum_relative_cost": 1.2,
+      "pip_absolute_allowance_ns_per_launch": 2000,
+      "wrapper_maximum_relative_cost": 1.1,
+      "wrapper_absolute_allowance_ns_per_launch": 100,
+      "rationale": "Retain the existing full initialization triage budget against PiP; separately detect wrapper overhead relative to the general Tensor implementation. All failures and relative gaps remain visible. Passing does not establish universal parity."
+    },
+    "memory": "Each staged launch has the same strict charged payload budget of three arrays. The three staged input recipes share one immutable typed source; snapshots and descriptors are separate from charged resident payload.",
+    "layout": "Contiguous Tensor and Vector have one axis; Matrix has one row and length columns, with identical logical value order. Asymmetric multirow and strided cases have separate correctness tests.",
+    "scope": "CPU contiguous addition initialization through ranked public APIs; no matrix products, retained updates, GPU or downstream qualification."
+  },
+  "base_commit": "6db25b3344a2a85b6ac7a426b9556db5901736e1",
+  "command": [
+    "taskset",
+    "-c",
+    "0",
+    "/usr/bin/time",
+    "-v",
+    "-o",
+    "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-container-time.txt",
+    "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/release/examples/container_performance"
+  ],
+  "build_command": [
+    "cargo",
+    "+1.97.0",
+    "build",
+    "--offline",
+    "--release",
+    "-j",
+    "2",
+    "-p",
+    "staged-math-consumer",
+    "--features",
+    "cpu,performance",
+    "--example",
+    "container_performance"
+  ],
+  "exit_code": 0,
+  "affinity": [
+    0
+  ],
+  "cases_expected": 72,
+  "cases_recorded": 72,
+  "all_declared_cases_ran": true,
+  "budget_failures": [],
+  "all_declared_budgets_passed": true,
+  "source_unchanged_during_run": true,
+  "maximum_runtime_rss_kib": 151372,
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)\nbinary: rustc\ncommit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3\ncommit-date: 2026-07-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.97.0\nLLVM version: 22.1.6\n",
+  "cpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           39 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  32\nOn-line CPU(s) list:                     0-31\nVendor ID:                               GenuineIntel\nModel name:                              13th Gen Intel(R) Core(TM) i9-13900KF\nCPU family:                              6\nModel:                                   183\nThread(s) per core:                      2\nCore(s) per socket:                      24\nSocket(s):                               1\nStepping:                                1\nCPU(s) scaling MHz:                      50%\nCPU max MHz:                             5300.0000\nCPU min MHz:                             800.0000\nBogoMIPS:                                5990.40\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb intel_pt sha_ni xsaveopt xsavec xgetbv1 xsaves split_lock_detect user_shstk avx_vnni dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp hwp_pkg_req hfi vnmi umip pku ospke waitpkg gfni vaes vpclmulqdq rdpid movdiri movdir64b fsrm md_clear serialize arch_lbr ibt flush_l1d arch_capabilities\nVirtualization:                          VT-x\nL1d cache:                               896 KiB (24 instances)\nL1i cache:                               1.3 MiB (24 instances)\nL2 cache:                                32 MiB (12 instances)\nL3 cache:                                36 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-31\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Mitigation; Clear Register File\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI BHI_DIS_S\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB before exit to userspace\n",
+  "source_sha256": {
+    "Cargo.lock": "712b39b1d85f0687df5c2f259fb4d819227a648b7362437e903859e5c1a60bd3",
+    "Cargo.toml": "d3532bd69e87d2b02619eacd31424f72c0de6a3975ded72b1ee94695a0151fd7",
+    "crates/staged-math/docs/qualification/container-cpu/cases.json": "73d96c9dcd37fc3eb35d315cefa63a638c14a5fbc2b66d8223fdf27a8287a965",
+    "crates/staged-math/src/destination/writer.rs": "8e47fb5393bb74ea96991fb557d20846848333256810a39159579e20acc34430",
+    "crates/staged-math/src/destination.rs": "01e14eab2dd06d1c70cb76e0cc0a724877ef8e9770f69c583fed0a5dec3e5f41",
+    "crates/staged-math/src/domain/indices/axis.rs": "a33b604d5106bbc57ba53257ab3c3ba5bf1fd037d25360cb140cce8bda4e416c",
+    "crates/staged-math/src/domain/indices/selection.rs": "c97de16360d0c41e1a1f6b7ffd08c2c9e1fef7cfe1db67e0f81c1dfbbc4c89cc",
+    "crates/staged-math/src/domain/indices.rs": "a78e57945cf7fb9656b8c55b12a774e2086e5ce1525ae04718b4bd1ba7764f8b",
+    "crates/staged-math/src/domain/kinds.rs": "d8471711e8c12cd8993129afe06f15b91b940372fc786f2b08881ea0e84d3810",
+    "crates/staged-math/src/domain.rs": "9be773e3bfc41eb3d3794c0e1557f5b0dff292bbd5b3d7fc0865348fc28f5af4",
+    "crates/staged-math/src/error/diagnostic.rs": "4418192e9d38413cf35f9d6729c112d5142778c88502e4ca659d28fe2e59aa49",
+    "crates/staged-math/src/error.rs": "fa61f468aff5bd7111ed6d60da755a3ba09e511c4ff29557f5859f61af15f5b5",
+    "crates/staged-math/src/execution.rs": "33de5fddf35cfb881a88b183fbf3d74a53a8b98efdb96604aa616e165c037efe",
+    "crates/staged-math/src/initialization/recipe.rs": "0bf108806caed407546a27b7fd48295331e821ba28f90ab05d81a619c1e3b182",
+    "crates/staged-math/src/initialization/source.rs": "12985f4a840fa4cd14f7b33f0fb5928918a9bf916cadd60340365079aae0b920",
+    "crates/staged-math/src/initialization.rs": "19817d44c6e57a7cd2d8677aefe58f5460e7451502f432900b9ddaaee9797f25",
+    "crates/staged-math/src/input/native.rs": "2bcef3be51ac46ea0009b1b82f0251e00baa2d82bfc5922a92601e03bba03916",
+    "crates/staged-math/src/input.rs": "5cff89b268a1b3456a4fca4ff9929172e485a5e8e8887c0ba4d68e00a2484803",
+    "crates/staged-math/src/lib.rs": "9bde03aeaebf20adb7ae3513b755e9310b383045a9dc7c9349f5a902c61b1109",
+    "crates/staged-math/src/object/definition.rs": "2f35c15bea0eb4cc5d790a56a5a86c5c05f3961777409b0258c0222a506daf0f",
+    "crates/staged-math/src/object.rs": "df19502a9a6194a9eadd0794e979c5e31612ea2ea5bc56d5408a3224d51aee1b",
+    "crates/staged-math/src/preparation/bounds.rs": "986323ee799d4e8292024e85b2372d063bb7aaf479fc0d9df1dc4ba6a5531a15",
+    "crates/staged-math/src/preparation/compiled.rs": "6ff49a67a456285cd857366da7e6536df22eccb104265c5da87241d23806956f",
+    "crates/staged-math/src/preparation/diagnostic.rs": "edd5378f773444956778e547d726be0c26d55c2150b01f32c2d77ef946055bbc",
+    "crates/staged-math/src/preparation/element.rs": "b2c6aaa835329e6ef23170500495417a0a6ae736474abf09d62750741a2db6f9",
+    "crates/staged-math/src/preparation/layout.rs": "5e4627df3bc439675f7f81afe4b2ab146646d4b8056f8d86f44343468c94800b",
+    "crates/staged-math/src/preparation/plan.rs": "dfeff1aaaa9900bc62e811730ea2257720b389e2b2143d99e9f03d061793de98",
+    "crates/staged-math/src/preparation/runtime.rs": "c619aa89283fda68d4f3fd62a28130d8c9d8af0e097a25ab717accfed750e62a",
+    "crates/staged-math/src/preparation/value.rs": "19b030c749bcc7911413575e6f269fa7029b8ec4826dc19b61778490174907a4",
+    "crates/staged-math/src/preparation.rs": "6fcc505756b83ccd0c302f9640e37d2876b78d15e5a6b09d4d7028dfbcc41a7c",
+    "crates/staged-math/src/scalar/bounds.rs": "2dee38d65ba4cdf53981e8d1674673dde6e563a58ce3c48ca74fbc42c6b52caf",
+    "crates/staged-math/src/scalar/codomain.rs": "c15c7e25edecdb204afc78ef63748de601ebc3e7fa3e381740f1b92a62ba92e7",
+    "crates/staged-math/src/scalar/complex.rs": "6d7540eabcd036285f8b69adfa0b9bb91cbc72266964b14a7916ef7a6fd606d3",
+    "crates/staged-math/src/scalar/conversion/numeric.rs": "735a9476f044d27d7e26701292c8e81d0164ba4aff772e71787f4c5e6f95af88",
+    "crates/staged-math/src/scalar/conversion.rs": "2065afacc2b6d6f2a32509ae8fc6c3b534f44f32754e00cc34fac1a53e8013be",
+    "crates/staged-math/src/scalar/deferred.rs": "8b7ff2d7423b5a4da256b681d12e5e50b545a6f2aa4efd9a6163d9611ac86468",
+    "crates/staged-math/src/scalar/kernel.rs": "43c5b34b695193adb1bf754cb1761bd662afb18f77e9ac273b79c83b5e9bc754",
+    "crates/staged-math/src/scalar/literal/descriptor.rs": "082cc04f4bc4a6381de83f0ca7006ed2b873ed4d2573d712241cafd9c70ce4b2",
+    "crates/staged-math/src/scalar/literal.rs": "23b91b93ee6ee66ddec36633dac24436d36fdfbff2da7c0cea28923e1f8cdb47",
+    "crates/staged-math/src/scalar/native.rs": "1131d271e48ecd66602f0c88f9cd918606c35da01ee616028dae7c46ef4369b4",
+    "crates/staged-math/src/scalar/operations.rs": "9aefaf09e4c1e90bfaa0302be2abd119b16507f557aa3a286489692b700640a0",
+    "crates/staged-math/src/scalar/policy.rs": "e4753f3e5e0c30267f082f9f084daeb6ad88019bac32b0c85c49036846242449",
+    "crates/staged-math/src/scalar/representation/primitives.rs": "d45819c4fb0fa9ad5a76d575eaac64a738544b9c76d5053eca49d17770329dd1",
+    "crates/staged-math/src/scalar/representation.rs": "85747a8dd30d84572ab48d38edb40a66a5341317b027be33bf337d93a2f41aa6",
+    "crates/staged-math/src/scalar/rounding.rs": "d9706cf1c869bb0c04cc05b55fe4ed8ac7c6c7e1f93a1954698079f4cdbada1e",
+    "crates/staged-math/src/scalar/state.rs": "2f087ababd9d44e51a503ec6c6976198099b2c0fdbfd530e4e3199305472edc0",
+    "crates/staged-math/src/scalar.rs": "8a5c34310c6652a33482c0a46c711ba16dc133795cb9262bbc9aca8026d261da",
+    "crates/staged-math/src/tensor/definition.rs": "46b12aa935ec7c78dc2373c13446bff0ee26fcc17cd7ab0f54f49bdb9aa6e96a",
+    "crates/staged-math/src/tensor/matrix.rs": "1ed95548bc0c0f1681b39b5ddf07e83c6b51eb6287f0bd05b59b0ede63306720",
+    "crates/staged-math/src/tensor/prepare.rs": "7ee98369f8ce1698808b2e4b9d542616a7d16dd8c777e9d32bc871bab0be5711",
+    "crates/staged-math/src/tensor/ranked.rs": "5ffb2a84d574bbae9bd6281a8bf1aff6d507ae90d947de116afce50a619d0f15",
+    "crates/staged-math/src/tensor/state.rs": "d9632a69addcf2f8d4372cd23853957ef43a310a93b881d4b850f2d7f54d038e",
+    "crates/staged-math/src/tensor/vector.rs": "16c7247e2cbb4f3f3afed0949e1e35b7e5675d68c4c3e74cfdbdd53d59f30bdb",
+    "crates/staged-math/src/tensor.rs": "ecb3824f663958c36bc95482bbb8c5fe09ea4f6b88f6843979c6e505a7d46b4c",
+    "src/math/io/json.rs": "c0244095e90389b28c97776000a00009761eb9adf03250d7abbd6aa8c7e25fe7",
+    "src/math/io/matrix.rs": "7534bad10fcaca896e9c01c1f0f6c1e0788b48eff9a4e24131455676750a579c",
+    "src/math/io/tensor.rs": "d7c487e8b4ad29e3e168bfa2cc08f9518cdbfd46ebc65dc8a29a972cafefbd1f",
+    "src/math/io/vector_list.rs": "06ca7f211329b9166ea50db1cae9fcb638b33e105465b6aff86ed78ca0bec8aa",
+    "src/math/io.rs": "8158d748f65e475a152057dc771155fbf421774f39af1515db3290608c6eb03f",
+    "src/math/kernels.rs": "92c779eb40e297f750377f147fdeaaad9297a539b009a0e9aa3d03704e5df172",
+    "src/math/labels.rs": "c6e1365ff4e631120c5f6700721c59a888985b9c4797dd66e88568655a5accb9",
+    "src/math/scalar/complex.rs": "5c6e0e8c1a7cce1187741eb664dda71c4ca8d7063634a8a6b204f2e0d942fa35",
+    "src/math/scalar/number.rs": "cc1720419e9d820b123673acde1012ff3fcfd95e906b518f47eca01e8e25a2e9",
+    "src/math/scalar/real.rs": "960a0e3534cc038dd4ecc8679ef4584e9f9c68f063b383c5e502cf1dc7c5c998",
+    "src/math/scalar/real_scalar.rs": "4e057c53af0c462b5c6287f7080a7031863e379dbd1701fd2f39f7f26bd3ea10",
+    "src/math/scalar/requirements.rs": "f747a69e5c859278bdea8be5849a777355638ea4f34534d9b407a79709bc013c",
+    "src/math/scalar/scalar_trait.rs": "07ca70ea525010efd70d109571a18b6f25a3983fd547caeff587f3513f89d80c",
+    "src/math/scalar.rs": "a32b8d3f2b824dd254c5a6606947744ef08a4be37da2b259fc9eac102bf5da3d",
+    "src/math/tensor/rank_2/matrix/generic.rs": "4835038e4e633e8736537af8918c5411530114fbe60bfafe2ad71ea2b0d0c258",
+    "src/math/tensor/rank_2/matrix/matrix_backend_trait.rs": "bbf40949c7e4459c60bc9069fa7a13810e75e0bf6e903834691e03798cab6c95",
+    "src/math/tensor/rank_2/matrix/structured.rs": "326c6c4ac9a66bb0dd3d700bcd510be5df3673c086f9ce4b678eb51fc8c97bb5",
+    "src/math/tensor/rank_2/matrix.rs": "de925d1efdbefe3b0f82178f1656cf1b9bfd191e674bbf85c5ead305306c3187",
+    "src/math/tensor/rank_2/vector_list/generic.rs": "a7dbb560bbfce30af085e46559d862b96268e23732fa1fb5ff1b9583f0efde95",
+    "src/math/tensor/rank_2/vector_list.rs": "d4303b593d97e2396f8a6b5e2c5778cb06b84f5975d6e0eb39c6312718e5bb3f",
+    "src/math/tensor/rank_2.rs": "01ffb230bb0911bb433833a09630208f4fffd6906e6b7a1211a8e3af767efc5f",
+    "src/math/tensor/rank_n/dense.rs": "c69fe8e1351b0d7758b3905c7c6e919ae84d713305576246369a92439a319e3a",
+    "src/math/tensor/rank_n/dense_rand.rs": "d7abdb0610dac737368b217796a7c13fbf0b40a68e01b19b37cd7af5626547c7",
+    "src/math/tensor/rank_n/errors.rs": "89de627a2f8a3bb129fbad6a0c2b0a061b66ce703ba6a40d768e3a8ab49eec17",
+    "src/math/tensor/rank_n/generic.rs": "951cfb054024ef140e392ef9ec70703f9b25f24797624f6a66bbf94be3823948",
+    "src/math/tensor/rank_n/layout.rs": "e8a319b683127179e6a7a593d7ee715a99f8980a315cd8c88aaa24a3dd320ab5",
+    "src/math/tensor/rank_n/ops.rs": "3498123ad30745d0f6e0e711d354cf4f118e38f3fcf0b97ee3e43b2337f311bf",
+    "src/math/tensor/rank_n/sparse.rs": "fcb91a04d8ec04f2b624a5016a93705044aaff3999dcad53583c07a40fc10b8e",
+    "src/math/tensor/rank_n/tensor_trait.rs": "37af7d897a31ebef2f0b0bb5dba973b10842a31166536e127b672066f139a3c7",
+    "src/math/tensor/rank_n.rs": "45cdb7b083076a07878035c94fed556ffbe2b34a1a4948b27aee332f26aa11c6",
+    "src/math/tensor/universal.rs": "83b674e985ef39ef20dccb77b7ed7873d75cd016cb2f87751340ef1a4f9a037e",
+    "src/math/tensor/universal_matrix.rs": "8c4795ac385d58853bae4f3805c108c04bee23828da90b98593282197a5b8853",
+    "src/math/tensor/universal_vector_list.rs": "3b046a780850e7691d0111aff0a08e71c74458094bd347eee30fd802c3e0e2cd",
+    "src/math/tensor.rs": "f13789bb1ef0e1bf3b8fa37e01b40787262b99232d333734658eb43be70f9e80",
+    "src/math/unsigned_values.rs": "765d2904cf527ab3b67a254929cd7fc86fa72fea617716af3b14e3c84414299e",
+    "src/parallel.rs": "d5efa6432b845cf06559c71673807c64234bff584ef7824155c09666a5a65bb2",
+    "tests/staged-math-consumer/Cargo.toml": "01036bf482f8ee85f1400dde838e0fcf5214736f0c27828bd8fd15402c56371f",
+    "tests/staged-math-consumer/container_performance.py": "85c2ef73efcb590230b245ea42166518013276e17172368cd1311560a5953c1e",
+    "tests/staged-math-consumer/examples/container_performance.rs": "5a7ee6c13d3a4e5e4b3dcca65db7f9574ecf9ab4f29541ea027cd2e36f1aaa98",
+    "tests/staged-math-consumer/examples/dense_performance.rs": "9a83c1fd91841f160a70784a042486203279223b9be433aba9480144fb0b1466",
+    "tests/staged-math-consumer/examples/native_performance.rs": "4af395cbf84c1a130982b1dcf47039ca96225ebaee887da9f7b975341e446d49"
+  },
+  "cases": [
+    {
+      "representation": "i8",
+      "length": 1,
+      "steps": 1,
+      "construction_ns": [
+        11851,
+        399,
+        871
+      ],
+      "preparation_ns": [
+        8552,
+        846,
+        830
+      ],
+      "first_launch_ns": [
+        [
+          3475,
+          665
+        ],
+        [
+          355,
+          113
+        ],
+        [
+          264,
+          92
+        ]
+      ],
+      "warm_ns": [
+        40.33551025390625,
+        218.3717498779297,
+        222.549560546875,
+        223.47850036621094
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 1,
+      "samples": [
+        [
+          41.84169006347656,
+          40.39544677734375,
+          40.38494873046875,
+          39.89012145996094,
+          40.0550537109375,
+          40.333587646484375,
+          40.33551025390625,
+          40.36128234863281,
+          40.24072265625
+        ],
+        [
+          231.64076232910156,
+          218.35494995117188,
+          218.41864013671875,
+          218.3717498779297,
+          218.14498901367188,
+          218.14971923828125,
+          218.4435577392578,
+          219.23764038085938,
+          218.30035400390625
+        ],
+        [
+          231.7602996826172,
+          222.65452575683594,
+          222.50050354003906,
+          222.3667755126953,
+          225.1178741455078,
+          222.53013610839844,
+          222.549560546875,
+          222.5702667236328,
+          222.3696746826172
+        ],
+        [
+          223.5066375732422,
+          223.71836853027344,
+          223.39920043945312,
+          223.7413330078125,
+          223.3093719482422,
+          223.60678100585938,
+          223.47850036621094,
+          223.43597412109375,
+          223.39474487304688
+        ]
+      ]
+    },
+    {
+      "representation": "i8",
+      "length": 1,
+      "steps": 16,
+      "construction_ns": [
+        2891,
+        1125,
+        1886
+      ],
+      "preparation_ns": [
+        12202,
+        9138,
+        6570
+      ],
+      "first_launch_ns": [
+        [
+          1996,
+          569
+        ],
+        [
+          1033,
+          72
+        ],
+        [
+          1021,
+          84
+        ]
+      ],
+      "warm_ns": [
+        458.742431640625,
+        999.0688476562501,
+        1001.4733886718751,
+        1011.0109863281251
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 1,
+      "samples": [
+        [
+          460.012451171875,
+          460.882080078125,
+          458.742431640625,
+          457.692138671875,
+          452.534912109375,
+          459.545166015625,
+          453.8779296875,
+          459.88623046875,
+          458.190673828125
+        ],
+        [
+          998.691650390625,
+          999.052978515625,
+          999.0688476562501,
+          999.5556640625,
+          998.8435058593751,
+          998.163330078125,
+          1002.5639648437499,
+          1000.72802734375,
+          1001.3583984375001
+        ],
+        [
+          1002.81689453125,
+          1002.05322265625,
+          1001.4733886718751,
+          1001.9072265625,
+          1001.3359375,
+          1001.2429199218751,
+          1001.053466796875,
+          1005.52685546875,
+          1000.7080078125
+        ],
+        [
+          1010.335693359375,
+          1010.7402343750001,
+          1011.1750488281249,
+          1014.77197265625,
+          1011.1520996093749,
+          1011.5129394531249,
+          1011.0109863281251,
+          1010.6677246093749,
+          1010.8085937500001
+        ]
+      ]
+    },
+    {
+      "representation": "i8",
+      "length": 1,
+      "steps": 64,
+      "construction_ns": [
+        5483,
+        4609,
+        5275
+      ],
+      "preparation_ns": [
+        32600,
+        17085,
+        28349
+      ],
+      "first_launch_ns": [
+        [
+          3928,
+          90
+        ],
+        [
+          3633,
+          60
+        ],
+        [
+          3582,
+          80
+        ]
+      ],
+      "warm_ns": [
+        1786.2822265625,
+        3527.69140625,
+        3527.8154296875,
+        3542.7470703125
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 1,
+      "samples": [
+        [
+          1786.2822265625,
+          1786.8916015625,
+          1775.6416015625,
+          1772.9462890625,
+          1771.0771484375,
+          1805.55078125,
+          1797.634765625,
+          1793.2744140625,
+          1781.9521484375
+        ],
+        [
+          3530.9375,
+          3529.6298828125,
+          3525.119140625,
+          3527.69140625,
+          3538.6279296875,
+          3527.0146484375,
+          3526.4140625,
+          3521.083984375,
+          3530.7421875
+        ],
+        [
+          3527.8154296875,
+          3532.80859375,
+          3531.142578125,
+          3525.2216796875,
+          3517.9443359375,
+          3521.626953125,
+          3517.15625,
+          3529.298828125,
+          3529.00390625
+        ],
+        [
+          3542.7470703125,
+          3540.890625,
+          3537.5185546875,
+          3539.6103515625,
+          3540.65625,
+          3543.89453125,
+          3544.5439453125,
+          3546.951171875,
+          3545.4716796875
+        ]
+      ]
+    },
+    {
+      "representation": "i8",
+      "length": 16,
+      "steps": 1,
+      "construction_ns": [
+        531,
+        230,
+        231
+      ],
+      "preparation_ns": [
+        2694,
+        688,
+        876
+      ],
+      "first_launch_ns": [
+        [
+          518,
+          459
+        ],
+        [
+          308,
+          103
+        ],
+        [
+          264,
+          74
+        ]
+      ],
+      "warm_ns": [
+        40.937255859375,
+        220.966064453125,
+        224.059326171875,
+        224.861572265625
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 16,
+      "samples": [
+        [
+          40.71728515625,
+          40.80712890625,
+          41.3759765625,
+          40.937255859375,
+          41.853271484375,
+          41.727294921875,
+          40.2470703125,
+          40.5419921875,
+          42.280517578125
+        ],
+        [
+          220.645263671875,
+          220.811767578125,
+          220.74072265625,
+          221.05322265625,
+          221.07177734375,
+          221.131591796875,
+          220.87939453125,
+          221.068359375,
+          220.966064453125
+        ],
+        [
+          223.857421875,
+          224.811279296875,
+          224.02685546875,
+          225.088623046875,
+          223.9306640625,
+          224.314208984375,
+          224.1357421875,
+          224.039794921875,
+          224.059326171875
+        ],
+        [
+          225.015869140625,
+          224.8330078125,
+          224.59814453125,
+          225.573486328125,
+          223.619140625,
+          225.054443359375,
+          225.328857421875,
+          224.6953125,
+          224.861572265625
+        ]
+      ]
+    },
+    {
+      "representation": "i8",
+      "length": 16,
+      "steps": 16,
+      "construction_ns": [
+        1217,
+        1009,
+        1331
+      ],
+      "preparation_ns": [
+        4524,
+        3842,
+        3878
+      ],
+      "first_launch_ns": [
+        [
+          1329,
+          75
+        ],
+        [
+          1063,
+          76
+        ],
+        [
+          1071,
+          64
+        ]
+      ],
+      "warm_ns": [
+        496.05859374999994,
+        1020.5976562500001,
+        1025.87109375,
+        1029.8359375
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 16,
+      "samples": [
+        [
+          491.5703125,
+          507.03515625,
+          493.42968749999994,
+          489.31640625,
+          503.0625,
+          494.81250000000006,
+          504.79296874999994,
+          501.9296875,
+          496.05859374999994
+        ],
+        [
+          1049.53125,
+          1020.3164062500001,
+          1020.52734375,
+          1036.57421875,
+          1020.2578125,
+          1020.5976562500001,
+          1042.08203125,
+          1020.01171875,
+          1023.2734375000001
+        ],
+        [
+          1025.87109375,
+          1047.01171875,
+          1027.3359375,
+          1025.76171875,
+          1050.9375,
+          1025.7421875,
+          1025.4296875,
+          1045.7734375,
+          1025.69921875
+        ],
+        [
+          1029.546875,
+          1032.96875,
+          1049.640625,
+          1029.5,
+          1029.27734375,
+          1046.94921875,
+          1029.8359375,
+          1029.7265625,
+          1033.3125
+        ]
+      ]
+    },
+    {
+      "representation": "i8",
+      "length": 16,
+      "steps": 64,
+      "construction_ns": [
+        4925,
+        4433,
+        5176
+      ],
+      "preparation_ns": [
+        11704,
+        11058,
+        15231
+      ],
+      "first_launch_ns": [
+        [
+          3929,
+          69
+        ],
+        [
+          3722,
+          64
+        ],
+        [
+          3692,
+          65
+        ]
+      ],
+      "warm_ns": [
+        1965.03125,
+        3627.640625,
+        3618.890625,
+        3633.046875
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 16,
+      "samples": [
+        [
+          1966.0,
+          1938.21875,
+          1965.03125,
+          1993.3750000000002,
+          1994.8125,
+          2045.3437499999998,
+          1949.8281249999998,
+          1929.078125,
+          1946.046875
+        ],
+        [
+          3633.40625,
+          3689.03125,
+          3624.609375,
+          3690.25,
+          3621.78125,
+          3621.890625,
+          3623.90625,
+          3627.640625,
+          3706.390625
+        ],
+        [
+          3625.359375,
+          3620.03125,
+          3618.390625,
+          3621.453125,
+          3614.703125,
+          3618.734375,
+          3617.03125,
+          3618.890625,
+          3623.6875
+        ],
+        [
+          3633.046875,
+          3627.6875,
+          3709.671875,
+          3631.84375,
+          3703.765625,
+          3628.40625,
+          3631.796875,
+          3716.265625,
+          3633.0625
+        ]
+      ]
+    },
+    {
+      "representation": "i8",
+      "length": 4096,
+      "steps": 1,
+      "construction_ns": [
+        212,
+        185,
+        197
+      ],
+      "preparation_ns": [
+        1135,
+        540,
+        683
+      ],
+      "first_launch_ns": [
+        [
+          744,
+          158
+        ],
+        [
+          659,
+          145
+        ],
+        [
+          553,
+          122
+        ]
+      ],
+      "warm_ns": [
+        199.0625,
+        368.4375,
+        397.6875,
+        397.6875
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 4096,
+      "samples": [
+        [
+          202.8125,
+          201.9375,
+          201.625,
+          199.0625,
+          201.5625,
+          173.875,
+          170.9375,
+          170.875,
+          173.0
+        ],
+        [
+          348.75,
+          368.4375,
+          394.625,
+          393.6875,
+          395.0,
+          394.1875,
+          332.4375,
+          333.75,
+          332.0625
+        ],
+        [
+          345.0625,
+          397.6875,
+          397.6875,
+          399.1875,
+          402.875,
+          398.9375,
+          337.875,
+          339.1875,
+          336.9375
+        ],
+        [
+          345.1875,
+          399.75,
+          397.6875,
+          402.4375,
+          397.8125,
+          421.0625,
+          338.4375,
+          340.8125,
+          340.625
+        ]
+      ]
+    },
+    {
+      "representation": "i8",
+      "length": 4096,
+      "steps": 16,
+      "construction_ns": [
+        1135,
+        996,
+        1259
+      ],
+      "preparation_ns": [
+        3398,
+        3696,
+        3527
+      ],
+      "first_launch_ns": [
+        [
+          2869,
+          122
+        ],
+        [
+          2426,
+          117
+        ],
+        [
+          2341,
+          121
+        ]
+      ],
+      "warm_ns": [
+        1976.9999999999998,
+        2157.0,
+        2168.0,
+        2163.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 4096,
+      "samples": [
+        [
+          2125.0,
+          2021.9999999999998,
+          2037.9999999999998,
+          1951.0,
+          1976.9999999999998,
+          1976.9999999999998,
+          1907.0,
+          1913.0000000000002,
+          1927.0
+        ],
+        [
+          2328.0,
+          2163.0,
+          2201.0,
+          2157.0,
+          2150.0,
+          2133.0,
+          2178.0,
+          2124.0,
+          2153.0
+        ],
+        [
+          2224.0,
+          2179.0,
+          2176.0,
+          2124.0,
+          2133.0,
+          2168.0,
+          2170.0,
+          2144.0,
+          2144.0
+        ],
+        [
+          2252.0,
+          2176.0,
+          2210.0,
+          2162.0,
+          2172.0,
+          2136.0,
+          2122.0,
+          2143.0,
+          2163.0
+        ]
+      ]
+    },
+    {
+      "representation": "i8",
+      "length": 4096,
+      "steps": 64,
+      "construction_ns": [
+        4759,
+        5713,
+        5205
+      ],
+      "preparation_ns": [
+        14128,
+        10888,
+        14473
+      ],
+      "first_launch_ns": [
+        [
+          8369,
+          119
+        ],
+        [
+          8017,
+          116
+        ],
+        [
+          7971,
+          112
+        ]
+      ],
+      "warm_ns": [
+        7079.0,
+        7830.0,
+        7706.0,
+        7754.999999999999
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 4096,
+      "samples": [
+        [
+          7220.0,
+          7201.0,
+          7131.0,
+          7032.0,
+          6996.0,
+          7079.0,
+          7168.0,
+          7067.0,
+          6962.0
+        ],
+        [
+          8083.999999999999,
+          7897.000000000001,
+          7842.000000000001,
+          7882.0,
+          7825.999999999999,
+          7830.0,
+          7770.0,
+          7821.0,
+          7805.999999999999
+        ],
+        [
+          7760.0,
+          7759.0,
+          7761.999999999999,
+          7701.0,
+          7749.0,
+          7706.0,
+          7686.999999999999,
+          7652.999999999999,
+          7686.999999999999
+        ],
+        [
+          7852.0,
+          7781.999999999999,
+          7788.999999999999,
+          7778.000000000001,
+          7754.999999999999,
+          7698.0,
+          7699.0,
+          7672.0,
+          7744.000000000001
+        ]
+      ]
+    },
+    {
+      "representation": "i8",
+      "length": 1048576,
+      "steps": 1,
+      "construction_ns": [
+        668,
+        173,
+        207
+      ],
+      "preparation_ns": [
+        2038,
+        1369,
+        814
+      ],
+      "first_launch_ns": [
+        [
+          593920,
+          26085
+        ],
+        [
+          426942,
+          24486
+        ],
+        [
+          377756,
+          24199
+        ]
+      ],
+      "warm_ns": [
+        365955.0,
+        364895.0,
+        358783.0,
+        364386.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 1048576,
+      "samples": [
+        [
+          254311.0,
+          377531.0,
+          376266.0,
+          361450.0,
+          370064.0,
+          368831.0,
+          365955.0,
+          361231.0,
+          360214.0
+        ],
+        [
+          381988.0,
+          366282.0,
+          364895.0,
+          367029.0,
+          363009.0,
+          358859.0,
+          357161.0,
+          362918.0,
+          369295.0
+        ],
+        [
+          373269.0,
+          359032.0,
+          371729.0,
+          355513.0,
+          358783.0,
+          358062.0,
+          384424.0,
+          357225.0,
+          354028.0
+        ],
+        [
+          370118.0,
+          370922.0,
+          360331.0,
+          358838.0,
+          364386.0,
+          366972.0,
+          366973.0,
+          361543.0,
+          356450.0
+        ]
+      ]
+    },
+    {
+      "representation": "i8",
+      "length": 1048576,
+      "steps": 16,
+      "construction_ns": [
+        2475,
+        1221,
+        1428
+      ],
+      "preparation_ns": [
+        8414,
+        4551,
+        3915
+      ],
+      "first_launch_ns": [
+        [
+          1251261,
+          30158
+        ],
+        [
+          1131609,
+          29829
+        ],
+        [
+          1088971,
+          30122
+        ]
+      ],
+      "warm_ns": [
+        1446023.0,
+        1270955.0,
+        1273404.0,
+        1274961.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 1048576,
+      "samples": [
+        [
+          1322363.0,
+          1435189.0,
+          1438463.0,
+          1459914.0,
+          1442126.0,
+          1449517.0,
+          1452556.0,
+          1446023.0,
+          1446241.0
+        ],
+        [
+          1305400.0,
+          1270955.0,
+          1270563.0,
+          1265514.0,
+          1284965.0,
+          1267296.0,
+          1282231.0,
+          1278155.0,
+          1270235.0
+        ],
+        [
+          1299433.0,
+          1266824.0,
+          1266447.0,
+          1273404.0,
+          1274130.0,
+          1297315.0,
+          1274212.0,
+          1270687.0,
+          1267619.0
+        ],
+        [
+          1274961.0,
+          1289936.0,
+          1273013.0,
+          1279032.0,
+          1266890.0,
+          1267917.0,
+          1269635.0,
+          1298534.0,
+          1298720.0
+        ]
+      ]
+    },
+    {
+      "representation": "i8",
+      "length": 1048576,
+      "steps": 64,
+      "construction_ns": [
+        6788,
+        4823,
+        5612
+      ],
+      "preparation_ns": [
+        21426,
+        13228,
+        16577
+      ],
+      "first_launch_ns": [
+        [
+          3748198,
+          30293
+        ],
+        [
+          3597623,
+          31546
+        ],
+        [
+          3551473,
+          30011
+        ]
+      ],
+      "warm_ns": [
+        4423203.0,
+        3713150.0,
+        3708800.0,
+        3702002.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 1048576,
+      "samples": [
+        [
+          4307101.0,
+          4430904.0,
+          4415847.0,
+          4392856.0,
+          4433328.0,
+          4423203.0,
+          4432239.0,
+          4407037.0,
+          4426291.0
+        ],
+        [
+          3767527.0,
+          3698496.0,
+          3714819.0,
+          3730867.0,
+          3703102.0,
+          3684879.0,
+          3708797.0,
+          3713150.0,
+          3725795.0
+        ],
+        [
+          3725053.0,
+          3730989.0,
+          3703677.0,
+          3719199.0,
+          3692506.0,
+          3708800.0,
+          3736476.0,
+          3694090.0,
+          3701102.0
+        ],
+        [
+          3719006.0,
+          3686109.0,
+          3681750.0,
+          3702002.0,
+          3708755.0,
+          3682523.0,
+          3710935.0,
+          3696131.0,
+          3731728.0
+        ]
+      ]
+    },
+    {
+      "representation": "u32",
+      "length": 1,
+      "steps": 1,
+      "construction_ns": [
+        1228,
+        254,
+        428
+      ],
+      "preparation_ns": [
+        5436,
+        740,
+        757
+      ],
+      "first_launch_ns": [
+        [
+          4020,
+          575
+        ],
+        [
+          395,
+          87
+        ],
+        [
+          255,
+          91
+        ]
+      ],
+      "warm_ns": [
+        40.578216552734375,
+        226.56114196777344,
+        232.21775817871094,
+        232.19334411621094
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 4,
+      "samples": [
+        [
+          40.706939697265625,
+          40.27845764160156,
+          40.73146057128906,
+          40.557220458984375,
+          40.6151123046875,
+          40.42192077636719,
+          40.578216552734375,
+          40.76861572265625,
+          40.44990539550781
+        ],
+        [
+          226.56114196777344,
+          226.5257110595703,
+          226.60223388671875,
+          226.53892517089844,
+          226.7010040283203,
+          226.8360595703125,
+          226.43499755859375,
+          226.4856414794922,
+          226.66358947753906
+        ],
+        [
+          231.97012329101562,
+          232.02745056152344,
+          232.03753662109375,
+          232.33413696289062,
+          232.27684020996094,
+          232.2447967529297,
+          232.29147338867188,
+          232.21775817871094,
+          232.0076446533203
+        ],
+        [
+          232.19334411621094,
+          232.22073364257812,
+          232.12451171875,
+          232.06298828125,
+          232.03482055664062,
+          232.38099670410156,
+          232.3922882080078,
+          232.22378540039062,
+          232.16387939453125
+        ]
+      ]
+    },
+    {
+      "representation": "u32",
+      "length": 1,
+      "steps": 16,
+      "construction_ns": [
+        2484,
+        1157,
+        1502
+      ],
+      "preparation_ns": [
+        7307,
+        4136,
+        3914
+      ],
+      "first_launch_ns": [
+        [
+          1290,
+          348
+        ],
+        [
+          1025,
+          166
+        ],
+        [
+          1033,
+          150
+        ]
+      ],
+      "warm_ns": [
+        465.9931640625,
+        1002.43798828125,
+        1011.002685546875,
+        1012.565185546875
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 4,
+      "samples": [
+        [
+          471.56884765625,
+          467.648193359375,
+          460.300537109375,
+          465.3505859375,
+          466.636474609375,
+          463.517333984375,
+          459.837890625,
+          471.930908203125,
+          465.9931640625
+        ],
+        [
+          1002.6059570312501,
+          1002.546630859375,
+          1001.697998046875,
+          1002.43798828125,
+          1002.4814453125,
+          1001.84130859375,
+          1003.275146484375,
+          1002.2412109375,
+          1001.991455078125
+        ],
+        [
+          1032.24951171875,
+          1011.0800781249999,
+          1011.229248046875,
+          1010.88037109375,
+          1010.4682617187501,
+          1010.949951171875,
+          1010.4062499999999,
+          1011.4338378906251,
+          1011.002685546875
+        ],
+        [
+          1012.565185546875,
+          1011.7121582031249,
+          1013.681640625,
+          1013.3310546874999,
+          1014.859619140625,
+          1012.5034179687499,
+          1012.5964355468749,
+          1011.3613281249999,
+          1011.6979980468749
+        ]
+      ]
+    },
+    {
+      "representation": "u32",
+      "length": 1,
+      "steps": 64,
+      "construction_ns": [
+        5711,
+        4658,
+        5362
+      ],
+      "preparation_ns": [
+        15107,
+        11368,
+        12771
+      ],
+      "first_launch_ns": [
+        [
+          3989,
+          229
+        ],
+        [
+          3615,
+          134
+        ],
+        [
+          3592,
+          101
+        ]
+      ],
+      "warm_ns": [
+        1842.7734375,
+        3531.751953125,
+        3526.451171875,
+        3538.21484375
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 4,
+      "samples": [
+        [
+          1830.2958984375,
+          1787.744140625,
+          1842.7734375,
+          1863.7587890625,
+          1856.9697265625,
+          1868.45703125,
+          1872.1806640625,
+          1804.5380859375,
+          1792.9521484375
+        ],
+        [
+          3567.939453125,
+          3539.4287109375,
+          3542.537109375,
+          3556.7646484375,
+          3526.2763671875,
+          3526.5947265625,
+          3531.751953125,
+          3528.6669921875,
+          3526.6923828125
+        ],
+        [
+          3536.0458984375,
+          3531.416015625,
+          3538.1318359375,
+          3528.169921875,
+          3519.85546875,
+          3523.98828125,
+          3526.451171875,
+          3512.984375,
+          3516.0556640625
+        ],
+        [
+          3548.181640625,
+          3547.3701171875,
+          3549.9404296875,
+          3549.26953125,
+          3531.6669921875,
+          3537.6923828125,
+          3538.21484375,
+          3529.78125,
+          3534.3515625
+        ]
+      ]
+    },
+    {
+      "representation": "u32",
+      "length": 16,
+      "steps": 1,
+      "construction_ns": [
+        740,
+        295,
+        330
+      ],
+      "preparation_ns": [
+        2592,
+        676,
+        692
+      ],
+      "first_launch_ns": [
+        [
+          678,
+          205
+        ],
+        [
+          340,
+          193
+        ],
+        [
+          313,
+          82
+        ]
+      ],
+      "warm_ns": [
+        41.450927734375,
+        246.260986328125,
+        251.70263671875,
+        252.46264648437497
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 64,
+      "samples": [
+        [
+          40.730224609375,
+          42.008544921875,
+          41.450927734375,
+          41.4130859375,
+          42.110595703125,
+          41.6875,
+          41.55517578125,
+          40.787109375,
+          41.40380859375
+        ],
+        [
+          246.77148437499997,
+          246.24829101562503,
+          247.059814453125,
+          247.116943359375,
+          247.136962890625,
+          245.91528320312503,
+          246.18994140624997,
+          246.260986328125,
+          246.24536132812497
+        ],
+        [
+          251.77905273437503,
+          251.626220703125,
+          252.026123046875,
+          251.70263671875,
+          251.81567382812503,
+          251.61328124999997,
+          251.54052734375,
+          251.568359375,
+          251.80761718750003
+        ],
+        [
+          252.46264648437497,
+          252.068359375,
+          252.20507812499997,
+          252.79345703124997,
+          251.85205078124997,
+          253.55834960937497,
+          252.863525390625,
+          252.20239257812503,
+          252.64306640625
+        ]
+      ]
+    },
+    {
+      "representation": "u32",
+      "length": 16,
+      "steps": 16,
+      "construction_ns": [
+        1421,
+        1045,
+        1358
+      ],
+      "preparation_ns": [
+        4540,
+        3906,
+        3780
+      ],
+      "first_launch_ns": [
+        [
+          1244,
+          167
+        ],
+        [
+          1036,
+          143
+        ],
+        [
+          1069,
+          73
+        ]
+      ],
+      "warm_ns": [
+        482.53515624999994,
+        1013.4296875000001,
+        1018.94140625,
+        1022.91796875
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 64,
+      "samples": [
+        [
+          502.39062500000006,
+          474.29296875,
+          479.8359375,
+          502.21484375,
+          483.22265625,
+          482.53515624999994,
+          498.73828125,
+          480.6015625,
+          482.44921875
+        ],
+        [
+          1013.96484375,
+          1030.90625,
+          1012.84765625,
+          1014.234375,
+          1013.5234375000001,
+          1013.4296875000001,
+          1013.39453125,
+          1013.3124999999999,
+          1012.12109375
+        ],
+        [
+          1018.94140625,
+          1017.55078125,
+          1033.70703125,
+          1018.38671875,
+          1035.6171875,
+          1030.67578125,
+          1017.71875,
+          1033.04296875,
+          1017.7109374999999
+        ],
+        [
+          1039.09765625,
+          1021.6484375000001,
+          1023.3359375,
+          1022.1796875,
+          1022.91796875,
+          1025.92578125,
+          1021.07421875,
+          1022.3242187499999,
+          1037.01171875
+        ]
+      ]
+    },
+    {
+      "representation": "u32",
+      "length": 16,
+      "steps": 64,
+      "construction_ns": [
+        4992,
+        4609,
+        5406
+      ],
+      "preparation_ns": [
+        11323,
+        11637,
+        11811
+      ],
+      "first_launch_ns": [
+        [
+          3863,
+          75
+        ],
+        [
+          3671,
+          78
+        ],
+        [
+          3610,
+          62
+        ]
+      ],
+      "warm_ns": [
+        1954.3749999999998,
+        3553.984375,
+        3559.484375,
+        3574.828125
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 64,
+      "samples": [
+        [
+          1967.0468749999998,
+          1965.546875,
+          1936.359375,
+          1997.9375,
+          1971.46875,
+          1949.8750000000002,
+          1954.3749999999998,
+          1907.3593749999998,
+          1928.9375
+        ],
+        [
+          3553.984375,
+          3555.0625,
+          3562.828125,
+          3556.625,
+          3535.59375,
+          3535.8125,
+          3538.71875,
+          3545.953125,
+          3589.875
+        ],
+        [
+          3559.484375,
+          3561.3125,
+          3636.234375,
+          3565.21875,
+          3602.46875,
+          3539.109375,
+          3543.796875,
+          3546.203125,
+          3541.796875
+        ],
+        [
+          3643.8125,
+          3582.921875,
+          3574.828125,
+          3577.546875,
+          3559.046875,
+          3557.84375,
+          3564.421875,
+          3650.546875,
+          3559.96875
+        ]
+      ]
+    },
+    {
+      "representation": "u32",
+      "length": 4096,
+      "steps": 1,
+      "construction_ns": [
+        271,
+        240,
+        223
+      ],
+      "preparation_ns": [
+        1244,
+        595,
+        682
+      ],
+      "first_launch_ns": [
+        [
+          2878,
+          243
+        ],
+        [
+          1416,
+          197
+        ],
+        [
+          1376,
+          189
+        ]
+      ],
+      "warm_ns": [
+        507.37499999999994,
+        697.4375,
+        671.1875,
+        675.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 16384,
+      "samples": [
+        [
+          507.37499999999994,
+          514.0625,
+          510.0,
+          511.0625,
+          507.9375,
+          432.625,
+          426.1875,
+          427.75,
+          434.625
+        ],
+        [
+          697.4375,
+          793.125,
+          780.1875,
+          774.5,
+          789.9375,
+          670.25,
+          660.9375,
+          660.0625,
+          666.0
+        ],
+        [
+          781.25,
+          780.0625,
+          774.5,
+          797.1875,
+          665.375,
+          651.0,
+          667.0,
+          671.1875,
+          654.75
+        ],
+        [
+          783.1875,
+          790.3125,
+          781.8125,
+          789.1875,
+          664.625,
+          653.3125,
+          663.0625,
+          657.3125,
+          675.0
+        ]
+      ]
+    },
+    {
+      "representation": "u32",
+      "length": 4096,
+      "steps": 16,
+      "construction_ns": [
+        1129,
+        1067,
+        1260
+      ],
+      "preparation_ns": [
+        3382,
+        3633,
+        3670
+      ],
+      "first_launch_ns": [
+        [
+          6548,
+          252
+        ],
+        [
+          6450,
+          189
+        ],
+        [
+          6295,
+          210
+        ]
+      ],
+      "warm_ns": [
+        5303.0,
+        5749.0,
+        5878.0,
+        5863.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 16384,
+      "samples": [
+        [
+          5279.0,
+          5303.0,
+          5373.0,
+          5350.0,
+          5355.0,
+          5262.0,
+          5347.0,
+          5293.0,
+          5300.0
+        ],
+        [
+          5867.0,
+          5713.0,
+          5750.0,
+          5732.0,
+          5773.0,
+          5749.0,
+          5651.0,
+          5728.0,
+          5773.0
+        ],
+        [
+          5855.0,
+          5793.0,
+          5915.0,
+          5900.0,
+          6001.0,
+          5727.0,
+          5811.0,
+          5950.0,
+          5878.0
+        ],
+        [
+          5907.0,
+          5903.0,
+          5841.0,
+          5858.0,
+          5881.0,
+          5895.0,
+          5863.0,
+          5863.0,
+          5827.0
+        ]
+      ]
+    },
+    {
+      "representation": "u32",
+      "length": 4096,
+      "steps": 64,
+      "construction_ns": [
+        5062,
+        4454,
+        5268
+      ],
+      "preparation_ns": [
+        10686,
+        10714,
+        11716
+      ],
+      "first_launch_ns": [
+        [
+          29955,
+          215
+        ],
+        [
+          23549,
+          205
+        ],
+        [
+          23518,
+          207
+        ]
+      ],
+      "warm_ns": [
+        20036.0,
+        22454.0,
+        22322.0,
+        22581.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 16384,
+      "samples": [
+        [
+          20165.0,
+          20449.0,
+          19862.0,
+          20117.0,
+          20036.0,
+          20219.0,
+          19785.0,
+          19911.0,
+          19907.0
+        ],
+        [
+          22734.0,
+          22363.0,
+          22454.0,
+          22344.0,
+          22528.0,
+          22420.0,
+          22461.0,
+          22338.0,
+          22673.0
+        ],
+        [
+          22283.0,
+          22355.0,
+          22343.0,
+          22292.0,
+          22222.0,
+          22322.0,
+          22456.0,
+          22271.0,
+          22371.0
+        ],
+        [
+          22603.0,
+          22624.0,
+          22364.0,
+          22443.0,
+          22515.0,
+          27235.0,
+          22581.0,
+          22586.0,
+          22450.0
+        ]
+      ]
+    },
+    {
+      "representation": "u32",
+      "length": 1048576,
+      "steps": 1,
+      "construction_ns": [
+        591,
+        167,
+        218
+      ],
+      "preparation_ns": [
+        1977,
+        1164,
+        1168
+      ],
+      "first_launch_ns": [
+        [
+          2428301,
+          178530
+        ],
+        [
+          1776137,
+          158155
+        ],
+        [
+          1669070,
+          153074
+        ]
+      ],
+      "warm_ns": [
+        1697680.0,
+        1614355.0,
+        1626062.0,
+        1611414.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 4194304,
+      "samples": [
+        [
+          1339447.0,
+          1697680.0,
+          1745721.0,
+          1675874.0,
+          1708306.0,
+          1718035.0,
+          1711831.0,
+          1631854.0,
+          1686557.0
+        ],
+        [
+          1985206.0000000002,
+          1600066.0,
+          1697620.0,
+          1609327.0,
+          1633598.0,
+          1614355.0,
+          1595293.0,
+          1622189.0,
+          1598238.0
+        ],
+        [
+          1744982.0,
+          1592071.0,
+          1626363.0,
+          1592839.0,
+          1605769.0,
+          1642679.0,
+          1626062.0,
+          1652396.0,
+          1595863.0
+        ],
+        [
+          1630161.0,
+          1611414.0,
+          1609128.0,
+          1635590.0,
+          1611982.0,
+          1642673.0,
+          1600343.0,
+          1588122.0,
+          1567961.0
+        ]
+      ]
+    },
+    {
+      "representation": "u32",
+      "length": 1048576,
+      "steps": 16,
+      "construction_ns": [
+        2599,
+        1196,
+        1336
+      ],
+      "preparation_ns": [
+        9146,
+        4290,
+        4270
+      ],
+      "first_launch_ns": [
+        [
+          5795021,
+          161121
+        ],
+        [
+          5176073,
+          164238
+        ],
+        [
+          5189131,
+          168016
+        ]
+      ],
+      "warm_ns": [
+        7090906.0,
+        5926897.0,
+        5956102.0,
+        5995116.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 4194304,
+      "samples": [
+        [
+          6985476.0,
+          7090906.0,
+          6995932.0,
+          7059053.0,
+          6988836.0,
+          7245152.0,
+          7216454.0,
+          7161652.0,
+          7569191.0
+        ],
+        [
+          5914546.0,
+          5717812.0,
+          5793466.0,
+          5926897.0,
+          5801731.0,
+          6241390.0,
+          6018918.0,
+          6091857.0,
+          6105463.0
+        ],
+        [
+          5860364.0,
+          5891369.0,
+          5956102.0,
+          5918902.0,
+          5864591.0,
+          6730122.0,
+          6439805.0,
+          6169680.0,
+          6219405.0
+        ],
+        [
+          5729770.0,
+          5925797.0,
+          5819528.0,
+          5821441.0,
+          6505571.0,
+          6127309.0,
+          6157067.0,
+          5995116.0,
+          6160314.0
+        ]
+      ]
+    },
+    {
+      "representation": "u32",
+      "length": 1048576,
+      "steps": 64,
+      "construction_ns": [
+        9136,
+        4958,
+        5955
+      ],
+      "preparation_ns": [
+        21506,
+        14604,
+        18458
+      ],
+      "first_launch_ns": [
+        [
+          16837783,
+          175418
+        ],
+        [
+          16389148,
+          180519
+        ],
+        [
+          16380165,
+          171165
+        ]
+      ],
+      "warm_ns": [
+        22262778.0,
+        17253152.0,
+        17203352.0,
+        17270091.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 4194304,
+      "samples": [
+        [
+          21801440.0,
+          22534803.0,
+          22248635.0,
+          22224540.0,
+          22452878.0,
+          22318181.0,
+          22286699.0,
+          22262778.0,
+          22101341.0
+        ],
+        [
+          17176292.0,
+          17253152.0,
+          17359066.0,
+          17282960.0,
+          17388626.0,
+          17288052.0,
+          17233391.0,
+          17197166.0,
+          17112860.0
+        ],
+        [
+          17182421.0,
+          17159347.0,
+          17206455.0,
+          18137740.0,
+          17203352.0,
+          17235889.0,
+          17217474.0,
+          17080848.0,
+          17058970.0
+        ],
+        [
+          17684078.0,
+          17230327.0,
+          17336233.0,
+          17402011.0,
+          17218225.0,
+          17205993.0,
+          17270091.0,
+          17330498.0,
+          17111146.0
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 1,
+      "steps": 1,
+      "construction_ns": [
+        1457,
+        237,
+        470
+      ],
+      "preparation_ns": [
+        5959,
+        720,
+        846
+      ],
+      "first_launch_ns": [
+        [
+          2183,
+          1006
+        ],
+        [
+          292,
+          80
+        ],
+        [
+          265,
+          86
+        ]
+      ],
+      "warm_ns": [
+        40.043182373046875,
+        221.39422607421875,
+        225.39540100097656,
+        225.00662231445312
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 4,
+      "samples": [
+        [
+          39.59234619140625,
+          40.448486328125,
+          40.19316101074219,
+          40.068939208984375,
+          39.955718994140625,
+          39.70509338378906,
+          40.06367492675781,
+          39.98619079589844,
+          40.043182373046875
+        ],
+        [
+          221.3832244873047,
+          221.4018096923828,
+          221.39276123046875,
+          221.36717224121094,
+          221.3881072998047,
+          221.50067138671875,
+          221.39422607421875,
+          221.42430114746094,
+          221.5083770751953
+        ],
+        [
+          225.3206787109375,
+          225.37049865722656,
+          225.46463012695312,
+          225.72308349609375,
+          225.33612060546875,
+          225.4706573486328,
+          225.4832000732422,
+          225.39540100097656,
+          225.33978271484375
+        ],
+        [
+          225.00662231445312,
+          225.1421661376953,
+          225.02737426757812,
+          225.01181030273438,
+          224.96937561035156,
+          224.89976501464844,
+          225.09507751464844,
+          224.9829864501953,
+          224.9165802001953
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 1,
+      "steps": 16,
+      "construction_ns": [
+        2257,
+        1286,
+        1631
+      ],
+      "preparation_ns": [
+        8072,
+        4031,
+        3776
+      ],
+      "first_launch_ns": [
+        [
+          1446,
+          498
+        ],
+        [
+          1109,
+          65
+        ],
+        [
+          1033,
+          150
+        ]
+      ],
+      "warm_ns": [
+        456.935791015625,
+        1042.97216796875,
+        1025.381591796875,
+        1029.46484375
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 4,
+      "samples": [
+        [
+          456.572998046875,
+          457.3935546875,
+          457.821533203125,
+          457.08544921875,
+          456.935791015625,
+          455.303955078125,
+          451.351318359375,
+          457.070068359375,
+          454.710693359375
+        ],
+        [
+          1043.279296875,
+          1042.97216796875,
+          1042.57763671875,
+          1038.855224609375,
+          1043.896728515625,
+          1043.97216796875,
+          1037.826416015625,
+          1047.16015625,
+          1039.295654296875
+        ],
+        [
+          1024.730224609375,
+          1024.33544921875,
+          1025.381591796875,
+          1025.1611328125,
+          1025.602783203125,
+          1030.2802734375,
+          1025.085693359375,
+          1025.7431640625,
+          1025.382080078125
+        ],
+        [
+          1029.46484375,
+          1029.716796875,
+          1029.590576171875,
+          1029.2236328125,
+          1029.44970703125,
+          1029.12646484375,
+          1029.9833984375,
+          1028.7119140625,
+          1029.8427734375
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 1,
+      "steps": 64,
+      "construction_ns": [
+        6670,
+        4745,
+        5553
+      ],
+      "preparation_ns": [
+        14647,
+        11908,
+        12103
+      ],
+      "first_launch_ns": [
+        [
+          4020,
+          377
+        ],
+        [
+          3732,
+          81
+        ],
+        [
+          3642,
+          142
+        ]
+      ],
+      "warm_ns": [
+        1782.958984375,
+        3610.982421875,
+        3596.0361328125,
+        3633.3642578125
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 4,
+      "samples": [
+        [
+          1782.958984375,
+          1768.2939453125,
+          1774.6201171875,
+          1767.06640625,
+          1768.3115234375,
+          1783.43359375,
+          1791.9521484375,
+          1788.6337890625,
+          1787.8505859375
+        ],
+        [
+          3620.7373046875,
+          3620.177734375,
+          3627.3701171875,
+          3629.7587890625,
+          3607.2763671875,
+          3603.6630859375,
+          3602.376953125,
+          3607.4990234375,
+          3610.982421875
+        ],
+        [
+          3614.5478515625,
+          3621.0361328125,
+          3616.8837890625,
+          3620.328125,
+          3591.0673828125,
+          3589.724609375,
+          3590.8564453125,
+          3596.0361328125,
+          3595.525390625
+        ],
+        [
+          3640.23046875,
+          3638.3212890625,
+          3655.6796875,
+          3642.8037109375,
+          3622.8603515625,
+          3625.27734375,
+          3633.3642578125,
+          3620.0068359375,
+          3619.2685546875
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 16,
+      "steps": 1,
+      "construction_ns": [
+        732,
+        539,
+        472
+      ],
+      "preparation_ns": [
+        3461,
+        753,
+        861
+      ],
+      "first_launch_ns": [
+        [
+          505,
+          380
+        ],
+        [
+          306,
+          165
+        ],
+        [
+          281,
+          155
+        ]
+      ],
+      "warm_ns": [
+        39.471923828125,
+        225.322998046875,
+        227.05224609375,
+        226.004638671875
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 64,
+      "samples": [
+        [
+          39.460205078125,
+          41.128173828125,
+          39.471923828125,
+          39.388916015625,
+          39.843017578125,
+          39.69677734375,
+          39.01416015625,
+          39.27685546875,
+          39.86181640625
+        ],
+        [
+          225.449462890625,
+          225.42236328125,
+          225.322998046875,
+          224.7880859375,
+          225.537109375,
+          224.97900390625,
+          225.31298828125,
+          225.2978515625,
+          243.49194335937497
+        ],
+        [
+          227.310546875,
+          226.7470703125,
+          227.26904296875,
+          227.151611328125,
+          226.774169921875,
+          226.435791015625,
+          227.565673828125,
+          226.88232421875,
+          227.05224609375
+        ],
+        [
+          225.877197265625,
+          225.898193359375,
+          225.916259765625,
+          226.004638671875,
+          225.7412109375,
+          226.147705078125,
+          226.223876953125,
+          226.1416015625,
+          226.34326171875
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 16,
+      "steps": 16,
+      "construction_ns": [
+        1535,
+        1210,
+        1568
+      ],
+      "preparation_ns": [
+        5500,
+        3893,
+        3622
+      ],
+      "first_launch_ns": [
+        [
+          1240,
+          280
+        ],
+        [
+          1119,
+          75
+        ],
+        [
+          1078,
+          115
+        ]
+      ],
+      "warm_ns": [
+        455.66015625,
+        1030.37890625,
+        1039.359375,
+        1034.69140625
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 64,
+      "samples": [
+        [
+          461.69921875,
+          457.19140625,
+          455.66015625,
+          454.0625,
+          454.15625,
+          455.83984375,
+          454.0,
+          450.87890625,
+          455.74609375
+        ],
+        [
+          1029.12109375,
+          1028.41796875,
+          1045.21875,
+          1030.1953125,
+          1030.62890625,
+          1029.3046875,
+          1030.37890625,
+          1030.53515625,
+          1050.1875
+        ],
+        [
+          1054.6796875,
+          1035.37890625,
+          1036.92578125,
+          1055.8203125,
+          1039.359375,
+          1039.30078125,
+          1057.89453125,
+          1038.375,
+          1042.98046875
+        ],
+        [
+          1033.40234375,
+          1055.109375,
+          1031.78125,
+          1033.515625,
+          1053.140625,
+          1033.01171875,
+          1034.69140625,
+          1051.39453125,
+          1049.14453125
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 16,
+      "steps": 64,
+      "construction_ns": [
+        5097,
+        4434,
+        5286
+      ],
+      "preparation_ns": [
+        12316,
+        10894,
+        12022
+      ],
+      "first_launch_ns": [
+        [
+          3980,
+          110
+        ],
+        [
+          3676,
+          67
+        ],
+        [
+          3706,
+          71
+        ]
+      ],
+      "warm_ns": [
+        1823.46875,
+        3648.8125,
+        3637.78125,
+        3659.140625
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 64,
+      "samples": [
+        [
+          1819.921875,
+          1849.359375,
+          1901.46875,
+          1800.671875,
+          1834.328125,
+          1775.515625,
+          1837.59375,
+          1823.46875,
+          1798.015625
+        ],
+        [
+          3721.296875,
+          3648.28125,
+          3651.328125,
+          3648.8125,
+          3637.484375,
+          3713.078125,
+          3633.984375,
+          3706.9375,
+          3626.671875
+        ],
+        [
+          3650.9375,
+          3724.71875,
+          3650.546875,
+          3741.0,
+          3636.90625,
+          3630.765625,
+          3637.78125,
+          3626.578125,
+          3625.703125
+        ],
+        [
+          3661.390625,
+          3659.140625,
+          3658.484375,
+          3659.53125,
+          3644.703125,
+          3642.109375,
+          3716.578125,
+          3637.046875,
+          3713.53125
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 4096,
+      "steps": 1,
+      "construction_ns": [
+        627,
+        210,
+        284
+      ],
+      "preparation_ns": [
+        1482,
+        568,
+        716
+      ],
+      "first_launch_ns": [
+        [
+          4767,
+          232
+        ],
+        [
+          4226,
+          248
+        ],
+        [
+          4598,
+          218
+        ]
+      ],
+      "warm_ns": [
+        396.25,
+        640.375,
+        634.8125,
+        640.375
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 16384,
+      "samples": [
+        [
+          550.125,
+          555.0,
+          398.4375,
+          390.125,
+          390.9375,
+          396.75,
+          394.625,
+          396.25,
+          394.5625
+        ],
+        [
+          810.625,
+          867.625,
+          640.375,
+          637.9375,
+          652.6875,
+          640.625,
+          623.5,
+          630.875,
+          637.6875
+        ],
+        [
+          797.625,
+          872.8125,
+          826.375,
+          625.9375,
+          634.8125,
+          630.625,
+          629.75,
+          631.8125,
+          648.125
+        ],
+        [
+          854.1875,
+          879.25,
+          640.75,
+          639.6875,
+          635.75,
+          632.8125,
+          640.375,
+          633.375,
+          645.125
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 4096,
+      "steps": 16,
+      "construction_ns": [
+        1123,
+        1049,
+        1242
+      ],
+      "preparation_ns": [
+        3333,
+        3621,
+        3651
+      ],
+      "first_launch_ns": [
+        [
+          9504,
+          187
+        ],
+        [
+          8516,
+          201
+        ],
+        [
+          8567,
+          195
+        ]
+      ],
+      "warm_ns": [
+        5142.0,
+        5619.0,
+        5625.0,
+        5614.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 16384,
+      "samples": [
+        [
+          5136.0,
+          5159.0,
+          5086.0,
+          5071.0,
+          5168.0,
+          5190.0,
+          5142.0,
+          5214.0,
+          5103.0
+        ],
+        [
+          5782.0,
+          5626.0,
+          5619.0,
+          5581.0,
+          5589.0,
+          5575.0,
+          5614.0,
+          5650.0,
+          5702.0
+        ],
+        [
+          5707.0,
+          5611.0,
+          5654.0,
+          5625.0,
+          5536.0,
+          5589.0,
+          5641.0,
+          5600.0,
+          5710.0
+        ],
+        [
+          5702.0,
+          5567.0,
+          5589.0,
+          5623.0,
+          5684.0,
+          5614.0,
+          5548.0,
+          5609.0,
+          5652.0
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 4096,
+      "steps": 64,
+      "construction_ns": [
+        6067,
+        4369,
+        5270
+      ],
+      "preparation_ns": [
+        11144,
+        10890,
+        11360
+      ],
+      "first_launch_ns": [
+        [
+          38164,
+          254
+        ],
+        [
+          27328,
+          214
+        ],
+        [
+          26746,
+          213
+        ]
+      ],
+      "warm_ns": [
+        21327.0,
+        24792.0,
+        24633.0,
+        24323.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 16384,
+      "samples": [
+        [
+          21856.0,
+          21292.0,
+          21291.0,
+          21433.0,
+          21591.0,
+          21646.0,
+          21327.0,
+          21249.0,
+          21136.0
+        ],
+        [
+          25003.0,
+          24805.0,
+          24792.0,
+          24702.0,
+          24908.0,
+          24593.0,
+          24621.0,
+          24686.0,
+          24952.0
+        ],
+        [
+          24389.0,
+          24875.0,
+          24633.0,
+          24511.0,
+          24413.0,
+          24750.0,
+          24696.0,
+          24216.0,
+          29747.0
+        ],
+        [
+          24633.0,
+          24279.0,
+          24203.0,
+          24316.0,
+          24514.0,
+          24323.0,
+          24347.0,
+          24326.0,
+          24281.0
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 1048576,
+      "steps": 1,
+      "construction_ns": [
+        685,
+        278,
+        206
+      ],
+      "preparation_ns": [
+        2042,
+        1030,
+        783
+      ],
+      "first_launch_ns": [
+        [
+          2881432,
+          180202
+        ],
+        [
+          2518766,
+          153630
+        ],
+        [
+          2353360,
+          152809
+        ]
+      ],
+      "warm_ns": [
+        1721668.0,
+        1604670.0,
+        1582802.0,
+        1585655.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 4194304,
+      "samples": [
+        [
+          2176776.0,
+          1757871.0,
+          1731099.0,
+          1721668.0,
+          1742499.0,
+          1716036.0,
+          1720219.0,
+          1666734.0,
+          1645414.0
+        ],
+        [
+          1737819.0,
+          1600514.0,
+          1600349.0,
+          1635488.0,
+          1776965.0,
+          1608569.0,
+          1604670.0,
+          1569732.0,
+          1575106.0
+        ],
+        [
+          1645043.0,
+          1566498.0,
+          1608039.0,
+          1625768.0,
+          1675210.0,
+          1582802.0,
+          1550409.0,
+          1563740.0,
+          1560980.0
+        ],
+        [
+          1576180.0,
+          1585655.0,
+          1628905.0,
+          1601988.0,
+          1597698.0,
+          1556696.0,
+          1557743.0,
+          1592040.0,
+          1555404.0
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 1048576,
+      "steps": 16,
+      "construction_ns": [
+        2298,
+        1250,
+        1492
+      ],
+      "preparation_ns": [
+        8934,
+        3940,
+        3735
+      ],
+      "first_launch_ns": [
+        [
+          6266899,
+          173937
+        ],
+        [
+          5712832,
+          163510
+        ],
+        [
+          5637805,
+          158328
+        ]
+      ],
+      "warm_ns": [
+        7074308.0,
+        6013025.0,
+        5859272.0,
+        5919714.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 4194304,
+      "samples": [
+        [
+          6759539.0,
+          7074308.0,
+          7026383.0,
+          7332794.0,
+          7151791.0,
+          7049629.0,
+          7145253.0,
+          7221743.0,
+          6939263.0
+        ],
+        [
+          6013025.0,
+          6028884.0,
+          5984340.0,
+          6041254.0,
+          6046198.0,
+          5992494.0,
+          6036705.0,
+          5831176.0,
+          5754217.0
+        ],
+        [
+          5851848.0,
+          5859272.0,
+          5777570.0,
+          6233743.0,
+          6012480.0,
+          6015992.0,
+          5849461.0,
+          5817730.0,
+          5893408.0
+        ],
+        [
+          5880431.0,
+          5811284.0,
+          5812464.0,
+          6138352.0,
+          5926692.0,
+          5919714.0,
+          5857467.0,
+          6173540.0,
+          6003789.0
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 1048576,
+      "steps": 64,
+      "construction_ns": [
+        8402,
+        4756,
+        5607
+      ],
+      "preparation_ns": [
+        18919,
+        14188,
+        17594
+      ],
+      "first_launch_ns": [
+        [
+          17193291,
+          174655
+        ],
+        [
+          16771311,
+          158941
+        ],
+        [
+          16920822,
+          171200
+        ]
+      ],
+      "warm_ns": [
+        22114441.0,
+        17133714.0,
+        17201508.0,
+        17212250.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 4194304,
+      "samples": [
+        [
+          21581572.0,
+          22955642.0,
+          22050655.0,
+          22171367.0,
+          22153744.0,
+          21997211.0,
+          22097990.0,
+          22121946.0,
+          22114441.0
+        ],
+        [
+          17253124.0,
+          17206536.0,
+          17321276.0,
+          17053426.0,
+          17133714.0,
+          17264633.0,
+          17082480.0,
+          17031349.0,
+          17118829.0
+        ],
+        [
+          17232831.0,
+          17109599.0,
+          17201508.0,
+          17011253.0,
+          17360626.0,
+          17105195.0,
+          17244396.0,
+          17311574.0,
+          17200371.0
+        ],
+        [
+          17207078.0,
+          17502428.0,
+          17212250.0,
+          17222003.0,
+          17284708.0,
+          17151263.0,
+          17220342.0,
+          17064143.0,
+          17069499.0
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 1,
+      "steps": 1,
+      "construction_ns": [
+        2127,
+        274,
+        548
+      ],
+      "preparation_ns": [
+        6194,
+        1041,
+        914
+      ],
+      "first_launch_ns": [
+        [
+          2285,
+          1001
+        ],
+        [
+          348,
+          81
+        ],
+        [
+          334,
+          96
+        ]
+      ],
+      "warm_ns": [
+        40.09284973144531,
+        222.75917053222656,
+        226.73928833007812,
+        227.03236389160156
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 8,
+      "samples": [
+        [
+          40.03863525390625,
+          40.10682678222656,
+          40.20118713378906,
+          40.09284973144531,
+          40.31416320800781,
+          39.9383544921875,
+          40.2410888671875,
+          40.08900451660156,
+          39.713623046875
+        ],
+        [
+          222.97218322753906,
+          223.084716796875,
+          222.66171264648438,
+          222.62466430664062,
+          222.8086395263672,
+          222.75917053222656,
+          222.52574157714844,
+          222.7971954345703,
+          222.6953582763672
+        ],
+        [
+          226.7968292236328,
+          226.82528686523438,
+          226.73928833007812,
+          226.93923950195312,
+          226.72669982910156,
+          226.96029663085938,
+          226.5606689453125,
+          226.59146118164062,
+          226.69737243652344
+        ],
+        [
+          227.00973510742188,
+          227.19703674316406,
+          227.05361938476562,
+          227.19561767578125,
+          227.10281372070312,
+          227.03236389160156,
+          226.8733367919922,
+          226.8702392578125,
+          226.9944305419922
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 1,
+      "steps": 16,
+      "construction_ns": [
+        2467,
+        1127,
+        1872
+      ],
+      "preparation_ns": [
+        7312,
+        4503,
+        4485
+      ],
+      "first_launch_ns": [
+        [
+          1364,
+          544
+        ],
+        [
+          1105,
+          124
+        ],
+        [
+          1058,
+          128
+        ]
+      ],
+      "warm_ns": [
+        461.3544921875,
+        1023.329833984375,
+        1020.55322265625,
+        1024.632080078125
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 8,
+      "samples": [
+        [
+          461.572265625,
+          461.3544921875,
+          458.335205078125,
+          462.82763671875,
+          461.80712890625,
+          460.327880859375,
+          458.902587890625,
+          464.912353515625,
+          461.036865234375
+        ],
+        [
+          1023.5786132812499,
+          1023.329833984375,
+          1023.9658203125,
+          1023.2499999999999,
+          1023.834716796875,
+          1024.856689453125,
+          1022.28662109375,
+          1023.27392578125,
+          1022.573486328125
+        ],
+        [
+          1020.2915039062501,
+          1019.45361328125,
+          1018.8930664062501,
+          1020.55322265625,
+          1020.82421875,
+          1019.1110839843751,
+          1021.8186035156251,
+          1021.7912597656251,
+          1022.544921875
+        ],
+        [
+          1024.55126953125,
+          1024.017822265625,
+          1024.632080078125,
+          1023.0898437499999,
+          1024.9287109375,
+          1024.190185546875,
+          1025.020751953125,
+          1027.7275390625,
+          1024.6484375
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 1,
+      "steps": 64,
+      "construction_ns": [
+        6098,
+        4586,
+        5232
+      ],
+      "preparation_ns": [
+        14364,
+        11498,
+        15404
+      ],
+      "first_launch_ns": [
+        [
+          3933,
+          217
+        ],
+        [
+          3639,
+          81
+        ],
+        [
+          3651,
+          69
+        ]
+      ],
+      "warm_ns": [
+        1798.498046875,
+        3623.9638671875,
+        3576.0859375,
+        3600.498046875
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 8,
+      "samples": [
+        [
+          1812.625,
+          1797.1494140625,
+          1798.498046875,
+          1794.2509765625,
+          1800.62109375,
+          1793.3291015625,
+          1798.564453125,
+          1790.24609375,
+          1817.5634765625
+        ],
+        [
+          3624.3740234375,
+          3618.9365234375,
+          3621.7578125,
+          3620.755859375,
+          3619.5537109375,
+          3626.994140625,
+          3625.7138671875,
+          3626.0859375,
+          3623.9638671875
+        ],
+        [
+          3574.51171875,
+          3589.4736328125,
+          3571.458984375,
+          3576.357421875,
+          3580.201171875,
+          3572.0078125,
+          3576.0859375,
+          3578.2138671875,
+          3574.93359375
+        ],
+        [
+          3600.90625,
+          3599.21484375,
+          3599.6943359375,
+          3598.8505859375,
+          3603.6171875,
+          3600.8125,
+          3600.498046875,
+          3601.59765625,
+          3600.0615234375
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 16,
+      "steps": 1,
+      "construction_ns": [
+        1013,
+        183,
+        289
+      ],
+      "preparation_ns": [
+        2953,
+        652,
+        684
+      ],
+      "first_launch_ns": [
+        [
+          701,
+          288
+        ],
+        [
+          249,
+          237
+        ],
+        [
+          253,
+          314
+        ]
+      ],
+      "warm_ns": [
+        46.2705078125,
+        223.8740234375,
+        229.358642578125,
+        228.38671875
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 128,
+      "samples": [
+        [
+          46.1845703125,
+          46.2705078125,
+          45.880126953125,
+          46.087890625,
+          46.48291015625,
+          47.304443359375,
+          47.038818359375,
+          46.30029296875,
+          45.909423828125
+        ],
+        [
+          224.019775390625,
+          223.929443359375,
+          223.862548828125,
+          224.275390625,
+          223.654541015625,
+          223.781982421875,
+          223.8740234375,
+          223.746337890625,
+          224.14892578125
+        ],
+        [
+          228.466552734375,
+          229.2041015625,
+          229.40625,
+          229.998046875,
+          229.358642578125,
+          229.398681640625,
+          228.247314453125,
+          228.88818359375,
+          229.81201171875
+        ],
+        [
+          228.27783203125,
+          228.243408203125,
+          228.890380859375,
+          228.38671875,
+          228.783203125,
+          227.940185546875,
+          229.118896484375,
+          228.41064453125,
+          228.005859375
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 16,
+      "steps": 16,
+      "construction_ns": [
+        1415,
+        1014,
+        1256
+      ],
+      "preparation_ns": [
+        5612,
+        3915,
+        4184
+      ],
+      "first_launch_ns": [
+        [
+          1372,
+          94
+        ],
+        [
+          1040,
+          82
+        ],
+        [
+          1061,
+          144
+        ]
+      ],
+      "warm_ns": [
+        581.95703125,
+        1020.51171875,
+        1015.203125,
+        1025.01171875
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 128,
+      "samples": [
+        [
+          581.95703125,
+          605.26171875,
+          582.7421875,
+          572.51171875,
+          682.54296875,
+          571.7109375,
+          566.99609375,
+          607.66796875,
+          573.92578125
+        ],
+        [
+          1020.51171875,
+          1010.6015625,
+          1022.46484375,
+          1011.9921875000001,
+          1012.5234375,
+          1030.140625,
+          1028.03515625,
+          1011.8203124999999,
+          1032.0625
+        ],
+        [
+          1022.2109375000001,
+          1015.203125,
+          1024.79296875,
+          1014.125,
+          1013.9765625,
+          1013.0039062499999,
+          1037.359375,
+          1016.33984375,
+          1012.7343749999999
+        ],
+        [
+          1039.57421875,
+          1018.5859375,
+          1025.01171875,
+          1036.10546875,
+          1019.50390625,
+          1019.3242187499999,
+          1026.3046875,
+          1026.7578125,
+          1019.6874999999999
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 16,
+      "steps": 64,
+      "construction_ns": [
+        5261,
+        4418,
+        5313
+      ],
+      "preparation_ns": [
+        12485,
+        11133,
+        11631
+      ],
+      "first_launch_ns": [
+        [
+          3898,
+          80
+        ],
+        [
+          3622,
+          86
+        ],
+        [
+          3635,
+          88
+        ]
+      ],
+      "warm_ns": [
+        2207.828125,
+        3560.59375,
+        3563.015625,
+        3583.546875
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 128,
+      "samples": [
+        [
+          2213.921875,
+          2197.40625,
+          2196.25,
+          2222.96875,
+          2219.0,
+          2224.796875,
+          2200.25,
+          2179.125,
+          2207.828125
+        ],
+        [
+          3640.328125,
+          3555.25,
+          3636.515625,
+          3558.28125,
+          3559.5,
+          3644.75,
+          3560.59375,
+          3624.953125,
+          3558.1875
+        ],
+        [
+          3562.578125,
+          3649.65625,
+          3560.9375,
+          3632.8125,
+          3569.15625,
+          3558.09375,
+          3560.015625,
+          3563.015625,
+          3564.890625
+        ],
+        [
+          3579.96875,
+          3582.53125,
+          3583.546875,
+          3578.53125,
+          3590.484375,
+          3579.71875,
+          3676.140625,
+          3611.15625,
+          3645.28125
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 4096,
+      "steps": 1,
+      "construction_ns": [
+        397,
+        178,
+        214
+      ],
+      "preparation_ns": [
+        1035,
+        583,
+        687
+      ],
+      "first_launch_ns": [
+        [
+          19458,
+          869
+        ],
+        [
+          5365,
+          791
+        ],
+        [
+          5348,
+          758
+        ]
+      ],
+      "warm_ns": [
+        1374.5625,
+        1287.0,
+        1296.9375,
+        1289.1875
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 32768,
+      "samples": [
+        [
+          1748.25,
+          1372.0,
+          1370.625,
+          1374.5625,
+          1377.1875,
+          1375.625,
+          1374.625,
+          1371.9375,
+          1369.625
+        ],
+        [
+          1710.25,
+          1795.0625,
+          1282.0625,
+          1284.8125,
+          1287.5,
+          1287.0,
+          1286.375,
+          1586.125,
+          1281.5
+        ],
+        [
+          1805.75,
+          1814.4375,
+          1297.6875,
+          1291.4375,
+          1289.25,
+          1297.625,
+          1296.9375,
+          1286.0,
+          1293.5
+        ],
+        [
+          1803.75,
+          1581.125,
+          1287.4375,
+          1292.5,
+          1291.5625,
+          1287.125,
+          1286.3125,
+          1288.625,
+          1289.1875
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 4096,
+      "steps": 16,
+      "construction_ns": [
+        1150,
+        1046,
+        1313
+      ],
+      "preparation_ns": [
+        3521,
+        3803,
+        3814
+      ],
+      "first_launch_ns": [
+        [
+          22175,
+          520
+        ],
+        [
+          14196,
+          523
+        ],
+        [
+          14180,
+          524
+        ]
+      ],
+      "warm_ns": [
+        15230.0,
+        11092.0,
+        11101.0,
+        11127.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 32768,
+      "samples": [
+        [
+          15230.0,
+          15317.0,
+          15313.0,
+          15218.0,
+          15260.0,
+          15215.0,
+          15219.0,
+          15234.0,
+          15194.0
+        ],
+        [
+          11247.0,
+          11169.0,
+          11073.0,
+          11057.0,
+          11148.0,
+          11092.0,
+          11091.0,
+          11091.0,
+          11146.0
+        ],
+        [
+          11234.0,
+          11087.0,
+          11101.0,
+          11127.0,
+          11076.0,
+          11110.0,
+          11121.0,
+          11098.0,
+          11085.0
+        ],
+        [
+          11177.0,
+          11141.0,
+          11103.0,
+          11135.0,
+          11078.0,
+          11127.0,
+          11125.0,
+          11168.0,
+          11099.0
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 4096,
+      "steps": 64,
+      "construction_ns": [
+        4723,
+        4495,
+        5233
+      ],
+      "preparation_ns": [
+        10967,
+        10945,
+        11111
+      ],
+      "first_launch_ns": [
+        [
+          61897,
+          536
+        ],
+        [
+          46340,
+          538
+        ],
+        [
+          52057,
+          534
+        ]
+      ],
+      "warm_ns": [
+        59284.0,
+        42700.0,
+        42630.0,
+        42884.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 32768,
+      "samples": [
+        [
+          59372.0,
+          59284.0,
+          59454.0,
+          59448.0,
+          59254.0,
+          59252.0,
+          59314.0,
+          59203.0,
+          59273.0
+        ],
+        [
+          42773.0,
+          42637.0,
+          42591.0,
+          42480.0,
+          42700.0,
+          48750.0,
+          42796.0,
+          42603.0,
+          42721.0
+        ],
+        [
+          42723.0,
+          42630.0,
+          42660.0,
+          42606.0,
+          42589.0,
+          42573.0,
+          42679.0,
+          42601.0,
+          42699.0
+        ],
+        [
+          42884.0,
+          42943.0,
+          42779.0,
+          42836.0,
+          42810.0,
+          42834.0,
+          42946.0,
+          42918.0,
+          42926.0
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 1048576,
+      "steps": 1,
+      "construction_ns": [
+        988,
+        332,
+        356
+      ],
+      "preparation_ns": [
+        3013,
+        1276,
+        1180
+      ],
+      "first_launch_ns": [
+        [
+          5614823,
+          409390
+        ],
+        [
+          4814951,
+          338568
+        ],
+        [
+          4745275,
+          333763
+        ]
+      ],
+      "warm_ns": [
+        3817836.0,
+        3780162.0,
+        3897057.0,
+        3877193.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 8388608,
+      "samples": [
+        [
+          3147587.0,
+          4043443.0,
+          4051110.9999999995,
+          3752259.0,
+          3840690.0,
+          3979860.0,
+          3724090.0,
+          3740893.0,
+          3817836.0
+        ],
+        [
+          4267492.0,
+          3780162.0,
+          3894134.0,
+          3575471.0,
+          3677375.0,
+          3902690.0,
+          3577070.0,
+          3577247.0,
+          3990429.9999999995
+        ],
+        [
+          4241638.0,
+          3663389.0,
+          3897057.0,
+          3959899.0,
+          3666460.0,
+          3810578.0,
+          4033212.0000000005,
+          3621194.0,
+          3928142.0
+        ],
+        [
+          3996609.0,
+          4009637.0,
+          3906502.0,
+          3820479.0,
+          3810105.0,
+          3829807.0,
+          3877193.0,
+          3802878.0,
+          3888357.0
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 1048576,
+      "steps": 16,
+      "construction_ns": [
+        2563,
+        1291,
+        1472
+      ],
+      "preparation_ns": [
+        9524,
+        4453,
+        4617
+      ],
+      "first_launch_ns": [
+        [
+          12633619,
+          314133
+        ],
+        [
+          12194621,
+          347503
+        ],
+        [
+          12232499,
+          324226
+        ]
+      ],
+      "warm_ns": [
+        15631550.000000002,
+        13629546.0,
+        13496156.0,
+        13615979.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 8388608,
+      "samples": [
+        [
+          14529013.0,
+          15683821.0,
+          15631550.000000002,
+          15782972.999999998,
+          16012847.0,
+          15918165.000000002,
+          15534583.0,
+          15193662.0,
+          15380653.0
+        ],
+        [
+          13520395.0,
+          13445014.0,
+          13633650.0,
+          13629546.0,
+          13577985.0,
+          14043815.0,
+          13783338.0,
+          13692932.0,
+          13514527.0
+        ],
+        [
+          13641094.0,
+          13522499.0,
+          13463520.0,
+          13249325.0,
+          13458346.0,
+          13496156.0,
+          13462384.0,
+          13756374.0,
+          13871687.0
+        ],
+        [
+          13615979.0,
+          13819454.0,
+          14057336.0,
+          13493307.0,
+          13509774.0,
+          13374158.0,
+          13663217.0,
+          13640635.0,
+          13378811.0
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 1048576,
+      "steps": 64,
+      "construction_ns": [
+        8533,
+        4801,
+        5417
+      ],
+      "preparation_ns": [
+        21246,
+        14733,
+        17768
+      ],
+      "first_launch_ns": [
+        [
+          36047316,
+          343991
+        ],
+        [
+          35674594,
+          320840
+        ],
+        [
+          35634638,
+          322921
+        ]
+      ],
+      "warm_ns": [
+        45861483.0,
+        37409012.0,
+        37381043.0,
+        37360020.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 8388608,
+      "samples": [
+        [
+          44673383.0,
+          45896586.0,
+          45991412.0,
+          45844731.0,
+          45784940.0,
+          45861483.0,
+          46265096.0,
+          45793713.0,
+          46952880.0
+        ],
+        [
+          37253891.0,
+          37409012.0,
+          37509159.0,
+          37740301.0,
+          37453971.0,
+          37288088.0,
+          37397964.0,
+          37438765.0,
+          37351396.0
+        ],
+        [
+          37082701.0,
+          37421453.0,
+          37381043.0,
+          37629650.0,
+          37252572.0,
+          37123349.0,
+          37257655.0,
+          37431441.0,
+          39120320.0
+        ],
+        [
+          37324184.0,
+          37363735.0,
+          37360020.0,
+          37320397.0,
+          37927974.0,
+          37192437.0,
+          37341017.0,
+          37416950.0,
+          38272804.0
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 1,
+      "steps": 1,
+      "construction_ns": [
+        1573,
+        265,
+        386
+      ],
+      "preparation_ns": [
+        7197,
+        779,
+        797
+      ],
+      "first_launch_ns": [
+        [
+          2647,
+          952
+        ],
+        [
+          440,
+          77
+        ],
+        [
+          433,
+          84
+        ]
+      ],
+      "warm_ns": [
+        37.83537292480469,
+        225.0695037841797,
+        231.40354919433594,
+        229.89256286621094
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 8,
+      "samples": [
+        [
+          37.61505126953125,
+          37.83772277832031,
+          37.86125183105469,
+          38.30912780761719,
+          37.8751220703125,
+          37.74244689941406,
+          37.673126220703125,
+          37.83537292480469,
+          37.65740966796875
+        ],
+        [
+          225.36712646484375,
+          225.05210876464844,
+          225.3218536376953,
+          225.19342041015625,
+          224.98989868164062,
+          225.15171813964844,
+          225.01634216308594,
+          225.04942321777344,
+          225.0695037841797
+        ],
+        [
+          231.40618896484375,
+          231.23011779785156,
+          232.13375854492188,
+          231.40354919433594,
+          231.6695556640625,
+          231.28367614746094,
+          231.2024383544922,
+          231.23715209960938,
+          232.54977416992188
+        ],
+        [
+          229.7933807373047,
+          229.89256286621094,
+          230.05015563964844,
+          229.96197509765625,
+          229.8289794921875,
+          229.94972229003906,
+          229.8048858642578,
+          229.80747985839844,
+          230.9102325439453
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 1,
+      "steps": 16,
+      "construction_ns": [
+        2547,
+        1241,
+        1553
+      ],
+      "preparation_ns": [
+        9192,
+        4457,
+        4181
+      ],
+      "first_launch_ns": [
+        [
+          1508,
+          668
+        ],
+        [
+          1060,
+          62
+        ],
+        [
+          1062,
+          108
+        ]
+      ],
+      "warm_ns": [
+        446.45263671875,
+        1015.6455078124999,
+        1020.5871582031251,
+        1023.7988281250001
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 8,
+      "samples": [
+        [
+          450.09375,
+          446.45263671875,
+          446.7548828125,
+          440.91552734375,
+          445.640380859375,
+          453.3935546875,
+          448.868896484375,
+          442.907958984375,
+          445.932861328125
+        ],
+        [
+          1016.8508300781249,
+          1015.2060546875,
+          1015.6455078124999,
+          1014.98193359375,
+          1016.1914062499999,
+          1016.65625,
+          1014.90869140625,
+          1018.41162109375,
+          1014.819091796875
+        ],
+        [
+          1020.640869140625,
+          1021.21044921875,
+          1020.5871582031251,
+          1021.2490234375,
+          1020.053955078125,
+          1018.9912109375001,
+          1020.78369140625,
+          1019.48095703125,
+          1019.7849121093749
+        ],
+        [
+          1024.91162109375,
+          1023.7988281250001,
+          1022.57958984375,
+          1024.6474609375,
+          1023.1591796875001,
+          1024.369140625,
+          1023.52978515625,
+          1025.10107421875,
+          1023.3449707031251
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 1,
+      "steps": 64,
+      "construction_ns": [
+        7298,
+        4939,
+        5387
+      ],
+      "preparation_ns": [
+        17110,
+        11903,
+        11751
+      ],
+      "first_launch_ns": [
+        [
+          4296,
+          240
+        ],
+        [
+          3669,
+          62
+        ],
+        [
+          3703,
+          68
+        ]
+      ],
+      "warm_ns": [
+        1747.87890625,
+        3582.890625,
+        3568.0791015625,
+        3582.9521484375
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 8,
+      "samples": [
+        [
+          1747.87890625,
+          1743.935546875,
+          1716.7880859375,
+          1771.6181640625,
+          1758.666015625,
+          1759.861328125,
+          1731.4521484375,
+          1730.6318359375,
+          1747.87890625
+        ],
+        [
+          3587.798828125,
+          3588.5419921875,
+          3581.6142578125,
+          3589.3056640625,
+          3575.9462890625,
+          3578.919921875,
+          3582.890625,
+          3581.1572265625,
+          3749.3388671875
+        ],
+        [
+          3568.9755859375,
+          3568.1376953125,
+          3567.0546875,
+          3566.3359375,
+          3569.783203125,
+          3563.1025390625,
+          3565.833984375,
+          3568.0791015625,
+          3568.2060546875
+        ],
+        [
+          3587.4013671875,
+          3578.486328125,
+          3582.9541015625,
+          3584.1455078125,
+          3588.9853515625,
+          3582.470703125,
+          3579.9609375,
+          3582.9521484375,
+          3579.3271484375
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 16,
+      "steps": 1,
+      "construction_ns": [
+        537,
+        296,
+        313
+      ],
+      "preparation_ns": [
+        3062,
+        726,
+        734
+      ],
+      "first_launch_ns": [
+        [
+          720,
+          265
+        ],
+        [
+          354,
+          107
+        ],
+        [
+          271,
+          93
+        ]
+      ],
+      "warm_ns": [
+        45.970703125,
+        227.481689453125,
+        235.2490234375,
+        231.839599609375
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 128,
+      "samples": [
+        [
+          44.26953125,
+          45.762939453125,
+          46.05615234375,
+          45.970703125,
+          45.509765625,
+          45.200927734375,
+          46.380615234375,
+          46.484130859375,
+          46.254150390625
+        ],
+        [
+          227.598388671875,
+          227.512451171875,
+          227.362548828125,
+          227.798583984375,
+          227.481689453125,
+          227.2919921875,
+          227.276123046875,
+          227.376220703125,
+          227.538818359375
+        ],
+        [
+          235.33837890625,
+          234.912841796875,
+          234.924072265625,
+          235.2255859375,
+          235.304931640625,
+          235.20458984375,
+          235.281494140625,
+          235.30810546875,
+          235.2490234375
+        ],
+        [
+          232.12548828125,
+          231.821533203125,
+          231.810302734375,
+          231.839599609375,
+          232.0849609375,
+          231.768310546875,
+          231.76611328125,
+          232.11865234375,
+          232.361328125
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 16,
+      "steps": 16,
+      "construction_ns": [
+        1184,
+        1036,
+        1270
+      ],
+      "preparation_ns": [
+        4273,
+        3720,
+        4054
+      ],
+      "first_launch_ns": [
+        [
+          1334,
+          83
+        ],
+        [
+          1085,
+          73
+        ],
+        [
+          1122,
+          70
+        ]
+      ],
+      "warm_ns": [
+        532.921875,
+        1039.8046875,
+        1038.47265625,
+        1053.30859375
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 128,
+      "samples": [
+        [
+          537.0546875,
+          523.9296875,
+          539.12890625,
+          532.921875,
+          519.90234375,
+          537.36328125,
+          538.2421875,
+          519.5625,
+          520.828125
+        ],
+        [
+          1055.64453125,
+          1038.9453125,
+          1044.71484375,
+          1062.56640625,
+          1039.8046875,
+          1038.703125,
+          1038.84765625,
+          1055.796875,
+          1038.09375
+        ],
+        [
+          1038.046875,
+          1058.67578125,
+          1038.05078125,
+          1039.2734375,
+          1053.44140625,
+          1045.73046875,
+          1038.47265625,
+          1036.46484375,
+          1038.1328125
+        ],
+        [
+          1052.5703125,
+          1052.8359375,
+          1073.34375,
+          1053.30859375,
+          1051.67578125,
+          1063.8046875,
+          1053.8828125,
+          1051.26953125,
+          1071.16796875
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 16,
+      "steps": 64,
+      "construction_ns": [
+        5081,
+        4529,
+        5247
+      ],
+      "preparation_ns": [
+        12997,
+        11310,
+        11618
+      ],
+      "first_launch_ns": [
+        [
+          4062,
+          66
+        ],
+        [
+          3767,
+          65
+        ],
+        [
+          3738,
+          93
+        ]
+      ],
+      "warm_ns": [
+        2102.46875,
+        3686.6875,
+        3665.21875,
+        3688.78125
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 128,
+      "samples": [
+        [
+          2052.03125,
+          2165.0,
+          2158.921875,
+          2061.953125,
+          2109.96875,
+          2085.578125,
+          2171.9375,
+          1999.0625,
+          2102.46875
+        ],
+        [
+          3689.078125,
+          3685.46875,
+          3685.125,
+          3689.671875,
+          3752.328125,
+          3685.171875,
+          3686.6875,
+          3688.1875,
+          3680.796875
+        ],
+        [
+          3664.90625,
+          3666.28125,
+          3671.59375,
+          3661.484375,
+          3658.890625,
+          3722.8125,
+          3657.75,
+          3738.65625,
+          3665.21875
+        ],
+        [
+          3748.453125,
+          3683.375,
+          3688.78125,
+          3767.078125,
+          3689.5625,
+          3682.203125,
+          3675.671875,
+          3689.6875,
+          3688.71875
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 4096,
+      "steps": 1,
+      "construction_ns": [
+        359,
+        154,
+        210
+      ],
+      "preparation_ns": [
+        1199,
+        572,
+        664
+      ],
+      "first_launch_ns": [
+        [
+          24749,
+          631
+        ],
+        [
+          4908,
+          572
+        ],
+        [
+          4855,
+          555
+        ]
+      ],
+      "warm_ns": [
+        1345.625,
+        1864.1875,
+        1873.5625,
+        1875.125
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 32768,
+      "samples": [
+        [
+          1384.4375,
+          1347.75,
+          1343.9375,
+          1340.0,
+          1345.625,
+          1348.625,
+          1344.125,
+          1339.625,
+          1594.125
+        ],
+        [
+          2151.4375,
+          2204.1875,
+          1857.8125,
+          1858.75,
+          1862.0,
+          1858.625,
+          1864.3125,
+          1864.1875,
+          1869.5
+        ],
+        [
+          2213.8125,
+          2205.25,
+          1872.1875,
+          1871.4375,
+          1875.625,
+          1870.0625,
+          1875.625,
+          1873.5625,
+          1871.8125
+        ],
+        [
+          2204.3125,
+          2075.4375,
+          1866.0625,
+          1867.625,
+          1866.4375,
+          1865.75,
+          1875.125,
+          1877.75,
+          1877.0625
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 4096,
+      "steps": 16,
+      "construction_ns": [
+        1151,
+        1061,
+        1306
+      ],
+      "preparation_ns": [
+        3306,
+        3776,
+        3765
+      ],
+      "first_launch_ns": [
+        [
+          25800,
+          534
+        ],
+        [
+          19171,
+          525
+        ],
+        [
+          19305,
+          541
+        ]
+      ],
+      "warm_ns": [
+        14663.0,
+        16133.0,
+        16116.999999999998,
+        16129.000000000002
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 32768,
+      "samples": [
+        [
+          14747.0,
+          14663.0,
+          14738.0,
+          14563.0,
+          14698.0,
+          14641.0,
+          14668.0,
+          14636.0,
+          14645.0
+        ],
+        [
+          16173.0,
+          16268.0,
+          16059.999999999998,
+          16140.000000000002,
+          16133.0,
+          16047.0,
+          16124.999999999998,
+          16112.000000000002,
+          16239.000000000002
+        ],
+        [
+          16238.0,
+          16090.999999999998,
+          16144.0,
+          16022.999999999998,
+          16140.000000000002,
+          16116.999999999998,
+          16138.0,
+          16089.000000000002,
+          16090.0
+        ],
+        [
+          16283.0,
+          16129.000000000002,
+          16084.0,
+          16200.0,
+          16127.999999999998,
+          16119.0,
+          16170.0,
+          16127.999999999998,
+          16138.0
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 4096,
+      "steps": 64,
+      "construction_ns": [
+        4764,
+        4448,
+        5307
+      ],
+      "preparation_ns": [
+        11148,
+        10878,
+        11065
+      ],
+      "first_launch_ns": [
+        [
+          81454,
+          518
+        ],
+        [
+          66325,
+          519
+        ],
+        [
+          65997,
+          516
+        ]
+      ],
+      "warm_ns": [
+        57404.0,
+        62210.0,
+        62368.0,
+        62336.99999999999
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 32768,
+      "samples": [
+        [
+          57800.0,
+          57477.0,
+          57337.0,
+          57332.0,
+          57404.0,
+          57736.0,
+          57276.0,
+          57448.0,
+          57302.0
+        ],
+        [
+          62507.0,
+          62210.0,
+          62246.0,
+          62174.00000000001,
+          62288.0,
+          62136.0,
+          62110.0,
+          62357.0,
+          61969.0
+        ],
+        [
+          62368.0,
+          62317.99999999999,
+          62342.99999999999,
+          62400.0,
+          62401.0,
+          62347.99999999999,
+          62363.0,
+          62455.0,
+          62403.99999999999
+        ],
+        [
+          62185.0,
+          62277.0,
+          62384.00000000001,
+          66502.0,
+          62296.0,
+          62336.99999999999,
+          62276.0,
+          65925.0,
+          62387.0
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 1048576,
+      "steps": 1,
+      "construction_ns": [
+        868,
+        474,
+        284
+      ],
+      "preparation_ns": [
+        2509,
+        836,
+        940
+      ],
+      "first_launch_ns": [
+        [
+          5153309,
+          408920
+        ],
+        [
+          4449340,
+          370107
+        ],
+        [
+          4425848,
+          340336
+        ]
+      ],
+      "warm_ns": [
+        4060216.9999999995,
+        3505134.0,
+        3479170.0,
+        3547646.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 8388608,
+      "samples": [
+        [
+          5103228.0,
+          3989926.0000000005,
+          4003345.9999999995,
+          4229525.0,
+          4066650.0,
+          3980097.0,
+          4116212.0,
+          4060216.9999999995,
+          3868595.0
+        ],
+        [
+          3827019.0,
+          3493985.0,
+          3513434.0,
+          3505134.0,
+          3335358.0,
+          3633424.0,
+          3461445.0,
+          3528053.0,
+          3257340.0
+        ],
+        [
+          3801910.0,
+          3426744.0,
+          3265111.0,
+          3680169.0,
+          3369017.0,
+          3602678.0,
+          3392979.0,
+          3479170.0,
+          3593487.0
+        ],
+        [
+          3645169.0,
+          3583438.0,
+          3362161.0,
+          3658245.0,
+          3270735.0,
+          3494961.0,
+          3700025.0,
+          3547646.0,
+          3481531.0
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 1048576,
+      "steps": 16,
+      "construction_ns": [
+        2740,
+        1178,
+        1561
+      ],
+      "preparation_ns": [
+        11122,
+        4367,
+        4286
+      ],
+      "first_launch_ns": [
+        [
+          12827011,
+          330009
+        ],
+        [
+          12102173,
+          346589
+        ],
+        [
+          12384693,
+          365248
+        ]
+      ],
+      "warm_ns": [
+        16704742.000000002,
+        13340555.0,
+        13429395.0,
+        13483634.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 8388608,
+      "samples": [
+        [
+          16151742.0,
+          16802982.0,
+          17039369.0,
+          17013888.0,
+          16465134.0,
+          16289505.999999998,
+          16414092.000000002,
+          16782959.0,
+          16704742.000000002
+        ],
+        [
+          13434728.0,
+          13408036.0,
+          13340555.0,
+          13767273.0,
+          13648961.0,
+          13330158.0,
+          13265308.0,
+          12987479.0,
+          13243248.0
+        ],
+        [
+          13492622.0,
+          13166866.0,
+          13606348.0,
+          13288572.0,
+          13293193.0,
+          13429395.0,
+          13631350.0,
+          14039436.0,
+          13331272.0
+        ],
+        [
+          13682875.0,
+          13602089.0,
+          13145515.0,
+          13022502.0,
+          13152675.0,
+          13329812.0,
+          13526842.0,
+          13511017.0,
+          13483634.0
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 1048576,
+      "steps": 64,
+      "construction_ns": [
+        8322,
+        4680,
+        5759
+      ],
+      "preparation_ns": [
+        18832,
+        11828,
+        12259
+      ],
+      "first_launch_ns": [
+        [
+          36697207,
+          334861
+        ],
+        [
+          36331700,
+          328938
+        ],
+        [
+          36652093,
+          320767
+        ]
+      ],
+      "warm_ns": [
+        48833848.0,
+        37571921.0,
+        37641389.0,
+        37714562.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 8388608,
+      "samples": [
+        [
+          48006358.0,
+          49051964.0,
+          49241643.0,
+          49001042.0,
+          48695833.0,
+          48809203.0,
+          48666744.0,
+          49394436.0,
+          48833848.0
+        ],
+        [
+          37531086.0,
+          37626717.0,
+          37449111.0,
+          37595332.0,
+          37612105.0,
+          37428410.0,
+          37571921.0,
+          37580388.0,
+          37487076.0
+        ],
+        [
+          37744176.0,
+          37540555.0,
+          37557722.0,
+          37510812.0,
+          37756725.0,
+          37389829.0,
+          37660131.0,
+          37663564.0,
+          37641389.0
+        ],
+        [
+          37826719.0,
+          37493348.0,
+          38340753.0,
+          37495645.0,
+          37747399.0,
+          37410521.0,
+          37758014.0,
+          37457418.0,
+          37714562.0
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 1,
+      "steps": 1,
+      "construction_ns": [
+        1316,
+        408,
+        672
+      ],
+      "preparation_ns": [
+        10432,
+        1322,
+        1432
+      ],
+      "first_launch_ns": [
+        [
+          4079,
+          1338
+        ],
+        [
+          745,
+          109
+        ],
+        [
+          375,
+          165
+        ]
+      ],
+      "warm_ns": [
+        38.298736572265625,
+        232.0582275390625,
+        237.72817993164062,
+        235.97842407226562
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 16,
+      "samples": [
+        [
+          38.70719909667969,
+          38.65995788574219,
+          37.91697692871094,
+          38.065521240234375,
+          38.78776550292969,
+          38.298736572265625,
+          38.224761962890625,
+          37.595733642578125,
+          38.770172119140625
+        ],
+        [
+          232.48545837402344,
+          231.9711151123047,
+          232.30307006835938,
+          231.9747314453125,
+          232.19601440429688,
+          231.8886260986328,
+          232.10891723632812,
+          231.9048309326172,
+          232.0582275390625
+        ],
+        [
+          237.7886199951172,
+          237.6565399169922,
+          237.72817993164062,
+          237.7294158935547,
+          237.72898864746094,
+          237.6249237060547,
+          237.5406951904297,
+          237.58108520507812,
+          238.71693420410153
+        ],
+        [
+          235.8460235595703,
+          236.25198364257812,
+          235.9995880126953,
+          235.97842407226562,
+          236.0071258544922,
+          235.80474853515625,
+          235.77597045898438,
+          235.81568908691406,
+          236.87649536132812
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 1,
+      "steps": 16,
+      "construction_ns": [
+        1817,
+        1154,
+        1734
+      ],
+      "preparation_ns": [
+        8449,
+        4741,
+        3917
+      ],
+      "first_launch_ns": [
+        [
+          1613,
+          315
+        ],
+        [
+          1078,
+          151
+        ],
+        [
+          1082,
+          84
+        ]
+      ],
+      "warm_ns": [
+        447.717041015625,
+        1073.22314453125,
+        1077.2294921875,
+        1085.223876953125
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 16,
+      "samples": [
+        [
+          448.979248046875,
+          447.24658203125,
+          445.097900390625,
+          447.717041015625,
+          443.825927734375,
+          447.889404296875,
+          448.991455078125,
+          449.26904296875,
+          445.072998046875
+        ],
+        [
+          1073.22314453125,
+          1075.831298828125,
+          1073.753173828125,
+          1073.055419921875,
+          1071.736083984375,
+          1073.27685546875,
+          1071.25244140625,
+          1071.3046875,
+          1074.23291015625
+        ],
+        [
+          1075.44384765625,
+          1077.2294921875,
+          1084.270751953125,
+          1076.363037109375,
+          1077.739013671875,
+          1077.64697265625,
+          1078.206298828125,
+          1076.82275390625,
+          1076.364501953125
+        ],
+        [
+          1085.223876953125,
+          1085.296630859375,
+          1086.185546875,
+          1083.779296875,
+          1081.96728515625,
+          1087.265380859375,
+          1083.148193359375,
+          1087.000732421875,
+          1082.68701171875
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 1,
+      "steps": 64,
+      "construction_ns": [
+        6101,
+        7993,
+        5747
+      ],
+      "preparation_ns": [
+        15986,
+        14415,
+        12198
+      ],
+      "first_launch_ns": [
+        [
+          4182,
+          227
+        ],
+        [
+          3904,
+          203
+        ],
+        [
+          3895,
+          162
+        ]
+      ],
+      "warm_ns": [
+        1750.015625,
+        3808.4609375,
+        3813.755859375,
+        3817.5556640625
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 16,
+      "samples": [
+        [
+          1766.7685546875,
+          1753.283203125,
+          1762.5,
+          1749.697265625,
+          1741.2177734375,
+          1758.861328125,
+          1745.5947265625,
+          1750.015625,
+          1738.5712890625
+        ],
+        [
+          3810.81640625,
+          3796.3046875,
+          3808.708984375,
+          3808.4609375,
+          3798.908203125,
+          3802.255859375,
+          3809.806640625,
+          3808.7177734375,
+          3804.306640625
+        ],
+        [
+          3810.3837890625,
+          3809.7783203125,
+          3815.5058593749995,
+          3820.5185546874995,
+          3809.94921875,
+          3813.755859375,
+          3815.5341796875,
+          3813.18359375,
+          3824.9365234375
+        ],
+        [
+          3844.3408203125,
+          3813.578125,
+          3819.470703125,
+          3819.7890625,
+          3817.0488281249995,
+          3817.5556640625,
+          3809.2080078125,
+          3816.2363281249995,
+          3819.6542968749995
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 16,
+      "steps": 1,
+      "construction_ns": [
+        849,
+        290,
+        584
+      ],
+      "preparation_ns": [
+        3033,
+        763,
+        816
+      ],
+      "first_launch_ns": [
+        [
+          941,
+          683
+        ],
+        [
+          370,
+          230
+        ],
+        [
+          288,
+          83
+        ]
+      ],
+      "warm_ns": [
+        60.56005859375,
+        234.843017578125,
+        241.4072265625,
+        239.46606445312503
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 256,
+      "samples": [
+        [
+          60.192626953125,
+          61.50537109375001,
+          61.055908203125,
+          60.56005859375,
+          61.44775390625,
+          60.27465820312501,
+          61.47509765625001,
+          60.45898437499999,
+          60.46533203125
+        ],
+        [
+          234.70947265625,
+          234.396728515625,
+          234.843017578125,
+          234.769287109375,
+          234.8818359375,
+          235.086669921875,
+          234.955322265625,
+          234.375,
+          234.88134765625
+        ],
+        [
+          242.057373046875,
+          241.103515625,
+          241.68017578125003,
+          241.98803710937503,
+          241.472900390625,
+          241.311767578125,
+          241.26831054687503,
+          241.075439453125,
+          241.4072265625
+        ],
+        [
+          239.087646484375,
+          239.518798828125,
+          239.338134765625,
+          239.32421874999997,
+          239.751953125,
+          241.56518554687497,
+          239.46606445312503,
+          238.893310546875,
+          239.55517578125003
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 16,
+      "steps": 16,
+      "construction_ns": [
+        1587,
+        1066,
+        1527
+      ],
+      "preparation_ns": [
+        5550,
+        4174,
+        3783
+      ],
+      "first_launch_ns": [
+        [
+          1628,
+          175
+        ],
+        [
+          1123,
+          96
+        ],
+        [
+          1210,
+          84
+        ]
+      ],
+      "warm_ns": [
+        748.7109375,
+        1114.03125,
+        1129.84375,
+        1136.80859375
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 256,
+      "samples": [
+        [
+          730.72265625,
+          753.2578125,
+          737.5859375,
+          754.23828125,
+          742.02734375,
+          746.7265625,
+          751.7734375,
+          748.7109375,
+          752.69140625
+        ],
+        [
+          1126.51953125,
+          1111.8359375,
+          1125.8046875,
+          1112.76171875,
+          1144.92578125,
+          1145.15625,
+          1112.80859375,
+          1109.98828125,
+          1114.03125
+        ],
+        [
+          1156.328125,
+          1153.37109375,
+          1128.21875,
+          1129.84375,
+          1127.859375,
+          1129.453125,
+          1150.90234375,
+          1130.40625,
+          1128.4765625
+        ],
+        [
+          1132.2421875,
+          1136.03125,
+          1158.140625,
+          1136.80859375,
+          1136.921875,
+          1134.3828125,
+          1134.2734375,
+          1155.35546875,
+          1151.8828125
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 16,
+      "steps": 64,
+      "construction_ns": [
+        5423,
+        4523,
+        5635
+      ],
+      "preparation_ns": [
+        12908,
+        11074,
+        11892
+      ],
+      "first_launch_ns": [
+        [
+          4369,
+          172
+        ],
+        [
+          4146,
+          74
+        ],
+        [
+          4091,
+          87
+        ]
+      ],
+      "warm_ns": [
+        3032.078125,
+        3970.0312499999995,
+        3997.8906249999995,
+        4001.0624999999995
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 256,
+      "samples": [
+        [
+          3032.078125,
+          3048.140625,
+          3042.890625,
+          2900.609375,
+          2963.875,
+          3039.078125,
+          2975.203125,
+          2981.71875,
+          3090.640625
+        ],
+        [
+          3969.25,
+          3970.4375,
+          4062.359375,
+          3969.125,
+          3970.53125,
+          4045.4375000000005,
+          3964.5312500000005,
+          3966.2656249999995,
+          3970.0312499999995
+        ],
+        [
+          4004.21875,
+          3997.8906249999995,
+          3994.625,
+          4016.1249999999995,
+          4012.765625,
+          3997.8281250000005,
+          4078.1562499999995,
+          3988.5312499999995,
+          3992.5624999999995
+        ],
+        [
+          4076.4218750000005,
+          3989.84375,
+          4000.2031249999995,
+          4008.9375,
+          3994.734375,
+          4001.421875,
+          3992.2812500000005,
+          4082.1406249999995,
+          4001.0624999999995
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 4096,
+      "steps": 1,
+      "construction_ns": [
+        289,
+        189,
+        443
+      ],
+      "preparation_ns": [
+        1901,
+        611,
+        715
+      ],
+      "first_launch_ns": [
+        [
+          33575,
+          1131
+        ],
+        [
+          5444,
+          1048
+        ],
+        [
+          5439,
+          982
+        ]
+      ],
+      "warm_ns": [
+        3350.375,
+        2309.8125,
+        2329.3125,
+        2326.3125
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 65536,
+      "samples": [
+        [
+          3505.0,
+          3338.5,
+          3354.0,
+          3357.75,
+          3353.9375,
+          3350.375,
+          3286.625,
+          3346.875,
+          3346.625
+        ],
+        [
+          2324.4375,
+          2314.875,
+          2306.8125,
+          2313.125,
+          2307.875,
+          2309.8125,
+          2301.1875,
+          2309.25,
+          2314.875
+        ],
+        [
+          2634.75,
+          2330.75,
+          2329.75,
+          2321.9375,
+          2322.5625,
+          2322.4375,
+          2633.9375,
+          2323.4375,
+          2329.3125
+        ],
+        [
+          2411.875,
+          2334.625,
+          2326.1875,
+          2326.125,
+          2331.0625,
+          2326.125,
+          2318.875,
+          2327.3125,
+          2326.3125
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 4096,
+      "steps": 16,
+      "construction_ns": [
+        1232,
+        1010,
+        1290
+      ],
+      "preparation_ns": [
+        3582,
+        3835,
+        3628
+      ],
+      "first_launch_ns": [
+        [
+          44795,
+          1647
+        ],
+        [
+          30636,
+          926
+        ],
+        [
+          30705,
+          953
+        ]
+      ],
+      "warm_ns": [
+        41046.0,
+        20953.0,
+        20858.0,
+        20866.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 65536,
+      "samples": [
+        [
+          39806.0,
+          40103.0,
+          45174.0,
+          41107.0,
+          41046.0,
+          41173.0,
+          41022.0,
+          40957.0,
+          41087.0
+        ],
+        [
+          23415.0,
+          21697.0,
+          22356.0,
+          20971.0,
+          20890.0,
+          20933.0,
+          20908.0,
+          20953.0,
+          20930.0
+        ],
+        [
+          21326.0,
+          20899.0,
+          20865.0,
+          20842.0,
+          20914.0,
+          20852.0,
+          20836.0,
+          20847.0,
+          20858.0
+        ],
+        [
+          20899.0,
+          20859.0,
+          20824.0,
+          20866.0,
+          22189.0,
+          20864.0,
+          20823.0,
+          20997.0,
+          20963.0
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 4096,
+      "steps": 64,
+      "construction_ns": [
+        4740,
+        4530,
+        5228
+      ],
+      "preparation_ns": [
+        12296,
+        11024,
+        11730
+      ],
+      "first_launch_ns": [
+        [
+          117253,
+          954
+        ],
+        [
+          111090,
+          944
+        ],
+        [
+          111214,
+          958
+        ]
+      ],
+      "warm_ns": [
+        164999.0,
+        80416.0,
+        80221.0,
+        80477.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 65536,
+      "samples": [
+        [
+          165626.0,
+          167372.0,
+          163693.0,
+          163325.0,
+          166036.0,
+          164571.0,
+          168023.0,
+          164999.0,
+          163546.0
+        ],
+        [
+          80319.0,
+          80579.0,
+          80735.0,
+          80416.0,
+          80170.0,
+          80390.0,
+          81132.0,
+          80986.0,
+          80131.0
+        ],
+        [
+          80280.0,
+          80221.0,
+          80155.0,
+          79994.0,
+          85968.0,
+          81065.0,
+          80869.0,
+          80182.0,
+          80108.0
+        ],
+        [
+          80251.0,
+          80043.0,
+          79950.0,
+          80553.0,
+          85796.0,
+          80880.0,
+          80745.0,
+          80477.0,
+          80330.0
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 1048576,
+      "steps": 1,
+      "construction_ns": [
+        804,
+        523,
+        718
+      ],
+      "preparation_ns": [
+        4094,
+        1062,
+        1486
+      ],
+      "first_launch_ns": [
+        [
+          10569278,
+          1280090
+        ],
+        [
+          9302517,
+          1103485
+        ],
+        [
+          9242329,
+          1067541
+        ]
+      ],
+      "warm_ns": [
+        10054718.0,
+        8567185.0,
+        8750868.0,
+        8609392.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 16777216,
+      "samples": [
+        [
+          8028169.999999999,
+          10116393.0,
+          10054718.0,
+          10064117.0,
+          9799052.0,
+          9856541.0,
+          10074193.0,
+          10228215.0,
+          9974599.0
+        ],
+        [
+          8638382.0,
+          8792383.0,
+          8312686.999999999,
+          8852509.0,
+          8350488.999999999,
+          8710126.0,
+          8352965.0,
+          8567185.0,
+          8559605.0
+        ],
+        [
+          9037567.0,
+          8425044.0,
+          8750868.0,
+          8884781.0,
+          8819492.0,
+          8572367.0,
+          8431017.0,
+          8789450.0,
+          8487830.0
+        ],
+        [
+          8829440.0,
+          8550527.0,
+          8630673.0,
+          8571309.0,
+          8922825.0,
+          8557814.0,
+          9018995.0,
+          8406676.0,
+          8609392.0
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 1048576,
+      "steps": 16,
+      "construction_ns": [
+        3227,
+        1459,
+        2036
+      ],
+      "preparation_ns": [
+        12584,
+        5968,
+        5176
+      ],
+      "first_launch_ns": [
+        [
+          30629855,
+          1017899
+        ],
+        [
+          30145362,
+          1044551
+        ],
+        [
+          29936325,
+          1022414
+        ]
+      ],
+      "warm_ns": [
+        48613790.0,
+        33648859.0,
+        33692891.0,
+        33449593.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 16777216,
+      "samples": [
+        [
+          46499082.0,
+          48095292.0,
+          48890529.0,
+          48613790.0,
+          50379460.0,
+          48760703.0,
+          47935728.0,
+          48481314.0,
+          48644237.0
+        ],
+        [
+          33502692.0,
+          33364612.0,
+          33328339.0,
+          34106672.0,
+          34269836.0,
+          33604371.0,
+          33648859.0,
+          33901222.0,
+          33678557.0
+        ],
+        [
+          33094630.0,
+          33365569.999999996,
+          33458728.0,
+          35886769.0,
+          33774825.0,
+          33692891.0,
+          33461500.0,
+          34385376.0,
+          34004247.0
+        ],
+        [
+          33583061.0,
+          33521407.000000004,
+          33449593.0,
+          33595392.0,
+          34149413.0,
+          33366266.999999996,
+          33228897.0,
+          33437185.0,
+          33349049.0
+        ]
+      ]
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 1048576,
+      "steps": 64,
+      "construction_ns": [
+        10453,
+        5801,
+        6628
+      ],
+      "preparation_ns": [
+        24427,
+        14010,
+        14370
+      ],
+      "first_launch_ns": [
+        [
+          96428199,
+          1038407
+        ],
+        [
+          116981780,
+          1790943
+        ],
+        [
+          115013404,
+          1798103
+        ]
+      ],
+      "warm_ns": [
+        155174676.0,
+        98510618.0,
+        98473257.0,
+        98628139.0
+      ],
+      "pip_budget_pass": true,
+      "wrapper_budget_pass": true,
+      "resident_payload_bytes": 16777216,
+      "samples": [
+        [
+          151382051.0,
+          161453512.0,
+          155993386.0,
+          158428910.0,
+          153853632.0,
+          155174676.0,
+          153913256.0,
+          155226263.0,
+          154359900.0
+        ],
+        [
+          98723992.0,
+          99114918.0,
+          98882656.0,
+          102046420.0,
+          97936841.0,
+          97983022.0,
+          98510618.0,
+          98353293.0,
+          98393627.0
+        ],
+        [
+          98473257.0,
+          98760023.0,
+          99408130.0,
+          98746118.0,
+          97911700.0,
+          98695737.0,
+          98425372.0,
+          98322737.0,
+          98054269.0
+        ],
+        [
+          98402868.0,
+          98628139.0,
+          99271849.0,
+          99005180.0,
+          98367427.0,
+          99043370.0,
+          98399355.0,
+          97947901.0,
+          98676101.0
+        ]
+      ]
+    }
+  ],
+  "scope": "CPU contiguous addition initialization through ranked public APIs; no matrix products, retained updates, GPU or downstream qualification."
+}

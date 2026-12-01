@@ -1,0 +1,288 @@
+//! Private API forwarding: ranked objects share tensor identity, storage and kernels.
+
+/// Generates ownership-preserving wrappers, never a second numerical implementation.
+macro_rules! ranked_container {
+    ($definition:ident, $prepared:ident, $state:ident, $observation:ident, $update:ident, $order:literal) => {
+        /// Immutable mathematical definition with a fixed number of index slots.
+        #[repr(transparent)]
+        #[derive(Clone, Debug)]
+        pub struct $definition<D: crate::domain::Domain> {
+            /// Shared tensor identity; construction establishes the wrapper invariant.
+            tensor: crate::tensor::Tensor<D>,
+        }
+
+        impl<D: crate::domain::Domain> $definition<D> {
+            /// Shares a borrowed tensor definition after checking its order, without
+            /// copying numerical data or changing identity, indices or representation.
+            pub fn from_tensor(source: &crate::tensor::Tensor<D>) -> crate::Result<Self> {
+                if source.axes().len() != $order {
+                    return Err(crate::Error::new(
+                        crate::ErrorKind::Indices,
+                        format!(
+                            "{} requires {} logical axes; source has {}",
+                            stringify!($definition),
+                            $order,
+                            source.axes().len()
+                        ),
+                    ));
+                }
+                Ok(Self {
+                    tensor: source.clone(),
+                })
+            }
+            /// Borrows logical axes in mathematical argument order.
+            pub fn axes(&self) -> &[crate::domain::Axis] {
+                self.tensor.axes()
+            }
+            /// Explicitly borrows the general tensor interface without copying data.
+            pub fn as_tensor(&self) -> &crate::tensor::Tensor<D> {
+                &self.tensor
+            }
+            /// Forgets the wrapper's order constraint, moving the same definition.
+            pub fn into_tensor(self) -> crate::tensor::Tensor<D> {
+                self.tensor
+            }
+            /// Describes a general tensor view; fixing an index can remove an axis.
+            pub fn view(
+                &self,
+                selection: crate::tensor::Selection,
+            ) -> crate::Result<crate::tensor::Tensor<D>> {
+                self.tensor.view(selection)
+            }
+            /// Borrows exclusive view construction access without exposing a
+            /// mutable tensor handle that could replace this object's shape.
+            pub fn view_mut(
+                &mut self,
+                selection: crate::tensor::Selection,
+            ) -> crate::Result<crate::tensor::TensorViewMut<'_, D>> {
+                self.tensor.view_mut(selection)
+            }
+            /// Adds a hard first-binding requirement; existing values are never cast.
+            pub fn with_representation<R: crate::scalar::Representation<Domain = D>>(
+                self,
+            ) -> crate::Result<Self> {
+                Ok(Self {
+                    tensor: self.tensor.with_representation::<R>()?,
+                })
+            }
+            /// Resolves binding and specializes the shared tensor compiler without filling data.
+            pub fn prepare(
+                &self,
+                context: &crate::execution::ExecutionContext,
+            ) -> crate::Result<$prepared<D>> {
+                Ok($prepared {
+                    tensor: self.tensor.prepare(context)?,
+                })
+            }
+            /// Prepares and initializes one independent numerical owner.
+            pub fn initialize(
+                &self,
+                context: &crate::execution::ExecutionContext,
+            ) -> crate::Result<$state<D>> {
+                self.prepare(context)?.initialize()
+            }
+        }
+        impl $definition<crate::domain::Integer> {
+            /// Declares lifetime requirements for minimal checked integer binding.
+            pub fn with_integer_bounds(
+                self,
+                bounds: crate::scalar::IntegerBounds,
+            ) -> crate::Result<Self> {
+                Ok(Self {
+                    tensor: self.tensor.with_integer_bounds(bounds)?,
+                })
+            }
+        }
+
+        /// Reusable preparation with the container's order and numerical bindings fixed.
+        #[repr(transparent)]
+        pub struct $prepared<D: crate::domain::Domain> {
+            /// The ordinary tensor plan; no wrapper-specific executor exists.
+            tensor: crate::tensor::PreparedTensor<D>,
+        }
+        impl<D: crate::domain::Domain> $prepared<D> {
+            /// Borrows all selected bindings before numerical initialization.
+            pub fn binding_report(&self) -> &crate::tensor::BindingReport {
+                self.tensor.binding_report()
+            }
+            /// Initializes an independent owner without rebinding representation.
+            pub fn initialize(&self) -> crate::Result<$state<D>> {
+                Ok($state {
+                    tensor: self.tensor.initialize()?,
+                })
+            }
+        }
+
+        /// Independent ready owner with immutable logical order and representation.
+        #[repr(transparent)]
+        pub struct $state<D: crate::domain::Domain> {
+            /// Charged tensor storage is moved, never cloned into a second owner.
+            tensor: crate::tensor::TensorState<D>,
+        }
+        impl<D: crate::domain::Domain> $state<D> {
+            /// Borrows logical axes in mathematical argument order.
+            pub fn axes(&self) -> &[crate::domain::Axis] {
+                self.tensor.axes()
+            }
+            /// Reports the representation fixed before initialization.
+            pub fn representation_name(&self) -> &'static str {
+                self.tensor.representation_name()
+            }
+            /// Borrows declared or derived immutable integer lifetime requirements.
+            pub fn integer_bounds(&self) -> Option<&crate::scalar::IntegerBounds> {
+                self.tensor.integer_bounds()
+            }
+            /// Borrows the general tensor interface while retaining this owner's lifetime.
+            pub fn as_tensor(&self) -> &crate::tensor::TensorState<D> {
+                &self.tensor
+            }
+            /// Moves the same numerical owner into the general tensor interface.
+            pub fn into_tensor(self) -> crate::tensor::TensorState<D> {
+                self.tensor
+            }
+            /// Produces an independent host observation through compute.
+            pub fn observe(&self) -> crate::Result<$observation> {
+                Ok($observation {
+                    tensor: self.tensor.observe()?,
+                })
+            }
+            /// Borrows a general ready region; fixing an index may remove an axis.
+            pub fn view(
+                &self,
+                selection: crate::tensor::Selection,
+            ) -> crate::Result<crate::tensor::ReadyTensorView<'_, D>> {
+                self.tensor.view(selection)
+            }
+            /// Borrows an exclusive ready region without allowing shape replacement.
+            pub fn view_mut(
+                &mut self,
+                selection: crate::tensor::Selection,
+            ) -> crate::Result<crate::tensor::ReadyTensorViewMut<'_, D>> {
+                self.tensor.view_mut(selection)
+            }
+            /// Proves all selected regions disjoint before exposing mutable capabilities.
+            pub fn split_views_mut(
+                &mut self,
+                selections: impl IntoIterator<Item = crate::tensor::Selection>,
+            ) -> crate::Result<Vec<crate::tensor::ReadyTensorViewMut<'_, D>>> {
+                self.tensor.split_views_mut(selections)
+            }
+        }
+
+        /// Independent host observation preserving the container's index slots.
+        #[repr(transparent)]
+        #[derive(Debug)]
+        pub struct $observation {
+            /// Typed host values use the same observation representation as tensors.
+            tensor: crate::tensor::TensorObservation,
+        }
+        impl $observation {
+            /// Borrows observed axes in mathematical argument order.
+            pub fn axes(&self) -> &[crate::domain::Axis] {
+                self.tensor.axes()
+            }
+            /// Reports the observed representation without converting values.
+            pub fn representation_name(&self) -> &'static str {
+                self.tensor.representation_name()
+            }
+            /// Borrows retained immutable integer lifetime requirements.
+            pub fn integer_bounds(&self) -> Option<&crate::scalar::IntegerBounds> {
+                self.tensor.integer_bounds()
+            }
+            /// Reports independent host payload size, excluding metadata and resident storage.
+            pub fn byte_len(&self) -> usize {
+                self.tensor.byte_len()
+            }
+            /// Borrows values in logical axis order; the requested native type must match.
+            pub fn native_values<R: crate::scalar::Representation>(&self) -> crate::Result<&[R]> {
+                self.tensor.native_values::<R>()
+            }
+            /// Borrows the general observation interface without copying its payload.
+            pub fn as_tensor(&self) -> &crate::tensor::TensorObservation {
+                &self.tensor
+            }
+            /// Moves the same host payload into a general tensor observation.
+            pub fn into_tensor(self) -> crate::tensor::TensorObservation {
+                self.tensor
+            }
+        }
+
+        /// Owned future update; construction or dropping never performs mutation.
+        #[must_use = "attach this update to a computation's transition before initialization"]
+        #[repr(transparent)]
+        #[derive(Debug)]
+        pub struct $update<D: crate::domain::Domain> {
+            /// Existing tensor update carries destination and value identities.
+            tensor: crate::tensor::TensorUpdate<D>,
+        }
+        impl<D: crate::domain::Domain> $update<D> {
+            /// Borrows the destination's mathematical index signature.
+            pub fn destination_axes(&self) -> &[crate::domain::Axis] {
+                self.tensor.destination_axes()
+            }
+            /// Borrows the new values' index signature without performing the update.
+            pub fn value_axes(&self) -> &[crate::domain::Axis] {
+                self.tensor.value_axes()
+            }
+        }
+
+        impl<D: crate::domain::NumericDomain>
+            crate::ResultWriter<&$definition<D>, crate::NewObject>
+        {
+            /// Describes entrywise tensor addition, preserving this container's order.
+            pub fn tensor_addition(self, right: &$definition<D>) -> crate::Result<$definition<D>> {
+                use crate::WriteResultTo;
+                Ok($definition {
+                    tensor: (&self.source.tensor)
+                        .write_result_to(crate::NewObject)
+                        .tensor_addition(&right.tensor)?,
+                })
+            }
+            /// Sums all logical entries into a scalar in the unchanged representation.
+            pub fn summation(self) -> crate::Result<crate::scalar::Scalar<D>> {
+                use crate::WriteResultTo;
+                (&self.source.tensor)
+                    .write_result_to(crate::NewObject)
+                    .summation()
+            }
+        }
+        impl<D: crate::domain::NumericDomain>
+            crate::ResultWriter<&mut $definition<D>, crate::ThisObject>
+        {
+            /// Describes a future in-place update; construction never mutates numbers.
+            pub fn tensor_addition(self, right: &$definition<D>) -> crate::Result<$update<D>> {
+                use crate::WriteResultTo;
+                Ok($update {
+                    tensor: (&mut self.source.tensor)
+                        .write_result_to(crate::ThisObject)
+                        .tensor_addition(&right.tensor)?,
+                })
+            }
+        }
+        impl<D: crate::domain::NumericDomain>
+            crate::ResultWriter<&$definition<D>, &mut $definition<D>>
+        {
+            /// Describes writing to an existing compatible destination without resizing it.
+            pub fn tensor_addition(self, right: &$definition<D>) -> crate::Result<$update<D>> {
+                use crate::WriteResultTo;
+                Ok($update {
+                    tensor: (&self.source.tensor)
+                        .write_result_to(&mut self.destination.tensor)
+                        .tensor_addition(&right.tensor)?,
+                })
+            }
+        }
+    };
+}
+pub(super) use ranked_container;
+
+/// Names mathematical arguments on definitions, ready owners and observations.
+macro_rules! container_axis {
+    ($method:ident, $position:literal, $documentation:literal; $($container:ident $(<$domain:ident>)?),+) => {
+        $(impl $(<$domain: crate::domain::Domain>)? $container $(<$domain>)? {
+            #[doc = $documentation]
+            pub fn $method(&self) -> &crate::domain::Axis { &self.axes()[$position] }
+        })+
+    };
+}
+pub(super) use container_axis;

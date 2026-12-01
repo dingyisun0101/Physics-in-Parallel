@@ -1,0 +1,22 @@
+{
+  "format": "staged-math.container-cpu-cases.v1",
+  "operation": "typed input followed by repeated allocating tensor_addition of the initial input",
+  "representations": ["i8", "u32", "f32", "f64", "complex-f32", "complex-f64"],
+  "lengths": [1, 16, 4096, 1048576],
+  "steps": [1, 16, 64],
+  "variants": ["pip_dense_allocating", "staged_tensor", "staged_vector", "staged_matrix"],
+  "samples_per_variant": 9,
+  "trial_order": "rotate the first of all four variants for each paired trial",
+  "threads": 1,
+  "target_element_additions_per_sample": 65536,
+  "comparison_budget": {
+    "pip_maximum_relative_cost": 1.20,
+    "pip_absolute_allowance_ns_per_launch": 2000,
+    "wrapper_maximum_relative_cost": 1.10,
+    "wrapper_absolute_allowance_ns_per_launch": 100,
+    "rationale": "Retain the existing full initialization triage budget against PiP; separately detect wrapper overhead relative to the general Tensor implementation. All failures and relative gaps remain visible. Passing does not establish universal parity."
+  },
+  "memory": "Each staged launch has the same strict charged payload budget of three arrays. The three staged input recipes share one immutable typed source; snapshots and descriptors are separate from charged resident payload.",
+  "layout": "Contiguous Tensor and Vector have one axis; Matrix has one row and length columns, with identical logical value order. Asymmetric multirow and strided cases have separate correctness tests.",
+  "scope": "CPU contiguous addition initialization through ranked public APIs; no matrix products, retained updates, GPU or downstream qualification."
+}

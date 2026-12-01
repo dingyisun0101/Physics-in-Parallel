@@ -25,3 +25,7 @@ required-features = ["performance"]
 name = "dense_performance"
 required-features = ["performance", "cpu"]
 
+[[example]]
+name = "container_performance"
+required-features = ["performance", "cpu"]
+

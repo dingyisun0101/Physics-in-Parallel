@@ -27,6 +27,10 @@ in a separate consumer package. The qualified subset includes:
   against its requirements. Initial values alone are not lifetime bounds.
 - Full logical-order summation returns a deferred Scalar, including strided and
   empty inputs. Integer intermediate bounds cannot be hidden by final bounds.
+- Vector and Matrix definitions, prepared plans, ready states and observations
+  share the tensor implementation. Component/row/column accessors preserve
+  mathematical argument order. Wrappers add no storage fields or numerical
+  copies; explicit general tensor access cannot replace their shape.
 - The [numerical contract](NUMERICAL-CONTRACT.md) is a correctness admission gate.
   Raw arithmetic/rounding rejects nonfinite input; validated owners avoid repeated
   input checks. Unsafe complex division intermediates error specifically. Deferred
@@ -60,10 +64,16 @@ relative gap; the report includes absolute latency rather than claiming parity.
 Preparation selects typed controllers once, caches validation of immutable input
 and compiles last-use releases instead of retaining every intermediate array.
 
+The separately retained [container comparison](PERFORMANCE.md#ranked-container-comparison)
+ran all 72 declared cases with PiP, Tensor, Vector and Matrix variants. Both the
+existing full-initialization budget and the stricter wrapper/Tensor budget pass.
+The source archive, exact case identities, raw samples and original budget ledger
+are independently checked without rerunning historical measurements.
+
 The API proof set covers implemented interfaces, not every method in the target
 draft. Complete Phase 1 numerical/performance qualification and Phase 2's
-multi-object relational binding, vector/matrix
-wrappers, broader reductions and CUDA vertical slice. The current real-only equality
+multi-object relational binding,
+broader reductions and CUDA vertical slice. The current homogeneous equality
 component is not advertised as the full per-object resolver.
 
 Ready mutable views currently establish access capabilities, without a mutation
