@@ -1,6 +1,8 @@
 # staged-math: concrete public API draft
 
-Status: target implementation specification. The
+Status: target implementation specification, not a user tutorial. Start with the
+[current executable tutorial](../crates/staged-math/docs/TUTORIAL.md) and
+[public API index](../crates/staged-math/docs/PUBLIC-API.md) for available APIs. The
 [implemented subset](../crates/staged-math/README.md) has its own coverage and
 compiler/consumer checks; the entire draft is not an available or compile-checked
 API. The [agreed contracts](STAGED-MATH.md) govern this draft. The
@@ -64,7 +66,7 @@ Rust expressions. They retain exact integer or decimal descriptors until binding
 For example, `real!(0.125)` does not first evaluate an f64. This does not promise
 arbitrary exact real arithmetic: numerical operations use the bound policy.
 
-`Scalar::from_native(value)` and `input::native_values(values)` retain the actual
+`Scalar::from_initializer(input::native_value(value))` and `input::native_values(values)` retain the actual
 source type and already-rounded values. Feeding an f64 buffer to an f32 object
 requires explicit conversion. The initializer or input wrapper cannot erase that
 requirement. Native scalar construction uses

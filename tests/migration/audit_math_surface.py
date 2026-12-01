@@ -148,16 +148,16 @@ def render():
               "`advanced::RawStorage` exposes flat ordinal reads/writes, optional dense slices,",
               "collected entries and visitor traversal. The new API has checked mathematical",
               "point access, coherent selected observation and host mapping, but no public",
-              "mutable native slice. This is a deliberate ownership boundary. A checked",
-              "nonzero/stored-entry traversal API and its layout/performance evidence are still",
-              "pending; dense observation is not a substitute for sparse traversal.", "",
+              "mutable native slice. This is a deliberate ownership boundary. Observations",
+              "provide typed collected entries and a checked visitor in mathematical",
+              "coordinates, including sparse/reversed/permuted forms without dense expansion.", "",
               "| Legacy declaration | Disposition | New meaning |", "| --- | --- | --- |"]
     for index in range(trait_start, trait_end):
         match = re.match(r"    fn (\w+)", advanced_text[index])
         if match:
             name = match[1]
             if name in ["stored_entries", "for_each_stored_entry"]:
-                status, meaning = "pending", "Checked stored-entry traversal, including sparse and strided layouts."
+                status, meaning = "mapped", "Observation.stored_entries / for_each_stored_entry: exact native values and mathematical coordinates; stored_entries.rs covers all 17 representations and sparse/strided forms. Sparse point reads never expand a dense cache. Performance qualification remains separate."
             else:
                 status, meaning = "semantic", "Mathematical point access, independent typed observation or transactional native writes; no public escaping mutable slice."
             counts[status] = counts.get(status, 0) + 1

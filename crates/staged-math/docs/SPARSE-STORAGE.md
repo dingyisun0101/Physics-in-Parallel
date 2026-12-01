@@ -120,3 +120,53 @@ storage. Some operations still traverse all logical entries, and insertion can
 move existing entries. Functional support does not establish sparse performance
 parity. Those costs, optimized nonzero traversal and representative comparisons
 remain in the qualification ledger.
+
+## Inspect stored entries without dense materialization
+
+Observe once to obtain an independent coherent host snapshot. Then use
+`stored_entry_count`, `for_each_stored_entry` or `stored_entries` on Tensor,
+Matrix or Vector observations. Native access checks the fixed representation;
+it never casts. The visitor uses a reusable coordinate slice in declared axis
+order. The collecting form returns `StoredEntry` records with `indices()` and
+`native_value()` accessors. Both follow logical order, including reversed and
+permuted views, rather than exposing allocation offsets.
+
+```rust
+# #[cfg(all(feature="sparse",feature="cpu"))] {
+use staged_math::{execution::ExecutionContext, input, tensor::{Axis, Index, Tensor}};
+
+let context = ExecutionContext::cpu()?;
+let charge = Tensor::from_initializer(
+    [Axis::with_length("site", 1_000_000_000)?],
+    input::native_entries(vec![(vec![999_999_999.into()], 4_f32)]),
+)?.initialize(&context)?;
+let observed_charge = charge.observe()?;
+let compressed_bytes = observed_charge.byte_len();
+assert_eq!(observed_charge.stored_entry_count(), 1);
+assert_eq!(observed_charge.native_value_at::<f32>([("site", 1.into())])?, 0.);
+observed_charge.for_each_stored_entry::<f32>(|indices, charge| {
+    assert_eq!(indices, &[Index::Integer(999_999_999)]);
+    assert_eq!(charge, 4.);
+    Ok(())
+})?;
+let entries = observed_charge.stored_entries::<f32>()?;
+assert_eq!(entries[0].native_value(), 4.);
+assert_eq!(observed_charge.byte_len(), compressed_bytes);
+# }
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+Dense traversal includes every value, including zeros. Sparse traversal omits
+implicit positive zero/false, but includes explicit signed-zero components.
+Consequently a stored count is not a mathematical nonzero count. A prior explicit
+`native_values` expansion does not change stored counts or traversal. Point reads
+on sparse observations use binary search and do not expand a dense cache.
+
+A type mismatch fails before the first visitor callback, even for an empty
+observation. A callback may return an application error to stop traversal; earlier
+callback side effects remain. Traversal never mutates resident or observed values.
+An empty object invokes no callbacks; an order-zero Tensor has one coordinate
+with an empty index slice. Snapshot construction and a requested GPU readback
+remain separate from traversal cost. No per-entry numerical allocation is made
+by the visitor; its scratch is proportional to tensor order. The collecting form
+explicitly allocates records and their coordinates.

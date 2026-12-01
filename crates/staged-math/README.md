@@ -8,10 +8,13 @@ implemented subset below from future coverage.
 The [numerical operation contract](docs/NUMERICAL-CONTRACT.md) requires a valid
 result or a specific error for every supported operation. The
 [progress record](docs/PROGRESS.md) links retained qualification evidence.
-The [initializer tutorial](docs/INITIALIZATION.md), [indexing guide](docs/INDEXING.md),
-[ownership and metric guide](docs/FILLING-AND-METRICS.md) and
-[sparse guide](docs/SPARSE-STORAGE.md) contain runnable examples of the current API.
-The complete public tutorial and remaining mathematical coverage are still in progress.
+Start with the [complete current-API tutorial](docs/TUTORIAL.md), from scalar-only
+use through containers, linear algebra, persistence and retained execution. Its
+[public API index](docs/PUBLIC-API.md) accounts for all-feature exports and generated
+method signatures. Runnable specialist lessons cover [initialization](docs/INITIALIZATION.md),
+[indexing](docs/INDEXING.md), [filling and metrics](docs/FILLING-AND-METRICS.md),
+[inner products](docs/INNER-PRODUCTS.md) and [sparse storage/traversal](docs/SPARSE-STORAGE.md).
+The full mathematical milestone and downstream cutover remain in progress.
 
 ## Native scalar use
 
@@ -277,15 +280,16 @@ Dependency and source-import checks enforce standalone scalar consumption and
 downward mathematical-layer dependencies.
 
 ```sh
-python3 tests/staged-math-consumer/qualify_algebra.py
+python3 tests/staged-math-consumer/limited_run.py --record /tmp/staged-math-limits.json -- \
+  python3 tests/staged-math-consumer/qualify_algebra.py
 python3 tests/migration/audit_math_surface.py
 python3 tests/migration/frozen.py --verify-only
 ```
 
 The runner uses the existing workspace Cargo cache/shared target, retains compact
 compressed logs and hashes, and verifies all frozen baseline assets unchanged.
-It runs basic/consumer correctness, independent-feature checks, boundary checks
-and runnable documentation. Numerical performance and wider scientific/GPU
+It runs basic/consumer correctness, independent-feature checks, boundary checks, the public API documentation audit
+and runnable combined/scalar-only documentation. Numerical performance and wider scientific/GPU
 qualification are reported separately. Frozen verification only checks existing
 reference assets; it never rebuilds a historical producer.
 

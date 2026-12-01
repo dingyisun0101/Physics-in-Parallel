@@ -1,0 +1,9 @@
+{
+  "scope": "Development logs, failures and verified resource limits; immutable full qualification retained separately",
+  "full_qualification": "../../algebra/20261201T202933592117Z/report.json",
+  "failures": [
+    "A test-only macro block was initially inserted outside its macro; fmt rejected it before compilation. Corrected before passing checks.",
+    "New tutorial examples initially used ? on a memory-limit builder returning Self, and the sparse example used an incompatible error return type; corrected.",
+    "The resource example initially requested one CPU while the process exposed eight. The backend correctly rejected the unenforceable grant; tutorial now uses the process-visible grant and documents affinity requirements."
+  ]
+}

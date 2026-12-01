@@ -282,6 +282,17 @@ macro_rules! ranked_container {
             pub fn native_values<R: crate::scalar::Representation>(&self) -> crate::Result<&[R]> {
                 self.tensor.native_values::<R>()
             }
+            /// Counts stored values, including dense zeros and explicit sparse signed zeros.
+            pub fn stored_entry_count(&self) -> usize { self.tensor.stored_entry_count() }
+            /// Visits native stored entries by mathematical indices in declared argument order.
+            /// The visitor may stop traversal with an error; prior side effects remain.
+            pub fn for_each_stored_entry<R: crate::scalar::Representation>(
+                &self, visitor: impl FnMut(&[crate::domain::Index], R) -> crate::Result<()>
+            ) -> crate::Result<()> { self.tensor.for_each_stored_entry(visitor) }
+            /// Collects independent coordinate/value records without expanding sparse observations.
+            pub fn stored_entries<R: crate::scalar::Representation>(&self) -> crate::Result<Vec<crate::tensor::StoredEntry<R>>> {
+                self.tensor.stored_entries()
+            }
             /// Borrows the general observation interface without copying its payload.
             pub fn as_tensor(&self) -> &crate::tensor::TensorObservation {
                 &self.tensor

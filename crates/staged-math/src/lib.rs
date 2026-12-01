@@ -3,6 +3,7 @@
 //! The default build contains scalar arithmetic only, with no execution runtime.
 //! Deferred and tensor APIs are being implemented in qualified phases.
 #![doc = include_str!("../docs/NATIVE-PROOFS.md")]
+#![doc = include_str!("../docs/TUTORIAL.md")]
 
 mod destination;
 pub mod domain;

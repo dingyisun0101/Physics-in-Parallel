@@ -113,6 +113,8 @@ def main():
         ("deferred-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "deferred", "--", "-D", "warnings"], None),
         ("boundaries", ["python3", "tests/staged-math-consumer/check_boundaries.py"], None),
         ("legacy-api-map", ["python3", "tests/migration/audit_math_surface.py"], None),
+        ("public-docs", cargo + ["doc", "--offline", "-p", "staged-math", "--all-features", "--no-deps", "-j", "2"], None),
+        ("public-api-documentation", ["python3", "tests/staged-math-consumer/audit_public_api.py"], None),
         ("library-proofs", cargo + ["test", "--offline", "-p", "staged-math", "--features", "algorithms,cpu,serde,sparse", "--lib", "-j", "2"], "staged_math"),
         ("frozen", ["python3", "tests/migration/frozen.py", "--verify-only"], None),
     ]
@@ -123,6 +125,7 @@ def main():
     commands.append(("scalar-only-sources", cargo + ["test", "--offline", "-p", "staged-math-consumer", "--no-default-features", "--features", "scalar-cpu", "--test", "scalar_sources", "-j", "2"], "scalar_sources"))
     commands.append(("serde-definitions-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "serde", "--", "-D", "warnings"], None))
     commands.append(("documentation", cargo + ["test", "--offline", "-p", "staged-math", "--features", "algorithms,cpu,serde,sparse", "--doc", "-j", "2"], None))
+    commands.append(("scalar-documentation", cargo + ["test", "--offline", "-p", "staged-math", "--no-default-features", "--doc", "-j", "2"], None))
     results, cleanup, incremental_cleanup = [], [], []
     free_before = shutil.disk_usage(ROOT).free
     baseline_before = digest(ROOT / "tests/migration/baselines/manifest.json")

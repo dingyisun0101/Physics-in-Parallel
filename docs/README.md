@@ -19,6 +19,7 @@ The next round adds [extracted numerical primitives](PRIMITIVES.md) and
 ## Staged family design
 
 - [Design philosophy and naming vocabulary](DESIGN-PHILOSOPHY.md): intention-revealing interfaces and explicit result destinations.
+- [Current staged-math tutorial](../crates/staged-math/docs/TUTORIAL.md) and [complete public API index](../crates/staged-math/docs/PUBLIC-API.md).
 - [Math layers and agreed contracts](STAGED-MATH.md).
 - [Concrete math API draft](STAGED-MATH-API.md) and [phased implementation plan](STAGED-MATH-IMPLEMENTATION.md).
 - [Complete target architecture](TARGET-ARCHITECTURE.md).

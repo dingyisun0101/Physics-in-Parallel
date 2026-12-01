@@ -1,0 +1,5 @@
+{
+  "scope": "CUDA-enabled all-target strict Clippy only; no device execution",
+  "passed": true,
+  "numerical_sources": "same Rust sources as the CPU report; supplementary build preceded the final documentation-audit declaration check"
+}

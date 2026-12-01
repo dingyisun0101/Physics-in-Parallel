@@ -33,6 +33,17 @@ conservative; those limits are explicit. The next implementation priority is the
 Phase 3 ownership/conversion prerequisites followed by the complete Phase 4
 inventory, without implying completion of tensor or linear algebra operations.
 
+## Documentation entry point
+
+The [current-API tutorial](../crates/staged-math/docs/TUTORIAL.md) consolidates
+scalar-only use, staged initialization, mathematical indexing, preparation,
+ownership, algebra, dense linear algebra, compressed observation/persistence and
+retained execution. Its generated [public index](../crates/staged-math/docs/PUBLIC-API.md)
+and reviewed signature inventory detect public API drift, including generated
+overloads. Documentation completeness is distinct from remaining numerical,
+storage/layout/backend and downstream qualification. This plan remains the
+approved scope rather than a duplicate user manual.
+
 ## Remaining work before physics
 
 The user has accepted roughly comparable performance as the passing gate;

@@ -36,7 +36,7 @@ impl TensorObservation {
         indices: impl IntoIterator<Item = (impl AsRef<str>, Index)>,
     ) -> Result<R> {
         let (_, ordinal) = element_selection(self.axes(), indices)?;
-        Ok(self.native_values::<R>()?[ordinal])
+        self.values.native_value_at::<R>(ordinal)
     }
 }
 impl<D: Domain> Tensor<D> {

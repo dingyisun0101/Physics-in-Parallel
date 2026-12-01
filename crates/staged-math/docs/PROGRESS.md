@@ -5,6 +5,16 @@ not completion of the [full plan](../../../docs/STAGED-MATH-IMPLEMENTATION.md).
 
 ## Active completion round
 
+The stored-entry/tutorial checkpoint passes [278 CPU/documentation cases](qualification/algebra/20261201T203356811314Z/report.json),
+including 67 combined and 25 scalar-only rustdoc cases (feature runs overlap),
+all consumer suites, strict Clippy, independent feature/layer checks, all-feature
+public documentation/signature audit, the finite legacy map and all 19 frozen
+assets. Source fingerprints stayed unchanged throughout the run. Resource limits
+were verified before launch; exact peak usage and cleanup proofs are retained
+with the report. Development failures are retained separately. This is current
+public-API documentation and traversal qualification, not the full math or
+scientific downstream completion gate.
+
 The fused inner-product checkpoint passes [236 CPU/documentation cases](qualification/algebra/20261201T200645534175Z/report.json),
 including 56 runnable documentation cases, strict Clippy, independent feature and
 layer checks, the finite API-map audit and verification of all 19 frozen assets.
@@ -17,10 +27,30 @@ places four large real profiles within 0.6% of PiP medians; tiny lifecycle costs
 and faster nalgebra reductions remain explicit limitations. This qualifies this
 operation group, not the full math milestone or downstream applications.
 
-The full math milestone and complete public tutorial remain in progress. The
+The full math milestone remains in progress; the current-API tutorial and
+public documentation audit are implemented in this checkpoint. The
 approved optional internal nalgebra 0.35.0 CPU dependency is now enabled only by
 `algorithms`; default scalar use retains its independent dependency graph.
 The current work adds:
+
+- A consolidated [current public-API tutorial](TUTORIAL.md) covering the standalone
+  scalar layer through initialization, mathematical indexing, preparation,
+  ownership, tensor/vector/matrix operations, dense linear algebra, persistence
+  and retained execution. All-feature public rustdoc feeds a reviewed inventory
+  of 129 exported items and 3,565 own method signatures, including generated
+  source/destination overloads. The [public index](PUBLIC-API.md) links lessons
+  and records every family; audit drift is a qualification failure. Standard
+  trait and native num-complex interoperability are explicitly delegated.
+  Numerical/backend/layout completeness remains separate from documentation.
+
+- Representation-checked stored-entry counts, collecting records and visitors on
+  Tensor/Vector/Matrix observations. Mathematical coordinates follow local
+  declared order for dense, sparse, reversed and permuted layouts. Sparse point
+  reads use binary search without dense expansion. All 17 types, signed-zero
+  components, empty/order-zero objects, callback failure prefixes and billion-
+  entry logical shapes with compressed payload have focused consumer checks.
+  Visitor scratch scales with tensor order; collecting records is an explicit
+  allocation. New performance qualification remains separate work.
 
 - Fused complete bilinear and Hermitian inner products over Tensor of any order,
   with Vector sharing the same primitive. The result is Scalar, with explicit
@@ -353,8 +383,8 @@ an individual row to each audited facade method, inherited structured-matrix
 method, structured alias, random-fill capability and raw-storage operation.
 Its checker compares exact source inventories/hashes without rerunning a baseline.
 Mapped mathematical meaning is separate from complete support qualification;
-structured canonical storage, random initialization and stored-entry traversal
-remain explicit gaps.
+structured canonical storage and random initialization remain explicit gaps.
+Stored-entry traversal is now mapped with its focused consumer evidence.
 
 The [native CPU crate comparison](PERFORMANCE.md#native-cpu-crates) covers 28
 exactly checked allocating/preallocated case profiles against pinned ndarray,

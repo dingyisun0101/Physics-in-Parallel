@@ -1,13 +1,13 @@
 # staged-math: agreed design and remaining contracts
 
 Status: approved architectural direction with planned API sketches. The compute
-foundation exists on the test branch. An unpublished
-[math foundation subset](../crates/staged-math/README.md) now implements native
-scalars, API ownership proofs and an initial real CPU path. The sketches below
-specify the wider intended user experience. Detailed
-public signatures and qualification coverage still need the implementation
-specification recorded at the end. Material departures from agreed contracts
-require review; routine API choices follow the design philosophy.
+foundation and a substantial unpublished math implementation exist on the test
+branch. Use the [current executable tutorial](../crates/staged-math/docs/TUTORIAL.md),
+[public API index](../crates/staged-math/docs/PUBLIC-API.md) and
+[coverage ledger](../crates/staged-math/docs/COVERAGE.md) for available behavior.
+The sketches below specify the wider intended user experience; they are not the
+current user manual. Material departures from agreed contracts require review;
+routine API choices follow the design philosophy.
 
 The [design philosophy](DESIGN-PHILOSOPHY.md) governs naming and documentation.
 The [target architecture](TARGET-ARCHITECTURE.md) records the wider staged family,

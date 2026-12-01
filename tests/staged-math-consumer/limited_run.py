@@ -33,10 +33,14 @@ def inside(record, command):
     scope = cgroup_directory()
     quota, period = (scope / "cpu.max").read_text().split()
     maximum = (scope / "memory.max").read_text().strip()
-    assert quota != "max" and maximum != "max", "Resource caps were not applied"
-    assert int(quota) / int(period) <= 0.30 * data["visible_cpu_count"]
-    assert int(maximum) <= 0.30 * data["physical_memory_bytes"]
-    assert set(os.sched_getaffinity(0)) == set(data["allowed_cpus"])
+    if quota == "max" or maximum == "max":
+        raise RuntimeError("Resource caps were not applied; refusing uncapped execution")
+    if int(quota) / int(period) > 0.30 * data["visible_cpu_count"]:
+        raise RuntimeError("CPU cap exceeds the requested ceiling")
+    if int(maximum) > 0.30 * data["physical_memory_bytes"]:
+        raise RuntimeError("Memory cap exceeds the requested ceiling")
+    if set(os.sched_getaffinity(0)) != set(data["allowed_cpus"]):
+        raise RuntimeError("CPU affinity differs from the requested task scope")
     data["verified"] = {"cpu.max": [int(quota), int(period)],
                         "memory.max": int(maximum), "cgroup": str(scope)}
     record.write_text(json.dumps(data, indent=2) + "\n")

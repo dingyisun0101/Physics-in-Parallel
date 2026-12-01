@@ -1,6 +1,8 @@
 use super::runtime::ResidentStorage;
 #[cfg(feature = "sparse")]
 mod sparse;
+#[cfg(feature = "tensor")]
+mod traversal;
 use crate::{Error, ErrorKind, Result, domain::Axis, scalar::Representation};
 #[cfg(feature = "sparse")]
 use sparse::SparseSnapshot;
@@ -32,6 +34,9 @@ pub(crate) struct ResidentValue {
 pub(crate) struct NativeSnapshot {
     /// One owned Vec<R>; erasure never changes a value's representation.
     values: Box<dyn std::any::Any + Send + Sync>,
+    /// Stored entries, independently of logical cardinality and any dense cache.
+    #[cfg(feature = "tensor")]
+    pub(super) stored_entries: usize,
     /// Exact native payload size, independently of metadata and erased owner.
     pub(super) bytes: usize,
     #[cfg(feature = "sparse")]
@@ -70,6 +75,8 @@ impl NativeSnapshot {
     /// Captures independent native values without numerical conversion.
     pub(crate) fn new<R: crate::scalar::Representation>(values: Vec<R>) -> Self {
         Self {
+            #[cfg(feature = "tensor")]
+            stored_entries: values.len(),
             #[cfg(feature = "sparse")]
             sparse: false,
             #[cfg(feature = "sparse")]
@@ -157,6 +164,7 @@ impl NativeSnapshot {
     #[cfg(feature = "cpu")]
     pub(super) fn new_sparse<R: Representation>(entries: Vec<(usize, R)>, length: usize) -> Self {
         Self {
+            stored_entries: entries.len(),
             bytes: std::mem::size_of_val(entries.as_slice()),
             values: Box::new(SparseSnapshot::new(entries, length)),
             sparse: true,

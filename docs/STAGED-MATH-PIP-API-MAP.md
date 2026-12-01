@@ -261,9 +261,9 @@ Source SHA-256: `060616842bd41ad4b4d8dc4aba3fdab5fb90b7b00fa0d1cc4029738a0215423
 `advanced::RawStorage` exposes flat ordinal reads/writes, optional dense slices,
 collected entries and visitor traversal. The new API has checked mathematical
 point access, coherent selected observation and host mapping, but no public
-mutable native slice. This is a deliberate ownership boundary. A checked
-nonzero/stored-entry traversal API and its layout/performance evidence are still
-pending; dense observation is not a substitute for sparse traversal.
+mutable native slice. This is a deliberate ownership boundary. Observations
+provide typed collected entries and a checked visitor in mathematical
+coordinates, including sparse/reversed/permuted forms without dense expansion.
 
 | Legacy declaration | Disposition | New meaning |
 | --- | --- | --- |
@@ -271,8 +271,8 @@ pending; dense observation is not a substitute for sparse traversal.
 | [`RawStorage::set_value_at_index`:85](../src/advanced.rs#L85) | semantic | Mathematical point access, independent typed observation or transactional native writes; no public escaping mutable slice. |
 | [`RawStorage::dense_values`:86](../src/advanced.rs#L86) | semantic | Mathematical point access, independent typed observation or transactional native writes; no public escaping mutable slice. |
 | [`RawStorage::dense_values_mut`:87](../src/advanced.rs#L87) | semantic | Mathematical point access, independent typed observation or transactional native writes; no public escaping mutable slice. |
-| [`RawStorage::stored_entries`:88](../src/advanced.rs#L88) | pending | Checked stored-entry traversal, including sparse and strided layouts. |
-| [`RawStorage::for_each_stored_entry`:92](../src/advanced.rs#L92) | pending | Checked stored-entry traversal, including sparse and strided layouts. |
+| [`RawStorage::stored_entries`:88](../src/advanced.rs#L88) | mapped | Observation.stored_entries / for_each_stored_entry: exact native values and mathematical coordinates; stored_entries.rs covers all 17 representations and sparse/strided forms. Sparse point reads never expand a dense cache. Performance qualification remains separate. |
+| [`RawStorage::for_each_stored_entry`:92](../src/advanced.rs#L92) | mapped | Observation.stored_entries / for_each_stored_entry: exact native values and mathematical coordinates; stored_entries.rs covers all 17 representations and sparse/strided forms. Sparse point reads never expand a dense cache. Performance qualification remains separate. |
 
 The old private generic tensor and layout modules are implementation references,
 not separately importable public layers. Public structured aliases above are
@@ -280,7 +280,7 @@ included because their inherited methods remain externally callable.
 
 ## Audit gate
 
-Declarations and aliases: **195**; mapped: 87, partial: 2, pending: 63, semantic: 43.
+Declarations and aliases: **195**; mapped: 89, partial: 2, pending: 61, semantic: 43.
 
 Run `python3 tests/migration/audit_math_surface.py` to check that every current
 declaration and reviewed source hash still matches this map. Updating it requires
