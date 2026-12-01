@@ -33,6 +33,36 @@ conservative; those limits are explicit. The next implementation priority is the
 Phase 3 ownership/conversion prerequisites followed by the complete Phase 4
 inventory, without implying completion of tensor or linear algebra operations.
 
+## Remaining work before physics
+
+The user has accepted roughly comparable performance as the passing gate;
+further optimization follows later. The native CPU addition comparison is an
+accepted foundation checkpoint. It does not establish coverage or performance
+for operations that have not been implemented. Existing benchmark evidence and
+historical budgets remain unchanged. Functional result destinations and reuse
+interfaces remain required even when performance tuning is deferred.
+
+The remaining sequence under the approved full-math scope is:
+
+| Order | Remaining deliverable |
+| --- | --- |
+| 1 | Finish Phase 3 object lifecycle and input: executable ready writes, in-place/supplied-destination/consuming operations, independent copies and explicit casts, permutations/reindexing, initializer composition/extensions, encoded input and restoration. Preserve aliases, fixed bindings and failure ownership. |
+| 2 | Complete Phase 4 tensor/vector/matrix algebra: entrywise and scalar actions, broadcasting, transpose/Hermitian transpose, selected-axis reductions, vector products/norms, matrix and batched products, tensor product and contraction, and the required dense/sparse/strided forms. |
+| 3 | Complete Phase 4 linear algebra: reusable LU/QR/Cholesky, linear/triangular/positive-definite solves, least squares, eigenproblems and SVD, with declared real/complex precision and numerical diagnostics. |
+| 4 | Implement Phase 5 mathematical structures and downstream-required algorithms: spaces/bases/coordinates, lattices/meshes/graphs, indexed RNG/sampling, categorical/count operations, graph reductions, spatial kernels and required transforms. |
+| 5 | Complete Phase 6 formulations and integration: fields, coupled definitions, explicitly ordered/simultaneous retained updates, stable bindings and stochastic state, observation/checkpoint restoration and Workflow adapters. Physical laws remain with physics. |
+| 6 | Close the coverage and compatibility gate: map every required old PiP operation, qualify supported CPU/CUDA/mixed and representation/layout/destination combinations, and validate representative OmniFluid/DSES/fandong candidates against retained references. Present before/after code without claiming full physics migration. |
+
+The coverage ledger remains the implementation authority. Structure, algorithm
+and formulation modules are still planned rather than implemented public layers.
+Operation groups require independent mathematical/failure checks and roughly
+comparable representative execution cost. Fine tuning, universal GPU coverage
+and the fastest algorithm for every shape are not new prerequisites. Required
+backend support must still execute and be qualified on that backend; an error
+for a valid required but missing operation is unfinished work.
+
+## Phase completion rules
+
 Every phase finishes with a consumer-level correctness example and an updated
 coverage/evidence report. Numerical phases also record their approved integration
 and performance checks. A phase can be functionally complete with an explicitly
@@ -148,14 +178,17 @@ and background load. Retain every case, including failures; report median ratios
 and spread plus absolute latency for tiny cases. The previous compute report's
 misses remain visible rather than becoming a math success claim.
 
-The target is PiP-comparable cost for equivalent supported work, with native CPU
-fast paths when preparation selects them. There is no claim of parity for every
-possible input. Before Stage 3, specify the case ledger and an acceptable
+The accepted gate is roughly comparable cost for equivalent representative
+supported work, with native CPU fast paths when preparation selects them.
+Further optimization is follow-up work rather than a requirement to find the
+fastest implementation before moving to physics. There is no claim of parity for
+every possible input. Before Stage 3, specify the case ledger and an acceptable
 absolute/relative regression budget from measurement resolution and workload
-needs; meaningful slowdowns require investigation, an implementation fix or an
-explicitly reviewed tradeoff. Do not silently declare a new percentage threshold
-after observing results. If correctness requires a measurable check, show that
-cost and the conditions under which a proof removes it.
+needs; material representative slowdowns require investigation, an implementation
+fix or an explicitly reviewed tradeoff. Known localized overhead remains visible
+without imposing universal tiny-operation parity. Do not silently declare a new
+percentage threshold after observing results. If correctness requires a
+measurable check, show that cost and the conditions under which a proof removes it.
 
 ## Test commands and approval boundaries
 

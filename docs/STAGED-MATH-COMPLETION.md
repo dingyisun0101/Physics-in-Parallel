@@ -22,9 +22,10 @@ what actually runs today.
    eigenproblems and SVD. Cover real and complex f32/f64 where mathematically
    admissible. An integer input requires an explicit domain change before an
    operation needing a field; there is no silent conversion.
-5. Audit the existing PiP mathematical surface against the new API and close
-   every required coverage and performance gap before moving to structures,
-   formulations or downstream cutover. Preserve all frozen references.
+5. Audit the existing PiP mathematical surface against the new API, close every
+   required coverage gap and meet the accepted representative performance gate
+   before moving to structures, formulations or downstream cutover. Preserve all
+   frozen references; further optimization remains follow-up work.
 
 ## Operation inventory
 
@@ -63,14 +64,27 @@ at the appropriate compile/preparation boundary. A valid required combination
 that is still unimplemented remains unfinished work; returning `Unsupported`
 does not satisfy that row's completion gate.
 
-## Algorithm and efficiency contract
+## Algorithm and performance acceptance
 
-The objective is the fastest qualified compatible implementation for the declared
-workload classes. Do not claim one universally most efficient algorithm.
+The user-approved performance gate is now roughly comparable cost for equivalent
+representative work; further optimization follows functional completion. Finding
+the fastest implementation is not a prerequisite for advancing to physics.
+The retained native CPU addition comparison establishes a foundation checkpoint,
+not performance qualification for unimplemented algebra or complete scientific
+applications. Report absolute and relative gaps and variability honestly; this
+qualitative decision does not invent a new numerical percentage threshold or
+rewrite historical benchmark budgets.
+
+Use appropriate qualified algorithms for the declared workload classes. There
+is no claim of one universally most efficient algorithm.
 Preparation selects by shape, representation, layout, sparsity/structure,
 hardware capabilities, numerical requirements and total execution cost. Selection
 stays outside element loops. Keep CubeCL and vendor/backend handles internal;
 the user uses staged-math and compute's environment API.
+
+Executable in-place, supplied-destination and consuming operations, explicit
+conversions, retained updates and required storage forms remain functional API
+requirements. Deferring optimization does not defer their implementation.
 
 Reuse established, widely adopted numerical implementations where they fit the
 approved dependency and resource-ownership rules. Smaller projects may inform
@@ -79,10 +93,11 @@ add a dependency, a competing worker pool or a vendor-library deployment contrac
 merely by documenting this objective. Verify candidates and obtain any genuinely
 new material dependency/architecture approval at the concrete selection point.
 
-Compare appropriate native, blocked/tiled, parallel and specialized paths where
-they apply. Reuse factorizations, scratch and destinations; avoid unnecessary
-packing and transfers. A GPU selection must account for synchronization, transfer
-and residency costs rather than report only kernel time. Sparse and structured
+Choose appropriate native, blocked/tiled, parallel or specialized paths where
+they apply; exhaustive tuning and alternative-kernel optimization can follow
+completion. Support reuse of factorizations, scratch and destinations. A GPU
+selection must account for synchronization, transfer and residency costs rather
+than report only kernel time. Sparse and structured
 inputs need their own cost and correctness evidence.
 
 Each operation's benchmark ledger is declared before measurement. Include tiny,
@@ -119,8 +134,12 @@ Completion requires every required row to have an implemented public operation,
 explicit support matrix, numerical/error evidence and performance evidence for
 its supported workloads. CPU fallback is recorded as CPU execution, never as a
 passed GPU kernel. Required GPU coverage needs real-device evidence. Unresolved
-valid-operation gaps prevent functional completion; material unexplained
-slowdowns prevent performance qualification. Report both statuses separately.
+valid-operation gaps prevent functional completion. Performance qualification
+uses the accepted roughly comparable gate for representative equivalent work,
+with known localized gaps and deferred optimization recorded explicitly. Do not
+label a materially slower representative workload roughly comparable merely
+because optimization is deferred. Report functional and performance status
+separately.
 
 This milestone does not authorize publishing, main-branch merging, scientific
 model changes, stress/endurance testing or deleting archived references. The
