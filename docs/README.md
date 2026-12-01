@@ -24,7 +24,8 @@ The next round adds [extracted numerical primitives](PRIMITIVES.md) and
 - [Complete target architecture](TARGET-ARCHITECTURE.md).
 - [Implemented CPU/mixed compute foundation](../crates/staged-compute/docs/GPU.md) and [GPU qualification](../crates/staged-compute/docs/GPU-QUALIFICATION.md).
 
-The new math API is planned. Its examples are design sketches; the existing PiP
+The [implemented math foundation](../crates/staged-math/README.md) is a qualified
+subset of the target API. Broader examples remain design sketches; existing PiP
 guides and compute documentation identify their implemented APIs separately.
 
 ## Numbered learning path

@@ -1,8 +1,10 @@
 # staged-math: agreed design and remaining contracts
 
 Status: approved architectural direction with planned API sketches. The compute
-foundation exists on the test branch; `staged-math` has not been implemented or
-published. The sketches below specify the intended user experience. Detailed
+foundation exists on the test branch. An unpublished
+[math foundation subset](../crates/staged-math/README.md) now implements native
+scalars, API ownership proofs and an initial real CPU path. The sketches below
+specify the wider intended user experience. Detailed
 public signatures and qualification coverage still need the implementation
 specification recorded at the end. Material departures from agreed contracts
 require review; routine API choices follow the design philosophy.
@@ -12,7 +14,7 @@ The [target architecture](TARGET-ARCHITECTURE.md) records the wider staged famil
 Workflow ownership and numerical acceptance contract.
 The [concrete API draft](STAGED-MATH-API.md) and
 [phased implementation plan](STAGED-MATH-IMPLEMENTATION.md) specify the next work;
-they do not claim an implemented or compile-checked math API.
+they do not claim that the whole target API is implemented or compile-checked.
 
 ## Internal mathematical layers
 

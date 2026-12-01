@@ -1,0 +1,15 @@
+[package]
+name = "staged-math-consumer"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[features]
+default = []
+tensor = ["staged-math/tensor"]
+cpu = ["tensor", "staged-math/cpu"]
+cuda = ["cpu", "staged-math/cuda"]
+
+[dependencies]
+staged-math = { path = "../../crates/staged-math" }
+

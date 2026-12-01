@@ -1,0 +1,22 @@
+//! Mathematical domains, explicit result destinations and fixed native values.
+//!
+//! The default build contains scalar arithmetic only, with no execution runtime.
+//! Deferred and tensor APIs are being implemented in qualified phases.
+#![doc = include_str!("../docs/NATIVE-PROOFS.md")]
+
+mod destination;
+pub mod domain;
+mod error;
+pub mod scalar;
+
+#[cfg(feature = "deferred")]
+pub mod execution;
+#[cfg(feature = "deferred")]
+pub mod initialization;
+#[cfg(feature = "deferred")]
+pub mod input;
+#[cfg(feature = "tensor")]
+pub mod tensor;
+
+pub use destination::{CodomainDestination, NewObject, ResultWriter, ThisObject, WriteResultTo};
+pub use error::{Error, ErrorKind, Result};

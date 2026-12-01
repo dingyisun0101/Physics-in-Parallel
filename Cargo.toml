@@ -14,7 +14,7 @@ rust-version = "1.97"
 exclude = ["target/", ".git/", ".idea/", ".vscode/"]
 
 [workspace]
-members = ["crates/staged-compute", "tests/staged-consumer"]
+members = ["crates/staged-compute", "crates/staged-math", "tests/staged-consumer", "tests/staged-math-consumer"]
 exclude = ["vendor/cubecl-cpu"]
 default-members = ["."]
 resolver = "3"

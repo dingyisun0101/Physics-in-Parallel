@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Reclaim debug sections from this task's successfully qualified test binaries."""
+from pathlib import Path
+import json
+import os
+import shutil
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def main():
+    """Keep sources, baselines, dependencies, executable code and symbols intact."""
+    evidence = ROOT / "crates/staged-math/docs/qualification/foundation/report.json"
+    report = json.loads(evidence.read_text())
+    assert report["all_commands_passed"], "retain failed builds for diagnosis"
+    environment = os.environ.copy()
+    environment.setdefault("CARGO_HOME", str(ROOT / "target/staged-cargo-home"))
+    environment.setdefault("CARGO_TARGET_DIR", str(ROOT / "target/staged-build"))
+    command = ["cargo", "+1.97.0", "test", "--offline", "--no-run", "--message-format=json",
+               "-p", "staged-math", "-p", "staged-math-consumer",
+               "--features", "staged-math-consumer/cpu", "-j", "2"]
+    output = subprocess.check_output(command, cwd=ROOT, env=environment, text=True)
+    executables = set()
+    for line in output.splitlines():
+        entry = json.loads(line)
+        if entry.get("reason") == "compiler-artifact" and entry.get("executable"):
+            package = entry["package_id"]
+            if "/crates/staged-math#" in package or "/tests/staged-math-consumer#" in package:
+                executables.add(Path(entry["executable"]).resolve())
+    strip = shutil.which("strip")
+    records = []
+    if strip:
+        for path in sorted(executables):
+            assert path.is_relative_to(ROOT / "target/staged-build"), path
+            before = path.stat()
+            subprocess.run([strip, "--strip-debug", str(path)], check=True)
+            subprocess.run([str(path), "--list"], stdout=subprocess.DEVNULL, check=True)
+            after = path.stat()
+            records.append({"path": str(path.relative_to(ROOT)),
+                            "logical_bytes_before": before.st_size,
+                            "logical_bytes_after": after.st_size,
+                            "allocated_bytes_before": before.st_blocks * 512,
+                            "allocated_bytes_after": after.st_blocks * 512,
+                            "test_discovery_after_strip": "pass"})
+    result = {"operation": "strip debug sections from successful task test binaries",
+              "files": records,
+              "logical_bytes_reclaimed": sum(item["logical_bytes_before"] - item["logical_bytes_after"] for item in records),
+              "allocated_bytes_reclaimed": sum(item["allocated_bytes_before"] - item["allocated_bytes_after"] for item in records)}
+    (evidence.parent / "cleanup.json").write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps({key: value for key, value in result.items() if key != "files"}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

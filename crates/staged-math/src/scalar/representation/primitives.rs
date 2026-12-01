@@ -1,0 +1,180 @@
+use crate::{
+    Error, ErrorKind, Result,
+    domain::{Boolean, Domain, Integer, Real},
+};
+
+/// Seals storage invariants to the representations implemented by this crate.
+pub(in crate::scalar) mod sealed {
+    /// Implemented only for supported concrete representations.
+    pub trait Sealed {}
+}
+
+/// A fixed native storage representation and its mathematical domain.
+pub trait Representation:
+    sealed::Sealed + Copy + std::fmt::Debug + PartialEq + Send + Sync + 'static
+{
+    /// Mathematical value kind, not a machine width.
+    type Domain: Domain;
+    /// Checks value-level requirements such as finite real components.
+    fn validate(self) -> Result<()>;
+    /// Checks explicitly requested IEEE input; integer/Boolean rules are unchanged.
+    fn validate_ieee(self) -> Result<()> {
+        self.validate()
+    }
+}
+
+/// Checked elementary arithmetic available across supported numerical widths.
+pub trait ScalarArithmetic: Representation {
+    /// Addition preserving the selected domain and representation.
+    fn addition(self, right: Self) -> Result<Self>;
+    /// Subtraction preserving the selected domain and representation.
+    fn subtraction(self, right: Self) -> Result<Self>;
+    /// Multiplication preserving the selected domain and representation.
+    fn multiplication(self, right: Self) -> Result<Self>;
+    /// Addition under explicit IEEE propagation, when this representation supports it.
+    fn ieee_addition(self, right: Self) -> Result<Self> {
+        self.addition(right)
+    }
+    /// Subtraction under explicit IEEE propagation.
+    fn ieee_subtraction(self, right: Self) -> Result<Self> {
+        self.subtraction(right)
+    }
+    /// Multiplication under explicit IEEE propagation.
+    fn ieee_multiplication(self, right: Self) -> Result<Self> {
+        self.multiplication(right)
+    }
+}
+
+/// Division with an unchanged real or complex codomain.
+pub trait ScalarDivision: ScalarArithmetic {
+    /// Checked division; zero denominator is a domain error.
+    fn division(self, right: Self) -> Result<Self>;
+    /// Division under explicit IEEE propagation for documented representations.
+    fn ieee_division(self, right: Self) -> Result<Self> {
+        self.division(right)
+    }
+}
+
+/// Integer operations with explicitly integral mathematical results.
+pub trait IntegerArithmetic: ScalarArithmetic {
+    /// Integer quotient rounded toward negative infinity.
+    fn floor_division(self, right: Self) -> Result<Self>;
+    /// Euclidean quotient, with a nonnegative remainder.
+    fn euclidean_division(self, right: Self) -> Result<Self>;
+    /// Euclidean remainder, nonnegative and smaller than the divisor magnitude.
+    fn euclidean_remainder(self, right: Self) -> Result<Self>;
+}
+
+/// Static sign information used without invalid unsigned negative comparisons.
+trait IntegerSign {
+    /// Whether this particular native value is negative.
+    fn negative(self) -> bool;
+}
+/// Signed/unsigned implementations retain a single generic quotient definition.
+macro_rules! sign {
+    (signed; $($kind:ty),*) => {$(impl IntegerSign for $kind { fn negative(self) -> bool { self.is_negative() } })*};
+    (unsigned; $($kind:ty),*) => {$(impl IntegerSign for $kind { fn negative(self) -> bool { false } })*};
+}
+sign!(signed; i8,i16,i32,i64,i128,isize);
+sign!(unsigned; u8,u16,u32,u64,u128,usize);
+
+/// Shared allocation-free successful path for checked integer arithmetic.
+fn overflow<T>(result: Option<T>, operation: &'static str) -> Result<T> {
+    result.ok_or_else(|| Error::new(ErrorKind::Overflow, operation))
+}
+
+/// Supplies identical semantics for every primitive integer representation.
+macro_rules! integer {
+    ($($representation:ty),* $(,)?) => {$(
+        impl sealed::Sealed for $representation {}
+        impl Representation for $representation {
+            type Domain = Integer;
+            fn validate(self) -> Result<()> { Ok(()) }
+        }
+        impl ScalarArithmetic for $representation {
+            #[inline]
+            fn addition(self, right: Self) -> Result<Self> {
+                overflow(self.checked_add(right), "integer addition overflow")
+            }
+            #[inline]
+            fn subtraction(self, right: Self) -> Result<Self> {
+                overflow(self.checked_sub(right), "integer subtraction overflow")
+            }
+            #[inline]
+            fn multiplication(self, right: Self) -> Result<Self> {
+                overflow(self.checked_mul(right), "integer multiplication overflow")
+            }
+        }
+        impl IntegerArithmetic for $representation {
+            fn floor_division(self, right: Self) -> Result<Self> {
+                let quotient = self.euclidean_division(right)?;
+                let remainder = self.euclidean_remainder(right)?;
+                if right.negative() && remainder != 0 { overflow(quotient.checked_sub(1), "integer floor division overflow") }
+                else { Ok(quotient) }
+            }
+            fn euclidean_division(self, right: Self) -> Result<Self> {
+                if right == 0 { return Err(Error::new(ErrorKind::Domain, "integer division by zero")); }
+                overflow(self.checked_div_euclid(right), "integer division overflow")
+            }
+            fn euclidean_remainder(self, right: Self) -> Result<Self> {
+                if right == 0 { return Err(Error::new(ErrorKind::Domain, "integer remainder by zero")); }
+                overflow(self.checked_rem_euclid(right), "integer remainder overflow")
+            }
+        }
+    )*};
+}
+integer!(
+    i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize
+);
+
+/// Supplies native floating arithmetic while enforcing the finite-value contract.
+macro_rules! real {
+    ($($representation:ty),* $(,)?) => {$(
+        impl sealed::Sealed for $representation {}
+        impl Representation for $representation {
+            type Domain = Real;
+            fn validate_ieee(self) -> Result<()> { Ok(()) }
+            #[inline]
+            fn validate(self) -> Result<()> {
+                if self.is_finite() { Ok(()) } else { Err(Error::new(ErrorKind::NonFinite, "real input must be finite")) }
+            }
+        }
+        impl ScalarArithmetic for $representation {
+            fn ieee_addition(self, right: Self) -> Result<Self> { Ok(self + right) }
+            fn ieee_subtraction(self, right: Self) -> Result<Self> { Ok(self - right) }
+            fn ieee_multiplication(self, right: Self) -> Result<Self> { Ok(self * right) }
+            #[inline]
+            fn addition(self, right: Self) -> Result<Self> {
+                let result = self + right;
+                if result.is_finite() { Ok(result) } else { Err(Error::new(ErrorKind::Overflow, "real addition overflow")) }
+            }
+            #[inline]
+            fn subtraction(self, right: Self) -> Result<Self> {
+                let result = self - right;
+                if result.is_finite() { Ok(result) } else { Err(Error::new(ErrorKind::Overflow, "real subtraction overflow")) }
+            }
+            #[inline]
+            fn multiplication(self, right: Self) -> Result<Self> {
+                let result = self * right;
+                if result.is_finite() { Ok(result) } else { Err(Error::new(ErrorKind::Overflow, "real multiplication overflow")) }
+            }
+        }
+        impl ScalarDivision for $representation {
+            fn ieee_division(self, right: Self) -> Result<Self> { Ok(self / right) }
+            #[inline]
+            fn division(self, right: Self) -> Result<Self> {
+                if right == 0.0 { return Err(Error::new(ErrorKind::Domain, "real division by zero")); }
+                let result = self / right;
+                if result.is_finite() { Ok(result) } else { Err(Error::new(ErrorKind::Overflow, "real division overflow")) }
+            }
+        }
+    )*};
+}
+real!(f32, f64);
+impl sealed::Sealed for bool {}
+impl Representation for bool {
+    type Domain = Boolean;
+    fn validate(self) -> Result<()> {
+        Ok(())
+    }
+}

@@ -4357,6 +4357,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "staged-math"
+version = "0.1.0"
+dependencies = [
+ "num-complex",
+ "staged-compute",
+]
+
+[[package]]
+name = "staged-math-consumer"
+version = "0.0.0"
+dependencies = [
+ "staged-math",
+]
+
+[[package]]
 name = "static_assertions"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

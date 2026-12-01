@@ -1,0 +1,76 @@
+#![cfg(feature = "tensor")]
+use staged_math::{
+    ErrorKind, NewObject, ThisObject, WriteResultTo,
+    domain::Real,
+    initialization, real,
+    tensor::{Axis, IndexSet, Selection, Tensor},
+};
+
+#[test]
+fn logical_labels_are_preserved_and_index_sets_must_match() {
+    let sites = Axis::with_integer_indices("site", -2..=2).unwrap();
+    let components = Axis::with_labels("component", ["x", "y", "z"]).unwrap();
+    let field =
+        Tensor::<Real>::from_initializer([sites, components], initialization::zeros()).unwrap();
+    let selected = field
+        .view(
+            Selection::new()
+                .select_range("site", -1..=1)
+                .unwrap()
+                .fix_index("component", "y")
+                .unwrap(),
+        )
+        .unwrap();
+    assert_eq!(selected.axes().len(), 1);
+    assert_eq!(
+        selected.axes()[0].index_set(),
+        &IndexSet::Integers {
+            first: -1,
+            length: 3
+        }
+    );
+    let rebased = Tensor::<Real>::from_initializer(
+        [Axis::with_length("site", 3).unwrap()],
+        initialization::zeros(),
+    )
+    .unwrap();
+    assert_eq!(
+        (&selected)
+            .write_result_to(NewObject)
+            .tensor_addition(&rebased)
+            .unwrap_err()
+            .kind(),
+        ErrorKind::Indices
+    );
+    assert!(
+        field
+            .view(Selection::new().select_range("site", -3..=1).unwrap())
+            .is_err()
+    );
+    assert!(Axis::with_integer_indices("site", std::ops::RangeInclusive::new(1, 0)).is_err());
+}
+
+#[test]
+fn construction_does_not_fill_values_and_update_outlives_construction_borrow() {
+    let literal = real!(0.10000000000000000000000000000001);
+    assert_eq!(
+        literal.literal().token(),
+        "0.10000000000000000000000000000001"
+    );
+    let axis = Axis::with_length("site", 3).unwrap();
+    let mut target =
+        Tensor::<Real>::from_initializer([axis.clone()], initialization::constant(literal))
+            .unwrap();
+    let increment = Tensor::<Real>::from_initializer([axis], initialization::ones()).unwrap();
+    let update = {
+        let mut selected = target.view_mut(Selection::new()).unwrap();
+        (&mut selected)
+            .write_result_to(ThisObject)
+            .tensor_addition(&increment)
+            .unwrap()
+    };
+    fn owned<T: Send + Sync + 'static>(_: &T) {}
+    owned(&update);
+    assert_eq!(update.destination_axes(), target.axes());
+    assert_eq!(update.value_axes(), target.axes());
+}

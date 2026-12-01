@@ -1,7 +1,9 @@
 # staged-math: concrete public API draft
 
-Status: implementation specification, not an available API or a compile-checked
-prototype. The [agreed contracts](STAGED-MATH.md) govern this draft. The
+Status: target implementation specification. The
+[implemented subset](../crates/staged-math/README.md) has its own coverage and
+compiler/consumer checks; the entire draft is not an available or compile-checked
+API. The [agreed contracts](STAGED-MATH.md) govern this draft. The
 [implementation plan](STAGED-MATH-IMPLEMENTATION.md) starts by proving these
 signatures, lifetimes and feature boundaries before implementing numerical
 coverage. Routine signature adjustments preserve the contracts; a material

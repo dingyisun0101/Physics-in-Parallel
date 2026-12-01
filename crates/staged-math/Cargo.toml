@@ -1,0 +1,23 @@
+[package]
+name = "staged-math"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+description = "Representation-independent mathematical definitions and native scalar arithmetic"
+license = "MIT"
+publish = false
+
+[features]
+default = []
+deferred = ["dep:staged-compute"]
+tensor = ["deferred"]
+cpu = ["deferred", "staged-compute/cpu"]
+cuda = ["cpu", "staged-compute/cuda"]
+
+[dependencies]
+staged-compute = { path = "../staged-compute", optional = true }
+num-complex = { version = "0.4.6", default-features = false }
+
+[lints.rust]
+missing_docs = "deny"
+
