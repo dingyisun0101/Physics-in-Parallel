@@ -69,6 +69,14 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
                 .write_result_to(NewObject)
                 .scalar_multiplication(&real!(3.0))
                 .unwrap();
+            let progression = staged_math::tensor::Vector::<Real>::from_initializer(
+                Axis::with_labels("term", ["start", "middle", "end"]).unwrap(),
+                initialization::arithmetic_progression(
+                    real!(2).with_representation::<$kind>().unwrap(),
+                    real!(0.5),
+                ),
+            )
+            .unwrap();
             #[cfg(feature = "sparse")]
             let sparse_temperature = staged_math::tensor::Tensor::from_initializer(
                 [Axis::with_length("site", 3).unwrap()],
@@ -79,20 +87,22 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
                 .include(&calculated_entry)
                 .include(&initial_entry)
                 .include(&count)
-                .include(&independent_product);
+                .include(&independent_product)
+                .include(&progression);
             #[cfg(feature = "sparse")]
             let definitions = definitions.include(&sparse_temperature);
             let prepared = definitions.prepare(&context).unwrap();
             let report = prepared.binding_report();
             assert_eq!(
                 report.placements.len(),
-                3 + usize::from(cfg!(feature = "sparse"))
+                4 + usize::from(cfg!(feature = "sparse"))
             );
             assert_eq!(report.placements[0].target, ExecutionTarget::Gpu);
             assert_eq!(report.placements[1].target, ExecutionTarget::Cpu);
             assert_eq!(report.placements[2].target, ExecutionTarget::Cpu);
-            #[cfg(feature = "sparse")]
             assert_eq!(report.placements[3].target, ExecutionTarget::Cpu);
+            #[cfg(feature = "sparse")]
+            assert_eq!(report.placements[4].target, ExecutionTarget::Cpu);
             assert_eq!(
                 prepared.representation_of(&calculated_entry).unwrap(),
                 std::any::type_name::<$kind>()
@@ -109,6 +119,7 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
                 context.report().cpu_resident_bytes,
                 2 * (size_of::<u8>()
                     + size_of::<f32>()
+                    + 3 * size_of::<$kind>()
                     + if cfg!(feature = "sparse") {
                         size_of::<(usize, $kind)>()
                     } else {
@@ -123,6 +134,16 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
                     .unwrap(),
                 6.0
             );
+            let before = context.report().transfers.download_bytes;
+            assert_eq!(
+                first_state
+                    .observe(&progression)
+                    .unwrap()
+                    .native_values::<$kind>()
+                    .unwrap(),
+                &[2 as $kind, 2.5 as $kind, 3 as $kind]
+            );
+            assert_eq!(context.report().transfers.download_bytes, before);
             #[cfg(feature = "sparse")]
             {
                 let before = context.report().transfers.download_bytes;

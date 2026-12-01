@@ -15,6 +15,7 @@ mod encoding;
 #[cfg(feature = "sparse")]
 mod entries;
 mod generated;
+mod initialization;
 mod matrix;
 #[cfg(feature = "algorithms")]
 mod native_product;

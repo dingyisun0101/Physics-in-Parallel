@@ -1,0 +1,14 @@
+{
+  "scope": "development logs, including failed test assumptions and constructor/helper fixes; formal immutable-source qualification follows",
+  "logs": [
+    "staged-progressions-boundaries.log",
+    "staged-progressions-clippy.log",
+    "staged-progressions-cpu-only.log",
+    "staged-progressions-docs.log",
+    "staged-progressions-empty-tests.log",
+    "staged-progressions-helper-compile.log",
+    "staged-progressions-initial-compile.log",
+    "staged-progressions-lifetime-contract.log",
+    "staged-progressions-tests.log"
+  ]
+}

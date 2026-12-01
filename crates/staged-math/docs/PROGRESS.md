@@ -10,6 +10,16 @@ approved optional internal nalgebra 0.35.0 CPU dependency is now enabled only by
 `algorithms`; default scalar use retains its independent dependency graph.
 The current work adds:
 
+- Representation-deferred arithmetic progression recipes for Tensor/Vector/Matrix,
+  composed through the existing `InitializerRecipe` contract. The result follows
+  explicit successive-addition semantics along a sole or explicitly named axis,
+  without numerical coordinate grids or broadcast intermediates. All 16 numeric
+  representations, dense/sparse output, bounded integer prefix propagation,
+  complex late binding, empty/singleton objects and failure cleanup have focused
+  consumer checks. Initialization machinery keeps its adapter in Tensor rather
+  than importing that upper layer. See the [initializer tutorial](INITIALIZATION.md).
+  Complete CPU and mixed-device integration is recorded below.
+
 - Constant assignment across all 17 representations and every ownership form,
   including selected ready/deferred views. Named-axis per-vector scalar
   multiplication reads its scale grid directly; Matrix accepts a Vector of
@@ -226,6 +236,19 @@ This qualification removed 12,352,351,952 bytes of disposable test symbols and
 900,777,713 bytes of closed incremental objects. Every allocated executable
 section, address, size and test listing was checked before and after stripping.
 Sources, numerical references, reports and release executables remain preserved.
+
+The [progression checkpoint](qualification/algebra/20261201T193232125259Z/report.json)
+passes 227 CPU/documentation cases, including all six progression consumers and
+three new executable initializer lessons. Strict Clippy, independent-feature
+boundaries, the 195-declaration legacy API map and all 19 frozen assets pass.
+The [mixed-device regression](qualification/algebra-gpu/20261201T193512246814Z/report.json)
+passes both f32/f64 consumers with an independent CPU progression beside resident
+GPU addition, exact resident accounting and no progression observation transfer.
+No GPU progression kernel is claimed. Sources stayed unchanged during each run.
+Qualification removed 12,723,668,840 bytes of disposable test symbols and
+3,290,646,477 bytes of closed incremental objects with the existing executable
+section/test-discovery preservation checks. Earlier failed development assumptions
+and their corrections remain archived separately.
 
 Checkpoint cleanup reclaimed 3.19 GiB of disposable incremental cache and about
 4.5 GB of test debug sections. Archived sources/results, all 19 frozen baseline

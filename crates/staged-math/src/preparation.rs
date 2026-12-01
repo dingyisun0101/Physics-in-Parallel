@@ -6,7 +6,11 @@ mod arithmetic;
 #[cfg(feature = "tensor")]
 mod assignment;
 #[cfg(feature = "tensor")]
+mod progression;
+#[cfg(feature = "tensor")]
 pub(crate) use assignment::{AxisScalarMultiplication, ConstantAssignment};
+#[cfg(feature = "tensor")]
+pub(crate) use progression::ArithmeticProgression;
 mod constants;
 #[cfg(feature = "sparse")]
 mod sparse;

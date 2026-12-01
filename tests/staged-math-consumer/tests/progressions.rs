@@ -1,0 +1,353 @@
+#![cfg(feature = "cpu")]
+use staged_math::{
+    ErrorKind, NewObject, WriteResultTo,
+    domain::{Complex, Integer, Real},
+    execution::ExecutionContext,
+    initialization, input, real,
+    scalar::{ComplexValue, IntegerBounds, Scalar},
+    tensor::{Axis, Matrix, Storage, Tensor, Vector},
+};
+
+/// Exact immutable scalar requirements let the binder derive every prefix range.
+fn bounded_integer(value: i16) -> Scalar<Integer> {
+    Scalar::<Integer>::from_decimal(value.to_string())
+        .unwrap()
+        .with_integer_bounds(IntegerBounds::inclusive(value..=value).unwrap())
+        .unwrap()
+}
+
+#[test]
+fn progression_uses_every_numeric_representation_and_both_storage_formats() {
+    let environment = ExecutionContext::cpu().unwrap();
+    let formats = [
+        Storage::Dense,
+        #[cfg(feature = "sparse")]
+        Storage::Sparse,
+    ];
+    macro_rules! check {
+        ($first:expr,$difference:expr,$expected:expr,$native:ty) => {{
+            for storage in formats {
+                let values = Vector::from_initializer(
+                    Axis::with_length("term", 4).unwrap(),
+                    initialization::arithmetic_progression(
+                        Scalar::from_initializer(input::native_value($first)).unwrap(),
+                        Scalar::from_initializer(input::native_value($difference)).unwrap(),
+                    ),
+                )
+                .unwrap()
+                .with_storage(storage)
+                .unwrap()
+                .initialize(&environment)
+                .unwrap();
+                assert_eq!(
+                    values.representation_name(),
+                    std::any::type_name::<$native>()
+                );
+                assert_eq!(values.storage(), storage);
+                assert_eq!(
+                    values
+                        .observe()
+                        .unwrap()
+                        .native_values::<$native>()
+                        .unwrap(),
+                    &$expected
+                );
+            }
+        }};
+    }
+    macro_rules! primitives {($($native:ty),*)=>{$(
+        check!(1 as $native,2 as $native,[1 as $native,3 as $native,5 as $native,7 as $native],$native);
+    )*};}
+    primitives!(
+        i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize, f32, f64
+    );
+    macro_rules! complex {($($component:ty),*)=>{$(
+        check!(ComplexValue::new(1 as $component,-1 as $component),
+               ComplexValue::new(2 as $component,1 as $component),
+               [ComplexValue::new(1 as $component,-1 as $component),ComplexValue::new(3 as $component,0 as $component),
+                ComplexValue::new(5 as $component,1 as $component),ComplexValue::new(7 as $component,2 as $component)],
+               ComplexValue<$component>);
+    )*};}
+    complex!(f32, f64);
+    assert_eq!(environment.resident_bytes(), 0);
+}
+
+#[test]
+fn exact_prefix_bounds_select_integer_width_before_filling_and_precision_stays_late() {
+    let environment = ExecutionContext::cpu().unwrap();
+    let values = Vector::<Integer>::from_initializer(
+        Axis::with_length("term", 200).unwrap(),
+        initialization::arithmetic_progression(bounded_integer(0), bounded_integer(2)),
+    )
+    .unwrap();
+    let prepared = values.prepare(&environment).unwrap();
+    assert_eq!(environment.resident_bytes(), 0);
+    let initialized = prepared.initialize().unwrap();
+    assert_eq!(initialized.representation_name(), "u16");
+    assert_eq!(
+        initialized
+            .observe()
+            .unwrap()
+            .native_values::<u16>()
+            .unwrap(),
+        &(0..200).map(|n| n * 2).collect::<Vec<_>>()
+    );
+    let backwards = Vector::<Integer>::from_initializer(
+        Axis::with_length("term", 4).unwrap(),
+        initialization::arithmetic_progression(bounded_integer(3), bounded_integer(-2)),
+    )
+    .unwrap()
+    .initialize(&environment)
+    .unwrap();
+    assert_eq!(
+        backwards.observe().unwrap().native_values::<i8>().unwrap(),
+        &[3, 1, -1, -3]
+    );
+
+    let values = Vector::<Real>::from_initializer(
+        Axis::with_length("term", 9).unwrap(),
+        initialization::arithmetic_progression(real!(0.1), real!(0.1)),
+    )
+    .unwrap();
+    let narrow = values.initialize(&environment).unwrap();
+    let wide = values
+        .with_representation::<f64>()
+        .unwrap()
+        .initialize(&environment)
+        .unwrap();
+    let mut first = 0.1_f32;
+    let narrow_reference = (0..9)
+        .map(|_| {
+            let value = first;
+            first += 0.1_f32;
+            value
+        })
+        .collect::<Vec<_>>();
+    let mut first = 0.1_f64;
+    let wide_reference = (0..9)
+        .map(|_| {
+            let value = first;
+            first += 0.1_f64;
+            value
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        narrow.observe().unwrap().native_values::<f32>().unwrap(),
+        narrow_reference
+    );
+    assert_eq!(
+        wide.observe().unwrap().native_values::<f64>().unwrap(),
+        wide_reference
+    );
+}
+
+#[test]
+fn explicit_middle_axis_repeats_terms_in_declared_order_and_composes() {
+    let environment = ExecutionContext::cpu().unwrap();
+    let axes = [
+        Axis::with_labels("sample", ["a", "b"]).unwrap(),
+        Axis::with_index_progression("position", 3, -2, 3).unwrap(),
+        Axis::with_labels("component", ["x", "y"]).unwrap(),
+    ];
+    let grid = Tensor::<Integer>::from_initializer(
+        axes,
+        initialization::arithmetic_progression(bounded_integer(2), bounded_integer(3))
+            .along_axis("position"),
+    )
+    .unwrap();
+    let squares = (&grid)
+        .write_result_to(NewObject)
+        .hadamard_product(&grid)
+        .unwrap();
+    let values = grid.initialize(&environment).unwrap();
+    assert_eq!(
+        values.observe().unwrap().native_values::<u8>().unwrap(),
+        &[2, 2, 5, 5, 8, 8, 2, 2, 5, 5, 8, 8]
+    );
+    assert_eq!(
+        squares
+            .initialize(&environment)
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_values::<u8>()
+            .unwrap(),
+        &[4, 4, 25, 25, 64, 64, 4, 4, 25, 25, 64, 64]
+    );
+    let matrix = Matrix::<Real>::from_initializer(
+        Axis::with_length("row", 2).unwrap(),
+        Axis::with_length("column", 3).unwrap(),
+        initialization::arithmetic_progression(real!(2), real!(-0.5)).along_axis("column"),
+    )
+    .unwrap()
+    .initialize(&environment)
+    .unwrap();
+    assert_eq!(
+        matrix.observe().unwrap().native_values::<f32>().unwrap(),
+        &[2., 1.5, 1., 2., 1.5, 1.]
+    );
+}
+
+#[test]
+fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
+    let environment = ExecutionContext::cpu().unwrap();
+    for length in [0, 1] {
+        let definition = Vector::<Integer>::from_initializer(
+            Axis::with_length("term", length).unwrap(),
+            initialization::arithmetic_progression(
+                Scalar::from_initializer(input::native_value(i8::MAX)).unwrap(),
+                Scalar::from_initializer(input::native_value(1_i8)).unwrap(),
+            ),
+        )
+        .unwrap();
+        let values = definition
+            .initialize(&environment)
+            .unwrap()
+            .observe()
+            .unwrap();
+        assert_eq!(values.native_values::<i8>().unwrap(), &[i8::MAX][..length]);
+    }
+    // Empty output does not evaluate a progression hidden by another empty axis.
+    let values = Tensor::<Real>::from_initializer(
+        [
+            Axis::with_length("term", usize::MAX).unwrap(),
+            Axis::with_length("empty", 0).unwrap(),
+            Axis::with_length("huge", usize::MAX).unwrap(),
+        ],
+        initialization::arithmetic_progression(real!(1), real!(1)).along_axis("term"),
+    )
+    .unwrap()
+    .initialize(&environment)
+    .unwrap();
+    assert!(
+        values
+            .observe()
+            .unwrap()
+            .native_values::<f32>()
+            .unwrap()
+            .is_empty()
+    );
+    let empty_integer = Tensor::<Integer>::from_initializer(
+        [
+            Axis::with_length("term", 4).unwrap(),
+            Axis::with_length("empty", 0).unwrap(),
+        ],
+        initialization::arithmetic_progression(
+            bounded_integer(127).with_representation::<i8>().unwrap(),
+            bounded_integer(1),
+        )
+        .along_axis("term"),
+    )
+    .unwrap()
+    .initialize(&environment)
+    .unwrap();
+    assert!(
+        empty_integer
+            .observe()
+            .unwrap()
+            .native_values::<i8>()
+            .unwrap()
+            .is_empty()
+    );
+    let negative_zero = Vector::<Real>::from_initializer(
+        Axis::with_length("term", 1).unwrap(),
+        initialization::arithmetic_progression(real!(-0.0), real!(0)),
+    )
+    .unwrap()
+    .initialize(&environment)
+    .unwrap()
+    .observe()
+    .unwrap();
+    assert_eq!(
+        negative_zero.native_values::<f32>().unwrap()[0].to_bits(),
+        (-0_f32).to_bits()
+    );
+}
+
+#[test]
+fn invalid_axes_bindings_and_overflow_report_errors_without_a_partial_owner() {
+    let environment = ExecutionContext::cpu().unwrap();
+    let axes = [
+        Axis::with_length("row", 2).unwrap(),
+        Axis::with_length("column", 2).unwrap(),
+    ];
+    for axis in [None, Some("missing")] {
+        let mut initializer = initialization::arithmetic_progression(real!(0), real!(1));
+        if let Some(axis) = axis {
+            initializer = initializer.along_axis(axis);
+        }
+        assert_eq!(
+            Tensor::<Real>::from_initializer(axes.clone(), initializer)
+                .unwrap_err()
+                .kind(),
+            ErrorKind::Indices
+        );
+    }
+    let conflicting = Vector::<Real>::from_initializer(
+        Axis::with_length("term", 2).unwrap(),
+        initialization::arithmetic_progression(
+            Scalar::from_initializer(input::native_value(1_f32)).unwrap(),
+            Scalar::from_initializer(input::native_value(1_f64)).unwrap(),
+        ),
+    )
+    .unwrap();
+    assert_eq!(
+        conflicting.prepare(&environment).err().unwrap().kind(),
+        ErrorKind::Representation
+    );
+    let overflow = Vector::<Integer>::from_initializer(
+        Axis::with_length("term", 2).unwrap(),
+        initialization::arithmetic_progression(
+            Scalar::from_initializer(input::native_value(u128::MAX)).unwrap(),
+            Scalar::from_initializer(input::native_value(1_u128)).unwrap(),
+        ),
+    )
+    .unwrap();
+    assert_eq!(
+        overflow.initialize(&environment).err().unwrap().kind(),
+        ErrorKind::Overflow
+    );
+    let field_overflow = Vector::<Real>::from_initializer(
+        Axis::with_integer_indices("term", -2..=-1).unwrap(),
+        initialization::arithmetic_progression(
+            Scalar::from_initializer(input::native_value(f32::MAX)).unwrap(),
+            Scalar::from_initializer(input::native_value(f32::MAX)).unwrap(),
+        ),
+    )
+    .unwrap();
+    let error = field_overflow.initialize(&environment).err().unwrap();
+    assert!(error.to_string().contains("-1"), "{error}");
+    assert_eq!(environment.resident_bytes(), 0);
+}
+
+#[test]
+fn complex_terms_reuse_the_normal_cartesian_first_binding_contract() {
+    let environment = ExecutionContext::cpu().unwrap();
+    let first = Scalar::<Complex>::from_cartesian(&real!(1), &real!(-1)).unwrap();
+    let difference = Scalar::<Complex>::from_cartesian(&real!(0.5), &real!(2)).unwrap();
+    let definition = Vector::from_initializer(
+        Axis::with_labels("term", ["start", "middle", "end"]).unwrap(),
+        initialization::arithmetic_progression(first, difference),
+    )
+    .unwrap()
+    .with_representation::<ComplexValue<f64>>()
+    .unwrap();
+    let prepared = definition.prepare(&environment).unwrap();
+    let mut first = prepared.initialize().unwrap();
+    let second = prepared.initialize().unwrap();
+    first
+        .write_native_values(&[ComplexValue::new(0_f64, 0.); 3])
+        .unwrap();
+    assert_eq!(
+        second
+            .observe()
+            .unwrap()
+            .native_values::<ComplexValue<f64>>()
+            .unwrap(),
+        &[
+            ComplexValue::new(1., -1.),
+            ComplexValue::new(1.5, 1.),
+            ComplexValue::new(2., 3.)
+        ]
+    );
+}

@@ -1,0 +1,135 @@
+# Initializers describe values before execution
+
+An initializer is a recipe. `from_initializer` checks its mathematical signature
+and records its dependencies. `prepare` selects representations, storage and
+execution resources. `initialize` fills a new independent owner. Reusing a
+prepared definition creates another owner; it does not share mutable values.
+
+Use built-in mathematical recipes when precision should remain unresolved:
+
+| Recipe | Meaning and admissible signature |
+| --- | --- |
+| `zeros()` | Additive identity at every index; Boolean false. |
+| `ones()` | Multiplicative identity at every index; Boolean true. |
+| `constant(scalar)` | One shared scalar definition at every index; the scalar and object must agree in representation. |
+| `identity_matrix()` | Unit diagonal and zero elsewhere on two identical index sets; numeric domains. |
+| `arithmetic_progression(first, difference)` | Numeric terms on one axis, using the recurrence below. |
+
+`arithmetic_progression` uses its first term unchanged, then adds the difference
+once for each subsequent term. The recurrence runs directly in the representation
+selected before launch. Floating-point rounding therefore follows successive
+additions, rather than evaluating `first + position * difference` independently.
+There is no f64 intermediate, numerical index grid or broadcast buffer.
+
+A one-axis object uses its sole axis. A Tensor or Matrix with more than one axis
+must choose `.along_axis("name")`; every other argument repeats those terms.
+Terms follow declared index order. Reversed integer labels and categorical
+labels do not alter the first value or difference. An empty Cartesian product
+evaluates no additions. A singleton uses only the first term. An unused term
+past the end is never computed, so its hypothetical overflow cannot reject an
+otherwise valid initializer.
+
+```rust
+# #[cfg(all(feature="tensor",feature="cpu"))] {
+use staged_math::{domain::Real, execution::ExecutionContext, initialization, real};
+use staged_math::tensor::{Axis, Matrix, Vector};
+
+let environment = ExecutionContext::cpu()?;
+let component_axis = Axis::with_labels("component", ["x", "y", "z"])?;
+let coordinates = Vector::<Real>::from_initializer(
+    component_axis,
+    initialization::arithmetic_progression(real!(0), real!(0.25)),
+)?.with_representation::<f64>()?;
+let prepared = coordinates.prepare(&environment)?;
+assert_eq!(environment.resident_bytes(), 0);
+let coordinates = prepared.initialize()?;
+assert_eq!(coordinates.observe()?.native_values::<f64>()?, &[0., 0.25, 0.5]);
+
+let profiles = Matrix::<Real>::from_initializer(
+    Axis::with_labels("sample", ["first", "second"] )?,
+    Axis::with_index_progression("position", 3, -2, 3)?,
+    initialization::arithmetic_progression(real!(2), real!(-0.5)).along_axis("position"),
+)?.initialize(&environment)?;
+assert_eq!(profiles.observe()?.native_values::<f32>()?, &[2., 1.5, 1., 2., 1.5, 1.]);
+# }
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+Integer lifetime requirements apply to initializer dependencies as they do to all
+other mathematical definitions. Declare bounds or a native representation once.
+The progression derives an enclosing bound for every prefix from those scalar
+requirements. It can therefore select a wider shared representation before
+filling. Unbounded initial values alone do not declare a mutable object's lifetime.
+Integer overflow and nonfinite field results report a numerical error at the
+corresponding mathematical coordinate; a failed launch releases partial owners.
+
+```rust
+# #[cfg(all(feature="tensor",feature="cpu"))] {
+use staged_math::{domain::Integer, execution::ExecutionContext, initialization, integer};
+use staged_math::scalar::IntegerBounds;
+use staged_math::tensor::{Axis, Vector};
+
+let first_term = integer!(0).with_integer_bounds(IntegerBounds::inclusive(0_u8..=0)?)?;
+let difference = integer!(2).with_integer_bounds(IntegerBounds::inclusive(2_u8..=2)?)?;
+let sequence = Vector::<Integer>::from_initializer(
+    Axis::with_length("term", 200)?,
+    initialization::arithmetic_progression(first_term, difference),
+)?;
+let sequence = sequence.initialize(&ExecutionContext::cpu()?)?;
+assert_eq!(sequence.representation_name(), "u16");
+assert_eq!(sequence.observe()?.native_values::<u16>()?[199], 398);
+# }
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+For composition, implement `InitializerRecipe<Object>::define(self, axes)`.
+Return an ordinary deferred expression on exactly the requested axes and names.
+Define this implementation for a borrowed recipe when it should be reusable.
+Its returned graph must own its runtime dependencies. Do not call `initialize`
+or fill numerical arrays inside `define`.
+
+```rust
+# #[cfg(all(feature="tensor",feature="cpu"))] {
+use staged_math::{NewObject, Result, WriteResultTo, domain::Real, initialization, real};
+use staged_math::initialization::InitializerRecipe;
+use staged_math::tensor::{Axis, Tensor};
+use staged_math::scalar::Scalar;
+
+struct SquaredProfile {
+    initial_coordinate: Scalar<Real>,
+    coordinate_difference: Scalar<Real>,
+}
+impl InitializerRecipe<Tensor<Real>> for &SquaredProfile {
+    fn define(self, axes: &[Axis]) -> Result<Tensor<Real>> {
+        let coordinates = Tensor::from_initializer(
+            axes.to_vec(),
+            initialization::arithmetic_progression(
+                self.initial_coordinate.clone(), self.coordinate_difference.clone(),
+            ),
+        )?;
+        (&coordinates).write_result_to(NewObject).hadamard_product(&coordinates)
+    }
+}
+let profile = SquaredProfile {
+    initial_coordinate: real!(1), coordinate_difference: real!(0.5),
+};
+let values = Tensor::<Real>::from_initializer([Axis::with_length("position", 3)?], &profile)?;
+let values = values.initialize(&staged_math::execution::ExecutionContext::cpu()?)?;
+assert_eq!(values.observe()?.native_values::<f32>()?, &[1., 2.25, 4.]);
+# }
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+Use `generated_native::<R, _>(callback)` for an arbitrary host function with an
+explicit native ABI. The callback receives mathematical labels and returns a
+validated `ScalarValue<R>`. It runs at each launch, after admission, and never
+runs for an empty object. Its chosen `R` is a hard requirement, like
+`input::native_values`; it cannot override a different existing representation.
+Use a composed mathematical recipe when native precision should remain unresolved.
+These arbitrary callbacks execute on CPU; compute handles any subsequent transfer.
+
+Raw file inputs follow the same deferred lifecycle. `input::EncodedInput` and
+`EncodedObject` retain native bytes and metadata before initialization; their
+recorded source representation is required information, not an implicit cast.
+See the sparse guide for compressed encoding and restoration. Filesystem paths,
+atomic writes and checkpoint policy belong to the application.

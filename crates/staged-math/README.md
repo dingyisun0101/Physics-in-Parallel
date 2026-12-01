@@ -8,6 +8,10 @@ implemented subset below from future coverage.
 The [numerical operation contract](docs/NUMERICAL-CONTRACT.md) requires a valid
 result or a specific error for every supported operation. The
 [progress record](docs/PROGRESS.md) links retained qualification evidence.
+The [initializer tutorial](docs/INITIALIZATION.md), [indexing guide](docs/INDEXING.md),
+[ownership and metric guide](docs/FILLING-AND-METRICS.md) and
+[sparse guide](docs/SPARSE-STORAGE.md) contain runnable examples of the current API.
+The complete public tutorial and remaining mathematical coverage are still in progress.
 
 ## Native scalar use
 
@@ -155,8 +159,9 @@ observation. There is no mutable tensor escape that could replace the wrapper's
 shape. A selection may remove axes, so `view()` explicitly returns the general
 tensor view interface, preserving original labels and allocation.
 
-Matrix products, transposes and vector-specific products remain separate planned
-operations. A ranked wrapper does not advertise those operations by itself.
+Matrix products, transpose/Hermitian transpose, matrix-vector multiplication and
+vector inner/cross/exterior products have named methods with explicit result
+destinations. Matrix entry norms use Frobenius names; Vector uses Euclidean names.
 
 ## Preparing several objects together
 
@@ -202,10 +207,12 @@ independent collection. A failed launch releases all partial outputs and never
 exposes a ready collection.
 
 Ready collections have no Clone or representation setter. Lookup rejects a
-foreign definition or a new incompatible requirement. Collection access currently
-provides independent observations; ready-view writes and retained transitions
-remain later-phase work. General codomain/conversion relationships are not yet
-lowered by this equality-component resolver.
+foreign definition or a new incompatible requirement. Collection access provides
+independent observations. Attach an explicitly ordered or simultaneous `UpdatePlan`
+with `with_transition` for retained execution; included aliases preserve their
+bindings and storage. Explicit conversions and component-width relationships
+participate in the shared resolver. A failed transition poisons its state and is
+never automatically retried.
 
 ## CPU and automatic mixed execution
 
@@ -236,17 +243,27 @@ See [GPU support and limits](docs/GPU.md) and the actual qualification evidence.
 
 ## Current coverage and limits
 
-Implemented dense execution covers numerical CPU initialization, constant and
-native inputs, scalar/tensor addition, full logical-order summation into a scalar
-and basic view mappings, plus Boolean inputs/views. It is an initial vertical slice,
-not completion of Phase 2. Addition/view/broadcast/summation edges impose equality constraints in one
-connected component; the full multi-object relational resolver remains planned.
+The [coverage ledger](docs/COVERAGE.md) is authoritative for operation/domain,
+ownership, storage, layout and backend support. Current CPU execution includes
+checked entrywise operations, scalar actions, norms, named-axis products and
+contractions, ranked vector/matrix operations, regular/reversed selections,
+ready and retained writes, explicit copies/conversions and deferred encoded input.
+Mathematical initialization includes constants, identities and arithmetic
+progressions; arbitrary typed host generators remain explicit native sources.
 
-Update recipes own definition identities and are must-use, but attaching/executing
-retained tensor updates is not implemented yet. Ready mutable view capabilities
-have no write or host-pointer escape method yet. Tensor casts, other algebra,
-broader GPU math kernels, persistence, structures,
-formulations and downstream cutover remain unqualified work in later phases.
+Optional `algorithms` adds an internal nalgebra 0.35.0 CPU provider for reusable
+LU/QR/Cholesky, systems/least squares, eigen/Schur and SVD. It exposes only our API,
+adds no worker pool or external BLAS requirement, and accepts all four field
+representations where mathematically admissible. Sparse operands require an
+explicit dense conversion for these dense factorizations.
+
+The optional `sparse` format has indexed initialization, checked selected writes,
+arithmetic and compressed encoding, with independent dtype/storage binding.
+Its full operation/performance matrix remains unfinished. Structured canonical
+matrix storage, scientific structures/algorithms, retained checkpoint restoration,
+full result-destination/layout parity and current downstream scientific cutover
+also remain work. The [legacy API map](../../docs/STAGED-MATH-PIP-API-MAP.md)
+keeps those gaps visible rather than inferring support from a similar method.
 
 CPU allocations use compute's budgeted native storage and lifecycle. No second
 worker pool or manual user data transport is introduced. CUDA kernels have their
@@ -260,13 +277,17 @@ Dependency and source-import checks enforce standalone scalar consumption and
 downward mathematical-layer dependencies.
 
 ```sh
-python3 tests/staged-math-consumer/qualify.py
+python3 tests/staged-math-consumer/qualify_algebra.py
+python3 tests/migration/audit_math_surface.py
+python3 tests/migration/frozen.py --verify-only
 ```
 
 The runner uses the existing workspace Cargo cache/shared target, retains compact
 compressed logs and hashes, and verifies all frozen baseline assets unchanged.
-It runs basic/consumer correctness and boundary checks; numerical performance
-and wider scientific/GPU qualification are reported separately.
+It runs basic/consumer correctness, independent-feature checks, boundary checks
+and runnable documentation. Numerical performance and wider scientific/GPU
+qualification are reported separately. Frozen verification only checks existing
+reference assets; it never rebuilds a historical producer.
 
 Sparse storage is available with `sparse` and uses the same Tensor/Matrix/Vector
 interfaces. See the [runnable sparse storage guide](docs/SPARSE-STORAGE.md) for

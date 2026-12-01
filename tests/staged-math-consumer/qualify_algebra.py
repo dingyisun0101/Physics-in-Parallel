@@ -85,6 +85,13 @@ def main():
     environment.update(CARGO_HOME=str(ROOT / "target/staged-cargo-home"),
                        CARGO_TARGET_DIR=str(ROOT / "target/staged-build"))
     paths = [ROOT / "Cargo.toml", ROOT / "Cargo.lock"]
+    paths.extend(ROOT / path for path in [
+        "docs/STAGED-MATH-PIP-API-MAP.md", "tests/migration/audit_math_surface.py",
+        "src/math/tensor/universal.rs", "src/math/tensor/universal_matrix.rs",
+        "src/math/tensor/universal_vector_list.rs", "src/math/tensor/rank_2/matrix/generic.rs",
+        "src/math/tensor/rank_2/matrix/structured.rs", "src/math/tensor/rank_n/dense_rand.rs",
+        "src/advanced.rs",
+    ])
     for folder in ["crates/staged-compute", "crates/staged-math", "tests/staged-math-consumer"]:
         paths.extend(path for path in (ROOT / folder).rglob("*") if path.is_file()
                      and "qualification" not in path.parts and "__pycache__" not in path.parts
@@ -103,6 +110,7 @@ def main():
         ("sparse-definitions-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "sparse", "--", "-D", "warnings"], None),
         ("deferred-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "deferred", "--", "-D", "warnings"], None),
         ("boundaries", ["python3", "tests/staged-math-consumer/check_boundaries.py"], None),
+        ("legacy-api-map", ["python3", "tests/migration/audit_math_surface.py"], None),
         ("library-proofs", cargo + ["test", "--offline", "-p", "staged-math", "--features", "algorithms,cpu,serde,sparse", "--lib", "-j", "2"], "staged_math"),
         ("frozen", ["python3", "tests/migration/frozen.py", "--verify-only"], None),
     ]
