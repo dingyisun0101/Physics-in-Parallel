@@ -1,5 +1,5 @@
 //! Explicit-index contractions and reductions, specialized before entry loops.
-use super::{element::Element, general::failure, runtime::DenseStorage, value::ObjectMetadata};
+use super::{element::Element, general::failure, value::ObjectMetadata};
 use crate::{
     Error, ErrorKind, Result,
     object::{BindingRelation, PreparedPrimitive, Primitive},
@@ -18,6 +18,20 @@ pub(crate) struct ProductPrimitive {
 pub(crate) type NativeProduct =
     fn(&ObjectMetadata, &[ObjectMetadata]) -> Option<Result<PreparedPrimitive>>;
 impl Primitive for ProductPrimitive {
+    fn storage(&self) -> crate::object::StorageRule {
+        let arguments = self
+            .left
+            .iter()
+            .chain(&self.right)
+            .copied()
+            .max()
+            .map_or(0, |slot| slot + 1);
+        if arguments == self.contracted.len() {
+            crate::object::StorageRule::Fixed(crate::object::Storage::Dense)
+        } else {
+            crate::object::StorageRule::Input(0)
+        }
+    }
     fn name(&self) -> &'static str {
         "explicit-axis contraction"
     }
@@ -101,6 +115,7 @@ fn product<R: Element>(
     operation: &ProductPrimitive,
 ) -> Result<PreparedPrimitive> {
     let axes = output.axes.clone();
+    let storage = output.storage;
     let free = axes.iter().map(|axis| axis.len()).collect::<Vec<_>>();
     let contraction = operation.contracted.clone();
     let output_len = crate::domain::validate_axes(&axes)?;
@@ -129,7 +144,7 @@ fn product<R: Element>(
     Ok(Box::new(move |context, inputs| {
         let a = inputs[0].storage.read::<R>(context)?;
         let b = inputs[1].storage.read::<R>(context)?;
-        DenseStorage::native::<R>(context, &axes, |values| {
+        produce_native!(R, context, storage, &axes, |values| {
             for output in 0..output_len {
                 let mut sum = R::parse_literal("0").map_err(failure)?;
                 for contracted in 0..contraction_len {
@@ -156,7 +171,7 @@ fn product<R: Element>(
                     let term = av.multiplication(bv).map_err(failure)?;
                     sum = sum.checked_addition(term).map_err(failure)?;
                 }
-                values.push(sum);
+                values.push_checked(sum)?;
             }
             Ok(())
         })
@@ -169,6 +184,9 @@ pub(crate) struct ReductionPrimitive {
     pub(crate) reduced: Vec<usize>,
 }
 impl Primitive for ReductionPrimitive {
+    fn storage(&self) -> crate::object::StorageRule {
+        crate::object::StorageRule::Input(0)
+    }
     fn name(&self) -> &'static str {
         "selected-axis summation"
     }
@@ -211,6 +229,7 @@ fn reduction<R: Element>(
     operation: &ReductionPrimitive,
 ) -> Result<PreparedPrimitive> {
     let axes = output.axes.clone();
+    let storage = output.storage;
     let output_len = crate::domain::validate_axes(&axes)?;
     let order = operation
         .retained
@@ -251,7 +270,7 @@ fn reduction<R: Element>(
     };
     Ok(Box::new(move |context, inputs| {
         let source = inputs[0].storage.read::<R>(context)?;
-        DenseStorage::native::<R>(context, &axes, |values| {
+        produce_native!(R, context, storage, &axes, |values| {
             for output in 0..output_len {
                 let mut sum = R::parse_literal("0").map_err(failure)?;
                 for entry in 0..reduced {
@@ -265,7 +284,7 @@ fn reduction<R: Element>(
                         )))
                         .map_err(failure)?;
                 }
-                values.push(sum);
+                values.push_checked(sum)?;
             }
             Ok(())
         })
@@ -275,6 +294,9 @@ fn reduction<R: Element>(
 #[derive(Debug)]
 pub(crate) struct BroadcastPrimitive(pub(crate) Vec<usize>);
 impl Primitive for BroadcastPrimitive {
+    fn storage(&self) -> crate::object::StorageRule {
+        crate::object::StorageRule::Input(0)
+    }
     fn name(&self) -> &'static str {
         "explicit-axis broadcasting"
     }
@@ -313,6 +335,7 @@ impl Primitive for BroadcastPrimitive {
 }
 fn broadcast<R: Element>(output: &ObjectMetadata, slots: &[usize]) -> Result<PreparedPrimitive> {
     let axes = output.axes.clone();
+    let storage = output.storage;
     let lengths = axes.iter().map(|a| a.len()).collect::<Vec<_>>();
     let all_strides = strides(&lengths);
     let source_lengths = slots.iter().map(|slot| lengths[*slot]).collect::<Vec<_>>();
@@ -321,15 +344,15 @@ fn broadcast<R: Element>(output: &ObjectMetadata, slots: &[usize]) -> Result<Pre
     let length = crate::domain::validate_axes(&axes)?;
     Ok(Box::new(move |context, inputs| {
         let source = inputs[0].storage.read::<R>(context)?;
-        DenseStorage::native::<R>(context, &axes, |values| {
+        produce_native!(R, context, storage, &axes, |values| {
             for ordinal in 0..length {
-                values.push(source.get(offset(
+                values.push_checked(source.get(offset(
                     ordinal,
                     &lengths,
                     &all_strides,
                     &slots,
                     &source_strides,
-                )));
+                )))?;
             }
             Ok(())
         })

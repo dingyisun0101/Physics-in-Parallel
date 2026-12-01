@@ -7,7 +7,14 @@ use crate::{
 /// Seals storage invariants to the representations implemented by this crate.
 pub(in crate::scalar) mod sealed {
     /// Implemented only for supported concrete representations.
-    pub trait Sealed {}
+    pub trait Sealed {
+        /// Canonical positive-zero or false background for optional sparse storage.
+        #[cfg(feature = "sparse")]
+        fn storage_default() -> Self;
+        /// Signed floating zeros remain explicit entries.
+        #[cfg(feature = "sparse")]
+        fn is_storage_default(&self) -> bool;
+    }
 }
 
 /// A fixed native storage representation and its mathematical domain.
@@ -130,7 +137,10 @@ fn overflow<T>(result: Option<T>, operation: &'static str) -> Result<T> {
 /// Supplies identical semantics for every primitive integer representation.
 macro_rules! integer {
     ($($representation:ty),* $(,)?) => {$(
-        impl sealed::Sealed for $representation {}
+        impl sealed::Sealed for $representation {
+            #[cfg(feature="sparse")] fn storage_default()->Self { 0 }
+            #[cfg(feature="sparse")] fn is_storage_default(&self)->bool { *self == 0 }
+        }
         impl Representation for $representation {
             type Domain = Integer;
             fn validate(self) -> Result<()> { Ok(()) }
@@ -182,7 +192,10 @@ integer!(
 /// Supplies native floating arithmetic while enforcing the finite-value contract.
 macro_rules! real {
     ($($representation:ty),* $(,)?) => {$(
-        impl sealed::Sealed for $representation {}
+        impl sealed::Sealed for $representation {
+            #[cfg(feature="sparse")] fn storage_default()->Self { 0.0 }
+            #[cfg(feature="sparse")] fn is_storage_default(&self)->bool { self.to_bits() == 0 }
+        }
         impl Representation for $representation {
             type Domain = Real;
             fn validate_ieee(self) -> Result<()> { Ok(()) }
@@ -237,7 +250,16 @@ macro_rules! real {
     )*};
 }
 real!(f32, f64);
-impl sealed::Sealed for bool {}
+impl sealed::Sealed for bool {
+    #[cfg(feature = "sparse")]
+    fn storage_default() -> Self {
+        false
+    }
+    #[cfg(feature = "sparse")]
+    fn is_storage_default(&self) -> bool {
+        !self
+    }
+}
 impl Representation for bool {
     type Domain = Boolean;
     fn validate(self) -> Result<()> {

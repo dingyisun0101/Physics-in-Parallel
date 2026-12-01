@@ -122,3 +122,16 @@ the method and observable, never enlarged merely to accept a failure.
 The [progress record](PROGRESS.md) and retained consumer reports describe tested
 coverage. They are evidence for that coverage, not a proof over all possible
 programs, scientific models, platforms or future operations.
+
+## Sparse storage
+
+Storage and numerical precision are separate immutable owner bindings. Explicit
+aliases cannot demand conflicting storage; independent numerical operands may
+use different formats. Sparse absence denotes canonical positive zero or false.
+Signed real/complex zeros remain explicit. Implicit values participate in domain
+and lifetime checks, including zero divisors and bounds excluding zero. Kernels
+never silently choose dense storage by occupancy. Current sparse CPU fills stream
+indexed entries; an explicit full host slice observation may materialize a dense
+independent cache. Compressed encoding uses stored entries directly. Sparse
+results and dense results use the same mathematical ordering and failure rules.
+Dense factorization providers require an explicit dense input conversion.

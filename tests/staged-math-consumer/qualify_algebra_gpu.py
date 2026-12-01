@@ -34,7 +34,7 @@ def main():
     hardware = subprocess.run(["nvidia-smi"], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     (evidence / "hardware.txt").write_text(hardware.stdout)
     command = ["cargo", "+1.97.0", "test", "--offline", "-p", "staged-math-consumer",
-               "--features", "cuda", "--test", "gpu", "--", "--ignored"]
+               "--features", "cuda,sparse", "--test", "gpu", "--", "--ignored"]
     result = subprocess.run(command, cwd=ROOT, env=environment, text=True,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     (evidence / "gpu.log.gz").write_bytes(gzip.compress(result.stdout.encode(), mtime=0))
@@ -46,7 +46,7 @@ def main():
               "ignored": sum(int(count[2]) for count in counts),
               "source_sha256": hashes,
               "source_unchanged_during_run": all(digest(ROOT / name) == sha for name, sha in hashes.items()),
-              "scope": "actual f32/f64 mixed GPU addition beside independent CPU-only primitives, selected writes/observations, rejected-write preservation, independent copies, CPU arithmetic, coherent GPU writeback and selected self-describing encoded restoration; no GPU multiplication kernel claim"}
+              "scope": "actual f32/f64 mixed GPU addition beside independent CPU-only primitives and sparse indexed owners, selected writes/observations, rejected-write preservation, independent copies, CPU arithmetic, coherent GPU writeback and selected self-describing encoded restoration; no GPU multiplication kernel claim"}
     report["all_passed"] = result.returncode == hardware.returncode == report["failed"] == report["ignored"] == 0 and report["passed"] == 2 and report["source_unchanged_during_run"]
     (evidence / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     print(result.stdout, flush=True)

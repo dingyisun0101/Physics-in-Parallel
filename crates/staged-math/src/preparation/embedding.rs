@@ -24,6 +24,9 @@ impl<D: NumericDomain, E: NumericDomain> std::fmt::Debug for DomainEmbedding<D, 
     }
 }
 impl<D: EmbedsInto<E>, E: NumericDomain> Primitive for DomainEmbedding<D, E> {
+    fn storage(&self) -> crate::object::StorageRule {
+        crate::object::StorageRule::Input(0)
+    }
     fn name(&self) -> &'static str {
         "explicit mathematical domain embedding"
     }

@@ -1,4 +1,4 @@
-use super::{element::Element, general::failure, runtime::DenseStorage, value::ObjectMetadata};
+use super::{element::Element, general::failure, value::ObjectMetadata};
 use crate::{
     Error, ErrorKind, Result,
     object::{
@@ -52,6 +52,9 @@ macro_rules! dispatch {($output:ident,$kind:ident,$body:expr)=>{
 };}
 
 impl Primitive for BinaryPrimitive {
+    fn storage(&self) -> crate::object::StorageRule {
+        crate::object::StorageRule::Input(0)
+    }
     fn integer_bounds(
         &self,
         inputs: &[Option<crate::scalar::IntegerBounds>],
@@ -117,12 +120,13 @@ fn binary<R: Element, const OP: u8>(
     scalar: bool,
 ) -> Result<PreparedPrimitive> {
     let axes = output.axes.clone();
+    let storage = output.storage;
     Ok(Box::new(move |context, inputs| {
         let left = inputs[0].storage.read::<R>(context)?;
         let right = inputs[1].storage.read::<R>(context)?;
-        DenseStorage::native::<R>(context, &axes, |values| {
+        produce_native!(R, context, storage, &axes, |values| {
             let mut evaluate = |entry, a, b| {
-                values.push(binary_entry::<R, OP>(a, b).map_err(|error| {
+                values.push_checked(binary_entry::<R, OP>(a, b).map_err(|error| {
                     failure(super::diagnostic::at_entry::<R>(
                         error,
                         0,
@@ -130,7 +134,7 @@ fn binary<R: Element, const OP: u8>(
                         entry,
                         &axes,
                     ))
-                })?);
+                })?)?;
                 Ok::<(), staged_compute::Error>(())
             };
             if scalar {
@@ -181,6 +185,9 @@ fn binary_entry<R: Element, const OP: u8>(left: R, right: R) -> Result<R> {
     }
 }
 impl Primitive for UnaryPrimitive {
+    fn storage(&self) -> crate::object::StorageRule {
+        crate::object::StorageRule::Input(0)
+    }
     fn integer_bounds(
         &self,
         inputs: &[Option<crate::scalar::IntegerBounds>],
@@ -220,11 +227,12 @@ impl Primitive for UnaryPrimitive {
 }
 fn unary<R: Element, const OP: u8>(output: &ObjectMetadata) -> Result<PreparedPrimitive> {
     let axes = output.axes.clone();
+    let storage = output.storage;
     Ok(Box::new(move |context, inputs| {
         let source = inputs[0].storage.read::<R>(context)?;
-        DenseStorage::native::<R>(context, &axes, |values| {
+        produce_native!(R, context, storage, &axes, |values| {
             let mut evaluate = |entry, value| {
-                values.push(unary_entry::<R, OP>(value).map_err(|error| {
+                values.push_checked(unary_entry::<R, OP>(value).map_err(|error| {
                     failure(super::diagnostic::at_entry::<R>(
                         error,
                         0,
@@ -232,7 +240,7 @@ fn unary<R: Element, const OP: u8>(output: &ObjectMetadata) -> Result<PreparedPr
                         entry,
                         &axes,
                     ))
-                })?);
+                })?)?;
                 Ok::<(), staged_compute::Error>(())
             };
             if let Some(source) = source.contiguous() {
@@ -273,6 +281,9 @@ fn unary_entry<R: Element, const OP: u8>(value: R) -> Result<R> {
     }
 }
 impl Primitive for CopyPrimitive {
+    fn storage(&self) -> crate::object::StorageRule {
+        crate::object::StorageRule::Input(0)
+    }
     fn integer_bounds(
         &self,
         inputs: &[Option<crate::scalar::IntegerBounds>],
@@ -291,19 +302,23 @@ impl Primitive for CopyPrimitive {
 }
 fn copy<R: Element>(output: &ObjectMetadata) -> Result<PreparedPrimitive> {
     let axes = output.axes.clone();
+    let storage = output.storage;
     Ok(Box::new(move |context, inputs| {
         let source = inputs[0].storage.read::<R>(context)?;
-        DenseStorage::native::<R>(context, &axes, |values| {
+        produce_native!(R, context, storage, &axes, |values| {
             if let Some(source) = source.contiguous() {
-                values.extend_from_slice(source);
+                values.extend_from_slice_checked(source)?;
             } else {
-                values.extend(source.iter());
+                values.extend_checked(source.iter())?;
             }
             Ok(())
         })
     }))
 }
 impl Primitive for CastPrimitive {
+    fn storage(&self) -> crate::object::StorageRule {
+        crate::object::StorageRule::Input(0)
+    }
     fn integer_bounds(
         &self,
         inputs: &[Option<crate::scalar::IntegerBounds>],
@@ -383,9 +398,10 @@ where
     T: Element + crate::scalar::ExplicitConversion<S>,
 {
     let axes = output.axes.clone();
+    let storage = output.storage;
     Ok(Box::new(move |context, inputs| {
         let source = inputs[0].storage.read::<S>(context)?;
-        DenseStorage::native::<T>(context, &axes, |values| {
+        produce_native!(T, context, storage, &axes, |values| {
             for (entry, original) in source.iter().enumerate() {
                 let converted = T::convert_explicitly(original).map_err(|error| {
                     failure(super::diagnostic::at_entry::<T>(
@@ -407,7 +423,7 @@ where
                         ),
                     )));
                 }
-                values.push(converted);
+                values.push_checked(converted)?;
             }
             Ok(())
         })
@@ -415,6 +431,9 @@ where
 }
 #[cfg(feature = "tensor")]
 impl Primitive for PermutationPrimitive {
+    fn storage(&self) -> crate::object::StorageRule {
+        crate::object::StorageRule::Input(0)
+    }
     fn permutation_alias(&self) -> Option<&[usize]> {
         Some(&self.0)
     }
@@ -463,17 +482,48 @@ impl Primitive for IdentityMatrix {
 #[cfg(feature = "tensor")]
 fn identity<R: Element>(output: &ObjectMetadata) -> Result<PreparedPrimitive> {
     let axes = output.axes.clone();
+    let storage = output.storage;
     let count = crate::domain::validate_axes(&axes)?;
     let n = axes[0].len();
     Ok(Box::new(move |context, _| {
-        DenseStorage::native::<R>(context, &axes, |values| {
+        produce_native!(R, context, storage, &axes, |values| {
             let zero = R::parse_literal("0").map_err(failure)?;
             let one = R::parse_literal("1").map_err(failure)?;
-            values.resize(count, zero);
+            values.resize_checked(count, zero)?;
             for entry in 0..n {
-                values[entry * n + entry] = one;
+                values.set_checked(entry * n + entry, one)?;
             }
             Ok(())
         })
     }))
+}
+
+/// Explicit physical conversion creates another owner, preserving the numerical representation.
+#[cfg(feature = "tensor")]
+#[derive(Debug)]
+pub(crate) struct StorageCopyPrimitive(pub(crate) crate::object::Storage);
+#[cfg(feature = "tensor")]
+impl Primitive for StorageCopyPrimitive {
+    fn name(&self) -> &'static str {
+        "explicit storage conversion"
+    }
+    fn binding(&self) -> BindingRelation {
+        BindingRelation::SameRepresentation
+    }
+    fn storage(&self) -> crate::object::StorageRule {
+        crate::object::StorageRule::Fixed(self.0)
+    }
+    fn integer_bounds(
+        &self,
+        inputs: &[Option<crate::scalar::IntegerBounds>],
+    ) -> Option<crate::scalar::IntegerBounds> {
+        inputs[0]
+    }
+    fn prepare(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<PreparedPrimitive> {
+        CopyPrimitive.prepare(output, inputs)
+    }
 }

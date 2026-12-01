@@ -143,8 +143,16 @@ impl<D: FieldDomain, A: FactorizationAlgorithm> Factorization<D, A> {
         &self,
         environment: &crate::execution::ExecutionContext,
     ) -> Result<PreparedFactorization<D, A>> {
+        let source = self.source.as_tensor().prepare(environment)?;
+        let report = source.binding_report();
+        if report.objects[report.outputs[0]].storage != "dense" {
+            return Err(Error::new(
+                ErrorKind::Unsupported,
+                "dense factorization requires an explicit independent copy into dense storage",
+            ));
+        }
         Ok(PreparedFactorization {
-            source: self.source.as_tensor().prepare(environment)?,
+            source,
             maximum_iterations: self.maximum_iterations,
             algorithm: PhantomData,
         })
@@ -169,6 +177,13 @@ impl<D: FieldDomain, A: FactorizationAlgorithm> PreparedFactorization<D, A> {
 }
 impl<D: FieldDomain, A: FactorizationAlgorithm> FactorizationState<D, A> {
     fn from_tensor(source: &TensorState<D>, maximum_iterations: usize) -> Result<Self> {
+        if source.storage() != crate::tensor::Storage::Dense {
+            return Err(Error::new(
+                ErrorKind::Unsupported,
+                "dense factorization requires an explicit independent copy into dense storage",
+            ));
+        }
+
         let metadata = FactorMetadata {
             source: source.bound_metadata().clone(),
             method: method::<A>(),
@@ -219,6 +234,7 @@ impl<D: FieldDomain, A: FactorizationAlgorithm> FactorizationState<D, A> {
             source
         };
         let metadata = ObjectMetadata {
+            storage: crate::object::Storage::Dense,
             axes: Arc::from(axes),
             representation,
             integer_bounds: None,
@@ -238,6 +254,12 @@ impl<D: FieldDomain, A: FactorizationAlgorithm> FactorizationState<D, A> {
         least_squares: bool,
     ) -> Result<R> {
         let right = right.rhs_tensor();
+        if right.storage() != crate::tensor::Storage::Dense {
+            return Err(Error::new(
+                ErrorKind::Unsupported,
+                "dense factor solve requires an explicit dense right-hand side",
+            ));
+        }
         let axes = self.source_axes();
         let output_axes = solution_axes(axes, right.axes(), !least_squares)?;
         if self.representation_name() != right.representation_name() {
@@ -253,6 +275,7 @@ impl<D: FieldDomain, A: FactorizationAlgorithm> FactorizationState<D, A> {
             ));
         }
         let metadata = ObjectMetadata {
+            storage: crate::object::Storage::Dense,
             axes: output_axes.into(),
             representation: self.representation_name(),
             integer_bounds: None,

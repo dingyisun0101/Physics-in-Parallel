@@ -38,7 +38,9 @@ pub(super) fn loaders(graph: &mut BoundGraph, context: &ExecutionContext) -> Res
         .iter()
         .enumerate()
         .filter_map(|(node, instruction)| {
-            matches!(instruction.kind, InstructionKind::Primitive(..)).then_some(groups[node])
+            (matches!(instruction.kind, InstructionKind::Primitive(..))
+                || instruction.storage != crate::object::Storage::Dense)
+                .then_some(groups[node])
         })
         .collect::<HashSet<_>>();
     let mut cpu_outputs = BTreeMap::<usize, (Vec<usize>, Vec<usize>)>::new();

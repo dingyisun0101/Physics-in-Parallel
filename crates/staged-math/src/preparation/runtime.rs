@@ -23,12 +23,12 @@ pub(super) struct NativeValue<R: Element> {
 }
 
 /// Native CPU storage remains specialized by representation outside element loops.
-pub(crate) struct DenseStorage {
+pub(crate) struct ResidentStorage {
     /// A single dispatch at observation; typed numerical kernels have no vtable.
     payload: Box<dyn Payload>,
 }
 
-impl DenseStorage {
+impl ResidentStorage {
     /// Internal shared handle, confined to a single exclusively owned retained state.
     pub(super) fn alias(&self) -> Self {
         Self {
@@ -103,6 +103,18 @@ impl DenseStorage {
                 layout: Some(layout),
             });
         }
+        #[cfg(feature = "sparse")]
+        if let Some((owner, layout)) = self.payload.sparse_read()
+            && let Some(owner) =
+                owner.downcast_ref::<Arc<HostAllocation<RwLock<super::sparse::SparseData<R>>>>>()
+        {
+            return Ok(ReadValues {
+                data: ReadData::Sparse(context.host(owner)?.read().map_err(|_| {
+                    staged_compute::Error::new(Phase::Execution, "sparse storage lock was poisoned")
+                })?),
+                layout: Some(layout),
+            });
+        }
         #[cfg(feature = "cpu")]
         let reservation = context.allocate_host(
             self.payload
@@ -174,9 +186,9 @@ impl DenseStorage {
         metadata: &ObjectMetadata,
     ) -> staged_compute::Result<()> {
         fn typed<R: Element>(
-            source: &DenseStorage,
+            source: &ResidentStorage,
             context: &KernelContext<'_>,
-            destination: &DenseStorage,
+            destination: &ResidentStorage,
             metadata: &ObjectMetadata,
         ) -> staged_compute::Result<()> {
             let values = source.read::<R>(context)?;
@@ -215,6 +227,10 @@ impl DenseStorage {
                     }
                 }
                 return Ok(());
+            }
+            #[cfg(feature = "sparse")]
+            if let Some(target) = any.downcast_ref::<super::sparse::SparseValue<R>>() {
+                return target.copy_values(context, &values);
             }
             drop(values);
             let _workspace = context.allocate_host(
@@ -259,7 +275,7 @@ impl DenseStorage {
         )))
     }
     /// Erases one typed backend owner, retaining no per-entry dynamic dispatch.
-    #[cfg(feature = "cuda")]
+    #[cfg(any(feature = "cuda", all(feature = "sparse", feature = "cpu")))]
     pub(super) fn from_payload(payload: impl Payload + 'static) -> Self {
         Self {
             payload: Box::new(payload),
@@ -291,6 +307,11 @@ impl DenseStorage {
 pub(super) trait Payload: std::any::Any + Send + Sync {
     /// Optional typed native access at the object boundary; GPU data remains managed.
     fn native_read(&self) -> Option<(&dyn std::any::Any, &Layout)> {
+        None
+    }
+    /// Optional typed sparse borrow; absence never triggers a dense readback.
+    #[cfg(feature = "sparse")]
+    fn sparse_read(&self) -> Option<(&dyn std::any::Any, &Layout)> {
         None
     }
     /// Preserves allocation identity without exposing a second public mutable owner.
@@ -829,14 +850,67 @@ where
 pub(super) fn evaluate<R: Element>(
     context: &KernelContext<'_>,
     program: &Program<R>,
-) -> staged_compute::Result<DenseStorage> {
+) -> staged_compute::Result<ResidentStorage> {
     let mut values = evaluate_values(context, program)?;
     let root = values.pop().flatten().ok_or_else(|| {
         staged_compute::Error::new(Phase::Preparation, "empty mathematical program")
     })?;
-    Ok(DenseStorage {
+    Ok(ResidentStorage {
         payload: Box::new(root),
     })
+}
+
+/// Native source lowering preserves an explicitly selected sparse format.
+pub(super) fn evaluate_source<R: Element>(
+    context: &KernelContext<'_>,
+    program: &Program<R>,
+    storage: crate::object::Storage,
+) -> staged_compute::Result<ResidentStorage> {
+    #[cfg(feature = "sparse")]
+    if storage == crate::object::Storage::Sparse {
+        let instruction = &program.instructions[0];
+        return super::sparse::produce::<R>(context, &instruction.axes, |output| {
+            use super::output::OutputEntries as _;
+            match &instruction.kind {
+                CompiledKind::Constant { token, value } => {
+                    let value = value
+                        .get_or_init(|| R::parse_literal(token))
+                        .clone()
+                        .map_err(numerical_error)?;
+                    output.resize_checked(instruction.layout.len(), value)?;
+                }
+                CompiledKind::Native { values, .. } => {
+                    for (entry, value) in values
+                        .get()
+                        .map_err(numerical_error)?
+                        .iter()
+                        .copied()
+                        .enumerate()
+                    {
+                        value.validate().map_err(|error| {
+                            numerical_error(at_entry::<R>(
+                                error,
+                                instruction.object,
+                                "sparse native initialization",
+                                entry,
+                                &instruction.axes,
+                            ))
+                        })?;
+                        output.push_checked(value)?;
+                    }
+                }
+                _ => {
+                    return Err(staged_compute::Error::new(
+                        Phase::Preparation,
+                        "sparse source kernel received an operation",
+                    ));
+                }
+            }
+            Ok(())
+        });
+    }
+    let _ = storage;
+    evaluate(context, program)
 }
 
 /// Preserves numerical cause text while compute reports the failed lifecycle phase.
@@ -919,7 +993,7 @@ fn compiled_component<R: Element>(
                 })?;
                 Ok(ResidentValue {
                     metadata: metadata.clone(),
-                    storage: DenseStorage {
+                    storage: ResidentStorage {
                         payload: Box::new(root),
                     },
                 })
@@ -947,6 +1021,8 @@ pub(crate) struct ReadValues<'a, R: crate::scalar::Representation> {
     layout: Option<&'a Layout>,
 }
 enum ReadData<'a, R> {
+    #[cfg(feature = "sparse")]
+    Sparse(RwLockReadGuard<'a, super::sparse::SparseData<R>>),
     Borrowed(RwLockReadGuard<'a, Vec<R>>),
     Owned {
         values: Vec<R>,
@@ -955,37 +1031,56 @@ enum ReadData<'a, R> {
     },
 }
 impl<R: crate::scalar::Representation> ReadValues<'_, R> {
-    /// Sequential logical traversal uses prepared carries for strided input.
+    /// Sequential logical traversal retains the prepared address cursor.
     pub(crate) fn iter(&self) -> impl ExactSizeIterator<Item = R> + '_ {
-        let values = self.values();
         let positions = self
             .layout
             .map(Layout::positions)
-            .unwrap_or_else(|| super::layout::PositionIterator::linear(0, values.len()));
-        positions.map(|position| values[position])
+            .unwrap_or_else(|| super::layout::PositionIterator::linear(0, self.len()));
+        positions.map(|position| self.physical(position))
     }
-    /// Logical element count, independent of a larger aliased allocation.
+    /// Logical cardinality is independent of stored sparse entries.
     pub(crate) fn len(&self) -> usize {
-        self.layout.map_or(self.values().len(), Layout::len)
-    }
-    /// Borrows concrete native data; no numerical conversion occurs.
-    fn values(&self) -> &[R] {
+        if let Some(layout) = self.layout {
+            return layout.len();
+        }
         match &self.data {
-            ReadData::Borrowed(values) => values,
-            ReadData::Owned { values, .. } => values,
+            ReadData::Borrowed(values) => values.len(),
+            ReadData::Owned { values, .. } => values.len(),
+            #[cfg(feature = "sparse")]
+            ReadData::Sparse(_) => unreachable!("sparse reads always have a layout"),
         }
     }
-    /// Reads one checked logical ordinal using prepared strides only.
-    pub(crate) fn get(&self, ordinal: usize) -> R {
-        self.values()[self
-            .layout
-            .map_or(ordinal, |layout| layout.position(ordinal))]
+    #[inline]
+    fn physical(&self, position: usize) -> R {
+        match &self.data {
+            ReadData::Borrowed(values) => values[position],
+            ReadData::Owned { values, .. } => values[position],
+            #[cfg(feature = "sparse")]
+            ReadData::Sparse(values) => values
+                .entries
+                .binary_search_by_key(&position, |(index, _)| *index)
+                .map_or_else(|_| R::storage_default(), |entry| values.entries[entry].1),
+        }
     }
-    /// Exposes a contiguous slice when packing is unnecessary.
+    /// Reads one logical ordinal without a cast or an intermediate array.
+    pub(crate) fn get(&self, ordinal: usize) -> R {
+        self.physical(
+            self.layout
+                .map_or(ordinal, |layout| layout.position(ordinal)),
+        )
+    }
+    /// Dense kernels obtain their original native slice outside the entry loop.
     pub(crate) fn contiguous(&self) -> Option<&[R]> {
+        let values = match &self.data {
+            ReadData::Borrowed(values) => values.as_slice(),
+            ReadData::Owned { values, .. } => values.as_slice(),
+            #[cfg(feature = "sparse")]
+            ReadData::Sparse(_) => return None,
+        };
         match self.layout {
-            Some(layout) => layout.contiguous_range().map(|range| &self.values()[range]),
-            None => Some(self.values()),
+            Some(layout) => layout.contiguous_range().map(|range| &values[range]),
+            None => Some(values),
         }
     }
 }

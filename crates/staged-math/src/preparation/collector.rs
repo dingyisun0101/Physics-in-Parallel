@@ -77,6 +77,7 @@ impl Collector {
         if let Some(&index) = self.seen.get(&object.key()) {
             let instruction = &mut self.instructions[index];
             require(&mut instruction.required, object.representation)?;
+            require_storage(&mut instruction.required_storage, object.storage)?;
             if let Some(bounds) = object.integer_bounds {
                 if instruction
                     .integer_bounds
@@ -124,6 +125,8 @@ impl Collector {
             object: index,
             domain: DomainKind::of::<D>()?,
             required,
+            required_storage: object.storage,
+            storage: crate::object::Storage::Dense,
             axes: Arc::clone(&object.node.axes),
             kind,
             integer_bounds: object.integer_bounds,
@@ -154,11 +157,30 @@ pub(super) fn require(
     Ok(())
 }
 
+/// Physical aliases cannot select different formats for one live allocation.
+pub(super) fn require_storage(
+    selected: &mut Option<crate::object::Storage>,
+    next: Option<crate::object::Storage>,
+) -> Result<()> {
+    if let Some(next) = next {
+        if selected.is_some_and(|previous| previous != next) {
+            return Err(Error::new(
+                ErrorKind::Representation,
+                "aliases of one object declare conflicting storage requirements",
+            ));
+        }
+        *selected = Some(next);
+    }
+    Ok(())
+}
+
 /// Only explicitly requested bounds are checked at ready-object lookup.
 #[derive(Clone, Copy)]
 pub(crate) struct ObjectRequirements {
     /// A lookup request cannot rebind a live object.
     pub(crate) representation: Option<&'static str>,
+    /// Live-object lookup cannot change its resident format.
+    pub(crate) storage: Option<crate::object::Storage>,
     /// New lifetime requirements cannot silently change prepared metadata.
     pub(crate) integer_bounds: Option<IntegerBounds>,
 }
@@ -167,6 +189,7 @@ impl ObjectRequirements {
     pub(crate) fn of<D: Domain>(object: &ObjectDefinition<D>) -> Self {
         Self {
             representation: object.representation,
+            storage: object.storage,
             integer_bounds: object.integer_bounds,
         }
     }

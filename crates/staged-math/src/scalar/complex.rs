@@ -6,7 +6,10 @@ use crate::{Error, ErrorKind, Result, domain::Complex};
 /// intermediate overflow/underflow that could disguise an incorrect finite result.
 macro_rules! complex {
     ($($component:ty),*) => {$(
-        impl super::representation::primitives::sealed::Sealed for ComplexValue<$component> {}
+        impl super::representation::primitives::sealed::Sealed for ComplexValue<$component> {
+            #[cfg(feature="sparse")] fn storage_default()->Self { Self::new(0.0,0.0) }
+            #[cfg(feature="sparse")] fn is_storage_default(&self)->bool { self.re.to_bits()==0 && self.im.to_bits()==0 }
+        }
         impl Representation for ComplexValue<$component> {
             type Domain = Complex;
             fn validate_ieee(self) -> Result<()> { Ok(()) }

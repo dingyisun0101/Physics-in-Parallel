@@ -1,5 +1,5 @@
 //! Checked small vector products and matrix trace in each native numerical representation.
-use super::{element::Element, general::failure, runtime::DenseStorage, value::ObjectMetadata};
+use super::{element::Element, general::failure, value::ObjectMetadata};
 use crate::{
     Error, ErrorKind, Result,
     object::{BindingRelation, PreparedPrimitive, Primitive},
@@ -12,6 +12,9 @@ pub(crate) enum VectorProduct {
     Exterior,
 }
 impl Primitive for VectorProduct {
+    fn storage(&self) -> crate::object::StorageRule {
+        crate::object::StorageRule::Input(0)
+    }
     fn name(&self) -> &'static str {
         match self {
             Self::Cross => "cross product",
@@ -65,16 +68,17 @@ fn product<R: Element>(
     operation: VectorProduct,
 ) -> Result<PreparedPrimitive> {
     let axes = output.axes.clone();
+    let storage = output.storage;
     Ok(Box::new(move |context, inputs| {
         let a = inputs[0].storage.read::<R>(context)?;
         let b = inputs[1].storage.read::<R>(context)?;
-        DenseStorage::native::<R>(context, &axes, |values| {
+        produce_native!(R, context, storage, &axes, |values| {
             match operation {
                 VectorProduct::Cross => {
                     for (j, k) in [(1, 2), (2, 0), (0, 1)] {
                         let first = a.get(j).multiplication(b.get(k)).map_err(failure)?;
                         let second = a.get(k).multiplication(b.get(j)).map_err(failure)?;
-                        values.push(first.subtraction(second).map_err(failure)?);
+                        values.push_checked(first.subtraction(second).map_err(failure)?)?;
                     }
                 }
                 VectorProduct::Exterior => {
@@ -84,7 +88,7 @@ fn product<R: Element>(
                                 a.get(row).multiplication(b.get(column)).map_err(failure)?;
                             let second =
                                 a.get(column).multiplication(b.get(row)).map_err(failure)?;
-                            values.push(first.subtraction(second).map_err(failure)?);
+                            values.push_checked(first.subtraction(second).map_err(failure)?)?;
                         }
                     }
                 }
@@ -134,6 +138,7 @@ impl Primitive for TracePrimitive {
 }
 fn trace<R: Element>(output: &ObjectMetadata, n: usize) -> Result<PreparedPrimitive> {
     let axes = output.axes.clone();
+    let storage = output.storage;
     Ok(Box::new(move |context, inputs| {
         let source = inputs[0].storage.read::<R>(context)?;
         let mut sum = R::parse_literal("0").map_err(failure)?;
@@ -142,8 +147,8 @@ fn trace<R: Element>(output: &ObjectMetadata, n: usize) -> Result<PreparedPrimit
                 .checked_addition(source.get(component * n + component))
                 .map_err(failure)?;
         }
-        DenseStorage::native::<R>(context, &axes, |values| {
-            values.push(sum);
+        produce_native!(R, context, storage, &axes, |values| {
+            values.push_checked(sum)?;
             Ok(())
         })
     }))

@@ -11,6 +11,10 @@ pub(super) struct Instruction {
     pub(super) domain: super::resolve::DomainKind,
     /// Hard source or first-binding representation requirement.
     pub(super) required: Option<&'static str>,
+    /// Explicit physical format; aliases must agree without constraining independent outputs.
+    pub(super) required_storage: Option<crate::object::Storage>,
+    /// Resolved independently from numerical precision before any filling.
+    pub(super) storage: crate::object::Storage,
     /// Mathematical result signature, not byte layout.
     pub(super) axes: Arc<[Axis]>,
     /// Selected source or numerical meaning.

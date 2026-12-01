@@ -1,0 +1,8 @@
+{
+  "scope": "Already-passing library test debug sections only; code SHA and test listing preserved, no numerical rerun claimed.",
+  "path": "target/staged-build/debug/deps/staged_math-6b98e6e0eb8a6afc",
+  "bytes_before": 285736088,
+  "bytes_after": 70329000,
+  "text_sha256": "3dccb58335b5690a9c6d7905e38b6fce1ba00c324cd82b3a3d4021cd64b88caa",
+  "qualification": "crates/staged-math/docs/qualification/algebra/20261201T135432178317Z"
+}

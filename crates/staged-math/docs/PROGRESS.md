@@ -10,6 +10,20 @@ approved optional internal nalgebra 0.35.0 CPU dependency is now enabled only by
 `algorithms`; default scalar use retains its independent dependency graph.
 The current work adds:
 
+- Optional sparse indexed owners, independently resolved storage and dtype, explicit
+  storage copies/conversions, and sparse initializers using mathematical coordinates.
+  Dense numerical fills retain their own monomorphized path; sparse output streams
+  indexed entries without a dense temporary. Regular/reversed/permuted aliases,
+  selected ready writes and retained assignments share one admitted sparse owner.
+  Signed zero remains explicit. Compressed observations encode directly in schema 2;
+  numerical bytes stay raw until initialization. Dense schema 1 remains unchanged.
+  Sparse full native slice access explicitly creates a host observation cache.
+  Matrix/Vector now forward the complete host-callback ownership grammar. Focused
+  sparse integration passes 15 tests, including all 17 widths and both byte orders;
+  full feature/device qualification is recorded below. Dense factorizations require
+  explicit dense operands; sparse performance and full storage parity remain work.
+  See the [runnable sparse guide](SPARSE-STORAGE.md).
+
 - Exact textual scalar sources and precision-unresolved Complex Cartesian/imaginary
   initialization. Cartesian components share width before execution and are copied
   directly, preserving both signed zeros and branch cuts. Same-domain squared
@@ -171,10 +185,25 @@ passes both actual f32/f64 GPU consumer tests. Removing only debug symbols from
 section hash and test listing was preserved. The separate closed incremental
 cleanup reclaimed 1,082,171,392 bytes. Release outputs and references remain intact.
 
+The [sparse-storage checkpoint](qualification/algebra/20261201T135432178317Z/report.json)
+passes 199 CPU/documentation cases, including the 15 sparse integration tests and
+all 17 native representations in both encoded byte orders. Strict Clippy,
+scalar/sparse definition independence, layer/dependency checks and frozen-reference
+verification pass. Its [real-device regression](qualification/algebra-gpu/20261201T140103191782Z/report.json)
+passes both f32/f64 GPU consumers with independent sparse CPU objects in mixed
+execution. Source files stayed unchanged during each run. These are correctness
+and integration results; sparse performance parity remains unqualified.
+
+Closed candidate incremental cleanup reclaimed 2,270,785,536 filesystem bytes.
+Removing unneeded symbols from 97 rebuildable debug test executables reclaimed
+3,790,568,496 file bytes; every allocated code/data section, address, size and test
+listing was preserved. Development failures and their corrections, source archives,
+qualification logs, all release artifacts and all 19 frozen assets remain retained.
+
 Checkpoint cleanup reclaimed 3.19 GiB of disposable incremental cache and about
 4.5 GB of test debug sections. Archived sources/results, all 19 frozen baseline
 assets, executable code and dependency archives were preserved. Further work
-includes remaining result-destination/layout parity, sparse storage, further
+includes remaining result-destination/layout parity, further sparse qualification/optimization, further
 mathematical initialization, retained checkpoint restoration, structures/algorithms,
 downstream compatibility, representative performance and the consolidated
 full tutorial. No full-math completion or current universal parity is claimed.

@@ -1,6 +1,6 @@
 //! Component-preserving real and complex magnitudes with scaled norm accumulation.
 use super::arithmetic::Arithmetic;
-use super::{element::Element, general::failure, runtime::DenseStorage, value::ObjectMetadata};
+use super::{element::Element, general::failure, value::ObjectMetadata};
 #[cfg(feature = "tensor")]
 use crate::scalar::Representation;
 use crate::{
@@ -37,6 +37,13 @@ pub(crate) struct MetricPrimitive {
     pub(crate) maximum: bool,
 }
 impl Primitive for MetricPrimitive {
+    fn storage(&self) -> crate::object::StorageRule {
+        if self.reduction {
+            crate::object::StorageRule::Fixed(crate::object::Storage::Dense)
+        } else {
+            crate::object::StorageRule::Input(0)
+        }
+    }
     fn name(&self) -> &'static str {
         "real-valued magnitude"
     }
@@ -73,20 +80,21 @@ fn metric<R: Metric>(
         ));
     }
     let axes = output.axes.clone();
+    let storage = output.storage;
     let reduction = operation.reduction;
     let squared = operation.squared;
     let maximum = operation.maximum;
     Ok(Box::new(move |context, inputs| {
         let source = inputs[0].storage.read::<R>(context)?;
-        DenseStorage::native::<R::Real>(context, &axes, |values| {
+        produce_native!(R::Real, context, storage, &axes, |values| {
             if !reduction {
                 for value in source.iter() {
                     let magnitude = value.magnitude().map_err(failure)?;
-                    values.push(if squared {
+                    values.push_checked(if squared {
                         magnitude.multiplication(magnitude).map_err(failure)?
                     } else {
                         magnitude
-                    });
+                    })?;
                 }
             } else {
                 let mut scale = R::Real::zero();
@@ -128,7 +136,7 @@ fn metric<R: Metric>(
                         norm
                     }
                 };
-                values.push(result);
+                values.push_checked(result)?;
             }
             Ok(())
         })
@@ -144,6 +152,9 @@ pub(crate) struct AxisMetric {
 }
 #[cfg(feature = "tensor")]
 impl Primitive for AxisMetric {
+    fn storage(&self) -> crate::object::StorageRule {
+        crate::object::StorageRule::Input(0)
+    }
     fn name(&self) -> &'static str {
         "per-axis Euclidean norms"
     }
@@ -177,6 +188,7 @@ fn axis_metric<R: Metric>(
         ));
     }
     let axes = output.axes.clone();
+    let storage = output.storage;
     let vectors = crate::domain::validate_axes(&axes)?;
     let components = input.axes[axis].len();
     let stride = if vectors == 0 {
@@ -186,7 +198,7 @@ fn axis_metric<R: Metric>(
     };
     Ok(Box::new(move |context, inputs| {
         let source = inputs[0].storage.read::<R>(context)?;
-        DenseStorage::native::<R::Real>(context, &axes, |values| {
+        produce_native!(R::Real, context, storage, &axes, |values| {
             for vector in 0..vectors {
                 let base = vector / stride * (components * stride) + vector % stride;
                 let mut scale = R::Real::zero();
@@ -216,11 +228,11 @@ fn axis_metric<R: Metric>(
                     }
                 }
                 let norm = scale.multiplication(sum.sqrt()).map_err(failure)?;
-                values.push(if squared {
+                values.push_checked(if squared {
                     norm.multiplication(norm).map_err(failure)?
                 } else {
                     norm
-                });
+                })?;
             }
             Ok(())
         })
@@ -232,6 +244,9 @@ fn axis_metric<R: Metric>(
 pub(crate) struct Normalization(pub(crate) Option<usize>);
 #[cfg(feature = "tensor")]
 impl Primitive for Normalization {
+    fn storage(&self) -> crate::object::StorageRule {
+        crate::object::StorageRule::Input(0)
+    }
     fn name(&self) -> &'static str {
         "Euclidean normalization"
     }
@@ -265,6 +280,7 @@ fn normalize<R: Normalizable>(
     axis: Option<usize>,
 ) -> Result<PreparedPrimitive> {
     let axes = output.axes.clone();
+    let storage = output.storage;
     let length = crate::domain::validate_axes(&axes)?;
     let components = axis.map_or(length, |axis| axes[axis].len());
     let vectors = if let Some(selected) = axis {
@@ -287,8 +303,8 @@ fn normalize<R: Normalizable>(
     };
     Ok(Box::new(move |context, inputs| {
         let source = inputs[0].storage.read::<R>(context)?;
-        DenseStorage::native::<R>(context, &axes, |values| {
-            values.resize(length, R::parse_literal("0").map_err(failure)?);
+        produce_native!(R, context, storage, &axes, |values| {
+            values.resize_checked(length, R::parse_literal("0").map_err(failure)?)?;
             for vector in 0..vectors {
                 let base = vector / stride * (components * stride) + vector % stride;
                 let mut scale = R::Real::zero();
@@ -320,11 +336,14 @@ fn normalize<R: Normalizable>(
                 }
                 let norm = sum.sqrt();
                 for component in 0..components {
-                    values[base + component * stride] = source
-                        .get(base + component * stride)
-                        .divide_real(scale)
-                        .and_then(|v| v.divide_real(norm))
-                        .map_err(failure)?;
+                    values.set_checked(
+                        base + component * stride,
+                        source
+                            .get(base + component * stride)
+                            .divide_real(scale)
+                            .and_then(|v| v.divide_real(norm))
+                            .map_err(failure)?,
+                    )?;
                 }
             }
             Ok(())

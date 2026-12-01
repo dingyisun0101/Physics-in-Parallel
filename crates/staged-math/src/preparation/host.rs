@@ -1,5 +1,5 @@
 //! Monomorphized user host callbacks; type checks occur once per object.
-use super::{general::failure, runtime::DenseStorage, value::ObjectMetadata};
+use super::{general::failure, value::ObjectMetadata};
 use crate::{
     Result,
     object::{BindingRelation, PreparedPrimitive, Primitive},
@@ -32,10 +32,11 @@ where
     fn prepare(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
         require::<R>(output)?;
         let axes = output.axes.clone();
+        let storage = output.storage;
         let length = crate::domain::validate_axes(&axes)?;
         let function = Arc::clone(&self.function);
         Ok(Box::new(move |context, _| {
-            DenseStorage::generated::<R>(context, &axes, |values| {
+            produce_generated!(R, context, storage, &axes, |values| {
                 let mut indices = Vec::with_capacity(axes.len());
                 for entry in 0..length {
                     indices.clear();
@@ -49,7 +50,7 @@ where
                         ordinal /= axis.len();
                     }
                     indices.reverse();
-                    values.push(
+                    values.push_checked(
                         function(&indices)
                             .map_err(|error| {
                                 failure(super::diagnostic::at_entry::<R>(
@@ -61,7 +62,7 @@ where
                                 ))
                             })?
                             .native_value(),
-                    );
+                    )?;
                 }
                 Ok(())
             })
@@ -84,6 +85,9 @@ impl<R: Representation, F> Primitive for UnaryMapping<R, F>
 where
     F: Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static,
 {
+    fn storage(&self) -> crate::object::StorageRule {
+        crate::object::StorageRule::Input(0)
+    }
     fn name(&self) -> &'static str {
         "custom entrywise mapping"
     }
@@ -98,12 +102,13 @@ where
         require::<R>(output)?;
         require::<R>(&inputs[0])?;
         let axes = output.axes.clone();
+        let storage = output.storage;
         let function = Arc::clone(&self.function);
         Ok(Box::new(move |context, inputs| {
             let source = inputs[0].storage.read::<R>(context)?;
-            DenseStorage::generated::<R>(context, &axes, |values| {
+            produce_generated!(R, context, storage, &axes, |values| {
                 let mut evaluate = |entry, value| {
-                    values.push(
+                    values.push_checked(
                         function(ScalarValue::from_validated(value))
                             .map_err(|error| {
                                 failure(super::diagnostic::at_entry::<R>(
@@ -115,7 +120,7 @@ where
                                 ))
                             })?
                             .native_value(),
-                    );
+                    )?;
                     Ok::<(), staged_compute::Error>(())
                 };
                 if let Some(source) = source.contiguous() {
@@ -148,6 +153,9 @@ impl<R: Representation, F> Primitive for BinaryMapping<R, F>
 where
     F: Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static,
 {
+    fn storage(&self) -> crate::object::StorageRule {
+        crate::object::StorageRule::Input(0)
+    }
     fn name(&self) -> &'static str {
         "custom binary entrywise mapping"
     }
@@ -165,13 +173,14 @@ where
         }
         crate::domain::compatible_axes(&inputs[0].axes, &inputs[1].axes)?;
         let axes = output.axes.clone();
+        let storage = output.storage;
         let function = Arc::clone(&self.function);
         Ok(Box::new(move |context, inputs| {
             let left = inputs[0].storage.read::<R>(context)?;
             let right = inputs[1].storage.read::<R>(context)?;
-            DenseStorage::generated::<R>(context, &axes, |values| {
+            produce_generated!(R, context, storage, &axes, |values| {
                 let mut evaluate = |entry, left, right| {
-                    values.push(
+                    values.push_checked(
                         function(
                             ScalarValue::from_validated(left),
                             ScalarValue::from_validated(right),
@@ -186,7 +195,7 @@ where
                             ))
                         })?
                         .native_value(),
-                    );
+                    )?;
                     Ok::<(), staged_compute::Error>(())
                 };
                 if let (Some(left), Some(right)) = (left.contiguous(), right.contiguous()) {

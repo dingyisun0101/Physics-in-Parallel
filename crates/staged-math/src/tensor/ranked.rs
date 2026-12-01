@@ -26,6 +26,12 @@ macro_rules! ranked_container {
             fn write_result_to(self,destination: Destination) -> Self::Writer { crate::ResultWriter { source:self,destination } }
         }
         impl<D: crate::domain::Domain> $definition<D> {
+            /// Wraps a same-shape private callback result under the established order invariant.
+            pub(in crate::tensor) fn from_definition(definition:crate::object::ObjectDefinition<D>)->Self {
+                debug_assert_eq!(definition.axes().len(),$order);
+                Self{tensor:crate::tensor::Tensor::from_definition(definition)}
+            }
+
             /// Shares a borrowed tensor definition after checking its order, without
             /// copying numerical data or changing identity, indices or representation.
             pub fn from_tensor(source: &crate::tensor::Tensor<D>) -> crate::Result<Self> {
@@ -70,6 +76,10 @@ macro_rules! ranked_container {
                 selection: crate::tensor::Selection,
             ) -> crate::Result<crate::tensor::TensorViewMut<'_, D>> {
                 self.tensor.view_mut(selection)
+            }
+            /// Selects physical storage before initialization.
+            pub fn with_storage(self, storage: crate::tensor::Storage) -> crate::Result<Self> {
+                Ok(Self { tensor: self.tensor.with_storage(storage)? })
             }
             /// Adds a hard first-binding requirement; existing values are never cast.
             pub fn with_representation<R: crate::scalar::Representation<Domain = D>>(
@@ -148,6 +158,14 @@ macro_rules! ranked_container {
             pub(in crate::tensor) tensor: crate::tensor::TensorState<D>,
         }
         impl<D: crate::domain::Domain> $state<D> {
+            /// Wraps a same-index private result without observing or copying its owner.
+            pub(in crate::tensor) fn from_instance(instance:staged_compute::Instance<crate::preparation::value::ResidentValue>)->Self {
+                debug_assert_eq!(instance.metadata().axes.len(),$order);
+                Self{tensor:crate::tensor::TensorState::from_instance(instance)}
+            }
+
+            /// Reports the immutable resident format.
+            pub fn storage(&self) -> crate::tensor::Storage { self.tensor.storage() }
             /// Publishes only a checked result with matching axes, bounds and fixed representation.
             pub(crate) fn assign_result(&mut self,result:&Self)->crate::Result<()> {self.tensor.assign_result(&result.tensor)}
             /// Encodes exact current values with their fixed representation and mathematical labels.
@@ -158,6 +176,10 @@ macro_rules! ranked_container {
             pub(crate) fn from_tensor_state(tensor:crate::tensor::TensorState<D>)->crate::Result<Self>{
                 if tensor.axes().len()!=$order{return Err(crate::Error::new(crate::ErrorKind::Indices,"kernel result has the wrong tensor order"));}Ok(Self{tensor})
             }
+            /// Copies into chosen physical storage while preserving its numerical binding.
+            pub fn try_clone_with_storage(&self,storage:crate::tensor::Storage)->crate::Result<Self> {Ok(Self{tensor:self.tensor.try_clone_with_storage(storage)?})}
+            /// Consumes on success; failure returns this unchanged owner.
+            pub fn try_into_storage(self,storage:crate::tensor::Storage)->std::result::Result<Self,Box<crate::OperationFailure<Self>>> {self.try_clone_with_storage(storage).map_err(|error|Box::new(crate::OperationFailure::new(error,self)))}
             /// Makes an independent copy without selecting a new representation.
             pub fn try_clone(&self) -> crate::Result<Self> { Ok(Self { tensor: self.tensor.try_clone()? }) }
             /// Explicitly copies into a new representation and its mathematical domain.

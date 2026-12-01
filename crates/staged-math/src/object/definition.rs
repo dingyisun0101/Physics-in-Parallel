@@ -15,6 +15,8 @@ pub(crate) struct ObjectDefinition<D: Domain> {
     pub(crate) node: Arc<ObjectNode<D>>,
     /// Hard first binding never casts an existing input.
     pub(crate) representation: Option<&'static str>,
+    /// Physical format requirement is distinct from numerical representation equality.
+    pub(crate) storage: Option<super::Storage>,
     /// Lifetime bounds remain requirements on every initialized value and later write.
     pub(crate) integer_bounds: Option<IntegerBounds>,
 }
@@ -133,6 +135,7 @@ impl<D: Domain> ObjectDefinition<D> {
                 domain: PhantomData,
             }),
             representation: None,
+            storage: None,
             integer_bounds: None,
         })
     }
@@ -180,6 +183,18 @@ impl<D: Domain> ObjectDefinition<D> {
             ));
         }
         self.representation = Some(name);
+        Ok(self)
+    }
+    /// A physical binding may be constrained once; aliases share its owner requirement.
+    #[cfg(feature = "tensor")]
+    pub(crate) fn with_storage(mut self, storage: super::Storage) -> Result<Self> {
+        if self.storage.is_some_and(|existing| existing != storage) {
+            return Err(Error::new(
+                ErrorKind::Representation,
+                "conflicting storage requirements on the same definition",
+            ));
+        }
+        self.storage = Some(storage);
         Ok(self)
     }
     /// Adds a lifetime requirement; aliases cannot independently rebind one object.

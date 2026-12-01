@@ -19,6 +19,8 @@ pub struct ObjectBinding {
     pub domain: &'static str,
     /// Selected numerical representation; immutable for initialized instances.
     pub representation: &'static str,
+    /// Selected resident format, independently of numerical precision and device placement.
+    pub storage: &'static str,
     /// Mathematical axes, independently of physical strides.
     pub axes: Arc<[Axis]>,
     /// Declared or derived lifetime requirement, independent of initial values.

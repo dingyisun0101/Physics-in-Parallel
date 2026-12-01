@@ -66,6 +66,8 @@ def main():
     tensor = dependency_names("tensor")
     assert "staged-compute" in tensor
     assert not (forbidden - {"staged-compute"}) & set(tensor), tensor
+    sparse = dependency_names("sparse")
+    assert set(sparse)==set(tensor), sparse
     deferred = dependency_names("deferred")
     assert "staged-compute" in deferred
     assert not (forbidden - {"staged-compute"}) & set(deferred), deferred
@@ -77,7 +79,7 @@ def main():
     assert not {"cubecl", "cubecl-cpu", "rayon", "nalgebra"} & set(encoded), encoded
     print(json.dumps({"encoded_source_dependencies": encoded, "algorithm_definition_dependencies": algorithms, "scalar_dependencies": scalar,
                       "deferred_scalar_dependencies": deferred,
-                      "tensor_definition_dependencies": tensor,
+                      "tensor_definition_dependencies": tensor, "sparse_definition_dependencies": sparse,
                       "checked_layer_files": source_boundaries(),
                       "status": "pass"}, indent=2))
 

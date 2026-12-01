@@ -1,0 +1,18 @@
+{
+  "scope": "Development logs, including corrected compile/test fixture errors; not an immutable-source qualification. Formal source-archived qualification follows.",
+  "logs": [
+    "crates/staged-math/docs/qualification/sparse-development/20261201T135343430967Z/staged-sparse-clippy.log.gz",
+    "crates/staged-math/docs/qualification/sparse-development/20261201T135343430967Z/staged-sparse-fifth-test.log.gz",
+    "crates/staged-math/docs/qualification/sparse-development/20261201T135343430967Z/staged-sparse-first-test.log.gz",
+    "crates/staged-math/docs/qualification/sparse-development/20261201T135343430967Z/staged-sparse-fourth-test.log.gz",
+    "crates/staged-math/docs/qualification/sparse-development/20261201T135343430967Z/staged-sparse-second-test.log.gz",
+    "crates/staged-math/docs/qualification/sparse-development/20261201T135343430967Z/staged-sparse-sixth-test.log.gz",
+    "crates/staged-math/docs/qualification/sparse-development/20261201T135343430967Z/staged-sparse-third-test.log.gz"
+  ],
+  "resolutions": [
+    "Use same-domain i32 to test a fixed i16 width mismatch; a cross-domain write is rejected at compile time.",
+    "Forward host callback grammar to ranked containers and use its single representation generic.",
+    "Specify the mathematical Real domain for identity construction and use is_empty to avoid JSON equality inference ambiguity.",
+    "Use a vector RHS with independent argument names; the initial self-matrix fixture produced duplicate free-axis names before reaching the storage guard."
+  ]
+}

@@ -1,7 +1,7 @@
 //! One host-function grammar for independently usable scalar and tensor layers.
 /// Generates callback APIs while keeping the actual native loop in the shared compiler.
 macro_rules! host_mappings {
-    ($object:ident,$state:ident,$update:ident,$unary:ident,$binary:ident) => {
+    ($object:ident,$state:ident,$update:ident,$unary:ident,$binary:ident $(,$field:ident)?) => {
         impl<D: crate::domain::Domain> crate::ResultWriter<&$object<D>, crate::NewObject> {
             /// Defines a checked native host callback; its input type is an explicit binding requirement.
             pub fn $unary<R: crate::scalar::Representation<Domain = D>>(
@@ -13,7 +13,7 @@ macro_rules! host_mappings {
                 + Sync
                 + 'static,
             ) -> crate::Result<$object<D>> {
-                let source = self.source.definition.clone().with_representation::<R>()?;
+                let source = self.source.$($field.)?definition.clone().with_representation::<R>()?;
                 Ok($object::from_definition(
                     crate::object::ObjectDefinition::primitive(
                         source.axes().into(),
@@ -39,11 +39,11 @@ macro_rules! host_mappings {
                 + 'static,
             ) -> crate::Result<$object<D>> {
                 crate::domain::compatible_axes(
-                    self.source.definition.axes(),
-                    right.definition.axes(),
+                    self.source.$($field.)?definition.axes(),
+                    right.$($field.)?definition.axes(),
                 )?;
-                let left = self.source.definition.clone().with_representation::<R>()?;
-                let right = right.definition.clone().with_representation::<R>()?;
+                let left = self.source.$($field.)?definition.clone().with_representation::<R>()?;
+                let right = right.$($field.)?definition.clone().with_representation::<R>()?;
                 Ok($object::from_definition(
                     crate::object::ObjectDefinition::primitive(
                         left.axes().into(),
@@ -71,7 +71,7 @@ macro_rules! host_mappings {
                 + Sync
                 + 'static,
             ) -> crate::Result<$state<D>> {
-                let instance = self.source.instance()?;
+                let instance = self.source.$($field.)?instance()?;
                 let metadata = instance.metadata();
                 Ok($state::from_instance(crate::preparation::ready_unary(
                     &*instance,
@@ -95,8 +95,8 @@ macro_rules! host_mappings {
                 + Sync
                 + 'static,
             ) -> crate::Result<$state<D>> {
-                let left = self.source.instance()?;
-                let right = right.instance()?;
+                let left = self.source.$($field.)?instance()?;
+                let right = right.$($field.)?instance()?;
                 let left_metadata = left.metadata();
                 let right_metadata = right.metadata();
                 Ok($state::from_instance(crate::preparation::ready_binary(

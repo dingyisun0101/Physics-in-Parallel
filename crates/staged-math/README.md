@@ -267,3 +267,10 @@ The runner uses the existing workspace Cargo cache/shared target, retains compac
 compressed logs and hashes, and verifies all frozen baseline assets unchanged.
 It runs basic/consumer correctness and boundary checks; numerical performance
 and wider scientific/GPU qualification are reported separately.
+
+Sparse storage is available with `sparse` and uses the same Tensor/Matrix/Vector
+interfaces. See the [runnable sparse storage guide](docs/SPARSE-STORAGE.md) for
+independent precision/storage binding, mathematical indexed input, explicit
+storage copies and compressed deferred restoration. This CPU storage checkpoint
+is correctness-qualified; the remaining full-math/tutorial and performance work
+is tracked in [progress](docs/PROGRESS.md).

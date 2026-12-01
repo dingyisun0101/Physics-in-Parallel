@@ -12,6 +12,7 @@ pub(crate) fn unary(
     mut output: ObjectMetadata,
     operation: impl Primitive,
 ) -> Result<Instance<ResidentValue>> {
+    output.storage = operation.storage().resolve(&[input.storage])?;
     output.integer_bounds = operation.integer_bounds(&[input.integer_bounds]);
     if output
         .integer_bounds
@@ -48,6 +49,9 @@ pub(crate) fn binary(
             "ready operands have different representations; request an explicit conversion",
         ));
     }
+    output.storage = operation
+        .storage()
+        .resolve(&[left_metadata.storage, right_metadata.storage])?;
     output.integer_bounds =
         operation.integer_bounds(&[left_metadata.integer_bounds, right_metadata.integer_bounds]);
     if output

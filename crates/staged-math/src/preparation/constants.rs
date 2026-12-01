@@ -1,4 +1,4 @@
-use super::{runtime::DenseStorage, value::ObjectMetadata};
+use super::{runtime::ResidentStorage, value::ObjectMetadata};
 use crate::{
     Error, ErrorKind, Result,
     object::{BindingRelation, PreparedPrimitive, Primitive},
@@ -23,7 +23,7 @@ impl Primitive for ImaginaryUnit {
             ));
         }
         macro_rules! select {($($component:ty),*)=>{$(if output.representation==std::any::type_name::<ComplexValue<$component>>() {
-            return Ok(Box::new(|context,_|DenseStorage::native::<ComplexValue<$component>>(context,&[],|values|{values.push(ComplexValue::new(0.0,1.0));Ok(())})));
+            return Ok(Box::new(|context,_|ResidentStorage::native::<ComplexValue<$component>>(context,&[],|values|{values.push(ComplexValue::new(0.0,1.0));Ok(())})));
         })*};}
         select!(f32, f64);
         Err(Error::new(
@@ -62,7 +62,7 @@ impl Primitive for CartesianComponents {
             return Ok(Box::new(|context,inputs|{
                 let real=inputs[0].storage.read::<$component>(context)?;
                 let imaginary=inputs[1].storage.read::<$component>(context)?;
-                DenseStorage::native::<ComplexValue<$component>>(context,&[],|values|{values.push(ComplexValue::new(real.get(0),imaginary.get(0)));Ok(())})
+                ResidentStorage::native::<ComplexValue<$component>>(context,&[],|values|{values.push(ComplexValue::new(real.get(0),imaginary.get(0)));Ok(())})
             }));
         })*};}
         select!(f32, f64);

@@ -1,7 +1,11 @@
 //! Shared first-binding compiler and lifecycle, independent of public math layers.
+#[macro_use]
+mod output;
 mod allocation;
 mod arithmetic;
 mod constants;
+#[cfg(feature = "sparse")]
+mod sparse;
 #[cfg(feature = "algorithms")]
 pub(crate) use allocation::host_allocation;
 pub(crate) use constants::{CartesianComponents, ImaginaryUnit};
@@ -26,7 +30,7 @@ pub(crate) use embedding::{
 };
 pub(crate) use operations::{BinaryPrimitive, CastPrimitive, CopyPrimitive, UnaryPrimitive};
 #[cfg(feature = "tensor")]
-pub(crate) use operations::{IdentityMatrix, PermutationPrimitive};
+pub(crate) use operations::{IdentityMatrix, PermutationPrimitive, StorageCopyPrimitive};
 mod collection;
 mod retained;
 pub(crate) use retained::{PreparedRetained, prepare_retained};
@@ -42,9 +46,13 @@ mod element;
 pub(crate) use element::Element as KernelElement;
 mod general;
 mod host;
+#[cfg(feature = "sparse")]
+mod indexed;
 #[cfg(feature = "algorithms")]
 pub(crate) use general::failure as kernel_failure;
 pub(crate) use host::{BinaryMapping, GeneratedNative, UnaryMapping};
+#[cfg(feature = "sparse")]
+pub(crate) use indexed::{IndexedEncoded, IndexedNative};
 mod graph;
 mod instruction;
 mod layout;
@@ -53,6 +61,7 @@ mod ready;
 mod resolve;
 pub(crate) mod runtime;
 pub(crate) use ready::{assign as ready_assign, binary as ready_binary, unary as ready_unary};
+mod storage;
 mod write;
 pub(crate) use write::WriteNative;
 pub(crate) mod value;

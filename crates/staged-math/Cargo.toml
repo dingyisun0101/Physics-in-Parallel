@@ -11,6 +11,7 @@ publish = false
 default = []
 deferred = ["dep:staged-compute", "num-complex/std"]
 tensor = ["deferred"]
+sparse = ["tensor"]
 serde = ["deferred", "dep:serde"]
 cpu = ["deferred", "staged-compute/cpu"]
 algorithms = ["tensor", "dep:nalgebra"]

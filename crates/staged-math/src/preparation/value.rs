@@ -1,5 +1,9 @@
-use super::runtime::DenseStorage;
+use super::runtime::ResidentStorage;
+#[cfg(feature = "sparse")]
+mod sparse;
 use crate::{Error, ErrorKind, Result, domain::Axis, scalar::Representation};
+#[cfg(feature = "sparse")]
+use sparse::SparseSnapshot;
 use staged_compute::{Buffer, KernelContext, Value};
 use std::sync::Arc;
 
@@ -10,6 +14,8 @@ pub(crate) struct ObjectMetadata {
     pub(crate) axes: Arc<[Axis]>,
     /// Fixed numerical representation name, not a requested future conversion.
     pub(crate) representation: &'static str,
+    /// Resident format is immutable for this owner, independent of CPU/GPU residency.
+    pub(crate) storage: crate::object::Storage,
     /// Immutable lifetime requirement retained for future writes and conversions.
     pub(crate) integer_bounds: Option<crate::scalar::IntegerBounds>,
 }
@@ -19,7 +25,7 @@ pub(crate) struct ResidentValue {
     /// Immutable logical binding, validated independently of its physical buffer.
     pub(crate) metadata: ObjectMetadata,
     /// Typed payload retains compute's memory accounting and admission lease.
-    pub(crate) storage: DenseStorage,
+    pub(crate) storage: ResidentStorage,
 }
 
 /// Typed independent host values; this is not a resident storage alias.
@@ -28,11 +34,29 @@ pub(crate) struct NativeSnapshot {
     values: Box<dyn std::any::Any + Send + Sync>,
     /// Exact native payload size, independently of metadata and erased owner.
     pub(super) bytes: usize,
+    #[cfg(feature = "sparse")]
+    sparse: bool,
+    /// Host slice caches belong to the observation, never to the resident budget.
+    #[cfg(feature = "sparse")]
+    expanded_bytes: std::sync::atomic::AtomicUsize,
 }
 
 impl NativeSnapshot {
     /// Moves a typed observation into its consumer without cloning numerical data.
     pub(crate) fn into_values<R: Representation>(self) -> Result<Vec<R>> {
+        #[cfg(feature = "sparse")]
+        if self.sparse {
+            return self
+                .values
+                .downcast::<SparseSnapshot<R>>()
+                .map_err(|_| {
+                    Error::new(
+                        ErrorKind::Representation,
+                        "sparse snapshot representation mismatch",
+                    )
+                })?
+                .into_values();
+        }
         self.values
             .downcast::<Vec<R>>()
             .map(|values| *values)
@@ -46,6 +70,10 @@ impl NativeSnapshot {
     /// Captures independent native values without numerical conversion.
     pub(crate) fn new<R: crate::scalar::Representation>(values: Vec<R>) -> Self {
         Self {
+            #[cfg(feature = "sparse")]
+            sparse: false,
+            #[cfg(feature = "sparse")]
+            expanded_bytes: std::sync::atomic::AtomicUsize::new(0),
             bytes: std::mem::size_of_val(values.as_slice()),
             values: Box::new(values),
         }
@@ -73,10 +101,27 @@ pub(crate) struct NativeObservation {
 impl NativeSnapshot {
     /// Exact host payload size, distinct from resident allocations and metadata.
     pub(crate) fn byte_len(&self) -> usize {
+        #[cfg(feature = "sparse")]
+        {
+            self.bytes
+                + self
+                    .expanded_bytes
+                    .load(std::sync::atomic::Ordering::Relaxed)
+        }
+        #[cfg(not(feature = "sparse"))]
         self.bytes
     }
     /// Checks the container type once, without numerical conversion.
     pub(crate) fn native_values<R: Representation>(&self) -> Result<&[R]> {
+        #[cfg(feature = "sparse")]
+        if self.sparse {
+            let values=self.values.downcast_ref::<SparseSnapshot<R>>().ok_or_else(||Error::new(ErrorKind::Representation,"observation has a different bound representation; native access never casts"))?.values()?;
+            self.expanded_bytes.store(
+                std::mem::size_of_val(values),
+                std::sync::atomic::Ordering::Relaxed,
+            );
+            return Ok(values);
+        }
         self.values
             .downcast_ref::<Vec<R>>()
             .map(Vec::as_slice)
@@ -105,3 +150,37 @@ impl Value for ResidentValue {
         })
     }
 }
+
+#[cfg(feature = "sparse")]
+impl NativeSnapshot {
+    /// Retains independent indexed observations without logical dense materialization.
+    #[cfg(feature = "cpu")]
+    pub(super) fn new_sparse<R: Representation>(entries: Vec<(usize, R)>, length: usize) -> Self {
+        Self {
+            bytes: std::mem::size_of_val(entries.as_slice()),
+            values: Box::new(SparseSnapshot::new(entries, length)),
+            sparse: true,
+            expanded_bytes: std::sync::atomic::AtomicUsize::new(0),
+        }
+    }
+    /// Borrows exact native entries for compressed encoding, never forcing a dense cache.
+    pub(crate) fn sparse_entries<R: Representation>(&self) -> Result<Option<SparseEntries<'_, R>>> {
+        if !self.sparse {
+            return Ok(None);
+        }
+        let data = self
+            .values
+            .downcast_ref::<SparseSnapshot<R>>()
+            .ok_or_else(|| {
+                Error::new(
+                    ErrorKind::Representation,
+                    "sparse observation representation mismatch",
+                )
+            })?;
+        Ok(Some((&data.entries, data.length)))
+    }
+}
+
+/// Borrowed sparse payload and its full logical cardinality; no dense expansion.
+#[cfg(feature = "sparse")]
+pub(crate) type SparseEntries<'a, R> = (&'a [(usize, R)], usize);

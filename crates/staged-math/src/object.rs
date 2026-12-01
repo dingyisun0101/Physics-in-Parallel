@@ -11,5 +11,8 @@ mod embedding;
 pub(crate) use arithmetic::{BinaryArithmetic, UnaryArithmetic};
 pub(crate) use embedding::{embedding_grammar, integer_metrics, ready_embedding_grammar};
 mod primitive;
+mod storage;
 pub(crate) use definition::{ObjectDefinition, ObjectExpression};
 pub(crate) use primitive::{BindingRelation, PreparedPrimitive, Primitive, PrimitiveNode};
+pub use storage::Storage;
+pub(crate) use storage::StorageRule;

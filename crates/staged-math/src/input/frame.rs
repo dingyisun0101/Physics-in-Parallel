@@ -9,8 +9,11 @@ use std::sync::Arc;
 mod representation;
 pub use representation::SourceRepresentation;
 
-/// Current self-describing object format, independently of the crate version.
+/// Dense self-describing object format, independently of the crate version.
 pub const ENCODED_OBJECT_SCHEMA_VERSION: u32 = 1;
+/// Compressed indexed encoding; indices are fixed-width u64 in the declared byte order.
+#[cfg(feature = "sparse")]
+pub const SPARSE_ENCODED_OBJECT_SCHEMA_VERSION: u32 = 2;
 
 /// Validated source metadata and raw bytes, with no decoded or initialized numerical owner.
 #[derive(Clone)]
@@ -23,6 +26,7 @@ pub struct EncodedObject {
     axes: Arc<[Axis]>,
     integer_bounds: Option<IntegerBounds>,
     bytes: Arc<[u8]>,
+    sparse: bool,
 }
 impl std::fmt::Debug for EncodedObject {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -44,7 +48,60 @@ impl EncodedObject {
         integer_bounds: Option<IntegerBounds>,
         bytes: impl Into<Arc<[u8]>>,
     ) -> Result<Self> {
-        if schema_version != ENCODED_OBJECT_SCHEMA_VERSION {
+        Self::validated_parts(
+            schema_version,
+            source_representation,
+            byte_order,
+            axes,
+            integer_bounds,
+            bytes,
+            false,
+        )
+    }
+    /// Validates compressed raw entries without decoding their numerical values.
+    /// Each record contains an eight-byte logical ordinal followed by one encoded
+    /// native value. Ordinals must be strictly increasing and inside the object.
+    #[cfg(feature = "sparse")]
+    pub fn from_sparse_parts(
+        source_representation: SourceRepresentation,
+        byte_order: ByteOrder,
+        axes: impl IntoIterator<Item = Axis>,
+        integer_bounds: Option<IntegerBounds>,
+        bytes: impl Into<Arc<[u8]>>,
+    ) -> Result<Self> {
+        Self::validated_parts(
+            SPARSE_ENCODED_OBJECT_SCHEMA_VERSION,
+            source_representation,
+            byte_order,
+            axes,
+            integer_bounds,
+            bytes,
+            true,
+        )
+    }
+    fn validated_parts(
+        schema_version: u32,
+        source_representation: SourceRepresentation,
+        byte_order: ByteOrder,
+        axes: impl IntoIterator<Item = Axis>,
+        integer_bounds: Option<IntegerBounds>,
+        bytes: impl Into<Arc<[u8]>>,
+        sparse: bool,
+    ) -> Result<Self> {
+        #[cfg(not(feature = "sparse"))]
+        if sparse {
+            return Err(Error::new(
+                ErrorKind::Unsupported,
+                "compressed encoded objects require the sparse feature",
+            ));
+        }
+        if schema_version
+            != if sparse {
+                2
+            } else {
+                ENCODED_OBJECT_SCHEMA_VERSION
+            }
+        {
             return Err(Error::new(
                 ErrorKind::Unsupported,
                 format!("unsupported encoded-object schema version {schema_version}"),
@@ -53,11 +110,33 @@ impl EncodedObject {
         let axes: Arc<[Axis]> = axes.into_iter().collect::<Vec<_>>().into();
         let length = crate::domain::validate_axes(&axes)?;
         let width = source_representation.element_bytes()?;
-        let expected = length
-            .checked_mul(width)
-            .ok_or_else(|| Error::new(ErrorKind::Overflow, "encoded object byte count overflow"))?;
         let bytes = bytes.into();
-        if bytes.len() != expected {
+        if sparse {
+            let record = width + 8;
+            if bytes.len() % record != 0 {
+                return Err(Error::new(
+                    ErrorKind::Indices,
+                    "compressed byte count is not a whole number of indexed entries",
+                ));
+            }
+            let mut previous = None;
+            for entry in bytes.chunks_exact(record) {
+                let index = u64::decode_element(&entry[..8], byte_order)?;
+                if u128::from(index) >= length as u128
+                    || previous.is_some_and(|previous| previous >= index)
+                {
+                    return Err(Error::new(
+                        ErrorKind::Indices,
+                        "compressed entry ordinals must be unique, increasing and inside the declared axes",
+                    ));
+                }
+                previous = Some(index);
+            }
+        } else if bytes.len()
+            != length.checked_mul(width).ok_or_else(|| {
+                Error::new(ErrorKind::Overflow, "encoded object byte count overflow")
+            })?
+        {
             return Err(Error::new(
                 ErrorKind::Indices,
                 "encoded object bytes do not match the declared axes and source representation",
@@ -84,7 +163,12 @@ impl EncodedObject {
             axes,
             integer_bounds,
             bytes,
+            sparse,
         })
+    }
+    /// Reports whether numerical bytes use compressed indexed records.
+    pub fn is_sparse(&self) -> bool {
+        self.sparse
     }
     /// Reports the numerical wire schema, independently of the crate version.
     pub fn schema_version(&self) -> u32 {
@@ -162,6 +246,17 @@ impl EncodedObject {
         &self,
         portable_conversion: bool,
     ) -> Result<crate::object::ObjectDefinition<D>> {
+        #[cfg(feature = "sparse")]
+        if self.sparse {
+            let mut definition = self.source_representation.sparse_definition::<D>(
+                Arc::clone(&self.bytes),
+                self.byte_order,
+                Arc::clone(&self.axes),
+                portable_conversion,
+            )?;
+            definition.integer_bounds = self.integer_bounds;
+            return Ok(definition);
+        }
         let mut definition = crate::object::ObjectDefinition::new(
             Arc::clone(&self.axes),
             crate::object::ObjectExpression::Native(self.native_source(portable_conversion)?),
@@ -208,6 +303,38 @@ pub(crate) fn encode(
         metadata: &crate::preparation::value::ObjectMetadata,
         order: ByteOrder,
     ) -> Result<EncodedObject> {
+        #[cfg(feature = "sparse")]
+        if let Some((entries, _)) = values.sparse_entries::<R>()? {
+            let record = R::ELEMENT_BYTES + 8;
+            let length = entries.len().checked_mul(record).ok_or_else(|| {
+                Error::new(ErrorKind::Overflow, "compressed output byte count overflow")
+            })?;
+            let mut bytes = Vec::new();
+            bytes.try_reserve_exact(length).map_err(|error| {
+                Error::new(
+                    ErrorKind::Execution,
+                    format!("compressed output allocation failed: {error}"),
+                )
+            })?;
+            bytes.resize(length, 0);
+            for ((ordinal, value), output) in entries.iter().zip(bytes.chunks_exact_mut(record)) {
+                let index = u64::try_from(*ordinal).map_err(|_| {
+                    Error::new(
+                        ErrorKind::Indices,
+                        "logical ordinal exceeds compressed u64 format",
+                    )
+                })?;
+                index.encode_element(order, &mut output[..8])?;
+                value.encode_element(order, &mut output[8..])?;
+            }
+            return EncodedObject::from_sparse_parts(
+                SourceRepresentation::of::<R>()?,
+                order,
+                metadata.axes.iter().cloned(),
+                metadata.integer_bounds,
+                bytes,
+            );
+        }
         let values = values.native_values::<R>()?;
         let length = values
             .len()
@@ -264,6 +391,8 @@ pub(crate) fn encode(
 #[derive(serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ObjectWire {
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    sparse: bool,
     schema_version: u32,
     source_representation: SourceRepresentation,
     byte_order: ByteOrder,
@@ -275,6 +404,7 @@ struct ObjectWire {
 impl From<EncodedObject> for ObjectWire {
     fn from(value: EncodedObject) -> Self {
         Self {
+            sparse: value.sparse,
             schema_version: value.schema_version,
             source_representation: value.source_representation,
             byte_order: value.byte_order,
@@ -288,13 +418,14 @@ impl From<EncodedObject> for ObjectWire {
 impl TryFrom<ObjectWire> for EncodedObject {
     type Error = Error;
     fn try_from(value: ObjectWire) -> Result<Self> {
-        Self::from_parts(
+        Self::validated_parts(
             value.schema_version,
             value.source_representation,
             value.byte_order,
             value.axes.iter().cloned(),
             value.integer_bounds,
             value.bytes,
+            value.sparse,
         )
     }
 }

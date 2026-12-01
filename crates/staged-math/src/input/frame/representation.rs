@@ -246,4 +246,72 @@ impl SourceRepresentation {
             }
         }
     }
+    #[cfg(feature = "sparse")]
+    pub(super) fn sparse_definition<D: Domain>(
+        self,
+        bytes: Arc<[u8]>,
+        order: ByteOrder,
+        axes: Arc<[Axis]>,
+        portable_conversion: bool,
+    ) -> Result<crate::object::ObjectDefinition<D>> {
+        fn typed<R: EncodedRepresentation, D: Domain>(
+            bytes: Arc<[u8]>,
+            order: ByteOrder,
+            axes: Arc<[Axis]>,
+        ) -> Result<crate::object::ObjectDefinition<D>> {
+            let mut definition = crate::object::ObjectDefinition::primitive(
+                axes,
+                vec![],
+                crate::preparation::IndexedEncoded::<R>::new(bytes, order),
+            )?;
+            // The public frame contract already checked its mathematical domain.
+            definition.representation = Some(std::any::type_name::<R>());
+            Ok(definition)
+        }
+        match self {
+            Self::I8 => typed::<i8, D>(bytes, order, axes),
+            Self::I16 => typed::<i16, D>(bytes, order, axes),
+            Self::I32 => typed::<i32, D>(bytes, order, axes),
+            Self::I64 => typed::<i64, D>(bytes, order, axes),
+            Self::I128 => typed::<i128, D>(bytes, order, axes),
+            Self::U8 => typed::<u8, D>(bytes, order, axes),
+            Self::U16 => typed::<u16, D>(bytes, order, axes),
+            Self::U32 => typed::<u32, D>(bytes, order, axes),
+            Self::U64 => typed::<u64, D>(bytes, order, axes),
+            Self::U128 => typed::<u128, D>(bytes, order, axes),
+            Self::F32 => typed::<f32, D>(bytes, order, axes),
+            Self::F64 => typed::<f64, D>(bytes, order, axes),
+            Self::Complex32 => typed::<ComplexValue<f32>, D>(bytes, order, axes),
+            Self::Complex64 => typed::<ComplexValue<f64>, D>(bytes, order, axes),
+            Self::Boolean => typed::<bool, D>(bytes, order, axes),
+            Self::Isize { bytes: width } | Self::Usize { bytes: width } => {
+                let signed = matches!(self, Self::Isize { .. });
+                if portable_conversion {
+                    return match (signed, width) {
+                        (true, 2) => typed::<i16, D>(bytes, order, axes),
+                        (true, 4) => typed::<i32, D>(bytes, order, axes),
+                        (true, 8) => typed::<i64, D>(bytes, order, axes),
+                        (false, 2) => typed::<u16, D>(bytes, order, axes),
+                        (false, 4) => typed::<u32, D>(bytes, order, axes),
+                        (false, 8) => typed::<u64, D>(bytes, order, axes),
+                        _ => Err(Error::new(
+                            ErrorKind::Representation,
+                            "unsupported pointer-width source",
+                        )),
+                    };
+                }
+                if usize::from(width) != size_of::<usize>() {
+                    return Err(Error::new(
+                        ErrorKind::Representation,
+                        "saved pointer-width integer differs from this host; request an explicit conversion",
+                    ));
+                }
+                if signed {
+                    typed::<isize, D>(bytes, order, axes)
+                } else {
+                    typed::<usize, D>(bytes, order, axes)
+                }
+            }
+        }
+    }
 }

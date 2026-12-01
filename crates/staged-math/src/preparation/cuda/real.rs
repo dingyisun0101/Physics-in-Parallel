@@ -7,7 +7,7 @@ use crate::preparation::{
     graph::BoundComponent,
     instruction::Instruction,
     layout::Layout,
-    runtime::{self, ComponentLoader, DenseStorage, Payload},
+    runtime::{self, ComponentLoader, Payload, ResidentStorage},
     value::{NativeSnapshot, ObjectMetadata, ResidentValue},
 };
 use crate::{Error, ErrorKind, Result};
@@ -297,7 +297,7 @@ fn prepared<R: Real>(
     Input::deferred(metadata.clone(), move |context| {
         let storage = if context.target() == ExecutionTarget::Gpu {
             let mut values = evaluate(context, &program)?;
-            DenseStorage::from_payload(values.pop().flatten().expect("nonempty compiled root"))
+            ResidentStorage::from_payload(values.pop().flatten().expect("nonempty compiled root"))
         } else {
             runtime::evaluate(context, &program)?
         };
@@ -326,7 +326,7 @@ pub(in crate::preparation) fn component(
         let load: ComponentLoader = Box::new(move |context| {
             let mut values = evaluate(context, &program)?;
             Ok(metadata.iter().zip(&program.roots).map(|(metadata, root)| ResidentValue {
-                metadata: metadata.clone(), storage: DenseStorage::from_payload(values[*root].take().expect("retained root")),
+                metadata: metadata.clone(), storage: ResidentStorage::from_payload(values[*root].take().expect("retained root")),
             }).collect())
         });
         // A CPU choice uses the existing native controller, preserving its fast path.

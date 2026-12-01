@@ -23,6 +23,16 @@ impl Primitive for TriangularSolve {
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],
     ) -> Result<PreparedPrimitive> {
+        if output.storage != crate::object::Storage::Dense
+            || inputs
+                .iter()
+                .any(|input| input.storage != crate::object::Storage::Dense)
+        {
+            return Err(Error::new(
+                ErrorKind::Unsupported,
+                "dense triangular solve requires explicitly dense operands and result storage",
+            ));
+        }
         if inputs.len() != 2
             || inputs[0].axes.len() != 2
             || !(1..=2).contains(&inputs[1].axes.len())

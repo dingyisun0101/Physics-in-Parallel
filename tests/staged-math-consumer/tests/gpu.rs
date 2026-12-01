@@ -69,17 +69,30 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
                 .write_result_to(NewObject)
                 .scalar_multiplication(&real!(3.0))
                 .unwrap();
+            #[cfg(feature = "sparse")]
+            let sparse_temperature = staged_math::tensor::Tensor::from_initializer(
+                [Axis::with_length("site", 3).unwrap()],
+                staged_math::input::native_entries(vec![(vec![2.into()], 1.5 as $kind)]),
+            )
+            .unwrap();
             let definitions = ObjectCollection::new()
                 .include(&calculated_entry)
                 .include(&initial_entry)
                 .include(&count)
                 .include(&independent_product);
+            #[cfg(feature = "sparse")]
+            let definitions = definitions.include(&sparse_temperature);
             let prepared = definitions.prepare(&context).unwrap();
             let report = prepared.binding_report();
-            assert_eq!(report.placements.len(), 3);
+            assert_eq!(
+                report.placements.len(),
+                3 + usize::from(cfg!(feature = "sparse"))
+            );
             assert_eq!(report.placements[0].target, ExecutionTarget::Gpu);
             assert_eq!(report.placements[1].target, ExecutionTarget::Cpu);
             assert_eq!(report.placements[2].target, ExecutionTarget::Cpu);
+            #[cfg(feature = "sparse")]
+            assert_eq!(report.placements[3].target, ExecutionTarget::Cpu);
             assert_eq!(
                 prepared.representation_of(&calculated_entry).unwrap(),
                 std::any::type_name::<$kind>()
@@ -94,7 +107,13 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
             );
             assert_eq!(
                 context.report().cpu_resident_bytes,
-                2 * (size_of::<u8>() + size_of::<f32>())
+                2 * (size_of::<u8>()
+                    + size_of::<f32>()
+                    + if cfg!(feature = "sparse") {
+                        size_of::<(usize, $kind)>()
+                    } else {
+                        0
+                    })
             );
             assert_eq!(
                 first_state
@@ -104,6 +123,17 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
                     .unwrap(),
                 6.0
             );
+            #[cfg(feature = "sparse")]
+            {
+                let before = context.report().transfers.download_bytes;
+                let observed = first_state.observe(&sparse_temperature).unwrap();
+                assert_eq!(observed.storage(), staged_math::tensor::Storage::Sparse);
+                assert_eq!(
+                    observed.native_values::<$kind>().unwrap(),
+                    &[0 as $kind, 1.5 as $kind, 0 as $kind]
+                );
+                assert_eq!(context.report().transfers.download_bytes, before);
+            }
             let before = context.report().transfers.download_bytes;
             assert_eq!(
                 first_state

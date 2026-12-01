@@ -3,7 +3,7 @@ use crate::{
     Error, ErrorKind, Result,
     preparation::{
         KernelElement as Element, kernel_failure as failure,
-        runtime::DenseStorage,
+        runtime::ResidentStorage,
         value::{ObjectMetadata, ResidentValue},
     },
     scalar::{ComplexValue, Representation},
@@ -39,7 +39,7 @@ fn publish<R: Field>(
     context: &KernelContext<'_>,
     output: &ObjectMetadata,
     result: DMatrix<R>,
-) -> staged_compute::Result<DenseStorage> {
+) -> staged_compute::Result<ResidentStorage> {
     for (entry, value) in result.as_slice().iter().enumerate() {
         Representation::validate(*value).map_err(|_| {
             let row = entry % result.nrows();
@@ -56,7 +56,7 @@ fn publish<R: Field>(
             ))
         })?;
     }
-    DenseStorage::native::<R>(context, &output.axes, |values| {
+    ResidentStorage::native::<R>(context, &output.axes, |values| {
         for row in 0..result.nrows() {
             for column in 0..result.ncols() {
                 values.push(result[(row, column)]);
@@ -70,6 +70,13 @@ pub(super) fn matrix_product(
     output: &ObjectMetadata,
     inputs: &[ObjectMetadata],
 ) -> Option<Result<crate::object::PreparedPrimitive>> {
+    if output.storage != crate::object::Storage::Dense
+        || inputs
+            .iter()
+            .any(|input| input.storage != crate::object::Storage::Dense)
+    {
+        return None;
+    }
     macro_rules! select{($($r:ty),*)=>{$(if output.representation==std::any::type_name::<$r>(){return Some(native_product::<$r>(output,inputs));})*};}
     select!(f32, f64, ComplexValue<f32>, ComplexValue<f64>);
     None
@@ -88,7 +95,7 @@ fn native_product<R: Field>(
     let inner = inputs[0].axes[1].len();
     Ok(Box::new(move |context, inputs| {
         if output_count == 0 || inner == 0 {
-            return DenseStorage::native::<R>(context, &metadata.axes, |values| {
+            return ResidentStorage::native::<R>(context, &metadata.axes, |values| {
                 values.resize(output_count, R::parse_literal("0").map_err(failure)?);
                 Ok(())
             });

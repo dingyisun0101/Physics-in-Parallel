@@ -131,3 +131,12 @@ impl<D: crate::domain::FieldDomain>
             .squared_euclidean_norm()
     }
 }
+
+crate::object::host_mappings!(
+    Vector,
+    VectorState,
+    VectorUpdate,
+    entrywise_mapping,
+    binary_entrywise_mapping,
+    tensor
+);

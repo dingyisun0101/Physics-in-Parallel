@@ -36,6 +36,7 @@ impl<D: NumericDomain> ObjectDefinition<D> {
             Ok(ObjectDefinition {
                 node,
                 representation: self.representation,
+                storage: self.storage,
                 integer_bounds: self.integer_bounds,
             })
         } else {

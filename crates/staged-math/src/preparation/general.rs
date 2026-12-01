@@ -4,7 +4,7 @@ use super::{
     element::Element,
     graph::BoundGraph,
     instruction::{Instruction, InstructionKind},
-    runtime::{self, DenseStorage},
+    runtime::{self, ResidentStorage},
     value::{ObjectMetadata, ResidentValue},
 };
 use crate::{Error, ErrorKind, Result, object::PreparedPrimitive, scalar::ComplexValue};
@@ -267,28 +267,30 @@ fn builtin<R: Element>(
         InstructionKind::Constant(_) | InstructionKind::Native(_)
     ) {
         let program = Program::<R>::compile(std::slice::from_ref(instruction))?;
+        let storage = output.storage;
         return Ok(Box::new(move |context, _| {
-            runtime::evaluate(context, &program)
+            runtime::evaluate_source(context, &program, storage)
         }));
     }
     let kind = instruction.kind.clone();
     let axes = output.axes.clone();
+    let storage = output.storage;
     Ok(Box::new(move |context, inputs| match &kind {
         InstructionKind::Addition(_, _) => {
             let left = inputs[0].storage.read::<R>(context)?;
             let right = inputs[1].storage.read::<R>(context)?;
-            DenseStorage::native::<R>(context, &axes, |values| {
+            produce_native!(R, context, storage, &axes, |values| {
                 if let (Some(left), Some(right)) = (left.contiguous(), right.contiguous()) {
                     for (left, right) in left.iter().zip(right) {
-                        values.push(left.checked_addition(*right).map_err(failure)?);
+                        values.push_checked(left.checked_addition(*right).map_err(failure)?)?;
                     }
                 } else {
                     for entry in 0..left.len() {
-                        values.push(
+                        values.push_checked(
                             left.get(entry)
                                 .checked_addition(right.get(entry))
                                 .map_err(failure)?,
-                        );
+                        )?;
                     }
                 }
                 Ok(())
@@ -304,8 +306,8 @@ fn builtin<R: Element>(
             }
             let value = source.get(0);
             let length = crate::domain::validate_axes(&axes).map_err(failure)?;
-            DenseStorage::native::<R>(context, &axes, |values| {
-                values.resize(length, value);
+            produce_native!(R, context, storage, &axes, |values| {
+                values.resize_checked(length, value)?;
                 Ok(())
             })
         }
@@ -320,8 +322,8 @@ fn builtin<R: Element>(
             for entry in 0..source.len() {
                 sum = sum.checked_addition(source.get(entry)).map_err(failure)?;
             }
-            DenseStorage::native::<R>(context, &axes, |values| {
-                values.push(sum);
+            produce_native!(R, context, storage, &axes, |values| {
+                values.push_checked(sum)?;
                 Ok(())
             })
         }
@@ -340,13 +342,13 @@ pub(crate) fn failure(error: Error) -> staged_compute::Error {
 /// Result bounds remain enforceable across explicit conversions and mixed domains.
 fn validate_bounds(
     context: &staged_compute::KernelContext<'_>,
-    storage: &DenseStorage,
+    storage: &ResidentStorage,
     representation: &str,
     bounds: crate::scalar::IntegerBounds,
 ) -> staged_compute::Result<()> {
     fn typed<R: Element>(
         context: &staged_compute::KernelContext<'_>,
-        storage: &DenseStorage,
+        storage: &ResidentStorage,
         bounds: crate::scalar::IntegerBounds,
     ) -> staged_compute::Result<()> {
         let values = storage.read::<R>(context)?;

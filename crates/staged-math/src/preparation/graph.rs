@@ -67,6 +67,7 @@ pub(super) fn bind_with_equalities(
         .collect::<Result<Vec<_>>>()?;
     let instructions = &mut collector.instructions;
     derive_integer_bounds(instructions);
+    super::storage::resolve(instructions)?;
     let mut parents: Vec<_> = (0..instructions.len()).collect();
     for (index, instruction) in instructions.iter().enumerate() {
         for dependency in instruction
@@ -236,6 +237,9 @@ pub(super) fn bind_with_equalities(
     let general = (force_general
         || instructions
             .iter()
+            .any(|instruction| instruction.storage != crate::object::Storage::Dense)
+        || instructions
+            .iter()
             .any(|instruction| matches!(instruction.kind, InstructionKind::Primitive(_, _))))
     .then(|| {
         (
@@ -260,6 +264,7 @@ pub(super) fn bind_with_equalities(
                 component: component_for[object],
                 domain: instruction.domain.name(),
                 representation: representations[object],
+                storage: instruction.storage.name(),
                 axes: Arc::clone(&instruction.axes),
                 integer_bounds: instruction.integer_bounds,
                 intermediate_integer_bounds: instruction.intermediate_integer_bounds,
@@ -276,7 +281,7 @@ pub(super) fn bind_with_equalities(
         general,
     })
 }
-fn representative(parents: &mut [usize], mut index: usize) -> usize {
+pub(super) fn representative(parents: &mut [usize], mut index: usize) -> usize {
     while parents[index] != index {
         parents[index] = parents[parents[index]];
         index = parents[index];
@@ -285,6 +290,7 @@ fn representative(parents: &mut [usize], mut index: usize) -> usize {
 }
 fn object_metadata(instruction: &Instruction, representation: &'static str) -> ObjectMetadata {
     ObjectMetadata {
+        storage: instruction.storage,
         axes: Arc::clone(&instruction.axes),
         representation,
         integer_bounds: instruction.integer_bounds,

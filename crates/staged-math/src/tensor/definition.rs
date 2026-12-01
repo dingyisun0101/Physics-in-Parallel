@@ -73,6 +73,12 @@ impl<D: Domain> Tensor<D> {
         }
         Ok(defined)
     }
+    /// Selects physical storage for this definition before initialization.
+    pub fn with_storage(self, storage: super::Storage) -> Result<Self> {
+        Ok(Self {
+            definition: self.definition.with_storage(storage)?,
+        })
+    }
     /// Borrows logical axes without binding representation or traversing values.
     pub fn axes(&self) -> &[Axis] {
         self.definition.axes()

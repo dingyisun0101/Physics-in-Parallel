@@ -49,6 +49,15 @@ impl CollectionBindings {
             ));
         }
         if requirements
+            .storage
+            .is_some_and(|storage| storage != metadata.storage)
+        {
+            return Err(Error::new(
+                ErrorKind::Representation,
+                "lookup cannot change the object's prepared storage",
+            ));
+        }
+        if requirements
             .integer_bounds
             .is_some_and(|required| metadata.integer_bounds != Some(required))
         {

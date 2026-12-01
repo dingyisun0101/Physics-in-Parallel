@@ -36,16 +36,21 @@ impl TensorObservation {
     pub fn integer_bounds(&self) -> Option<&crate::scalar::IntegerBounds> {
         self.metadata.integer_bounds.as_ref()
     }
+    /// Reports the immutable resident format of the observed object.
+    pub fn storage(&self) -> super::Storage {
+        self.metadata.storage
+    }
     /// Reports the actual numerical representation without converting values.
     pub fn representation_name(&self) -> &'static str {
         self.metadata.representation
     }
-    /// Reports owned host payload, separately from backend resident allocation.
+    /// Reports owned host payload, including any explicitly requested dense slice cache.
     pub fn byte_len(&self) -> usize {
         self.values.byte_len()
     }
     /// Borrows already observed native values only when their representation matches.
-    /// This checks the type once and never casts or copies elements.
+    /// Sparse observations materialize an independent dense host cache on first slice access.
+    /// This checks the type once and never casts numerical values.
     pub fn native_values<R: crate::scalar::Representation>(&self) -> Result<&[R]> {
         self.values.native_values::<R>()
     }
@@ -86,6 +91,10 @@ impl<D: Domain> TensorState<D> {
     #[cfg(feature = "algorithms")]
     pub(crate) fn bound_metadata(&self) -> &ObjectMetadata {
         &self.metadata
+    }
+    /// Reports the immutable resident format without reading numerical values.
+    pub fn storage(&self) -> super::Storage {
+        self.metadata.storage
     }
     /// Reports the representation fixed before initialization, without observation.
     pub fn representation_name(&self) -> &'static str {

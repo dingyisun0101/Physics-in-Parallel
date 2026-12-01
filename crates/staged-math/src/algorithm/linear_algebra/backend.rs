@@ -2,7 +2,7 @@
 mod triangular;
 use crate::preparation::{
     KernelElement as Element, kernel_failure as failure,
-    runtime::DenseStorage,
+    runtime::ResidentStorage,
     value::{ObjectMetadata, ResidentValue},
 };
 use crate::{
@@ -90,14 +90,14 @@ trait FactorPayload: Send + Sync {
         context: &KernelContext<'_>,
         piece: Piece,
         metadata: &ObjectMetadata,
-    ) -> staged_compute::Result<DenseStorage>;
+    ) -> staged_compute::Result<ResidentStorage>;
     fn solve(
         &self,
         context: &KernelContext<'_>,
         rhs: &ResidentValue,
         output: &ObjectMetadata,
         least_squares: bool,
-    ) -> staged_compute::Result<DenseStorage>;
+    ) -> staged_compute::Result<ResidentStorage>;
 }
 /// Factor components have mathematical names in the public layer.
 #[derive(Clone, Copy)]
@@ -156,6 +156,12 @@ fn matrix<R: Field>(
     context: &KernelContext<'_>,
     value: &ResidentValue,
 ) -> staged_compute::Result<DMatrix<R>> {
+    if value.metadata.storage != crate::object::Storage::Dense {
+        return Err(failure(Error::new(
+            ErrorKind::Unsupported,
+            "dense linear algebra requires an explicit independent copy into dense storage",
+        )));
+    }
     let rows = value.metadata.axes[0].len();
     let columns = value
         .metadata
@@ -513,9 +519,9 @@ fn publish<R: Field>(
     context: &KernelContext<'_>,
     output: &ObjectMetadata,
     matrix: DMatrix<R>,
-) -> staged_compute::Result<DenseStorage> {
+) -> staged_compute::Result<ResidentStorage> {
     finite(&matrix, "linear algebra result").map_err(failure)?;
-    DenseStorage::native::<R>(context, &output.axes, |values| {
+    ResidentStorage::native::<R>(context, &output.axes, |values| {
         for row in 0..matrix.nrows() {
             for column in 0..matrix.ncols() {
                 values.push(matrix[(row, column)]);
@@ -547,7 +553,7 @@ where
         context: &KernelContext<'_>,
         piece: Piece,
         output: &ObjectMetadata,
-    ) -> staged_compute::Result<DenseStorage> {
+    ) -> staged_compute::Result<ResidentStorage> {
         let data = context.host(&self.owner)?;
         let entries = crate::domain::validate_axes(&output.axes).map_err(failure)?;
         let bytes = entries
@@ -566,7 +572,7 @@ where
                     (Method::HermitianEigen, Piece::Eigenvalues)
                 )
             {
-                return DenseStorage::native::<R::RealField>(context, &output.axes, |_| Ok(()));
+                return ResidentStorage::native::<R::RealField>(context, &output.axes, |_| Ok(()));
             }
             return empty_component::<R>(
                 context,
@@ -601,7 +607,7 @@ where
             }
             (Factor::Svd(factor), Piece::SingularValues) => {
                 let values = factor.singular_values.clone();
-                return DenseStorage::native::<R::RealField>(context, &output.axes, |result| {
+                return ResidentStorage::native::<R::RealField>(context, &output.axes, |result| {
                     result.extend(values.iter().copied());
                     Ok(())
                 });
@@ -611,7 +617,7 @@ where
             (Factor::HermitianEigen(factor), Piece::Eigenvectors) => factor.eigenvectors.clone(),
             (Factor::HermitianEigen(factor), Piece::Eigenvalues) => {
                 let values = factor.eigenvalues.clone();
-                return DenseStorage::native::<R::RealField>(context, &output.axes, |result| {
+                return ResidentStorage::native::<R::RealField>(context, &output.axes, |result| {
                     result.extend(values.iter().copied());
                     Ok(())
                 });
@@ -633,7 +639,7 @@ where
         rhs: &ResidentValue,
         output: &ObjectMetadata,
         least_squares: bool,
-    ) -> staged_compute::Result<DenseStorage> {
+    ) -> staged_compute::Result<ResidentStorage> {
         let data = context.host(&self.owner)?;
         if matches!(data.factor, Factor::Empty(_)) {
             return empty_component::<R>(context, output, false);
@@ -765,6 +771,16 @@ impl crate::object::Primitive for SolvePrimitive {
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],
     ) -> Result<crate::object::PreparedPrimitive> {
+        if output.storage != crate::object::Storage::Dense
+            || inputs
+                .iter()
+                .any(|input| input.storage != crate::object::Storage::Dense)
+        {
+            return Err(Error::new(
+                ErrorKind::Unsupported,
+                "dense linear solve requires explicitly dense operands and result storage",
+            ));
+        }
         let metadata = FactorMetadata {
             source: inputs[0].clone(),
             method: self.method,
@@ -784,9 +800,9 @@ fn empty_component<R: Field>(
     context: &KernelContext<'_>,
     output: &ObjectMetadata,
     identity: bool,
-) -> staged_compute::Result<DenseStorage> {
+) -> staged_compute::Result<ResidentStorage> {
     let length = crate::domain::validate_axes(&output.axes).map_err(failure)?;
-    DenseStorage::native::<R>(context, &output.axes, |values| {
+    ResidentStorage::native::<R>(context, &output.axes, |values| {
         values.resize(length, R::parse_literal("0").map_err(failure)?);
         if identity {
             let n = output.axes[0].len();

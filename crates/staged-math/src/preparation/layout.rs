@@ -8,6 +8,9 @@ use crate::domain::ResolvedSelection;
 pub(super) struct Layout {
     /// Position of the first selected value in the owning allocation.
     base: usize,
+    /// Original physical coordinates permit sparse aliases to invert their mapping.
+    #[cfg(feature = "sparse")]
+    owner_lengths: Vec<usize>,
     /// Logical result lengths in declared order.
     lengths: Vec<usize>,
     /// Once-computed physical strides for those mathematical arguments.
@@ -41,6 +44,8 @@ impl Layout {
     pub(super) fn permuted(&self, order: &[usize]) -> Self {
         Self {
             base: self.base,
+            #[cfg(feature = "sparse")]
+            owner_lengths: self.owner_lengths.clone(),
             regions: self.regions.clone(),
             arguments: order.iter().map(|axis| self.arguments[*axis]).collect(),
             lengths: order.iter().map(|axis| self.lengths[*axis]).collect(),
@@ -55,6 +60,8 @@ impl Layout {
         if lengths.contains(&0) {
             return Self {
                 base: 0,
+                #[cfg(feature = "sparse")]
+                owner_lengths: lengths.clone(),
                 regions: lengths
                     .iter()
                     .map(|length| Positions::full(*length))
@@ -74,6 +81,8 @@ impl Layout {
         }
         Self {
             base: 0,
+            #[cfg(feature = "sparse")]
+            owner_lengths: lengths.clone(),
             regions: lengths
                 .iter()
                 .map(|length| Positions::full(*length))
@@ -168,6 +177,8 @@ impl Layout {
         }
         Self {
             base,
+            #[cfg(feature = "sparse")]
+            owner_lengths: self.owner_lengths.clone(),
             regions,
             arguments,
             lengths: selection.axes.iter().map(Axis::len).collect(),
@@ -200,6 +211,40 @@ impl Layout {
                 .iter()
                 .zip(&other.regions)
                 .all(|(a, b)| a.overlaps(b))
+    }
+    /// Inverts a regular alias without enumerating its logical entries.
+    #[cfg(all(feature = "sparse", feature = "cpu"))]
+    pub(super) fn ordinal(&self, mut position: usize) -> Option<usize> {
+        if self.length == 0 {
+            return None;
+        }
+        let mut result = 0usize;
+        for original in (0..self.owner_lengths.len()).rev() {
+            let coordinate = position % self.owner_lengths[original];
+            position /= self.owner_lengths[original];
+            let region = &self.regions[original];
+            if !region.contains_position(coordinate) {
+                return None;
+            }
+            if let Some(logical) = self
+                .arguments
+                .iter()
+                .position(|argument| *argument == original)
+            {
+                let distance = if region.reversed {
+                    region.first - coordinate
+                } else {
+                    coordinate - region.first
+                };
+                let component = if region.length <= 1 {
+                    0
+                } else {
+                    distance / region.step
+                };
+                result += component * self.lengths[logical + 1..].iter().product::<usize>();
+            }
+        }
+        (position == 0).then_some(result)
     }
     /// Tests whether one logical output entry is subject to an overlapping alias bound.
     pub(super) fn entry_is_within(&self, mut ordinal: usize, other: &Self) -> bool {

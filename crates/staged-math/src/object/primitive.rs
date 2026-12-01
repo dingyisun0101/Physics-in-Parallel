@@ -1,6 +1,6 @@
 use crate::{
     Result,
-    preparation::runtime::DenseStorage,
+    preparation::runtime::ResidentStorage,
     preparation::{
         CapturedObject,
         value::{ObjectMetadata, ResidentValue},
@@ -27,6 +27,10 @@ pub(crate) trait Primitive: Send + Sync + std::fmt::Debug {
     fn name(&self) -> &'static str;
     /// Equality or component-width requirements, distinct from data dependencies.
     fn binding(&self) -> BindingRelation;
+    /// New mathematical results default to dense storage unless their family preserves its receiver.
+    fn storage(&self) -> super::StorageRule {
+        super::StorageRule::Fixed(super::Storage::Dense)
+    }
     /// Derives complete lifetime bounds when the operation can prove them.
     fn integer_bounds(
         &self,
@@ -59,7 +63,7 @@ pub(crate) type PreparedPrimitive = Box<
     dyn Fn(
             &staged_compute::KernelContext<'_>,
             &[&ResidentValue],
-        ) -> staged_compute::Result<DenseStorage>
+        ) -> staged_compute::Result<ResidentStorage>
         + Send
         + Sync,
 >;

@@ -186,3 +186,12 @@ impl<D: Domain> MatrixUpdate<D> {
         })
     }
 }
+
+crate::object::host_mappings!(
+    Matrix,
+    MatrixState,
+    MatrixUpdate,
+    entrywise_mapping,
+    binary_entrywise_mapping,
+    tensor
+);
