@@ -24,13 +24,21 @@ pub(super) trait Real:
 {
     /// Decodes one native value without an alignment assumption.
     fn decode(bytes: &[u8]) -> Self;
+    /// Encodes one native value without a cast or an alignment assumption.
+    fn encode(self, bytes: &mut [u8]);
 }
 impl Real for f32 {
+    fn encode(self, bytes: &mut [u8]) {
+        bytes.copy_from_slice(&self.to_ne_bytes());
+    }
     fn decode(bytes: &[u8]) -> Self {
         Self::from_ne_bytes(bytes.try_into().unwrap())
     }
 }
 impl Real for f64 {
+    fn encode(self, bytes: &mut [u8]) {
+        bytes.copy_from_slice(&self.to_ne_bytes());
+    }
     fn decode(bytes: &[u8]) -> Self {
         Self::from_ne_bytes(bytes.try_into().unwrap())
     }
@@ -46,6 +54,46 @@ struct GpuValue<R: Real> {
     representation: PhantomData<R>,
 }
 impl<R: Real> Payload for GpuValue<R> {
+    fn len(&self) -> usize {
+        self.layout.len()
+    }
+    #[cfg(feature = "tensor")]
+    fn selected(
+        &self,
+        axes: &[crate::domain::Axis],
+        selection: &crate::domain::ResolvedSelection,
+    ) -> Box<dyn Payload> {
+        Box::new(Self {
+            owner: self.owner.clone(),
+            layout: Arc::new(self.layout.selected(axes, selection)),
+            representation: PhantomData,
+        })
+    }
+    #[cfg(feature = "tensor")]
+    fn permuted(&self, order: &[usize]) -> Box<dyn Payload> {
+        Box::new(Self {
+            owner: self.owner.clone(),
+            layout: Arc::new(self.layout.permuted(order)),
+            representation: PhantomData,
+        })
+    }
+    fn write(
+        &self,
+        context: &KernelContext<'_>,
+        values: &NativeSnapshot,
+    ) -> staged_compute::Result<()> {
+        self.write_layout(context, &self.layout, values)
+    }
+    #[cfg(feature = "tensor")]
+    fn write_selection(
+        &self,
+        context: &KernelContext<'_>,
+        axes: &[crate::domain::Axis],
+        selection: &crate::domain::ResolvedSelection,
+        values: &NativeSnapshot,
+    ) -> staged_compute::Result<()> {
+        self.write_layout(context, &self.layout.selected(axes, selection), values)
+    }
     fn buffers(&self) -> Vec<Buffer> {
         vec![self.owner.clone()]
     }
@@ -63,6 +111,36 @@ impl<R: Real> Payload for GpuValue<R> {
     }
 }
 impl<R: Real> GpuValue<R> {
+    /// Publishes one coherent overwrite only after the complete edit is valid.
+    fn write_layout(
+        &self,
+        context: &KernelContext<'_>,
+        layout: &Layout,
+        values: &NativeSnapshot,
+    ) -> staged_compute::Result<()> {
+        let source = values
+            .native_values::<R>()
+            .map_err(|error| staged_compute::Error::caused_by(Phase::Execution, error))?;
+        if source.len() != layout.len() {
+            return Err(staged_compute::Error::new(
+                Phase::Execution,
+                "write cardinality differs from destination",
+            ));
+        }
+        if layout.len() == 0 {
+            return Ok(());
+        }
+        let width = size_of::<R>();
+        let start = (0..layout.len()).map(|i| layout.position(i)).min().unwrap();
+        let end = (0..layout.len()).map(|i| layout.position(i)).max().unwrap() + 1;
+        context.edit_range(&self.owner, start * width..end * width, |bytes| {
+            for (entry, value) in source.iter().enumerate() {
+                let offset = (layout.position(entry) - start) * width;
+                value.encode(&mut bytes[offset..offset + width]);
+            }
+            Ok(())
+        })
+    }
     /// Reads the selected enclosing byte span and gathers independent values.
     fn snapshot_layout(
         &self,
@@ -78,8 +156,15 @@ impl<R: Real> GpuValue<R> {
             let bytes = context.read_range(&self.owner, range.start * width..range.end * width)?;
             values.extend(bytes.chunks_exact(width).map(R::decode));
         } else if layout.len() != 0 {
-            let start = layout.position(0);
-            let end = layout.position(layout.len() - 1) + 1;
+            let start = (0..layout.len())
+                .map(|entry| layout.position(entry))
+                .min()
+                .unwrap();
+            let end = (0..layout.len())
+                .map(|entry| layout.position(entry))
+                .max()
+                .unwrap()
+                + 1;
             let width = size_of::<R>();
             let bytes = context.read_range(&self.owner, start * width..end * width)?;
             for entry in 0..layout.len() {
@@ -310,6 +395,7 @@ fn evaluate<R: Real>(
                 values: source,
                 facts,
             } => {
+                let source = source.get().map_err(numerical)?;
                 facts
                     .get_or_init(|| {
                         let mut bounds = None;

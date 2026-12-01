@@ -1,8 +1,13 @@
+mod consuming;
+mod operations;
 use crate::domain::{Axis, ResolvedSelection, Selection};
 use crate::preparation::value::{NativeSnapshot, ObjectMetadata, ResidentValue};
 use crate::{Error, ErrorKind, Result, domain::Domain};
 use staged_compute::{Instance, KernelContext};
-use std::{marker::PhantomData, sync::Arc};
+use std::{
+    marker::PhantomData,
+    sync::{Arc, RwLock, RwLockReadGuard, RwLockWriteGuard},
+};
 
 /// Independent host observation retaining logical indices and representation.
 #[derive(Debug)]
@@ -42,7 +47,7 @@ impl TensorObservation {
 /// Memory accounting and admission follow compute's initialization lifecycle.
 pub struct TensorState<D: Domain> {
     /// Compute owns resources, numerical buffers and initialization lifetime.
-    pub(in crate::tensor) instance: Instance<ResidentValue>,
+    pub(in crate::tensor) instance: RwLock<Instance<ResidentValue>>,
     /// Metadata is available without observing or transferring numerical values.
     pub(in crate::tensor) metadata: ObjectMetadata,
     /// Mathematical domain is independent of the bound physical representation.
@@ -68,6 +73,11 @@ pub struct ReadyTensorViewMut<'a, D: Domain> {
 }
 
 impl<D: Domain> TensorState<D> {
+    /// Borrows immutable kernel metadata without exposing mutable storage or frontend fields.
+    #[cfg(feature = "algorithms")]
+    pub(crate) fn bound_metadata(&self) -> &ObjectMetadata {
+        &self.metadata
+    }
     /// Reports the representation fixed before initialization, without observation.
     pub fn representation_name(&self) -> &'static str {
         self.metadata.representation
@@ -82,7 +92,7 @@ impl<D: Domain> TensorState<D> {
     }
     /// Makes an independent observation through compute-managed readback.
     pub fn observe(&self) -> Result<TensorObservation> {
-        self.instance
+        self.instance()?
             .observe()
             .map(|observed| TensorObservation {
                 metadata: observed.metadata,
@@ -146,18 +156,17 @@ impl<D: Domain> crate::execution::object::Sealed for crate::tensor::Tensor<D> {
     fn object_requirements(&self) -> crate::preparation::ObjectRequirements {
         crate::preparation::ObjectRequirements::of(&self.definition)
     }
-}
-impl<D: Domain> crate::execution::MathematicalObject for crate::tensor::Tensor<D> {
-    type Observation = TensorObservation;
-
     fn from_observation(
         observed: crate::preparation::value::NativeObservation,
-    ) -> Self::Observation {
+    ) -> <Self as crate::execution::MathematicalObject>::Observation {
         TensorObservation {
             metadata: observed.metadata,
             values: observed.values,
         }
     }
+}
+impl<D: Domain> crate::execution::MathematicalObject for crate::tensor::Tensor<D> {
+    type Observation = TensorObservation;
 }
 impl<D: Domain> ReadyTensorView<'_, D> {
     /// Copies only this region into an independent host observation.
@@ -210,10 +219,61 @@ impl staged_compute::Observation<ResidentValue> for SelectedObservation<'_> {
 }
 
 impl<D: Domain> TensorState<D> {
+    /// Shares immutable operands without imposing an acquisition order between owners.
+    pub(crate) fn instance(&self) -> Result<RwLockReadGuard<'_, Instance<ResidentValue>>> {
+        self.instance
+            .read()
+            .map_err(|_| Error::new(ErrorKind::Execution, "tensor access lock was poisoned"))
+    }
+    /// Serializes edits while exclusive public capabilities protect logical regions.
+    fn instance_mut(&self) -> Result<RwLockWriteGuard<'_, Instance<ResidentValue>>> {
+        self.instance
+            .write()
+            .map_err(|_| Error::new(ErrorKind::Execution, "tensor access lock was poisoned"))
+    }
+    /// Overwrites all entries transactionally after dtype, shape and value checks.
+    pub fn write_native_values<R: crate::scalar::Representation<Domain = D>>(
+        &mut self,
+        values: &[R],
+    ) -> Result<()> {
+        self.instance_mut()?
+            .edit_with(crate::preparation::WriteNative::full(values))
+            .map_err(crate::preparation::execution_error)
+    }
+    /// Borrows the same admitted environment through a cheap shared context handle.
+    pub fn execution_context(&self) -> Result<crate::execution::ExecutionContext> {
+        Ok(self.instance()?.execution_context().clone())
+    }
     /// Reuses compute's observation scope, returning an independent selected copy.
     fn observe_selection(&self, selection: &ResolvedSelection) -> Result<TensorObservation> {
-        self.instance
+        self.instance()?
             .observe_with(SelectedObservation(selection))
             .map_err(|error| Error::new(ErrorKind::Execution, error.to_string()))
+    }
+}
+
+impl<D: Domain> ReadyTensorViewMut<'_, D> {
+    /// Writes only this injective region; any validation failure leaves it unchanged.
+    pub fn write_native_values<R: crate::scalar::Representation<Domain = D>>(
+        &mut self,
+        values: &[R],
+    ) -> Result<()> {
+        self.owner
+            .instance_mut()?
+            .edit_with(crate::preparation::WriteNative::selected(
+                values,
+                &self.selection,
+            ))
+            .map_err(crate::preparation::execution_error)
+    }
+}
+
+impl<D: crate::domain::Domain, Destination> crate::WriteResultTo<Destination> for TensorState<D> {
+    type Writer = crate::ResultWriter<Self, Destination>;
+    fn write_result_to(self, destination: Destination) -> Self::Writer {
+        crate::ResultWriter {
+            source: self,
+            destination,
+        }
     }
 }

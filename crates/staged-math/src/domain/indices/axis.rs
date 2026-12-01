@@ -152,6 +152,10 @@ impl Axis {
             indices,
         })
     }
+    /// Copies this index set under a different local axis name; labels and order are unchanged.
+    pub fn renamed(&self, name: &str) -> Result<Self> {
+        Self::new(name, self.indices.clone())
+    }
     /// Borrows the selection name; names never trigger automatic alignment.
     pub fn name(&self) -> &str {
         &self.name

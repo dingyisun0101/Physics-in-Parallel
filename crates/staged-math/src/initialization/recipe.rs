@@ -11,6 +11,9 @@ pub struct Initializer<D: Domain> {
 /// Built-in initialization meanings lowered after representation binding.
 #[derive(Clone, Debug)]
 pub(crate) enum InitializerKind<D: Domain> {
+    /// Mathematical identity on two equal logical index sets.
+    #[cfg(feature = "tensor")]
+    IdentityMatrix,
     /// Additive identity of the selected mathematical domain.
     Zero(PhantomData<D>),
     /// Multiplicative identity of the selected mathematical domain.
@@ -30,6 +33,21 @@ impl<D: Domain> Initializer<D> {
         use crate::object::{ObjectDefinition, ObjectExpression};
         self.validate_length(crate::domain::validate_axes(&axes)?)?;
         let expression = match self.kind {
+            #[cfg(feature = "tensor")]
+            InitializerKind::IdentityMatrix => {
+                if axes.len() != 2 || axes[0].index_set() != axes[1].index_set() {
+                    return Err(crate::Error::new(
+                        crate::ErrorKind::Indices,
+                        "identity matrix requires identical row and column index sets",
+                    ));
+                }
+                return ObjectDefinition::primitive(
+                    axes,
+                    Vec::new(),
+                    crate::preparation::IdentityMatrix,
+                );
+            }
+
             InitializerKind::Zero(_) => ObjectExpression::Literal(std::sync::Arc::from("0")),
             InitializerKind::One(_) => ObjectExpression::Literal(std::sync::Arc::from("1")),
             InitializerKind::Constant(scalar) => ObjectExpression::Broadcast(scalar.definition),
@@ -69,5 +87,13 @@ pub fn ones<D: Domain>() -> Initializer<D> {
 pub fn constant<D: Domain>(value: Scalar<D>) -> Initializer<D> {
     Initializer {
         kind: InitializerKind::Constant(value),
+    }
+}
+
+/// Describes the identity operator on equal row/column index sets; no values are filled now.
+#[cfg(feature = "tensor")]
+pub fn identity_matrix<D: crate::domain::NumericDomain>() -> Initializer<D> {
+    Initializer {
+        kind: InitializerKind::IdentityMatrix,
     }
 }

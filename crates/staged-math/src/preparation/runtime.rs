@@ -10,14 +10,14 @@ use super::{
 use crate::domain::{Axis, ResolvedSelection};
 use crate::scalar::ComplexValue;
 use staged_compute::{HostAllocation, KernelContext, Phase};
-use std::sync::Arc;
+use std::sync::{Arc, RwLock, RwLockReadGuard};
 
 /// One launch's owned native array and its regular logical view.
-struct NativeValue<R: Element> {
+pub(super) struct NativeValue<R: Element> {
     /// Allocation/admission shared only by explicit views within this launch.
-    owner: Arc<HostAllocation<Vec<R>>>,
+    pub(super) owner: Arc<HostAllocation<RwLock<Vec<R>>>>,
     /// Root or view addressing selected before numerical loops.
-    layout: Arc<Layout>,
+    pub(super) layout: Arc<Layout>,
     /// Initialization-local range; a view may conservatively inherit its owner.
     bounds: Option<R::Bounds>,
 }
@@ -29,6 +29,184 @@ pub(crate) struct DenseStorage {
 }
 
 impl DenseStorage {
+    /// Erases a typed numerical owner after its own kernel has completed validation.
+    pub(crate) fn native<R: Element>(
+        context: &KernelContext<'_>,
+        axes: &[crate::domain::Axis],
+        fill: impl FnOnce(&mut Vec<R>) -> staged_compute::Result<()>,
+    ) -> staged_compute::Result<Self> {
+        let layout = Arc::new(Layout::dense(axes));
+        let owner = allocate(context, layout.len(), fill)?;
+        Ok(Self {
+            payload: Box::new(NativeValue::<R> {
+                owner,
+                layout,
+                bounds: None,
+            }),
+        })
+    }
+    /// Obtains a typed CPU borrow or coherent temporary readback outside loops.
+    pub(crate) fn read<R: Element>(
+        &self,
+        context: &KernelContext<'_>,
+    ) -> staged_compute::Result<ReadValues<'_, R>> {
+        let any: &dyn std::any::Any = self.payload.as_ref();
+        if let Some(native) = any.downcast_ref::<NativeValue<R>>() {
+            return Ok(ReadValues {
+                data: ReadData::Borrowed(read_values(context, &native.owner)?),
+                layout: Some(&native.layout),
+            });
+        }
+        #[cfg(feature = "cpu")]
+        let reservation = context.allocate_host(
+            self.payload
+                .len()
+                .checked_mul(std::mem::size_of::<R>())
+                .ok_or_else(|| {
+                    staged_compute::Error::new(
+                        Phase::Resource,
+                        "CPU readback workspace size overflow",
+                    )
+                })?,
+            || Ok(()),
+        )?;
+        let values = self
+            .snapshot(context)?
+            .into_values::<R>()
+            .map_err(numerical_error)?;
+        Ok(ReadValues {
+            data: ReadData::Owned {
+                values,
+                #[cfg(feature = "cpu")]
+                _reservation: reservation,
+            },
+            layout: None,
+        })
+    }
+    /// Makes a metadata-only alias of an already validated selection.
+    #[cfg(feature = "tensor")]
+    pub(super) fn selected(&self, axes: &[Axis], selection: &ResolvedSelection) -> Self {
+        Self {
+            payload: self.payload.selected(axes, selection),
+        }
+    }
+    /// Makes a metadata-only axis permutation over the same coherent allocation.
+    #[cfg(feature = "tensor")]
+    pub(super) fn permuted(&self, order: &[usize]) -> Self {
+        Self {
+            payload: self.payload.permuted(order),
+        }
+    }
+    /// Commits already validated values without changing the allocation's binding.
+    #[cfg(feature = "cpu")]
+    pub(crate) fn write(
+        &self,
+        context: &KernelContext<'_>,
+        values: &NativeSnapshot,
+    ) -> staged_compute::Result<()> {
+        self.payload.write(context, values)
+    }
+    /// Commits a checked selected write through the same alias owner.
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    pub(crate) fn write_selection(
+        &self,
+        context: &KernelContext<'_>,
+        axes: &[Axis],
+        selection: &ResolvedSelection,
+        values: &NativeSnapshot,
+    ) -> staged_compute::Result<()> {
+        self.payload
+            .write_selection(context, axes, selection, values)
+    }
+    /// Copies a completed independent result into an existing fixed binding.
+    /// All lifetime checks precede the first write; CPU inputs remain borrowed.
+    #[cfg(feature = "cpu")]
+    pub(crate) fn copy_into(
+        &self,
+        context: &KernelContext<'_>,
+        destination: &Self,
+        metadata: &ObjectMetadata,
+    ) -> staged_compute::Result<()> {
+        fn typed<R: Element>(
+            source: &DenseStorage,
+            context: &KernelContext<'_>,
+            destination: &DenseStorage,
+            metadata: &ObjectMetadata,
+        ) -> staged_compute::Result<()> {
+            let values = source.read::<R>(context)?;
+            for entry in 0..values.len() {
+                let value = values.get(entry);
+                value.validate().map_err(numerical_error)?;
+                if let Some(bounds) = metadata.integer_bounds
+                    && !value.satisfies(&bounds)
+                {
+                    return Err(numerical_error(crate::Error::new(
+                        crate::ErrorKind::Domain,
+                        "result violates destination lifetime bounds",
+                    )));
+                }
+            }
+            let any: &dyn std::any::Any = destination.payload.as_ref();
+            if let Some(target) = any.downcast_ref::<NativeValue<R>>() {
+                if target.layout.len() != values.len() {
+                    return Err(numerical_error(crate::Error::new(
+                        crate::ErrorKind::Indices,
+                        "result cardinality differs from destination",
+                    )));
+                }
+                let mut output = context.host(&target.owner)?.write().map_err(|_| {
+                    staged_compute::Error::new(
+                        Phase::Execution,
+                        "destination allocation lock was poisoned",
+                    )
+                })?;
+                for entry in 0..values.len() {
+                    output[target.layout.position(entry)] = values.get(entry);
+                }
+                return Ok(());
+            }
+            drop(values);
+            let _workspace = context.allocate_host(
+                source
+                    .payload
+                    .len()
+                    .checked_mul(std::mem::size_of::<R>())
+                    .ok_or_else(|| {
+                        staged_compute::Error::new(
+                            Phase::Resource,
+                            "writeback workspace size overflow",
+                        )
+                    })?,
+                || Ok(()),
+            )?;
+            let snapshot = source.snapshot(context)?;
+            destination.write(context, &snapshot)
+        }
+        macro_rules! select{($($r:ty),*)=>{$(if metadata.representation==std::any::type_name::<$r>(){return typed::<$r>(self,context,destination,metadata);})*};}
+        select!(
+            i8,
+            i16,
+            i32,
+            i64,
+            i128,
+            isize,
+            u8,
+            u16,
+            u32,
+            u64,
+            u128,
+            usize,
+            f32,
+            f64,
+            ComplexValue<f32>,
+            ComplexValue<f64>,
+            bool
+        );
+        Err(numerical_error(crate::Error::new(
+            crate::ErrorKind::Representation,
+            "unregistered destination representation",
+        )))
+    }
     /// Erases one typed backend owner, retaining no per-entry dynamic dispatch.
     #[cfg(feature = "cuda")]
     pub(super) fn from_payload(payload: impl Payload + 'static) -> Self {
@@ -59,7 +237,32 @@ impl DenseStorage {
 }
 
 /// Erases only the container owner, never an individual numerical value.
-pub(super) trait Payload: Send + Sync {
+pub(super) trait Payload: std::any::Any + Send + Sync {
+    /// Logical cardinality for transient readback admission, independent of owner size.
+    #[cfg(feature = "cpu")]
+    fn len(&self) -> usize;
+    /// Clones a selected alias while preserving its authoritative allocation.
+    #[cfg(feature = "tensor")]
+    fn selected(&self, axes: &[Axis], selection: &ResolvedSelection) -> Box<dyn Payload>;
+    /// Clones a permuted alias while preserving numerical representation.
+    #[cfg(feature = "tensor")]
+    fn permuted(&self, order: &[usize]) -> Box<dyn Payload>;
+    /// Writes a complete logical region after numerical validation.
+    #[cfg(feature = "cpu")]
+    fn write(
+        &self,
+        context: &KernelContext<'_>,
+        values: &NativeSnapshot,
+    ) -> staged_compute::Result<()>;
+    /// Writes a regular selected region, preserving all unselected entries.
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    fn write_selection(
+        &self,
+        context: &KernelContext<'_>,
+        axes: &[Axis],
+        selection: &ResolvedSelection,
+        values: &NativeSnapshot,
+    ) -> staged_compute::Result<()>;
     /// Resident backend allocations; native CPU storage has no opaque buffers.
     fn buffers(&self) -> Vec<staged_compute::Buffer> {
         Vec::new()
@@ -80,6 +283,44 @@ impl<R: Element> Payload for NativeValue<R>
 where
     R::Bounds: Send + Sync,
 {
+    #[cfg(feature = "cpu")]
+    fn len(&self) -> usize {
+        self.layout.len()
+    }
+    #[cfg(feature = "tensor")]
+    fn selected(&self, axes: &[Axis], selection: &ResolvedSelection) -> Box<dyn Payload> {
+        Box::new(Self {
+            owner: Arc::clone(&self.owner),
+            layout: Arc::new(self.layout.selected(axes, selection)),
+            bounds: None,
+        })
+    }
+    #[cfg(feature = "tensor")]
+    fn permuted(&self, order: &[usize]) -> Box<dyn Payload> {
+        Box::new(Self {
+            owner: Arc::clone(&self.owner),
+            layout: Arc::new(self.layout.permuted(order)),
+            bounds: None,
+        })
+    }
+    #[cfg(feature = "cpu")]
+    fn write(
+        &self,
+        context: &KernelContext<'_>,
+        values: &NativeSnapshot,
+    ) -> staged_compute::Result<()> {
+        self.write_layout(context, &self.layout, values)
+    }
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    fn write_selection(
+        &self,
+        context: &KernelContext<'_>,
+        axes: &[Axis],
+        selection: &ResolvedSelection,
+        values: &NativeSnapshot,
+    ) -> staged_compute::Result<()> {
+        self.write_layout(context, &self.layout.selected(axes, selection), values)
+    }
     fn snapshot(&self, context: &KernelContext<'_>) -> staged_compute::Result<NativeSnapshot> {
         self.snapshot_layout(context, &self.layout)
     }
@@ -95,13 +336,43 @@ where
 }
 
 impl<R: Element> NativeValue<R> {
+    /// Checks the complete destination before acquiring its exclusive data guard.
+    #[cfg(feature = "cpu")]
+    fn write_layout(
+        &self,
+        context: &KernelContext<'_>,
+        layout: &Layout,
+        values: &NativeSnapshot,
+    ) -> staged_compute::Result<()> {
+        let source = values.native_values::<R>().map_err(numerical_error)?;
+        if source.len() != layout.len() {
+            return Err(numerical_error(crate::Error::new(
+                crate::ErrorKind::Indices,
+                "write cardinality differs from destination",
+            )));
+        }
+        let mut destination = context.host(&self.owner)?.write().map_err(|_| {
+            staged_compute::Error::new(
+                Phase::Execution,
+                "native storage lock was poisoned by a failed write",
+            )
+        })?;
+        if let Some(range) = layout.contiguous_range() {
+            destination[range].copy_from_slice(source);
+        } else {
+            for (entry, value) in source.iter().enumerate() {
+                destination[layout.position(entry)] = *value;
+            }
+        }
+        Ok(())
+    }
     /// Copies the requested logical mapping; no alias escapes observation.
     fn snapshot_layout(
         &self,
         context: &KernelContext<'_>,
         layout: &Layout,
     ) -> staged_compute::Result<NativeSnapshot> {
-        let values = context.host(&self.owner)?;
+        let values = read_values(context, &self.owner)?;
         let mut snapshot = empty_buffer(layout.len(), Phase::Observation)?;
         if let Some(range) = layout.contiguous_range() {
             snapshot.extend_from_slice(&values[range]);
@@ -179,7 +450,7 @@ fn allocate<R>(
     context: &KernelContext<'_>,
     length: usize,
     fill: impl FnOnce(&mut Vec<R>) -> staged_compute::Result<()>,
-) -> staged_compute::Result<Arc<HostAllocation<Vec<R>>>> {
+) -> staged_compute::Result<Arc<HostAllocation<RwLock<Vec<R>>>>> {
     let bytes = length
         .checked_mul(std::mem::size_of::<R>())
         .ok_or_else(|| {
@@ -190,7 +461,13 @@ fn allocate<R>(
         Ok(Arc::new(context.allocate_host(bytes, || {
             let mut values = empty_buffer(length, Phase::Resource)?;
             fill(&mut values)?;
-            Ok(values)
+            if values.len() != length {
+                return Err(staged_compute::Error::new(
+                    Phase::Execution,
+                    "native kernel produced a payload with the wrong logical cardinality",
+                ));
+            }
+            Ok(RwLock::new(values))
         })?))
     }
     #[cfg(not(feature = "cpu"))]
@@ -242,6 +519,7 @@ where
                 values: source,
                 facts,
             } => {
+                let source = source.get().map_err(numerical_error)?;
                 // The source is immutable and R/policy are fixed for this plan.
                 // Cache facts, never a mutable resident allocation or resource lease.
                 let bounds = facts
@@ -283,8 +561,8 @@ where
                 let right = values[*right]
                     .as_ref()
                     .expect("compiled operand is still live");
-                let left_values = context.host(&left.owner)?;
-                let right_values = context.host(&right.owner)?;
+                let left_values = read_values(context, &left.owner)?;
+                let right_values = read_values(context, &right.owner)?;
                 let contiguous = left
                     .layout
                     .contiguous_range()
@@ -361,7 +639,7 @@ where
                 let source = values[*source]
                     .as_ref()
                     .expect("compiled scalar source is live");
-                let source_values = context.host(&source.owner)?;
+                let source_values = read_values(context, &source.owner)?;
                 let constant = source_values[source.layout.position(0)];
                 NativeValue {
                     owner: allocate(context, length, |output| {
@@ -378,7 +656,7 @@ where
                 let source = values[*source]
                     .as_ref()
                     .expect("compiled reduction source is live");
-                let entries = context.host(&source.owner)?;
+                let entries = read_values(context, &source.owner)?;
                 let zero = R::parse_literal("0").map_err(numerical_error)?;
                 let mut sum = zero;
                 let integer_proof = source.bounds.and_then(|bounds| {
@@ -447,7 +725,7 @@ where
         {
             // Inconclusive enclosing intervals require checking actual entries.
             // Initialization facts never authorize unchecked future writes.
-            let entries = context.host(&value.owner)?;
+            let entries = read_values(context, &value.owner)?;
             if let Some(entry) = (0..value.layout.len())
                 .find(|entry| !entries[value.layout.position(*entry)].satisfies(&requirement))
             {
@@ -575,4 +853,57 @@ fn compiled_component<R: Element>(
             })
             .collect()
     }))
+}
+
+/// Locks one admitted native allocation outside numerical loops.
+pub(super) fn read_values<'a, R>(
+    context: &KernelContext<'_>,
+    owner: &'a HostAllocation<RwLock<Vec<R>>>,
+) -> staged_compute::Result<RwLockReadGuard<'a, Vec<R>>> {
+    context.host(owner)?.read().map_err(|_| {
+        staged_compute::Error::new(
+            Phase::Execution,
+            "native storage lock was poisoned by a failed write",
+        )
+    })
+}
+
+/// A CPU kernel sees concrete slices and a prepared address mapping.
+pub(crate) struct ReadValues<'a, R: Element> {
+    data: ReadData<'a, R>,
+    layout: Option<&'a Layout>,
+}
+enum ReadData<'a, R> {
+    Borrowed(RwLockReadGuard<'a, Vec<R>>),
+    Owned {
+        values: Vec<R>,
+        #[cfg(feature = "cpu")]
+        _reservation: HostAllocation<()>,
+    },
+}
+impl<R: Element> ReadValues<'_, R> {
+    /// Logical element count, independent of a larger aliased allocation.
+    pub(crate) fn len(&self) -> usize {
+        self.layout.map_or(self.values().len(), Layout::len)
+    }
+    /// Borrows concrete native data; no numerical conversion occurs.
+    fn values(&self) -> &[R] {
+        match &self.data {
+            ReadData::Borrowed(values) => values,
+            ReadData::Owned { values, .. } => values,
+        }
+    }
+    /// Reads one checked logical ordinal using prepared strides only.
+    pub(crate) fn get(&self, ordinal: usize) -> R {
+        self.values()[self
+            .layout
+            .map_or(ordinal, |layout| layout.position(ordinal))]
+    }
+    /// Exposes a contiguous slice when packing is unnecessary.
+    pub(crate) fn contiguous(&self) -> Option<&[R]> {
+        match self.layout {
+            Some(layout) => layout.contiguous_range().map(|range| &self.values()[range]),
+            None => Some(self.values()),
+        }
+    }
 }

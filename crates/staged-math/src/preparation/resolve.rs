@@ -169,10 +169,25 @@ pub(super) fn derive_integer_bounds(instructions: &mut [Instruction]) {
                     })
                 });
         }
+        if let InstructionKind::Primitive(operation, inputs) = &instructions[index].kind {
+            let derived = operation.intermediate_integer_bounds(
+                &inputs
+                    .iter()
+                    .map(|source| instructions[*source].integer_bounds)
+                    .collect::<Vec<_>>(),
+            );
+            instructions[index].intermediate_integer_bounds = derived;
+        }
         if instructions[index].integer_bounds.is_some() {
             continue;
         }
         instructions[index].integer_bounds = match instructions[index].kind {
+            InstructionKind::Primitive(ref operation, ref inputs) => operation.integer_bounds(
+                &inputs
+                    .iter()
+                    .map(|source| instructions[*source].integer_bounds)
+                    .collect::<Vec<_>>(),
+            ),
             InstructionKind::Addition(left, right) => instructions[left]
                 .integer_bounds
                 .zip(instructions[right].integer_bounds)

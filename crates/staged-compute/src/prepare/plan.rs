@@ -87,7 +87,7 @@ pub(crate) struct Graph {
     /// Backend and resource lifetime owner.
     pub(crate) context: ExecutionContext,
     /// Immutable representation/configuration resolutions.
-    bindings: Bindings,
+    pub(crate) bindings: Bindings,
     /// Stable dependency order; graph interpretation is confined to initialization.
     nodes: Vec<PlannedNode>,
 }

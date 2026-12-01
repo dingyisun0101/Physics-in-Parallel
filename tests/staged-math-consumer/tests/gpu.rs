@@ -163,3 +163,121 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
     check!(f32);
     check!(f64);
 }
+
+#[test]
+#[ignore = "requires real CUDA; run explicit GPU qualification"]
+fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
+    use staged_math::{ErrorKind, ThisObject};
+    let context = ExecutionContext::builder()
+        .mode(ExecutionMode::Mixed)
+        .require_gpu()
+        .build()
+        .unwrap();
+    macro_rules! check {
+        ($native:ty) => {{
+            let initial = Matrix::<Real>::from_initializer(
+                Axis::with_length("row", 2).unwrap(),
+                Axis::with_length("column", 4_194_304).unwrap(),
+                initialization::constant(real!(0.25).with_representation::<$native>().unwrap()),
+            )
+            .unwrap();
+            let mut calculation = initial.clone();
+            for _ in 0..96 {
+                calculation = (&calculation)
+                    .write_result_to(NewObject)
+                    .tensor_addition(&initial)
+                    .unwrap();
+            }
+            let prepared = calculation.prepare(&context).unwrap();
+            assert_eq!(
+                prepared.binding_report().placements[0].target,
+                ExecutionTarget::Gpu
+            );
+            let mut state = prepared.initialize().unwrap();
+            let selected = Selection::new()
+                .fix_index("row", 1)
+                .unwrap()
+                .select_range("column", 2..=3)
+                .unwrap();
+            state
+                .view_mut(selected.clone())
+                .unwrap()
+                .write_native_values(&[3 as $native, 4 as $native])
+                .unwrap();
+            assert_eq!(
+                state
+                    .view(selected.clone())
+                    .unwrap()
+                    .observe()
+                    .unwrap()
+                    .native_values::<$native>()
+                    .unwrap(),
+                &[3 as $native, 4 as $native]
+            );
+            assert_eq!(
+                state
+                    .view_mut(selected.clone())
+                    .unwrap()
+                    .write_native_values(&[<$native>::NAN, 0 as $native])
+                    .err()
+                    .unwrap()
+                    .kind(),
+                ErrorKind::NonFinite
+            );
+            assert_eq!(
+                state
+                    .view(selected.clone())
+                    .unwrap()
+                    .observe()
+                    .unwrap()
+                    .native_values::<$native>()
+                    .unwrap(),
+                &[3 as $native, 4 as $native]
+            );
+            let first = Selection::new()
+                .fix_index("row", 1)
+                .unwrap()
+                .fix_index("column", 1)
+                .unwrap();
+            assert_eq!(
+                state
+                    .view(first)
+                    .unwrap()
+                    .observe()
+                    .unwrap()
+                    .native_values::<$native>()
+                    .unwrap(),
+                &[24.25 as $native]
+            );
+            let source = state.try_clone().unwrap();
+            (&mut state)
+                .write_result_to(ThisObject)
+                .tensor_multiplication(&source)
+                .unwrap();
+            assert_eq!(
+                state
+                    .view(selected.clone())
+                    .unwrap()
+                    .observe()
+                    .unwrap()
+                    .native_values::<$native>()
+                    .unwrap(),
+                &[9 as $native, 16 as $native]
+            );
+            assert_eq!(
+                source
+                    .view(selected)
+                    .unwrap()
+                    .observe()
+                    .unwrap()
+                    .native_values::<$native>()
+                    .unwrap(),
+                &[3 as $native, 4 as $native]
+            );
+            drop((state, source));
+            assert_eq!(context.resident_bytes(), 0);
+        }};
+    }
+    check!(f32);
+    check!(f64);
+}

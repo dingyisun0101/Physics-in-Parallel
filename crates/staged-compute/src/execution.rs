@@ -1,6 +1,7 @@
 //! Resource-scoped execution, live instances and independent observations.
 mod configuration;
 mod context;
+mod edit;
 mod instance;
 mod kernel;
 mod observation;
@@ -12,6 +13,7 @@ mod value;
 mod verification;
 pub use configuration::{ExecutionContextBuilder, ExecutionMode, ExecutionReport, TransferReport};
 pub use context::ExecutionContext;
+pub use edit::Edit;
 pub use instance::Instance;
 pub use kernel::{BufferAccess, BufferAccessMode, KernelContext};
 pub use observation::{Observation, ObservationExecution};

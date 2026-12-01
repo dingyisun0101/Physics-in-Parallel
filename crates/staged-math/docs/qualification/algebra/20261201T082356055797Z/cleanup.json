@@ -1,0 +1,103 @@
+{
+  "files": [
+    {
+      "path": "target/staged-build/debug/deps/algebra-be6ccca5e5b31599",
+      "bytes_before": 452819080,
+      "bytes_after": 162268960,
+      "text_sha256": "40581c22ee578f8319a98e6b0b6f864a6efd083d1ee05a9921781415da81ad38"
+    },
+    {
+      "path": "target/staged-build/debug/deps/arithmetic_contract-5024e3b35da34659",
+      "bytes_before": 359769024,
+      "bytes_after": 71913184,
+      "text_sha256": "37f1f2f34228f33593b95dfbc4585a7266f45e630ed739fa400762a1758bf863"
+    },
+    {
+      "path": "target/staged-build/debug/deps/containers-0d5a1c7f5ce5bfa5",
+      "bytes_before": 442981584,
+      "bytes_after": 152314088,
+      "text_sha256": "60d6f900014e27b980b2575bf218849824e31cedbb07931f37dce6248f575748"
+    },
+    {
+      "path": "target/staged-build/debug/deps/conversions-b78353a46590e62b",
+      "bytes_before": 359087016,
+      "bytes_after": 71633992,
+      "text_sha256": "a506d0cd9987ebd0470b0d9b231456d8c71634f71f34d86284ffff63e185a29a"
+    },
+    {
+      "path": "target/staged-build/debug/deps/cpu-285df59248956da2",
+      "bytes_before": 442400808,
+      "bytes_after": 152117160,
+      "text_sha256": "75c9443981d5179c5efa093c16ecfbe3f79ffa50a2b033e736e9d2efaaa46bea"
+    },
+    {
+      "path": "target/staged-build/debug/deps/definitions-66c24d95a621788d",
+      "bytes_before": 359521816,
+      "bytes_after": 71796112,
+      "text_sha256": "0eb2ca35cddbb7d73c651dbab10cc9c6cc973ad7f9decf4b8cf6d7cc44344979"
+    },
+    {
+      "path": "target/staged-build/debug/deps/diagnostics-3692697aa270fe51",
+      "bytes_before": 440723944,
+      "bytes_after": 151583776,
+      "text_sha256": "54fcf7d54879bf1b4d4159af0270646e29c3c2110994c4a3c1dcc6440a450602"
+    },
+    {
+      "path": "target/staged-build/debug/deps/encoded-ac2319433b9bfeec",
+      "bytes_before": 441132584,
+      "bytes_after": 151722152,
+      "text_sha256": "db9d6926adbe9a8f49c3f407c2ce6a6711ef9287c62973efdd2f5727b5fde04d"
+    },
+    {
+      "path": "target/staged-build/debug/deps/gpu-effeb1694717fa9a",
+      "bytes_before": 6986312,
+      "bytes_after": 1055872,
+      "text_sha256": "ecbe72f96e7c6d17235707976ac0f0948a01e43444defbe8a64d29ef3b7b3b56"
+    },
+    {
+      "path": "target/staged-build/debug/deps/linear_algebra-f427a2b9c246b007",
+      "bytes_before": 448691456,
+      "bytes_after": 158140512,
+      "text_sha256": "f193ad38f8fc28cab94df53a0c226de80c7a5308b8542c304643856bf04b2d42"
+    },
+    {
+      "path": "target/staged-build/debug/deps/native-1d9c09dc17614079",
+      "bytes_before": 359011096,
+      "bytes_after": 71630776,
+      "text_sha256": "7e744751b17861e149bdce518bf9a1653ddf3dd09d80a62ed2a77dc96ff0afb3"
+    },
+    {
+      "path": "target/staged-build/debug/deps/object_collection-b2d3864ccc30ef7d",
+      "bytes_before": 440730736,
+      "bytes_after": 152209824,
+      "text_sha256": "7af9d97a65396b26939cd372be78d10d440c04c8f714846ab2534fc78aadb8dd"
+    },
+    {
+      "path": "target/staged-build/debug/deps/policy-62349b5e71109aac",
+      "bytes_before": 358775768,
+      "bytes_after": 71492464,
+      "text_sha256": "60c2fea33a3358632ed5b35cf510c83f810fa507482f55b9f54adbbba4406999"
+    },
+    {
+      "path": "target/staged-build/debug/deps/ready_writes-33ed9e96e1d94277",
+      "bytes_before": 446207984,
+      "bytes_after": 156092312,
+      "text_sha256": "780f5d148ffabf43b9ef6b014b73b642e5810facbf3994b1f5f42c996fe08a5f"
+    },
+    {
+      "path": "target/staged-build/debug/deps/reductions-a74ef97c18c8403c",
+      "bytes_before": 440852024,
+      "bytes_after": 151596096,
+      "text_sha256": "58b7a0030678639f4e6da084d962a97a9ae832a95c60e47c2f98d5907a179c45"
+    },
+    {
+      "path": "target/staged-build/debug/deps/scalar_deferred-5b89fb097f1ef347",
+      "bytes_before": 440131176,
+      "bytes_after": 151387752,
+      "text_sha256": "cd8ef23c18f3099afd4778ea4015dc32a54f2161ea333e78c3e1e6f3230b0ea8"
+    }
+  ],
+  "net_filesystem_free_change": 1121456128,
+  "bytes_stripped": 4340867376,
+  "preserved": "sources, references, samples, reports, dependency archives and executable code"
+}

@@ -1,0 +1,21 @@
+//! Shared resource admission; mathematical kernels remain in their owning layer.
+/// Reserves CPU workspace without making definition-only algorithm use require a runtime.
+#[cfg(feature = "algorithms")]
+pub(crate) fn host_allocation<T>(
+    context: &staged_compute::KernelContext<'_>,
+    bytes: usize,
+    initialize: impl FnOnce() -> staged_compute::Result<T>,
+) -> staged_compute::Result<staged_compute::HostAllocation<T>> {
+    #[cfg(feature = "cpu")]
+    {
+        context.allocate_host(bytes, initialize)
+    }
+    #[cfg(not(feature = "cpu"))]
+    {
+        let _ = (context, bytes, initialize);
+        Err(staged_compute::Error::new(
+            staged_compute::Phase::Backend,
+            "native mathematical algorithms require the cpu feature",
+        ))
+    }
+}

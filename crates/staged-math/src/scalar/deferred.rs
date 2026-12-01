@@ -1,3 +1,4 @@
+mod consuming;
 use super::Scalar;
 use crate::{
     NewObject, Result, ResultWriter, ThisObject,
@@ -57,5 +58,579 @@ impl<D: NumericDomain> ResultWriter<&Scalar<D>, &mut Scalar<D>> {
             destination: self.destination.clone(),
             values,
         })
+    }
+}
+
+use crate::object::{binary_method, definition_copies, unary_method};
+binary_method!(
+    Scalar,
+    ScalarUpdate,
+    crate::domain::NumericDomain,
+    scalar_subtraction,
+    Subtraction,
+    "Subtracts corresponding values with checked arithmetic."
+);
+binary_method!(
+    Scalar,
+    ScalarUpdate,
+    crate::domain::NumericDomain,
+    scalar_multiplication,
+    Multiplication,
+    "Multiplies corresponding values; this is not a contraction."
+);
+binary_method!(
+    Scalar,
+    ScalarUpdate,
+    crate::domain::FieldDomain,
+    scalar_division,
+    Division,
+    "Divides corresponding field values; a zero divisor is an error."
+);
+unary_method!(
+    Scalar,
+    ScalarUpdate,
+    crate::domain::NumericDomain,
+    negation,
+    Negation,
+    "Negates each value; unrepresentable integer negation is an error."
+);
+unary_method!(
+    Scalar,
+    ScalarUpdate,
+    crate::domain::NumericDomain,
+    conjugation,
+    Conjugation,
+    "Conjugates each value, preserving real and integer values."
+);
+unary_method!(
+    Scalar,
+    ScalarUpdate,
+    crate::domain::OrderedNumericDomain,
+    absolute_value,
+    AbsoluteValue,
+    "Takes each absolute value without changing its domain."
+);
+unary_method!(
+    Scalar,
+    ScalarUpdate,
+    crate::domain::FieldDomain,
+    square_root,
+    SquareRoot,
+    "Takes the principal square root; negative real values are an error."
+);
+definition_copies!(Scalar);
+
+impl crate::ResultWriter<&Scalar<crate::domain::Integer>, crate::NewObject> {
+    /// Describes floor division in the unchanged mathematical domain.
+    pub fn floor_division(
+        self,
+        right: &Scalar<crate::domain::Integer>,
+    ) -> crate::Result<Scalar<crate::domain::Integer>> {
+        Ok(Scalar::from_definition(self.source.definition.binary(
+            &right.definition,
+            crate::object::BinaryArithmetic::FloorDivision,
+            false,
+        )?))
+    }
+}
+impl crate::ResultWriter<&mut Scalar<crate::domain::Integer>, crate::ThisObject> {
+    /// Describes a checked deferred floor division update.
+    pub fn floor_division(
+        self,
+        right: &Scalar<crate::domain::Integer>,
+    ) -> crate::Result<ScalarUpdate<crate::domain::Integer>> {
+        let values = crate::ResultWriter {
+            source: &*self.source,
+            destination: crate::NewObject,
+        }
+        .floor_division(right)?;
+        Ok(ScalarUpdate {
+            destination: self.source.clone(),
+            values,
+        })
+    }
+}
+impl crate::ResultWriter<&Scalar<crate::domain::Integer>, &mut Scalar<crate::domain::Integer>> {
+    /// Describes writing floor division into a compatible existing object.
+    pub fn floor_division(
+        self,
+        right: &Scalar<crate::domain::Integer>,
+    ) -> crate::Result<ScalarUpdate<crate::domain::Integer>> {
+        crate::domain::compatible_axes(
+            self.source.definition.axes(),
+            self.destination.definition.axes(),
+        )?;
+        let values = crate::ResultWriter {
+            source: self.source,
+            destination: crate::NewObject,
+        }
+        .floor_division(right)?;
+        Ok(ScalarUpdate {
+            destination: self.destination.clone(),
+            values,
+        })
+    }
+}
+
+impl crate::ResultWriter<&Scalar<crate::domain::Integer>, crate::NewObject> {
+    /// Describes euclidean division in the unchanged mathematical domain.
+    pub fn euclidean_division(
+        self,
+        right: &Scalar<crate::domain::Integer>,
+    ) -> crate::Result<Scalar<crate::domain::Integer>> {
+        Ok(Scalar::from_definition(self.source.definition.binary(
+            &right.definition,
+            crate::object::BinaryArithmetic::EuclideanDivision,
+            false,
+        )?))
+    }
+}
+impl crate::ResultWriter<&mut Scalar<crate::domain::Integer>, crate::ThisObject> {
+    /// Describes a checked deferred euclidean division update.
+    pub fn euclidean_division(
+        self,
+        right: &Scalar<crate::domain::Integer>,
+    ) -> crate::Result<ScalarUpdate<crate::domain::Integer>> {
+        let values = crate::ResultWriter {
+            source: &*self.source,
+            destination: crate::NewObject,
+        }
+        .euclidean_division(right)?;
+        Ok(ScalarUpdate {
+            destination: self.source.clone(),
+            values,
+        })
+    }
+}
+impl crate::ResultWriter<&Scalar<crate::domain::Integer>, &mut Scalar<crate::domain::Integer>> {
+    /// Describes writing euclidean division into a compatible existing object.
+    pub fn euclidean_division(
+        self,
+        right: &Scalar<crate::domain::Integer>,
+    ) -> crate::Result<ScalarUpdate<crate::domain::Integer>> {
+        crate::domain::compatible_axes(
+            self.source.definition.axes(),
+            self.destination.definition.axes(),
+        )?;
+        let values = crate::ResultWriter {
+            source: self.source,
+            destination: crate::NewObject,
+        }
+        .euclidean_division(right)?;
+        Ok(ScalarUpdate {
+            destination: self.destination.clone(),
+            values,
+        })
+    }
+}
+
+impl crate::ResultWriter<&Scalar<crate::domain::Integer>, crate::NewObject> {
+    /// Describes euclidean remainder in the unchanged mathematical domain.
+    pub fn euclidean_remainder(
+        self,
+        right: &Scalar<crate::domain::Integer>,
+    ) -> crate::Result<Scalar<crate::domain::Integer>> {
+        Ok(Scalar::from_definition(self.source.definition.binary(
+            &right.definition,
+            crate::object::BinaryArithmetic::EuclideanRemainder,
+            false,
+        )?))
+    }
+}
+impl crate::ResultWriter<&mut Scalar<crate::domain::Integer>, crate::ThisObject> {
+    /// Describes a checked deferred euclidean remainder update.
+    pub fn euclidean_remainder(
+        self,
+        right: &Scalar<crate::domain::Integer>,
+    ) -> crate::Result<ScalarUpdate<crate::domain::Integer>> {
+        let values = crate::ResultWriter {
+            source: &*self.source,
+            destination: crate::NewObject,
+        }
+        .euclidean_remainder(right)?;
+        Ok(ScalarUpdate {
+            destination: self.source.clone(),
+            values,
+        })
+    }
+}
+impl crate::ResultWriter<&Scalar<crate::domain::Integer>, &mut Scalar<crate::domain::Integer>> {
+    /// Describes writing euclidean remainder into a compatible existing object.
+    pub fn euclidean_remainder(
+        self,
+        right: &Scalar<crate::domain::Integer>,
+    ) -> crate::Result<ScalarUpdate<crate::domain::Integer>> {
+        crate::domain::compatible_axes(
+            self.source.definition.axes(),
+            self.destination.definition.axes(),
+        )?;
+        let values = crate::ResultWriter {
+            source: self.source,
+            destination: crate::NewObject,
+        }
+        .euclidean_remainder(right)?;
+        Ok(ScalarUpdate {
+            destination: self.destination.clone(),
+            values,
+        })
+    }
+}
+
+impl crate::ResultWriter<&Scalar<crate::domain::Boolean>, crate::NewObject> {
+    /// Describes logical conjunction in the unchanged mathematical domain.
+    pub fn logical_conjunction(
+        self,
+        right: &Scalar<crate::domain::Boolean>,
+    ) -> crate::Result<Scalar<crate::domain::Boolean>> {
+        Ok(Scalar::from_definition(self.source.definition.binary(
+            &right.definition,
+            crate::object::BinaryArithmetic::Conjunction,
+            false,
+        )?))
+    }
+}
+impl crate::ResultWriter<&mut Scalar<crate::domain::Boolean>, crate::ThisObject> {
+    /// Describes a checked deferred logical conjunction update.
+    pub fn logical_conjunction(
+        self,
+        right: &Scalar<crate::domain::Boolean>,
+    ) -> crate::Result<ScalarUpdate<crate::domain::Boolean>> {
+        let values = crate::ResultWriter {
+            source: &*self.source,
+            destination: crate::NewObject,
+        }
+        .logical_conjunction(right)?;
+        Ok(ScalarUpdate {
+            destination: self.source.clone(),
+            values,
+        })
+    }
+}
+impl crate::ResultWriter<&Scalar<crate::domain::Boolean>, &mut Scalar<crate::domain::Boolean>> {
+    /// Describes writing logical conjunction into a compatible existing object.
+    pub fn logical_conjunction(
+        self,
+        right: &Scalar<crate::domain::Boolean>,
+    ) -> crate::Result<ScalarUpdate<crate::domain::Boolean>> {
+        crate::domain::compatible_axes(
+            self.source.definition.axes(),
+            self.destination.definition.axes(),
+        )?;
+        let values = crate::ResultWriter {
+            source: self.source,
+            destination: crate::NewObject,
+        }
+        .logical_conjunction(right)?;
+        Ok(ScalarUpdate {
+            destination: self.destination.clone(),
+            values,
+        })
+    }
+}
+
+impl crate::ResultWriter<&Scalar<crate::domain::Boolean>, crate::NewObject> {
+    /// Describes logical disjunction in the unchanged mathematical domain.
+    pub fn logical_disjunction(
+        self,
+        right: &Scalar<crate::domain::Boolean>,
+    ) -> crate::Result<Scalar<crate::domain::Boolean>> {
+        Ok(Scalar::from_definition(self.source.definition.binary(
+            &right.definition,
+            crate::object::BinaryArithmetic::Disjunction,
+            false,
+        )?))
+    }
+}
+impl crate::ResultWriter<&mut Scalar<crate::domain::Boolean>, crate::ThisObject> {
+    /// Describes a checked deferred logical disjunction update.
+    pub fn logical_disjunction(
+        self,
+        right: &Scalar<crate::domain::Boolean>,
+    ) -> crate::Result<ScalarUpdate<crate::domain::Boolean>> {
+        let values = crate::ResultWriter {
+            source: &*self.source,
+            destination: crate::NewObject,
+        }
+        .logical_disjunction(right)?;
+        Ok(ScalarUpdate {
+            destination: self.source.clone(),
+            values,
+        })
+    }
+}
+impl crate::ResultWriter<&Scalar<crate::domain::Boolean>, &mut Scalar<crate::domain::Boolean>> {
+    /// Describes writing logical disjunction into a compatible existing object.
+    pub fn logical_disjunction(
+        self,
+        right: &Scalar<crate::domain::Boolean>,
+    ) -> crate::Result<ScalarUpdate<crate::domain::Boolean>> {
+        crate::domain::compatible_axes(
+            self.source.definition.axes(),
+            self.destination.definition.axes(),
+        )?;
+        let values = crate::ResultWriter {
+            source: self.source,
+            destination: crate::NewObject,
+        }
+        .logical_disjunction(right)?;
+        Ok(ScalarUpdate {
+            destination: self.destination.clone(),
+            values,
+        })
+    }
+}
+
+impl crate::ResultWriter<&Scalar<crate::domain::Real>, crate::NewObject> {
+    /// Describes floor in the unchanged mathematical domain.
+    pub fn floor(self) -> crate::Result<Scalar<crate::domain::Real>> {
+        Ok(Scalar::from_definition(
+            self.source
+                .definition
+                .unary(crate::object::UnaryArithmetic::Floor)?,
+        ))
+    }
+}
+impl crate::ResultWriter<&mut Scalar<crate::domain::Real>, crate::ThisObject> {
+    /// Describes a checked deferred floor update.
+    pub fn floor(self) -> crate::Result<ScalarUpdate<crate::domain::Real>> {
+        let values = crate::ResultWriter {
+            source: &*self.source,
+            destination: crate::NewObject,
+        }
+        .floor()?;
+        Ok(ScalarUpdate {
+            destination: self.source.clone(),
+            values,
+        })
+    }
+}
+impl crate::ResultWriter<&Scalar<crate::domain::Real>, &mut Scalar<crate::domain::Real>> {
+    /// Describes writing floor into a compatible existing object.
+    pub fn floor(self) -> crate::Result<ScalarUpdate<crate::domain::Real>> {
+        crate::domain::compatible_axes(
+            self.source.definition.axes(),
+            self.destination.definition.axes(),
+        )?;
+        let values = crate::ResultWriter {
+            source: self.source,
+            destination: crate::NewObject,
+        }
+        .floor()?;
+        Ok(ScalarUpdate {
+            destination: self.destination.clone(),
+            values,
+        })
+    }
+}
+
+impl crate::ResultWriter<&Scalar<crate::domain::Real>, crate::NewObject> {
+    /// Describes ceiling in the unchanged mathematical domain.
+    pub fn ceiling(self) -> crate::Result<Scalar<crate::domain::Real>> {
+        Ok(Scalar::from_definition(
+            self.source
+                .definition
+                .unary(crate::object::UnaryArithmetic::Ceiling)?,
+        ))
+    }
+}
+impl crate::ResultWriter<&mut Scalar<crate::domain::Real>, crate::ThisObject> {
+    /// Describes a checked deferred ceiling update.
+    pub fn ceiling(self) -> crate::Result<ScalarUpdate<crate::domain::Real>> {
+        let values = crate::ResultWriter {
+            source: &*self.source,
+            destination: crate::NewObject,
+        }
+        .ceiling()?;
+        Ok(ScalarUpdate {
+            destination: self.source.clone(),
+            values,
+        })
+    }
+}
+impl crate::ResultWriter<&Scalar<crate::domain::Real>, &mut Scalar<crate::domain::Real>> {
+    /// Describes writing ceiling into a compatible existing object.
+    pub fn ceiling(self) -> crate::Result<ScalarUpdate<crate::domain::Real>> {
+        crate::domain::compatible_axes(
+            self.source.definition.axes(),
+            self.destination.definition.axes(),
+        )?;
+        let values = crate::ResultWriter {
+            source: self.source,
+            destination: crate::NewObject,
+        }
+        .ceiling()?;
+        Ok(ScalarUpdate {
+            destination: self.destination.clone(),
+            values,
+        })
+    }
+}
+
+impl crate::ResultWriter<&Scalar<crate::domain::Real>, crate::NewObject> {
+    /// Describes truncation in the unchanged mathematical domain.
+    pub fn truncation(self) -> crate::Result<Scalar<crate::domain::Real>> {
+        Ok(Scalar::from_definition(
+            self.source
+                .definition
+                .unary(crate::object::UnaryArithmetic::Truncation)?,
+        ))
+    }
+}
+impl crate::ResultWriter<&mut Scalar<crate::domain::Real>, crate::ThisObject> {
+    /// Describes a checked deferred truncation update.
+    pub fn truncation(self) -> crate::Result<ScalarUpdate<crate::domain::Real>> {
+        let values = crate::ResultWriter {
+            source: &*self.source,
+            destination: crate::NewObject,
+        }
+        .truncation()?;
+        Ok(ScalarUpdate {
+            destination: self.source.clone(),
+            values,
+        })
+    }
+}
+impl crate::ResultWriter<&Scalar<crate::domain::Real>, &mut Scalar<crate::domain::Real>> {
+    /// Describes writing truncation into a compatible existing object.
+    pub fn truncation(self) -> crate::Result<ScalarUpdate<crate::domain::Real>> {
+        crate::domain::compatible_axes(
+            self.source.definition.axes(),
+            self.destination.definition.axes(),
+        )?;
+        let values = crate::ResultWriter {
+            source: self.source,
+            destination: crate::NewObject,
+        }
+        .truncation()?;
+        Ok(ScalarUpdate {
+            destination: self.destination.clone(),
+            values,
+        })
+    }
+}
+
+impl crate::ResultWriter<&Scalar<crate::domain::Real>, crate::NewObject> {
+    /// Describes nearest integer in the unchanged mathematical domain.
+    pub fn nearest_integer(self) -> crate::Result<Scalar<crate::domain::Real>> {
+        Ok(Scalar::from_definition(
+            self.source
+                .definition
+                .unary(crate::object::UnaryArithmetic::NearestInteger)?,
+        ))
+    }
+}
+impl crate::ResultWriter<&mut Scalar<crate::domain::Real>, crate::ThisObject> {
+    /// Describes a checked deferred nearest integer update.
+    pub fn nearest_integer(self) -> crate::Result<ScalarUpdate<crate::domain::Real>> {
+        let values = crate::ResultWriter {
+            source: &*self.source,
+            destination: crate::NewObject,
+        }
+        .nearest_integer()?;
+        Ok(ScalarUpdate {
+            destination: self.source.clone(),
+            values,
+        })
+    }
+}
+impl crate::ResultWriter<&Scalar<crate::domain::Real>, &mut Scalar<crate::domain::Real>> {
+    /// Describes writing nearest integer into a compatible existing object.
+    pub fn nearest_integer(self) -> crate::Result<ScalarUpdate<crate::domain::Real>> {
+        crate::domain::compatible_axes(
+            self.source.definition.axes(),
+            self.destination.definition.axes(),
+        )?;
+        let values = crate::ResultWriter {
+            source: self.source,
+            destination: crate::NewObject,
+        }
+        .nearest_integer()?;
+        Ok(ScalarUpdate {
+            destination: self.destination.clone(),
+            values,
+        })
+    }
+}
+
+impl crate::ResultWriter<&Scalar<crate::domain::Boolean>, crate::NewObject> {
+    /// Describes logical negation in the unchanged mathematical domain.
+    pub fn logical_negation(self) -> crate::Result<Scalar<crate::domain::Boolean>> {
+        Ok(Scalar::from_definition(
+            self.source
+                .definition
+                .unary(crate::object::UnaryArithmetic::LogicalNegation)?,
+        ))
+    }
+}
+impl crate::ResultWriter<&mut Scalar<crate::domain::Boolean>, crate::ThisObject> {
+    /// Describes a checked deferred logical negation update.
+    pub fn logical_negation(self) -> crate::Result<ScalarUpdate<crate::domain::Boolean>> {
+        let values = crate::ResultWriter {
+            source: &*self.source,
+            destination: crate::NewObject,
+        }
+        .logical_negation()?;
+        Ok(ScalarUpdate {
+            destination: self.source.clone(),
+            values,
+        })
+    }
+}
+impl crate::ResultWriter<&Scalar<crate::domain::Boolean>, &mut Scalar<crate::domain::Boolean>> {
+    /// Describes writing logical negation into a compatible existing object.
+    pub fn logical_negation(self) -> crate::Result<ScalarUpdate<crate::domain::Boolean>> {
+        crate::domain::compatible_axes(
+            self.source.definition.axes(),
+            self.destination.definition.axes(),
+        )?;
+        let values = crate::ResultWriter {
+            source: self.source,
+            destination: crate::NewObject,
+        }
+        .logical_negation()?;
+        Ok(ScalarUpdate {
+            destination: self.destination.clone(),
+            values,
+        })
+    }
+}
+
+impl<D: crate::domain::FieldDomain>
+    crate::ResultWriter<
+        &Scalar<D>,
+        crate::destination::CodomainDestination<crate::NewObject, crate::domain::Real>,
+    >
+{
+    /// Takes entrywise magnitude with the unchanged real component precision.
+    pub fn absolute_value(self) -> crate::Result<Scalar<crate::domain::Real>> {
+        Ok(Scalar::from_definition(
+            crate::object::ObjectDefinition::primitive(
+                self.source.definition.node.axes.clone(),
+                vec![crate::preparation::CapturedObject::new(
+                    self.source.definition.clone(),
+                )],
+                crate::preparation::MetricPrimitive {
+                    reduction: false,
+                    squared: false,
+                    maximum: false,
+                },
+            )?,
+        ))
+    }
+    /// Takes entrywise squared magnitude in the source's real component precision.
+    pub fn squared_magnitude(self) -> crate::Result<Scalar<crate::domain::Real>> {
+        Ok(Scalar::from_definition(
+            crate::object::ObjectDefinition::primitive(
+                self.source.definition.node.axes.clone(),
+                vec![crate::preparation::CapturedObject::new(
+                    self.source.definition.clone(),
+                )],
+                crate::preparation::MetricPrimitive {
+                    reduction: false,
+                    squared: true,
+                    maximum: false,
+                },
+            )?,
+        ))
     }
 }

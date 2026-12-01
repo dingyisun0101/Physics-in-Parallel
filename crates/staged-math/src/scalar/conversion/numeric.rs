@@ -1,5 +1,5 @@
 use super::super::{NonFinitePolicy, Representation, ScalarValue};
-use crate::{Error, ErrorKind, Result};
+use crate::{Error, ErrorKind, OperationFailure, Result};
 
 /// Explicit conversion between supported native representations.
 ///
@@ -9,26 +9,6 @@ use crate::{Error, ErrorKind, Result};
 pub trait ExplicitConversion<Source: Representation>: Representation {
     /// Converts a validated source under the mathematical conversion policy.
     fn convert_explicitly(source: Source) -> Result<Self>;
-}
-
-/// Failed consuming conversion, retaining the original unmodified native source.
-#[derive(Debug)]
-pub struct ConversionFailure<Source> {
-    /// Why the requested target could not contain the converted value.
-    error: Error,
-    /// Original source, never mutated or rebound during conversion.
-    source: Source,
-}
-
-impl<Source> ConversionFailure<Source> {
-    /// Borrows the failure diagnostic without losing source ownership.
-    pub fn error(&self) -> &Error {
-        &self.error
-    }
-    /// Recovers the original source; native conversion cannot poison its state.
-    pub fn into_source(self) -> Source {
-        self.source
-    }
 }
 
 impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> {
@@ -61,11 +41,9 @@ impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> {
     /// Consumes on success; numerical failure returns the unchanged original value.
     pub fn try_into_representation<T: ExplicitConversion<R>>(
         self,
-    ) -> std::result::Result<ScalarValue<T, P>, ConversionFailure<Self>> {
-        self.try_clone_as::<T>().map_err(|error| ConversionFailure {
-            error,
-            source: self,
-        })
+    ) -> std::result::Result<ScalarValue<T, P>, OperationFailure<Self>> {
+        self.try_clone_as::<T>()
+            .map_err(|error| OperationFailure::new(error, self))
     }
 }
 

@@ -1,0 +1,109 @@
+{
+  "files": [
+    {
+      "path": "target/staged-build/debug/deps/algebra-be6ccca5e5b31599",
+      "bytes_before": 455612256,
+      "bytes_after": 163388760,
+      "text_sha256": "4d3561833fc26874db7ed1497400e7ba7a30dba4932a5c89aacb276233b804fc"
+    },
+    {
+      "path": "target/staged-build/debug/deps/arithmetic_contract-5024e3b35da34659",
+      "bytes_before": 361396592,
+      "bytes_after": 71943368,
+      "text_sha256": "b6bde19069a4899267fa58962d76143b9701237e0312abea5bdd96263d1a2f81"
+    },
+    {
+      "path": "target/staged-build/debug/deps/containers-0d5a1c7f5ce5bfa5",
+      "bytes_before": 444900976,
+      "bytes_after": 152562880,
+      "text_sha256": "a0a7c5f3043bb8f3205565f8f596797aaf146a95eb8c99d7f21908382051b5a0"
+    },
+    {
+      "path": "target/staged-build/debug/deps/conversions-b78353a46590e62b",
+      "bytes_before": 360714552,
+      "bytes_after": 71664152,
+      "text_sha256": "a98f1c69ab6be8b88eea834829ca84ce36944cdcd8ca6b0eb39f3e0f480b25fb"
+    },
+    {
+      "path": "target/staged-build/debug/deps/cpu-285df59248956da2",
+      "bytes_before": 444271984,
+      "bytes_after": 152345944,
+      "text_sha256": "4082e34d3ade4819841768c4d74b39567d4ddb0f67229fce389c60a975e6d2c7"
+    },
+    {
+      "path": "target/staged-build/debug/deps/definitions-66c24d95a621788d",
+      "bytes_before": 362480200,
+      "bytes_after": 73121952,
+      "text_sha256": "de43faba880a67eaa10ab9548e3c64c902621310034ba186d52db719265f578a"
+    },
+    {
+      "path": "target/staged-build/debug/deps/diagnostics-3692697aa270fe51",
+      "bytes_before": 442594912,
+      "bytes_after": 151807648,
+      "text_sha256": "d8183e9233ddd6f5cd95de3801754a547c7657e85850f77282548affe5cc2e54"
+    },
+    {
+      "path": "target/staged-build/debug/deps/encoded-ac2319433b9bfeec",
+      "bytes_before": 442992496,
+      "bytes_after": 151952144,
+      "text_sha256": "86011131dd59013d90331629650e52ec39f0706720d4e8b33f8c38b9175fcf01"
+    },
+    {
+      "path": "target/staged-build/debug/deps/gpu-effeb1694717fa9a",
+      "bytes_before": 6986312,
+      "bytes_after": 1055872,
+      "text_sha256": "ecbe72f96e7c6d17235707976ac0f0948a01e43444defbe8a64d29ef3b7b3b56"
+    },
+    {
+      "path": "target/staged-build/debug/deps/initializers-24aa92dfa18150ea",
+      "bytes_before": 442530856,
+      "bytes_after": 151726824,
+      "text_sha256": "b7ce48c88320a21785c93649cdb48ceb79c416b6d409dd297b66b34cf106fb96"
+    },
+    {
+      "path": "target/staged-build/debug/deps/linear_algebra-f427a2b9c246b007",
+      "bytes_before": 451752088,
+      "bytes_after": 159417496,
+      "text_sha256": "5fa17edcd634fb04a3c8e82efcc4fab7daa9355bb345c662715a85b2ea994ff3"
+    },
+    {
+      "path": "target/staged-build/debug/deps/native-1d9c09dc17614079",
+      "bytes_before": 360638736,
+      "bytes_after": 71661032,
+      "text_sha256": "499bf8c4145b4bc1a6daa116166e9085ff225e219d82fa459b05de11dcdfb8d4"
+    },
+    {
+      "path": "target/staged-build/debug/deps/object_collection-b2d3864ccc30ef7d",
+      "bytes_before": 442607712,
+      "bytes_after": 152434160,
+      "text_sha256": "09ec946f62db4214825033d10cf9e0caeb0bf2185659b831341e161fd1ec43be"
+    },
+    {
+      "path": "target/staged-build/debug/deps/policy-62349b5e71109aac",
+      "bytes_before": 360403312,
+      "bytes_after": 71522616,
+      "text_sha256": "e8ed4130945ed2df636424aa291458e0bc3e5a6c35b0eceeeb49994ce27b88a8"
+    },
+    {
+      "path": "target/staged-build/debug/deps/ready_writes-33ed9e96e1d94277",
+      "bytes_before": 448855744,
+      "bytes_after": 156706320,
+      "text_sha256": "3bf20025e5647d7f4c487f869af7c02fcb166a568b29c6d97e27e564179c3467"
+    },
+    {
+      "path": "target/staged-build/debug/deps/reductions-a74ef97c18c8403c",
+      "bytes_before": 442722096,
+      "bytes_after": 151819976,
+      "text_sha256": "ed19edecfe441ac5b1eeb7d8a0b26d7a06aa42926e071c6be593150876af964f"
+    },
+    {
+      "path": "target/staged-build/debug/deps/scalar_deferred-5b89fb097f1ef347",
+      "bytes_before": 441937688,
+      "bytes_after": 151591888,
+      "text_sha256": "c2c3a4bf780d712e97b6c745e0dee8cb908c57892aec0dee25a75d6ea1a6628a"
+    }
+  ],
+  "net_filesystem_free_change": 320622592,
+  "bytes_stripped": 4656675480,
+  "preserved": "sources, references, samples, reports, dependency archives and executable code"
+}

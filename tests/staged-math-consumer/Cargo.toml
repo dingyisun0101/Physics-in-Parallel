@@ -11,6 +11,7 @@ scalar-cpu = ["deferred", "staged-math/cpu"]
 tensor = ["staged-math/tensor"]
 cpu = ["tensor", "scalar-cpu"]
 cuda = ["cpu", "staged-math/cuda"]
+algorithms = ["cpu", "staged-math/algorithms"]
 performance = ["dep:physics_in_parallel"]
 native-crates = ["performance", "cpu", "dep:ndarray", "dep:nalgebra"]
 

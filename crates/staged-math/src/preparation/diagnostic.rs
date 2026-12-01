@@ -5,7 +5,7 @@ use crate::{
 };
 
 /// Builds detailed coordinates only on a failing path, outside successful loops.
-pub(super) fn at_entry<R: Representation>(
+pub(crate) fn at_entry<R: Representation>(
     error: Error,
     object: usize,
     operation: &str,

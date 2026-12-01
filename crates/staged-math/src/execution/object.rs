@@ -1,7 +1,14 @@
 use crate::preparation::{CapturedObject, ObjectRequirements};
 
 /// Private implementation contract; consumers cannot invent graph identities.
-pub trait Sealed {
+pub(crate) trait Sealed {
+    /// Constructs the owning frontend's independent observation inside the library.
+    fn from_observation(
+        observation: crate::preparation::value::NativeObservation,
+    ) -> <Self as MathematicalObject>::Observation
+    where
+        Self: MathematicalObject;
+
     /// Captures a reusable definition, not initialized numbers.
     fn capture(&self) -> CapturedObject;
     /// Reads identity without allocation or numerical observation.
@@ -14,12 +21,13 @@ pub trait Sealed {
 ///
 /// Implemented by Scalar and enabled container definitions. Ready owners are not
 /// definitions and cannot be included through this contract.
+// The private bound deliberately closes graph identity and observation construction.
+// Keeping it crate-visible prevents internal compiler types becoming a public protocol.
+#[allow(
+    private_bounds,
+    reason = "mathematical definitions expose typed observations; graph access stays crate-private"
+)]
 pub trait MathematicalObject: Sealed {
     /// Independent observation retaining the frontend's scalar/vector/matrix role.
     type Observation;
-    /// Internal frontend construction; the input type has no public constructor.
-    #[doc(hidden)]
-    fn from_observation(
-        observation: crate::preparation::value::NativeObservation,
-    ) -> Self::Observation;
 }

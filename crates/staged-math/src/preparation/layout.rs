@@ -16,6 +16,16 @@ pub(super) struct Layout {
 }
 
 impl Layout {
+    /// Reorders index slots without touching values or changing logical labels.
+    #[cfg(feature = "tensor")]
+    pub(super) fn permuted(&self, order: &[usize]) -> Self {
+        Self {
+            base: self.base,
+            lengths: order.iter().map(|axis| self.lengths[*axis]).collect(),
+            strides: order.iter().map(|axis| self.strides[*axis]).collect(),
+            length: self.length,
+        }
+    }
     /// Chooses an internal dense layout without changing mathematical axis order.
     pub(super) fn dense(axes: &[Axis]) -> Self {
         let lengths: Vec<_> = axes.iter().map(Axis::len).collect();

@@ -1,0 +1,7 @@
+{
+  "operation": "remove disposable Rust incremental cache",
+  "path": "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/debug/incremental",
+  "bytes": 2042779959,
+  "files": 6190,
+  "preserved": "source, executable code, dependency archives, samples, qualification reports and frozen baselines"
+}

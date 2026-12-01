@@ -25,6 +25,8 @@ pub(super) struct BoundGraph {
     pub(super) components: Vec<BoundComponent>,
     pub(super) report: BindingReport,
     pub(super) metadata: Vec<ObjectMetadata>,
+    /// Global typed DAG for primitives whose data and representation relations differ.
+    pub(super) general: Option<(Vec<Instruction>, Vec<ObjectMetadata>)>,
 }
 
 /// Collect all aliases first, then solve equality components independently.
@@ -48,7 +50,12 @@ pub(super) fn bind(roots: &[CapturedObject]) -> Result<BoundGraph> {
     derive_integer_bounds(instructions);
     let mut parents: Vec<_> = (0..instructions.len()).collect();
     for (index, instruction) in instructions.iter().enumerate() {
-        for dependency in instruction.kind.dependencies().into_iter().flatten() {
+        for dependency in instruction
+            .kind
+            .binding_dependencies()
+            .into_iter()
+            .flatten()
+        {
             let left = representative(&mut parents, index);
             let right = representative(&mut parents, dependency);
             parents[left.max(right)] = left.min(right);
@@ -121,6 +128,92 @@ pub(super) fn bind(roots: &[CapturedObject]) -> Result<BoundGraph> {
             metadata,
         });
     }
+    // Component-width relationships link Real and Complex precision without
+    // pretending those mathematical domains have identical representations.
+    let mut precision_parents: Vec<_> = (0..components.len()).collect();
+    for (index, instruction) in instructions.iter().enumerate() {
+        if let InstructionKind::Primitive(operation, inputs) = &instruction.kind
+            && let crate::object::BindingRelation::ComponentWidth(operand) = operation.binding()
+        {
+            let source = *inputs.get(operand).ok_or_else(|| {
+                Error::new(
+                    ErrorKind::Domain,
+                    "component-width relationship names a missing operand",
+                )
+            })?;
+            if !matches!(
+                instruction.domain,
+                super::resolve::DomainKind::Real | super::resolve::DomainKind::Complex
+            ) || !matches!(
+                instructions[source].domain,
+                super::resolve::DomainKind::Real | super::resolve::DomainKind::Complex
+            ) {
+                return Err(Error::new(
+                    ErrorKind::Domain,
+                    "component-width relationship requires real or complex mathematical domains",
+                ));
+            }
+            let left = representative(&mut precision_parents, component_for[index]);
+            let right = representative(&mut precision_parents, component_for[source]);
+            precision_parents[left.max(right)] = left.min(right);
+        }
+    }
+    let mut precision_groups = HashMap::<usize, Vec<usize>>::new();
+    for component in 0..components.len() {
+        let root = representative(&mut precision_parents, component);
+        precision_groups.entry(root).or_default().push(component);
+    }
+    for peers in precision_groups.into_values() {
+        let double = peers.iter().any(|peer| {
+            matches!(bound[*peer].representation, "f64")
+                || bound[*peer].representation
+                    == std::any::type_name::<crate::scalar::ComplexValue<f64>>()
+        });
+        if double {
+            for peer in peers {
+                if components[peer].iter().any(|global| {
+                    instructions[*global].required.is_some_and(|name| {
+                        name == "f32"
+                            || name == std::any::type_name::<crate::scalar::ComplexValue<f32>>()
+                    })
+                }) {
+                    return Err(Error::new(
+                        ErrorKind::Representation,
+                        "connected real/complex component widths conflict; request an explicit conversion",
+                    ));
+                }
+                let representation = match instructions[components[peer][0]].domain {
+                    super::resolve::DomainKind::Real => "f64",
+                    super::resolve::DomainKind::Complex => {
+                        std::any::type_name::<crate::scalar::ComplexValue<f64>>()
+                    }
+                    _ => continue,
+                };
+                bound[peer].representation = representation;
+                for metadata in &mut bound[peer].metadata {
+                    metadata.representation = representation;
+                }
+                for global in &components[peer] {
+                    representations[*global] = representation;
+                }
+            }
+        }
+    }
+    let general = instructions
+        .iter()
+        .any(|instruction| matches!(instruction.kind, InstructionKind::Primitive(_, _)))
+        .then(|| {
+            (
+                instructions.clone(),
+                instructions
+                    .iter()
+                    .enumerate()
+                    .map(|(index, instruction)| {
+                        object_metadata(instruction, representations[index])
+                    })
+                    .collect(),
+            )
+        });
     let metadata = outputs
         .iter()
         .map(|root| object_metadata(&instructions[*root], representations[*root]))
@@ -146,6 +239,7 @@ pub(super) fn bind(roots: &[CapturedObject]) -> Result<BoundGraph> {
         components: bound,
         report,
         metadata,
+        general,
     })
 }
 fn representative(parents: &mut [usize], mut index: usize) -> usize {
@@ -163,13 +257,28 @@ fn object_metadata(instruction: &Instruction, representation: &'static str) -> O
     }
 }
 impl InstructionKind {
-    pub(super) fn dependencies(&self) -> [Option<usize>; 2] {
+    pub(super) fn dependencies(&self) -> Vec<Option<usize>> {
         match self {
-            Self::Addition(left, right) => [Some(*left), Some(*right)],
-            Self::Broadcast(source) => [Some(*source), None],
+            Self::Addition(left, right) => vec![Some(*left), Some(*right)],
+            Self::Broadcast(source) => vec![Some(*source)],
+            Self::Primitive(_, inputs) => inputs.iter().map(|input| Some(*input)).collect(),
             #[cfg(feature = "tensor")]
-            Self::View(source, _) | Self::Sum(source) => [Some(*source), None],
-            _ => [None, None],
+            Self::View(source, _) | Self::Sum(source) => vec![Some(*source)],
+            _ => Vec::new(),
+        }
+    }
+    /// Casting and codomain dependencies do not equate whole representations.
+    fn binding_dependencies(&self) -> Vec<Option<usize>> {
+        match self {
+            Self::Primitive(operation, _)
+                if !matches!(
+                    operation.binding(),
+                    crate::object::BindingRelation::SameRepresentation
+                ) =>
+            {
+                Vec::new()
+            }
+            _ => self.dependencies(),
         }
     }
     fn remap(&mut self, local: &[usize]) {
@@ -179,6 +288,11 @@ impl InstructionKind {
                 *right = local[*right];
             }
             Self::Broadcast(source) => *source = local[*source],
+            Self::Primitive(_, inputs) => {
+                for input in inputs {
+                    *input = local[*input];
+                }
+            }
             #[cfg(feature = "tensor")]
             Self::View(source, _) | Self::Sum(source) => *source = local[*source],
             _ => {}

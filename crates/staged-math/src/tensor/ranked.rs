@@ -8,9 +8,15 @@ macro_rules! ranked_container {
         #[derive(Clone, Debug)]
         pub struct $definition<D: crate::domain::Domain> {
             /// Shared tensor identity; construction establishes the wrapper invariant.
-            tensor: crate::tensor::Tensor<D>,
+            pub(in crate::tensor) tensor: crate::tensor::Tensor<D>,
         }
 
+        impl<D:crate::domain::Domain,Source:crate::initialization::InitializerRecipe<crate::tensor::Tensor<D>>> crate::initialization::InitializerRecipe<$definition<D>> for Source{
+            fn define(self,axes:&[crate::domain::Axis])->crate::Result<$definition<D>>{
+                let tensor=crate::tensor::Tensor::from_initializer(axes.to_vec(),self)?;
+                $definition::from_tensor(&tensor)
+            }
+        }
         impl<D: crate::domain::Domain> $definition<D> {
             /// Shares a borrowed tensor definition after checking its order, without
             /// copying numerical data or changing identity, indices or representation.
@@ -98,20 +104,21 @@ macro_rules! ranked_container {
             fn object_key(&self) -> usize { crate::execution::object::Sealed::object_key(&self.tensor) }
             fn object_requirements(&self) -> crate::preparation::ObjectRequirements { crate::execution::object::Sealed::object_requirements(&self.tensor) }
 
-        }
+            fn from_observation(observed: crate::preparation::value::NativeObservation) -> <Self as crate::execution::MathematicalObject>::Observation {
+                $observation { tensor: <crate::tensor::Tensor<D> as crate::execution::object::Sealed>::from_observation(observed) }
+            }
+}
         impl<D: crate::domain::Domain> crate::execution::MathematicalObject for $definition<D> {
             type Observation = $observation;
 
-            fn from_observation(observed: crate::preparation::value::NativeObservation) -> Self::Observation {
-                $observation { tensor: <crate::tensor::Tensor<D> as crate::execution::MathematicalObject>::from_observation(observed) }
-            }
+
         }
 
         /// Reusable preparation with the container's order and numerical bindings fixed.
         #[repr(transparent)]
         pub struct $prepared<D: crate::domain::Domain> {
             /// The ordinary tensor plan; no wrapper-specific executor exists.
-            tensor: crate::tensor::PreparedTensor<D>,
+            pub(in crate::tensor) tensor: crate::tensor::PreparedTensor<D>,
         }
         impl<D: crate::domain::Domain> $prepared<D> {
             /// Borrows all selected bindings before numerical initialization.
@@ -130,9 +137,36 @@ macro_rules! ranked_container {
         #[repr(transparent)]
         pub struct $state<D: crate::domain::Domain> {
             /// Charged tensor storage is moved, never cloned into a second owner.
-            tensor: crate::tensor::TensorState<D>,
+            pub(in crate::tensor) tensor: crate::tensor::TensorState<D>,
         }
         impl<D: crate::domain::Domain> $state<D> {
+            /// Rewraps an independent kernel result only after checking the ranked invariant.
+            #[cfg(feature="algorithms")]
+            pub(crate) fn from_tensor_state(tensor:crate::tensor::TensorState<D>)->crate::Result<Self>{
+                if tensor.axes().len()!=$order{return Err(crate::Error::new(crate::ErrorKind::Indices,"kernel result has the wrong tensor order"));}Ok(Self{tensor})
+            }
+            /// Makes an independent copy without selecting a new representation.
+            pub fn try_clone(&self) -> crate::Result<Self> { Ok(Self { tensor: self.tensor.try_clone()? }) }
+            /// Explicitly copies into a new representation and its mathematical domain.
+            pub fn try_clone_as<T: crate::scalar::Representation>(&self) -> crate::Result<$state<T::Domain>> {
+                Ok($state { tensor: self.tensor.try_clone_as::<T>()? })
+            }
+            /// Copies only if every entry survives an exact native round trip.
+            pub fn try_clone_exact_as<T: crate::scalar::Representation>(&self) -> crate::Result<$state<T::Domain>> {
+                Ok($state { tensor: self.tensor.try_clone_exact_as::<T>()? })
+            }
+            /// Consumes on success; numerical failure returns this unchanged owner.
+            pub fn try_into_representation<T: crate::scalar::Representation>(self) -> std::result::Result<$state<T::Domain>, Box<crate::OperationFailure<Self>>> {
+                self.try_clone_as::<T>().map_err(|error| Box::new(crate::OperationFailure::new(error,self)))
+            }
+            /// Overwrites this fixed-shape owner after complete numerical validation.
+            pub fn write_native_values<R: crate::scalar::Representation<Domain = D>>(&mut self, values: &[R]) -> crate::Result<()> {
+                self.tensor.write_native_values(values)
+            }
+            /// Returns a shared handle to the owner's existing admitted environment.
+            pub fn execution_context(&self) -> crate::Result<crate::execution::ExecutionContext> {
+                self.tensor.execution_context()
+            }
             /// Borrows logical axes in mathematical argument order.
             pub fn axes(&self) -> &[crate::domain::Axis] {
                 self.tensor.axes()
@@ -187,7 +221,7 @@ macro_rules! ranked_container {
         #[derive(Debug)]
         pub struct $observation {
             /// Typed host values use the same observation representation as tensors.
-            tensor: crate::tensor::TensorObservation,
+            pub(in crate::tensor) tensor: crate::tensor::TensorObservation,
         }
         impl $observation {
             /// Borrows observed axes in mathematical argument order.
@@ -226,7 +260,7 @@ macro_rules! ranked_container {
         #[derive(Debug)]
         pub struct $update<D: crate::domain::Domain> {
             /// Existing tensor update carries destination and value identities.
-            tensor: crate::tensor::TensorUpdate<D>,
+            pub(in crate::tensor) tensor: crate::tensor::TensorUpdate<D>,
         }
         impl<D: crate::domain::Domain> $update<D> {
             /// Borrows the destination's mathematical index signature.

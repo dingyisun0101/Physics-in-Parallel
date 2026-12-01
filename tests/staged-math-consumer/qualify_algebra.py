@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Bounded CPU algebra checkpoint; serial linking keeps disposable artifacts small."""
+from pathlib import Path
+import datetime
+import gzip
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import tarfile
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def digest(path):
+    """Hash retained source without modifying any numerical reference."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def text_digest(path):
+    """Read the executable code section directly, without rewriting the ELF file."""
+    sections = subprocess.check_output(["readelf", "-SW", str(path)], text=True)
+    match = re.search(r"\[\s*\d+\]\s+\.text\s+\S+\s+\S+\s+([0-9a-fA-F]+)\s+([0-9a-fA-F]+)", sections)
+    assert match, path
+    with path.open("rb") as binary:
+        binary.seek(int(match[1], 16))
+        return hashlib.sha256(binary.read(int(match[2], 16))).hexdigest()
+
+
+def main():
+    """Run each external consumer suite before stripping only its debug sections."""
+    timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    evidence = ROOT / "crates/staged-math/docs/qualification/algebra" / timestamp
+    evidence.mkdir(parents=True)
+    environment = os.environ.copy()
+    environment.update(CARGO_HOME=str(ROOT / "target/staged-cargo-home"),
+                       CARGO_TARGET_DIR=str(ROOT / "target/staged-build"))
+    paths = [ROOT / "Cargo.toml", ROOT / "Cargo.lock"]
+    for folder in ["crates/staged-compute", "crates/staged-math", "tests/staged-math-consumer"]:
+        paths.extend(path for path in (ROOT / folder).rglob("*") if path.is_file()
+                     and "qualification" not in path.parts and "__pycache__" not in path.parts
+                     and not path.name.endswith(".gz"))
+    paths = sorted(set(paths))
+    hashes = {str(path.relative_to(ROOT)): digest(path) for path in paths}
+    with tarfile.open(evidence / "sources.tar.gz", "w:gz") as archive:
+        for path in paths:
+            archive.add(path, arcname=str(path.relative_to(ROOT)))
+    cargo = ["cargo", "+1.97.0"]
+    suites = sorted((ROOT / "tests/staged-math-consumer/tests").glob("*.rs"))
+    commands = [
+        ("format", cargo + ["fmt", "-p", "staged-compute", "-p", "staged-math", "-p", "staged-math-consumer", "--check"], None),
+        ("clippy", cargo + ["clippy", "--offline", "-p", "staged-math-consumer", "--features", "algorithms", "--all-targets", "--", "-D", "warnings"], None),
+        ("algorithm-definitions-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "algorithms", "--", "-D", "warnings"], None),
+        ("deferred-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "deferred", "--", "-D", "warnings"], None),
+        ("boundaries", ["python3", "tests/staged-math-consumer/check_boundaries.py"], None),
+        ("frozen", ["python3", "tests/migration/frozen.py", "--verify-only"], None),
+    ]
+    for path in suites:
+        command = cargo + ["test", "--offline", "-p", "staged-math-consumer", "--features", "algorithms", "--test", path.stem, "-j", "2"]
+        commands.append((path.stem, command, path.stem))
+    commands.append(("documentation", cargo + ["test", "--offline", "-p", "staged-math", "--features", "algorithms", "--doc", "-j", "2"], None))
+    results, cleanup = [], []
+    free_before = shutil.disk_usage(ROOT).free
+    baseline_before = digest(ROOT / "tests/migration/baselines/manifest.json")
+    for name, command, suite in commands:
+        start = time.monotonic()
+        result = subprocess.run(command, env=environment, cwd=ROOT, text=True,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        (evidence / f"{name}.log.gz").write_bytes(gzip.compress(result.stdout.encode(), mtime=0))
+        counts = re.findall(r"test result: \w+\. (\d+) passed; (\d+) failed; (\d+) ignored", result.stdout)
+        entry = {"name": name, "command": command, "exit_code": result.returncode,
+                 "seconds": time.monotonic() - start,
+                 "passed": sum(int(count[0]) for count in counts),
+                 "failed": sum(int(count[1]) for count in counts),
+                 "ignored": sum(int(count[2]) for count in counts)}
+        results.append(entry)
+        print(f"{name}: {'PASS' if result.returncode == 0 else 'FAIL'} ({entry['passed']} tests)", flush=True)
+        report = {"format": "staged-math.dense-algebra-checkpoint.v1", "commands": results,
+                  "all_passed": len(results) == len(commands) and all(item["exit_code"] == 0 for item in results),
+                  "source_sha256": hashes,
+                  "source_unchanged_during_run": all(digest(ROOT / path) == sha for path, sha in hashes.items()),
+                  "baseline_manifest_before": baseline_before,
+                  "baseline_manifest_after": digest(ROOT / "tests/migration/baselines/manifest.json"),
+                  "scope": "CPU implemented algebra and ownership checkpoint; not complete math, GPU, performance or downstream qualification"}
+        (evidence / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+        if result.returncode:
+            print(result.stdout, flush=True)
+            break
+        if suite:
+            artifacts = subprocess.check_output(command + ["--no-run", "--message-format=json"], cwd=ROOT, env=environment, text=True)
+            for line in artifacts.splitlines():
+                artifact = json.loads(line)
+                if artifact.get("reason") != "compiler-artifact" or not artifact.get("executable"):
+                    continue
+                executable = Path(artifact["executable"]).resolve()
+                assert executable.is_relative_to(ROOT / "target/staged-build"), executable
+                before = executable.stat().st_size
+                code_before = text_digest(executable)
+                subprocess.run(["strip", "--strip-debug", str(executable)], check=True)
+                assert text_digest(executable) == code_before, executable
+                subprocess.run([str(executable), "--list"], check=True, stdout=subprocess.DEVNULL)
+                cleanup.append({"path": str(executable.relative_to(ROOT)), "bytes_before": before,
+                                "bytes_after": executable.stat().st_size, "text_sha256": code_before})
+    (evidence / "cleanup.json").write_text(json.dumps({"files": cleanup,
+        "net_filesystem_free_change": shutil.disk_usage(ROOT).free - free_before,
+        "bytes_stripped": sum(item["bytes_before"] - item["bytes_after"] for item in cleanup),
+        "preserved": "sources, references, samples, reports, dependency archives and executable code"}, indent=2) + "\n")
+    (evidence / "rustc.txt").write_text(subprocess.check_output(["rustc", "+1.97.0", "-Vv"], text=True))
+    if report["all_passed"] and report["source_unchanged_during_run"]:
+        (evidence.parent / "latest.json").write_text(json.dumps({"report":str((evidence / "report.json").relative_to(evidence.parent)),"scope":report["scope"]},indent=2)+"\n")
+    print(evidence / "report.json", flush=True)
+    if not report["all_passed"] or not report["source_unchanged_during_run"] or report["baseline_manifest_before"] != report["baseline_manifest_after"]:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

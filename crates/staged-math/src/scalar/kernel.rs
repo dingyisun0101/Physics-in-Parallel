@@ -41,17 +41,17 @@ pub(crate) fn addition<R: ScalarArithmetic>(left: R, right: R) -> Result<R> {
 }
 /// Validated scalar operands, with a checked native result.
 #[inline]
-pub(super) fn subtraction<R: ScalarArithmetic>(left: R, right: R) -> Result<R> {
+pub(crate) fn subtraction<R: ScalarArithmetic>(left: R, right: R) -> Result<R> {
     R::subtraction_validated(ValidatedPair::new(left, right))
 }
 /// Validated scalar operands, with a checked native result.
 #[inline]
-pub(super) fn multiplication<R: ScalarArithmetic>(left: R, right: R) -> Result<R> {
+pub(crate) fn multiplication<R: ScalarArithmetic>(left: R, right: R) -> Result<R> {
     R::multiplication_validated(ValidatedPair::new(left, right))
 }
 /// Validated scalar operands, retaining domain and algorithm checks.
 #[inline]
-pub(super) fn division<R: ScalarDivision>(left: R, right: R) -> Result<R> {
+pub(crate) fn division<R: ScalarDivision>(left: R, right: R) -> Result<R> {
     R::division_validated(ValidatedPair::new(left, right))
 }
 /// Integer inputs have no nonfinite policy or additional input validation.

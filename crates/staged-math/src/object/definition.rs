@@ -37,6 +37,8 @@ pub(crate) enum ObjectExpression<D: Domain> {
     Literal(Arc<str>),
     /// Typed immutable input cannot be silently converted.
     Native(NativeValues),
+    /// A lowered mathematical operation may connect distinct domains explicitly.
+    Primitive(super::PrimitiveNode),
     /// Entrywise addition ties operand and result representations.
     Addition(ObjectDefinition<D>, ObjectDefinition<D>),
     /// A scalar initializer fills an independent destination when executed.
@@ -50,6 +52,77 @@ pub(crate) enum ObjectExpression<D: Domain> {
 }
 
 impl<D: Domain> ObjectDefinition<D> {
+    /// Describes a mathematical primitive without running its numerical lowering.
+    pub(crate) fn primitive(
+        axes: Arc<[Axis]>,
+        inputs: Vec<crate::preparation::CapturedObject>,
+        operation: impl super::Primitive + 'static,
+    ) -> Result<Self> {
+        Self::new(
+            axes,
+            ObjectExpression::Primitive(super::PrimitiveNode {
+                operation: Arc::new(operation),
+                inputs,
+            }),
+        )
+    }
+    /// Describes checked same-domain binary arithmetic, retaining operand identities.
+    pub(crate) fn binary(
+        &self,
+        right: &Self,
+        operation: super::BinaryArithmetic,
+        scalar_right: bool,
+    ) -> Result<Self> {
+        if scalar_right {
+            if !right.axes().is_empty() {
+                return Err(Error::new(
+                    ErrorKind::Indices,
+                    "scalar action requires an order-zero right operand",
+                ));
+            }
+        } else {
+            compatible_axes(self.axes(), right.axes())?;
+        }
+        Self::primitive(
+            Arc::clone(&self.node.axes),
+            vec![
+                crate::preparation::CapturedObject::new(self.clone()),
+                crate::preparation::CapturedObject::new(right.clone()),
+            ],
+            crate::preparation::BinaryPrimitive {
+                operation,
+                scalar_right,
+            },
+        )
+    }
+    /// Describes checked unary arithmetic without materializing values.
+    pub(crate) fn unary(&self, operation: super::UnaryArithmetic) -> Result<Self> {
+        Self::primitive(
+            Arc::clone(&self.node.axes),
+            vec![crate::preparation::CapturedObject::new(self.clone())],
+            crate::preparation::UnaryPrimitive(operation),
+        )
+    }
+    /// Copies numerical values rather than sharing a mutable owner.
+    pub(crate) fn independent_copy(&self) -> Result<Self> {
+        Self::primitive(
+            Arc::clone(&self.node.axes),
+            vec![crate::preparation::CapturedObject::new(self.clone())],
+            crate::preparation::CopyPrimitive,
+        )
+    }
+    /// Explicit conversion creates a distinct result and never rebinds an operand.
+    pub(crate) fn converted<T: Representation>(
+        &self,
+        exact: bool,
+    ) -> Result<ObjectDefinition<T::Domain>> {
+        ObjectDefinition::primitive(
+            Arc::clone(&self.node.axes),
+            vec![crate::preparation::CapturedObject::new(self.clone())],
+            crate::preparation::CastPrimitive::new::<T>(exact),
+        )?
+        .with_representation::<T>()
+    }
     /// Constructs a well-shaped definition, without allocating numerical payload.
     pub(crate) fn new(axes: Arc<[Axis]>, expression: ObjectExpression<D>) -> Result<Self> {
         validate_axes(&axes)?;

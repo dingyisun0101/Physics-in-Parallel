@@ -1,0 +1,8 @@
+{
+  "timestamp": "2026-12-01T07:37:01.783068+00:00",
+  "kind": "disposable-rust-incremental-cache",
+  "path": "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/debug/incremental",
+  "files": 13553,
+  "bytes": 3422701173,
+  "preserved": "executables, dependency archives, qualification results, frozen baselines and source"
+}

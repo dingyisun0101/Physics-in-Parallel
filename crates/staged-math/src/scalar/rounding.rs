@@ -72,6 +72,20 @@ macro_rules! unary {
                 }))
             }
         }
+        impl<R: $capability, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+            #[doc=$description]
+            pub fn $name(
+                self,
+            ) -> std::result::Result<ScalarValue<R, P>, crate::OperationFailure<ScalarValue<R, P>>>
+            {
+                ResultWriter {
+                    source: &self.source,
+                    destination: NewObject,
+                }
+                .$name()
+                .map_err(|error| crate::OperationFailure::new(error, self.source))
+            }
+        }
         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
             #[doc=$description]
             pub fn $name(self) -> Result<()> {

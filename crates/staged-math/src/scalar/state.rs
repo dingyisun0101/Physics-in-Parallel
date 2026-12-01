@@ -1,3 +1,5 @@
+mod consuming;
+mod operations;
 use super::{Representation, Scalar};
 pub use crate::preparation::{BindingReport, ObjectBinding};
 use crate::{
@@ -10,6 +12,7 @@ use crate::{
     },
 };
 use std::marker::PhantomData;
+mod conversion;
 
 /// Independent host observation of one scalar, preserving its bound representation.
 #[derive(Debug)]
@@ -42,6 +45,16 @@ pub struct ScalarState<D: Domain> {
     domain: PhantomData<D>,
 }
 impl<D: Domain> ScalarState<D> {
+    /// Overwrites the scalar after validating its fixed representation and bounds.
+    pub fn write_native_value<R: Representation<Domain = D>>(&mut self, value: R) -> Result<()> {
+        self.instance
+            .edit_with(crate::preparation::WriteNative::full(&[value]))
+            .map_err(execution_error)
+    }
+    /// Borrows the environment already admitted for this owner.
+    pub fn execution_context(&self) -> &ExecutionContext {
+        self.instance.execution_context()
+    }
     /// Reports the representation fixed before initialization.
     pub fn representation_name(&self) -> &'static str {
         self.metadata.representation
@@ -100,11 +113,22 @@ impl<D: Domain> crate::execution::object::Sealed for Scalar<D> {
     fn object_requirements(&self) -> crate::preparation::ObjectRequirements {
         crate::preparation::ObjectRequirements::of(&self.definition)
     }
+    fn from_observation(
+        observed: NativeObservation,
+    ) -> <Self as crate::execution::MathematicalObject>::Observation {
+        ScalarObservation { observed }
+    }
 }
 impl<D: Domain> crate::execution::MathematicalObject for Scalar<D> {
     type Observation = ScalarObservation;
+}
 
-    fn from_observation(observed: NativeObservation) -> Self::Observation {
-        ScalarObservation { observed }
+impl<D: crate::domain::Domain, Destination> crate::WriteResultTo<Destination> for ScalarState<D> {
+    type Writer = crate::ResultWriter<Self, Destination>;
+    fn write_result_to(self, destination: Destination) -> Self::Writer {
+        crate::ResultWriter {
+            source: self,
+            destination,
+        }
     }
 }

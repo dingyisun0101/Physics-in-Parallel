@@ -24,12 +24,31 @@ casts between widths or mathematical domains.
 | Deferred `scalar_addition` | Integer, Real, Complex | Scalar-only CPU feature, same shared compiler as tensors, new object. Other destination forms describe owned update recipes; execution of those recipes is not implemented. | `scalar_deferred.rs`, `diagnostics.rs`, `SCALAR-PROOFS.md` |
 | `tensor_addition` | Integer, Real, Complex | Dense CPU new object, exact ordered index-set compatibility; contiguous and regular view addressing. Other destinations describe owned update recipes only. Range proof or checked per-entry fallback. | `cpu.rs`, `diagnostics.rs`, `TENSOR-PROOFS.md` |
 | `summation` | Integer, Real, Complex | Dense CPU full logical-order fold into a Scalar, new object only; source precision unchanged; strided/empty input and intermediate overflow covered. | `reductions.rs`, `diagnostics.rs` |
-| Range/fixed-index views and selected observation | All supported representations | Dense CPU regular injective mappings. Original signed/integer/component labels retained. Ready ownership borrows and checked disjoint mutable capabilities; no ready write operation yet. | `definitions.rs`, `cpu.rs`, `reductions.rs`, `TENSOR-PROOFS.md` |
+| Range/fixed-index views and selected observation | All supported representations | Dense CPU regular injective mappings. Original signed/integer/component labels retained. Ready ownership borrows and checked disjoint mutable capabilities; ready writes validate the full selected result before publication. | `definitions.rs`, `cpu.rs`, `reductions.rs`, `TENSOR-PROOFS.md` |
 | Vector and Matrix wrappers | All supported representations; numerical operations require NumericDomain | One component axis or row-then-column axes, across definition/prepared/state/observation. Same storage/compiler; addition preserves the wrapper, summation returns Scalar, general views may remove axes. Checked borrowed definition wrapping; consuming tensor access moves existing owners. | `containers.rs`, `CONTAINER-PROOFS.md` |
 | Joint per-object binding and initialization | All supported scalar/container representations | ObjectCollection gathers every alias before selection. Independent equality components choose separate widths and supported CPU/GPU placement. Explicit roots retain shared allocations once; observation addresses only included identities and preserves frontend role. Numerical/resource failures release all partial outputs. | `object_collection.rs`, `OBJECT-COLLECTION-PROOFS.md`; standalone and joint preparation share the same resolver |
 | CUDA initialization and addition | Finite Real f32/f64 | Typed native/literal/constant/broadcast initialization and contiguous addition. Per-result finite checks record the first failing logical ordinal before any ready state is returned. Views share coherent allocation; selected/strided observation preserves labels. Other arithmetic layouts stay on CPU. | Real-device private kernel tests in `preparation/cuda/tests.rs`; public `gpu.rs`; [GPU evidence](qualification/gpu-foundation/latest.json) |
 | CUDA ordered summation | Finite Real f32/f64, contiguous input | One-unit logical fold preserves the current accumulation contract, including empty sums, subnormals and partial-overflow diagnostics. Correctness coverage only; no parallel-reduction speed claim. Conservative automatic placement normally chooses CPU. | Real-device cancellation, empty and partial-overflow cases in `preparation/cuda/tests.rs` |
 | Automatic mixed placement | Per equality component; f32/f64 GPU candidates, other current types on CPU | Actual placement and cost provenance in `BindingReport.placements`. Initial conservative cost model includes startup, crossings, completion and ordered-sum cost; capabilities/budget can reject GPU before filling. No manual user transport. | Public `gpu.rs`: large matrix chains plus independent u8 state, two launches, cached partial observation, later CPU failure cleanup and budget rejection |
+
+## Active dense-algebra coverage
+
+These additions are under integrated qualification. The archived checkpoint in
+[progress](PROGRESS.md#active-completion-round) identifies its exact sources;
+focused consumer tests cover later additions. The required full inventory remains
+[unfinished](../../../docs/STAGED-MATH-COMPLETION.md).
+
+| Operation group | Domain and implemented forms | Evidence / limitations |
+| --- | --- | --- |
+| Ready writes | Every representation; scalar/full tensor/regular selected view; Vector/Matrix forwarding | `ready_writes.rs`, real-device `gpu.rs`; immutable binding, finite/lifetime checks, no silent cast |
+| Independent copies and explicit casts | Ready scalar/tensor/ranked owners and deferred scalar/tensor new objects | `ready_writes.rs`, `algebra.rs`; exact native round trip optional; consuming numerical failure retains owner |
+| Custom and identity initialization | Shared `InitializerRecipe<Object>` for Scalar/Tensor/ranked definitions; built-in and composed initialization use the same constructors | `initializers.rs`; shape/name contracts checked before filling; dtype remains unresolved until preparation |
+| Encoded input | Every representation, explicit little/big endian, immutable bytes, hard source dtype | `encoded.rs`; deferred conversion recipes; schema/checkpoint serialization pending |
+| Entrywise operations | Numeric subtraction/multiplication, Field division; domain-admitted unary operations and Boolean logic; deferred scalar/tensor and immediate ready scalar/tensor; ranked core forwarding | `algebra.rs`, `ready_writes.rs`; deferred mutation recipes still need retained attachment/execution; full owned/ranked parity is pending |
+| Tensor algebra | Explicit named-axis broadcasting, products, contractions/batched contractions, selected-axis sums and permutations | `algebra.rs`; primarily deferred new objects; ready ordinary matrix product supported; full destination/layout inventory pending |
+| Vector operations | Cross/exterior products, bilinear/Hermitian inner products, trace; real-valued norms and magnitudes; normalization including selected-axis vectors | `algebra.rs`; real/complex component width preserved through explicit Real codomain; normalization handles a nonrepresentable full norm by scaling; complete destination coverage pending |
+| Dense CPU linear algebra (`algorithms`) | Real/complex f32/f64; reusable LU, QR, Cholesky, SVD, Hermitian eigen and Schur; square solves and least squares; general complex eigenpairs from explicit embedding | `linear_algebra.rs`; residual/stationarity checks, finite factors, bounded iterative work, pivot/rank diagnostics; defective complete eigenbasis errors; exact empty/thin factors and minimum-norm empty systems covered; triangular specializations and all destination/layout forms remain to finish |
+| GPU-ready coherence | Existing GPU addition graphs plus selected writes and CPU arithmetic fallback/writeback | Real-device `gpu.rs` and archived source report; no new CUDA product/factorization kernel is claimed |
 
 The external consumer files live under `tests/staged-math-consumer/tests`.
 Qualification runs native, deferred-only, scalar CPU, tensor-definition and
@@ -39,7 +58,7 @@ scalar-only execution does not require the tensor feature.
 
 CPU performance evidence covers scalar addition and contiguous prepared CPU
 addition chains. Mixed-mode measurements are recorded separately in
-[PERFORMANCE.md](PERFORMANCE.md). Other tensor algebra, retained
-updates, ready writes, tensor casts, encoded persistence and downstream scientific
-cutover remain incomplete. Absence here means unimplemented/unqualified; it must
+[PERFORMANCE.md](PERFORMANCE.md). Full tensor-algebra destination/storage parity, retained updates, self-describing
+persistence, broader structures/algorithms and downstream scientific cutover remain
+incomplete. Current new-algebra performance has not yet been qualified. Absence here means unimplemented/unqualified; it must
 not be inferred from a similar native operation or another compute backend.

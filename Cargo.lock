@@ -4467,6 +4467,7 @@ name = "staged-math"
 version = "0.1.0"
 dependencies = [
  "cubecl",
+ "nalgebra",
  "num-complex",
  "staged-compute",
 ]

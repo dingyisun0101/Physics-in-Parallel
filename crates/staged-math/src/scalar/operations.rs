@@ -18,6 +18,22 @@ macro_rules! operation {
                 Ok(ScalarValue::from_validated(result))
             }
         }
+        impl<R: $capability, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+            #[doc=$documentation]
+            #[inline]
+            pub fn $name(
+                self,
+                right: &ScalarValue<R, P>,
+            ) -> std::result::Result<ScalarValue<R, P>, crate::OperationFailure<ScalarValue<R, P>>>
+            {
+                ResultWriter {
+                    source: &self.source,
+                    destination: NewObject,
+                }
+                .$name(right)
+                .map_err(|error| crate::OperationFailure::new(error, self.source))
+            }
+        }
         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
             #[doc = $documentation]
             #[inline]

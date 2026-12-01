@@ -145,6 +145,60 @@ impl IntegerBounds {
         false
     }
 
+    /// Encloses two proven intervals, including intermediate values of an operation.
+    #[cfg(feature = "tensor")]
+    pub(crate) fn enclosing(self, right: Self) -> Option<Self> {
+        Self::checked(
+            self.minimum.min(right.minimum),
+            self.maximum.max(right.maximum),
+        )
+    }
+    /// Exact interval propagation for checked arithmetic; inconclusive bounds stay absent.
+    #[cfg(feature = "deferred")]
+    pub(crate) fn binary(
+        self,
+        right: Self,
+        operation: crate::object::BinaryArithmetic,
+    ) -> Option<Self> {
+        use crate::object::BinaryArithmetic as B;
+        match operation {
+            B::Addition => self.addition(right),
+            B::Subtraction => self.addition(right.negation()?),
+            B::Multiplication => {
+                fn product(a: Endpoint, b: Endpoint) -> Option<Endpoint> {
+                    let (an, am) = a.parts();
+                    let (bn, bm) = b.parts();
+                    Endpoint::from_parts(an != bn, am.checked_mul(bm)?)
+                }
+                let values = [
+                    product(self.minimum, right.minimum)?,
+                    product(self.minimum, right.maximum)?,
+                    product(self.maximum, right.minimum)?,
+                    product(self.maximum, right.maximum)?,
+                ];
+                Self::checked(*values.iter().min()?, *values.iter().max()?)
+            }
+            _ => None,
+        }
+    }
+    /// Negation can change signedness and must be included before width selection.
+    #[cfg(feature = "deferred")]
+    pub(crate) fn negation(self) -> Option<Self> {
+        fn negate(value: Endpoint) -> Option<Endpoint> {
+            let (negative, magnitude) = value.parts();
+            Endpoint::from_parts(!negative, magnitude)
+        }
+        Self::checked(negate(self.maximum)?, negate(self.minimum)?)
+    }
+    #[cfg(feature = "deferred")]
+    fn checked(minimum: Endpoint, maximum: Endpoint) -> Option<Self> {
+        if let Endpoint::Negative(magnitude) = minimum
+            && (magnitude > (1_u128 << 127) || maximum > Endpoint::Nonnegative(i128::MAX as u128))
+        {
+            return None;
+        }
+        Some(Self { minimum, maximum })
+    }
     /// Derives lifetime bounds for unchanged-precision addition where representable.
     #[cfg(feature = "deferred")]
     pub(crate) fn addition(self, right: Self) -> Option<Self> {
@@ -177,5 +231,23 @@ impl IntegerBounds {
             return None;
         }
         Some(bounds)
+    }
+}
+
+#[cfg(feature = "deferred")]
+impl Endpoint {
+    /// Sign/magnitude arithmetic never rounds integer metadata through floating point.
+    fn parts(self) -> (bool, u128) {
+        match self {
+            Self::Negative(value) => (true, value),
+            Self::Nonnegative(value) => (false, value),
+        }
+    }
+    fn from_parts(negative: bool, magnitude: u128) -> Option<Self> {
+        Some(if negative && magnitude != 0 {
+            Self::Negative(magnitude)
+        } else {
+            Self::Nonnegative(magnitude)
+        })
     }
 }

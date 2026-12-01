@@ -39,7 +39,7 @@ pub(super) enum CompiledKind<R: Element> {
     },
     /// Immutable typed source and its cached validation/range facts.
     Native {
-        values: Arc<Vec<R>>,
+        values: crate::initialization::BoundSource<R>,
         facts: OnceLock<Result<Option<R::Bounds>>>,
     },
     /// Exactly ordered native elementwise addition.
@@ -108,9 +108,15 @@ impl<R: Element> Program<R> {
                     value: OnceLock::new(),
                 },
                 InstructionKind::Native(source) => CompiledKind::Native {
-                    values: source.shared_values::<R>()?,
+                    values: crate::initialization::BoundSource::new(source.clone())?,
                     facts: OnceLock::new(),
                 },
+                InstructionKind::Primitive(_, _) => {
+                    return Err(crate::Error::new(
+                        crate::ErrorKind::Execution,
+                        "mathematical primitive requires the heterogeneous compiler",
+                    ));
+                }
                 InstructionKind::Addition(left, right) => CompiledKind::Addition(*left, *right),
                 InstructionKind::Broadcast(source) => {
                     if !instructions[*source].axes.is_empty() {

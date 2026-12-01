@@ -1,6 +1,58 @@
 //! Hardware qualification is explicit; ordinary CPU builds do not require a GPU.
 use crate::*;
 
+/// A primitive that violates immutable metadata permanently invalidates its owner.
+#[cfg(feature = "cpu")]
+#[test]
+fn immediate_edits_keep_bindings_and_reject_metadata_corruption() {
+    #[derive(Clone)]
+    struct Bound {
+        descriptor: u8,
+        value: u8,
+    }
+    impl Value for Bound {
+        type Metadata = u8;
+        type Snapshot = u8;
+        fn metadata(&self) -> u8 {
+            self.descriptor
+        }
+        fn buffers(&self) -> Vec<Buffer> {
+            Vec::new()
+        }
+        fn observe(&self, _: &KernelContext<'_>) -> Result<u8> {
+            Ok(self.value)
+        }
+    }
+    struct Change(bool);
+    impl Edit<Bound> for Change {
+        type Output = ();
+        fn edit(self, _: &KernelContext<'_>, value: &mut Bound) -> Result<()> {
+            value.value = 9;
+            if self.0 {
+                value.descriptor += 1;
+            }
+            Ok(())
+        }
+    }
+    let environment = ExecutionContext::cpu().unwrap();
+    let initial = Input::deferred(1, |_| {
+        Ok(Bound {
+            descriptor: 1,
+            value: 2,
+        })
+    });
+    let mut state = Definition::input(initial)
+        .prepare(&environment)
+        .unwrap()
+        .initialize()
+        .unwrap();
+    state.edit_with(Change(false)).unwrap();
+    assert_eq!(state.observe().unwrap(), 9);
+    assert!(state.edit_with(Change(true)).is_err());
+    assert!(state.observe().is_err());
+    assert!(state.edit_with(Change(false)).is_err());
+}
+
 /// Completed scopes release dead allocations and reject unavailable targets.
 #[cfg(feature = "cpu")]
 #[test]

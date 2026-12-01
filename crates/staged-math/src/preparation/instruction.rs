@@ -28,6 +28,8 @@ pub(super) enum InstructionKind {
     Constant(Arc<str>),
     /// Immutable source values retain their already-selected representation.
     Native(NativeValues),
+    /// Primitive metadata and global data dependencies; binding relationships are separate.
+    Primitive(std::sync::Arc<dyn crate::object::Primitive>, Vec<usize>),
     /// Addition ties the operands' and result's representations.
     Addition(usize, usize),
     /// Copies one scalar into each destination entry.

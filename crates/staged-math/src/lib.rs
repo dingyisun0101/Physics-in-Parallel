@@ -9,6 +9,8 @@ pub mod domain;
 mod error;
 pub mod scalar;
 
+#[cfg(feature = "algorithms")]
+pub mod algorithm;
 #[cfg(feature = "deferred")]
 pub mod execution;
 #[cfg(feature = "deferred")]
@@ -23,4 +25,4 @@ mod preparation;
 pub mod tensor;
 
 pub use destination::{CodomainDestination, NewObject, ResultWriter, ThisObject, WriteResultTo};
-pub use error::{Error, ErrorKind, Result};
+pub use error::{Error, ErrorKind, OperationFailure, Result};

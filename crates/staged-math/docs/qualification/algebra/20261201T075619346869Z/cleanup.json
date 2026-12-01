@@ -1,0 +1,115 @@
+{
+  "files": [
+    {
+      "path": "target/staged-build/debug/deps/algebra-be6ccca5e5b31599",
+      "bytes_before": 445864184,
+      "bytes_after": 160015688,
+      "text_sha256": "c84de2dccd542891b5f6b97f477d16b0ae75a1a061711cc985b6686b21afe532"
+    },
+    {
+      "path": "target/staged-build/debug/deps/arithmetic_contract-5024e3b35da34659",
+      "bytes_before": 355807768,
+      "bytes_after": 71742368,
+      "text_sha256": "723c82b928d9c5c970df93023ddff6497ffa5430ad665b8d25bd2872470c26db"
+    },
+    {
+      "path": "target/staged-build/debug/deps/containers-0d5a1c7f5ce5bfa5",
+      "bytes_before": 438947520,
+      "bytes_after": 152069648,
+      "text_sha256": "725603077465115b6fcb155b09c1bebdd25479325efea6cd017cb4ef9f898b44"
+    },
+    {
+      "path": "target/staged-build/debug/deps/conversions-b78353a46590e62b",
+      "bytes_before": 355124928,
+      "bytes_after": 71463232,
+      "text_sha256": "db9f72c8825a698297a148201f580ddcf87c5ddbd9a61a58d9fe1e7aed4e1ee8"
+    },
+    {
+      "path": "target/staged-build/debug/deps/cpu-285df59248956da2",
+      "bytes_before": 438366464,
+      "bytes_after": 151872632,
+      "text_sha256": "bade49a799f676714cfa77c6325bea360050752fc0adfe3784382b4ed954199e"
+    },
+    {
+      "path": "target/staged-build/debug/deps/definitions-66c24d95a621788d",
+      "bytes_before": 355560632,
+      "bytes_after": 71625304,
+      "text_sha256": "ebc3d103e6b4bfbca44d55ad8ef10f5aae9af2d532abd51e71e7fc60b7c153b4"
+    },
+    {
+      "path": "target/staged-build/debug/deps/diagnostics-3692697aa270fe51",
+      "bytes_before": 436688328,
+      "bytes_after": 151339360,
+      "text_sha256": "e4badde2999db736dcf75815909162c4e8581d9562291ac59443786460a07af8"
+    },
+    {
+      "path": "target/staged-build/debug/deps/encoded-ac2319433b9bfeec",
+      "bytes_before": 437087608,
+      "bytes_after": 151477872,
+      "text_sha256": "8db3189cfdf750f1f0a537328949f6b53baa039b0670e389a1e1959e1ac488d7"
+    },
+    {
+      "path": "target/staged-build/debug/deps/gpu-effeb1694717fa9a",
+      "bytes_before": 6986312,
+      "bytes_after": 1055872,
+      "text_sha256": "ecbe72f96e7c6d17235707976ac0f0948a01e43444defbe8a64d29ef3b7b3b56"
+    },
+    {
+      "path": "target/staged-build/debug/deps/linear_algebra-f427a2b9c246b007",
+      "bytes_before": 444630296,
+      "bytes_after": 157893648,
+      "text_sha256": "f548cbfffeff16b99c2244dc0b018c0419bdd6ba8962fc5cc0b6f7b480a5196c"
+    },
+    {
+      "path": "target/staged-build/debug/deps/native-1d9c09dc17614079",
+      "bytes_before": 355049856,
+      "bytes_after": 71459968,
+      "text_sha256": "3cb2a484f3e4d8c3362e7370a5a160f04c6c8e62daa4816f721316fcc4c8c200"
+    },
+    {
+      "path": "target/staged-build/debug/deps/object_collection-b2d3864ccc30ef7d",
+      "bytes_before": 436695768,
+      "bytes_after": 151965504,
+      "text_sha256": "d39e6fe3869d27062821c0f9eff05593e988f9a1666fee4cca732489a379a1d3"
+    },
+    {
+      "path": "target/staged-build/debug/deps/policy-62349b5e71109aac",
+      "bytes_before": 354814496,
+      "bytes_after": 71321624,
+      "text_sha256": "42bb9f40a626b7ced4826528f39aa676c456959a3700f20809c1c3aeca75fbfa"
+    },
+    {
+      "path": "target/staged-build/debug/deps/ready_writes-33ed9e96e1d94277",
+      "bytes_before": 441954616,
+      "bytes_after": 155756936,
+      "text_sha256": "4ce868e08d29b8c6c198edd145f31c0012562219524d6fdd49cee4e4e04c5474"
+    },
+    {
+      "path": "target/staged-build/debug/deps/reductions-a74ef97c18c8403c",
+      "bytes_before": 436816408,
+      "bytes_after": 151351640,
+      "text_sha256": "e600bec5f51b510174c175ea298406f5b161219d5d4a6804b5ea55c916da6a57"
+    },
+    {
+      "path": "target/staged-build/debug/deps/scalar_deferred-5b89fb097f1ef347",
+      "bytes_before": 436089408,
+      "bytes_after": 151143360,
+      "text_sha256": "a299ad69514f27e6aa803485fe756165159c2e3f9d0e3bb1d685b12c865f124c"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_math-eacfab0b9b3fd952",
+      "bytes_before": 285170376,
+      "bytes_after": 70270960,
+      "text_sha256": "57e7278318dd6802c7d92546559956331a5aed24875307f0340bc595d3d65597"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_math_consumer-e2c2a14f04e3437a",
+      "bytes_before": 6986656,
+      "bytes_after": 1056016,
+      "text_sha256": "65d5a04734206148d5ed93f24ce911e5235b0b12c2d379e145ece7d094115d14"
+    }
+  ],
+  "bytes_reclaimed": 4503759992,
+  "net_free_change": 4498673664,
+  "preserved": "sources, frozen baselines, samples, reports, executable text, dependency archives"
+}

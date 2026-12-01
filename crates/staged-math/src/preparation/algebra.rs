@@ -1,0 +1,337 @@
+//! Explicit-index contractions and reductions, specialized before entry loops.
+use super::{element::Element, general::failure, runtime::DenseStorage, value::ObjectMetadata};
+use crate::{
+    Error, ErrorKind, Result,
+    object::{BindingRelation, PreparedPrimitive, Primitive},
+    scalar::{ComplexValue, IntegerBounds},
+};
+/// Input-axis addresses into free output coordinates followed by contracted coordinates.
+#[derive(Debug)]
+pub(crate) struct ProductPrimitive {
+    pub(crate) native: Option<NativeProduct>,
+    pub(crate) left: Vec<usize>,
+    pub(crate) right: Vec<usize>,
+    pub(crate) contracted: Vec<usize>,
+    pub(crate) conjugate_left: bool,
+}
+/// Optional typed kernel provider supplied by the mathematical owner.
+pub(crate) type NativeProduct =
+    fn(&ObjectMetadata, &[ObjectMetadata]) -> Option<Result<PreparedPrimitive>>;
+impl Primitive for ProductPrimitive {
+    fn name(&self) -> &'static str {
+        "explicit-axis contraction"
+    }
+    fn binding(&self) -> BindingRelation {
+        BindingRelation::SameRepresentation
+    }
+    fn integer_bounds(&self, inputs: &[Option<IntegerBounds>]) -> Option<IntegerBounds> {
+        inputs[0]?
+            .binary(inputs[1]?, crate::object::BinaryArithmetic::Multiplication)?
+            .summation(
+                self.contracted
+                    .iter()
+                    .try_fold(1usize, |n, k| n.checked_mul(*k))?,
+            )
+    }
+    fn prepare(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<PreparedPrimitive> {
+        if self.left == [0, 2]
+            && self.right == [2, 1]
+            && self.contracted.len() == 1
+            && !self.conjugate_left
+            && output.axes.len() == 2
+            && let Some(provider) = self.native
+            && let Some(kernel) = provider(output, inputs)
+        {
+            return kernel;
+        }
+        macro_rules! select {($($r:ty),*)=>{$(if output.representation==std::any::type_name::<$r>(){return product::<$r>(output,self);})*};}
+        select!(
+            i8,
+            i16,
+            i32,
+            i64,
+            i128,
+            isize,
+            u8,
+            u16,
+            u32,
+            u64,
+            u128,
+            usize,
+            f32,
+            f64,
+            ComplexValue<f32>,
+            ComplexValue<f64>
+        );
+        Err(Error::new(
+            ErrorKind::Domain,
+            "contraction requires a numerical domain",
+        ))
+    }
+}
+/// Computes row-major logical strides once, including empty dimensions.
+fn strides(lengths: &[usize]) -> Vec<usize> {
+    let mut stride = 1usize;
+    let mut result = vec![0; lengths.len()];
+    for axis in (0..lengths.len()).rev() {
+        result[axis] = stride;
+        stride = stride.saturating_mul(lengths[axis]);
+    }
+    result
+}
+fn offset(
+    ordinal: usize,
+    lengths: &[usize],
+    strides: &[usize],
+    input: &[usize],
+    input_strides: &[usize],
+) -> usize {
+    input
+        .iter()
+        .zip(input_strides)
+        .map(|(slot, stride)| ((ordinal / strides[*slot]) % lengths[*slot]) * stride)
+        .sum()
+}
+fn product<R: Element>(
+    output: &ObjectMetadata,
+    operation: &ProductPrimitive,
+) -> Result<PreparedPrimitive> {
+    let axes = output.axes.clone();
+    let free = axes.iter().map(|axis| axis.len()).collect::<Vec<_>>();
+    let contraction = operation.contracted.clone();
+    let output_len = crate::domain::validate_axes(&axes)?;
+    let contraction_len = if output_len == 0 || contraction.contains(&0) {
+        0
+    } else {
+        contraction
+            .iter()
+            .try_fold(1usize, |size, length| size.checked_mul(*length))
+            .ok_or_else(|| {
+                Error::new(
+                    ErrorKind::Indices,
+                    "contraction length exceeds supported metadata",
+                )
+            })?
+    };
+    let lengths = free.iter().chain(&contraction).copied().collect::<Vec<_>>();
+    let all_strides = strides(&lengths);
+    let left = operation.left.clone();
+    let right = operation.right.clone();
+    let conjugate = operation.conjugate_left;
+    let left_lengths = left.iter().map(|slot| lengths[*slot]).collect::<Vec<_>>();
+    let left_strides = strides(&left_lengths);
+    let right_lengths = right.iter().map(|slot| lengths[*slot]).collect::<Vec<_>>();
+    let right_strides = strides(&right_lengths);
+    Ok(Box::new(move |context, inputs| {
+        let a = inputs[0].storage.read::<R>(context)?;
+        let b = inputs[1].storage.read::<R>(context)?;
+        DenseStorage::native::<R>(context, &axes, |values| {
+            for output in 0..output_len {
+                let mut sum = R::parse_literal("0").map_err(failure)?;
+                for contracted in 0..contraction_len {
+                    let ordinal = output * contraction_len + contracted;
+                    let av = a.get(offset(
+                        ordinal,
+                        &lengths,
+                        &all_strides,
+                        &left,
+                        &left_strides,
+                    ));
+                    let av = if conjugate {
+                        av.conjugation().map_err(failure)?
+                    } else {
+                        av
+                    };
+                    let bv = b.get(offset(
+                        ordinal,
+                        &lengths,
+                        &all_strides,
+                        &right,
+                        &right_strides,
+                    ));
+                    let term = av.multiplication(bv).map_err(failure)?;
+                    sum = sum.checked_addition(term).map_err(failure)?;
+                }
+                values.push(sum);
+            }
+            Ok(())
+        })
+    }))
+}
+/// Ordered selected-axis sum, retaining the remaining axes in their original order.
+#[derive(Debug)]
+pub(crate) struct ReductionPrimitive {
+    pub(crate) retained: Vec<usize>,
+    pub(crate) reduced: Vec<usize>,
+}
+impl Primitive for ReductionPrimitive {
+    fn name(&self) -> &'static str {
+        "selected-axis summation"
+    }
+    fn binding(&self) -> BindingRelation {
+        BindingRelation::SameRepresentation
+    }
+    fn prepare(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<PreparedPrimitive> {
+        macro_rules! select {($($r:ty),*)=>{$(if output.representation==std::any::type_name::<$r>(){return reduction::<$r>(output,&inputs[0],self);})*};}
+        select!(
+            i8,
+            i16,
+            i32,
+            i64,
+            i128,
+            isize,
+            u8,
+            u16,
+            u32,
+            u64,
+            u128,
+            usize,
+            f32,
+            f64,
+            ComplexValue<f32>,
+            ComplexValue<f64>
+        );
+        Err(Error::new(
+            ErrorKind::Domain,
+            "summation requires a numerical domain",
+        ))
+    }
+}
+fn reduction<R: Element>(
+    output: &ObjectMetadata,
+    input: &ObjectMetadata,
+    operation: &ReductionPrimitive,
+) -> Result<PreparedPrimitive> {
+    let axes = output.axes.clone();
+    let output_len = crate::domain::validate_axes(&axes)?;
+    let order = operation
+        .retained
+        .iter()
+        .chain(&operation.reduced)
+        .copied()
+        .collect::<Vec<_>>();
+    let lengths = order
+        .iter()
+        .map(|axis| input.axes[*axis].len())
+        .collect::<Vec<_>>();
+    let all_strides = strides(&lengths);
+    let mut inverse = vec![0; order.len()];
+    for (slot, source) in order.iter().enumerate() {
+        inverse[*source] = slot;
+    }
+    let input_strides = strides(&input.axes.iter().map(|a| a.len()).collect::<Vec<_>>());
+    let reduced = if output_len == 0
+        || operation
+            .reduced
+            .iter()
+            .any(|axis| input.axes[*axis].is_empty())
+    {
+        0
+    } else {
+        operation
+            .reduced
+            .iter()
+            .try_fold(1usize, |size, axis| {
+                size.checked_mul(input.axes[*axis].len())
+            })
+            .ok_or_else(|| {
+                Error::new(
+                    ErrorKind::Indices,
+                    "reduction length exceeds supported metadata",
+                )
+            })?
+    };
+    Ok(Box::new(move |context, inputs| {
+        let source = inputs[0].storage.read::<R>(context)?;
+        DenseStorage::native::<R>(context, &axes, |values| {
+            for output in 0..output_len {
+                let mut sum = R::parse_literal("0").map_err(failure)?;
+                for entry in 0..reduced {
+                    sum = sum
+                        .checked_addition(source.get(offset(
+                            output * reduced + entry,
+                            &lengths,
+                            &all_strides,
+                            &inverse,
+                            &input_strides,
+                        )))
+                        .map_err(failure)?;
+                }
+                values.push(sum);
+            }
+            Ok(())
+        })
+    }))
+}
+/// Explicit broadcasting addresses source axes through declared target slots.
+#[derive(Debug)]
+pub(crate) struct BroadcastPrimitive(pub(crate) Vec<usize>);
+impl Primitive for BroadcastPrimitive {
+    fn name(&self) -> &'static str {
+        "explicit-axis broadcasting"
+    }
+    fn binding(&self) -> BindingRelation {
+        BindingRelation::SameRepresentation
+    }
+    fn integer_bounds(&self, inputs: &[Option<IntegerBounds>]) -> Option<IntegerBounds> {
+        inputs[0]
+    }
+    fn prepare(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
+        macro_rules! select {($($r:ty),*)=>{$(if output.representation==std::any::type_name::<$r>(){return broadcast::<$r>(output,&self.0);})*};}
+        select!(
+            i8,
+            i16,
+            i32,
+            i64,
+            i128,
+            isize,
+            u8,
+            u16,
+            u32,
+            u64,
+            u128,
+            usize,
+            f32,
+            f64,
+            ComplexValue<f32>,
+            ComplexValue<f64>,
+            bool
+        );
+        Err(Error::new(
+            ErrorKind::Representation,
+            "unregistered broadcasting representation",
+        ))
+    }
+}
+fn broadcast<R: Element>(output: &ObjectMetadata, slots: &[usize]) -> Result<PreparedPrimitive> {
+    let axes = output.axes.clone();
+    let lengths = axes.iter().map(|a| a.len()).collect::<Vec<_>>();
+    let all_strides = strides(&lengths);
+    let source_lengths = slots.iter().map(|slot| lengths[*slot]).collect::<Vec<_>>();
+    let source_strides = strides(&source_lengths);
+    let slots = slots.to_vec();
+    let length = crate::domain::validate_axes(&axes)?;
+    Ok(Box::new(move |context, inputs| {
+        let source = inputs[0].storage.read::<R>(context)?;
+        DenseStorage::native::<R>(context, &axes, |values| {
+            for ordinal in 0..length {
+                values.push(source.get(offset(
+                    ordinal,
+                    &lengths,
+                    &all_strides,
+                    &slots,
+                    &source_strides,
+                )));
+            }
+            Ok(())
+        })
+    }))
+}

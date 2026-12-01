@@ -10,4 +10,6 @@ pub use indices::Selection;
 pub use indices::{Axis, Index, IndexSet};
 #[cfg(feature = "deferred")]
 pub(crate) use indices::{compatible_axes, validate_axes};
-pub use kinds::{Boolean, Complex, Domain, Integer, NumericDomain, Real};
+pub use kinds::{
+    Boolean, Complex, Domain, FieldDomain, Integer, NumericDomain, OrderedNumericDomain, Real,
+};

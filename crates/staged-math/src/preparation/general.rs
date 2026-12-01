@@ -1,0 +1,258 @@
+//! Typed object DAGs separate numerical dependencies from representation equality.
+use super::{
+    compiled::Program,
+    element::Element,
+    graph::BoundGraph,
+    instruction::{Instruction, InstructionKind},
+    runtime::{self, DenseStorage},
+    value::{ObjectMetadata, ResidentValue},
+};
+use crate::{Error, ErrorKind, Result, object::PreparedPrimitive, scalar::ComplexValue};
+
+/// Prepared callbacks dispatch once per object, never once per scalar entry.
+pub(super) struct GeneralPlan {
+    kernels: Vec<PreparedPrimitive>,
+    dependencies: Vec<Vec<usize>>,
+    metadata: Vec<ObjectMetadata>,
+    release_after: Vec<Vec<usize>>,
+    roots: Vec<usize>,
+}
+impl GeneralPlan {
+    /// Lowers all supported nodes without invoking source decoders or numerical work.
+    pub(super) fn compile(graph: &BoundGraph) -> Result<Self> {
+        let (instructions, metadata) = graph.general.as_ref().ok_or_else(|| {
+            Error::new(
+                ErrorKind::Execution,
+                "heterogeneous graph metadata is missing",
+            )
+        })?;
+        let roots = graph.report.outputs.clone();
+        let mut kernels = Vec::new();
+        let mut dependencies = Vec::new();
+        let mut last_use = vec![None; instructions.len()];
+        for (index, instruction) in instructions.iter().enumerate() {
+            let sources: Vec<_> = instruction
+                .kind
+                .dependencies()
+                .into_iter()
+                .flatten()
+                .collect();
+            let inputs = sources
+                .iter()
+                .map(|source| metadata[*source].clone())
+                .collect::<Vec<_>>();
+            let kernel = match &instruction.kind {
+                InstructionKind::Primitive(operation, _) => {
+                    operation.prepare(&metadata[index], &inputs)?
+                }
+                _ => lower_builtin(instruction, &metadata[index])?,
+            };
+            for source in &sources {
+                last_use[*source] = Some(index);
+            }
+            kernels.push(kernel);
+            dependencies.push(sources);
+        }
+        let mut release_after = vec![Vec::new(); instructions.len()];
+        for (source, last) in last_use.into_iter().enumerate() {
+            if let Some(last) = last
+                && !roots.contains(&source)
+            {
+                release_after[last].push(source);
+            }
+        }
+        Ok(Self {
+            kernels,
+            dependencies,
+            metadata: metadata.clone(),
+            release_after,
+            roots,
+        })
+    }
+    /// Evaluates dependencies in logical construction order and releases dead owners.
+    pub(super) fn initialize(
+        &self,
+        context: &staged_compute::KernelContext<'_>,
+    ) -> staged_compute::Result<Vec<ResidentValue>> {
+        let mut values: Vec<Option<ResidentValue>> = Vec::with_capacity(self.kernels.len());
+        for (index, kernel) in self.kernels.iter().enumerate() {
+            let inputs = self.dependencies[index]
+                .iter()
+                .map(|source| {
+                    values[*source]
+                        .as_ref()
+                        .expect("prepared dependency is live")
+                })
+                .collect::<Vec<_>>();
+            let storage = kernel(context, &inputs)?;
+            if let Some(bounds) = self.metadata[index].integer_bounds {
+                validate_bounds(
+                    context,
+                    &storage,
+                    self.metadata[index].representation,
+                    bounds,
+                )?;
+            }
+            values.push(Some(ResidentValue {
+                metadata: self.metadata[index].clone(),
+                storage,
+            }));
+            for source in &self.release_after[index] {
+                values[*source] = None;
+            }
+        }
+        self.roots
+            .iter()
+            .map(|root| {
+                values[*root].take().ok_or_else(|| {
+                    staged_compute::Error::new(
+                        staged_compute::Phase::Initialization,
+                        "missing retained mathematical root",
+                    )
+                })
+            })
+            .collect()
+    }
+}
+
+/// Selects a concrete representation once before constructing a native callback.
+fn lower_builtin(instruction: &Instruction, output: &ObjectMetadata) -> Result<PreparedPrimitive> {
+    macro_rules! dispatch { ($($kind:ty),*)=>{$(if output.representation==std::any::type_name::<$kind>() { return builtin::<$kind>(instruction,output); })*}; }
+    dispatch!(
+        i8,
+        i16,
+        i32,
+        i64,
+        i128,
+        isize,
+        u8,
+        u16,
+        u32,
+        u64,
+        u128,
+        usize,
+        f32,
+        f64,
+        ComplexValue<f32>,
+        ComplexValue<f64>,
+        bool
+    );
+    Err(Error::new(
+        ErrorKind::Representation,
+        "unregistered primitive representation",
+    ))
+}
+fn builtin<R: Element>(
+    instruction: &Instruction,
+    output: &ObjectMetadata,
+) -> Result<PreparedPrimitive> {
+    if matches!(
+        instruction.kind,
+        InstructionKind::Constant(_) | InstructionKind::Native(_)
+    ) {
+        let program = Program::<R>::compile(std::slice::from_ref(instruction))?;
+        return Ok(Box::new(move |context, _| {
+            runtime::evaluate(context, &program)
+        }));
+    }
+    let kind = instruction.kind.clone();
+    let axes = output.axes.clone();
+    Ok(Box::new(move |context, inputs| match &kind {
+        InstructionKind::Addition(_, _) => {
+            let left = inputs[0].storage.read::<R>(context)?;
+            let right = inputs[1].storage.read::<R>(context)?;
+            DenseStorage::native::<R>(context, &axes, |values| {
+                if let (Some(left), Some(right)) = (left.contiguous(), right.contiguous()) {
+                    for (left, right) in left.iter().zip(right) {
+                        values.push(left.checked_addition(*right).map_err(failure)?);
+                    }
+                } else {
+                    for entry in 0..left.len() {
+                        values.push(
+                            left.get(entry)
+                                .checked_addition(right.get(entry))
+                                .map_err(failure)?,
+                        );
+                    }
+                }
+                Ok(())
+            })
+        }
+        InstructionKind::Broadcast(_) => {
+            let source = inputs[0].storage.read::<R>(context)?;
+            if source.len() != 1 {
+                return Err(failure(Error::new(
+                    ErrorKind::Indices,
+                    "scalar broadcast source must have one value",
+                )));
+            }
+            let value = source.get(0);
+            let length = crate::domain::validate_axes(&axes).map_err(failure)?;
+            DenseStorage::native::<R>(context, &axes, |values| {
+                values.resize(length, value);
+                Ok(())
+            })
+        }
+        #[cfg(feature = "tensor")]
+        InstructionKind::View(_, selection) => Ok(inputs[0]
+            .storage
+            .selected(&inputs[0].metadata.axes, selection)),
+        #[cfg(feature = "tensor")]
+        InstructionKind::Sum(_) => {
+            let source = inputs[0].storage.read::<R>(context)?;
+            let mut sum = R::parse_literal("0").map_err(failure)?;
+            for entry in 0..source.len() {
+                sum = sum.checked_addition(source.get(entry)).map_err(failure)?;
+            }
+            DenseStorage::native::<R>(context, &axes, |values| {
+                values.push(sum);
+                Ok(())
+            })
+        }
+        _ => Err(failure(Error::new(
+            ErrorKind::Execution,
+            "unexpected builtin primitive lowering",
+        ))),
+    }))
+}
+
+/// Preserves native numerical categories through compute's initialization boundary.
+pub(crate) fn failure(error: Error) -> staged_compute::Error {
+    staged_compute::Error::caused_by(staged_compute::Phase::Initialization, error)
+}
+
+/// Result bounds remain enforceable across explicit conversions and mixed domains.
+fn validate_bounds(
+    context: &staged_compute::KernelContext<'_>,
+    storage: &DenseStorage,
+    representation: &str,
+    bounds: crate::scalar::IntegerBounds,
+) -> staged_compute::Result<()> {
+    fn typed<R: Element>(
+        context: &staged_compute::KernelContext<'_>,
+        storage: &DenseStorage,
+        bounds: crate::scalar::IntegerBounds,
+    ) -> staged_compute::Result<()> {
+        let values = storage.read::<R>(context)?;
+        for entry in 0..values.len() {
+            if !values.get(entry).satisfies(&bounds) {
+                return Err(failure(Error::new(
+                    ErrorKind::Domain,
+                    format!(
+                        "result violates fixed lifetime bounds at logical ordinal {}",
+                        entry + 1
+                    ),
+                )));
+            }
+        }
+        Ok(())
+    }
+    macro_rules! dispatch { ($($kind:ty),*)=>{$(if representation==std::any::type_name::<$kind>() { return typed::<$kind>(context,storage,bounds); })*}; }
+    dispatch!(
+        i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize
+    );
+    Err(failure(Error::new(
+        ErrorKind::Domain,
+        "integer lifetime bounds applied to a noninteger result",
+    )))
+}

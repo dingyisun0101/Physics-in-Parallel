@@ -47,11 +47,9 @@ impl<D: Domain> Scalar<D> {
     }
     /// Describes initialization without choosing a numerical representation.
     pub fn from_initializer(
-        initializer: crate::initialization::Initializer<D>,
+        initializer: impl crate::initialization::InitializerRecipe<Self>,
     ) -> crate::Result<Self> {
-        Ok(Self::from_definition(
-            initializer.into_definition(Arc::from([]))?,
-        ))
+        initializer.define(&[])
     }
     /// Borrows the exact source token when this definition is a literal.
     pub fn literal_descriptor(&self) -> Option<&Literal<D>> {
@@ -163,4 +161,30 @@ macro_rules! integer {
         );
         $crate::scalar::Scalar::<$crate::domain::Integer>::from_integer_token(stringify!($value))
     }};
+}
+
+impl<D: crate::domain::Domain, Destination> crate::WriteResultTo<Destination> for Scalar<D> {
+    type Writer = crate::ResultWriter<Self, Destination>;
+    fn write_result_to(self, destination: Destination) -> Self::Writer {
+        crate::ResultWriter {
+            source: self,
+            destination,
+        }
+    }
+}
+
+impl<D: Domain, Source: Into<crate::initialization::Initializer<D>>>
+    crate::initialization::InitializerRecipe<Scalar<D>> for Source
+{
+    fn define(self, axes: &[crate::domain::Axis]) -> crate::Result<Scalar<D>> {
+        if !axes.is_empty() {
+            return Err(crate::Error::new(
+                crate::ErrorKind::Indices,
+                "a scalar initializer requires an order-zero signature",
+            ));
+        }
+        Ok(Scalar::from_definition(
+            self.into().into_definition(Arc::from([]))?,
+        ))
+    }
 }

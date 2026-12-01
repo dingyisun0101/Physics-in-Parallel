@@ -38,6 +38,9 @@ def source_boundaries():
         content = path.read_text()
         content = re.sub(r"//[^\n]*", "", content)
         imports = re.findall(r"\buse\s+([^;]+);", content, re.S)
+        references = set(re.findall(r"\bcrate::(\w+)", content))
+        assert not references & {name for name in RANK if RANK[name] > RANK[layer]}, (relative, references)
+
         for imported in imports:
             if "crate::" in imported or "super::" in imported:
                 words = set(re.findall(r"\b\w+\b", imported))
@@ -66,7 +69,10 @@ def main():
     deferred = dependency_names("deferred")
     assert "staged-compute" in deferred
     assert not (forbidden - {"staged-compute"}) & set(deferred), deferred
-    print(json.dumps({"scalar_dependencies": scalar,
+    algorithms = dependency_names("algorithms")
+    assert "nalgebra" in algorithms and "staged-compute" in algorithms
+    assert not {"cubecl", "cubecl-cpu", "rayon", "serde"} & set(algorithms), algorithms
+    print(json.dumps({"algorithm_definition_dependencies": algorithms, "scalar_dependencies": scalar,
                       "deferred_scalar_dependencies": deferred,
                       "tensor_definition_dependencies": tensor,
                       "checked_layer_files": source_boundaries(),

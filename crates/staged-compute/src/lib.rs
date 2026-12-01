@@ -71,9 +71,10 @@ pub use environment::{
 };
 pub use error::{Error, Phase, Result};
 pub use execution::{
-    BufferAccess, BufferAccessMode, DeviceVerification, ExecutionContext, ExecutionContextBuilder,
-    ExecutionMode, ExecutionReport, ExecutionTarget, Host, Instance, KernelContext, Observation,
-    ObservationExecution, StatefulInstance, TransferReport, Value, VerificationReport,
+    BufferAccess, BufferAccessMode, DeviceVerification, Edit, ExecutionContext,
+    ExecutionContextBuilder, ExecutionMode, ExecutionReport, ExecutionTarget, Host, Instance,
+    KernelContext, Observation, ObservationExecution, StatefulInstance, TransferReport, Value,
+    VerificationReport,
 };
 pub use input::Input;
 pub use prepare::{Bindings, PrepareContext, Prepared, PreparedState, Requirements};

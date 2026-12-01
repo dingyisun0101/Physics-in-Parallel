@@ -19,11 +19,16 @@ mod rounding;
 mod state;
 pub use bounds::IntegerBounds;
 pub use codomain::DomainArithmetic;
-pub use conversion::{ConversionFailure, ExplicitConversion};
+pub use conversion::ExplicitConversion;
 #[cfg(feature = "deferred")]
 pub use deferred::ScalarUpdate;
 #[cfg(feature = "deferred")]
 pub(crate) use kernel::addition as validated_addition;
+#[cfg(feature = "deferred")]
+pub(crate) use kernel::{
+    division as validated_division, multiplication as validated_multiplication,
+    subtraction as validated_subtraction,
+};
 #[cfg(feature = "deferred")]
 #[doc(hidden)]
 pub use literal::valid_token as valid_literal_token;

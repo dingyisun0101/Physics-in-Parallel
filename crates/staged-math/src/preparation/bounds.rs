@@ -2,7 +2,7 @@ use crate::scalar::ScalarArithmetic;
 
 /// Facts about this initialization's immutable values, never future mutable state.
 #[derive(Clone, Copy)]
-pub(super) struct Interval<R> {
+pub(crate) struct Interval<R> {
     /// Every entry is at least this finite value.
     minimum: R,
     /// Every entry is at most this finite value.

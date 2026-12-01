@@ -150,7 +150,7 @@ impl ExecutionContext {
     ///
     /// All incoming and newly allocated buffers remain alive through checked
     /// completion. Panics become failures; cleanup never fabricates success.
-    #[cfg(all(test, feature = "cpu"))]
+    #[cfg(all(test, feature = "cuda"))]
     pub(crate) fn scope<T>(
         &self,
         phase: Phase,

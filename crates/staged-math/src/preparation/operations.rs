@@ -1,0 +1,527 @@
+use super::{element::Element, general::failure, runtime::DenseStorage, value::ObjectMetadata};
+use crate::{
+    Error, ErrorKind, Result,
+    object::{
+        BinaryArithmetic as Binary, BindingRelation, PreparedPrimitive, Primitive,
+        UnaryArithmetic as Unary,
+    },
+    scalar::{ComplexValue, Representation},
+};
+
+/// Same-domain entrywise arithmetic, optionally acting by one scalar operand.
+#[derive(Debug)]
+pub(crate) struct BinaryPrimitive {
+    pub(crate) operation: Binary,
+    pub(crate) scalar_right: bool,
+}
+/// Same-domain unary arithmetic, after capability admission by the frontend.
+#[derive(Debug)]
+pub(crate) struct UnaryPrimitive(pub(crate) Unary);
+/// An independent copy preserves the mathematical domain and representation.
+#[derive(Debug)]
+pub(crate) struct CopyPrimitive;
+/// Explicit conversion introduces a new object's independently selected binding.
+#[derive(Debug)]
+pub(crate) struct CastPrimitive {
+    target: &'static str,
+    exact: bool,
+    preserve_integer_bounds: bool,
+}
+impl CastPrimitive {
+    pub(crate) fn new<T: Representation>(exact: bool) -> Self {
+        Self {
+            target: std::any::type_name::<T>(),
+            exact,
+            preserve_integer_bounds: std::any::TypeId::of::<T::Domain>()
+                == std::any::TypeId::of::<crate::domain::Integer>(),
+        }
+    }
+}
+/// Axis permutation is a regular alias, not a numerical copy.
+#[cfg(feature = "tensor")]
+#[derive(Debug)]
+pub(crate) struct PermutationPrimitive(pub(crate) Vec<usize>);
+
+/// Whole-object representation dispatch; the selected loop is monomorphized.
+macro_rules! dispatch_types {($output:ident,$kind:ident,$body:expr; $($native:ty),*)=>{{
+    $(if $output.representation==std::any::type_name::<$native>(){type $kind=$native;return $body;})*
+    Err(Error::new(ErrorKind::Representation,"unregistered arithmetic representation"))
+}};}
+macro_rules! dispatch {($output:ident,$kind:ident,$body:expr)=>{
+    dispatch_types!($output,$kind,$body; i8,i16,i32,i64,i128,isize,u8,u16,u32,u64,u128,usize,f32,f64,ComplexValue<f32>,ComplexValue<f64>,bool)
+};}
+
+impl Primitive for BinaryPrimitive {
+    fn integer_bounds(
+        &self,
+        inputs: &[Option<crate::scalar::IntegerBounds>],
+    ) -> Option<crate::scalar::IntegerBounds> {
+        inputs[0]?.binary(inputs[1]?, self.operation)
+    }
+    fn name(&self) -> &'static str {
+        match self.operation {
+            Binary::Addition => "addition",
+            Binary::Subtraction => "subtraction",
+            Binary::Multiplication => "multiplication",
+            Binary::Division => "division",
+            Binary::FloorDivision => "floor division",
+            Binary::EuclideanDivision => "Euclidean division",
+            Binary::EuclideanRemainder => "Euclidean remainder",
+            Binary::Conjunction => "logical conjunction",
+            Binary::Disjunction => "logical disjunction",
+        }
+    }
+    fn binding(&self) -> BindingRelation {
+        BindingRelation::SameRepresentation
+    }
+    fn prepare(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<PreparedPrimitive> {
+        if self.scalar_right {
+            if !inputs[1].axes.is_empty() {
+                return Err(Error::new(
+                    ErrorKind::Indices,
+                    "scalar action requires an order-zero right operand",
+                ));
+            }
+        } else {
+            crate::domain::compatible_axes(&inputs[0].axes, &inputs[1].axes)?;
+        }
+        let scalar = self.scalar_right;
+        dispatch!(
+            output,
+            R,
+            match self.operation {
+                Binary::Addition => binary::<R, { Binary::Addition as u8 }>(output, scalar),
+                Binary::Subtraction => binary::<R, { Binary::Subtraction as u8 }>(output, scalar),
+                Binary::Multiplication =>
+                    binary::<R, { Binary::Multiplication as u8 }>(output, scalar),
+                Binary::Division => binary::<R, { Binary::Division as u8 }>(output, scalar),
+                Binary::FloorDivision =>
+                    binary::<R, { Binary::FloorDivision as u8 }>(output, scalar),
+                Binary::EuclideanDivision =>
+                    binary::<R, { Binary::EuclideanDivision as u8 }>(output, scalar),
+                Binary::EuclideanRemainder =>
+                    binary::<R, { Binary::EuclideanRemainder as u8 }>(output, scalar),
+                Binary::Conjunction => binary::<R, { Binary::Conjunction as u8 }>(output, scalar),
+                Binary::Disjunction => binary::<R, { Binary::Disjunction as u8 }>(output, scalar),
+            }
+        )
+    }
+}
+/// Selects addressing once; dense loops never interpret logical strides per entry.
+fn binary<R: Element, const OP: u8>(
+    output: &ObjectMetadata,
+    scalar: bool,
+) -> Result<PreparedPrimitive> {
+    let axes = output.axes.clone();
+    Ok(Box::new(move |context, inputs| {
+        let left = inputs[0].storage.read::<R>(context)?;
+        let right = inputs[1].storage.read::<R>(context)?;
+        DenseStorage::native::<R>(context, &axes, |values| {
+            let mut evaluate = |entry, a, b| {
+                values.push(binary_entry::<R, OP>(a, b).map_err(|error| {
+                    failure(super::diagnostic::at_entry::<R>(
+                        error,
+                        0,
+                        "entrywise arithmetic",
+                        entry,
+                        &axes,
+                    ))
+                })?);
+                Ok::<(), staged_compute::Error>(())
+            };
+            if scalar {
+                let value = right.get(0);
+                if let Some(left) = left.contiguous() {
+                    for (entry, left) in left.iter().enumerate() {
+                        evaluate(entry, *left, value)?;
+                    }
+                } else {
+                    for entry in 0..left.len() {
+                        evaluate(entry, left.get(entry), value)?;
+                    }
+                }
+            } else if let (Some(left), Some(right)) = (left.contiguous(), right.contiguous()) {
+                for (entry, (left, right)) in left.iter().zip(right).enumerate() {
+                    evaluate(entry, *left, *right)?;
+                }
+            } else {
+                for entry in 0..left.len() {
+                    evaluate(entry, left.get(entry), right.get(entry))?;
+                }
+            }
+            Ok(())
+        })
+    }))
+}
+/// Const operation selection folds out of each monomorphized scalar loop.
+#[inline]
+fn binary_entry<R: Element, const OP: u8>(left: R, right: R) -> Result<R> {
+    if OP == Binary::Addition as u8 {
+        left.checked_addition(right)
+    } else if OP == Binary::Subtraction as u8 {
+        left.subtraction(right)
+    } else if OP == Binary::Multiplication as u8 {
+        left.multiplication(right)
+    } else if OP == Binary::Division as u8 {
+        left.division(right)
+    } else if OP == Binary::FloorDivision as u8 {
+        left.floor_division(right)
+    } else if OP == Binary::EuclideanDivision as u8 {
+        left.euclidean_division(right)
+    } else if OP == Binary::EuclideanRemainder as u8 {
+        left.euclidean_remainder(right)
+    } else if OP == Binary::Conjunction as u8 {
+        left.conjunction(right)
+    } else {
+        left.disjunction(right)
+    }
+}
+impl Primitive for UnaryPrimitive {
+    fn integer_bounds(
+        &self,
+        inputs: &[Option<crate::scalar::IntegerBounds>],
+    ) -> Option<crate::scalar::IntegerBounds> {
+        match self.0 {
+            Unary::Negation => inputs[0]?.negation(),
+            Unary::Conjugation => inputs[0],
+            _ => None,
+        }
+    }
+    fn name(&self) -> &'static str {
+        "unary arithmetic"
+    }
+    fn binding(&self) -> BindingRelation {
+        BindingRelation::SameRepresentation
+    }
+    fn prepare(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
+        dispatch!(
+            output,
+            R,
+            match self.0 {
+                Unary::Negation => unary::<R, { Unary::Negation as u8 }>(output),
+                Unary::Conjugation => unary::<R, { Unary::Conjugation as u8 }>(output),
+                Unary::AbsoluteValue => unary::<R, { Unary::AbsoluteValue as u8 }>(output),
+                Unary::SquareRoot => unary::<R, { Unary::SquareRoot as u8 }>(output),
+                Unary::Floor => unary::<R, { Unary::Floor as u8 }>(output),
+                Unary::Ceiling => unary::<R, { Unary::Ceiling as u8 }>(output),
+                Unary::Truncation => unary::<R, { Unary::Truncation as u8 }>(output),
+                Unary::NearestInteger => unary::<R, { Unary::NearestInteger as u8 }>(output),
+                Unary::LogicalNegation => unary::<R, { Unary::LogicalNegation as u8 }>(output),
+            }
+        )
+    }
+}
+fn unary<R: Element, const OP: u8>(output: &ObjectMetadata) -> Result<PreparedPrimitive> {
+    let axes = output.axes.clone();
+    Ok(Box::new(move |context, inputs| {
+        let source = inputs[0].storage.read::<R>(context)?;
+        DenseStorage::native::<R>(context, &axes, |values| {
+            let mut evaluate = |entry, value| {
+                values.push(unary_entry::<R, OP>(value).map_err(|error| {
+                    failure(super::diagnostic::at_entry::<R>(
+                        error,
+                        0,
+                        "unary arithmetic",
+                        entry,
+                        &axes,
+                    ))
+                })?);
+                Ok::<(), staged_compute::Error>(())
+            };
+            if let Some(source) = source.contiguous() {
+                for (entry, value) in source.iter().enumerate() {
+                    evaluate(entry, *value)?;
+                }
+            } else {
+                for entry in 0..source.len() {
+                    evaluate(entry, source.get(entry))?;
+                }
+            }
+            Ok(())
+        })
+    }))
+}
+#[inline]
+fn unary_entry<R: Element, const OP: u8>(value: R) -> Result<R> {
+    if OP == Unary::Negation as u8 {
+        value.negation()
+    } else if OP == Unary::Conjugation as u8 {
+        value.conjugation()
+    } else if OP == Unary::AbsoluteValue as u8 {
+        value.absolute_value()
+    } else if OP == Unary::SquareRoot as u8 {
+        value.square_root()
+    } else if OP == Unary::Floor as u8 {
+        value.floor_value()
+    } else if OP == Unary::Ceiling as u8 {
+        value.ceiling_value()
+    } else if OP == Unary::Truncation as u8 {
+        value.truncation()
+    } else if OP == Unary::NearestInteger as u8 {
+        value.nearest_integer()
+    } else {
+        value.logical_negation()
+    }
+}
+impl Primitive for CopyPrimitive {
+    fn integer_bounds(
+        &self,
+        inputs: &[Option<crate::scalar::IntegerBounds>],
+    ) -> Option<crate::scalar::IntegerBounds> {
+        inputs[0]
+    }
+    fn name(&self) -> &'static str {
+        "independent numerical copy"
+    }
+    fn binding(&self) -> BindingRelation {
+        BindingRelation::SameRepresentation
+    }
+    fn prepare(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
+        dispatch!(output, R, copy::<R>(output))
+    }
+}
+fn copy<R: Element>(output: &ObjectMetadata) -> Result<PreparedPrimitive> {
+    let axes = output.axes.clone();
+    Ok(Box::new(move |context, inputs| {
+        let source = inputs[0].storage.read::<R>(context)?;
+        DenseStorage::native::<R>(context, &axes, |values| {
+            if let Some(source) = source.contiguous() {
+                values.extend_from_slice(source);
+            } else {
+                values.extend((0..source.len()).map(|entry| source.get(entry)));
+            }
+            Ok(())
+        })
+    }))
+}
+impl Primitive for CastPrimitive {
+    fn integer_bounds(
+        &self,
+        inputs: &[Option<crate::scalar::IntegerBounds>],
+    ) -> Option<crate::scalar::IntegerBounds> {
+        if self.preserve_integer_bounds {
+            inputs[0]
+        } else {
+            None
+        }
+    }
+    fn name(&self) -> &'static str {
+        "explicit representation conversion"
+    }
+    fn binding(&self) -> BindingRelation {
+        BindingRelation::Independent
+    }
+    fn prepare(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<PreparedPrimitive> {
+        if output.representation != self.target {
+            return Err(Error::new(
+                ErrorKind::Representation,
+                "explicit conversion target conflicts with the result's binding",
+            ));
+        }
+        dispatch!(output, R, cast::<R>(output, &inputs[0], self.exact))
+    }
+}
+/// The concrete target chooses a concrete source once; neither loop uses erased scalar values.
+trait CastTarget: Element {
+    fn lower(
+        output: &ObjectMetadata,
+        input: &ObjectMetadata,
+        exact: bool,
+    ) -> Result<PreparedPrimitive>;
+}
+macro_rules! cast_targets{($($target:ty),*)=>{$(impl CastTarget for $target{
+    fn lower(output:&ObjectMetadata,input:&ObjectMetadata,exact:bool)->Result<PreparedPrimitive>{
+        dispatch_source!(output,input,exact,$target; i8,i16,i32,i64,i128,isize,u8,u16,u32,u64,u128,usize,f32,f64,ComplexValue<f32>,ComplexValue<f64>,bool)
+    }
+})*};}
+macro_rules! dispatch_source{($output:ident,$input:ident,$exact:ident,$target:ty;$($source:ty),*)=>{{
+    $(if $input.representation==std::any::type_name::<$source>(){return cast_entries::<$source,$target>($output,$exact);})*
+    Err(Error::new(ErrorKind::Representation,"unregistered conversion source"))
+}};}
+cast_targets!(
+    i8,
+    i16,
+    i32,
+    i64,
+    i128,
+    isize,
+    u8,
+    u16,
+    u32,
+    u64,
+    u128,
+    usize,
+    f32,
+    f64,
+    ComplexValue<f32>,
+    ComplexValue<f64>,
+    bool
+);
+fn cast<T: CastTarget>(
+    output: &ObjectMetadata,
+    input: &ObjectMetadata,
+    exact: bool,
+) -> Result<PreparedPrimitive> {
+    T::lower(output, input, exact)
+}
+fn cast_entries<S, T>(output: &ObjectMetadata, exact: bool) -> Result<PreparedPrimitive>
+where
+    S: Element + crate::scalar::ExplicitConversion<T>,
+    T: Element + crate::scalar::ExplicitConversion<S>,
+{
+    let axes = output.axes.clone();
+    Ok(Box::new(move |context, inputs| {
+        let source = inputs[0].storage.read::<S>(context)?;
+        DenseStorage::native::<T>(context, &axes, |values| {
+            for entry in 0..source.len() {
+                let original = source.get(entry);
+                let converted = T::convert_explicitly(original).map_err(|error| {
+                    failure(super::diagnostic::at_entry::<T>(
+                        error,
+                        0,
+                        "explicit conversion",
+                        entry,
+                        &axes,
+                    ))
+                })?;
+                if exact
+                    && !S::convert_explicitly(converted).is_ok_and(|restored| restored == original)
+                {
+                    return Err(failure(Error::new(
+                        ErrorKind::Inexact,
+                        format!(
+                            "conversion changes the value at logical ordinal {}",
+                            entry + 1
+                        ),
+                    )));
+                }
+                values.push(converted);
+            }
+            Ok(())
+        })
+    }))
+}
+#[cfg(feature = "tensor")]
+impl Primitive for PermutationPrimitive {
+    fn integer_bounds(
+        &self,
+        inputs: &[Option<crate::scalar::IntegerBounds>],
+    ) -> Option<crate::scalar::IntegerBounds> {
+        inputs[0]
+    }
+    fn name(&self) -> &'static str {
+        "axis permutation"
+    }
+    fn binding(&self) -> BindingRelation {
+        BindingRelation::SameRepresentation
+    }
+    fn prepare(&self, _: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
+        let order = self.0.clone();
+        Ok(Box::new(move |_, inputs| {
+            Ok(inputs[0].storage.permuted(&order))
+        }))
+    }
+}
+
+/// An explicitly requested embedding into Complex preserves the source component width.
+#[derive(Debug)]
+#[cfg(feature = "algorithms")]
+pub(crate) struct ComplexEmbedding;
+#[cfg(feature = "algorithms")]
+impl Primitive for ComplexEmbedding {
+    fn name(&self) -> &'static str {
+        "explicit embedding into Complex"
+    }
+    fn binding(&self) -> BindingRelation {
+        BindingRelation::ComponentWidth(0)
+    }
+    fn prepare(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<PreparedPrimitive> {
+        if output.representation == std::any::type_name::<ComplexValue<f32>>() {
+            if inputs[0].representation == "f32" {
+                return embed::<f32, ComplexValue<f32>>(output);
+            }
+            if inputs[0].representation == std::any::type_name::<ComplexValue<f32>>() {
+                return copy::<ComplexValue<f32>>(output);
+            }
+        }
+        if output.representation == std::any::type_name::<ComplexValue<f64>>() {
+            if inputs[0].representation == "f64" {
+                return embed::<f64, ComplexValue<f64>>(output);
+            }
+            if inputs[0].representation == std::any::type_name::<ComplexValue<f64>>() {
+                return copy::<ComplexValue<f64>>(output);
+            }
+        }
+        Err(Error::new(
+            ErrorKind::Representation,
+            "Complex embedding must preserve the real component width",
+        ))
+    }
+}
+#[cfg(feature = "algorithms")]
+fn embed<R: Element, T: Element + crate::scalar::ExplicitConversion<R>>(
+    output: &ObjectMetadata,
+) -> Result<PreparedPrimitive> {
+    let axes = output.axes.clone();
+    Ok(Box::new(move |context, inputs| {
+        let source = inputs[0].storage.read::<R>(context)?;
+        DenseStorage::native::<T>(context, &axes, |values| {
+            for entry in 0..source.len() {
+                values.push(T::convert_explicitly(source.get(entry)).map_err(failure)?);
+            }
+            Ok(())
+        })
+    }))
+}
+
+/// A Kronecker delta matrix, lowered only after its element representation is bound.
+#[cfg(feature = "tensor")]
+#[derive(Debug)]
+pub(crate) struct IdentityMatrix;
+#[cfg(feature = "tensor")]
+impl Primitive for IdentityMatrix {
+    fn name(&self) -> &'static str {
+        "identity matrix initialization"
+    }
+    fn binding(&self) -> BindingRelation {
+        BindingRelation::Independent
+    }
+    fn prepare(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
+        if output.axes.len() != 2 || output.axes[0].index_set() != output.axes[1].index_set() {
+            return Err(Error::new(
+                ErrorKind::Indices,
+                "identity matrix requires identical row and column index sets",
+            ));
+        }
+        dispatch!(output, R, identity::<R>(output))
+    }
+}
+#[cfg(feature = "tensor")]
+fn identity<R: Element>(output: &ObjectMetadata) -> Result<PreparedPrimitive> {
+    let axes = output.axes.clone();
+    let count = crate::domain::validate_axes(&axes)?;
+    let n = axes[0].len();
+    Ok(Box::new(move |context, _| {
+        DenseStorage::native::<R>(context, &axes, |values| {
+            let zero = R::parse_literal("0").map_err(failure)?;
+            let one = R::parse_literal("1").map_err(failure)?;
+            values.resize(count, zero);
+            for entry in 0..n {
+                values[entry * n + entry] = one;
+            }
+            Ok(())
+        })
+    }))
+}

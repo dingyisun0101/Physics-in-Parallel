@@ -1,0 +1,74 @@
+use crate::{
+    Result,
+    preparation::runtime::DenseStorage,
+    preparation::{
+        CapturedObject,
+        value::{ObjectMetadata, ResidentValue},
+    },
+};
+use std::sync::Arc;
+
+/// Binding relationship supplied by an operation's mathematical meaning.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum BindingRelation {
+    /// Every operand and the result have one unchanged representation.
+    SameRepresentation,
+    /// Result uses the real/complex component width of the indicated operand.
+    ComponentWidth(usize),
+    /// An explicit conversion or independent mathematical result has its own binding.
+    Independent,
+}
+
+/// A mathematical primitive validates metadata and lowers without filling values.
+pub(crate) trait Primitive: Send + Sync + std::fmt::Debug {
+    /// Precise operation name for diagnostics.
+    fn name(&self) -> &'static str;
+    /// Equality or component-width requirements, distinct from data dependencies.
+    fn binding(&self) -> BindingRelation;
+    /// Derives complete lifetime bounds when the operation can prove them.
+    fn integer_bounds(
+        &self,
+        _: &[Option<crate::scalar::IntegerBounds>],
+    ) -> Option<crate::scalar::IntegerBounds> {
+        None
+    }
+    /// Bounds required intermediate arithmetic independently of a tighter result requirement.
+    fn intermediate_integer_bounds(
+        &self,
+        inputs: &[Option<crate::scalar::IntegerBounds>],
+    ) -> Option<crate::scalar::IntegerBounds> {
+        self.integer_bounds(inputs)
+    }
+    /// Creates one typed controller after all representations have been selected.
+    fn prepare(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<PreparedPrimitive>;
+}
+
+/// One object-boundary dispatch; scalar loops inside it remain statically typed.
+pub(crate) type PreparedPrimitive = Box<
+    dyn Fn(
+            &staged_compute::KernelContext<'_>,
+            &[&ResidentValue],
+        ) -> staged_compute::Result<DenseStorage>
+        + Send
+        + Sync,
+>;
+
+/// Owned dependencies may have different mathematical domains and fixed widths.
+#[derive(Clone)]
+pub(crate) struct PrimitiveNode {
+    pub(crate) operation: Arc<dyn Primitive>,
+    pub(crate) inputs: Vec<CapturedObject>,
+}
+impl std::fmt::Debug for PrimitiveNode {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("PrimitiveNode")
+            .field("operation", &self.operation.name())
+            .field("operands", &self.inputs.len())
+            .finish()
+    }
+}

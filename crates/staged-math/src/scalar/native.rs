@@ -48,3 +48,15 @@ impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> {
         self.value
     }
 }
+
+impl<R: Representation, P: NonFinitePolicy, Destination> crate::WriteResultTo<Destination>
+    for ScalarValue<R, P>
+{
+    type Writer = crate::ResultWriter<Self, Destination>;
+    fn write_result_to(self, destination: Destination) -> Self::Writer {
+        crate::ResultWriter {
+            source: self,
+            destination,
+        }
+    }
+}

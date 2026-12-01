@@ -16,7 +16,7 @@ impl<D: Domain> PreparedTensor<D> {
     /// Initializes an independent numerical owner using the fixed typed controller.
     pub fn initialize(&self) -> Result<TensorState<D>> {
         Ok(TensorState {
-            instance: self.prepared.initialize()?,
+            instance: std::sync::RwLock::new(self.prepared.initialize()?),
             metadata: self.prepared.metadata.clone(),
             domain: PhantomData,
         })

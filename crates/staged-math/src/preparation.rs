@@ -1,18 +1,53 @@
 //! Shared first-binding compiler and lifecycle, independent of public math layers.
+mod allocation;
+mod arithmetic;
+#[cfg(feature = "algorithms")]
+pub(crate) use allocation::host_allocation;
+mod metric;
+pub(crate) use metric::MetricPrimitive;
+#[cfg(feature = "tensor")]
+pub(crate) use metric::{AxisMetric, Normalization};
+#[cfg(feature = "tensor")]
+mod algebra;
+#[cfg(feature = "tensor")]
+mod vector;
+#[cfg(feature = "tensor")]
+pub(crate) use algebra::{BroadcastPrimitive, NativeProduct, ProductPrimitive, ReductionPrimitive};
+#[cfg(feature = "tensor")]
+pub(crate) use vector::{TracePrimitive, VectorProduct};
 mod bounds;
+mod operations;
+#[cfg(feature = "algorithms")]
+pub(crate) use operations::ComplexEmbedding;
+pub(crate) use operations::{BinaryPrimitive, CastPrimitive, CopyPrimitive, UnaryPrimitive};
+#[cfg(feature = "tensor")]
+pub(crate) use operations::{IdentityMatrix, PermutationPrimitive};
 mod collection;
 mod collector;
 mod compiled;
+mod conversion;
+pub(crate) use conversion::{convert, native_copy};
 #[cfg(feature = "cuda")]
 mod cuda;
 mod diagnostic;
+#[cfg(feature = "algorithms")]
+pub(crate) use diagnostic::at_entry as kernel_entry_error;
 mod element;
+#[cfg(feature = "algorithms")]
+pub(crate) use element::Element as KernelElement;
+mod general;
+#[cfg(feature = "algorithms")]
+pub(crate) use general::failure as kernel_failure;
 mod graph;
 mod instruction;
 mod layout;
 mod plan;
+mod ready;
 mod resolve;
-mod runtime;
+pub(crate) mod runtime;
+pub(crate) use ready::{assign as ready_assign, binary as ready_binary, unary as ready_unary};
+mod write;
+pub(crate) use write::WriteNative;
 pub(crate) mod value;
 pub(crate) use collection::{
     CollectionBindings, PreparedCollection, ResidentObjects, observe_root, prepare_collection,

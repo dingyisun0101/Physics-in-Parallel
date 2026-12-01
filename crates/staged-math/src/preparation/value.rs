@@ -31,6 +31,18 @@ pub(crate) struct NativeSnapshot {
 }
 
 impl NativeSnapshot {
+    /// Moves a typed observation into its consumer without cloning numerical data.
+    pub(crate) fn into_values<R: Representation>(self) -> Result<Vec<R>> {
+        self.values
+            .downcast::<Vec<R>>()
+            .map(|values| *values)
+            .map_err(|_| {
+                Error::new(
+                    ErrorKind::Representation,
+                    "native snapshot representation mismatch",
+                )
+            })
+    }
     /// Captures independent native values without numerical conversion.
     pub(crate) fn new<R: crate::scalar::Representation>(values: Vec<R>) -> Self {
         Self {
@@ -51,7 +63,7 @@ impl std::fmt::Debug for NativeSnapshot {
 
 /// Independent typed host payload before a public object's observation wrapper.
 #[derive(Debug)]
-pub struct NativeObservation {
+pub(crate) struct NativeObservation {
     /// Logical identity and immutable numerical binding.
     pub(crate) metadata: ObjectMetadata,
     /// Owned native payload, never a mutable resident alias.

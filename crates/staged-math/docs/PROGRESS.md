@@ -3,6 +3,66 @@
 This is an incremental implementation checkpoint on the authorized test branch,
 not completion of the [full plan](../../../docs/STAGED-MATH-IMPLEMENTATION.md).
 
+## Active completion round
+
+The full math milestone and complete public tutorial remain in progress. The
+approved optional internal nalgebra 0.35.0 CPU dependency is now enabled only by
+`algorithms`; default scalar use retains its independent dependency graph.
+The current work adds:
+
+- Executable fixed-binding ready writes and checked disjoint selected writes;
+  immediate new-object, in-place and supplied-destination arithmetic; consuming
+  scalar/tensor arithmetic with source recovery through `OperationFailure`.
+- Independent ready copies, explicit converted copies and consuming conversions;
+  explicit deferred conversions preserve integer lifetime constraints. Conversion
+  loops dispatch by source and target once and do not use a common f64 hub.
+- A shared `InitializerRecipe<Object>` contract for custom definition factories;
+  built-ins and composed recipes use the same constructors. Scalar, Tensor,
+  Vector and Matrix validate the requested signature before initialization.
+  Identity matrices preserve the declared logical labels.
+- Immutable encoded sources with byte order and hard source dtype. Preparation
+  does not decode; malformed values fail during initialization. Explicit source
+  conversions remain separate recipes. Self-describing checkpoint schemas remain
+  unfinished.
+- A heterogeneous mathematical DAG for explicit conversions and real/complex
+  component-width relationships. The original addition compiler remains the
+  specialized path for existing addition-only definitions.
+- Dense CPU subtraction/multiplication/division and domain-admitted unary,
+  rounding and logical operations. Named-axis broadcasting, permutations and
+  permuted views, selected-axis sums, tensor products/contractions/batched
+  contractions, matrix products and vector products are implemented in the
+  combinations named by the coverage ledger.
+- Real/complex magnitudes, scaled norms and normalization, including per-axis
+  vector batches. Zero-vector normalization and empty maximum magnitude report
+  domain errors. Trace and bilinear/Hermitian inner products preserve their
+  stated order and domain.
+- Reusable full-pivot LU, column-pivot QR, Cholesky, thin SVD, Hermitian eigen and
+  Schur factors; solves/least squares and factor extraction. General complex
+  eigenpairs use explicit Complex embedding and report defective/unresolved
+  complete eigenspaces. Public APIs contain no nalgebra types. Numerical rank
+  is optional when an algorithm does not estimate it.
+
+The archived [CPU checkpoint](qualification/algebra/20261201T084357159474Z/report.json)
+records 108 passing CPU/documentation cases, Clippy and dependency/layer checks,
+with source archives. It precedes the custom initializer additions and the latest
+internal factory changes; the newest [checkpoint pointer](qualification/algebra/latest.json)
+identifies subsequent completed runs. Final full-math qualification remains
+pending. Algorithm definitions independently compile without enabling a CPU
+runtime, CubeCL or Rayon. Decompositions live in `algorithm`; tensor storage
+fields remain private and a narrow checked owner interface supports that layer. The [GPU checkpoint](qualification/algebra-gpu/20261201T080303121376Z/report.json)
+records two real-device consumer tests in both f32 and f64: coherent ready writes,
+failed-write preservation, independent copies and automatic CPU arithmetic with
+GPU writeback. This is CPU fallback evidence for multiplication, not a device
+multiplication kernel. Later source changes require fresh final qualification.
+
+Checkpoint cleanup reclaimed 3.19 GiB of disposable incremental cache and about
+4.5 GB of test debug sections. Archived sources/results, all 19 frozen baseline
+assets, executable code and dependency archives were preserved. Further work
+includes full result-destination/layout parity, sparse storage, initializer and
+mapping extensions, retained updates, persistence, structures/algorithms,
+downstream compatibility, representative performance and the consolidated
+full tutorial. No full-math completion or current universal parity is claimed.
+
 ## Foundation checkpoint
 
 The native scalar and representative definition/view ownership interfaces compile
@@ -100,12 +160,12 @@ The API proof set covers implemented interfaces, not every method in the target
 draft. Complete the remaining numerical/performance inventory and broader
 reductions. The initial CPU/CUDA/mixed vertical slice is recorded separately in
 [GPU support](GPU.md); its conservative placement model remains to be tuned.
-Per-object binding currently admits the
-implemented equality relationships; general domain-changing and explicit
-conversion relationships remain future coverage.
+Per-object binding additionally supports explicit conversion and real/complex
+component-width constraints in the active completion round.
 
-Ready mutable views currently establish access capabilities, without a mutation
-method. Retained update attachment/execution, ready writes, tensor conversions,
-broader algebra, encoded persistence, structures, algorithms, formulations and
-downstream migrations remain work. No complete algebra coverage, universal
-performance parity or downstream qualification is claimed by this checkpoint.
+The historical foundation below predates ready writes and conversions. Retained
+update attachment/execution, full destination/storage coverage, self-describing
+persistence, structures, scientific algorithms, formulations and downstream
+migrations remain work. See the active-round inventory above for actual new
+operations. No complete algebra coverage, universal performance parity or
+downstream qualification is claimed.

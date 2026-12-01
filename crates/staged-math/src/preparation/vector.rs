@@ -1,0 +1,150 @@
+//! Checked small vector products and matrix trace in each native numerical representation.
+use super::{element::Element, general::failure, runtime::DenseStorage, value::ObjectMetadata};
+use crate::{
+    Error, ErrorKind, Result,
+    object::{BindingRelation, PreparedPrimitive, Primitive},
+    scalar::{ComplexValue, IntegerBounds},
+};
+/// Orientation follows the declared component order; no physical handedness is inferred.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum VectorProduct {
+    Cross,
+    Exterior,
+}
+impl Primitive for VectorProduct {
+    fn name(&self) -> &'static str {
+        match self {
+            Self::Cross => "cross product",
+            Self::Exterior => "exterior product",
+        }
+    }
+    fn binding(&self) -> BindingRelation {
+        BindingRelation::SameRepresentation
+    }
+    fn integer_bounds(&self, inputs: &[Option<IntegerBounds>]) -> Option<IntegerBounds> {
+        let product =
+            inputs[0]?.binary(inputs[1]?, crate::object::BinaryArithmetic::Multiplication)?;
+        product.binary(product, crate::object::BinaryArithmetic::Subtraction)
+    }
+    fn intermediate_integer_bounds(
+        &self,
+        inputs: &[Option<IntegerBounds>],
+    ) -> Option<IntegerBounds> {
+        inputs[0]?
+            .binary(inputs[1]?, crate::object::BinaryArithmetic::Multiplication)?
+            .enclosing(self.integer_bounds(inputs)?)
+    }
+    fn prepare(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
+        macro_rules! select{($($r:ty),*)=>{$(if output.representation==std::any::type_name::<$r>(){return product::<$r>(output,*self);})*};}
+        select!(
+            i8,
+            i16,
+            i32,
+            i64,
+            i128,
+            isize,
+            u8,
+            u16,
+            u32,
+            u64,
+            u128,
+            usize,
+            f32,
+            f64,
+            ComplexValue<f32>,
+            ComplexValue<f64>
+        );
+        Err(Error::new(
+            ErrorKind::Domain,
+            "vector products require a numerical domain",
+        ))
+    }
+}
+fn product<R: Element>(
+    output: &ObjectMetadata,
+    operation: VectorProduct,
+) -> Result<PreparedPrimitive> {
+    let axes = output.axes.clone();
+    Ok(Box::new(move |context, inputs| {
+        let a = inputs[0].storage.read::<R>(context)?;
+        let b = inputs[1].storage.read::<R>(context)?;
+        DenseStorage::native::<R>(context, &axes, |values| {
+            match operation {
+                VectorProduct::Cross => {
+                    for (j, k) in [(1, 2), (2, 0), (0, 1)] {
+                        let first = a.get(j).multiplication(b.get(k)).map_err(failure)?;
+                        let second = a.get(k).multiplication(b.get(j)).map_err(failure)?;
+                        values.push(first.subtraction(second).map_err(failure)?);
+                    }
+                }
+                VectorProduct::Exterior => {
+                    for row in 0..a.len() {
+                        for column in 0..a.len() {
+                            let first =
+                                a.get(row).multiplication(b.get(column)).map_err(failure)?;
+                            let second =
+                                a.get(column).multiplication(b.get(row)).map_err(failure)?;
+                            values.push(first.subtraction(second).map_err(failure)?);
+                        }
+                    }
+                }
+            }
+            Ok(())
+        })
+    }))
+}
+/// Trace accumulates the diagonal in the operator's declared index order.
+#[derive(Debug)]
+pub(crate) struct TracePrimitive(pub(crate) usize);
+impl Primitive for TracePrimitive {
+    fn name(&self) -> &'static str {
+        "matrix trace"
+    }
+    fn binding(&self) -> BindingRelation {
+        BindingRelation::SameRepresentation
+    }
+    fn integer_bounds(&self, inputs: &[Option<IntegerBounds>]) -> Option<IntegerBounds> {
+        inputs[0]?.summation(self.0)
+    }
+    fn prepare(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
+        macro_rules! select{($($r:ty),*)=>{$(if output.representation==std::any::type_name::<$r>(){return trace::<$r>(output,self.0);})*};}
+        select!(
+            i8,
+            i16,
+            i32,
+            i64,
+            i128,
+            isize,
+            u8,
+            u16,
+            u32,
+            u64,
+            u128,
+            usize,
+            f32,
+            f64,
+            ComplexValue<f32>,
+            ComplexValue<f64>
+        );
+        Err(Error::new(
+            ErrorKind::Domain,
+            "trace requires a numerical domain",
+        ))
+    }
+}
+fn trace<R: Element>(output: &ObjectMetadata, n: usize) -> Result<PreparedPrimitive> {
+    let axes = output.axes.clone();
+    Ok(Box::new(move |context, inputs| {
+        let source = inputs[0].storage.read::<R>(context)?;
+        let mut sum = R::parse_literal("0").map_err(failure)?;
+        for component in 0..n {
+            sum = sum
+                .checked_addition(source.get(component * n + component))
+                .map_err(failure)?;
+        }
+        DenseStorage::native::<R>(context, &axes, |values| {
+            values.push(sum);
+            Ok(())
+        })
+    }))
+}

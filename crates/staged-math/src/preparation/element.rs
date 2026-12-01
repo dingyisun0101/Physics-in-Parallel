@@ -5,7 +5,9 @@ use crate::{
 };
 
 /// Static numerical capability chosen once for the complete dense loop.
-pub(super) trait Element: Representation + IntegerRequirement {
+pub(crate) trait Element:
+    Representation + IntegerRequirement + super::arithmetic::Arithmetic
+{
     /// Addition-only finite sums cannot return to finite after nonfinite overflow.
     /// Integer wrapping has no such property and requires checked partial sums.
     #[cfg(feature = "tensor")]
@@ -37,7 +39,7 @@ pub(super) trait Element: Representation + IntegerRequirement {
 }
 
 /// Static domain capability; ordinary loops never inspect a runtime domain tag.
-pub(super) trait IntegerRequirement: Representation {
+pub(crate) trait IntegerRequirement: Representation {
     /// Checks one value against an integer-only requirement.
     fn satisfies(self, bounds: &IntegerBounds) -> bool;
 }

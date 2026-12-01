@@ -39,7 +39,7 @@ impl<D: Domain> ObjectDefinition<D> {
 
 /// Heterogeneous root description, erased only at the object boundary.
 #[derive(Clone)]
-pub struct CapturedObject {
+pub(crate) struct CapturedObject {
     /// Owned recipe retains definition identity until collection preparation ends.
     recipe: Arc<dyn RootRecipe>,
     /// Independent weak identity token survives when recipes are dropped.
@@ -97,6 +97,13 @@ impl Collector {
         let kind = match &object.node.expression {
             ObjectExpression::Literal(token) => InstructionKind::Constant(Arc::clone(token)),
             ObjectExpression::Native(values) => InstructionKind::Native(values.clone()),
+            ObjectExpression::Primitive(node) => InstructionKind::Primitive(
+                Arc::clone(&node.operation),
+                node.inputs
+                    .iter()
+                    .map(|input| input.gather(self))
+                    .collect::<Result<_>>()?,
+            ),
             ObjectExpression::Broadcast(scalar) => InstructionKind::Broadcast(self.gather(scalar)?),
             ObjectExpression::Addition(left, right) => {
                 InstructionKind::Addition(self.gather(left)?, self.gather(right)?)
@@ -149,7 +156,7 @@ pub(super) fn require(
 
 /// Only explicitly requested bounds are checked at ready-object lookup.
 #[derive(Clone, Copy)]
-pub struct ObjectRequirements {
+pub(crate) struct ObjectRequirements {
     /// A lookup request cannot rebind a live object.
     pub(crate) representation: Option<&'static str>,
     /// New lifetime requirements cannot silently change prepared metadata.

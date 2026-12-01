@@ -42,6 +42,33 @@ impl<D: Domain> ObjectDefinition<D> {
     /// Uses the same resolver as collections, retaining the existing single-owner path.
     pub(crate) fn prepare(&self, context: &ExecutionContext) -> Result<PreparedObject<D>> {
         let mut graph = graph::bind(&[CapturedObject::new(self.clone())])?;
+        if graph.general.is_some() {
+            let program = super::general::GeneralPlan::compile(&graph)?;
+            let metadata = graph.metadata[0].clone();
+            let output = metadata.clone();
+            let input = staged_compute::Input::deferred(output, move |context| {
+                program.initialize(context)?.pop().ok_or_else(|| {
+                    staged_compute::Error::new(
+                        staged_compute::Phase::Initialization,
+                        "missing primitive result",
+                    )
+                })
+            });
+            let compute = Definition::input(input)
+                .prepare(context)
+                .map_err(execution_error)?;
+            graph.report.placements = graph
+                .components
+                .iter()
+                .map(|_| context.placement_for(staged_compute::ExecutionProfile::Cpu))
+                .collect();
+            return Ok(PreparedObject {
+                compute,
+                report: graph.report,
+                metadata,
+                domain: PhantomData,
+            });
+        }
         let component = &graph.components[0];
         let metadata = graph.metadata[0].clone();
         let definition = Definition::input(runtime::input(
