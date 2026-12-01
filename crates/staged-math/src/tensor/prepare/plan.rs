@@ -11,7 +11,7 @@ use crate::{
     domain::{Boolean, Complex, Domain, Integer, Real},
     initialization::{InitializerKind, NativeValues},
 };
-use staged_compute::{Definition, ExecutionContext, Input, Prepared};
+use staged_compute::{Definition, ExecutionContext, Prepared};
 use std::{collections::HashMap, marker::PhantomData, sync::Arc};
 
 /// One object's representation fixed during mathematical preparation.
@@ -116,10 +116,7 @@ impl<D: Domain> Tensor<D> {
                 })
                 .collect(),
         };
-        let fixed_metadata = metadata.clone();
-        let definition = Definition::input(Input::deferred(metadata.clone(), move |scope| {
-            runtime::initialize(scope, &instructions, fixed_metadata.clone())
-        }));
+        let definition = Definition::input(runtime::input(&instructions, metadata.clone())?);
         Ok(PreparedTensor {
             compute: definition.prepare(context).map_err(execution_error)?,
             report,

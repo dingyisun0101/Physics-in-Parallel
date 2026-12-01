@@ -493,3 +493,41 @@ fn empty_index_products_are_empty_independently_of_axis_order() {
         assert_eq!(context.resident_bytes(), 0);
     }
 }
+
+#[test]
+fn consumed_intermediates_release_budget_without_invalidating_shared_inputs() {
+    use staged_math::execution::CpuResources;
+    let length = 257;
+    let context = ExecutionContext::builder()
+        .cpu_resources(
+            CpuResources::process()
+                .unwrap()
+                .with_memory_limit(3 * length * 4),
+        )
+        .build()
+        .unwrap();
+    let source = Tensor::<Real>::from_initializer(
+        [Axis::with_length("sample", length).unwrap()],
+        input::native_values(vec![1_f32; length]),
+    )
+    .unwrap();
+    let mut total = source.clone();
+    for _ in 0..64 {
+        total = (&total)
+            .write_result_to(NewObject)
+            .tensor_addition(&source)
+            .unwrap();
+    }
+    let prepared = total.prepare(&context).unwrap();
+    assert_eq!(context.resident_bytes(), 0);
+    for _ in 0..2 {
+        let state = prepared.initialize().unwrap();
+        assert_eq!(context.resident_bytes(), length * 4);
+        assert_eq!(
+            state.observe().unwrap().native_values::<f32>().unwrap(),
+            &vec![65_f32; length]
+        );
+        drop(state);
+        assert_eq!(context.resident_bytes(), 0);
+    }
+}

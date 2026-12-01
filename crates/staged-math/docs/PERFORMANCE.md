@@ -1,4 +1,6 @@
-# Native scalar measurements
+# Mathematical CPU measurements
+
+## Native scalar addition
 
 The [retained report](qualification/native-scalar/report.json) contains every
 declared case, raw paired samples, compiler, CPU/affinity and source hashes.
@@ -43,3 +45,46 @@ python3 tests/staged-math-consumer/performance.py
 
 Preserve the prior run before replacing its evidence. Do not compare an unchecked
 reference with a checked candidate and attribute the entire difference to the API.
+
+## Prepared dense initialization
+
+The [dense CPU run index](qualification/dense-cpu/latest.json) identifies a
+separately retained 72-case run, with its own source archive and predeclared
+case ledger. All cases completed within the declared 1.20× PiP plus 2 µs
+per-launch triage budget. Source hashes remained unchanged during the run.
+
+Both variants import the same exact fixture values, evaluate additions in the
+same order, allocate results and drop all per-launch owners. Warm staged launches
+reuse a prepared typed controller and cached validation of immutable input.
+Construction, preparation, first initialization and observation are separate.
+Each staged launch has a strict charged-payload budget of three arrays; consumed
+intermediates are released at their statically compiled last use. Views still
+retain their aliased source allocation.
+
+For 1,048,576 entries, median staged/PiP initialization ratios were:
+
+| Representation | One addition | 64 additions |
+| --- | ---: | ---: |
+| i8 | 0.995 | 0.859 |
+| u32 | 1.000 | 0.772 |
+| f32 | 0.978 | 0.774 |
+| f64 | 1.017 | 0.813 |
+| Complex f32 | 0.904 | 0.765 |
+| Complex f64 | 0.864 | 0.646 |
+
+Tiny launches have a real relative gap: a one-element single addition took
+0.203–0.216 µs through staged initialization, about 5.05–5.64× the direct PiP
+path. The fixed overhead is below the predeclared absolute allowance, but that
+does not mean the relative slowdown disappeared. A one-element 64-addition
+launch took 3.11–3.39 µs, about 1.73–1.94× PiP. Native scalar use avoids the
+prepared execution lifecycle and has its own measurements above.
+
+For the million-entry single f32 addition, construction took 1.147 ms,
+preparation 2.120 µs, first initialization 2.863 ms and observation 0.174 ms.
+Maximum measured process RSS across this corpus was 151,536 KiB. Charged native
+payload, immutable descriptors, host snapshots and allocator caches are distinct.
+
+These measurements qualify this bounded contiguous initialization corpus. They
+do not cover retained mutation, strided arithmetic, reductions, GPU or models.
+Reproduce it with `python3 tests/staged-math-consumer/dense_performance.py`;
+each invocation retains a separate timestamped run, including failures.

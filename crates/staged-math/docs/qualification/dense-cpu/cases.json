@@ -1,0 +1,19 @@
+{
+  "format": "staged-math.dense-cpu-cases.v1",
+  "operation": "typed input followed by repeated allocating tensor_addition of the initial input",
+  "representations": ["i8", "u32", "f32", "f64", "complex-f32", "complex-f64"],
+  "lengths": [1, 16, 4096, 1048576],
+  "steps": [1, 16, 64],
+  "variants": ["pip_dense_allocating", "staged_prepared_initialization"],
+  "samples_per_variant": 9,
+  "trial_order": "alternate which variant runs first in each paired trial",
+  "threads": 1,
+  "target_element_additions_per_sample": 65536,
+  "comparison_budget": {
+    "maximum_relative_cost": 1.20,
+    "absolute_allowance_ns_per_launch": 2000,
+    "rationale": "Predeclared triage threshold for full initialization and drops, allowing bounded resource/lifecycle overhead in tiny plans. All ratios and failing cases remain visible. Passing this threshold alone does not establish core-kernel or universal PiP parity."
+  },
+  "memory": "Every staged initialization has a logical resident payload budget of three arrays; immutable input descriptors, snapshots and upstream allocator caches are separate.",
+  "scope": "Contiguous CPU input/addition initialization only. Construction, preparation, first initialization and observation are recorded separately. Warm trials include import, arithmetic, allocation and drop. No retained update, GPU or downstream qualification."
+}

@@ -7,7 +7,7 @@ use crate::{
 /// Static numerical capability chosen once for the complete dense loop.
 pub(super) trait Element: Representation + IntegerRequirement {
     /// Range facts valid only for this initialization's immutable values.
-    type Bounds: Copy;
+    type Bounds: Copy + Send + Sync + 'static;
     /// Parses directly into the selected representation without an f64 hub.
     fn parse_literal(token: &str) -> Result<Self>;
     /// Range of a known finite value.

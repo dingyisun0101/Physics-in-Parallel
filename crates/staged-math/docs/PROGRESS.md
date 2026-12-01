@@ -43,8 +43,12 @@ module rather than exposed crate-wide.
 
 The [native performance report](PERFORMANCE.md) retains all 192 scalar cases.
 Facade overhead meets its predeclared checked-kernel budget, but policy costs
-against unchecked PiP remain material. Dense range proofs are implemented and
-correctness-tested, not yet performance-qualified.
+against unchecked PiP remain material. The separately retained dense CPU corpus
+qualifies 72 contiguous initialization cases against the predeclared budget,
+including million-entry addition chains. Tiny prepared launches retain a visible
+relative gap; the report includes absolute latency rather than claiming parity.
+Preparation selects typed controllers once, caches validation of immutable input
+and compiles last-use releases instead of retaining every intermediate array.
 
 The API proof set covers implemented interfaces, not every method in the target
 draft. Complete Phase 1 numerical/performance qualification and Phase 2's

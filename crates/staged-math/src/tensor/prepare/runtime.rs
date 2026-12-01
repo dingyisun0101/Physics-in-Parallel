@@ -1,6 +1,8 @@
 use super::{
+    compiled::{CompiledKind, Program},
     element::Element,
-    plan::{Instruction, InstructionKind},
+    layout::Layout,
+    plan::Instruction,
 };
 use crate::{
     scalar::ComplexValue,
@@ -13,105 +15,12 @@ use crate::{
 use staged_compute::{HostAllocation, KernelContext, Phase};
 use std::sync::Arc;
 
-/// Prepared regular addressing, independent of logical index origins and names.
-#[derive(Clone)]
-pub(in crate::tensor) struct Layout {
-    /// Position of the first selected value in the owning allocation.
-    base: usize,
-    /// Logical result lengths in declared order.
-    lengths: Vec<usize>,
-    /// Once-computed physical strides for those mathematical arguments.
-    strides: Vec<usize>,
-    /// Prevalidated cardinality, including order-zero and empty index sets.
-    length: usize,
-}
-
-impl Layout {
-    /// Chooses an internal dense layout without changing mathematical axis order.
-    fn dense(axes: &[Axis]) -> Self {
-        let lengths: Vec<_> = axes.iter().map(Axis::len).collect();
-        if lengths.contains(&0) {
-            return Self {
-                base: 0,
-                strides: vec![0; lengths.len()],
-                lengths,
-                length: 0,
-            };
-        }
-        let mut strides = vec![1; lengths.len()];
-        let mut stride = 1;
-        for (index, length) in lengths.iter().enumerate().rev() {
-            strides[index] = stride;
-            stride *= length;
-        }
-        Self {
-            base: 0,
-            lengths,
-            strides,
-            length: stride,
-        }
-    }
-    /// Returns element cardinality; an order-zero scalar has one value.
-    pub(in crate::tensor) fn len(&self) -> usize {
-        self.length
-    }
-    /// Recognizes contiguous data once so core loops need no stride arithmetic.
-    fn contiguous_range(&self) -> Option<std::ops::Range<usize>> {
-        let length = self.len();
-        if length == 0 {
-            return Some(self.base..self.base);
-        }
-        let mut expected = 1;
-        for (length, stride) in self.lengths.iter().zip(&self.strides).rev() {
-            if *length > 1 && *stride != expected {
-                return None;
-            }
-            expected *= length;
-        }
-        Some(self.base..self.base + length)
-    }
-    /// Uses prepared strides only; no names or representation tags enter this loop.
-    pub(in crate::tensor) fn position(&self, mut ordinal: usize) -> usize {
-        let mut position = self.base;
-        for (length, stride) in self.lengths.iter().zip(&self.strides).rev() {
-            position += (ordinal % length) * stride;
-            ordinal /= length;
-        }
-        position
-    }
-    /// Composes a checked regular region while preserving its selected labels.
-    fn selected(&self, axes: &[Axis], selection: &ResolvedSelection) -> Self {
-        let mut base = self.base;
-        let mut strides = Vec::new();
-        for ((axis, range), stride) in axes.iter().zip(&selection.ranges).zip(&self.strides) {
-            base += range.start * stride;
-            if selection
-                .axes
-                .iter()
-                .any(|selected| selected.name() == axis.name())
-            {
-                strides.push(*stride);
-            }
-        }
-        Self {
-            base,
-            lengths: selection.axes.iter().map(Axis::len).collect(),
-            strides,
-            length: if selection.axes.iter().any(Axis::is_empty) {
-                0
-            } else {
-                selection.axes.iter().map(Axis::len).product()
-            },
-        }
-    }
-}
-
 /// One launch's owned native array and its regular logical view.
 struct NativeValue<R: Element> {
     /// Allocation/admission shared only by explicit views within this launch.
     owner: Arc<HostAllocation<Vec<R>>>,
     /// Root or view addressing selected before numerical loops.
-    layout: Layout,
+    layout: Arc<Layout>,
     /// Initialization-local range; a view may conservatively inherit its owner.
     bounds: Option<R::Bounds>,
 }
@@ -190,17 +99,16 @@ impl<R: Element> NativeValue<R> {
     }
 }
 
-/// Initializes through the existing compute resource/lifecycle scope.
-pub(super) fn initialize(
-    context: &KernelContext<'_>,
+/// Binds a typed controller once, without initializing numerical state.
+pub(super) fn input(
     instructions: &[Instruction],
     metadata: TensorMetadata,
-) -> staged_compute::Result<ResidentTensor> {
-    // The finite sealed representation registry is resolved once per launch.
+) -> crate::Result<staged_compute::Input<ResidentTensor>> {
+    // The sealed representation registry is resolved once during preparation.
     macro_rules! dispatch {
         ($($representation:ty),* $(,)?) => {
             $(if metadata.representation == std::any::type_name::<$representation>() {
-                return Ok(ResidentTensor { metadata, storage: evaluate::<$representation>(context, instructions)? });
+                return prepared_input::<$representation>(instructions, metadata);
             })*
         };
     }
@@ -223,9 +131,26 @@ pub(super) fn initialize(
         ComplexValue<f64>,
         bool
     );
-    Err(staged_compute::Error::new(
-        Phase::Initialization,
+    Err(crate::Error::new(
+        crate::ErrorKind::Unsupported,
         "unsupported bound dense representation",
+    ))
+}
+
+/// Keeps static R in the compiled controller shared by independent launches.
+fn prepared_input<R: Element>(
+    instructions: &[Instruction],
+    metadata: TensorMetadata,
+) -> crate::Result<staged_compute::Input<ResidentTensor>> {
+    let program = Program::<R>::compile(instructions)?;
+    Ok(staged_compute::Input::deferred(
+        metadata.clone(),
+        move |context| {
+            Ok(ResidentTensor {
+                metadata: metadata.clone(),
+                storage: evaluate(context, &program)?,
+            })
+        },
     ))
 }
 
@@ -257,56 +182,61 @@ fn allocate<R>(
 /// Evaluates compiled instructions; each arithmetic loop has one concrete R.
 fn evaluate<R: Element>(
     context: &KernelContext<'_>,
-    instructions: &[Instruction],
+    program: &Program<R>,
 ) -> staged_compute::Result<DenseStorage>
 where
     R::Bounds: Send + Sync,
 {
-    let mut values: Vec<NativeValue<R>> = Vec::with_capacity(instructions.len());
-    for instruction in instructions {
-        let layout = Layout::dense(&instruction.axes);
+    let mut values: Vec<Option<NativeValue<R>>> = Vec::with_capacity(program.instructions.len());
+    for (index, instruction) in program.instructions.iter().enumerate() {
+        let layout = Arc::clone(&instruction.layout);
         let length = layout.len();
         let value = match &instruction.kind {
-            InstructionKind::Constant(token) => {
-                if !crate::scalar::valid_literal_token(token, true) {
-                    return Err(staged_compute::Error::new(
-                        Phase::Preparation,
-                        "invalid numerical literal descriptor",
-                    ));
-                }
-                let token: String = token
-                    .chars()
-                    .filter(|character| !character.is_ascii_whitespace() && *character != '_')
-                    .collect();
-                let constant = R::parse_literal(&token).map_err(numerical_error)?;
+            CompiledKind::Constant { token, value } => {
+                let constant = value
+                    .get_or_init(|| R::parse_literal(token))
+                    .clone()
+                    .map_err(numerical_error)?;
                 NativeValue {
                     owner: allocate(context, length, || Ok(vec![constant; length]))?,
                     layout,
                     bounds: Some(R::singleton(constant)),
                 }
             }
-            InstructionKind::Native(source) => {
-                let mut bounds: Option<R::Bounds> = None;
-                let owner = allocate(context, length, || {
-                    let source = source.values::<R>().map_err(numerical_error)?.to_vec();
-                    for value in &source {
-                        value.validate().map_err(numerical_error)?;
-                        match &mut bounds {
-                            Some(bounds) => R::include(bounds, *value),
-                            None => bounds = Some(R::singleton(*value)),
+            CompiledKind::Native {
+                values: source,
+                facts,
+            } => {
+                // The source is immutable and R/policy are fixed for this plan.
+                // Cache facts, never a mutable resident allocation or resource lease.
+                let bounds = facts
+                    .get_or_init(|| {
+                        let mut bounds: Option<R::Bounds> = None;
+                        for value in source.iter() {
+                            value.validate()?;
+                            match &mut bounds {
+                                Some(bounds) => R::include(bounds, *value),
+                                None => bounds = Some(R::singleton(*value)),
+                            }
                         }
-                    }
-                    Ok(source)
-                })?;
+                        Ok(bounds)
+                    })
+                    .clone()
+                    .map_err(numerical_error)?;
+                let owner = allocate(context, length, || Ok(source.as_ref().clone()))?;
                 NativeValue {
                     owner,
                     layout,
                     bounds,
                 }
             }
-            InstructionKind::Addition(left, right) => {
-                let left = &values[*left];
-                let right = &values[*right];
+            CompiledKind::Addition(left, right) => {
+                let left = values[*left]
+                    .as_ref()
+                    .expect("compiled operand is still live");
+                let right = values[*right]
+                    .as_ref()
+                    .expect("compiled operand is still live");
                 let left_values = context.host(&left.owner)?;
                 let right_values = context.host(&right.owner)?;
                 let contiguous = left
@@ -338,9 +268,13 @@ where
                     }
                     (0..length)
                         .map(|index| {
-                            left_values[left.layout.position(index)]
-                                .checked_addition(right_values[right.layout.position(index)])
-                                .map_err(numerical_error)
+                            let left = left_values[left.layout.position(index)];
+                            let right = right_values[right.layout.position(index)];
+                            if bounds.is_some() {
+                                Ok(left.proven_addition(right))
+                            } else {
+                                left.checked_addition(right).map_err(numerical_error)
+                            }
                         })
                         .collect()
                 })?;
@@ -350,13 +284,13 @@ where
                     bounds,
                 }
             }
-            InstructionKind::View(source, selection) => {
-                let source_value = &values[*source];
+            CompiledKind::View(source) => {
+                let source_value = values[*source]
+                    .as_ref()
+                    .expect("compiled view source is still live");
                 NativeValue {
                     owner: Arc::clone(&source_value.owner),
-                    layout: source_value
-                        .layout
-                        .selected(&instructions[*source].axes, selection),
+                    layout,
                     bounds: source_value.bounds,
                 }
             }
@@ -378,9 +312,12 @@ where
                 )));
             }
         }
-        values.push(value);
+        for source in &program.release_after[index] {
+            values[*source] = None;
+        }
+        values.push(Some(value));
     }
-    let root = values.pop().ok_or_else(|| {
+    let root = values.pop().flatten().ok_or_else(|| {
         staged_compute::Error::new(Phase::Preparation, "empty mathematical program")
     })?;
     Ok(DenseStorage {

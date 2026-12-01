@@ -19,3 +19,7 @@ physics_in_parallel = { path = "../..", optional = true }
 name = "native_performance"
 required-features = ["performance"]
 
+[[example]]
+name = "dense_performance"
+required-features = ["performance", "cpu"]
+

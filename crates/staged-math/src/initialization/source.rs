@@ -32,16 +32,13 @@ impl NativeValues {
         }
     }
 
-    /// Borrows a matching source after binding, with a single container type check.
-    pub(crate) fn values<R: Representation>(&self) -> Result<&[R]> {
-        self.values
-            .downcast_ref::<Vec<R>>()
-            .map(Vec::as_slice)
-            .ok_or_else(|| {
-                Error::new(
-                    ErrorKind::Representation,
-                    "typed input would require an implicit cast",
-                )
-            })
+    /// Shares immutable source input after one binding check, without cloning data.
+    pub(crate) fn shared_values<R: Representation>(&self) -> Result<Arc<Vec<R>>> {
+        Arc::clone(&self.values).downcast::<Vec<R>>().map_err(|_| {
+            Error::new(
+                ErrorKind::Representation,
+                "typed input would require an implicit cast",
+            )
+        })
     }
 }

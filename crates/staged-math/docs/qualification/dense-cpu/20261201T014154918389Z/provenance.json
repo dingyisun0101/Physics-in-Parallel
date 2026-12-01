@@ -1,0 +1,7 @@
+{
+  "base_commit": "f50ee125dee9017615049f909f69bc5e78cb2ec5",
+  "source_archive": "source.tar.gz",
+  "reconstruction": "Checkout the base commit and overlay the source archive; report source hashes identify the measured files.",
+  "recorded_after_run": true,
+  "basis": "The parent implementation commit was unchanged throughout this run; the source archive was verified against report hashes."
+}

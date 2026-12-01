@@ -1,0 +1,2974 @@
+{
+  "format": "staged-math.dense-cpu-performance.v1",
+  "case_ledger": {
+    "format": "staged-math.dense-cpu-cases.v1",
+    "operation": "typed input followed by repeated allocating tensor_addition of the initial input",
+    "representations": [
+      "i8",
+      "u32",
+      "f32",
+      "f64",
+      "complex-f32",
+      "complex-f64"
+    ],
+    "lengths": [
+      1,
+      16,
+      4096,
+      1048576
+    ],
+    "steps": [
+      1,
+      16,
+      64
+    ],
+    "variants": [
+      "pip_dense_allocating",
+      "staged_prepared_initialization"
+    ],
+    "samples_per_variant": 9,
+    "trial_order": "alternate which variant runs first in each paired trial",
+    "threads": 1,
+    "target_element_additions_per_sample": 65536,
+    "comparison_budget": {
+      "maximum_relative_cost": 1.2,
+      "absolute_allowance_ns_per_launch": 2000,
+      "rationale": "Predeclared triage threshold for full initialization and drops, allowing bounded resource/lifecycle overhead in tiny plans. All ratios and failing cases remain visible. Passing this threshold alone does not establish core-kernel or universal PiP parity."
+    },
+    "memory": "Every staged initialization has a logical resident payload budget of three arrays; immutable input descriptors, snapshots and upstream allocator caches are separate.",
+    "scope": "Contiguous CPU input/addition initialization only. Construction, preparation, first initialization and observation are recorded separately. Warm trials include import, arithmetic, allocation and drop. No retained update, GPU or downstream qualification."
+  },
+  "command": [
+    "taskset",
+    "-c",
+    "0",
+    "/usr/bin/time",
+    "-v",
+    "-o",
+    "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-dense-time.txt",
+    "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/release/examples/dense_performance"
+  ],
+  "build_command": [
+    "cargo",
+    "+1.97.0",
+    "build",
+    "--offline",
+    "--release",
+    "-j",
+    "2",
+    "-p",
+    "staged-math-consumer",
+    "--features",
+    "cpu,performance",
+    "--example",
+    "dense_performance"
+  ],
+  "exit_code": 0,
+  "affinity": [
+    0
+  ],
+  "cases_expected": 72,
+  "cases_recorded": 72,
+  "all_declared_cases_ran": true,
+  "budget_failures": [],
+  "all_declared_budgets_passed": true,
+  "source_unchanged_during_run": true,
+  "maximum_runtime_rss_kib": 151536,
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)\nbinary: rustc\ncommit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3\ncommit-date: 2026-07-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.97.0\nLLVM version: 22.1.6\n",
+  "cpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           39 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  32\nOn-line CPU(s) list:                     0-31\nVendor ID:                               GenuineIntel\nModel name:                              13th Gen Intel(R) Core(TM) i9-13900KF\nCPU family:                              6\nModel:                                   183\nThread(s) per core:                      2\nCore(s) per socket:                      24\nSocket(s):                               1\nStepping:                                1\nCPU(s) scaling MHz:                      50%\nCPU max MHz:                             5300.0000\nCPU min MHz:                             800.0000\nBogoMIPS:                                5990.40\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb intel_pt sha_ni xsaveopt xsavec xgetbv1 xsaves split_lock_detect user_shstk avx_vnni dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp hwp_pkg_req hfi vnmi umip pku ospke waitpkg gfni vaes vpclmulqdq rdpid movdiri movdir64b fsrm md_clear serialize arch_lbr ibt flush_l1d arch_capabilities\nVirtualization:                          VT-x\nL1d cache:                               896 KiB (24 instances)\nL1i cache:                               1.3 MiB (24 instances)\nL2 cache:                                32 MiB (12 instances)\nL3 cache:                                36 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-31\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Mitigation; Clear Register File\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI BHI_DIS_S\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB before exit to userspace\n",
+  "source_sha256": {
+    "Cargo.lock": "712b39b1d85f0687df5c2f259fb4d819227a648b7362437e903859e5c1a60bd3",
+    "Cargo.toml": "d3532bd69e87d2b02619eacd31424f72c0de6a3975ded72b1ee94695a0151fd7",
+    "crates/staged-math/docs/qualification/dense-cpu/cases.json": "26c3d14b6056afee868fadf4e4824177363e83e6bf3c3228f4564f1add94cfad",
+    "crates/staged-math/src/destination/writer.rs": "8e47fb5393bb74ea96991fb557d20846848333256810a39159579e20acc34430",
+    "crates/staged-math/src/destination.rs": "01e14eab2dd06d1c70cb76e0cc0a724877ef8e9770f69c583fed0a5dec3e5f41",
+    "crates/staged-math/src/domain/kinds.rs": "d8471711e8c12cd8993129afe06f15b91b940372fc786f2b08881ea0e84d3810",
+    "crates/staged-math/src/domain.rs": "fe7dbe9cbe7ff04114f66503f5b935ad35746751d7f1c1905b8602f045e8a716",
+    "crates/staged-math/src/error/diagnostic.rs": "5e64b42074caf14f9997adbf9fab0a87193d116d3bac2b8e757569f5db0cacb2",
+    "crates/staged-math/src/error.rs": "fa61f468aff5bd7111ed6d60da755a3ba09e511c4ff29557f5859f61af15f5b5",
+    "crates/staged-math/src/execution.rs": "33de5fddf35cfb881a88b183fbf3d74a53a8b98efdb96604aa616e165c037efe",
+    "crates/staged-math/src/initialization/recipe.rs": "46d12da6e2ee580078ca81e21b5e570a7221dd1c1074c14567d8b6e3436d30a3",
+    "crates/staged-math/src/initialization/source.rs": "12985f4a840fa4cd14f7b33f0fb5928918a9bf916cadd60340365079aae0b920",
+    "crates/staged-math/src/initialization.rs": "19817d44c6e57a7cd2d8677aefe58f5460e7451502f432900b9ddaaee9797f25",
+    "crates/staged-math/src/input/native.rs": "9048b46edc77a41dc6be6cd895a0878b270e653c47d70bc6eb916a33557fd4fe",
+    "crates/staged-math/src/input.rs": "dad5ee2a8d2ba5dcb93cb33e7d4fd3cb57bc7dc6868e7aa2ec429b4381a85020",
+    "crates/staged-math/src/lib.rs": "24c7b3b85ce10fd3afdedc30514a857e2418d9d9a0c227ab8fb5a388c8f61bb9",
+    "crates/staged-math/src/scalar/bounds.rs": "6330e173a3fe748520da773a3f70b68c5c0a938e50ee3a24c4f79e11cced137b",
+    "crates/staged-math/src/scalar/codomain.rs": "c15c7e25edecdb204afc78ef63748de601ebc3e7fa3e381740f1b92a62ba92e7",
+    "crates/staged-math/src/scalar/complex.rs": "17a05c3e10e0a7504c0d4466d76f2163a84f84667a648014c006095766a495d9",
+    "crates/staged-math/src/scalar/conversion/numeric.rs": "735a9476f044d27d7e26701292c8e81d0164ba4aff772e71787f4c5e6f95af88",
+    "crates/staged-math/src/scalar/conversion.rs": "2065afacc2b6d6f2a32509ae8fc6c3b534f44f32754e00cc34fac1a53e8013be",
+    "crates/staged-math/src/scalar/literal/descriptor.rs": "523a59366e7c8d512590e0835434354124145d0ed767d020bc8a44a6b12528a0",
+    "crates/staged-math/src/scalar/literal.rs": "23b91b93ee6ee66ddec36633dac24436d36fdfbff2da7c0cea28923e1f8cdb47",
+    "crates/staged-math/src/scalar/native.rs": "1131d271e48ecd66602f0c88f9cd918606c35da01ee616028dae7c46ef4369b4",
+    "crates/staged-math/src/scalar/operations.rs": "b36921cf9cd3d7814cad131b992477a4b2436edeee79546976743fbbf70b5c85",
+    "crates/staged-math/src/scalar/policy.rs": "e4753f3e5e0c30267f082f9f084daeb6ad88019bac32b0c85c49036846242449",
+    "crates/staged-math/src/scalar/representation/primitives.rs": "ca48445235c38f47a0ab6fa6e85786d9a34629db1eadd9a062a79a5721930972",
+    "crates/staged-math/src/scalar/representation.rs": "85747a8dd30d84572ab48d38edb40a66a5341317b027be33bf337d93a2f41aa6",
+    "crates/staged-math/src/scalar/rounding.rs": "3b2c72e2160d103b97ce152afe6e3a1b2652077e9a7b0e8c0043403f965bf0bd",
+    "crates/staged-math/src/scalar.rs": "078e05d6371fc7e081c4be348d503e1c4d3ceab75d62f37ce1509bbe206d9da3",
+    "crates/staged-math/src/tensor/axis.rs": "7f8c2b5983fbbd7bbcd2ee0bceef1a59a1b4a4de9e22a6adb11cbfc2f8725a4f",
+    "crates/staged-math/src/tensor/definition.rs": "8feb9d6d4b4518510a626b05032666a5ba36afce3551fece6ec2bf1129227274",
+    "crates/staged-math/src/tensor/prepare/bounds.rs": "2e46f3b9dc37eee7426819216da302e81f45074999b1e7dcccee0da4ec8d5d94",
+    "crates/staged-math/src/tensor/prepare/compiled.rs": "33f0681c4a0d5b3ea7c52b29689e05d7d5c0c5fb794c18d7a653a72ec5c217f3",
+    "crates/staged-math/src/tensor/prepare/element.rs": "9138504c6ec30a26b3bc2c2652743d40d08642d9b5334fa7e8065db82ebaca21",
+    "crates/staged-math/src/tensor/prepare/layout.rs": "813e7037292b2165f59c93ce5cf7b930251619f188baf63f596611d5be077182",
+    "crates/staged-math/src/tensor/prepare/plan.rs": "da740de068bc4361a9444ed347cd5ff3b9fc85e4017ee4882a96e40ec15a66af",
+    "crates/staged-math/src/tensor/prepare/runtime.rs": "096b869c3f4bea0ef45f73440d9e49b02f880d1787e9e82588271e493e3fd94c",
+    "crates/staged-math/src/tensor/prepare.rs": "abe896ba4ab05996f5be445df89469663f6a15b89672875d5719c820e326e51f",
+    "crates/staged-math/src/tensor/selection.rs": "035fe2dd1fbf9f4e58d67090fb90bb4f133310d9765a0cff3d8e1917038d8be3",
+    "crates/staged-math/src/tensor/state.rs": "f8d89dc56f5efde64a3d7cf234cbda37b29f61852d1c1a4b278ffdc1ff5287df",
+    "crates/staged-math/src/tensor.rs": "d01c51c1f472d6940e29b09be563c116d377a3742cc20aefc77ef85a709ad73f",
+    "src/math/io/json.rs": "c0244095e90389b28c97776000a00009761eb9adf03250d7abbd6aa8c7e25fe7",
+    "src/math/io/matrix.rs": "7534bad10fcaca896e9c01c1f0f6c1e0788b48eff9a4e24131455676750a579c",
+    "src/math/io/tensor.rs": "d7c487e8b4ad29e3e168bfa2cc08f9518cdbfd46ebc65dc8a29a972cafefbd1f",
+    "src/math/io/vector_list.rs": "06ca7f211329b9166ea50db1cae9fcb638b33e105465b6aff86ed78ca0bec8aa",
+    "src/math/io.rs": "8158d748f65e475a152057dc771155fbf421774f39af1515db3290608c6eb03f",
+    "src/math/kernels.rs": "92c779eb40e297f750377f147fdeaaad9297a539b009a0e9aa3d03704e5df172",
+    "src/math/labels.rs": "c6e1365ff4e631120c5f6700721c59a888985b9c4797dd66e88568655a5accb9",
+    "src/math/scalar/complex.rs": "5c6e0e8c1a7cce1187741eb664dda71c4ca8d7063634a8a6b204f2e0d942fa35",
+    "src/math/scalar/number.rs": "cc1720419e9d820b123673acde1012ff3fcfd95e906b518f47eca01e8e25a2e9",
+    "src/math/scalar/real.rs": "960a0e3534cc038dd4ecc8679ef4584e9f9c68f063b383c5e502cf1dc7c5c998",
+    "src/math/scalar/real_scalar.rs": "4e057c53af0c462b5c6287f7080a7031863e379dbd1701fd2f39f7f26bd3ea10",
+    "src/math/scalar/requirements.rs": "f747a69e5c859278bdea8be5849a777355638ea4f34534d9b407a79709bc013c",
+    "src/math/scalar/scalar_trait.rs": "07ca70ea525010efd70d109571a18b6f25a3983fd547caeff587f3513f89d80c",
+    "src/math/scalar.rs": "a32b8d3f2b824dd254c5a6606947744ef08a4be37da2b259fc9eac102bf5da3d",
+    "src/math/tensor/rank_2/matrix/generic.rs": "4835038e4e633e8736537af8918c5411530114fbe60bfafe2ad71ea2b0d0c258",
+    "src/math/tensor/rank_2/matrix/matrix_backend_trait.rs": "bbf40949c7e4459c60bc9069fa7a13810e75e0bf6e903834691e03798cab6c95",
+    "src/math/tensor/rank_2/matrix/structured.rs": "326c6c4ac9a66bb0dd3d700bcd510be5df3673c086f9ce4b678eb51fc8c97bb5",
+    "src/math/tensor/rank_2/matrix.rs": "de925d1efdbefe3b0f82178f1656cf1b9bfd191e674bbf85c5ead305306c3187",
+    "src/math/tensor/rank_2/vector_list/generic.rs": "a7dbb560bbfce30af085e46559d862b96268e23732fa1fb5ff1b9583f0efde95",
+    "src/math/tensor/rank_2/vector_list.rs": "d4303b593d97e2396f8a6b5e2c5778cb06b84f5975d6e0eb39c6312718e5bb3f",
+    "src/math/tensor/rank_2.rs": "01ffb230bb0911bb433833a09630208f4fffd6906e6b7a1211a8e3af767efc5f",
+    "src/math/tensor/rank_n/dense.rs": "c69fe8e1351b0d7758b3905c7c6e919ae84d713305576246369a92439a319e3a",
+    "src/math/tensor/rank_n/dense_rand.rs": "d7abdb0610dac737368b217796a7c13fbf0b40a68e01b19b37cd7af5626547c7",
+    "src/math/tensor/rank_n/errors.rs": "89de627a2f8a3bb129fbad6a0c2b0a061b66ce703ba6a40d768e3a8ab49eec17",
+    "src/math/tensor/rank_n/generic.rs": "951cfb054024ef140e392ef9ec70703f9b25f24797624f6a66bbf94be3823948",
+    "src/math/tensor/rank_n/layout.rs": "e8a319b683127179e6a7a593d7ee715a99f8980a315cd8c88aaa24a3dd320ab5",
+    "src/math/tensor/rank_n/ops.rs": "3498123ad30745d0f6e0e711d354cf4f118e38f3fcf0b97ee3e43b2337f311bf",
+    "src/math/tensor/rank_n/sparse.rs": "fcb91a04d8ec04f2b624a5016a93705044aaff3999dcad53583c07a40fc10b8e",
+    "src/math/tensor/rank_n/tensor_trait.rs": "37af7d897a31ebef2f0b0bb5dba973b10842a31166536e127b672066f139a3c7",
+    "src/math/tensor/rank_n.rs": "45cdb7b083076a07878035c94fed556ffbe2b34a1a4948b27aee332f26aa11c6",
+    "src/math/tensor/universal.rs": "83b674e985ef39ef20dccb77b7ed7873d75cd016cb2f87751340ef1a4f9a037e",
+    "src/math/tensor/universal_matrix.rs": "8c4795ac385d58853bae4f3805c108c04bee23828da90b98593282197a5b8853",
+    "src/math/tensor/universal_vector_list.rs": "3b046a780850e7691d0111aff0a08e71c74458094bd347eee30fd802c3e0e2cd",
+    "src/math/tensor.rs": "f13789bb1ef0e1bf3b8fa37e01b40787262b99232d333734658eb43be70f9e80",
+    "src/math/unsigned_values.rs": "765d2904cf527ab3b67a254929cd7fc86fa72fea617716af3b14e3c84414299e",
+    "src/parallel.rs": "d5efa6432b845cf06559c71673807c64234bff584ef7824155c09666a5a65bb2",
+    "tests/staged-math-consumer/Cargo.toml": "ca20bc83d8d0336da4233e510caa786b8a795ce4cafa03e0b24c3e53ee87db10",
+    "tests/staged-math-consumer/dense_performance.py": "d9a15fcb7e3cfac5bdfdd10fe01042486f40a90c202c1082f15294bcc4f919b8",
+    "tests/staged-math-consumer/examples/dense_performance.rs": "9a83c1fd91841f160a70784a042486203279223b9be433aba9480144fb0b1466",
+    "tests/staged-math-consumer/examples/native_performance.rs": "0ea4864482f8f501423e954a0089eb457efb299b38b0eb11419b6393904162a5"
+  },
+  "cases": [
+    {
+      "representation": "i8",
+      "length": 1,
+      "steps": 1,
+      "construction_ns": 9535,
+      "preparation_ns": 7182,
+      "first_initialization_ns": 2390,
+      "observation_ns": 815,
+      "pip_warm_ns": 39.72624206542969,
+      "staged_warm_ns": 203.18679809570312,
+      "staged_to_pip": 5.1146745207123185,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 1,
+      "samples": [
+        [
+          41.070465087890625,
+          39.72624206542969,
+          39.529937744140625,
+          39.89430236816406,
+          39.92510986328125,
+          39.63056945800781,
+          39.47514343261719,
+          40.07728576660156,
+          39.118896484375
+        ],
+        [
+          203.18511962890625,
+          203.56982421875,
+          203.37220764160156,
+          203.1862335205078,
+          204.1219940185547,
+          203.3504180908203,
+          203.18679809570312,
+          203.14271545410156,
+          203.14492797851562
+        ]
+      ],
+      "paired_median_staged_to_pip": 5.124316160674538
+    },
+    {
+      "representation": "i8",
+      "length": 1,
+      "steps": 16,
+      "construction_ns": 2154,
+      "preparation_ns": 9477,
+      "first_initialization_ns": 1619,
+      "observation_ns": 614,
+      "pip_warm_ns": 446.070556640625,
+      "staged_warm_ns": 882.861083984375,
+      "staged_to_pip": 1.9791960505827524,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 1,
+      "samples": [
+        [
+          446.070556640625,
+          449.206298828125,
+          446.871337890625,
+          445.086181640625,
+          444.798095703125,
+          447.157470703125,
+          443.137451171875,
+          439.613037109375,
+          447.78369140625
+        ],
+        [
+          883.26806640625,
+          883.396240234375,
+          883.059814453125,
+          882.048095703125,
+          882.861083984375,
+          898.81787109375,
+          882.165283203125,
+          881.61669921875,
+          882.799072265625
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.9817467539698082
+    },
+    {
+      "representation": "i8",
+      "length": 1,
+      "steps": 64,
+      "construction_ns": 2956,
+      "preparation_ns": 34615,
+      "first_initialization_ns": 3534,
+      "observation_ns": 158,
+      "pip_warm_ns": 1726.3330078125,
+      "staged_warm_ns": 3113.0595703125,
+      "staged_to_pip": 1.8032787163452155,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 1,
+      "samples": [
+        [
+          1762.1884765625,
+          1726.3330078125,
+          1724.986328125,
+          1724.9189453125,
+          1700.7275390625,
+          1759.1201171875,
+          1735.41796875,
+          1745.2978515625,
+          1715.9716796875
+        ],
+        [
+          3110.6962890625,
+          3114.5751953125,
+          3113.0595703125,
+          3185.1552734375,
+          3112.7138671875,
+          3112.3701171875,
+          3113.2890625,
+          3118.03515625,
+          3103.71875
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.804156661094659
+    },
+    {
+      "representation": "i8",
+      "length": 16,
+      "steps": 1,
+      "construction_ns": 438,
+      "preparation_ns": 2243,
+      "first_initialization_ns": 692,
+      "observation_ns": 248,
+      "pip_warm_ns": 41.28125,
+      "staged_warm_ns": 204.00439453125,
+      "staged_to_pip": 4.941817278576836,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 16,
+      "samples": [
+        [
+          42.36474609375,
+          41.072265625,
+          42.137939453125,
+          40.900634765625,
+          39.72998046875,
+          41.28125,
+          41.496337890625,
+          40.670654296875,
+          41.2841796875
+        ],
+        [
+          204.13037109375,
+          204.260498046875,
+          203.717041015625,
+          203.63037109375,
+          204.104248046875,
+          204.00439453125,
+          203.96484375,
+          203.5107421875,
+          226.646484375
+        ]
+      ],
+      "paired_median_staged_to_pip": 4.9731977269484995
+    },
+    {
+      "representation": "i8",
+      "length": 16,
+      "steps": 16,
+      "construction_ns": 714,
+      "preparation_ns": 4231,
+      "first_initialization_ns": 1272,
+      "observation_ns": 94,
+      "pip_warm_ns": 487.04687499999994,
+      "staged_warm_ns": 892.671875,
+      "staged_to_pip": 1.83282538256713,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 16,
+      "samples": [
+        [
+          468.40625,
+          486.35546874999994,
+          496.78125,
+          487.04687499999994,
+          504.10156249999994,
+          466.81640625,
+          466.91015625,
+          493.17578125,
+          492.78125000000006
+        ],
+        [
+          893.74609375,
+          906.890625,
+          892.671875,
+          892.5625,
+          892.1953125,
+          891.6171875,
+          894.20703125,
+          909.046875,
+          891.67578125
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.84325124947526
+    },
+    {
+      "representation": "i8",
+      "length": 16,
+      "steps": 64,
+      "construction_ns": 2572,
+      "preparation_ns": 10658,
+      "first_initialization_ns": 3393,
+      "observation_ns": 63,
+      "pip_warm_ns": 1855.6875,
+      "staged_warm_ns": 3124.46875,
+      "staged_to_pip": 1.6837257081270418,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 16,
+      "samples": [
+        [
+          1818.75,
+          1855.6875,
+          1894.5,
+          1911.0937500000002,
+          1792.234375,
+          1937.5,
+          1806.203125,
+          1855.296875,
+          1891.15625
+        ],
+        [
+          3170.890625,
+          3125.875,
+          3124.46875,
+          3121.578125,
+          3123.390625,
+          3119.90625,
+          3125.9375,
+          3202.546875,
+          3120.890625
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.6844835135226164
+    },
+    {
+      "representation": "i8",
+      "length": 4096,
+      "steps": 1,
+      "construction_ns": 379,
+      "preparation_ns": 864,
+      "first_initialization_ns": 2712,
+      "observation_ns": 160,
+      "pip_warm_ns": 173.5625,
+      "staged_warm_ns": 362.3125,
+      "staged_to_pip": 2.087504501260353,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 4096,
+      "samples": [
+        [
+          169.6875,
+          166.9375,
+          157.5625,
+          178.875,
+          173.5625,
+          179.375,
+          173.0625,
+          178.5,
+          219.5625
+        ],
+        [
+          327.0,
+          317.0625,
+          353.1875,
+          362.6875,
+          363.3125,
+          363.125,
+          364.3125,
+          362.3125,
+          307.4375
+        ]
+      ],
+      "paired_median_staged_to_pip": 2.027603074772886
+    },
+    {
+      "representation": "i8",
+      "length": 4096,
+      "steps": 16,
+      "construction_ns": 623,
+      "preparation_ns": 3074,
+      "first_initialization_ns": 2387,
+      "observation_ns": 89,
+      "pip_warm_ns": 1732,
+      "staged_warm_ns": 1979,
+      "staged_to_pip": 1.1426096997690531,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 4096,
+      "samples": [
+        [
+          1747.0,
+          1767.0,
+          1697.0,
+          1732.0,
+          1724.0,
+          1790.0,
+          1716.0,
+          1739.0,
+          1696.0
+        ],
+        [
+          2009.9999999999998,
+          1963.0,
+          1930.0000000000002,
+          1927.0,
+          2020.0000000000002,
+          1984.0,
+          1980.0,
+          1942.9999999999998,
+          1979.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.137301119622864
+    },
+    {
+      "representation": "i8",
+      "length": 4096,
+      "steps": 64,
+      "construction_ns": 2490,
+      "preparation_ns": 12439,
+      "first_initialization_ns": 8020,
+      "observation_ns": 155,
+      "pip_warm_ns": 6963,
+      "staged_warm_ns": 7357,
+      "staged_to_pip": 1.0565848053999713,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 4096,
+      "samples": [
+        [
+          7152.0,
+          7123.0,
+          6905.0,
+          6944.0,
+          9447.0,
+          7102.0,
+          6899.0,
+          6963.0,
+          6885.0
+        ],
+        [
+          7456.0,
+          7354.0,
+          7376.0,
+          7373.0,
+          10612.0,
+          7261.0,
+          7357.0,
+          7275.0,
+          7335.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.0617799539170507
+    },
+    {
+      "representation": "i8",
+      "length": 1048576,
+      "steps": 1,
+      "construction_ns": 295636,
+      "preparation_ns": 1678,
+      "first_initialization_ns": 664173,
+      "observation_ns": 200354,
+      "pip_warm_ns": 372463,
+      "staged_warm_ns": 370761,
+      "staged_to_pip": 0.9954304185919138,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 1048576,
+      "samples": [
+        [
+          455009.0,
+          407015.0,
+          370830.0,
+          368643.0,
+          371990.0,
+          376097.0,
+          366141.0,
+          372463.0,
+          376138.0
+        ],
+        [
+          398236.0,
+          390741.0,
+          373328.0,
+          362521.0,
+          364260.0,
+          361204.0,
+          370761.0,
+          386368.0,
+          363727.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.9792198715019221
+    },
+    {
+      "representation": "i8",
+      "length": 1048576,
+      "steps": 16,
+      "construction_ns": 210598,
+      "preparation_ns": 6227,
+      "first_initialization_ns": 1316904,
+      "observation_ns": 30266,
+      "pip_warm_ns": 1444619,
+      "staged_warm_ns": 1304803,
+      "staged_to_pip": 0.9032160036660185,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 1048576,
+      "samples": [
+        [
+          1465441.0,
+          1485403.0,
+          1463376.0,
+          1441163.0,
+          1442851.0,
+          1438178.0,
+          1431806.0,
+          1444619.0,
+          1470560.0
+        ],
+        [
+          1318193.0,
+          1310985.0,
+          1304318.0,
+          1304333.0,
+          1337056.0,
+          1292294.0,
+          1314545.0,
+          1304803.0,
+          1301830.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.8995196667760763
+    },
+    {
+      "representation": "i8",
+      "length": 1048576,
+      "steps": 64,
+      "construction_ns": 219665,
+      "preparation_ns": 22679,
+      "first_initialization_ns": 3829655,
+      "observation_ns": 32389,
+      "pip_warm_ns": 4419623,
+      "staged_warm_ns": 3794337,
+      "staged_to_pip": 0.8585205118174106,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 1048576,
+      "samples": [
+        [
+          4480254.0,
+          4420084.0,
+          4400854.0,
+          4411813.0,
+          4437399.0,
+          4432875.0,
+          4419623.0,
+          4401913.0,
+          4410783.0
+        ],
+        [
+          3803675.0,
+          3764808.0,
+          3794488.0,
+          3776156.0,
+          3794337.0,
+          3797936.0,
+          3793219.0,
+          3774878.0,
+          3820247.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.8567658686518344
+    },
+    {
+      "representation": "u32",
+      "length": 1,
+      "steps": 1,
+      "construction_ns": 1169,
+      "preparation_ns": 5101,
+      "first_initialization_ns": 6522,
+      "observation_ns": 741,
+      "pip_warm_ns": 40.56268310546875,
+      "staged_warm_ns": 204.9365997314453,
+      "staged_to_pip": 5.052343288006392,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 4,
+      "samples": [
+        [
+          39.84623718261719,
+          40.23609924316406,
+          40.22369384765625,
+          41.34107971191406,
+          41.39494323730469,
+          40.47444152832031,
+          41.127349853515625,
+          40.758514404296875,
+          40.56268310546875
+        ],
+        [
+          204.85693359375,
+          204.82005310058594,
+          204.9816131591797,
+          204.9094696044922,
+          204.9365997314453,
+          204.94284057617188,
+          204.95314025878906,
+          205.00225830078125,
+          204.8367462158203
+        ]
+      ],
+      "paired_median_staged_to_pip": 5.049881579165156
+    },
+    {
+      "representation": "u32",
+      "length": 1,
+      "steps": 16,
+      "construction_ns": 1613,
+      "preparation_ns": 7800,
+      "first_initialization_ns": 1384,
+      "observation_ns": 846,
+      "pip_warm_ns": 463.353759765625,
+      "staged_warm_ns": 897.35986328125,
+      "staged_to_pip": 1.9366625269969866,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 4,
+      "samples": [
+        [
+          463.832275390625,
+          460.521728515625,
+          460.762939453125,
+          460.927490234375,
+          463.353759765625,
+          462.652099609375,
+          463.822021484375,
+          467.97314453125,
+          465.206298828125
+        ],
+        [
+          897.35986328125,
+          900.484619140625,
+          896.294189453125,
+          897.45068359375,
+          896.301513671875,
+          898.11572265625,
+          895.93212890625,
+          896.702880859375,
+          897.873779296875
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.9346645563323976
+    },
+    {
+      "representation": "u32",
+      "length": 1,
+      "steps": 64,
+      "construction_ns": 3390,
+      "preparation_ns": 13211,
+      "first_initialization_ns": 3432,
+      "observation_ns": 373,
+      "pip_warm_ns": 1798.701171875,
+      "staged_warm_ns": 3152.0205078125,
+      "staged_to_pip": 1.752386976279542,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 4,
+      "samples": [
+        [
+          1812.3125,
+          1804.34375,
+          1798.701171875,
+          1806.8408203125,
+          1829.1064453125,
+          1794.7109375,
+          1793.9306640625,
+          1793.3173828125,
+          1789.703125
+        ],
+        [
+          3197.587890625,
+          3136.064453125,
+          3138.546875,
+          3133.5654296875,
+          3135.1884765625,
+          3159.0244140625,
+          3154.802734375,
+          3154.3203125,
+          3152.0205078125
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.758597919961241
+    },
+    {
+      "representation": "u32",
+      "length": 16,
+      "steps": 1,
+      "construction_ns": 600,
+      "preparation_ns": 2427,
+      "first_initialization_ns": 695,
+      "observation_ns": 324,
+      "pip_warm_ns": 42.12744140625,
+      "staged_warm_ns": 206.752685546875,
+      "staged_to_pip": 4.907791184209001,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 64,
+      "samples": [
+        [
+          42.854248046875,
+          41.4677734375,
+          42.808837890625,
+          41.582763671875,
+          42.12744140625,
+          41.7763671875,
+          42.2099609375,
+          43.298095703125,
+          40.84375
+        ],
+        [
+          206.03857421875,
+          207.065673828125,
+          206.107666015625,
+          206.758544921875,
+          205.87353515625,
+          206.99560546875,
+          206.752685546875,
+          206.06494140625,
+          207.001953125
+        ]
+      ],
+      "paired_median_staged_to_pip": 4.898196562015594
+    },
+    {
+      "representation": "u32",
+      "length": 16,
+      "steps": 16,
+      "construction_ns": 534,
+      "preparation_ns": 3647,
+      "first_initialization_ns": 1117,
+      "observation_ns": 71,
+      "pip_warm_ns": 504.37500000000006,
+      "staged_warm_ns": 913.30078125,
+      "staged_to_pip": 1.8107574349442377,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 64,
+      "samples": [
+        [
+          500.6484375,
+          506.08203125,
+          504.37500000000006,
+          498.26171875000006,
+          512.16796875,
+          501.26953124999994,
+          501.92187499999994,
+          529.03515625,
+          509.10937500000006
+        ],
+        [
+          911.234375,
+          910.890625,
+          934.84375,
+          913.8046875,
+          913.93359375,
+          928.984375,
+          911.8125,
+          910.7890625,
+          913.30078125
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.8166422812315166
+    },
+    {
+      "representation": "u32",
+      "length": 16,
+      "steps": 64,
+      "construction_ns": 2451,
+      "preparation_ns": 11118,
+      "first_initialization_ns": 3424,
+      "observation_ns": 52,
+      "pip_warm_ns": 1907.6875,
+      "staged_warm_ns": 3176.859375,
+      "staged_to_pip": 1.6652933853159912,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 64,
+      "samples": [
+        [
+          1895.734375,
+          1982.0625,
+          1907.6875,
+          1831.671875,
+          1884.03125,
+          1913.203125,
+          1900.625,
+          1951.59375,
+          1916.59375
+        ],
+        [
+          3181.875,
+          3182.359375,
+          3175.875,
+          3176.46875,
+          3230.5625,
+          3174.53125,
+          3175.265625,
+          3176.859375,
+          3191.28125
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.6650796497692848
+    },
+    {
+      "representation": "u32",
+      "length": 4096,
+      "steps": 1,
+      "construction_ns": 447,
+      "preparation_ns": 841,
+      "first_initialization_ns": 3108,
+      "observation_ns": 215,
+      "pip_warm_ns": 494.6875,
+      "staged_warm_ns": 748.4375,
+      "staged_to_pip": 1.5129500947567909,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 16384,
+      "samples": [
+        [
+          478.25000000000006,
+          494.9375,
+          495.06249999999994,
+          497.125,
+          485.06250000000006,
+          494.6875,
+          487.75,
+          497.56250000000006,
+          484.5
+        ],
+        [
+          677.4375,
+          718.9375,
+          763.625,
+          749.8125,
+          763.0625,
+          738.625,
+          760.0,
+          742.1875,
+          748.4375
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.5082977118430978
+    },
+    {
+      "representation": "u32",
+      "length": 4096,
+      "steps": 16,
+      "construction_ns": 745,
+      "preparation_ns": 3181,
+      "first_initialization_ns": 6374,
+      "observation_ns": 232,
+      "pip_warm_ns": 5170,
+      "staged_warm_ns": 5483,
+      "staged_to_pip": 1.060541586073501,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 16384,
+      "samples": [
+        [
+          5347.0,
+          5313.0,
+          5156.0,
+          5170.0,
+          5102.0,
+          5237.0,
+          5076.0,
+          5174.0,
+          5030.0
+        ],
+        [
+          5524.0,
+          5477.0,
+          5440.0,
+          5609.0,
+          5431.0,
+          5650.0,
+          5398.0,
+          5513.0,
+          5483.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.064484515876127
+    },
+    {
+      "representation": "u32",
+      "length": 4096,
+      "steps": 64,
+      "construction_ns": 2546,
+      "preparation_ns": 10122,
+      "first_initialization_ns": 23875,
+      "observation_ns": 218,
+      "pip_warm_ns": 19874,
+      "staged_warm_ns": 23286,
+      "staged_to_pip": 1.1716815940424676,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 16384,
+      "samples": [
+        [
+          20363.0,
+          23597.0,
+          20506.0,
+          19874.0,
+          19649.0,
+          19887.0,
+          19776.0,
+          19564.0,
+          19830.0
+        ],
+        [
+          23286.0,
+          23248.0,
+          23030.0,
+          23307.0,
+          23335.0,
+          23450.0,
+          23182.0,
+          23436.0,
+          21096.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.1722289644012944
+    },
+    {
+      "representation": "u32",
+      "length": 1048576,
+      "steps": 1,
+      "construction_ns": 1179760,
+      "preparation_ns": 2603,
+      "first_initialization_ns": 2664047,
+      "observation_ns": 912118,
+      "pip_warm_ns": 1653361,
+      "staged_warm_ns": 1653613,
+      "staged_to_pip": 1.0001524168043157,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 4194304,
+      "samples": [
+        [
+          1823187.0,
+          1668992.0,
+          1653361.0,
+          1624535.0,
+          1641227.0,
+          1631697.0,
+          1616860.0,
+          1745108.0,
+          1763571.0
+        ],
+        [
+          1724481.0,
+          1720685.0,
+          1667102.0,
+          1653613.0,
+          1619461.0,
+          1600318.0,
+          1595650.0,
+          1602721.0,
+          1726858.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.9867379710423969
+    },
+    {
+      "representation": "u32",
+      "length": 1048576,
+      "steps": 16,
+      "construction_ns": 1041082,
+      "preparation_ns": 9548,
+      "first_initialization_ns": 6251243,
+      "observation_ns": 169365,
+      "pip_warm_ns": 7055243,
+      "staged_warm_ns": 5898302,
+      "staged_to_pip": 0.836016845911615,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 4194304,
+      "samples": [
+        [
+          7342257.0,
+          7002414.0,
+          7074199.0,
+          7089747.0,
+          6974630.0,
+          7055243.0,
+          7284424.0,
+          7028007.0,
+          6952424.0
+        ],
+        [
+          5966181.0,
+          5898302.0,
+          5912551.0,
+          5886667.0,
+          5791137.0,
+          5799662.0,
+          6016696.0,
+          5857910.0,
+          5911304.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.8303145829958005
+    },
+    {
+      "representation": "u32",
+      "length": 1048576,
+      "steps": 64,
+      "construction_ns": 1178049,
+      "preparation_ns": 24042,
+      "first_initialization_ns": 16945819,
+      "observation_ns": 160062,
+      "pip_warm_ns": 22123041,
+      "staged_warm_ns": 17071857,
+      "staged_to_pip": 0.7716776821052765,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 4194304,
+      "samples": [
+        [
+          22433867.0,
+          22264202.0,
+          22069810.0,
+          22063442.0,
+          22168342.0,
+          22119560.0,
+          22218425.0,
+          22123041.0,
+          22096394.0
+        ],
+        [
+          17161959.0,
+          17100914.0,
+          17100627.0,
+          17075507.0,
+          17071857.0,
+          17029305.0,
+          17063721.0,
+          17071775.0,
+          17041787.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.770100759001282
+    },
+    {
+      "representation": "f32",
+      "length": 1,
+      "steps": 1,
+      "construction_ns": 1667,
+      "preparation_ns": 6020,
+      "first_initialization_ns": 1686,
+      "observation_ns": 493,
+      "pip_warm_ns": 40.0572509765625,
+      "staged_warm_ns": 202.5557403564453,
+      "staged_to_pip": 5.056656046491076,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 4,
+      "samples": [
+        [
+          40.60261535644531,
+          42.39292907714844,
+          39.68833923339844,
+          40.0281982421875,
+          40.0572509765625,
+          41.54054260253906,
+          40.36476135253906,
+          39.57215881347656,
+          39.71287536621094
+        ],
+        [
+          202.58058166503906,
+          202.5236053466797,
+          202.54527282714844,
+          202.5187225341797,
+          203.47645568847656,
+          202.54302978515625,
+          202.5557403564453,
+          202.55909729003906,
+          202.58026123046875
+        ]
+      ],
+      "paired_median_staged_to_pip": 5.05940140769904
+    },
+    {
+      "representation": "f32",
+      "length": 1,
+      "steps": 16,
+      "construction_ns": 1709,
+      "preparation_ns": 8033,
+      "first_initialization_ns": 1269,
+      "observation_ns": 463,
+      "pip_warm_ns": 467.396728515625,
+      "staged_warm_ns": 889.052978515625,
+      "staged_to_pip": 1.9021377863279247,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 4,
+      "samples": [
+        [
+          466.76513671875,
+          467.396728515625,
+          459.11279296875,
+          464.21923828125,
+          463.741943359375,
+          475.5712890625,
+          476.530029296875,
+          472.383056640625,
+          469.075927734375
+        ],
+        [
+          888.774169921875,
+          887.236572265625,
+          891.594482421875,
+          888.14794921875,
+          897.9697265625,
+          900.732177734375,
+          890.307861328125,
+          889.052978515625,
+          887.45458984375
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.8982515668933801
+    },
+    {
+      "representation": "f32",
+      "length": 1,
+      "steps": 64,
+      "construction_ns": 4160,
+      "preparation_ns": 14179,
+      "first_initialization_ns": 3525,
+      "observation_ns": 266,
+      "pip_warm_ns": 1795.220703125,
+      "staged_warm_ns": 3112.4365234375,
+      "staged_to_pip": 1.7337347536264365,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 4,
+      "samples": [
+        [
+          1860.8935546875,
+          1766.5224609375,
+          1795.220703125,
+          1766.7978515625,
+          1789.951171875,
+          1790.89453125,
+          1797.1328125,
+          1853.330078125,
+          1864.1064453125
+        ],
+        [
+          3105.5986328125,
+          3113.09765625,
+          3122.2294921875,
+          3112.4365234375,
+          3112.75390625,
+          3105.9111328125,
+          3107.107421875,
+          3107.2607421875,
+          3113.82421875
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.7342791988116972
+    },
+    {
+      "representation": "f32",
+      "length": 16,
+      "steps": 1,
+      "construction_ns": 513,
+      "preparation_ns": 1783,
+      "first_initialization_ns": 498,
+      "observation_ns": 229,
+      "pip_warm_ns": 40.162841796875,
+      "staged_warm_ns": 206.05908203125,
+      "staged_to_pip": 5.130590187651589,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 64,
+      "samples": [
+        [
+          39.40283203125,
+          40.162841796875,
+          40.252197265625,
+          41.740478515625,
+          41.65185546875,
+          39.355224609375,
+          39.3681640625,
+          39.997802734375,
+          40.68896484375
+        ],
+        [
+          206.090087890625,
+          206.4306640625,
+          206.323486328125,
+          205.896728515625,
+          205.875732421875,
+          205.921142578125,
+          206.318603515625,
+          206.05908203125,
+          205.967041015625
+        ]
+      ],
+      "paired_median_staged_to_pip": 5.139842073589573
+    },
+    {
+      "representation": "f32",
+      "length": 16,
+      "steps": 16,
+      "construction_ns": 826,
+      "preparation_ns": 3371,
+      "first_initialization_ns": 1183,
+      "observation_ns": 50,
+      "pip_warm_ns": 471.71484375,
+      "staged_warm_ns": 908.5234375,
+      "staged_to_pip": 1.9260013746387432,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 64,
+      "samples": [
+        [
+          488.19921875,
+          464.59375,
+          471.86328125,
+          464.01171875,
+          485.02343749999994,
+          464.30078125,
+          467.3671875,
+          471.71484375,
+          471.8828125
+        ],
+        [
+          908.56640625,
+          923.12109375,
+          908.8359375,
+          907.9140625,
+          903.67578125,
+          903.31640625,
+          924.9921875,
+          908.5234375,
+          903.55078125
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.9260577663352567
+    },
+    {
+      "representation": "f32",
+      "length": 16,
+      "steps": 64,
+      "construction_ns": 2590,
+      "preparation_ns": 10534,
+      "first_initialization_ns": 3406,
+      "observation_ns": 174,
+      "pip_warm_ns": 1817.703125,
+      "staged_warm_ns": 3148.015625,
+      "staged_to_pip": 1.7318645612165078,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 64,
+      "samples": [
+        [
+          1817.703125,
+          1837.453125,
+          1817.109375,
+          1882.5,
+          1791.953125,
+          1827.984375,
+          1819.140625,
+          1815.53125,
+          1792.671875
+        ],
+        [
+          3205.265625,
+          3134.484375,
+          3134.921875,
+          3134.796875,
+          3148.3125,
+          3146.203125,
+          3217.296875,
+          3148.015625,
+          3157.9375
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.733936347832074
+    },
+    {
+      "representation": "f32",
+      "length": 4096,
+      "steps": 1,
+      "construction_ns": 651,
+      "preparation_ns": 850,
+      "first_initialization_ns": 4902,
+      "observation_ns": 200,
+      "pip_warm_ns": 501.3125,
+      "staged_warm_ns": 874.625,
+      "staged_to_pip": 1.7446702406183767,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 16384,
+      "samples": [
+        [
+          545.5,
+          503.75000000000006,
+          490.12500000000006,
+          501.3125,
+          478.87500000000006,
+          503.12499999999994,
+          499.4375,
+          505.00000000000006,
+          494.0625
+        ],
+        [
+          811.9375,
+          862.375,
+          879.3125,
+          856.9375,
+          889.3125,
+          884.375,
+          874.625,
+          860.5625,
+          881.1875
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.7512201226379678
+    },
+    {
+      "representation": "f32",
+      "length": 4096,
+      "steps": 16,
+      "construction_ns": 731,
+      "preparation_ns": 2972,
+      "first_initialization_ns": 11616,
+      "observation_ns": 338,
+      "pip_warm_ns": 5105,
+      "staged_warm_ns": 5573,
+      "staged_to_pip": 1.0916748285994125,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 16384,
+      "samples": [
+        [
+          5104.0,
+          5186.0,
+          5105.0,
+          5102.0,
+          5135.0,
+          5194.0,
+          5032.0,
+          5121.0,
+          5062.0
+        ],
+        [
+          5603.0,
+          5601.0,
+          5503.0,
+          5619.0,
+          5573.0,
+          5659.0,
+          5570.0,
+          5547.0,
+          5518.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.0895263765883711
+    },
+    {
+      "representation": "f32",
+      "length": 4096,
+      "steps": 64,
+      "construction_ns": 2594,
+      "preparation_ns": 10271,
+      "first_initialization_ns": 26493,
+      "observation_ns": 216,
+      "pip_warm_ns": 21397,
+      "staged_warm_ns": 22986,
+      "staged_to_pip": 1.0742627471140813,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 16384,
+      "samples": [
+        [
+          21475.0,
+          21509.0,
+          21397.0,
+          21383.0,
+          21271.0,
+          21354.0,
+          21326.0,
+          21499.0,
+          21489.0
+        ],
+        [
+          22986.0,
+          23164.0,
+          22540.0,
+          23082.0,
+          22970.0,
+          23118.0,
+          22937.0,
+          22946.0,
+          23566.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.0769445348458784
+    },
+    {
+      "representation": "f32",
+      "length": 1048576,
+      "steps": 1,
+      "construction_ns": 1146936,
+      "preparation_ns": 2120,
+      "first_initialization_ns": 2863366,
+      "observation_ns": 173993,
+      "pip_warm_ns": 1713698,
+      "staged_warm_ns": 1676405,
+      "staged_to_pip": 0.9782382893602023,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 4194304,
+      "samples": [
+        [
+          1912883.0,
+          1772590.0,
+          1731650.0,
+          1714470.0,
+          1690569.0,
+          1713698.0,
+          1711632.0,
+          1668215.0,
+          1628940.0
+        ],
+        [
+          1878740.0,
+          1781138.0,
+          1788469.0,
+          1707126.0,
+          1676405.0,
+          1671940.0,
+          1672245.0,
+          1662926.0,
+          1602695.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.9916217557520575
+    },
+    {
+      "representation": "f32",
+      "length": 1048576,
+      "steps": 16,
+      "construction_ns": 951186,
+      "preparation_ns": 11167,
+      "first_initialization_ns": 6593997,
+      "observation_ns": 174472,
+      "pip_warm_ns": 7024465,
+      "staged_warm_ns": 5905775,
+      "staged_to_pip": 0.8407437434737023,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 4194304,
+      "samples": [
+        [
+          7374663.0,
+          7099164.0,
+          6962737.0,
+          6953385.0,
+          7030383.0,
+          6969996.0,
+          6929543.0,
+          7024465.0,
+          7032061.0
+        ],
+        [
+          6041557.0,
+          6049188.0,
+          5805716.0,
+          5837879.0,
+          6041284.0,
+          5905775.0,
+          5875043.0,
+          5899277.0,
+          6209830.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.8473139726335568
+    },
+    {
+      "representation": "f32",
+      "length": 1048576,
+      "steps": 64,
+      "construction_ns": 1235556,
+      "preparation_ns": 26320,
+      "first_initialization_ns": 17728541,
+      "observation_ns": 176820,
+      "pip_warm_ns": 22106846,
+      "staged_warm_ns": 17102392,
+      "staged_to_pip": 0.7736242429155203,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 4194304,
+      "samples": [
+        [
+          22602115.0,
+          22169717.0,
+          22193147.0,
+          22010808.0,
+          22064353.0,
+          22106846.0,
+          22046625.0,
+          22138296.0,
+          22047275.0
+        ],
+        [
+          17221658.0,
+          17162330.0,
+          17092132.0,
+          17142218.0,
+          17102392.0,
+          17088357.0,
+          17191302.0,
+          17031135.0,
+          17031724.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.7729893717086553
+    },
+    {
+      "representation": "f64",
+      "length": 1,
+      "steps": 1,
+      "construction_ns": 975,
+      "preparation_ns": 5253,
+      "first_initialization_ns": 1742,
+      "observation_ns": 461,
+      "pip_warm_ns": 39.83258056640625,
+      "staged_warm_ns": 215.89276123046875,
+      "staged_to_pip": 5.420004382355961,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 8,
+      "samples": [
+        [
+          39.82777404785156,
+          39.64488220214844,
+          40.31639099121094,
+          39.8116455078125,
+          42.566986083984375,
+          39.83258056640625,
+          39.97184753417969,
+          40.18824768066406,
+          39.769622802734375
+        ],
+        [
+          215.3470916748047,
+          215.40924072265625,
+          215.94358825683594,
+          215.89276123046875,
+          215.7718048095703,
+          215.76153564453125,
+          216.4285888671875,
+          216.42269897460938,
+          218.1802215576172
+        ]
+      ],
+      "paired_median_staged_to_pip": 5.414525527801053
+    },
+    {
+      "representation": "f64",
+      "length": 1,
+      "steps": 16,
+      "construction_ns": 2135,
+      "preparation_ns": 10320,
+      "first_initialization_ns": 1991,
+      "observation_ns": 624,
+      "pip_warm_ns": 463.47412109375,
+      "staged_warm_ns": 966.9072265624999,
+      "staged_to_pip": 2.0862162147925343,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 8,
+      "samples": [
+        [
+          463.47412109375,
+          469.09619140625,
+          467.122314453125,
+          462.0390625,
+          466.046630859375,
+          467.629150390625,
+          462.47265625,
+          463.383544921875,
+          458.580078125
+        ],
+        [
+          968.906494140625,
+          968.507080078125,
+          966.644775390625,
+          966.9072265624999,
+          967.867919921875,
+          967.0214843749999,
+          965.3020019531249,
+          965.59912109375,
+          966.3505859375001
+        ]
+      ],
+      "paired_median_staged_to_pip": 2.0838010578397794
+    },
+    {
+      "representation": "f64",
+      "length": 1,
+      "steps": 64,
+      "construction_ns": 4185,
+      "preparation_ns": 15968,
+      "first_initialization_ns": 3729,
+      "observation_ns": 326,
+      "pip_warm_ns": 1853.5166015625,
+      "staged_warm_ns": 3393.197265625,
+      "staged_to_pip": 1.8306808057530002,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 8,
+      "samples": [
+        [
+          1853.5166015625,
+          1868.044921875,
+          1823.5087890625,
+          1815.1884765625,
+          1855.0029296875,
+          1813.458984375,
+          1811.92578125,
+          1857.9609375,
+          1870.298828125
+        ],
+        [
+          3393.197265625,
+          3408.833984375,
+          3409.513671875,
+          3405.0859375,
+          3393.0146484375,
+          3388.705078125,
+          3389.041015625,
+          3389.591796875,
+          3408.3212890625
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.8306808057530002
+    },
+    {
+      "representation": "f64",
+      "length": 16,
+      "steps": 1,
+      "construction_ns": 412,
+      "preparation_ns": 2629,
+      "first_initialization_ns": 517,
+      "observation_ns": 204,
+      "pip_warm_ns": 45.68212890625,
+      "staged_warm_ns": 218.246337890625,
+      "staged_to_pip": 4.777499278514703,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 128,
+      "samples": [
+        [
+          46.0185546875,
+          45.87548828125,
+          45.6064453125,
+          44.6435546875,
+          45.68212890625,
+          45.2109375,
+          45.83544921875,
+          45.616943359375,
+          45.848876953125
+        ],
+        [
+          218.4873046875,
+          218.56640625,
+          217.502685546875,
+          217.623046875,
+          218.123046875,
+          218.50927734375,
+          218.246337890625,
+          218.140380859375,
+          218.525390625
+        ]
+      ],
+      "paired_median_staged_to_pip": 4.7691216462174255
+    },
+    {
+      "representation": "f64",
+      "length": 16,
+      "steps": 16,
+      "construction_ns": 685,
+      "preparation_ns": 3845,
+      "first_initialization_ns": 1062,
+      "observation_ns": 183,
+      "pip_warm_ns": 568.6171875,
+      "staged_warm_ns": 991.66796875,
+      "staged_to_pip": 1.7439992855474493,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 128,
+      "samples": [
+        [
+          571.9921875,
+          562.8203125,
+          573.0390625,
+          569.06640625,
+          568.6171875,
+          557.56640625,
+          558.71875,
+          578.859375,
+          557.88671875
+        ],
+        [
+          991.5898437500001,
+          991.66796875,
+          1013.6171875000001,
+          999.7148437499999,
+          1000.4375000000001,
+          1012.5312499999999,
+          990.9609374999999,
+          990.6796875,
+          989.0898437499999
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.761961938340667
+    },
+    {
+      "representation": "f64",
+      "length": 16,
+      "steps": 64,
+      "construction_ns": 2619,
+      "preparation_ns": 11333,
+      "first_initialization_ns": 3723,
+      "observation_ns": 64,
+      "pip_warm_ns": 2271.640625,
+      "staged_warm_ns": 3479.375,
+      "staged_to_pip": 1.5316573236578739,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 128,
+      "samples": [
+        [
+          2230.0625,
+          2254.15625,
+          2274.40625,
+          2295.40625,
+          2271.640625,
+          2255.0,
+          2240.140625,
+          2303.921875,
+          2295.140625
+        ],
+        [
+          3477.984375,
+          3549.5625,
+          3479.375,
+          3469.75,
+          3481.28125,
+          3481.78125,
+          3529.71875,
+          3476.953125,
+          3465.25
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.5324964748770507
+    },
+    {
+      "representation": "f64",
+      "length": 4096,
+      "steps": 1,
+      "construction_ns": 1956,
+      "preparation_ns": 897,
+      "first_initialization_ns": 16337,
+      "observation_ns": 603,
+      "pip_warm_ns": 1367.875,
+      "staged_warm_ns": 1282.1875,
+      "staged_to_pip": 0.9373572146577721,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 32768,
+      "samples": [
+        [
+          1907.375,
+          1738.9375,
+          1805.125,
+          1364.6875,
+          1368.0625,
+          1355.8125,
+          1360.8125,
+          1367.875,
+          1358.3125
+        ],
+        [
+          1641.0625,
+          1616.5625,
+          1658.6875,
+          1281.375,
+          1283.875,
+          1278.1875,
+          1282.1875,
+          1280.5625,
+          1280.25
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.9384622413084197
+    },
+    {
+      "representation": "f64",
+      "length": 4096,
+      "steps": 16,
+      "construction_ns": 1141,
+      "preparation_ns": 3140,
+      "first_initialization_ns": 14493,
+      "observation_ns": 591,
+      "pip_warm_ns": 15252,
+      "staged_warm_ns": 11120,
+      "staged_to_pip": 0.7290847102019408,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 32768,
+      "samples": [
+        [
+          15218.0,
+          15319.999999999998,
+          15270.000000000002,
+          15242.0,
+          15281.000000000002,
+          15238.0,
+          15287.000000000002,
+          15213.0,
+          15252.0
+        ],
+        [
+          11148.0,
+          11161.0,
+          11147.0,
+          11040.0,
+          11145.0,
+          11118.0,
+          11120.0,
+          11080.0,
+          11093.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.7285248041775457
+    },
+    {
+      "representation": "f64",
+      "length": 4096,
+      "steps": 64,
+      "construction_ns": 3154,
+      "preparation_ns": 10664,
+      "first_initialization_ns": 45271,
+      "observation_ns": 553,
+      "pip_warm_ns": 59633,
+      "staged_warm_ns": 42103,
+      "staged_to_pip": 0.7060352489393457,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 32768,
+      "samples": [
+        [
+          61451.99999999999,
+          59691.0,
+          59589.0,
+          59711.0,
+          59668.0,
+          59633.0,
+          59493.0,
+          59547.0,
+          59593.0
+        ],
+        [
+          45524.0,
+          42127.0,
+          42107.0,
+          42034.0,
+          42103.0,
+          42028.0,
+          42209.0,
+          41939.0,
+          41998.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.7056211034390293
+    },
+    {
+      "representation": "f64",
+      "length": 1048576,
+      "steps": 1,
+      "construction_ns": 2351945,
+      "preparation_ns": 3427,
+      "first_initialization_ns": 5361082,
+      "observation_ns": 2130571,
+      "pip_warm_ns": 4021392.0000000005,
+      "staged_warm_ns": 4091040,
+      "staged_to_pip": 1.0173193759772734,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 8388608,
+      "samples": [
+        [
+          4211183.0,
+          4021392.0000000005,
+          4010836.0000000005,
+          3875918.0,
+          3786361.0,
+          4175652.0,
+          4127668.0,
+          4052672.9999999995,
+          3861687.0
+        ],
+        [
+          4092369.9999999995,
+          4203972.0,
+          3938424.9999999995,
+          4091040.0,
+          3738022.0,
+          4129551.0000000005,
+          4022844.9999999995,
+          4206668.0,
+          3759498.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.9872333884698263
+    },
+    {
+      "representation": "f64",
+      "length": 1048576,
+      "steps": 16,
+      "construction_ns": 2325728,
+      "preparation_ns": 12561,
+      "first_initialization_ns": 13926221,
+      "observation_ns": 331632,
+      "pip_warm_ns": 15774878,
+      "staged_warm_ns": 13782508,
+      "staged_to_pip": 0.8736998156182254,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 8388608,
+      "samples": [
+        [
+          15948858.0,
+          15797710.0,
+          15376181.0,
+          15891961.999999998,
+          15430129.0,
+          15484871.0,
+          15774878.0,
+          15630073.000000002,
+          15801593.999999998
+        ],
+        [
+          13443665.0,
+          13771505.0,
+          13949329.0,
+          13876391.0,
+          14117660.0,
+          13782508.0,
+          13701164.0,
+          13833246.0,
+          13480344.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.8731704115577423
+    },
+    {
+      "representation": "f64",
+      "length": 1048576,
+      "steps": 64,
+      "construction_ns": 2525626,
+      "preparation_ns": 39627,
+      "first_initialization_ns": 37523309,
+      "observation_ns": 339951,
+      "pip_warm_ns": 46072294,
+      "staged_warm_ns": 37437251,
+      "staged_to_pip": 0.8125762307385866,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 8388608,
+      "samples": [
+        [
+          46078148.0,
+          46033646.0,
+          45875226.0,
+          46089345.0,
+          46072294.0,
+          45998785.0,
+          46066258.0,
+          46096870.0,
+          46089430.0
+        ],
+        [
+          37558604.0,
+          37914515.0,
+          37650945.0,
+          37367521.0,
+          37437251.0,
+          37809973.0,
+          37347262.0,
+          37351426.0,
+          37316434.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.8125762307385866
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 1,
+      "steps": 1,
+      "construction_ns": 1670,
+      "preparation_ns": 6400,
+      "first_initialization_ns": 2249,
+      "observation_ns": 630,
+      "pip_warm_ns": 37.278564453125,
+      "staged_warm_ns": 204.6990509033203,
+      "staged_to_pip": 5.4910658150668334,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 8,
+      "samples": [
+        [
+          36.9051513671875,
+          37.278564453125,
+          37.378173828125,
+          37.16758728027344,
+          37.67303466796875,
+          37.647705078125,
+          37.16163635253906,
+          37.35920715332031,
+          37.08702087402344
+        ],
+        [
+          204.83334350585938,
+          204.69857788085938,
+          204.7493438720703,
+          205.5997772216797,
+          204.6990509033203,
+          204.63381958007812,
+          204.77273559570312,
+          204.62960815429688,
+          204.6900634765625
+        ]
+      ],
+      "paired_median_staged_to_pip": 5.491053126207488
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 1,
+      "steps": 16,
+      "construction_ns": 1736,
+      "preparation_ns": 7379,
+      "first_initialization_ns": 1369,
+      "observation_ns": 324,
+      "pip_warm_ns": 448.04443359375,
+      "staged_warm_ns": 894.574951171875,
+      "staged_to_pip": 1.9966210583100388,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 8,
+      "samples": [
+        [
+          447.68505859375,
+          453.223876953125,
+          449.26904296875,
+          448.04443359375,
+          453.291259765625,
+          448.0947265625,
+          442.55029296875,
+          447.540283203125,
+          442.02001953125
+        ],
+        [
+          896.16259765625,
+          909.8994140625,
+          894.143798828125,
+          894.574951171875,
+          893.703125,
+          894.71923828125,
+          894.13623046875,
+          894.268310546875,
+          897.734619140625
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.9981850664848277
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 1,
+      "steps": 64,
+      "construction_ns": 3851,
+      "preparation_ns": 13156,
+      "first_initialization_ns": 3539,
+      "observation_ns": 170,
+      "pip_warm_ns": 1734.0869140625,
+      "staged_warm_ns": 3134.197265625,
+      "staged_to_pip": 1.8074049462044652,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 8,
+      "samples": [
+        [
+          1734.0869140625,
+          1766.60546875,
+          1734.4169921875,
+          1725.4541015625,
+          1726.658203125,
+          1753.5478515625,
+          1748.474609375,
+          1724.775390625,
+          1728.197265625
+        ],
+        [
+          3134.197265625,
+          3158.70703125,
+          3146.4482421875,
+          3151.283203125,
+          3130.41796875,
+          3133.3837890625,
+          3129.556640625,
+          3136.2451171875,
+          3131.1533203125
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.8118031908701828
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 16,
+      "steps": 1,
+      "construction_ns": 648,
+      "preparation_ns": 2036,
+      "first_initialization_ns": 558,
+      "observation_ns": 110,
+      "pip_warm_ns": 45.002685546875,
+      "staged_warm_ns": 208.0810546875,
+      "staged_to_pip": 4.623747497707927,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 128,
+      "samples": [
+        [
+          46.64892578125,
+          45.742919921875,
+          46.14990234375,
+          44.2626953125,
+          44.80908203125,
+          45.002685546875,
+          44.83935546875,
+          46.2314453125,
+          44.537109375
+        ],
+        [
+          207.836181640625,
+          208.0810546875,
+          207.338134765625,
+          208.276123046875,
+          209.009033203125,
+          207.5751953125,
+          208.660400390625,
+          207.128173828125,
+          208.1943359375
+        ]
+      ],
+      "paired_median_staged_to_pip": 4.612506849092123
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 16,
+      "steps": 16,
+      "construction_ns": 604,
+      "preparation_ns": 3821,
+      "first_initialization_ns": 1139,
+      "observation_ns": 101,
+      "pip_warm_ns": 555.00390625,
+      "staged_warm_ns": 922.0234375,
+      "staged_to_pip": 1.6612917983403832,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 128,
+      "samples": [
+        [
+          528.9921875,
+          538.3046875,
+          568.68359375,
+          562.390625,
+          555.00390625,
+          684.0546875,
+          607.1015625,
+          549.78125,
+          549.765625
+        ],
+        [
+          921.01953125,
+          921.52734375,
+          922.0234375,
+          920.60546875,
+          941.875,
+          926.10546875,
+          922.55859375,
+          938.70703125,
+          921.8828125
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.676865141395481
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 16,
+      "steps": 64,
+      "construction_ns": 2685,
+      "preparation_ns": 10919,
+      "first_initialization_ns": 3548,
+      "observation_ns": 338,
+      "pip_warm_ns": 2040,
+      "staged_warm_ns": 3271.0625,
+      "staged_to_pip": 1.6034620098039216,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 128,
+      "samples": [
+        [
+          2076.15625,
+          2050.5,
+          2059.328125,
+          2103.578125,
+          1995.6406249999998,
+          2005.3437500000002,
+          2000.8125,
+          2040.0,
+          2034.890625
+        ],
+        [
+          3343.8125,
+          3271.0625,
+          3269.109375,
+          3264.515625,
+          3273.609375,
+          3268.921875,
+          3339.28125,
+          3268.390625,
+          3289.125
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.6105784427352228
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 4096,
+      "steps": 1,
+      "construction_ns": 1873,
+      "preparation_ns": 870,
+      "first_initialization_ns": 16054,
+      "observation_ns": 585,
+      "pip_warm_ns": 1362.75,
+      "staged_warm_ns": 1286.375,
+      "staged_to_pip": 0.9439552375710879,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 32768,
+      "samples": [
+        [
+          1401.5625,
+          1885.0625,
+          1611.75,
+          1362.4375,
+          1362.75,
+          1356.5625,
+          1363.875,
+          1357.5,
+          1359.25
+        ],
+        [
+          1482.4375,
+          1512.0625,
+          1555.9375,
+          1282.125,
+          1282.5625,
+          1279.5625,
+          1286.375,
+          1279.125,
+          1289.4375
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.9431766107597837
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 4096,
+      "steps": 16,
+      "construction_ns": 1418,
+      "preparation_ns": 3236,
+      "first_initialization_ns": 14210,
+      "observation_ns": 562,
+      "pip_warm_ns": 14695,
+      "staged_warm_ns": 10904,
+      "staged_to_pip": 0.7420210956107519,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 32768,
+      "samples": [
+        [
+          14682.0,
+          14667.0,
+          14664.0,
+          14730.0,
+          14690.0,
+          14738.0,
+          14707.0,
+          14695.0,
+          14760.0
+        ],
+        [
+          11045.0,
+          10946.0,
+          10908.0,
+          10896.0,
+          10941.0,
+          10862.0,
+          10903.0,
+          10904.0,
+          10862.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.7420210956107519
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 4096,
+      "steps": 64,
+      "construction_ns": 3409,
+      "preparation_ns": 10344,
+      "first_initialization_ns": 45076,
+      "observation_ns": 533,
+      "pip_warm_ns": 57294,
+      "staged_warm_ns": 41662,
+      "staged_to_pip": 0.7271616574161344,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 32768,
+      "samples": [
+        [
+          57076.0,
+          61701.0,
+          57237.0,
+          57434.0,
+          57369.0,
+          57204.0,
+          57294.0,
+          57212.0,
+          57464.0
+        ],
+        [
+          41796.0,
+          41662.0,
+          41786.0,
+          41592.0,
+          41683.0,
+          41588.0,
+          41642.0,
+          41555.0,
+          41914.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.726812580723985
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 1048576,
+      "steps": 1,
+      "construction_ns": 2017786,
+      "preparation_ns": 2624,
+      "first_initialization_ns": 4853336,
+      "observation_ns": 540132,
+      "pip_warm_ns": 4119851,
+      "staged_warm_ns": 3723868,
+      "staged_to_pip": 0.9038841453246732,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 8388608,
+      "samples": [
+        [
+          4400416.0,
+          4171480.0,
+          4103403.9999999995,
+          4119851.0,
+          3940355.0000000005,
+          3985735.0,
+          3912764.0,
+          4255445.0,
+          4142069.0
+        ],
+        [
+          3723868.0,
+          3849803.0,
+          3746935.0,
+          3898553.0,
+          3373625.0,
+          3497404.0,
+          3514590.0,
+          3742789.0,
+          3519681.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.8795294029179087
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 1048576,
+      "steps": 16,
+      "construction_ns": 2020182,
+      "preparation_ns": 9722,
+      "first_initialization_ns": 13623416,
+      "observation_ns": 335088,
+      "pip_warm_ns": 17081047,
+      "staged_warm_ns": 13579103,
+      "staged_to_pip": 0.7949807175169064,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 8388608,
+      "samples": [
+        [
+          17385967.0,
+          17225256.0,
+          16645492.000000002,
+          17081047.0,
+          16485331.999999998,
+          16824039.0,
+          17355610.0,
+          16571226.000000002,
+          17233487.0
+        ],
+        [
+          13625226.0,
+          13189009.0,
+          13504340.0,
+          13617054.0,
+          13551434.0,
+          13964224.0,
+          13579103.0,
+          13579741.0,
+          13467989.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.797202536823416
+    },
+    {
+      "representation": "num_complex::Complex<f32>",
+      "length": 1048576,
+      "steps": 64,
+      "construction_ns": 2067202,
+      "preparation_ns": 22971,
+      "first_initialization_ns": 38083397,
+      "observation_ns": 329877,
+      "pip_warm_ns": 49246717,
+      "staged_warm_ns": 37669085,
+      "staged_to_pip": 0.7649055062898914,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 8388608,
+      "samples": [
+        [
+          49683852.0,
+          49179722.0,
+          49382072.0,
+          49062073.0,
+          49379837.0,
+          49246717.0,
+          49174459.0,
+          49397952.0,
+          49154696.0
+        ],
+        [
+          37673583.0,
+          37432424.0,
+          37826608.0,
+          37542529.0,
+          37683840.0,
+          37340431.0,
+          37767009.0,
+          37587325.0,
+          37669085.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.7631422517656347
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 1,
+      "steps": 1,
+      "construction_ns": 1364,
+      "preparation_ns": 6192,
+      "first_initialization_ns": 2086,
+      "observation_ns": 620,
+      "pip_warm_ns": 37.18952941894531,
+      "staged_warm_ns": 209.5802764892578,
+      "staged_to_pip": 5.635464598874225,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 16,
+      "samples": [
+        [
+          37.18952941894531,
+          37.2318115234375,
+          36.97175598144531,
+          37.25856018066406,
+          37.56391906738281,
+          36.79414367675781,
+          36.85432434082031,
+          37.768035888671875,
+          36.929931640625
+        ],
+        [
+          209.52890014648438,
+          210.39877319335938,
+          209.53848266601562,
+          210.48216247558594,
+          209.8824920654297,
+          209.5182647705078,
+          209.4417266845703,
+          210.30491638183594,
+          209.5802764892578
+        ]
+      ],
+      "paired_median_staged_to_pip": 5.6510485142769085
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 1,
+      "steps": 16,
+      "construction_ns": 1881,
+      "preparation_ns": 9186,
+      "first_initialization_ns": 1663,
+      "observation_ns": 413,
+      "pip_warm_ns": 441.94091796875,
+      "staged_warm_ns": 922.49853515625,
+      "staged_to_pip": 2.087379777813379,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 16,
+      "samples": [
+        [
+          431.56640625,
+          441.94091796875,
+          444.716064453125,
+          430.80712890625,
+          434.53759765625,
+          461.539794921875,
+          451.0,
+          443.238037109375,
+          434.577880859375
+        ],
+        [
+          922.103271484375,
+          922.3779296875,
+          922.91650390625,
+          921.700439453125,
+          923.3291015625,
+          922.321533203125,
+          923.24072265625,
+          922.49853515625,
+          925.47021484375
+        ]
+      ],
+      "paired_median_staged_to_pip": 2.087106878283495
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 1,
+      "steps": 64,
+      "construction_ns": 3541,
+      "preparation_ns": 12714,
+      "first_initialization_ns": 3651,
+      "observation_ns": 190,
+      "pip_warm_ns": 1683.7041015625,
+      "staged_warm_ns": 3271.18359375,
+      "staged_to_pip": 1.9428494536030991,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 16,
+      "samples": [
+        [
+          1683.814453125,
+          1700.9814453125,
+          1663.876953125,
+          1713.5849609375,
+          1690.5244140625,
+          1683.4072265625,
+          1683.41796875,
+          1683.7041015625,
+          1681.412109375
+        ],
+        [
+          3264.646484375,
+          3279.361328125,
+          3274.3369140625,
+          3271.3349609375,
+          3271.18359375,
+          3327.10546875,
+          3267.5849609375,
+          3267.041015625,
+          3265.01953125
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.940389058025779
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 16,
+      "steps": 1,
+      "construction_ns": 743,
+      "preparation_ns": 2739,
+      "first_initialization_ns": 766,
+      "observation_ns": 312,
+      "pip_warm_ns": 52.390869140625,
+      "staged_warm_ns": 214.617431640625,
+      "staged_to_pip": 4.096466333943791,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 256,
+      "samples": [
+        [
+          52.02685546875,
+          52.712890625,
+          54.10498046875,
+          53.6181640625,
+          52.071044921875,
+          53.037353515625,
+          51.264892578125,
+          52.390869140625,
+          52.265869140625
+        ],
+        [
+          214.89404296875,
+          214.65576171875,
+          213.5908203125,
+          214.551513671875,
+          214.617431640625,
+          213.52294921875,
+          214.473876953125,
+          214.9287109375,
+          216.73876953125
+        ]
+      ],
+      "paired_median_staged_to_pip": 4.102407813861589
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 16,
+      "steps": 16,
+      "construction_ns": 681,
+      "preparation_ns": 3860,
+      "first_initialization_ns": 1151,
+      "observation_ns": 136,
+      "pip_warm_ns": 619.33203125,
+      "staged_warm_ns": 965.6367187499999,
+      "staged_to_pip": 1.5591583674447644,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 256,
+      "samples": [
+        [
+          633.80859375,
+          615.30078125,
+          614.86328125,
+          610.28515625,
+          606.921875,
+          635.29296875,
+          633.28125,
+          619.33203125,
+          619.796875
+        ],
+        [
+          965.62890625,
+          986.5742187499999,
+          968.80078125,
+          983.1640625,
+          965.50390625,
+          964.5039062500001,
+          965.3945312499999,
+          965.6367187499999,
+          980.67578125
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.5756360979638513
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 16,
+      "steps": 64,
+      "construction_ns": 2729,
+      "preparation_ns": 11225,
+      "first_initialization_ns": 3605,
+      "observation_ns": 60,
+      "pip_warm_ns": 2515.59375,
+      "staged_warm_ns": 3409.609375,
+      "staged_to_pip": 1.355389507944198,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 256,
+      "samples": [
+        [
+          2482.59375,
+          2597.125,
+          2418.375,
+          2515.59375,
+          2489.3125,
+          2495.453125,
+          2528.4375,
+          2529.84375,
+          2526.40625
+        ],
+        [
+          3399.890625,
+          3397.015625,
+          3415.4375,
+          3409.609375,
+          3474.53125,
+          3392.5,
+          3395.71875,
+          4778.765625,
+          3409.65625
+        ]
+      ],
+      "paired_median_staged_to_pip": 1.3594725406833679
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 4096,
+      "steps": 1,
+      "construction_ns": 3440,
+      "preparation_ns": 917,
+      "first_initialization_ns": 47921,
+      "observation_ns": 1097,
+      "pip_warm_ns": 3198.5625,
+      "staged_warm_ns": 2280.3125,
+      "staged_to_pip": 0.7129179123434355,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 65536,
+      "samples": [
+        [
+          3198.5625,
+          3777.25,
+          3825.7499999999995,
+          3209.5625,
+          3193.25,
+          3193.75,
+          3194.4375,
+          3197.625,
+          3205.0625
+        ],
+        [
+          2551.25,
+          2655.5,
+          2273.0,
+          2286.25,
+          2274.8125,
+          2276.125,
+          2292.8125,
+          2277.375,
+          2280.3125
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.7123244990555566
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 4096,
+      "steps": 16,
+      "construction_ns": 1667,
+      "preparation_ns": 3409,
+      "first_initialization_ns": 23688,
+      "observation_ns": 988,
+      "pip_warm_ns": 39529,
+      "staged_warm_ns": 20659,
+      "staged_to_pip": 0.5226289559563865,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 65536,
+      "samples": [
+        [
+          40466.0,
+          46652.0,
+          38970.0,
+          39518.0,
+          39529.0,
+          39337.0,
+          39283.0,
+          39631.0,
+          39724.0
+        ],
+        [
+          20639.0,
+          20685.0,
+          20741.0,
+          20436.0,
+          20725.0,
+          20596.0,
+          20787.0,
+          20538.0,
+          20659.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.5200634377202699
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 4096,
+      "steps": 64,
+      "construction_ns": 3730,
+      "preparation_ns": 10405,
+      "first_initialization_ns": 82148,
+      "observation_ns": 1004,
+      "pip_warm_ns": 161203,
+      "staged_warm_ns": 81213,
+      "staged_to_pip": 0.503793353721705,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 65536,
+      "samples": [
+        [
+          161203.0,
+          164422.0,
+          163268.0,
+          161514.0,
+          162095.0,
+          157501.0,
+          156052.0,
+          159549.0,
+          156390.0
+        ],
+        [
+          86599.0,
+          81497.0,
+          82458.0,
+          81149.0,
+          81121.0,
+          88355.0,
+          81213.0,
+          79995.0,
+          80348.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.505046916725874
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 1048576,
+      "steps": 1,
+      "construction_ns": 4143640,
+      "preparation_ns": 4224,
+      "first_initialization_ns": 10358165,
+      "observation_ns": 3923620,
+      "pip_warm_ns": 10161773,
+      "staged_warm_ns": 8778255,
+      "staged_to_pip": 0.8638507276240082,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 16777216,
+      "samples": [
+        [
+          10363487.0,
+          10237605.0,
+          9802815.0,
+          10317920.0,
+          9806265.0,
+          10355555.0,
+          10161773.0,
+          10051285.0,
+          10074087.0
+        ],
+        [
+          8841389.0,
+          8694410.0,
+          8752495.0,
+          9037466.0,
+          8478678.0,
+          9262237.0,
+          8675166.0,
+          8778255.0,
+          8919732.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.8733465422580297
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 1048576,
+      "steps": 16,
+      "construction_ns": 4117536,
+      "preparation_ns": 13537,
+      "first_initialization_ns": 33313657,
+      "observation_ns": 1029496,
+      "pip_warm_ns": 49191984,
+      "staged_warm_ns": 34249538,
+      "staged_to_pip": 0.696242257681658,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 16777216,
+      "samples": [
+        [
+          47776416.0,
+          54458800.0,
+          48155247.0,
+          49023648.0,
+          50290074.0,
+          49579094.0,
+          50315923.0,
+          48824626.0,
+          49191984.0
+        ],
+        [
+          34249538.0,
+          33939876.0,
+          34570439.0,
+          34755134.0,
+          34891881.0,
+          33748524.0,
+          34876659.0,
+          33722258.0,
+          33616411.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.6931535172275385
+    },
+    {
+      "representation": "num_complex::Complex<f64>",
+      "length": 1048576,
+      "steps": 64,
+      "construction_ns": 4266783,
+      "preparation_ns": 26648,
+      "first_initialization_ns": 101259821,
+      "observation_ns": 1187871,
+      "pip_warm_ns": 154349575,
+      "staged_warm_ns": 99656353,
+      "staged_to_pip": 0.6456535627001241,
+      "within_declared_budget": true,
+      "resident_payload_bytes": 16777216,
+      "samples": [
+        [
+          157833511.0,
+          156989223.0,
+          154349575.0,
+          154737486.0,
+          153623275.0,
+          154326920.0,
+          155567306.0,
+          154009932.0,
+          153619312.0
+        ],
+        [
+          98987684.0,
+          99092540.0,
+          100898320.0,
+          99656353.0,
+          104366032.0,
+          106395438.0,
+          99133771.0,
+          99051789.0,
+          99885416.0
+        ]
+      ],
+      "paired_median_staged_to_pip": 0.6440349754680647
+    }
+  ],
+  "scope": "Contiguous CPU input/addition initialization only. Construction, preparation, first initialization and observation are recorded separately. Warm trials include import, arithmetic, allocation and drop. No retained update, GPU or downstream qualification."
+}
