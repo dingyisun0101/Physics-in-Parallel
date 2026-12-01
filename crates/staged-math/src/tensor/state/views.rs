@@ -101,3 +101,7 @@ view_method!([] crate::domain::Real; floor());
 view_method!([] crate::domain::Real; ceiling());
 view_method!([] crate::domain::Real; truncation());
 view_method!([] crate::domain::Real; nearest_integer());
+
+view_method!([D:crate::domain::Domain] D;constant_assignment(value:&crate::scalar::ScalarState<D>));
+view_method!([D:crate::domain::NumericDomain] D;axis_scalar_multiplication(component_axis:&str,scales:&TensorState<D>));
+view_method!([D:crate::domain::OrderedNumericDomain] D;squared_magnitude());

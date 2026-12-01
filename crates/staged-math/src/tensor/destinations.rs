@@ -61,3 +61,6 @@ tensor_destinations!(crate::domain::FieldDomain; scalar_division(right: &crate::
 
 tensor_destinations!(crate::domain::FieldDomain; euclidean_normalization());
 tensor_destinations!(crate::domain::FieldDomain; axis_euclidean_normalization(name: &str => &str));
+
+tensor_destinations!(crate::domain::Domain;constant_assignment(value:&crate::scalar::Scalar<D> => &crate::scalar::ScalarState<D>));
+tensor_destinations!(crate::domain::NumericDomain;axis_scalar_multiplication(component_axis:&str => &str,scales:&crate::tensor::Tensor<D> => &crate::tensor::TensorState<D>));

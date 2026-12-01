@@ -5,8 +5,10 @@
 The [native crate run index](qualification/native-crates/latest.json) identifies
 run `20261201T062023661215Z`. The reference crates are pinned benchmark-only
 dependencies: [ndarray 0.17.2](https://docs.rs/ndarray/0.17.2/ndarray/) and
-[nalgebra 0.35.0](https://docs.rs/nalgebra/0.35.0/nalgebra/). Neither is a
-staged-math runtime dependency. Their enabled features are recorded from Cargo's
+[nalgebra 0.35.0](https://docs.rs/nalgebra/0.35.0/nalgebra/). That historical run
+used both as benchmark-only dependencies. The current optional `algorithms`
+feature also uses nalgebra internally; default scalar and tensor-only builds do
+not depend on it. ndarray remains a benchmark reference. Their enabled features are recorded from Cargo's
 resolved graph: ndarray `std`; nalgebra `std,matrixmultiply`. No reference Rayon
 or BLAS feature is enabled. A standard-library Vec control and existing PiP are
 measured alongside them.

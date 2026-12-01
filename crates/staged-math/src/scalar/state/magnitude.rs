@@ -72,3 +72,15 @@ impl<D: FieldDomain> ResultWriter<ScalarState<D>, CodomainDestination<NewObject,
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
+
+impl ScalarState<crate::domain::Integer> {
+    /// The explicit destination selects a new field width before numerical conversion.
+    fn metric_in_real_domain_as(&self, representation: &'static str) -> Result<ScalarState<Real>> {
+        self.embedded_as::<Real>(representation)
+    }
+}
+use crate::scalar::{Scalar, ScalarUpdate};
+crate::object::metric_supplied!([] crate::domain::Complex;Scalar,ScalarState=>Scalar,ScalarState,ScalarUpdate;field;absolute_value());
+crate::object::metric_supplied!([] crate::domain::Complex;Scalar,ScalarState=>Scalar,ScalarState,ScalarUpdate;field;squared_magnitude());
+crate::object::metric_supplied!([] crate::domain::Integer;Scalar,ScalarState=>Scalar,ScalarState,ScalarUpdate;integer;absolute_value());
+crate::object::metric_supplied!([] crate::domain::Integer;Scalar,ScalarState=>Scalar,ScalarState,ScalarUpdate;integer;squared_magnitude());

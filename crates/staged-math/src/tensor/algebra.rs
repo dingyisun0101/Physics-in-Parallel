@@ -258,7 +258,7 @@ impl<D: crate::domain::FieldDomain>
         crate::destination::CodomainDestination<crate::NewObject, crate::domain::Real>,
     >
 {
-    /// Computes euclidean norm into the real component domain; empty norms are zero and empty maximum magnitude reports an error.
+    /// Computes the Euclidean norm in the unchanged real component precision; an empty tensor has norm zero.
     pub fn euclidean_norm(self) -> crate::Result<crate::scalar::Scalar<crate::domain::Real>> {
         Ok(crate::scalar::Scalar::from_definition(
             crate::object::ObjectDefinition::primitive(
@@ -282,7 +282,7 @@ impl<D: crate::domain::FieldDomain>
         crate::destination::CodomainDestination<crate::NewObject, crate::domain::Real>,
     >
 {
-    /// Computes squared norm into the real component domain; empty norms are zero and empty maximum magnitude reports an error.
+    /// Computes the squared Euclidean norm; overflow is an error and an empty tensor returns zero.
     pub fn squared_euclidean_norm(
         self,
     ) -> crate::Result<crate::scalar::Scalar<crate::domain::Real>> {
@@ -308,7 +308,7 @@ impl<D: crate::domain::FieldDomain>
         crate::destination::CodomainDestination<crate::NewObject, crate::domain::Real>,
     >
 {
-    /// Computes maximum absolute magnitude into the real component domain; empty norms are zero and empty maximum magnitude reports an error.
+    /// Computes the largest entry magnitude in the real component domain; an empty tensor reports a domain error.
     pub fn maximum_absolute_magnitude(
         self,
     ) -> crate::Result<crate::scalar::Scalar<crate::domain::Real>> {

@@ -9,14 +9,15 @@ pub trait MagnitudeKernel<Real: Representation>: Representation {
     /// Returns magnitude in the statically selected real component representation.
     fn magnitude_validated(value: ValidatedScalar<Self>) -> Result<Real>;
 }
-macro_rules! integers {($($kind:ty),*)=>{$(impl MagnitudeKernel<f32> for $kind {
-    fn magnitude_validated(value:ValidatedScalar<Self>)->Result<f32> {
-        Ok(f32::convert_explicitly(value.value())?.abs())
+macro_rules! integers {($component:ty;$($kind:ty),*)=>{$(impl MagnitudeKernel<$component> for $kind {
+    fn magnitude_validated(value:ValidatedScalar<Self>)->Result<$component> {
+        Ok(<$component>::convert_explicitly(value.value())?.abs())
     }
 })*};}
-integers!(
+integers!(f32;
     i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize
 );
+integers!(f64;i8,i16,i32,i64,i128,isize,u8,u16,u32,u64,u128,usize);
 macro_rules! real {($($component:ty),*)=>{$(
     impl MagnitudeKernel<$component> for $component {
         fn magnitude_validated(value:ValidatedScalar<Self>)->Result<$component> {Ok(value.value().abs())}

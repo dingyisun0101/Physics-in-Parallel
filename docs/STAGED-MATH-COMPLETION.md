@@ -55,6 +55,10 @@ structured interfaces. Every public operation receives a row in a detailed
 mapping ledger with its new meaning, supported combinations and evidence. An
 intentional semantic replacement needs an explicit explanation; an existing
 operation cannot disappear merely because it is absent from a broad family name.
+The [finite declaration map](STAGED-MATH-PIP-API-MAP.md) records the current audit,
+including structured aliases, random filling and advanced raw storage. Check it
+with `python3 tests/migration/audit_math_surface.py`; mapped meaning alone is not
+complete support or performance evidence.
 
 For each family, enumerate admissible Integer widths, Real, Complex and Boolean
 combinations. Generalization does not authorize Boolean arithmetic, integer

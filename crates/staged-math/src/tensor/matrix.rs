@@ -1,3 +1,4 @@
+mod metrics;
 use super::ranked::{container_axis, ranked_container};
 use crate::{
     Result,
@@ -195,3 +196,7 @@ crate::object::host_mappings!(
     binary_entrywise_mapping,
     tensor
 );
+
+super::ranked_operations::ranked_method!(@forward Matrix,MatrixState,MatrixUpdate;[D:crate::domain::FieldDomain] D;frobenius_normalization=>euclidean_normalization());
+
+super::ranked_operations::ranked_method!(Matrix,MatrixState,MatrixUpdate;[D:crate::domain::NumericDomain] D;axis_scalar_multiplication(component_axis:&str=>&str;component_axis,scales:&crate::tensor::Vector<D> => &crate::tensor::VectorState<D>;&scales.tensor));

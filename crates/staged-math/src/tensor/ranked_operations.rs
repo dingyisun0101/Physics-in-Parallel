@@ -2,40 +2,44 @@
 /// Defines every ownership form while forwarding the same checked mathematical operation.
 macro_rules! ranked_method {
     ($object:ident,$state:ident,$update:ident; [$($generic:tt)*] $domain:ty; $method:ident($($argument:ident: $definition_type:ty => $state_type:ty; $forward:expr),*)) => {
+        super::ranked_operations::ranked_method!(@forward $object,$state,$update;[$($generic)*] $domain;$method=>$method($($argument:$definition_type=>$state_type;$forward),*));
+    };
+
+    (@forward $object:ident,$state:ident,$update:ident; [$($generic:tt)*] $domain:ty; $method:ident=>$tensor_method:ident($($argument:ident: $definition_type:ty => $state_type:ty; $forward:expr),*)) => {
         impl<$($generic)*> crate::ResultWriter<&$object<$domain>,crate::NewObject> {
             /// Defines the operation using the tensor layer's mathematical contract.
             pub fn $method(self,$($argument:$definition_type),*) -> crate::Result<$object<$domain>> {
-                Ok($object { tensor: crate::ResultWriter { source: &self.source.tensor, destination: crate::NewObject }.$method($($forward),*)? })
+                Ok($object { tensor: crate::ResultWriter { source: &self.source.tensor, destination: crate::NewObject }.$tensor_method($($forward),*)? })
             }
         }
         impl<$($generic)*> crate::ResultWriter<&mut $object<$domain>,crate::ThisObject> {
             /// Describes an update without retaining this construction-time borrow.
             pub fn $method(self,$($argument:$definition_type),*) -> crate::Result<$update<$domain>> {
-                Ok($update { tensor: crate::ResultWriter { source: &mut self.source.tensor, destination: crate::ThisObject }.$method($($forward),*)? })
+                Ok($update { tensor: crate::ResultWriter { source: &mut self.source.tensor, destination: crate::ThisObject }.$tensor_method($($forward),*)? })
             }
         }
         impl<$($generic)*> crate::ResultWriter<&$object<$domain>,&mut $object<$domain>> {
             /// Describes an update into an existing compatible object without rebinding.
             pub fn $method(self,$($argument:$definition_type),*) -> crate::Result<$update<$domain>> {
-                Ok($update { tensor: crate::ResultWriter { source: &self.source.tensor, destination: &mut self.destination.tensor }.$method($($forward),*)? })
+                Ok($update { tensor: crate::ResultWriter { source: &self.source.tensor, destination: &mut self.destination.tensor }.$tensor_method($($forward),*)? })
             }
         }
         impl<$($generic)*> crate::ResultWriter<&$state<$domain>,crate::NewObject> {
             /// Executes into an independent owner through the shared checked tensor kernel.
             pub fn $method(self,$($argument:$state_type),*) -> crate::Result<$state<$domain>> {
-                Ok($state { tensor: crate::ResultWriter { source: &self.source.tensor, destination: crate::NewObject }.$method($($forward),*)? })
+                Ok($state { tensor: crate::ResultWriter { source: &self.source.tensor, destination: crate::NewObject }.$tensor_method($($forward),*)? })
             }
         }
         impl<$($generic)*> crate::ResultWriter<&mut $state<$domain>,crate::ThisObject> {
             /// Writes in place after complete validation, preserving the original binding.
             pub fn $method(self,$($argument:$state_type),*) -> crate::Result<()> {
-                crate::ResultWriter { source: &mut self.source.tensor, destination: crate::ThisObject }.$method($($forward),*)
+                crate::ResultWriter { source: &mut self.source.tensor, destination: crate::ThisObject }.$tensor_method($($forward),*)
             }
         }
         impl<$($generic)*> crate::ResultWriter<&$state<$domain>,&mut $state<$domain>> {
             /// Writes into supplied storage; numerical failure preserves the destination.
             pub fn $method(self,$($argument:$state_type),*) -> crate::Result<()> {
-                crate::ResultWriter { source: &self.source.tensor, destination: &mut self.destination.tensor }.$method($($forward),*)
+                crate::ResultWriter { source: &self.source.tensor, destination: &mut self.destination.tensor }.$tensor_method($($forward),*)
             }
         }
         impl<$($generic)*> crate::ResultWriter<$object<$domain>,crate::NewObject> {
@@ -58,6 +62,7 @@ macro_rules! ranked_method {
 macro_rules! ranked_operations {
     ($object:ident,$state:ident,$update:ident) => {
         super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::Domain] D; independent_copy());
+        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::Domain] D; constant_assignment(value:&crate::scalar::Scalar<D> => &crate::scalar::ScalarState<D>; value));
         super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::NumericDomain] D; tensor_addition(right:&$object<D> => &$state<D>; &right.tensor));
         super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::NumericDomain] D; tensor_subtraction(right:&$object<D> => &$state<D>; &right.tensor));
         super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::NumericDomain] D; hadamard_product(right:&$object<D> => &$state<D>; &right.tensor));
@@ -70,7 +75,6 @@ macro_rules! ranked_operations {
         super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::OrderedNumericDomain] D; absolute_value());
         super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::OrderedNumericDomain] D; squared_magnitude());
         super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::FieldDomain] D; square_root());
-        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::FieldDomain] D; euclidean_normalization());
         super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Integer; floor_division(right:&$object<crate::domain::Integer> => &$state<crate::domain::Integer>; &right.tensor));
         super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Integer; euclidean_division(right:&$object<crate::domain::Integer> => &$state<crate::domain::Integer>; &right.tensor));
         super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Integer; euclidean_remainder(right:&$object<crate::domain::Integer> => &$state<crate::domain::Integer>; &right.tensor));

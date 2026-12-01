@@ -2,8 +2,10 @@
 #![doc = include_str!("../docs/TENSOR-PROOFS.md")]
 #![doc = include_str!("../docs/CONTAINER-PROOFS.md")]
 #![doc = include_str!("../docs/SPARSE-STORAGE.md")]
+#![doc = include_str!("../docs/FILLING-AND-METRICS.md")]
 mod access;
 mod algebra;
+mod assignment;
 pub(crate) use algebra::product_provider;
 mod conversion;
 mod definition;

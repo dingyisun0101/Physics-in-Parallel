@@ -406,6 +406,62 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                     .unwrap(),
                 6 as $native
             );
+            {
+                let fill_value = staged_math::scalar::Scalar::from_initializer(
+                    staged_math::input::native_value(2 as $native),
+                )
+                .unwrap()
+                .initialize(&context)
+                .unwrap();
+                let region = Selection::new()
+                    .fix_index("row", 1)
+                    .unwrap()
+                    .select_range("column", 2..=3)
+                    .unwrap();
+                (&mut state.view_mut(region.clone()).unwrap())
+                    .write_result_to(ThisObject)
+                    .constant_assignment(&fill_value)
+                    .unwrap();
+                assert_eq!(
+                    state
+                        .view(region.clone())
+                        .unwrap()
+                        .observe()
+                        .unwrap()
+                        .native_values::<$native>()
+                        .unwrap(),
+                    &[2 as $native, 2 as $native]
+                );
+                let scales = staged_math::tensor::Tensor::from_initializer(
+                    [],
+                    staged_math::input::native_values(vec![3 as $native]),
+                )
+                .unwrap()
+                .initialize(&context)
+                .unwrap();
+                (&mut state.view_mut(region.clone()).unwrap())
+                    .write_result_to(ThisObject)
+                    .axis_scalar_multiplication("column", &scales)
+                    .unwrap();
+                assert_eq!(
+                    state
+                        .view(region)
+                        .unwrap()
+                        .observe()
+                        .unwrap()
+                        .native_values::<$native>()
+                        .unwrap(),
+                    &[6 as $native, 6 as $native]
+                );
+                assert_eq!(
+                    state
+                        .observe_element(1, 1)
+                        .unwrap()
+                        .native_value::<$native>()
+                        .unwrap(),
+                    5 as $native
+                );
+            }
             drop((state, source, restored, restored_strided));
             assert_eq!(context.resident_bytes(), 0);
         }};

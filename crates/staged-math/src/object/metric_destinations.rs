@@ -1,0 +1,55 @@
+//! Intrinsic real-valued results take their codomain from an existing typed
+//! destination, or explicitly from NewObject.codomain::<Real>().
+
+/// Shares ownership rules without importing a higher mathematical object layer.
+macro_rules! metric_supplied {
+    ([$($generic:tt)*] $domain:ty;$source:ident,$state:ident=>$output:ident,$output_state:ident,$update:ident;$mode:ident;$method:ident($($argument:ident:$kind:ty),*))=>{
+        impl<$($generic)*> crate::ResultWriter<&$source<$domain>,&mut $output<crate::domain::Real>> {
+            /// Defines a real-valued result in the supplied object's fixed domain, indices and precision.
+            pub fn $method(self,$($argument:$kind),*)->crate::Result<$update<crate::domain::Real>> {
+                let values=crate::ResultWriter{source:self.source,destination:crate::NewObject.codomain::<crate::domain::Real>()}.$method($($argument),*)?;
+                $update::from_assignment(self.destination,values)
+            }
+        }
+        impl<$($generic)*> crate::ResultWriter<&$state<$domain>,&mut $output_state<crate::domain::Real>> {
+            /// Computes before writing; an existing field precision is preserved and never silently cast.
+            pub fn $method(self,$($argument:$kind),*)->crate::Result<()> {
+                let values=crate::object::metric_supplied!(@ready $mode,self,$method($($argument),*));
+                self.destination.assign_result(&values)
+            }
+        }
+    };
+    (@ready field,$writer:ident,$method:ident($($argument:ident),*))=>{
+        crate::ResultWriter{source:$writer.source,destination:crate::NewObject.codomain::<crate::domain::Real>()}.$method($($argument),*)?
+    };
+    (@ready integer,$writer:ident,$method:ident($($argument:ident),*))=>{{
+        // Integer introduces a new field representation. Bind it directly to the
+        // explicit destination, avoiding a provisional f32 intermediate.
+        let real=$writer.source.metric_in_real_domain_as($writer.destination.representation_name())?;
+        crate::ResultWriter{source:&real,destination:crate::NewObject.codomain::<crate::domain::Real>()}.$method($($argument),*)?
+    }};
+}
+/// Completes consuming forms for intrinsic real-valued mathematical results.
+macro_rules! metric_owned {
+    ([$($generic:tt)*] $domain:ty;$source:ident,$state:ident=>$output:ident,$output_state:ident;$method:ident($($argument:ident:$kind:ty),*))=>{
+        crate::object::metric_owned!(@definition [$($generic)*] $domain;$source,$state=>$output,$output_state;$method($($argument:$kind),*));
+        crate::object::metric_owned!(@state [$($generic)*] $domain;$source,$state=>$output,$output_state;$method($($argument:$kind),*));
+    };
+    (@definition [$($generic:tt)*] $domain:ty;$source:ident,$state:ident=>$output:ident,$output_state:ident;$method:ident($($argument:ident:$kind:ty),*))=>{
+        impl<$($generic)*> crate::ResultWriter<$source<$domain>,crate::CodomainDestination<crate::NewObject,crate::domain::Real>> {
+            /// Consumes on success; a failed metric recovers the unchanged source definition.
+            pub fn $method(self,$($argument:$kind),*)->std::result::Result<$output<crate::domain::Real>,Box<crate::OperationFailure<$source<$domain>>>> {
+                crate::ResultWriter{source:&self.source,destination:self.destination}.$method($($argument),*).map_err(|error|Box::new(crate::OperationFailure::new(error,self.source)))
+            }
+        }
+    };
+    (@state [$($generic:tt)*] $domain:ty;$source:ident,$state:ident=>$output:ident,$output_state:ident;$method:ident($($argument:ident:$kind:ty),*))=>{
+        impl<$($generic)*> crate::ResultWriter<$state<$domain>,crate::CodomainDestination<crate::NewObject,crate::domain::Real>> {
+            /// Consumes on success; numerical or binding failure recovers the original owner.
+            pub fn $method(self,$($argument:$kind),*)->std::result::Result<$output_state<crate::domain::Real>,Box<crate::OperationFailure<$state<$domain>>>> {
+                crate::ResultWriter{source:&self.source,destination:self.destination}.$method($($argument),*).map_err(|error|Box::new(crate::OperationFailure::new(error,self.source)))
+            }
+        }
+    };
+}
+pub(crate) use {metric_owned, metric_supplied};

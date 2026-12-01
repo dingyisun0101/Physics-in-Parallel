@@ -183,3 +183,29 @@ fn imaginary_units_and_cartesian_branch_cuts_require_no_early_component_type_cho
             > 0.
     );
 }
+
+#[test]
+fn scalar_only_supplied_real_metrics_bind_to_the_existing_destination_precision() {
+    let context = ExecutionContext::cpu().unwrap();
+    let source = Scalar::from_initializer(input::native_value(u128::MAX))
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    let mut destination = Scalar::from_initializer(input::native_value(0_f64))
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    (&source)
+        .write_result_to(&mut destination)
+        .absolute_value()
+        .unwrap();
+    assert_eq!(source.representation_name(), "u128");
+    assert_eq!(
+        destination
+            .observe()
+            .unwrap()
+            .native_value::<f64>()
+            .unwrap(),
+        u128::MAX as f64
+    );
+}

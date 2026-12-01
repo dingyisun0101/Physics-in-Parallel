@@ -10,6 +10,19 @@ approved optional internal nalgebra 0.35.0 CPU dependency is now enabled only by
 `algorithms`; default scalar use retains its independent dependency graph.
 The current work adds:
 
+- Constant assignment across all 17 representations and every ownership form,
+  including selected ready/deferred views. Named-axis per-vector scalar
+  multiplication reads its scale grid directly; Matrix accepts a Vector of
+  scales, and no broadcast array is created. Matrix entry metrics now use the
+  unambiguous Frobenius names. Scalar/Tensor/Matrix/Vector real-valued metrics
+  support supplied destinations and additional consuming forms. A supplied Real
+  destination selects a new Integer-to-Real result width directly, including
+  native and scalar-only paths; existing field widths never silently change.
+  Focused integration covers every numeric scaling width, middle/reversed axes,
+  retained order, sparse writes, all four field precisions and failure preservation.
+  Full CPU and real-device integration is recorded below. See the
+  [runnable methods guide](FILLING-AND-METRICS.md).
+
 - Optional sparse indexed owners, independently resolved storage and dtype, explicit
   storage copies/conversions, and sparse initializers using mathematical coordinates.
   Dense numerical fills retain their own monomorphized path; sparse output streams
@@ -200,6 +213,20 @@ Removing unneeded symbols from 97 rebuildable debug test executables reclaimed
 listing was preserved. Development failures and their corrections, source archives,
 qualification logs, all release artifacts and all 19 frozen assets remain retained.
 
+The [filling and metric checkpoint](qualification/algebra/20261201T191512394881Z/report.json)
+passes 218 CPU/documentation cases, strict Clippy and feature/layer checks, with
+all 19 frozen assets unchanged. Its
+[actual-device regression](qualification/algebra-gpu/20261201T192017217694Z/report.json)
+passes both f32/f64 consumers, including selected constant assignment and per-vector
+scaling followed by coherent device writeback. These operations execute CPU
+kernels; this does not claim new CUDA arithmetic kernels. Sources stayed unchanged
+during both qualifications. The earlier interrupted run is retained separately.
+
+This qualification removed 12,352,351,952 bytes of disposable test symbols and
+900,777,713 bytes of closed incremental objects. Every allocated executable
+section, address, size and test listing was checked before and after stripping.
+Sources, numerical references, reports and release executables remain preserved.
+
 Checkpoint cleanup reclaimed 3.19 GiB of disposable incremental cache and about
 4.5 GB of test debug sections. Archived sources/results, all 19 frozen baseline
 assets, executable code and dependency archives were preserved. Further work
@@ -269,6 +296,14 @@ compiler machinery through narrow interfaces. Tensor-specific ownership remains
 limited to the tensor module.
 
 ## Remaining work
+
+The [finite legacy API map](../../../docs/STAGED-MATH-PIP-API-MAP.md) now assigns
+an individual row to each audited facade method, inherited structured-matrix
+method, structured alias, random-fill capability and raw-storage operation.
+Its checker compares exact source inventories/hashes without rerunning a baseline.
+Mapped mathematical meaning is separate from complete support qualification;
+structured canonical storage, random initialization and stored-entry traversal
+remain explicit gaps.
 
 The [native CPU crate comparison](PERFORMANCE.md#native-cpu-crates) covers 28
 exactly checked allocating/preallocated case profiles against pinned ndarray,

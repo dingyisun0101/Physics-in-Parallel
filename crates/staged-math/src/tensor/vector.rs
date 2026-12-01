@@ -1,3 +1,4 @@
+mod metrics;
 use super::ranked::{container_axis, ranked_container};
 use crate::{
     Result,
@@ -140,3 +141,5 @@ crate::object::host_mappings!(
     binary_entrywise_mapping,
     tensor
 );
+
+super::ranked_operations::ranked_method!(Vector,VectorState,VectorUpdate;[D:crate::domain::FieldDomain] D;euclidean_normalization());

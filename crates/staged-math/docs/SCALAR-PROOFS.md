@@ -68,3 +68,18 @@ The fixed representation has no setter:
 use staged_math::{domain::Real, scalar::ScalarState};
 fn rebind(owner: &mut ScalarState<Real>) { owner.set_representation::<f64>(); }
 ```
+
+An existing Real destination fixes the new field width for Integer metrics.
+Existing Real/Complex input widths still require an explicit conversion to change.
+
+```rust
+# #[cfg(feature="cpu")] {
+use staged_math::{WriteResultTo,input,scalar::Scalar,execution::ExecutionContext};
+let environment=ExecutionContext::cpu()?;
+let exact_count=Scalar::from_initializer(input::native_value(u128::MAX))?.initialize(&environment)?;
+let mut magnitude=Scalar::from_initializer(input::native_value(0_f64))?.initialize(&environment)?;
+(&exact_count).write_result_to(&mut magnitude).absolute_value()?;
+assert_eq!(magnitude.observe()?.native_value::<f64>()?,u128::MAX as f64);
+# }
+# Ok::<(),Box<dyn std::error::Error>>(())
+```

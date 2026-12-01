@@ -84,3 +84,23 @@ use staged_math::{scalar::ScalarValue, ThisObject, WriteResultTo};
 let value = ScalarValue::try_from_native(2_f32).unwrap();
 let _result = (&value).write_result_to(ThisObject).scalar_addition(&value);
 ```
+
+A supplied real magnitude preserves an existing complex component width:
+
+```compile_fail
+use staged_math::{WriteResultTo,scalar::{ScalarValue,ComplexValue}};
+let source=ScalarValue::try_from_native(ComplexValue::new(3_f32,4.)).unwrap();
+let mut wrong_width=ScalarValue::try_from_native(0_f64).unwrap();
+(&source).write_result_to(&mut wrong_width).absolute_value().unwrap();
+```
+
+Integer-to-Real magnitude binds directly to an existing real destination:
+
+```rust
+use staged_math::{WriteResultTo,scalar::ScalarValue};
+let exact_count=ScalarValue::try_from_native(u128::MAX)?;
+let mut magnitude=ScalarValue::try_from_native(0_f64)?;
+(&exact_count).write_result_to(&mut magnitude).absolute_value()?;
+assert_eq!(magnitude.native_value(),u128::MAX as f64);
+# Ok::<(),staged_math::Error>(())
+```

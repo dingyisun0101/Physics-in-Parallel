@@ -822,3 +822,28 @@ crate::object::host_mappings!(
     entrywise_mapping,
     binary_entrywise_mapping
 );
+
+impl<D: Domain> ResultWriter<&mut super::TensorViewMut<'_, D>, crate::ThisObject> {
+    /// Describes a constant assignment confined to this selected destination.
+    pub fn constant_assignment(self, value: &Scalar<D>) -> Result<super::TensorUpdate<D>> {
+        ResultWriter {
+            source: &mut self.source.definition,
+            destination: crate::ThisObject,
+        }
+        .constant_assignment(value)
+    }
+}
+impl<D: NumericDomain> ResultWriter<&mut super::TensorViewMut<'_, D>, crate::ThisObject> {
+    /// Describes per-vector scaling only inside this exclusive selected region.
+    pub fn axis_scalar_multiplication(
+        self,
+        component_axis: &str,
+        scales: &Tensor<D>,
+    ) -> Result<super::TensorUpdate<D>> {
+        ResultWriter {
+            source: &mut self.source.definition,
+            destination: crate::ThisObject,
+        }
+        .axis_scalar_multiplication(component_axis, scales)
+    }
+}

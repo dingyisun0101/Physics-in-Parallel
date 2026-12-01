@@ -145,3 +145,42 @@ ranked_embedding!(Vector; tensor_addition:NumericDomain,tensor_subtraction:Numer
 ranked_embedding!(Matrix; tensor_addition:NumericDomain,tensor_subtraction:NumericDomain,hadamard_product:NumericDomain,entrywise_division:FieldDomain);
 ranked_embedding!(VectorState; tensor_addition:NumericDomain,tensor_subtraction:NumericDomain,hadamard_product:NumericDomain,entrywise_division:FieldDomain);
 ranked_embedding!(MatrixState; tensor_addition:NumericDomain,tensor_subtraction:NumericDomain,hadamard_product:NumericDomain,entrywise_division:FieldDomain);
+
+// Supplied real results determine their field width; no provisional f32 copy is needed.
+impl TensorState<crate::domain::Integer> {
+    fn metric_in_real_domain_as(
+        &self,
+        representation: &'static str,
+    ) -> Result<TensorState<crate::domain::Real>> {
+        self.embedded_as::<crate::domain::Real>(representation)
+    }
+}
+use super::TensorUpdate;
+use crate::scalar::{Scalar, ScalarState, ScalarUpdate};
+/// Scalar metrics retain the same implementation across result ownership choices.
+macro_rules! tensor_scalar_metrics {($generics:tt $domain:ty;$mode:ident;$($method:ident),*)=>{$(
+    crate::object::metric_supplied!($generics $domain;Tensor,TensorState=>Scalar,ScalarState,ScalarUpdate;$mode;$method());
+)*};}
+tensor_scalar_metrics!([D:crate::domain::FieldDomain] D;field;euclidean_norm,squared_euclidean_norm,maximum_absolute_magnitude);
+tensor_scalar_metrics!([] crate::domain::Integer;integer;euclidean_norm,squared_euclidean_norm,maximum_absolute_magnitude);
+/// Existing field metrics also admit consuming their source.
+macro_rules! tensor_owned_metrics {($($method:ident),*)=>{$(
+    crate::object::metric_owned!([D:crate::domain::FieldDomain] D;Tensor,TensorState=>Scalar,ScalarState;$method());
+)*};}
+tensor_owned_metrics!(
+    euclidean_norm,
+    squared_euclidean_norm,
+    maximum_absolute_magnitude
+);
+crate::object::metric_owned!([D:crate::domain::FieldDomain] D;Tensor,TensorState=>Tensor,TensorState;absolute_value());
+crate::object::metric_owned!([D:crate::domain::FieldDomain] D;Tensor,TensorState=>Tensor,TensorState;squared_magnitude());
+crate::object::metric_owned!([D:crate::domain::FieldDomain] D;Tensor,TensorState=>Tensor,TensorState;axis_euclidean_norms(name:&str));
+crate::object::metric_owned!([D:crate::domain::FieldDomain] D;Tensor,TensorState=>Tensor,TensorState;axis_squared_euclidean_norms(name:&str));
+crate::object::metric_supplied!([D:crate::domain::FieldDomain] D;Tensor,TensorState=>Tensor,TensorState,TensorUpdate;field;axis_euclidean_norms(name:&str));
+crate::object::metric_supplied!([D:crate::domain::FieldDomain] D;Tensor,TensorState=>Tensor,TensorState,TensorUpdate;field;axis_squared_euclidean_norms(name:&str));
+crate::object::metric_supplied!([] crate::domain::Integer;Tensor,TensorState=>Tensor,TensorState,TensorUpdate;integer;axis_euclidean_norms(name:&str));
+crate::object::metric_supplied!([] crate::domain::Integer;Tensor,TensorState=>Tensor,TensorState,TensorUpdate;integer;axis_squared_euclidean_norms(name:&str));
+crate::object::metric_supplied!([] crate::domain::Complex;Tensor,TensorState=>Tensor,TensorState,TensorUpdate;field;absolute_value());
+crate::object::metric_supplied!([] crate::domain::Complex;Tensor,TensorState=>Tensor,TensorState,TensorUpdate;field;squared_magnitude());
+crate::object::metric_supplied!([] crate::domain::Integer;Tensor,TensorState=>Tensor,TensorState,TensorUpdate;integer;absolute_value());
+crate::object::metric_supplied!([] crate::domain::Integer;Tensor,TensorState=>Tensor,TensorState,TensorUpdate;integer;squared_magnitude());

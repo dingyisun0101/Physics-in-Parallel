@@ -683,3 +683,6 @@ crate::object::host_mappings!(
     function_application,
     binary_function_application
 );
+
+crate::object::metric_owned!(@definition [D:crate::domain::FieldDomain] D;Scalar,ScalarState=>Scalar,ScalarState;absolute_value());
+crate::object::metric_owned!(@definition [D:crate::domain::FieldDomain] D;Scalar,ScalarState=>Scalar,ScalarState;squared_magnitude());

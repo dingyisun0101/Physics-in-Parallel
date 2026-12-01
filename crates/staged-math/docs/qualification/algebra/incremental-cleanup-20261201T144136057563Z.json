@@ -1,0 +1,219 @@
+{
+  "scope": "Closed candidate debug incremental caches only; preserved executable code/data, references, releases, source archives and dependencies.",
+  "free_before": 1469964288,
+  "free_after": 3443855360,
+  "removed": [
+    {
+      "path": "target/staged-build/debug/incremental/algebra-0loic8v1zte90",
+      "filesystem_bytes": 4743168
+    },
+    {
+      "path": "target/staged-build/debug/incremental/arithmetic_contract-21s9xkemnca2u",
+      "filesystem_bytes": 3821568
+    },
+    {
+      "path": "target/staged-build/debug/incremental/containers-1xw4y7moe3tef",
+      "filesystem_bytes": 4915200
+    },
+    {
+      "path": "target/staged-build/debug/incremental/conversions-1yqp5aqxwvxwy",
+      "filesystem_bytes": 2236416
+    },
+    {
+      "path": "target/staged-build/debug/incremental/cpu-0zscvkoqnclfk",
+      "filesystem_bytes": 5742592
+    },
+    {
+      "path": "target/staged-build/debug/incremental/definitions-1fstcy01koxt6",
+      "filesystem_bytes": 3391488
+    },
+    {
+      "path": "target/staged-build/debug/incremental/destinations-2hvyrq410g8v9",
+      "filesystem_bytes": 3887104
+    },
+    {
+      "path": "target/staged-build/debug/incremental/diagnostics-03g2qyonfwqaq",
+      "filesystem_bytes": 2609152
+    },
+    {
+      "path": "target/staged-build/debug/incremental/domain_embedding-1gsed7yepryy1",
+      "filesystem_bytes": 4231168
+    },
+    {
+      "path": "target/staged-build/debug/incremental/encoded-3ejjza89x92pl",
+      "filesystem_bytes": 3174400
+    },
+    {
+      "path": "target/staged-build/debug/incremental/factor_ownership-377j0k9eudzau",
+      "filesystem_bytes": 3530752
+    },
+    {
+      "path": "target/staged-build/debug/incremental/filling_and_metrics-0f28s0bz7u3so",
+      "filesystem_bytes": 3272704
+    },
+    {
+      "path": "target/staged-build/debug/incremental/filling_and_metrics-2uc64d1l7o23b",
+      "filesystem_bytes": 56639488
+    },
+    {
+      "path": "target/staged-build/debug/incremental/gpu-1u2wxdbmlg5fn",
+      "filesystem_bytes": 86016
+    },
+    {
+      "path": "target/staged-build/debug/incremental/gpu-3mwgka9tdn3uh",
+      "filesystem_bytes": 21934080
+    },
+    {
+      "path": "target/staged-build/debug/incremental/host_functions-0idt3b6jrmzh8",
+      "filesystem_bytes": 3387392
+    },
+    {
+      "path": "target/staged-build/debug/incremental/initializers-1cee61j94bwj2",
+      "filesystem_bytes": 3600384
+    },
+    {
+      "path": "target/staged-build/debug/incremental/linear_algebra-3csnicwicyme2",
+      "filesystem_bytes": 3944448
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native-0ho7rqvhhbe55",
+      "filesystem_bytes": 1650688
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native_unary-1htri0yg9s8cz",
+      "filesystem_bytes": 9216000
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native_unary-2tir583lbbb61",
+      "filesystem_bytes": 3268608
+    },
+    {
+      "path": "target/staged-build/debug/incremental/object_collection-0gs5m3xc5r908",
+      "filesystem_bytes": 5140480
+    },
+    {
+      "path": "target/staged-build/debug/incremental/policy-3n3z918cow9lp",
+      "filesystem_bytes": 1212416
+    },
+    {
+      "path": "target/staged-build/debug/incremental/ranked_destinations-2p4vtducfve0v",
+      "filesystem_bytes": 3747840
+    },
+    {
+      "path": "target/staged-build/debug/incremental/ready_writes-3ivnd1bufx222",
+      "filesystem_bytes": 3178496
+    },
+    {
+      "path": "target/staged-build/debug/incremental/reductions-00x4olbkmlyg0",
+      "filesystem_bytes": 2674688
+    },
+    {
+      "path": "target/staged-build/debug/incremental/reindex_access-3s6ox99oeqqwd",
+      "filesystem_bytes": 2596864
+    },
+    {
+      "path": "target/staged-build/debug/incremental/retained-14d37bns254wk",
+      "filesystem_bytes": 2711552
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scalar_deferred-0bdliwhadp007",
+      "filesystem_bytes": 3637248
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scalar_sources-1mq9dv5sci23g",
+      "filesystem_bytes": 3465216
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scalar_sources-30tk0imzvbg8a",
+      "filesystem_bytes": 13787136
+    },
+    {
+      "path": "target/staged-build/debug/incremental/serialization-27zh5p7u8d6v2",
+      "filesystem_bytes": 4145152
+    },
+    {
+      "path": "target/staged-build/debug/incremental/sparse-3aztr1msexqma",
+      "filesystem_bytes": 6144000
+    },
+    {
+      "path": "target/staged-build/debug/incremental/squared_magnitude-1yli8mfy9a40d",
+      "filesystem_bytes": 2105344
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math-0ig95qjs7h46u",
+      "filesystem_bytes": 45834240
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math-13h8s6isdu9wy",
+      "filesystem_bytes": 55635968
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math-16lppkznq3ih4",
+      "filesystem_bytes": 716783616
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math-1b1xjp2fncpbt",
+      "filesystem_bytes": 121995264
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math-1f30d7r4i10lk",
+      "filesystem_bytes": 314281984
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math-1ih23r0gt39cl",
+      "filesystem_bytes": 350744576
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math-2r2xw6j75poxs",
+      "filesystem_bytes": 163766272
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math-3a10ug02q13fj",
+      "filesystem_bytes": 125177856
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math-3i3xuc8cfrdcu",
+      "filesystem_bytes": 26042368
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math-3lwugg7h7lp62",
+      "filesystem_bytes": 50405376
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math-3qsr9zcqulz2q",
+      "filesystem_bytes": 27791360
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-0daliry9dgirm",
+      "filesystem_bytes": 90112
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-0tnxgepzenx66",
+      "filesystem_bytes": 36864
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-1gglrojz5af5k",
+      "filesystem_bytes": 65536
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-332huz2ku3caq",
+      "filesystem_bytes": 73728
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-3nwx9tx9obzy8",
+      "filesystem_bytes": 36864
+    },
+    {
+      "path": "target/staged-build/debug/incremental/strided_views-2h833qtc65byc",
+      "filesystem_bytes": 4419584
+    },
+    {
+      "path": "target/staged-build/debug/incremental/systems-0l8c3gdknhrhw",
+      "filesystem_bytes": 2351104
+    },
+    {
+      "path": "target/staged-build/debug/incremental/vector_systems-2596e1gu31a45",
+      "filesystem_bytes": 4374528
+    }
+  ]
+}

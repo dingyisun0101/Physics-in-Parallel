@@ -1,0 +1,11 @@
+{
+  "scope": "Development logs retained with corrected macro syntax and private-view adapter placement; not immutable-source numerical qualification. The final focused consumer run passed 10 filling/metric, 6 native unary and 4 scalar-source tests. Full source-archived qualification follows.",
+  "logs": [
+    "crates/staged-math/docs/qualification/metric-development/20261201T144136057563Z/staged-metrics-clippy-final.log.gz",
+    "crates/staged-math/docs/qualification/metric-development/20261201T144136057563Z/staged-metrics-clippy-second.log.gz",
+    "crates/staged-math/docs/qualification/metric-development/20261201T144136057563Z/staged-metrics-clippy-third.log.gz",
+    "crates/staged-math/docs/qualification/metric-development/20261201T144136057563Z/staged-metrics-clippy.log.gz",
+    "crates/staged-math/docs/qualification/metric-development/20261201T144136057563Z/staged-metrics-combined-tests.log.gz",
+    "crates/staged-math/docs/qualification/metric-development/20261201T144136057563Z/staged-filling-metrics-test.log.gz"
+  ]
+}

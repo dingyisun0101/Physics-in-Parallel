@@ -135,3 +135,14 @@ indexed entries; an explicit full host slice observation may materialize a dense
 independent cache. Compressed encoding uses stored entries directly. Sparse
 results and dense results use the same mathematical ordering and failure rules.
 Dense factorization providers require an explicit dense input conversion.
+
+## Intrinsic real result destinations
+
+A new magnitude/norm result requests `NewObject.codomain::<Real>()`. An existing
+Real destination explicitly supplies that mathematical codomain and its fixed
+precision. Real/Complex sources preserve their component width. Integer sources
+introduce a new field representation and bind directly to the supplied Real
+width, without a provisional f32 computation. The original owner is unchanged;
+this does not permit arithmetic to cast an existing field operand. Native values,
+scalar-only execution and containers follow the same rule. Matrix entry norms
+are Frobenius norms, distinct from spectral/operator norms.

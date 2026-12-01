@@ -3,6 +3,10 @@
 mod output;
 mod allocation;
 mod arithmetic;
+#[cfg(feature = "tensor")]
+mod assignment;
+#[cfg(feature = "tensor")]
+pub(crate) use assignment::{AxisScalarMultiplication, ConstantAssignment};
 mod constants;
 #[cfg(feature = "sparse")]
 mod sparse;

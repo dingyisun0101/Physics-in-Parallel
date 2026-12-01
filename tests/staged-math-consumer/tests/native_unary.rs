@@ -167,3 +167,35 @@ fn unchanged_domain_squared_magnitude_checks_every_ordered_native_width() {
     assert_eq!(failure.error().kind(), ErrorKind::Overflow);
     assert_eq!(failure.into_source().native_value(), 255);
 }
+
+#[test]
+fn native_real_metric_destinations_select_integer_field_width_without_an_intermediate() {
+    use staged_math::{WriteResultTo, scalar::ScalarValue};
+    let source = ScalarValue::try_from_native(u128::MAX).unwrap();
+    let mut double = ScalarValue::try_from_native(0_f64).unwrap();
+    (&source)
+        .write_result_to(&mut double)
+        .absolute_value()
+        .unwrap();
+    assert_eq!(double.native_value(), u128::MAX as f64);
+    let mut single = ScalarValue::try_from_native(7_f32).unwrap();
+    assert!(
+        (&source)
+            .write_result_to(&mut single)
+            .absolute_value()
+            .is_err()
+    );
+    assert_eq!(single.native_value(), 7_f32);
+    let complex =
+        ScalarValue::try_from_native(staged_math::scalar::ComplexValue::new(3_f64, 4.)).unwrap();
+    (&complex)
+        .write_result_to(&mut double)
+        .absolute_value()
+        .unwrap();
+    assert_eq!(double.native_value(), 5.);
+    (&complex)
+        .write_result_to(&mut double)
+        .squared_magnitude()
+        .unwrap();
+    assert_eq!(double.native_value(), 25.);
+}

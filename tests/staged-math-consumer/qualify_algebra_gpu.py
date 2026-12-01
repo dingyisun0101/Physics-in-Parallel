@@ -10,7 +10,7 @@ import re
 import subprocess
 import tarfile
 
-from qualify_algebra import ROOT, digest, text_digest
+from qualify_algebra import ROOT, digest, strip_test_metadata
 
 
 def main():
@@ -46,7 +46,7 @@ def main():
               "ignored": sum(int(count[2]) for count in counts),
               "source_sha256": hashes,
               "source_unchanged_during_run": all(digest(ROOT / name) == sha for name, sha in hashes.items()),
-              "scope": "actual f32/f64 mixed GPU addition beside independent CPU-only primitives and sparse indexed owners, selected writes/observations, rejected-write preservation, independent copies, CPU arithmetic, coherent GPU writeback and selected self-describing encoded restoration; no GPU multiplication kernel claim"}
+              "scope": "actual f32/f64 mixed GPU addition beside independent CPU-only primitives and sparse indexed owners, selected writes/observations, rejected-write preservation, independent copies, CPU arithmetic and selected constant/axis-scalar operations, coherent GPU writeback and selected self-describing encoded restoration; no GPU multiplication kernel claim"}
     report["all_passed"] = result.returncode == hardware.returncode == report["failed"] == report["ignored"] == 0 and report["passed"] == 2 and report["source_unchanged_during_run"]
     (evidence / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     print(result.stdout, flush=True)
@@ -61,13 +61,7 @@ def main():
             continue
         executable = Path(artifact["executable"]).resolve()
         assert executable.is_relative_to(ROOT / "target/staged-build")
-        before = executable.stat().st_size
-        code = text_digest(executable)
-        subprocess.run(["strip", "--strip-debug", str(executable)], check=True)
-        assert text_digest(executable) == code
-        subprocess.run([str(executable), "--list"], check=True, stdout=subprocess.DEVNULL)
-        cleanup.append({"path": str(executable.relative_to(ROOT)), "bytes_before": before,
-                        "bytes_after": executable.stat().st_size, "text_sha256": code})
+        cleanup.append(strip_test_metadata(executable))
     (evidence / "cleanup.json").write_text(json.dumps({"files": cleanup}, indent=2) + "\n")
     (evidence.parent / "latest.json").write_text(json.dumps({"report": str((evidence / "report.json").relative_to(evidence.parent)), "scope": report["scope"]}, indent=2) + "\n")
 

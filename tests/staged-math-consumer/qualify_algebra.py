@@ -30,6 +30,39 @@ def text_digest(path):
         return hashlib.sha256(binary.read(int(match[2], 16))).hexdigest()
 
 
+def allocated_sections(path):
+    """Fingerprint every loaded code/data section and address before artifact cleanup."""
+    lines = subprocess.check_output(["readelf", "-SW", str(path)], text=True)
+    records = []
+    with path.open("rb") as binary:
+        for line in lines.splitlines():
+            match = re.match(r"\s*\[\s*\d+\]\s+(\S+)\s+(\S+)\s+([0-9a-fA-F]+)\s+([0-9a-fA-F]+)\s+([0-9a-fA-F]+)\s+\S+\s+(\S+)", line)
+            if not match or "A" not in match[6]:
+                continue
+            name, kind, address, offset, length, flags = match.groups()
+            binary.seek(int(offset, 16))
+            data = binary.read(int(length, 16)) if kind != "NOBITS" else b""
+            records.append({"section": name, "address": address, "size": length,
+                            "sha256": hashlib.sha256(data).hexdigest()})
+    return records
+
+
+def strip_test_metadata(executable):
+    """Keep all allocated sections and test discovery unchanged while removing disposable symbols."""
+    assert executable.resolve().is_relative_to(ROOT / "target/staged-build/debug"), executable
+    before = executable.stat().st_size
+    sections = allocated_sections(executable)
+    listing = subprocess.check_output([str(executable), "--list"])
+    code = text_digest(executable)
+    subprocess.run(["strip", "--strip-unneeded", str(executable)], check=True)
+    assert allocated_sections(executable) == sections, executable
+    assert subprocess.check_output([str(executable), "--list"]) == listing, executable
+    return {"path": str(executable.relative_to(ROOT)), "bytes_before": before,
+            "bytes_after": executable.stat().st_size, "text_sha256": code,
+            "allocated_sections": sections,
+            "test_listing_sha256": hashlib.sha256(listing).hexdigest()}
+
+
 def prune_test_incremental(suite):
     """Remove completed test-only incremental objects, keeping serial qualification bounded."""
     assert re.fullmatch(r"[a-z_]+", suite), suite
@@ -70,7 +103,7 @@ def main():
         ("sparse-definitions-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "sparse", "--", "-D", "warnings"], None),
         ("deferred-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "deferred", "--", "-D", "warnings"], None),
         ("boundaries", ["python3", "tests/staged-math-consumer/check_boundaries.py"], None),
-        ("library-proofs", cargo + ["test", "--offline", "-p", "staged-math", "--features", "algorithms,cpu,serde,sparse", "--lib", "-j", "2"], None),
+        ("library-proofs", cargo + ["test", "--offline", "-p", "staged-math", "--features", "algorithms,cpu,serde,sparse", "--lib", "-j", "2"], "staged_math"),
         ("frozen", ["python3", "tests/migration/frozen.py", "--verify-only"], None),
     ]
     for path in suites:
@@ -115,13 +148,7 @@ def main():
                     continue
                 executable = Path(artifact["executable"]).resolve()
                 assert executable.is_relative_to(ROOT / "target/staged-build"), executable
-                before = executable.stat().st_size
-                code_before = text_digest(executable)
-                subprocess.run(["strip", "--strip-debug", str(executable)], check=True)
-                assert text_digest(executable) == code_before, executable
-                subprocess.run([str(executable), "--list"], check=True, stdout=subprocess.DEVNULL)
-                cleanup.append({"path": str(executable.relative_to(ROOT)), "bytes_before": before,
-                                "bytes_after": executable.stat().st_size, "text_sha256": code_before})
+                cleanup.append(strip_test_metadata(executable))
             incremental_cleanup.extend(prune_test_incremental(suite))
     (evidence / "cleanup.json").write_text(json.dumps({"files": cleanup, "incremental_cleanup": incremental_cleanup,
         "net_filesystem_free_change": shutil.disk_usage(ROOT).free - free_before,
