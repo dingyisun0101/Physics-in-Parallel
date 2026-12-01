@@ -148,6 +148,9 @@ macro_rules! ranked_container {
             pub(in crate::tensor) tensor: crate::tensor::TensorState<D>,
         }
         impl<D: crate::domain::Domain> $state<D> {
+            /// Encodes exact current values with their fixed representation and mathematical labels.
+            pub fn encoded_object(&self,order:crate::input::ByteOrder)->crate::Result<crate::input::EncodedObject> { self.tensor.encoded_object(order) }
+
             /// Rewraps an independent kernel result only after checking the ranked invariant.
             #[cfg(feature="algorithms")]
             pub(crate) fn from_tensor_state(tensor:crate::tensor::TensorState<D>)->crate::Result<Self>{
@@ -232,6 +235,9 @@ macro_rules! ranked_container {
             pub(in crate::tensor) tensor: crate::tensor::TensorObservation,
         }
         impl $observation {
+            /// Encodes observed values and their original mathematical index signature.
+            pub fn encoded_object(&self,order:crate::input::ByteOrder)->crate::Result<crate::input::EncodedObject> { self.tensor.encoded_object(order) }
+
             /// Borrows observed axes in mathematical argument order.
             pub fn axes(&self) -> &[crate::domain::Axis] {
                 self.tensor.axes()

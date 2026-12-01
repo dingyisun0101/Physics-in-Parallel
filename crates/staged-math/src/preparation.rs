@@ -36,8 +36,10 @@ mod element;
 #[cfg(feature = "algorithms")]
 pub(crate) use element::Element as KernelElement;
 mod general;
+mod host;
 #[cfg(feature = "algorithms")]
 pub(crate) use general::failure as kernel_failure;
+pub(crate) use host::{BinaryMapping, GeneratedNative, UnaryMapping};
 mod graph;
 mod instruction;
 mod layout;

@@ -30,6 +30,19 @@ def text_digest(path):
         return hashlib.sha256(binary.read(int(match[2], 16))).hexdigest()
 
 
+def prune_test_incremental(suite):
+    """Remove completed test-only incremental objects, keeping serial qualification bounded."""
+    assert re.fullmatch(r"[a-z_]+", suite), suite
+    directory = ROOT / "target/staged-build/debug/incremental"
+    removed = []
+    for path in directory.glob(suite + "-*"):
+        assert path.is_dir() and path.resolve().is_relative_to(directory.resolve()), path
+        size = sum(item.stat().st_size for item in path.rglob("*") if item.is_file())
+        shutil.rmtree(path)
+        removed.append({"path": str(path.relative_to(ROOT)), "bytes_removed": size})
+    return removed
+
+
 def main():
     """Run each external consumer suite before stripping only its debug sections."""
     timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
@@ -52,17 +65,19 @@ def main():
     suites = sorted((ROOT / "tests/staged-math-consumer/tests").glob("*.rs"))
     commands = [
         ("format", cargo + ["fmt", "-p", "staged-compute", "-p", "staged-math", "-p", "staged-math-consumer", "--check"], None),
-        ("clippy", cargo + ["clippy", "--offline", "-p", "staged-math-consumer", "--features", "algorithms", "--all-targets", "--", "-D", "warnings"], None),
+        ("clippy", cargo + ["clippy", "--offline", "-p", "staged-math-consumer", "--features", "algorithms,serde", "--all-targets", "--", "-D", "warnings"], None),
         ("algorithm-definitions-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "algorithms", "--", "-D", "warnings"], None),
         ("deferred-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "deferred", "--", "-D", "warnings"], None),
         ("boundaries", ["python3", "tests/staged-math-consumer/check_boundaries.py"], None),
         ("frozen", ["python3", "tests/migration/frozen.py", "--verify-only"], None),
     ]
     for path in suites:
-        command = cargo + ["test", "--offline", "-p", "staged-math-consumer", "--features", "algorithms", "--test", path.stem, "-j", "2"]
+        command = cargo + ["test", "--offline", "-p", "staged-math-consumer", "--features", "algorithms,serde", "--test", path.stem, "-j", "2"]
         commands.append((path.stem, command, path.stem))
-    commands.append(("documentation", cargo + ["test", "--offline", "-p", "staged-math", "--features", "algorithms", "--doc", "-j", "2"], None))
-    results, cleanup = [], []
+    commands.append(("scalar-only-cpu", cargo + ["test", "--offline", "-p", "staged-math-consumer", "--no-default-features", "--features", "scalar-cpu", "--test", "scalar_deferred", "-j", "2"], "scalar_deferred"))
+    commands.append(("serde-definitions-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "serde", "--", "-D", "warnings"], None))
+    commands.append(("documentation", cargo + ["test", "--offline", "-p", "staged-math", "--features", "algorithms,cpu,serde", "--doc", "-j", "2"], None))
+    results, cleanup, incremental_cleanup = [], [], []
     free_before = shutil.disk_usage(ROOT).free
     baseline_before = digest(ROOT / "tests/migration/baselines/manifest.json")
     for name, command, suite in commands:
@@ -104,7 +119,8 @@ def main():
                 subprocess.run([str(executable), "--list"], check=True, stdout=subprocess.DEVNULL)
                 cleanup.append({"path": str(executable.relative_to(ROOT)), "bytes_before": before,
                                 "bytes_after": executable.stat().st_size, "text_sha256": code_before})
-    (evidence / "cleanup.json").write_text(json.dumps({"files": cleanup,
+            incremental_cleanup.extend(prune_test_incremental(suite))
+    (evidence / "cleanup.json").write_text(json.dumps({"files": cleanup, "incremental_cleanup": incremental_cleanup,
         "net_filesystem_free_change": shutil.disk_usage(ROOT).free - free_before,
         "bytes_stripped": sum(item["bytes_before"] - item["bytes_after"] for item in cleanup),
         "preserved": "sources, references, samples, reports, dependency archives and executable code"}, indent=2) + "\n")

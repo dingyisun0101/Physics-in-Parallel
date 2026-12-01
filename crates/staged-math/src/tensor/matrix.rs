@@ -173,3 +173,17 @@ impl<D: Domain> MatrixState<D> {
         self.tensor.assign_result(&result.tensor)
     }
 }
+
+#[cfg(feature = "algorithms")]
+impl<D: Domain> MatrixUpdate<D> {
+    /// Accepts an algorithm's update only after checking the ranked destination invariant.
+    pub(crate) fn from_assignment(destination: &Matrix<D>, values: Matrix<D>) -> Result<Self> {
+        crate::domain::compatible_axes(destination.axes(), values.axes())?;
+        Ok(Self {
+            tensor: super::TensorUpdate {
+                destination: destination.tensor.clone(),
+                values: values.tensor,
+            },
+        })
+    }
+}

@@ -36,7 +36,7 @@ impl<R: Representation> ScalarValue<R> {
 impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> {
     /// Retains a value already checked under the statically selected policy.
     #[inline(always)]
-    pub(in crate::scalar) fn from_validated(value: R) -> Self {
+    pub(crate) fn from_validated(value: R) -> Self {
         Self {
             value,
             policy: std::marker::PhantomData,

@@ -1,7 +1,9 @@
 //! Shared immutable numerical definitions, independent of public object wrappers.
 mod arithmetic;
 mod frontend;
+mod mapping;
 pub(crate) use frontend::{binary_method, definition_copies, unary_method};
+pub(crate) use mapping::host_mappings;
 mod definition;
 pub(crate) use arithmetic::{BinaryArithmetic, UnaryArithmetic};
 mod primitive;

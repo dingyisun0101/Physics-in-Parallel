@@ -1,0 +1,300 @@
+//! Validated self-describing numerical bytes; files and checkpoint policy remain external.
+use super::{ByteOrder, EncodedRepresentation, encoded_values};
+use crate::{
+    Error, ErrorKind, Result,
+    domain::{Axis, Domain},
+    scalar::{ComplexValue, IntegerBounds, Representation},
+};
+use std::sync::Arc;
+mod representation;
+pub use representation::SourceRepresentation;
+
+/// Current self-describing object format, independently of the crate version.
+pub const ENCODED_OBJECT_SCHEMA_VERSION: u32 = 1;
+
+/// Validated source metadata and raw bytes, with no decoded or initialized numerical owner.
+#[derive(Clone)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(try_from = "ObjectWire", into = "ObjectWire"))]
+pub struct EncodedObject {
+    schema_version: u32,
+    source_representation: SourceRepresentation,
+    byte_order: ByteOrder,
+    axes: Arc<[Axis]>,
+    integer_bounds: Option<IntegerBounds>,
+    bytes: Arc<[u8]>,
+}
+impl std::fmt::Debug for EncodedObject {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EncodedObject")
+            .field("schema_version", &self.schema_version)
+            .field("source_representation", &self.source_representation)
+            .field("axes", &self.axes)
+            .field("byte_count", &self.bytes.len())
+            .finish_non_exhaustive()
+    }
+}
+impl EncodedObject {
+    /// Checks version, labels, shape, source width and lifetime bounds without decoding values.
+    pub fn from_parts(
+        schema_version: u32,
+        source_representation: SourceRepresentation,
+        byte_order: ByteOrder,
+        axes: impl IntoIterator<Item = Axis>,
+        integer_bounds: Option<IntegerBounds>,
+        bytes: impl Into<Arc<[u8]>>,
+    ) -> Result<Self> {
+        if schema_version != ENCODED_OBJECT_SCHEMA_VERSION {
+            return Err(Error::new(
+                ErrorKind::Unsupported,
+                format!("unsupported encoded-object schema version {schema_version}"),
+            ));
+        }
+        let axes: Arc<[Axis]> = axes.into_iter().collect::<Vec<_>>().into();
+        let length = crate::domain::validate_axes(&axes)?;
+        let width = source_representation.element_bytes()?;
+        let expected = length
+            .checked_mul(width)
+            .ok_or_else(|| Error::new(ErrorKind::Overflow, "encoded object byte count overflow"))?;
+        let bytes = bytes.into();
+        if bytes.len() != expected {
+            return Err(Error::new(
+                ErrorKind::Indices,
+                "encoded object bytes do not match the declared axes and source representation",
+            ));
+        }
+        if let Some(bounds) = integer_bounds {
+            if source_representation.domain_name() != "Integer" {
+                return Err(Error::new(
+                    ErrorKind::Domain,
+                    "integer lifetime bounds cannot constrain a noninteger encoded object",
+                ));
+            }
+            if !bounds.fits_representation(source_representation.fixed_native_name()?) {
+                return Err(Error::new(
+                    ErrorKind::Representation,
+                    "encoded integer lifetime bounds do not fit the recorded source width",
+                ));
+            }
+        }
+        Ok(Self {
+            schema_version,
+            source_representation,
+            byte_order,
+            axes,
+            integer_bounds,
+            bytes,
+        })
+    }
+    /// Reports the numerical wire schema, independently of the crate version.
+    pub fn schema_version(&self) -> u32 {
+        self.schema_version
+    }
+    /// Reports the encoded source type; initialization cannot silently reinterpret it.
+    pub fn source_representation(&self) -> SourceRepresentation {
+        self.source_representation
+    }
+    /// Reports the file-format byte order without decoding data.
+    pub fn byte_order(&self) -> ByteOrder {
+        self.byte_order
+    }
+    /// Borrows the original mathematical labels in declared logical order.
+    pub fn axes(&self) -> &[Axis] {
+        &self.axes
+    }
+    /// Borrows permanent integer requirements, if present in the saved owner.
+    pub fn integer_bounds(&self) -> Option<&IntegerBounds> {
+        self.integer_bounds.as_ref()
+    }
+    /// Borrows immutable raw bytes; this does not fill a numerical object.
+    pub fn encoded_bytes(&self) -> &[u8] {
+        &self.bytes
+    }
+    /// Binds an order-zero source to a scalar definition; values decode only on launch.
+    pub fn scalar_definition<D: Domain>(&self) -> Result<crate::scalar::Scalar<D>> {
+        if !self.axes.is_empty() {
+            return Err(Error::new(
+                ErrorKind::Indices,
+                "encoded scalar must have no axes",
+            ));
+        }
+        Ok(crate::scalar::Scalar::from_definition(
+            self.definition::<D>()?,
+        ))
+    }
+    /// Explicitly converts encoded source values when initializing a new scalar owner.
+    pub fn converted_scalar_definition<T: Representation>(
+        &self,
+    ) -> Result<crate::scalar::Scalar<T::Domain>> {
+        self.converted_scalar::<T>(false)
+    }
+    /// Rejects a scalar conversion unless every value survives an exact native round trip.
+    pub fn exactly_converted_scalar_definition<T: Representation>(
+        &self,
+    ) -> Result<crate::scalar::Scalar<T::Domain>> {
+        self.converted_scalar::<T>(true)
+    }
+    fn converted_scalar<T: Representation>(
+        &self,
+        exact: bool,
+    ) -> Result<crate::scalar::Scalar<T::Domain>> {
+        if !self.axes.is_empty() {
+            return Err(Error::new(
+                ErrorKind::Indices,
+                "encoded scalar must have no axes",
+            ));
+        }
+        Ok(crate::scalar::Scalar::from_definition(
+            self.converted::<T>(exact)?,
+        ))
+    }
+    /// Constructs a native source of the recorded domain, still retaining immutable raw bytes.
+    pub(crate) fn definition<D: Domain>(&self) -> Result<crate::object::ObjectDefinition<D>> {
+        if D::NAME != self.source_representation.domain_name() {
+            return Err(Error::new(
+                ErrorKind::Domain,
+                "requested mathematical domain differs from the encoded source; convert explicitly",
+            ));
+        }
+        self.native_definition(false)
+    }
+    fn native_definition<D: Domain>(
+        &self,
+        portable_conversion: bool,
+    ) -> Result<crate::object::ObjectDefinition<D>> {
+        let mut definition = crate::object::ObjectDefinition::new(
+            Arc::clone(&self.axes),
+            crate::object::ObjectExpression::Native(self.native_source(portable_conversion)?),
+        )?;
+        definition.integer_bounds = self.integer_bounds;
+        Ok(definition)
+    }
+    fn captured(&self) -> Result<crate::preparation::CapturedObject> {
+        macro_rules! domain {($($domain:ident),*) => {$(if self.source_representation.domain_name()==stringify!($domain) {return Ok(crate::preparation::CapturedObject::new(self.native_definition::<crate::domain::$domain>(true)?));})*};}
+        domain!(Integer, Real, Complex, Boolean);
+        unreachable!("closed encoded domain registry")
+    }
+    pub(crate) fn converted<T: Representation>(
+        &self,
+        exact: bool,
+    ) -> Result<crate::object::ObjectDefinition<T::Domain>> {
+        crate::object::ObjectDefinition::primitive(
+            Arc::clone(&self.axes),
+            vec![self.captured()?],
+            crate::preparation::CastPrimitive::new::<T>(exact),
+        )?
+        .with_representation::<T>()
+    }
+    fn native_source(
+        &self,
+        portable_conversion: bool,
+    ) -> Result<crate::initialization::NativeValues> {
+        self.source_representation.source(
+            Arc::clone(&self.bytes),
+            self.byte_order,
+            portable_conversion,
+        )
+    }
+}
+
+/// Encodes a coherent independent observation without converting its representation.
+pub(crate) fn encode(
+    values: &crate::preparation::value::NativeSnapshot,
+    metadata: &crate::preparation::value::ObjectMetadata,
+    order: ByteOrder,
+) -> Result<EncodedObject> {
+    fn typed<R: EncodedRepresentation>(
+        values: &crate::preparation::value::NativeSnapshot,
+        metadata: &crate::preparation::value::ObjectMetadata,
+        order: ByteOrder,
+    ) -> Result<EncodedObject> {
+        let values = values.native_values::<R>()?;
+        let length = values
+            .len()
+            .checked_mul(R::ELEMENT_BYTES)
+            .ok_or_else(|| Error::new(ErrorKind::Overflow, "encoded output byte count overflow"))?;
+        let mut bytes = Vec::new();
+        bytes.try_reserve_exact(length).map_err(|error| {
+            Error::new(
+                ErrorKind::Execution,
+                format!("encoded output allocation failed: {error}"),
+            )
+        })?;
+        bytes.resize(length, 0);
+        for (value, output) in values.iter().zip(bytes.chunks_exact_mut(R::ELEMENT_BYTES)) {
+            value.encode_element(order, output)?;
+        }
+        EncodedObject::from_parts(
+            ENCODED_OBJECT_SCHEMA_VERSION,
+            SourceRepresentation::of::<R>()?,
+            order,
+            metadata.axes.iter().cloned(),
+            metadata.integer_bounds,
+            bytes,
+        )
+    }
+    macro_rules! dispatch {($($kind:ty),*) => {$(if metadata.representation==std::any::type_name::<$kind>() {return typed::<$kind>(values,metadata,order);})*};}
+    dispatch!(
+        i8,
+        i16,
+        i32,
+        i64,
+        i128,
+        isize,
+        u8,
+        u16,
+        u32,
+        u64,
+        u128,
+        usize,
+        f32,
+        f64,
+        ComplexValue<f32>,
+        ComplexValue<f64>,
+        bool
+    );
+    Err(Error::new(
+        ErrorKind::Representation,
+        "unregistered observation encoding",
+    ))
+}
+
+#[cfg(feature = "serde")]
+/// Deserialization validates the complete header and byte cardinality before exposing a source.
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ObjectWire {
+    schema_version: u32,
+    source_representation: SourceRepresentation,
+    byte_order: ByteOrder,
+    axes: Arc<[Axis]>,
+    integer_bounds: Option<IntegerBounds>,
+    bytes: Arc<[u8]>,
+}
+#[cfg(feature = "serde")]
+impl From<EncodedObject> for ObjectWire {
+    fn from(value: EncodedObject) -> Self {
+        Self {
+            schema_version: value.schema_version,
+            source_representation: value.source_representation,
+            byte_order: value.byte_order,
+            axes: value.axes,
+            integer_bounds: value.integer_bounds,
+            bytes: value.bytes,
+        }
+    }
+}
+#[cfg(feature = "serde")]
+impl TryFrom<ObjectWire> for EncodedObject {
+    type Error = Error;
+    fn try_from(value: ObjectWire) -> Result<Self> {
+        Self::from_parts(
+            value.schema_version,
+            value.source_representation,
+            value.byte_order,
+            value.axes.iter().cloned(),
+            value.integer_bounds,
+            value.bytes,
+        )
+    }
+}

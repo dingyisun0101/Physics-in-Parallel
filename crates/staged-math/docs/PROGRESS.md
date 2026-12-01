@@ -23,14 +23,25 @@ The current work adds:
 - A shared `InitializerRecipe<Object>` contract for custom definition factories;
   built-ins and composed recipes use the same constructors. Scalar, Tensor,
   Vector and Matrix validate the requested signature before initialization.
-  Identity matrices preserve the declared logical labels.
+  Identity matrices preserve the declared logical labels. `generated_native` adds
+  explicit typed host functions of mathematical labels; these execute per launch,
+  after admission. Typed scalar function application and unary/binary entrywise
+  host mappings support new, update, supplied and consuming destinations. Typed
+  callback requirements never silently override an existing binding.
 - Immutable encoded sources with byte order and hard source dtype. Preparation
   does not decode; malformed values fail during initialization. Explicit source
-  conversions remain separate recipes. Self-describing checkpoint schemas remain
-  unfinished.
+  conversions remain separate recipes. `EncodedObject` now records versioned source
+  type, byte order, logical axes, integer lifetime requirements and raw bytes.
+  Optional pinned Serde validates headers and cardinality without decoding numerical
+  values. Full-width endpoints use decimal strings; signed zero is preserved.
+  Full-width integer axis origins also use decimal strings. Source pointer widths are recorded and a changed host width requires explicit
+  conversion. Scalar/Tensor/Vector/Matrix definition restoration is supported;
+  retained transition checkpoints remain unfinished.
 - A heterogeneous mathematical DAG for explicit conversions and real/complex
   component-width relationships. The original addition compiler remains the
-  specialized path for existing addition-only definitions.
+  specialized path for existing addition-only definitions. Independent numerical
+  groups retain that path even beside an unrelated CPU-only primitive; connected
+  groups needing such a primitive conservatively execute on CPU.
 - Dense CPU subtraction/multiplication/division and domain-admitted unary,
   rounding and logical operations. Named-axis broadcasting, permutations and
   permuted views, selected-axis sums, tensor products/contractions/batched
@@ -46,7 +57,10 @@ The current work adds:
   Schur factors; solves/least squares and factor extraction. General complex
   eigenpairs use explicit Complex embedding and report defective/unresolved
   complete eigenspaces. Public APIs contain no nalgebra types. Numerical rank
-  is optional when an algorithm does not estimate it.
+  is optional when an algorithm does not estimate it. Direct square/positive-definite
+  solves, SVD minimum-norm least squares and checked forward/back substitution now
+  share this contract. Scaled residual norms avoid spurious zero checks near
+  underflow; unrepresentable diagnostics produce a specific accuracy error.
 
 - Explicit `UpdatePlan::ordered()` and `UpdatePlan::simultaneous()` attach to
   `ObjectCollection::with_transition`. Initial and future values bind together;
@@ -59,6 +73,10 @@ The current work adds:
   The generic transition contract lives in `execution`; future formulations can
   build on it without introducing upward dependencies into scalar or tensor.
   `retained.rs` and `destinations.rs` contain independent consumer checks.
+
+The entrywise tensor names are `hadamard_product` and `entrywise_division`;
+`tensor_product` denotes the full mathematical tensor product. Earlier draft names
+on this test branch were removed, with no compatibility aliases.
 
 The archived [CPU checkpoint](qualification/algebra/20261201T084357159474Z/report.json)
 records 108 passing CPU/documentation cases, Clippy and dependency/layer checks,
@@ -76,8 +94,8 @@ multiplication kernel. Later source changes require fresh final qualification.
 Checkpoint cleanup reclaimed 3.19 GiB of disposable incremental cache and about
 4.5 GB of test debug sections. Archived sources/results, all 19 frozen baseline
 assets, executable code and dependency archives were preserved. Further work
-includes full result-destination/layout parity, sparse storage, initializer and
-mapping extensions, checkpoint restoration, structures/algorithms,
+includes remaining result-destination/layout parity, sparse storage, further
+mathematical initialization, retained checkpoint restoration, structures/algorithms,
 downstream compatibility, representative performance and the consolidated
 full tutorial. No full-math completion or current universal parity is claimed.
 

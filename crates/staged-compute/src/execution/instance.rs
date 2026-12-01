@@ -85,8 +85,10 @@ impl<T: Value> Instance<T> {
         }
         result
     }
-    /// Derives an independent value through one immediate CPU operation.
-    /// The producer must allocate independent mutable storage and preserve metadata.
+    /// Derives a logical value through one immediate CPU operation.
+    /// The producer must preserve metadata and the owning library's aliasing contract.
+    /// Independently mutable results require independent storage. A shared view must
+    /// stay confined by an owner borrow and cannot escape as another mutable owner.
     pub fn derive<U: Value>(
         &self,
         metadata: U::Metadata,

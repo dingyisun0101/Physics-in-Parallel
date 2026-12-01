@@ -6,6 +6,8 @@ pub(crate) use algebra::product_provider;
 mod conversion;
 mod definition;
 mod destinations;
+mod encoding;
+mod generated;
 mod matrix;
 #[cfg(feature = "algorithms")]
 mod native_product;

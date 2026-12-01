@@ -46,7 +46,7 @@ def main():
               "ignored": sum(int(count[2]) for count in counts),
               "source_sha256": hashes,
               "source_unchanged_during_run": all(digest(ROOT / name) == sha for name, sha in hashes.items()),
-              "scope": "actual f32/f64 mixed GPU addition, selected writes/observations, rejected-write preservation, independent copies, CPU arithmetic and coherent GPU writeback; no GPU multiplication kernel claim"}
+              "scope": "actual f32/f64 mixed GPU addition beside independent CPU-only primitives, selected writes/observations, rejected-write preservation, independent copies, CPU arithmetic, coherent GPU writeback and selected self-describing encoded restoration; no GPU multiplication kernel claim"}
     report["all_passed"] = result.returncode == hardware.returncode == report["failed"] == report["ignored"] == 0 and report["passed"] == 2 and report["source_unchanged_during_run"]
     (evidence / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     print(result.stdout, flush=True)

@@ -1,8 +1,8 @@
+mod hybrid;
 use super::{
     collector::{CapturedObject, ObjectIdentity},
     graph,
     plan::{BindingReport, execution_error},
-    runtime,
     value::{NativeObservation, ObjectMetadata, ResidentValue},
 };
 use crate::{Error, ErrorKind, Result};
@@ -105,32 +105,10 @@ pub(crate) fn prepare_collection(
             identities.push(root.identity.clone());
         }
     }
-    let general = if graph.general.is_some() {
-        Some(super::general::GeneralPlan::compile(&graph)?)
-    } else {
-        None
-    };
-    let mut components = Vec::with_capacity(graph.components.len());
-    for component in &graph.components {
-        if general.is_some() {
-            graph
-                .report
-                .placements
-                .push(context.placement_for(staged_compute::ExecutionProfile::Cpu));
-            continue;
-        }
-        let (load, placement) = runtime::component(component, context)?;
-        components.push((component.slots.clone(), load, placement.target));
-        graph.report.placements.push(placement);
-    }
+    let components = hybrid::loaders(&mut graph, context)?;
     let metadata = graph.metadata.clone();
     let root_count = metadata.len();
     let input = Input::deferred(metadata, move |context| {
-        if let Some(program) = &general {
-            return Ok(ResidentObjects {
-                values: program.initialize(context)?,
-            });
-        }
         let mut roots: Vec<Option<ResidentValue>> = (0..root_count).map(|_| None).collect();
         for (slots, initialize, target) in &components {
             let values = context.on_target(*target, |context| initialize(context))?;

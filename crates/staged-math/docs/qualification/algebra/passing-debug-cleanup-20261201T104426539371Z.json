@@ -1,0 +1,30 @@
+{
+  "files": [
+    {
+      "path": "target/staged-build/debug/deps/serialization-859a42db87e94443",
+      "bytes_before": 450021600,
+      "bytes_after": 157241088,
+      "text_sha256": "aa147bd4a563e80c0aa44da61b8e0c80afb4051a2587247c4cd7fbb99c7a9ec7"
+    },
+    {
+      "path": "target/staged-build/debug/deps/scalar_deferred-e947351da23226c4",
+      "bytes_before": 427461136,
+      "bytes_after": 151824904,
+      "text_sha256": "ec8a72048acb62a7ffdbf479317c62717ac5b32ebdd8a2a1c0cefeaadf21742d"
+    },
+    {
+      "path": "target/staged-build/debug/deps/host_functions-dea482953b4a8bf6",
+      "bytes_before": 450382192,
+      "bytes_after": 155146608,
+      "text_sha256": "b487ac43cbd43f35ac250377b47eb0bb90f0114341b22ae02b912f9eade164a3"
+    },
+    {
+      "path": "target/staged-build/debug/deps/systems-a6317f957e23caf7",
+      "bytes_before": 453291888,
+      "bytes_after": 162157736,
+      "text_sha256": "3344dc7e1ffb07d86f1b4686bd7e059c2fa58a6e995def17dd67448632b175ef"
+    }
+  ],
+  "bytes_stripped": 1154786480,
+  "scope": "debug sections of previously passing executables only; executable code unchanged; this is not a current full-source qualification"
+}

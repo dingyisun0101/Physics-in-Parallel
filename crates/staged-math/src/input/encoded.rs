@@ -6,6 +6,7 @@ use crate::{
 use std::{marker::PhantomData, sync::Arc};
 
 /// Source byte order; it is a file-format property, not an execution backend.
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ByteOrder {
     /// Least significant source byte first.
@@ -99,7 +100,7 @@ impl<R: EncodedRepresentation> EncodedInput<R> {
         }
     }
     /// Materializes immutable input only inside a launch's source callback.
-    fn decode(&self) -> Result<Vec<R>> {
+    pub(in crate::input) fn decode(&self) -> Result<Vec<R>> {
         let mut values = Vec::new();
         values.try_reserve_exact(self.len()).map_err(|error| {
             Error::new(

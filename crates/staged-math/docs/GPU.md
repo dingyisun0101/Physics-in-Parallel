@@ -16,10 +16,15 @@ accelerator in the environment does not override operation placement.
 ## Preparation and binding
 
 First collect every alias constraint and select each object's numerical
-representation. Then resolve placement independently for each equality component.
+representation. Then resolve placement for independent numerical dependency groups.
+Pure addition groups retain the specialized CPU/CUDA path even when an unrelated
+CPU-only primitive is included. A group needing a CPU primitive currently stays on
+CPU; further partitioning of a connected group remains future work.
 `BindingReport.placements[component]` records target, reason, estimated costs and
-cost provenance. The same component ordinals appear in `ObjectBinding.component`.
-Standalone preparation has one component. A collection can contain GPU real
+cost provenance for each representation component. Several components can share
+one CPU dependency group. The same component ordinals appear in
+`ObjectBinding.component`. Explicit conversions can give a standalone definition
+more than one representation component. A collection can contain GPU real
 objects and CPU integer/Boolean/Complex objects without imposing a global dtype
 or putting the entire collection on CPU.
 

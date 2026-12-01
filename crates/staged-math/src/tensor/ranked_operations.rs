@@ -60,8 +60,8 @@ macro_rules! ranked_operations {
         super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::Domain] D; independent_copy());
         super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::NumericDomain] D; tensor_addition(right:&$object<D> => &$state<D>; &right.tensor));
         super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::NumericDomain] D; tensor_subtraction(right:&$object<D> => &$state<D>; &right.tensor));
-        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::NumericDomain] D; tensor_multiplication(right:&$object<D> => &$state<D>; &right.tensor));
-        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::FieldDomain] D; tensor_division(right:&$object<D> => &$state<D>; &right.tensor));
+        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::NumericDomain] D; hadamard_product(right:&$object<D> => &$state<D>; &right.tensor));
+        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::FieldDomain] D; entrywise_division(right:&$object<D> => &$state<D>; &right.tensor));
         super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::NumericDomain] D; scalar_addition(right:&crate::scalar::Scalar<D> => &crate::scalar::ScalarState<D>; right));
         super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::NumericDomain] D; scalar_multiplication(right:&crate::scalar::Scalar<D> => &crate::scalar::ScalarState<D>; right));
         super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::FieldDomain] D; scalar_division(right:&crate::scalar::Scalar<D> => &crate::scalar::ScalarState<D>; right));

@@ -21,6 +21,13 @@ pub struct ScalarObservation {
     observed: NativeObservation,
 }
 impl ScalarObservation {
+    /// Encodes this independent observation with its exact type, labels and lifetime requirements.
+    pub fn encoded_object(
+        &self,
+        order: crate::input::ByteOrder,
+    ) -> Result<crate::input::EncodedObject> {
+        crate::input::encode_object(&self.observed.values, &self.observed.metadata, order)
+    }
     /// Reports independent host payload size, excluding metadata and resident storage.
     pub fn byte_len(&self) -> usize {
         self.observed.values.byte_len()
@@ -46,9 +53,8 @@ pub struct ScalarState<D: Domain> {
 }
 impl<D: Domain> ScalarState<D> {
     /// Supplies the shared compute value protocol to container scalar actions.
-    #[cfg(feature = "tensor")]
-    pub(crate) fn resident_instance(&self) -> &staged_compute::Instance<ResidentValue> {
-        &self.instance
+    pub(crate) fn instance(&self) -> Result<&staged_compute::Instance<ResidentValue>> {
+        Ok(&self.instance)
     }
     /// Overwrites the scalar after validating its fixed representation and bounds.
     pub fn write_native_value<R: Representation<Domain = D>>(&mut self, value: R) -> Result<()> {
@@ -67,6 +73,13 @@ impl<D: Domain> ScalarState<D> {
     /// Borrows the immutable integer lifetime requirement when present.
     pub fn integer_bounds(&self) -> Option<&super::IntegerBounds> {
         self.metadata.integer_bounds.as_ref()
+    }
+    /// Encodes coherent current values; compute performs any necessary observation/readback.
+    pub fn encoded_object(
+        &self,
+        order: crate::input::ByteOrder,
+    ) -> Result<crate::input::EncodedObject> {
+        self.observe()?.encoded_object(order)
     }
     /// Creates an independent host observation through compute's resource scope.
     pub fn observe(&self) -> Result<ScalarObservation> {

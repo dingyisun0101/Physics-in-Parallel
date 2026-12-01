@@ -161,7 +161,7 @@ binary_method!(
     Tensor,
     TensorUpdate,
     crate::domain::NumericDomain,
-    tensor_multiplication,
+    hadamard_product,
     Multiplication,
     "Multiplies corresponding values; this is not a contraction."
 );
@@ -169,7 +169,7 @@ binary_method!(
     Tensor,
     TensorUpdate,
     crate::domain::FieldDomain,
-    tensor_division,
+    entrywise_division,
     Division,
     "Divides corresponding field values; a zero divisor is an error."
 );
@@ -775,3 +775,25 @@ impl<D: Domain> From<TensorUpdate<D>> for crate::execution::Update {
         }
     }
 }
+
+impl<D: Domain> TensorUpdate<D> {
+    /// Validates a shared update protocol while keeping construction fields inside the tensor layer.
+    pub(in crate::tensor) fn from_assignment(
+        destination: &Tensor<D>,
+        values: Tensor<D>,
+    ) -> Result<Self> {
+        crate::domain::compatible_axes(destination.axes(), values.axes())?;
+        Ok(Self {
+            destination: destination.clone(),
+            values,
+        })
+    }
+}
+use super::TensorState;
+crate::object::host_mappings!(
+    Tensor,
+    TensorState,
+    TensorUpdate,
+    entrywise_mapping,
+    binary_entrywise_mapping
+);

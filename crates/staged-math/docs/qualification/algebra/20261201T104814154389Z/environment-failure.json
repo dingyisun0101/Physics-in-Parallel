@@ -1,0 +1,13 @@
+{
+  "phase": "passing executable debug cleanup",
+  "command": [
+    "strip",
+    "--strip-debug",
+    "target/staged-build/debug/deps/encoded-0f864ed773fb6a66"
+  ],
+  "failure": "No space left on device",
+  "qualification_exit_code": 1,
+  "checks_before_failure": "all recorded commands and tests passed; the overall run was incomplete",
+  "recovery": "removed disposable incremental cache and obsolete duplicate debug test executables; runner now prunes completed test incremental directories",
+  "references": "19 frozen assets verified before the environmental failure; no baseline rebuilt"
+}

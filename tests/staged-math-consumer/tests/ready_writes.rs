@@ -214,7 +214,7 @@ fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
     );
     (&mut left)
         .write_result_to(ThisObject)
-        .tensor_multiplication(&right)
+        .hadamard_product(&right)
         .unwrap();
     assert_eq!(
         left.observe().unwrap().native_values::<f32>().unwrap(),
@@ -237,7 +237,7 @@ fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
     assert_eq!(
         (&left)
             .write_result_to(&mut destination)
-            .tensor_multiplication(&right)
+            .hadamard_product(&right)
             .err()
             .unwrap()
             .kind(),

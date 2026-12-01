@@ -634,3 +634,24 @@ impl<D: crate::domain::FieldDomain>
         ))
     }
 }
+
+impl<D: Domain> ScalarUpdate<D> {
+    /// Constructs a same-domain assignment without exposing a second mutable state owner.
+    pub(in crate::scalar) fn from_assignment(
+        destination: &Scalar<D>,
+        values: Scalar<D>,
+    ) -> Result<Self> {
+        Ok(Self {
+            destination: destination.clone(),
+            values,
+        })
+    }
+}
+use crate::scalar::ScalarState;
+crate::object::host_mappings!(
+    Scalar,
+    ScalarState,
+    ScalarUpdate,
+    function_application,
+    binary_function_application
+);

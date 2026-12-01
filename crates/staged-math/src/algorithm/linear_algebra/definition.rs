@@ -9,53 +9,57 @@ use crate::{
 pub use backend::FactorSummary;
 use std::{marker::PhantomData, sync::Arc};
 mod sealed {
-    pub trait Algorithm {
-        const METHOD: u8;
+    pub(crate) trait Algorithm {
+        const METHOD: super::Method;
     }
     pub trait SystemSolver {}
     pub trait LeastSquares {}
 }
 /// Closed choice of a qualified mathematical decomposition; users never name a backend type.
+#[allow(
+    private_bounds,
+    reason = "decomposition selection is a closed internal protocol"
+)]
 pub trait FactorizationAlgorithm: sealed::Algorithm + Copy + Send + Sync + 'static {}
 /// Algorithms admitting an exact square-system solve with singular-system errors.
 pub trait LinearSystemSolver: FactorizationAlgorithm + sealed::SystemSolver {}
 /// Algorithms admitting least-squares solutions under their documented rank contract.
 pub trait LeastSquaresSolver: FactorizationAlgorithm + sealed::LeastSquares {}
 macro_rules! algorithm {
-    ($name:ident,$method:literal,$doc:literal) => {
+    ($name:ident,$method:ident,$doc:literal) => {
         #[doc=$doc]
         #[derive(Clone, Copy, Debug)]
         pub struct $name;
         impl sealed::Algorithm for $name {
-            const METHOD: u8 = $method;
+            const METHOD: Method = Method::$method;
         }
         impl FactorizationAlgorithm for $name {}
     };
 }
-algorithm!(PivotedLu, 0, "Full row and column pivoting: P A Q = L U.");
+algorithm!(PivotedLu, Lu, "Full row and column pivoting: P A Q = L U.");
 algorithm!(
     HouseholderQr,
-    1,
+    Qr,
     "Column-pivoted thin Householder QR: A P = Q R."
 );
 algorithm!(
     CholeskyFactorization,
-    2,
+    Cholesky,
     "Positive-definite Hermitian factorization: A = L L adjoint."
 );
 algorithm!(
     SingularValueDecomposition,
-    3,
+    Svd,
     "Thin SVD: A = U diag(sigma) V adjoint, singular values descending."
 );
 algorithm!(
     HermitianEigendecomposition,
-    4,
+    HermitianEigen,
     "Hermitian eigenvectors and real eigenvalues; eigenvalues have backend-defined order."
 );
 algorithm!(
     SchurDecomposition,
-    5,
+    Schur,
     "Unitary Schur decomposition; real input produces a real quasi-triangular form."
 );
 impl sealed::SystemSolver for PivotedLu {}
@@ -67,16 +71,7 @@ impl LeastSquaresSolver for HouseholderQr {}
 impl sealed::LeastSquares for SingularValueDecomposition {}
 impl LeastSquaresSolver for SingularValueDecomposition {}
 fn method<A: FactorizationAlgorithm>() -> Method {
-    match A::METHOD {
-        0 => Method::Lu,
-        1 => Method::Qr,
-        2 => Method::Cholesky,
-        3 => Method::Svd,
-        4 => Method::HermitianEigen,
-        5 => Method::Schur,
-        6 => Method::Eigen,
-        _ => unreachable!("closed algorithm registry"),
-    }
+    A::METHOD
 }
 /// Deferred decomposition: source values are not filled until initialization.
 #[derive(Clone)]
@@ -759,7 +754,7 @@ impl<D: FieldDomain, A: LeastSquaresSolver> ResultWriter<&Factorization<D, A>, N
 
 algorithm!(
     GeneralEigendecomposition,
-    6,
+    Eigen,
     "General complex eigenpairs from Schur form; defective eigenspaces report an error."
 );
 impl<D: FieldDomain>

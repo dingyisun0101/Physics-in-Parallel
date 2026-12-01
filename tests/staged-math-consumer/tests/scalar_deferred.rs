@@ -95,3 +95,43 @@ fn scalar_integer_bounds_and_typed_inputs_use_the_same_rules_as_containers() {
         assert_eq!(context.resident_bytes(), before);
     }
 }
+
+/// Custom scalar initialization and function application stay independent of tensors.
+#[test]
+fn custom_scalar_callbacks_and_retained_steps_do_not_require_the_tensor_feature() {
+    use staged_math::{
+        ThisObject,
+        execution::{ObjectCollection, UpdatePlan},
+        scalar::ScalarValue,
+    };
+    let context = ExecutionContext::cpu().unwrap();
+    let mut scalar =
+        Scalar::<Real>::from_initializer(initialization::generated_native(|indices| {
+            assert!(indices.is_empty());
+            ScalarValue::try_from_native(2_f32)
+        }))
+        .unwrap();
+    let update = (&mut scalar)
+        .write_result_to(ThisObject)
+        .function_application::<f32>(|value| {
+            (&value)
+                .write_result_to(NewObject)
+                .scalar_multiplication(&value)
+        })
+        .unwrap();
+    let mut state = ObjectCollection::new()
+        .include(&scalar)
+        .with_transition(UpdatePlan::ordered().include(update))
+        .initialize(&context)
+        .unwrap();
+    state.execute().unwrap();
+    state.execute().unwrap();
+    assert_eq!(
+        state
+            .observe(&scalar)
+            .unwrap()
+            .native_value::<f32>()
+            .unwrap(),
+        16.
+    );
+}

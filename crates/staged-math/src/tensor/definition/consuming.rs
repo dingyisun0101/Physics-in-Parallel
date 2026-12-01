@@ -30,7 +30,7 @@ impl<D: crate::domain::NumericDomain> crate::ResultWriter<Tensor<D>, crate::NewO
 }
 impl<D: crate::domain::NumericDomain> crate::ResultWriter<Tensor<D>, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
-    pub fn tensor_multiplication(
+    pub fn hadamard_product(
         self,
         right: &Tensor<D>,
     ) -> std::result::Result<Tensor<D>, Box<crate::OperationFailure<Tensor<D>>>> {
@@ -38,13 +38,13 @@ impl<D: crate::domain::NumericDomain> crate::ResultWriter<Tensor<D>, crate::NewO
             source: &self.source,
             destination: crate::NewObject,
         }
-        .tensor_multiplication(right)
+        .hadamard_product(right)
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
 impl<D: crate::domain::FieldDomain> crate::ResultWriter<Tensor<D>, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
-    pub fn tensor_division(
+    pub fn entrywise_division(
         self,
         right: &Tensor<D>,
     ) -> std::result::Result<Tensor<D>, Box<crate::OperationFailure<Tensor<D>>>> {
@@ -52,7 +52,7 @@ impl<D: crate::domain::FieldDomain> crate::ResultWriter<Tensor<D>, crate::NewObj
             source: &self.source,
             destination: crate::NewObject,
         }
-        .tensor_division(right)
+        .entrywise_division(right)
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }

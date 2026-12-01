@@ -214,7 +214,7 @@ impl<D: Domain> TensorState<D> {
         operation: crate::object::BinaryArithmetic,
     ) -> Result<Self> {
         let source = self.instance()?;
-        let right = right.resident_instance();
+        let right = right.instance()?;
         Ok(Self::from_instance(crate::preparation::ready_binary(
             &source,
             &self.metadata,

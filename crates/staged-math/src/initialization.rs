@@ -1,5 +1,7 @@
 //! Mathematical recipes; constructing them never allocates numerical buffers.
 mod custom;
+mod generated;
+pub use generated::{GeneratedNative, generated_native};
 mod recipe;
 pub use custom::InitializerRecipe;
 mod source;

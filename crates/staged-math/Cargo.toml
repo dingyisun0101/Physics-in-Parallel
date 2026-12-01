@@ -11,11 +11,13 @@ publish = false
 default = []
 deferred = ["dep:staged-compute", "num-complex/std"]
 tensor = ["deferred"]
+serde = ["deferred", "dep:serde"]
 cpu = ["deferred", "staged-compute/cpu"]
 algorithms = ["tensor", "dep:nalgebra"]
 cuda = ["cpu", "staged-compute/cuda", "dep:cubecl", "cubecl/cuda"]
 
 [dependencies]
+serde = { version = "=1.0.229", features = ["derive", "rc"], optional = true }
 staged-compute = { path = "../staged-compute", optional = true }
 nalgebra = { version = "=0.35.0", default-features = false, features = ["std"], optional = true }
 num-complex = { version = "0.4.6", default-features = false }

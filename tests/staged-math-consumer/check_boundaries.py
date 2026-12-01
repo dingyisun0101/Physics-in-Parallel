@@ -72,7 +72,10 @@ def main():
     algorithms = dependency_names("algorithms")
     assert "nalgebra" in algorithms and "staged-compute" in algorithms
     assert not {"cubecl", "cubecl-cpu", "rayon", "serde"} & set(algorithms), algorithms
-    print(json.dumps({"algorithm_definition_dependencies": algorithms, "scalar_dependencies": scalar,
+    encoded = dependency_names("serde")
+    assert "serde" in encoded and "staged-compute" in encoded
+    assert not {"cubecl", "cubecl-cpu", "rayon", "nalgebra"} & set(encoded), encoded
+    print(json.dumps({"encoded_source_dependencies": encoded, "algorithm_definition_dependencies": algorithms, "scalar_dependencies": scalar,
                       "deferred_scalar_dependencies": deferred,
                       "tensor_definition_dependencies": tensor,
                       "checked_layer_files": source_boundaries(),

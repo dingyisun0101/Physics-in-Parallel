@@ -23,7 +23,7 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
     .unwrap();
     let product = (&source)
         .write_result_to(NewObject)
-        .tensor_multiplication(&source)
+        .hadamard_product(&source)
         .unwrap();
     assert_eq!(
         product

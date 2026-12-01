@@ -1,3 +1,5 @@
+#[cfg(feature = "serde")]
+mod serialization;
 use super::IntegerArithmetic;
 use crate::{Error, ErrorKind, Result};
 use std::{any::Any, ops::RangeInclusive};
@@ -5,6 +7,14 @@ use std::{any::Any, ops::RangeInclusive};
 /// Inclusive requirements for an integer object's entire numerical lifetime.
 /// Initial values alone are not a lifetime bound; every subsequent write must
 /// preserve this requirement or fail, without changing the bound representation.
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(
+    feature = "serde",
+    serde(
+        try_from = "serialization::BoundsWire",
+        into = "serialization::BoundsWire"
+    )
+)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct IntegerBounds {
     /// Exact endpoint, including integers above i128::MAX.

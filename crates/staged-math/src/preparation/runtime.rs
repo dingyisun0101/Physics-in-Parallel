@@ -52,16 +52,55 @@ impl DenseStorage {
             }),
         })
     }
+    /// Adopts a custom typed fill through one closed-registry dispatch, without copying values.
+    /// The caller publishes only values validated under the finite scalar contract.
+    pub(crate) fn generated<R: crate::scalar::Representation>(
+        context: &KernelContext<'_>,
+        axes: &[crate::domain::Axis],
+        fill: impl FnOnce(&mut Vec<R>) -> staged_compute::Result<()>,
+    ) -> staged_compute::Result<Self> {
+        let layout = Arc::new(Layout::dense(axes));
+        let owner = allocate(context, layout.len(), fill)?;
+        let erased: Box<dyn std::any::Any> = Box::new(owner);
+        macro_rules! dispatch { ($($kind:ty),*) => {$(if std::any::TypeId::of::<R>() == std::any::TypeId::of::<$kind>() {
+            let owner = *erased.downcast::<Arc<HostAllocation<RwLock<Vec<$kind>>>>>().map_err(|_| staged_compute::Error::new(Phase::Execution,"native fill registry mismatch"))?;
+            return Ok(Self { payload: Box::new(NativeValue::<$kind> { owner,layout,bounds: None }) });
+        })*}; }
+        dispatch!(
+            i8,
+            i16,
+            i32,
+            i64,
+            i128,
+            isize,
+            u8,
+            u16,
+            u32,
+            u64,
+            u128,
+            usize,
+            f32,
+            f64,
+            ComplexValue<f32>,
+            ComplexValue<f64>,
+            bool
+        );
+        Err(staged_compute::Error::new(
+            Phase::Execution,
+            "unregistered native fill representation",
+        ))
+    }
     /// Obtains a typed CPU borrow or coherent temporary readback outside loops.
-    pub(crate) fn read<R: Element>(
+    pub(crate) fn read<R: crate::scalar::Representation>(
         &self,
         context: &KernelContext<'_>,
     ) -> staged_compute::Result<ReadValues<'_, R>> {
-        let any: &dyn std::any::Any = self.payload.as_ref();
-        if let Some(native) = any.downcast_ref::<NativeValue<R>>() {
+        if let Some((owner, layout)) = self.payload.native_read()
+            && let Some(owner) = owner.downcast_ref::<Arc<HostAllocation<RwLock<Vec<R>>>>>()
+        {
             return Ok(ReadValues {
-                data: ReadData::Borrowed(read_values(context, &native.owner)?),
-                layout: Some(&native.layout),
+                data: ReadData::Borrowed(read_values(context, owner)?),
+                layout: Some(layout),
             });
         }
         #[cfg(feature = "cpu")]
@@ -245,6 +284,10 @@ impl DenseStorage {
 
 /// Erases only the container owner, never an individual numerical value.
 pub(super) trait Payload: std::any::Any + Send + Sync {
+    /// Optional typed native access at the object boundary; GPU data remains managed.
+    fn native_read(&self) -> Option<(&dyn std::any::Any, &Layout)> {
+        None
+    }
     /// Preserves allocation identity without exposing a second public mutable owner.
     fn alias(&self) -> Box<dyn Payload>;
     /// Logical cardinality for transient readback admission, independent of owner size.
@@ -292,6 +335,9 @@ impl<R: Element> Payload for NativeValue<R>
 where
     R::Bounds: Send + Sync,
 {
+    fn native_read(&self) -> Option<(&dyn std::any::Any, &Layout)> {
+        Some((&self.owner, &self.layout))
+    }
     fn alias(&self) -> Box<dyn Payload> {
         Box::new(Self {
             owner: Arc::clone(&self.owner),
@@ -535,32 +581,33 @@ where
                 values: source,
                 facts,
             } => {
-                let source = source.get().map_err(numerical_error)?;
-                // The source is immutable and R/policy are fixed for this plan.
-                // Cache facts, never a mutable resident allocation or resource lease.
-                let bounds = facts
-                    .get_or_init(|| {
-                        let mut bounds: Option<R::Bounds> = None;
-                        for (entry, value) in source.iter().enumerate() {
-                            value.validate().map_err(|error| {
-                                at_entry::<R>(
-                                    error,
-                                    instruction.object,
-                                    "native initialization",
-                                    entry,
-                                    &instruction.axes,
-                                )
-                            })?;
-                            match &mut bounds {
-                                Some(bounds) => R::include(bounds, *value),
-                                None => bounds = Some(R::singleton(*value)),
-                            }
-                        }
-                        Ok(bounds)
-                    })
-                    .clone()
-                    .map_err(numerical_error)?;
+                let mut bounds = None;
                 let owner = allocate(context, length, |output| {
+                    let source = source.get().map_err(numerical_error)?;
+                    // The source is immutable and R/policy are fixed for this plan.
+                    // Cache facts, never a mutable resident allocation or resource lease.
+                    bounds = facts
+                        .get_or_init(|| {
+                            let mut bounds: Option<R::Bounds> = None;
+                            for (entry, value) in source.iter().enumerate() {
+                                value.validate().map_err(|error| {
+                                    at_entry::<R>(
+                                        error,
+                                        instruction.object,
+                                        "native initialization",
+                                        entry,
+                                        &instruction.axes,
+                                    )
+                                })?;
+                                match &mut bounds {
+                                    Some(bounds) => R::include(bounds, *value),
+                                    None => bounds = Some(R::singleton(*value)),
+                                }
+                            }
+                            Ok(bounds)
+                        })
+                        .clone()
+                        .map_err(numerical_error)?;
                     output.extend_from_slice(source);
                     Ok(())
                 })?;
@@ -885,7 +932,7 @@ pub(super) fn read_values<'a, R>(
 }
 
 /// A CPU kernel sees concrete slices and a prepared address mapping.
-pub(crate) struct ReadValues<'a, R: Element> {
+pub(crate) struct ReadValues<'a, R: crate::scalar::Representation> {
     data: ReadData<'a, R>,
     layout: Option<&'a Layout>,
 }
@@ -897,7 +944,7 @@ enum ReadData<'a, R> {
         _reservation: HostAllocation<()>,
     },
 }
-impl<R: Element> ReadValues<'_, R> {
+impl<R: crate::scalar::Representation> ReadValues<'_, R> {
     /// Logical element count, independent of a larger aliased allocation.
     pub(crate) fn len(&self) -> usize {
         self.layout.map_or(self.values().len(), Layout::len)

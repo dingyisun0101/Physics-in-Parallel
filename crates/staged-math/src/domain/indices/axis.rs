@@ -24,6 +24,14 @@ macro_rules! index_from {
 index_from!(i8, i16, i32, i64, i128, u8, u16, u32, u64);
 
 /// Logical labels in their declared order, independently of physical layout.
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(
+    feature = "serde",
+    serde(
+        try_from = "super::serialization::IndexSetWire",
+        into = "super::serialization::IndexSetWire"
+    )
+)]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum IndexSet {
     /// A consecutive inclusive integer domain, or an explicit empty domain.
@@ -38,6 +46,33 @@ pub enum IndexSet {
 }
 
 impl IndexSet {
+    /// Validates mathematical labels independently of an axis name or storage layout.
+    pub(crate) fn validate(&self) -> Result<()> {
+        match self {
+            IndexSet::Integers { first, length } if *length > 0 => {
+                first.checked_add((*length - 1) as i128).ok_or_else(|| {
+                    Error::new(
+                        ErrorKind::Indices,
+                        "axis labels exceed the supported integer range",
+                    )
+                })?;
+            }
+            IndexSet::Labels(labels) => {
+                let mut seen = std::collections::HashSet::new();
+                if labels
+                    .iter()
+                    .any(|label| label.is_empty() || !seen.insert(label.as_ref()))
+                {
+                    return Err(Error::new(
+                        ErrorKind::Indices,
+                        "component labels must be nonempty and unique",
+                    ));
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
     /// Returns cardinality rather than a maximum logical index.
     pub fn len(&self) -> usize {
         match self {
@@ -48,6 +83,22 @@ impl IndexSet {
     /// Reports an explicitly empty mathematical domain.
     pub fn is_empty(&self) -> bool {
         self.len() == 0
+    }
+    /// Recovers an existing mathematical label from a private, checked ordinal.
+    pub(crate) fn at_position(&self, position: usize) -> Result<Index> {
+        if position >= self.len() {
+            return Err(Error::new(
+                ErrorKind::Indices,
+                "internal ordinal is outside the declared index set",
+            ));
+        }
+        match self {
+            Self::Integers { first, .. } => first
+                .checked_add(position as i128)
+                .map(Index::Integer)
+                .ok_or_else(|| Error::new(ErrorKind::Indices, "integer label overflow")),
+            Self::Labels(labels) => Ok(Index::Label(Arc::clone(&labels[position]))),
+        }
     }
     /// Converts an externally supplied logical label to a checked internal position.
     #[cfg(feature = "tensor")]
@@ -73,6 +124,14 @@ impl IndexSet {
 }
 
 /// One named mathematical index slot, independent of storage stride.
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(
+    feature = "serde",
+    serde(
+        try_from = "super::serialization::AxisWire",
+        into = "super::serialization::AxisWire"
+    )
+)]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Axis {
     /// Locally unique selection name; not a physical space identifier.
@@ -130,16 +189,6 @@ impl Axis {
             .into_iter()
             .map(|label| Arc::from(label.as_ref()))
             .collect();
-        let mut seen = std::collections::HashSet::new();
-        if labels
-            .iter()
-            .any(|label| label.is_empty() || !seen.insert(Arc::clone(label)))
-        {
-            return Err(Error::new(
-                ErrorKind::Indices,
-                "component labels must be nonempty and unique",
-            ));
-        }
         Self::new(name, IndexSet::Labels(labels.into()))
     }
     /// Validates a locally named logical index slot.
@@ -147,6 +196,7 @@ impl Axis {
         if name.is_empty() {
             return Err(Error::new(ErrorKind::Indices, "axis name must be nonempty"));
         }
+        indices.validate()?;
         Ok(Self {
             name: Arc::from(name),
             indices,

@@ -1,4 +1,5 @@
 //! Optional native dense linear algebra; backend types never cross this module.
+mod triangular;
 use crate::preparation::{
     KernelElement as Element, kernel_failure as failure,
     runtime::DenseStorage,
@@ -13,6 +14,7 @@ use nalgebra::{
     linalg::{Cholesky, ColPivQR, FullPivLU, SVD, Schur, SymmetricEigen},
 };
 use staged_compute::{HostAllocation, KernelContext, Value};
+pub(super) use triangular::TriangularSolve;
 /// One algorithm selected at definition construction, independently of scalar width.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Method {
@@ -166,6 +168,44 @@ fn matrix<R: Field>(
     Ok(DMatrix::from_fn(rows, columns, |row, column| {
         source.get(row * columns + column)
     }))
+}
+/// Scaled sum of squares keeps residual checks meaningful near native underflow.
+fn scaled_norm<R: Field>(values: impl Iterator<Item = R>) -> Result<R::RealField> {
+    let zero = R::dimension(0);
+    let one = R::dimension(1);
+    let mut scale = zero.clone();
+    let mut squares = one.clone();
+    for value in values {
+        let magnitude = value.modulus();
+        if !magnitude.is_finite() {
+            return Err(Error::new(
+                ErrorKind::Inexact,
+                "matrix magnitude is not representable for the residual check",
+            ));
+        }
+        if magnitude != zero {
+            if magnitude > scale {
+                let ratio = scale / magnitude.clone();
+                squares = one.clone() + squares * ratio.clone() * ratio;
+                scale = magnitude;
+            } else {
+                let ratio = magnitude / scale.clone();
+                squares += ratio.clone() * ratio;
+            }
+        }
+    }
+    let norm = if scale == zero {
+        zero
+    } else {
+        scale * squares.sqrt()
+    };
+    if !norm.is_finite() {
+        return Err(Error::new(
+            ErrorKind::Inexact,
+            "matrix norm is not representable for the residual check",
+        ));
+    }
+    Ok(norm)
 }
 fn finite<R: Field>(matrix: &DMatrix<R>, operation: &str) -> Result<()> {
     for value in matrix.as_slice() {
@@ -410,7 +450,7 @@ where
                             )));
                         }
                         y /= R::from_real(largest);
-                        let norm = y.norm();
+                        let norm = scaled_norm(y.iter().copied()).map_err(failure)?;
                         y /= R::from_real(norm);
                         let vector = &q * y;
                         vectors.set_column(column, &vector);
@@ -419,11 +459,13 @@ where
                     finite(&values, "general eigenvalues").map_err(failure)?;
                     let residual =
                         &original * &vectors - &vectors * DMatrix::from_diagonal(&values.column(0));
-                    let scale = original.norm() * vectors.norm();
+                    let scale = scaled_norm(original.iter().copied()).map_err(failure)?
+                        * scaled_norm(vectors.iter().copied()).map_err(failure)?;
+                    let residual_norm = scaled_norm(residual.iter().copied()).map_err(failure)?;
                     let tolerance = relative * R::dimension(64);
                     if !scale.is_finite()
-                        || !residual.norm().is_finite()
-                        || residual.norm() > scale * tolerance
+                        || !residual_norm.is_finite()
+                        || residual_norm > scale * tolerance
                     {
                         return Err(failure(Error::new(
                             ErrorKind::Inexact,
@@ -650,18 +692,21 @@ where
             residual
         };
         finite(&checked, "least-squares stationarity").map_err(failure)?;
-        let scale = data.original.norm() * result.norm() + b.norm();
+        let operator_norm = scaled_norm(data.original.iter().copied()).map_err(failure)?;
+        let scale = operator_norm * scaled_norm(result.iter().copied()).map_err(failure)?
+            + scaled_norm(b.iter().copied()).map_err(failure)?;
+        let residual_norm = scaled_norm(checked.iter().copied()).map_err(failure)?;
         let tolerance = R::epsilon()
             * R::dimension(data.original.nrows().max(data.original.ncols()))
             * R::dimension(64);
         let denominator = if least_squares {
-            scale * data.original.norm()
+            scale * operator_norm
         } else {
             scale
         };
         if !denominator.is_finite()
-            || !checked.norm().is_finite()
-            || checked.norm() > tolerance * denominator
+            || !residual_norm.is_finite()
+            || residual_norm > tolerance * denominator
         {
             return Err(failure(Error::new(
                 ErrorKind::Inexact,

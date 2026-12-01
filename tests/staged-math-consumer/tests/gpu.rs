@@ -65,15 +65,21 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
             let count = integer!(7)
                 .with_integer_bounds(IntegerBounds::inclusive(0..=100).unwrap())
                 .unwrap();
+            let independent_product = (&real!(2.0))
+                .write_result_to(NewObject)
+                .scalar_multiplication(&real!(3.0))
+                .unwrap();
             let definitions = ObjectCollection::new()
                 .include(&calculated_entry)
                 .include(&initial_entry)
-                .include(&count);
+                .include(&count)
+                .include(&independent_product);
             let prepared = definitions.prepare(&context).unwrap();
             let report = prepared.binding_report();
-            assert_eq!(report.placements.len(), 2);
+            assert_eq!(report.placements.len(), 3);
             assert_eq!(report.placements[0].target, ExecutionTarget::Gpu);
             assert_eq!(report.placements[1].target, ExecutionTarget::Cpu);
+            assert_eq!(report.placements[2].target, ExecutionTarget::Cpu);
             assert_eq!(
                 prepared.representation_of(&calculated_entry).unwrap(),
                 std::any::type_name::<$kind>()
@@ -86,7 +92,18 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
                 context.report().gpu_resident_bytes,
                 4 * 8_388_608 * size_of::<$kind>()
             );
-            assert_eq!(context.report().cpu_resident_bytes, 2);
+            assert_eq!(
+                context.report().cpu_resident_bytes,
+                2 * (size_of::<u8>() + size_of::<f32>())
+            );
+            assert_eq!(
+                first_state
+                    .observe(&independent_product)
+                    .unwrap()
+                    .native_value::<f32>()
+                    .unwrap(),
+                6.0
+            );
             let before = context.report().transfers.download_bytes;
             assert_eq!(
                 first_state
@@ -252,7 +269,7 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
             let source = state.try_clone().unwrap();
             (&mut state)
                 .write_result_to(ThisObject)
-                .tensor_multiplication(&source)
+                .hadamard_product(&source)
                 .unwrap();
             assert_eq!(
                 state
@@ -274,7 +291,34 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                     .unwrap(),
                 &[3 as $native, 4 as $native]
             );
-            drop((state, source));
+            let encoded = state
+                .view(
+                    Selection::new()
+                        .fix_index("row", 1)
+                        .unwrap()
+                        .select_range("column", 2..=3)
+                        .unwrap(),
+                )
+                .unwrap()
+                .observe()
+                .unwrap()
+                .encoded_object(staged_math::input::ByteOrder::BigEndian)
+                .unwrap();
+            let restored = encoded
+                .tensor_definition::<Real>()
+                .unwrap()
+                .initialize(&context)
+                .unwrap();
+            assert_eq!(restored.axes(), encoded.axes());
+            assert_eq!(
+                restored
+                    .observe()
+                    .unwrap()
+                    .native_values::<$native>()
+                    .unwrap(),
+                &[9 as $native, 16 as $native]
+            );
+            drop((state, source, restored));
             assert_eq!(context.resident_bytes(), 0);
         }};
     }

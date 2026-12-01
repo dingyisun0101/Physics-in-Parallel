@@ -191,60 +191,60 @@ impl<D: crate::domain::NumericDomain> ResultWriter<&TensorState<D>, &mut TensorS
 
 impl<D: crate::domain::NumericDomain> ResultWriter<&TensorState<D>, NewObject> {
     /// Executes checked tensor multiplication into an independent fixed-binding owner.
-    pub fn tensor_multiplication(self, right: &TensorState<D>) -> Result<TensorState<D>> {
+    pub fn hadamard_product(self, right: &TensorState<D>) -> Result<TensorState<D>> {
         self.source
             .binary_operation(right, BinaryArithmetic::Multiplication)
     }
 }
 impl<D: crate::domain::NumericDomain> ResultWriter<&mut TensorState<D>, ThisObject> {
     /// Executes tensor multiplication in place; host numerical failures preserve the source.
-    pub fn tensor_multiplication(self, right: &TensorState<D>) -> Result<()> {
+    pub fn hadamard_product(self, right: &TensorState<D>) -> Result<()> {
         let result = ResultWriter {
             source: &*self.source,
             destination: NewObject,
         }
-        .tensor_multiplication(right)?;
+        .hadamard_product(right)?;
         self.source.assign_result(&result)
     }
 }
 impl<D: crate::domain::NumericDomain> ResultWriter<&TensorState<D>, &mut TensorState<D>> {
     /// Executes tensor multiplication into a compatible supplied destination without rebinding it.
-    pub fn tensor_multiplication(self, right: &TensorState<D>) -> Result<()> {
+    pub fn hadamard_product(self, right: &TensorState<D>) -> Result<()> {
         let result = ResultWriter {
             source: self.source,
             destination: NewObject,
         }
-        .tensor_multiplication(right)?;
+        .hadamard_product(right)?;
         self.destination.assign_result(&result)
     }
 }
 
 impl<D: crate::domain::FieldDomain> ResultWriter<&TensorState<D>, NewObject> {
     /// Executes checked tensor division into an independent fixed-binding owner.
-    pub fn tensor_division(self, right: &TensorState<D>) -> Result<TensorState<D>> {
+    pub fn entrywise_division(self, right: &TensorState<D>) -> Result<TensorState<D>> {
         self.source
             .binary_operation(right, BinaryArithmetic::Division)
     }
 }
 impl<D: crate::domain::FieldDomain> ResultWriter<&mut TensorState<D>, ThisObject> {
     /// Executes tensor division in place; host numerical failures preserve the source.
-    pub fn tensor_division(self, right: &TensorState<D>) -> Result<()> {
+    pub fn entrywise_division(self, right: &TensorState<D>) -> Result<()> {
         let result = ResultWriter {
             source: &*self.source,
             destination: NewObject,
         }
-        .tensor_division(right)?;
+        .entrywise_division(right)?;
         self.source.assign_result(&result)
     }
 }
 impl<D: crate::domain::FieldDomain> ResultWriter<&TensorState<D>, &mut TensorState<D>> {
     /// Executes tensor division into a compatible supplied destination without rebinding it.
-    pub fn tensor_division(self, right: &TensorState<D>) -> Result<()> {
+    pub fn entrywise_division(self, right: &TensorState<D>) -> Result<()> {
         let result = ResultWriter {
             source: self.source,
             destination: NewObject,
         }
-        .tensor_division(right)?;
+        .entrywise_division(right)?;
         self.destination.assign_result(&result)
     }
 }

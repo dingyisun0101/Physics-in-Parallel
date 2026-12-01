@@ -6,6 +6,7 @@ publish = false
 
 [features]
 default = []
+serde = ["cpu", "staged-math/serde", "dep:serde_json"]
 deferred = ["staged-math/deferred"]
 scalar-cpu = ["deferred", "staged-math/cpu"]
 tensor = ["staged-math/tensor"]
@@ -16,6 +17,7 @@ performance = ["dep:physics_in_parallel"]
 native-crates = ["performance", "cpu", "dep:ndarray", "dep:nalgebra"]
 
 [dependencies]
+serde_json = { version = "=1.0.154", features = ["float_roundtrip"], optional = true }
 staged-math = { path = "../../crates/staged-math" }
 physics_in_parallel = { path = "../..", optional = true }
 ndarray = { version = "=0.17.2", default-features = false, features = ["std"], optional = true }

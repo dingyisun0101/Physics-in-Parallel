@@ -1,0 +1,7 @@
+{
+  "path": "target/staged-build/debug/incremental",
+  "files_removed": 2169,
+  "logical_bytes_removed": 1104955906,
+  "filesystem_bytes_reclaimed": 983789568,
+  "preserved": "all sources, references, evidence, dependency archives and executable code"
+}
