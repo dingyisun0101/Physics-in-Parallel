@@ -46,7 +46,7 @@ impl<D: Domain> ScalarState<D> {
         )?))
     }
     /// Commits only after all numerical work and fixed destination checks succeed.
-    pub(in crate::scalar) fn assign_result(&mut self, result: &Self) -> Result<()> {
+    pub(crate) fn assign_result(&mut self, result: &Self) -> Result<()> {
         let source = &result.instance;
         crate::preparation::ready_assign(
             &mut self.instance,

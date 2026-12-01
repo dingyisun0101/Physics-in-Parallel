@@ -1,6 +1,7 @@
 //! Mathematical index sets, immutable definitions and explicit access views.
 #![doc = include_str!("../docs/TENSOR-PROOFS.md")]
 #![doc = include_str!("../docs/CONTAINER-PROOFS.md")]
+mod access;
 mod algebra;
 pub(crate) use algebra::product_provider;
 mod conversion;
@@ -17,6 +18,8 @@ mod ranked;
 mod ranked_operations;
 mod ready_algebra;
 mod ready_products;
+mod reindex;
+mod result_destinations;
 mod state;
 mod vector;
 pub use crate::domain::{Axis, Index, IndexSet, Selection};

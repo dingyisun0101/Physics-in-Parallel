@@ -1,0 +1,258 @@
+#![cfg(feature = "cpu")]
+use staged_math::{
+    ErrorKind, NewObject, ThisObject, WriteResultTo,
+    domain::{Integer, Real},
+    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    initialization, input,
+    scalar::IntegerBounds,
+    tensor::{Axis, Index, Matrix, Tensor, Vector},
+};
+
+#[test]
+fn explicit_axis_renaming_admits_gram_products_without_implicit_alignment() {
+    let context = ExecutionContext::cpu().unwrap();
+    let matrix = Matrix::from_initializer(
+        Axis::with_integer_indices("sample", -1..=0).unwrap(),
+        Axis::with_labels("component", ["x", "y"]).unwrap(),
+        input::native_values(vec![1_f64, 2., 3., 4.]),
+    )
+    .unwrap();
+    let transpose = (&matrix)
+        .write_result_to(NewObject)
+        .hermitian_transpose()
+        .unwrap()
+        .renamed_view([("sample", "dual_sample")])
+        .unwrap();
+    let gram = (&matrix)
+        .write_result_to(NewObject)
+        .matrix_multiplication(&transpose)
+        .unwrap();
+    assert_eq!(gram.row_axis().name(), "sample");
+    assert_eq!(gram.column_axis().name(), "dual_sample");
+    let ready = gram.initialize(&context).unwrap();
+    assert_eq!(
+        ready.observe().unwrap().native_values::<f64>().unwrap(),
+        &[5., 11., 11., 25.]
+    );
+    assert_eq!(
+        ready
+            .observe()
+            .unwrap()
+            .native_value_at::<f64>(0, -1)
+            .unwrap(),
+        11.
+    );
+    let matrix = matrix.initialize(&context).unwrap();
+    let transposed = (&matrix)
+        .write_result_to(NewObject)
+        .hermitian_transpose()
+        .unwrap();
+    let transposed = transposed
+        .write_result_to(NewObject)
+        .axis_renaming([("sample", "dual_sample")])
+        .unwrap();
+    let gram = (&matrix)
+        .write_result_to(NewObject)
+        .matrix_multiplication(&transposed)
+        .unwrap();
+    assert_eq!(
+        gram.observe().unwrap().native_values::<f64>().unwrap(),
+        &[5., 11., 11., 25.]
+    );
+    assert!(
+        matrix
+            .observe()
+            .unwrap()
+            .native_value_at::<f32>(-1, "x")
+            .is_err()
+    );
+}
+
+#[test]
+fn reindexing_is_an_explicit_bijection_and_independent_results_preserve_source_metadata() {
+    let context = ExecutionContext::cpu().unwrap();
+    let vector = Vector::from_initializer(
+        Axis::with_length("component", 3).unwrap(),
+        input::native_values(vec![1_i16, 2, 3]),
+    )
+    .unwrap();
+    let renamed = vector.renamed_view([("component", "direction")]).unwrap();
+    let reindexed = renamed
+        .reindexed_view([Axis::with_labels("direction", ["x", "y", "z"]).unwrap()])
+        .unwrap();
+    assert_eq!(
+        reindexed
+            .element_view("y")
+            .unwrap()
+            .initialize(&context)
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_value::<i16>()
+            .unwrap(),
+        2
+    );
+    let original = vector.initialize(&context).unwrap();
+    let mut copy = (&original)
+        .write_result_to(NewObject)
+        .axis_reindexing([Axis::with_labels("direction", ["x", "y", "z"]).unwrap()])
+        .unwrap();
+    copy.write_native_element("y", 8_i16).unwrap();
+    assert_eq!(
+        copy.observe_element("y")
+            .unwrap()
+            .native_value::<i16>()
+            .unwrap(),
+        8
+    );
+    assert_eq!(
+        original
+            .observe_element(2)
+            .unwrap()
+            .native_value::<i16>()
+            .unwrap(),
+        2
+    );
+    assert_eq!(original.component_axis().name(), "component");
+    let failure = copy
+        .write_result_to(NewObject)
+        .axis_reindexing([Axis::with_length("bad", 4).unwrap()])
+        .err()
+        .unwrap();
+    assert_eq!(failure.error().kind(), ErrorKind::Indices);
+    let recovered = failure.into_source();
+    assert_eq!(
+        recovered
+            .observe()
+            .unwrap()
+            .native_value_at::<i16>("y")
+            .unwrap(),
+        8
+    );
+    assert!(vector.renamed_view([("unknown", "direction")]).is_err());
+    assert!(
+        vector
+            .renamed_view([("component", "direction"), ("component", "duplicate")])
+            .is_err()
+    );
+}
+
+#[test]
+fn element_access_validates_complete_coordinates_and_preserves_failed_writes() {
+    let context = ExecutionContext::cpu().unwrap();
+    let matrix = Matrix::<Integer>::from_initializer(
+        Axis::with_integer_indices("row", -1..=0).unwrap(),
+        Axis::with_labels("component", ["x", "y"]).unwrap(),
+        input::native_values(vec![1_i16, 2, 3, 4]),
+    )
+    .unwrap()
+    .with_integer_bounds(IntegerBounds::inclusive(0..=9).unwrap())
+    .unwrap();
+    let mut ready = matrix.initialize(&context).unwrap();
+    let before = ready.observe().unwrap();
+    assert_eq!(
+        ready
+            .write_native_element(-1, "x", 10_i16)
+            .unwrap_err()
+            .kind(),
+        ErrorKind::Domain
+    );
+    assert_eq!(
+        ready
+            .write_native_element(-1, "x", 7_i8)
+            .unwrap_err()
+            .kind(),
+        ErrorKind::Representation
+    );
+    ready.write_native_element(-1, "x", 7_i16).unwrap();
+    assert_eq!(before.native_value_at::<i16>(-1, "x").unwrap(), 1);
+    assert_eq!(
+        ready
+            .observe_element(-1, "x")
+            .unwrap()
+            .native_value::<i16>()
+            .unwrap(),
+        7
+    );
+    assert_eq!(
+        ready.observe().unwrap().native_values::<i16>().unwrap(),
+        &[7, 2, 3, 4]
+    );
+    let observed = ready.observe().unwrap().into_tensor();
+    assert_eq!(
+        observed
+            .native_value_at::<i16>([("component", Index::from("y")), ("row", Index::from(0))])
+            .unwrap(),
+        4
+    );
+    for coordinates in [
+        vec![("row", Index::from(0))],
+        vec![("row", Index::from(0)), ("row", Index::from(-1))],
+        vec![("unknown", Index::from(0)), ("component", Index::from("x"))],
+    ] {
+        assert!(observed.native_value_at::<i16>(coordinates).is_err());
+    }
+    let scalar = Tensor::<Real>::from_initializer([], initialization::ones()).unwrap();
+    assert_eq!(
+        scalar
+            .element_view([] as [(&str, Index); 0])
+            .unwrap()
+            .initialize(&context)
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_value::<f32>()
+            .unwrap(),
+        1.
+    );
+}
+
+#[test]
+fn reindexed_aliases_retain_original_owner_coordinates_and_type_requirements() {
+    let context = ExecutionContext::cpu().unwrap();
+    let source = Tensor::<Integer>::from_initializer(
+        [Axis::with_length("site", 3).unwrap()],
+        initialization::zeros(),
+    )
+    .unwrap()
+    .with_integer_bounds(IntegerBounds::inclusive(0..=9).unwrap())
+    .unwrap();
+    let mut alias = source
+        .reindexed_view([Axis::with_labels("component", ["x", "y", "z"]).unwrap()])
+        .unwrap();
+    let increment = Tensor::from_initializer(
+        alias.axes().to_vec(),
+        input::native_values(vec![1_u8, 2, 3]),
+    )
+    .unwrap();
+    let update = (&mut alias)
+        .write_result_to(ThisObject)
+        .tensor_addition(&increment)
+        .unwrap();
+    let prepared = ObjectCollection::new()
+        .include(&source)
+        .include(&alias)
+        .with_transition(UpdatePlan::ordered().include(update))
+        .prepare(&context)
+        .unwrap();
+    let mut state = prepared.initialize().unwrap();
+    state.execute().unwrap();
+    state.execute().unwrap();
+    assert_eq!(
+        state
+            .observe(&source)
+            .unwrap()
+            .native_values::<u8>()
+            .unwrap(),
+        &[2, 4, 6]
+    );
+    assert_eq!(
+        state
+            .observe(&alias)
+            .unwrap()
+            .native_value_at::<u8>([("component", Index::from("y"))])
+            .unwrap(),
+        4
+    );
+    assert!(source.renamed_view([("site", "")]).is_err());
+}

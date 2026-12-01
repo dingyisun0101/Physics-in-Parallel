@@ -148,6 +148,8 @@ macro_rules! ranked_container {
             pub(in crate::tensor) tensor: crate::tensor::TensorState<D>,
         }
         impl<D: crate::domain::Domain> $state<D> {
+            /// Publishes only a checked result with matching axes, bounds and fixed representation.
+            pub(in crate::tensor) fn assign_result(&mut self,result:&Self)->crate::Result<()> {self.tensor.assign_result(&result.tensor)}
             /// Encodes exact current values with their fixed representation and mathematical labels.
             pub fn encoded_object(&self,order:crate::input::ByteOrder)->crate::Result<crate::input::EncodedObject> { self.tensor.encoded_object(order) }
 

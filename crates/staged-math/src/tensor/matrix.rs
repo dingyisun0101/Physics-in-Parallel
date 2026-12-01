@@ -174,7 +174,6 @@ impl<D: Domain> MatrixState<D> {
     }
 }
 
-#[cfg(feature = "algorithms")]
 impl<D: Domain> MatrixUpdate<D> {
     /// Accepts an algorithm's update only after checking the ranked destination invariant.
     pub(crate) fn from_assignment(destination: &Matrix<D>, values: Matrix<D>) -> Result<Self> {

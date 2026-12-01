@@ -10,6 +10,14 @@ approved optional internal nalgebra 0.35.0 CPU dependency is now enabled only by
 `algorithms`; default scalar use retains its independent dependency graph.
 The current work adds:
 
+- Mathematical point access and explicit local axis renaming/reindexing, shared
+  across Tensor/Matrix/Vector definitions, observations and ready owners. Reindexed
+  aliases preserve original storage coordinates and constraints. Gram products
+  can give the two free sample arguments distinct local names. Additional ranked
+  ownership forms cover transpose/Hermitian transpose, matrix/vector products,
+  cross/wedge, inner products, trace and full summation. Supplied exterior products
+  use their destination's names. Invalid shapes or writes preserve covered owners.
+
 - Signed arithmetic-progression axes and regular strided/reversed selections,
   composed with nested/permuted views. Exact progression intersection and
   containment prove interleaved disjoint writes and enforce retained alias
@@ -123,6 +131,13 @@ passes both f32/f64 GPU consumer tests with reversed strided writes/restoration.
 All 19 frozen assets remain unchanged. Disposal of closed incremental caches
 reclaimed 2,375,688,192 filesystem bytes; sources, evidence, references and release
 outputs were preserved in the recorded cleanup.
+
+The [access/destination checkpoint](qualification/algebra/20261201T121442503149Z/report.json)
+passes 164 CPU/documentation cases, strict feature/layer checks and all frozen
+asset verification. Its [device checkpoint](qualification/algebra-gpu/20261201T121636397583Z/report.json)
+passes both real-device tests, including coherent direct point observation and
+writes at f32/f64. New-operation performance and the complete tutorial remain
+unfinished; these reports establish only their stated correctness/integration scope.
 
 Checkpoint cleanup reclaimed 3.19 GiB of disposable incremental cache and about
 4.5 GB of test debug sections. Archived sources/results, all 19 frozen baseline

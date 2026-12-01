@@ -52,3 +52,36 @@ Encoded axes preserve full-width integer origins and steps as decimal strings
 under the optional Serde feature. Restoring an encoded view restores its selected
 values and logical axes as an independent object, not as an alias of an unsaved
 parent allocation.
+
+## Element access
+
+Definitions expose `element_view`, which returns a scalar definition sharing the
+selected mathematical identity. Matrix coordinates are row then column; Vector
+coordinates are component labels. A Tensor accepts named coordinates in any
+order, with exactly one index for each axis.
+
+Ready owners expose `observe_element` and `write_native_element`. Observation
+returns an independent scalar observation; native writes validate the owner's
+fixed representation and lifetime bounds before changing the selected entry.
+Matrix and Vector observations expose `native_value_at`; Tensor observations
+accept named coordinates. Access never casts values. A logical one-entry
+observation does not promise a one-entry physical GPU transfer: compute owns
+readback, caching and coherence.
+
+## Explicit renaming and reindexing
+
+`renamed_view` changes local names in a definition alias, simultaneously. Unknown
+or repeated source names, empty names and collisions in the final names error.
+This supports a Gram product: rename the transposed matrix's remaining sample
+axis to `dual_sample` so its two free slots have distinct local names.
+
+`reindexed_view` explicitly replaces the ordered labels of each argument while
+preserving every argument's cardinality. The value at ordinal k receives the new
+label at ordinal k; no numerical permutation is implied. This can deliberately
+relabel components 1, 2, 3 as x, y, z. Changing argument order uses permutation.
+
+`write_result_to(NewObject).axis_renaming(...)` and `.axis_reindexing(...)` create
+independent definitions or ready owners. Consuming forms return the original
+source on failure. Reindexing cannot resize, cast or edit an initialized owner's
+binding. Mutable aliases and retained updates continue to refer to the original
+owner's coordinates even when their local names or labels differ.

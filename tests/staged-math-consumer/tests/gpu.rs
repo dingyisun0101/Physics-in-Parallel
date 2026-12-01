@@ -359,6 +359,23 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                     .unwrap(),
                 &[7 as $native, 5 as $native]
             );
+            assert_eq!(
+                state
+                    .observe_element(1, 3)
+                    .unwrap()
+                    .native_value::<$native>()
+                    .unwrap(),
+                7 as $native
+            );
+            state.write_native_element(1, 3, 6 as $native).unwrap();
+            assert_eq!(
+                state
+                    .observe_element(1, 3)
+                    .unwrap()
+                    .native_value::<$native>()
+                    .unwrap(),
+                6 as $native
+            );
             drop((state, source, restored, restored_strided));
             assert_eq!(context.resident_bytes(), 0);
         }};
