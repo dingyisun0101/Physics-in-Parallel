@@ -1,4 +1,10 @@
 mod consuming;
+crate::object::embedding_grammar!(Tensor;
+    tensor_addition=>Addition:NumericDomain,
+    tensor_subtraction=>Subtraction:NumericDomain,
+    hadamard_product=>Multiplication:NumericDomain,
+    entrywise_division=>Division:FieldDomain,
+);
 use crate::{
     NewObject, Result, ResultWriter, ThisObject,
     domain::{Axis, Domain, Integer, NumericDomain, Selection, compatible_axes},

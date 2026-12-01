@@ -10,6 +10,16 @@ approved optional internal nalgebra 0.35.0 CPU dependency is now enabled only by
 `algorithms`; default scalar use retains its independent dependency graph.
 The current work adds:
 
+- Native scalar unary parity and shared checked magnitude kernels. Principal
+  complex square roots scale their components to handle maximum and subnormal
+  finite inputs. Explicit canonical `domain_embedding` and codomain arithmetic
+  leave new deferred field precision unresolved; existing field widths remain
+  fixed. Integer metrics can explicitly request Real, and ranked unary/entrywise
+  operations forward the same inclusion rules. Invalid projection, Boolean
+  inclusion, field-width conflicts and consuming failures retain explicit errors.
+  The [embedding guide](DOMAIN-EMBEDDINGS.md) contains executable native examples;
+  deferred examples are in the scalar API proofs.
+
 - Executable fixed-binding ready writes and checked disjoint selected writes;
   immediate new-object, in-place and supplied-destination arithmetic; consuming
   scalar/tensor/ranked arithmetic with source recovery through `OperationFailure`.
@@ -90,6 +100,13 @@ records two real-device consumer tests in both f32 and f64: coherent ready write
 failed-write preservation, independent copies and automatic CPU arithmetic with
 GPU writeback. This is CPU fallback evidence for multiplication, not a device
 multiplication kernel. Later source changes require fresh final qualification.
+
+The [scalar/domain checkpoint](qualification/algebra/20261201T115034889058Z/report.json)
+records 149 passing CPU/documentation cases (including overlapping feature runs),
+strict Clippy, definition-only dependency checks and unchanged frozen assets.
+The corresponding [GPU checkpoint](qualification/algebra-gpu/20261201T115219773910Z/report.json)
+passes both actual-device consumer tests with no absent-device skips. Neither
+report qualifies a new GPU arithmetic kernel or complete mathematical coverage.
 
 Checkpoint cleanup reclaimed 3.19 GiB of disposable incremental cache and about
 4.5 GB of test debug sections. Archived sources/results, all 19 frozen baseline

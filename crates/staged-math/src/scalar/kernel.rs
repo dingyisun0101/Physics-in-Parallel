@@ -1,76 +1,14 @@
-//! Sealed native kernels consume a proof that operand validation already happened.
-use super::{Representation, ScalarArithmetic, ScalarDivision};
-use crate::Result;
-
-/// A pair constructed only after native input validation or from finite scalars.
-/// Private fields prevent callers of public capability traits bypassing validation.
-pub struct ValidatedPair<R> {
-    left: R,
-    right: R,
-}
-impl<R> ValidatedPair<R> {
-    /// Internal proof boundary: both operands satisfy their representation policy.
-    pub(super) fn new(left: R, right: R) -> Self {
-        Self { left, right }
-    }
-    /// Moves the established operands into a native kernel.
-    pub(super) fn values(self) -> (R, R) {
-        (self.left, self.right)
-    }
-}
-
-/// Not an extension point: Representation is sealed and the proof is unforgeable.
-pub trait ArithmeticKernel: Representation {
-    /// Checked result from previously validated operands.
-    fn addition_validated(pair: ValidatedPair<Self>) -> Result<Self>;
-    /// Checked result from previously validated operands.
-    fn subtraction_validated(pair: ValidatedPair<Self>) -> Result<Self>;
-    /// Checked result from previously validated operands.
-    fn multiplication_validated(pair: ValidatedPair<Self>) -> Result<Self>;
-}
-/// The same proof boundary for division.
-pub trait DivisionKernel: Representation {
-    /// Checks zero denominators and all unsafe algorithm intermediates.
-    fn division_validated(pair: ValidatedPair<Self>) -> Result<Self>;
-}
-
-/// Validated scalar objects and dense sources avoid repeating input checks.
-#[inline]
-pub(crate) fn addition<R: ScalarArithmetic>(left: R, right: R) -> Result<R> {
-    R::addition_validated(ValidatedPair::new(left, right))
-}
-/// Validated scalar operands, with a checked native result.
-#[inline]
-pub(crate) fn subtraction<R: ScalarArithmetic>(left: R, right: R) -> Result<R> {
-    R::subtraction_validated(ValidatedPair::new(left, right))
-}
-/// Validated scalar operands, with a checked native result.
-#[inline]
-pub(crate) fn multiplication<R: ScalarArithmetic>(left: R, right: R) -> Result<R> {
-    R::multiplication_validated(ValidatedPair::new(left, right))
-}
-/// Validated scalar operands, retaining domain and algorithm checks.
-#[inline]
-pub(crate) fn division<R: ScalarDivision>(left: R, right: R) -> Result<R> {
-    R::division_validated(ValidatedPair::new(left, right))
-}
-/// Integer inputs have no nonfinite policy or additional input validation.
-pub(super) fn floor_division<R: super::IntegerArithmetic>(left: R, right: R) -> Result<R> {
-    left.floor_division(right)
-}
-/// Integer inputs have no nonfinite policy or additional input validation.
-pub(super) fn euclidean_division<R: super::IntegerArithmetic>(left: R, right: R) -> Result<R> {
-    left.euclidean_division(right)
-}
-/// Integer inputs have no nonfinite policy or additional input validation.
-pub(super) fn euclidean_remainder<R: super::IntegerArithmetic>(left: R, right: R) -> Result<R> {
-    left.euclidean_remainder(right)
-}
-/// Boolean values have no invalid native bit patterns or arithmetic overflow.
-pub(super) fn conjunction<R: super::BooleanLogic>(left: R, right: R) -> Result<R> {
-    left.conjunction(right)
-}
-/// Boolean values have no invalid native bit patterns or arithmetic overflow.
-pub(super) fn disjunction<R: super::BooleanLogic>(left: R, right: R) -> Result<R> {
-    left.disjunction(right)
-}
+//! Sealed native kernels share explicit proofs of validated scalar input.
+mod binary;
+mod magnitude;
+mod unary;
+pub use binary::{ArithmeticKernel, DivisionKernel, ValidatedPair};
+pub(crate) use binary::{addition, division, multiplication, subtraction};
+pub(in crate::scalar) use binary::{
+    conjunction, disjunction, euclidean_division, euclidean_remainder, floor_division,
+};
+pub use magnitude::MagnitudeKernel;
+pub(crate) use magnitude::magnitude;
+pub(in crate::scalar) use magnitude::squared_magnitude;
+pub use unary::{AbsoluteValueKernel, SquareRootKernel, ValidatedScalar};
+pub(crate) use unary::{absolute_value, conjugation, negation, square_root};

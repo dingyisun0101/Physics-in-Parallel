@@ -770,7 +770,7 @@ impl<D: FieldDomain>
         let definition = crate::object::ObjectDefinition::primitive(
             self.source.axes().to_vec().into(),
             vec![crate::execution::object::Sealed::capture(self.source)],
-            crate::preparation::ComplexEmbedding,
+            crate::preparation::DomainEmbedding::<D, crate::domain::Complex>::new(),
         )?;
         let matrix = Matrix::from_tensor(&crate::tensor::Tensor::from_definition(definition))?;
         Factorization::new(&matrix)
@@ -798,7 +798,7 @@ impl<D: FieldDomain>
             &*self.source.as_tensor().instance()?,
             self.source.as_tensor().bound_metadata(),
             metadata,
-            crate::preparation::ComplexEmbedding,
+            crate::preparation::DomainEmbedding::<D, crate::domain::Complex>::new(),
         )?;
         let embedded = TensorState::<crate::domain::Complex>::from_instance(instance);
         if embedded.axes()[0].index_set() != embedded.axes()[1].index_set() {

@@ -1,6 +1,7 @@
 //! Component-preserving real and complex magnitudes with scaled norm accumulation.
 use super::arithmetic::Arithmetic;
 use super::{element::Element, general::failure, runtime::DenseStorage, value::ObjectMetadata};
+#[cfg(feature = "tensor")]
 use crate::scalar::Representation;
 use crate::{
     Error, ErrorKind, Result,
@@ -24,8 +25,8 @@ trait Metric: Element {
     fn magnitude(self) -> Result<Self::Real>;
 }
 macro_rules! metrics{($($r:ty),*)=>{$(
-    impl Metric for $r{type Real=$r;fn magnitude(self)->Result<$r>{Ok(self.abs())}}
-    impl Metric for ComplexValue<$r>{type Real=$r;fn magnitude(self)->Result<$r>{let value=self.re.hypot(self.im);value.validate()?;Ok(value)}}
+    impl Metric for $r{type Real=$r;fn magnitude(self)->Result<$r>{crate::scalar::validated_magnitude(self)}}
+    impl Metric for ComplexValue<$r>{type Real=$r;fn magnitude(self)->Result<$r>{crate::scalar::validated_magnitude(self)}}
 )*};}
 metrics!(f32, f64);
 /// Entrywise magnitude or a full real-valued metric reduction.

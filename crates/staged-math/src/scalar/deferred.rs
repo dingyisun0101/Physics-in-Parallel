@@ -1,5 +1,23 @@
 mod consuming;
+crate::object::embedding_grammar!(Scalar;
+    scalar_addition=>Addition:NumericDomain,
+    scalar_subtraction=>Subtraction:NumericDomain,
+    scalar_multiplication=>Multiplication:NumericDomain,
+    scalar_division=>Division:FieldDomain,
+);
 use super::Scalar;
+impl Scalar<crate::domain::Integer> {
+    /// Keeps the newly introduced real component unresolved until preparation.
+    fn metric_in_real_domain(&self) -> crate::Result<Scalar<crate::domain::Real>> {
+        Ok(Scalar::from_definition(
+            self.definition.embedding::<crate::domain::Real>()?,
+        ))
+    }
+}
+crate::object::integer_metrics!(Scalar;
+    absolute_value()=>Scalar<crate::domain::Real>,
+    squared_magnitude()=>Scalar<crate::domain::Real>,
+);
 use crate::{
     NewObject, Result, ResultWriter, ThisObject,
     domain::{Domain, NumericDomain},

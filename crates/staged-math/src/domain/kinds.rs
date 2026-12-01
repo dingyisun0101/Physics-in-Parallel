@@ -13,9 +13,15 @@ pub trait Domain: sealed::Sealed + Copy + Send + Sync + 'static {
 /// Domain admitting numerical arithmetic rather than Boolean logic.
 pub trait NumericDomain: Domain {}
 /// Mathematical fields supporting division without changing the domain.
-pub trait FieldDomain: NumericDomain {}
+pub trait FieldDomain: NumericDomain + EmbedsInto<Complex> {}
 /// Ordered numerical domains with an unchanged-domain absolute value.
 pub trait OrderedNumericDomain: NumericDomain {}
+
+/// A canonical inclusion into another numerical domain, authorized explicitly by
+/// a result codomain. This never permits a real-width change or complex projection.
+/// Integer includes into Integer, Real and Complex; Real includes into Real and
+/// Complex; Complex includes only into Complex. Boolean is not numerical.
+pub trait EmbedsInto<Target: NumericDomain>: NumericDomain {}
 
 /// Defines a zero-sized mathematical kind with no storage policy.
 macro_rules! domain {
@@ -40,3 +46,9 @@ impl FieldDomain for Real {}
 impl FieldDomain for Complex {}
 impl OrderedNumericDomain for Real {}
 impl OrderedNumericDomain for Integer {}
+impl EmbedsInto<Integer> for Integer {}
+impl EmbedsInto<Real> for Integer {}
+impl EmbedsInto<Complex> for Integer {}
+impl EmbedsInto<Real> for Real {}
+impl EmbedsInto<Complex> for Real {}
+impl EmbedsInto<Complex> for Complex {}

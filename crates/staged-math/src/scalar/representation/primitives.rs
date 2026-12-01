@@ -1,4 +1,4 @@
-use super::super::kernel::{ArithmeticKernel, DivisionKernel, ValidatedPair};
+use super::super::kernel::{ArithmeticKernel, DivisionKernel, ValidatedPair, ValidatedScalar};
 use crate::{
     Error, ErrorKind, Result,
     domain::{Boolean, Domain, Integer, Real},
@@ -26,6 +26,33 @@ pub trait Representation:
 
 /// Checked elementary arithmetic available across supported numerical widths.
 pub trait ScalarArithmetic: Representation + ArithmeticKernel {
+    /// Constructs the additive identity directly in this already selected representation.
+    fn additive_identity() -> Self {
+        Self::additive_identity_native()
+    }
+    /// Constructs the multiplicative identity without a cast or parser.
+    fn multiplicative_identity() -> Self {
+        Self::multiplicative_identity_native()
+    }
+    /// Checked additive inverse; unsigned nonzero values and signed minima can overflow.
+    fn negation(self) -> Result<Self> {
+        self.validate()?;
+        Self::negation_validated(ValidatedScalar::new(self))
+    }
+    /// Checked conjugation, preserving real and integer values.
+    fn conjugation(self) -> Result<Self> {
+        self.validate()?;
+        Self::conjugation_validated(ValidatedScalar::new(self))
+    }
+    /// Negation with explicit IEEE propagation where this representation supports it.
+    fn ieee_negation(self) -> Result<Self> {
+        self.negation()
+    }
+    /// Conjugation with explicit IEEE propagation where supported.
+    fn ieee_conjugation(self) -> Result<Self> {
+        self.conjugation()
+    }
+
     /// Addition preserving the selected domain and representation.
     fn addition(self, right: Self) -> Result<Self> {
         self.validate()?;
@@ -110,6 +137,10 @@ macro_rules! integer {
         }
         impl ScalarArithmetic for $representation {}
         impl ArithmeticKernel for $representation {
+            fn additive_identity_native()->Self {0}
+            fn multiplicative_identity_native()->Self {1}
+            fn negation_validated(value:ValidatedScalar<Self>)->Result<Self> {overflow((0 as Self).checked_sub(value.value()),"integer negation overflow")}
+
             #[inline]
             fn addition_validated(pair: ValidatedPair<Self>) -> Result<Self> {
                 let (left, right) = pair.values();
@@ -161,11 +192,17 @@ macro_rules! real {
             }
         }
         impl ScalarArithmetic for $representation {
+            fn ieee_negation(self)->Result<Self> {Ok(-self)}
+            fn ieee_conjugation(self)->Result<Self> {Ok(self)}
             fn ieee_addition(self, right: Self) -> Result<Self> { Ok(self + right) }
             fn ieee_subtraction(self, right: Self) -> Result<Self> { Ok(self - right) }
             fn ieee_multiplication(self, right: Self) -> Result<Self> { Ok(self * right) }
         }
         impl ArithmeticKernel for $representation {
+            fn additive_identity_native()->Self {0.0}
+            fn multiplicative_identity_native()->Self {1.0}
+            fn negation_validated(value:ValidatedScalar<Self>)->Result<Self> {Ok(-value.value())}
+
             #[inline]
             fn addition_validated(pair: ValidatedPair<Self>) -> Result<Self> {
                 let (left, right) = pair.values();

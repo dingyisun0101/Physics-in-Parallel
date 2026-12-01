@@ -330,7 +330,7 @@ impl Primitive for CastPrimitive {
     }
 }
 /// The concrete target chooses a concrete source once; neither loop uses erased scalar values.
-trait CastTarget: Element {
+pub(super) trait CastTarget: Element {
     fn lower(
         output: &ObjectMetadata,
         input: &ObjectMetadata,
@@ -365,7 +365,7 @@ cast_targets!(
     ComplexValue<f64>,
     bool
 );
-fn cast<T: CastTarget>(
+pub(super) fn cast<T: CastTarget>(
     output: &ObjectMetadata,
     input: &ObjectMetadata,
     exact: bool,
@@ -432,61 +432,6 @@ impl Primitive for PermutationPrimitive {
             Ok(inputs[0].storage.permuted(&order))
         }))
     }
-}
-
-/// An explicitly requested embedding into Complex preserves the source component width.
-#[derive(Debug)]
-#[cfg(feature = "algorithms")]
-pub(crate) struct ComplexEmbedding;
-#[cfg(feature = "algorithms")]
-impl Primitive for ComplexEmbedding {
-    fn name(&self) -> &'static str {
-        "explicit embedding into Complex"
-    }
-    fn binding(&self) -> BindingRelation {
-        BindingRelation::ComponentWidth(0)
-    }
-    fn prepare(
-        &self,
-        output: &ObjectMetadata,
-        inputs: &[ObjectMetadata],
-    ) -> Result<PreparedPrimitive> {
-        if output.representation == std::any::type_name::<ComplexValue<f32>>() {
-            if inputs[0].representation == "f32" {
-                return embed::<f32, ComplexValue<f32>>(output);
-            }
-            if inputs[0].representation == std::any::type_name::<ComplexValue<f32>>() {
-                return copy::<ComplexValue<f32>>(output);
-            }
-        }
-        if output.representation == std::any::type_name::<ComplexValue<f64>>() {
-            if inputs[0].representation == "f64" {
-                return embed::<f64, ComplexValue<f64>>(output);
-            }
-            if inputs[0].representation == std::any::type_name::<ComplexValue<f64>>() {
-                return copy::<ComplexValue<f64>>(output);
-            }
-        }
-        Err(Error::new(
-            ErrorKind::Representation,
-            "Complex embedding must preserve the real component width",
-        ))
-    }
-}
-#[cfg(feature = "algorithms")]
-fn embed<R: Element, T: Element + crate::scalar::ExplicitConversion<R>>(
-    output: &ObjectMetadata,
-) -> Result<PreparedPrimitive> {
-    let axes = output.axes.clone();
-    Ok(Box::new(move |context, inputs| {
-        let source = inputs[0].storage.read::<R>(context)?;
-        DenseStorage::native::<T>(context, &axes, |values| {
-            for entry in 0..source.len() {
-                values.push(T::convert_explicitly(source.get(entry)).map_err(failure)?);
-            }
-            Ok(())
-        })
-    }))
 }
 
 /// A Kronecker delta matrix, lowered only after its element representation is bound.

@@ -1,8 +1,10 @@
+mod embedding;
 use super::{ComplexValue, ExplicitConversion, Representation, ScalarArithmetic, ScalarValue};
 use crate::{
     CodomainDestination, NewObject, Result, ResultWriter,
     domain::{Complex, Domain, Real},
 };
+pub use embedding::ScalarEmbedding;
 
 /// Explicit domain-changing arithmetic for a particular pair of representations.
 ///

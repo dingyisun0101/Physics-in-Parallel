@@ -1,0 +1,459 @@
+{
+  "files": [
+    {
+      "path": "target/staged-build/debug/deps/algebra-e864dc460f522500",
+      "bytes_before": 457574616,
+      "bytes_after": 163484472,
+      "text_sha256": "3fb30ec3f5b3e5e2fab55b9560f67e195b426eae7691eb05f8482311574cb102"
+    },
+    {
+      "path": "target/staged-build/debug/deps/arithmetic_contract-e6ee170dd83f4db3",
+      "bytes_before": 363715880,
+      "bytes_after": 71907376,
+      "text_sha256": "ec4499920211fd8dab669dec344426f3238708a1fe00a78169e2780e55e25866"
+    },
+    {
+      "path": "target/staged-build/debug/deps/containers-89536b2b77b7efab",
+      "bytes_before": 447025152,
+      "bytes_after": 152621448,
+      "text_sha256": "87c4cf632e36649c0782f8fef58c2e03cc126f49d1fe610dca3e05f497efbf09"
+    },
+    {
+      "path": "target/staged-build/debug/deps/conversions-ca2a41c50f3b1cb9",
+      "bytes_before": 363032336,
+      "bytes_after": 71627264,
+      "text_sha256": "7ccbff07aba2b3d560cd8fcec4850fc4919f06ef474bd0138adee776029161d2"
+    },
+    {
+      "path": "target/staged-build/debug/deps/cpu-5b036d919d076be8",
+      "bytes_before": 446439160,
+      "bytes_after": 152408600,
+      "text_sha256": "58397bb7ccf64b3e28ba55be81eb6fc5dc9097bfede123eb67da1705969d535d"
+    },
+    {
+      "path": "target/staged-build/debug/deps/definitions-8bd00f6c8415bda5",
+      "bytes_before": 364696384,
+      "bytes_after": 73120464,
+      "text_sha256": "fd8d1f79e2caa9f63626dcde544e4d10fc059c3a02124343f9e5d8db8158748c"
+    },
+    {
+      "path": "target/staged-build/debug/deps/destinations-f8335057bd5ffe68",
+      "bytes_before": 454098232,
+      "bytes_after": 159838152,
+      "text_sha256": "0e9f76e9c8b31dc97ee4fbe6e4996c0641183f0360e2c53b0da2e4476941ae1d"
+    },
+    {
+      "path": "target/staged-build/debug/deps/diagnostics-9d77e13542a49d9d",
+      "bytes_before": 444874440,
+      "bytes_after": 151870240,
+      "text_sha256": "2d7d1a7626428dda3b5163a47cdf640e85fd0aa10d6bd74af2e37788b1d8ea23"
+    },
+    {
+      "path": "target/staged-build/debug/deps/domain_embedding-ca709bc88ee82bda",
+      "bytes_before": 454560352,
+      "bytes_after": 160586184,
+      "text_sha256": "5afd1d17ae5f7e6dcd0946d696b1d215706f884e750af71cc17eed4727365b99"
+    },
+    {
+      "path": "target/staged-build/debug/deps/encoded-0f864ed773fb6a66",
+      "bytes_before": 445252288,
+      "bytes_after": 152044040,
+      "text_sha256": "fa8b86fa42e33ba40b9cd0c3bc103cc318831d42911956323abd7bb7ef68c20c"
+    },
+    {
+      "path": "target/staged-build/debug/deps/gpu-5bdd9b4b4cbe1621",
+      "bytes_before": 6986312,
+      "bytes_after": 1055872,
+      "text_sha256": "df79bc82a969702455455a29ae87cf746d202afaeeaea3d0fc603f3409aa6426"
+    },
+    {
+      "path": "target/staged-build/debug/deps/host_functions-5df71e223bc7a729",
+      "bytes_before": 452867200,
+      "bytes_after": 155205648,
+      "text_sha256": "3080ce60a16bbd9eee7606cccbec41460ebf08a6439a2c7e802d9e0bb52fafed"
+    },
+    {
+      "path": "target/staged-build/debug/deps/initializers-b23647be3ba2517f",
+      "bytes_before": 444802968,
+      "bytes_after": 151789584,
+      "text_sha256": "4cf5dc57d632908ecf33acf146cee54425c095a186753b31a97f7781e24ca046"
+    },
+    {
+      "path": "target/staged-build/debug/deps/linear_algebra-7cfecf833cee0686",
+      "bytes_before": 457269016,
+      "bytes_after": 162899008,
+      "text_sha256": "d17eae4a30b612bab8089defe11e7284fd62145c47be1a9acdb621e688179b98"
+    },
+    {
+      "path": "target/staged-build/debug/deps/native-5b90ad8d2cf734e9",
+      "bytes_before": 362957672,
+      "bytes_after": 71624936,
+      "text_sha256": "4801e65b65848e24f3914eb9eb941064e2cd8526d6796b51d538dd0a7a89a05a"
+    },
+    {
+      "path": "target/staged-build/debug/deps/native_unary-9f5ebbbda3b05ce5",
+      "bytes_before": 363637048,
+      "bytes_after": 71888488,
+      "text_sha256": "c1b510f6b1e445aab60fe17cb1b52ff3faf08ee70ce03e85971bcd637ff92686"
+    },
+    {
+      "path": "target/staged-build/debug/deps/object_collection-9c1bc3a34a4377e0",
+      "bytes_before": 444958032,
+      "bytes_after": 152670144,
+      "text_sha256": "27c401968f0c1b874305b241c61d8cfff7ae6bea3a0c45eb7995a3920ded6d1e"
+    },
+    {
+      "path": "target/staged-build/debug/deps/policy-603463d692f6fdc5",
+      "bytes_before": 362721296,
+      "bytes_after": 71485592,
+      "text_sha256": "ee38456b363bb99b49dec66f3d8a8d8670380c16beb930cf6df7295709a76957"
+    },
+    {
+      "path": "target/staged-build/debug/deps/ready_writes-6c38b99ffdbb125d",
+      "bytes_before": 452875688,
+      "bytes_after": 158489760,
+      "text_sha256": "e67b7a1143b688f0912670205db620d77d9170965104fe757a20d45b9b2094e7"
+    },
+    {
+      "path": "target/staged-build/debug/deps/reductions-dd231c231c4a7d3c",
+      "bytes_before": 444902792,
+      "bytes_after": 151884440,
+      "text_sha256": "f8a85197c641cc3d85911dff17c297b1058cbe1df2e59adf3827087efcd6e34f"
+    },
+    {
+      "path": "target/staged-build/debug/deps/retained-46ef4ea2868bfd4c",
+      "bytes_before": 446959816,
+      "bytes_after": 154664816,
+      "text_sha256": "e0a919e682a04e4ef9907784af8c31ff3376d12a5dcf0ac32bf9b200eb574f24"
+    },
+    {
+      "path": "target/staged-build/debug/deps/scalar_deferred-f2c6b7b8c506e58d",
+      "bytes_before": 446286080,
+      "bytes_after": 152798832,
+      "text_sha256": "aa0b16732819d3f64d9cd1a8676211ff3cbb453aa00201c8758f17eb9cda67f7"
+    },
+    {
+      "path": "target/staged-build/debug/deps/serialization-859a42db87e94443",
+      "bytes_before": 451776096,
+      "bytes_after": 157319488,
+      "text_sha256": "5b9f6c13aa3eb94be22db335fa07da4f8bc8429d675b7a3e945c3dc4449a1528"
+    },
+    {
+      "path": "target/staged-build/debug/deps/systems-af18d9738ca9d457",
+      "bytes_before": 455669768,
+      "bytes_after": 162166696,
+      "text_sha256": "703ca1965b7dfc69ea9d4916033041f76f5e6d47680e6bbf54024e45e6c69a67"
+    },
+    {
+      "path": "target/staged-build/debug/deps/scalar_deferred-e947351da23226c4",
+      "bytes_before": 428567416,
+      "bytes_after": 151836112,
+      "text_sha256": "a43f0a918ca70c9409b2238354871de68c8a9703521260ad3e73f65b5a8d72b8"
+    }
+  ],
+  "incremental_cleanup": [
+    {
+      "path": "target/staged-build/debug/incremental/algebra-0tgy7riyzy4ix",
+      "bytes_removed": 4514786
+    },
+    {
+      "path": "target/staged-build/debug/incremental/algebra-07y7mbs2awj0p",
+      "bytes_removed": 2232689
+    },
+    {
+      "path": "target/staged-build/debug/incremental/algebra-3gl6c1mlj3li3",
+      "bytes_removed": 20437508
+    },
+    {
+      "path": "target/staged-build/debug/incremental/arithmetic_contract-0rhr3vqh8e6jp",
+      "bytes_removed": 3718014
+    },
+    {
+      "path": "target/staged-build/debug/incremental/arithmetic_contract-018upbfrtkt4d",
+      "bytes_removed": 1810069
+    },
+    {
+      "path": "target/staged-build/debug/incremental/arithmetic_contract-191pcgmlfnx47",
+      "bytes_removed": 9113631
+    },
+    {
+      "path": "target/staged-build/debug/incremental/containers-2p6klkiqflc69",
+      "bytes_removed": 22303134
+    },
+    {
+      "path": "target/staged-build/debug/incremental/containers-03di4i6wnlat3",
+      "bytes_removed": 4780218
+    },
+    {
+      "path": "target/staged-build/debug/incremental/containers-1g8krepjk0mfr",
+      "bytes_removed": 2344725
+    },
+    {
+      "path": "target/staged-build/debug/incremental/conversions-2jnr8uel44eb5",
+      "bytes_removed": 2086802
+    },
+    {
+      "path": "target/staged-build/debug/incremental/conversions-0teaeilwj9uh9",
+      "bytes_removed": 6025716
+    },
+    {
+      "path": "target/staged-build/debug/incremental/conversions-062r7u00mpt41",
+      "bytes_removed": 1031521
+    },
+    {
+      "path": "target/staged-build/debug/incremental/cpu-0sz6fa4vrijco",
+      "bytes_removed": 2762116
+    },
+    {
+      "path": "target/staged-build/debug/incremental/cpu-22s0e8foxc1q9",
+      "bytes_removed": 5621942
+    },
+    {
+      "path": "target/staged-build/debug/incremental/cpu-1ww044jso9z9w",
+      "bytes_removed": 20557874
+    },
+    {
+      "path": "target/staged-build/debug/incremental/definitions-2bwosn879cq65",
+      "bytes_removed": 3263073
+    },
+    {
+      "path": "target/staged-build/debug/incremental/definitions-1u52rnp8gu897",
+      "bytes_removed": 1603057
+    },
+    {
+      "path": "target/staged-build/debug/incremental/definitions-12ztvo73bdrzt",
+      "bytes_removed": 6718767
+    },
+    {
+      "path": "target/staged-build/debug/incremental/destinations-3nxfoy1j7s806",
+      "bytes_removed": 20369664
+    },
+    {
+      "path": "target/staged-build/debug/incremental/destinations-33fhp1tnlgppg",
+      "bytes_removed": 1848455
+    },
+    {
+      "path": "target/staged-build/debug/incremental/destinations-0unty71cnpu5f",
+      "bytes_removed": 3732821
+    },
+    {
+      "path": "target/staged-build/debug/incremental/diagnostics-1ss4wdm6nmsnz",
+      "bytes_removed": 2468707
+    },
+    {
+      "path": "target/staged-build/debug/incremental/diagnostics-3p2lqty3creaf",
+      "bytes_removed": 1213066
+    },
+    {
+      "path": "target/staged-build/debug/incremental/diagnostics-1sh7q0ghf58cw",
+      "bytes_removed": 14124346
+    },
+    {
+      "path": "target/staged-build/debug/incremental/domain_embedding-1paxl6zimbsuk",
+      "bytes_removed": 36581622
+    },
+    {
+      "path": "target/staged-build/debug/incremental/domain_embedding-0zpzfi9maccw3",
+      "bytes_removed": 19327151
+    },
+    {
+      "path": "target/staged-build/debug/incremental/domain_embedding-2myscgj6qzh8k",
+      "bytes_removed": 1986403
+    },
+    {
+      "path": "target/staged-build/debug/incremental/domain_embedding-1zzl5oasen0oy",
+      "bytes_removed": 3776922
+    },
+    {
+      "path": "target/staged-build/debug/incremental/encoded-0nmlx0cq2h7nx",
+      "bytes_removed": 1565062
+    },
+    {
+      "path": "target/staged-build/debug/incremental/encoded-21cmljaf8pa39",
+      "bytes_removed": 15034447
+    },
+    {
+      "path": "target/staged-build/debug/incremental/encoded-0mq1jx2ty5lqx",
+      "bytes_removed": 3157046
+    },
+    {
+      "path": "target/staged-build/debug/incremental/gpu-1kgj16zu67h38",
+      "bytes_removed": 94376
+    },
+    {
+      "path": "target/staged-build/debug/incremental/gpu-19xsywdrvj3ps",
+      "bytes_removed": 34512
+    },
+    {
+      "path": "target/staged-build/debug/incremental/gpu-07pbmagzr2b4k",
+      "bytes_removed": 71616
+    },
+    {
+      "path": "target/staged-build/debug/incremental/host_functions-3ejyzfv6nitgd",
+      "bytes_removed": 1571214
+    },
+    {
+      "path": "target/staged-build/debug/incremental/host_functions-3sfvhcjaoj40v",
+      "bytes_removed": 34029416
+    },
+    {
+      "path": "target/staged-build/debug/incremental/host_functions-00le1jjfwg82t",
+      "bytes_removed": 3206438
+    },
+    {
+      "path": "target/staged-build/debug/incremental/initializers-0yjbylg1a8ljx",
+      "bytes_removed": 14187759
+    },
+    {
+      "path": "target/staged-build/debug/incremental/initializers-14xtr1m7n3r0s",
+      "bytes_removed": 3448467
+    },
+    {
+      "path": "target/staged-build/debug/incremental/initializers-1566fp8o0pe5u",
+      "bytes_removed": 1713282
+    },
+    {
+      "path": "target/staged-build/debug/incremental/linear_algebra-3p7wr7lba1817",
+      "bytes_removed": 3718338
+    },
+    {
+      "path": "target/staged-build/debug/incremental/linear_algebra-3bpdzddiyzdjm",
+      "bytes_removed": 21027896
+    },
+    {
+      "path": "target/staged-build/debug/incremental/linear_algebra-03xetfrgbjdpd",
+      "bytes_removed": 1835627
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native-10rwx0ltnmcjh",
+      "bytes_removed": 1501872
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native-2ufkcyw453um6",
+      "bytes_removed": 4309716
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native-3rbxzjxev71ay",
+      "bytes_removed": 744816
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native_unary-0yo5x01pzbb72",
+      "bytes_removed": 1434063
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native_unary-2r2fl3pymlsvm",
+      "bytes_removed": 2727715
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native_unary-2oa3wxt4cm8uq",
+      "bytes_removed": 9267838
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native_unary-0ogfw82j9b1fz",
+      "bytes_removed": 8221740
+    },
+    {
+      "path": "target/staged-build/debug/incremental/object_collection-2cv8pxkyid0i2",
+      "bytes_removed": 2460205
+    },
+    {
+      "path": "target/staged-build/debug/incremental/object_collection-2e7we64vt5ydw",
+      "bytes_removed": 5002789
+    },
+    {
+      "path": "target/staged-build/debug/incremental/object_collection-0kh6dwbnk3zsk",
+      "bytes_removed": 11386021
+    },
+    {
+      "path": "target/staged-build/debug/incremental/policy-1okwmu79l6n1z",
+      "bytes_removed": 1061549
+    },
+    {
+      "path": "target/staged-build/debug/incremental/policy-12soev1c06uyp",
+      "bytes_removed": 3362099
+    },
+    {
+      "path": "target/staged-build/debug/incremental/policy-36op69xyxu1iq",
+      "bytes_removed": 529611
+    },
+    {
+      "path": "target/staged-build/debug/incremental/ready_writes-2twvl8axidq8p",
+      "bytes_removed": 21571822
+    },
+    {
+      "path": "target/staged-build/debug/incremental/ready_writes-2o5x81203spvk",
+      "bytes_removed": 3054483
+    },
+    {
+      "path": "target/staged-build/debug/incremental/ready_writes-0gtzpepwtj7fm",
+      "bytes_removed": 1479664
+    },
+    {
+      "path": "target/staged-build/debug/incremental/reductions-0tnmudajqwhdy",
+      "bytes_removed": 1242258
+    },
+    {
+      "path": "target/staged-build/debug/incremental/reductions-13pbaduc32cvo",
+      "bytes_removed": 2510518
+    },
+    {
+      "path": "target/staged-build/debug/incremental/reductions-1k60ldp3jxtc8",
+      "bytes_removed": 14208618
+    },
+    {
+      "path": "target/staged-build/debug/incremental/retained-1j9p8zx232dha",
+      "bytes_removed": 10203351
+    },
+    {
+      "path": "target/staged-build/debug/incremental/retained-0oj56yefyr0h0",
+      "bytes_removed": 1262302
+    },
+    {
+      "path": "target/staged-build/debug/incremental/retained-1j91gp6ol7wd2",
+      "bytes_removed": 2562641
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scalar_deferred-0q30s3njfn251",
+      "bytes_removed": 3484680
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scalar_deferred-20239czb29l23",
+      "bytes_removed": 15985285
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scalar_deferred-0ofbsrqpv975o",
+      "bytes_removed": 1727183
+    },
+    {
+      "path": "target/staged-build/debug/incremental/serialization-245525lqhk9qv",
+      "bytes_removed": 2038063
+    },
+    {
+      "path": "target/staged-build/debug/incremental/serialization-2dctalf2tk8sq",
+      "bytes_removed": 4150415
+    },
+    {
+      "path": "target/staged-build/debug/incremental/serialization-0cqe33rdgw495",
+      "bytes_removed": 23026711
+    },
+    {
+      "path": "target/staged-build/debug/incremental/systems-03c6b62tcgb44",
+      "bytes_removed": 1064133
+    },
+    {
+      "path": "target/staged-build/debug/incremental/systems-1078hg6fhnrze",
+      "bytes_removed": 2157248
+    },
+    {
+      "path": "target/staged-build/debug/incremental/systems-3kui0hhdyt9mr",
+      "bytes_removed": 16611181
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scalar_deferred-2tnzb44uuir90",
+      "bytes_removed": 15592993
+    }
+  ],
+  "net_filesystem_free_change": -225619968,
+  "bytes_stripped": 7027218384,
+  "preserved": "sources, references, samples, reports, dependency archives and executable code"
+}

@@ -13,6 +13,8 @@ use crate::{
 };
 use std::marker::PhantomData;
 mod conversion;
+mod embedding;
+mod magnitude;
 
 /// Independent host observation of one scalar, preserving its bound representation.
 #[derive(Debug)]

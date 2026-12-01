@@ -16,9 +16,12 @@ pub(crate) use algebra::{BroadcastPrimitive, NativeProduct, ProductPrimitive, Re
 #[cfg(feature = "tensor")]
 pub(crate) use vector::{TracePrimitive, VectorProduct};
 mod bounds;
+mod embedding;
 mod operations;
-#[cfg(feature = "algorithms")]
-pub(crate) use operations::ComplexEmbedding;
+pub(crate) use embedding::{
+    DomainEmbedding, default_embedding_representation, embedding_representation,
+    embedding_requirement,
+};
 pub(crate) use operations::{BinaryPrimitive, CastPrimitive, CopyPrimitive, UnaryPrimitive};
 #[cfg(feature = "tensor")]
 pub(crate) use operations::{IdentityMatrix, PermutationPrimitive};

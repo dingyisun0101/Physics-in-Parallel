@@ -63,8 +63,8 @@ macro_rules! numeric {($($kind:ty),*)=>{$(
         fn floor_division(self,right:Self)->Result<Self>{IntegerArithmetic::floor_division(self,right)}
         fn euclidean_division(self,right:Self)->Result<Self>{IntegerArithmetic::euclidean_division(self,right)}
         fn euclidean_remainder(self,right:Self)->Result<Self>{IntegerArithmetic::euclidean_remainder(self,right)}
-        fn negation(self)->Result<Self>{scalar::validated_subtraction(0,self)}
-        fn absolute_value(self)->Result<Self>{if self<0 {self.negation()} else {Ok(self)}}
+        fn negation(self)->Result<Self>{scalar::validated_negation(self)}
+        fn absolute_value(self)->Result<Self>{scalar::validated_absolute_value(self)}
     }
 )*};}
 numeric!(i8, i16, i32, i64, i128, isize);
@@ -75,8 +75,8 @@ macro_rules! unsigned {($($kind:ty),*)=>{$(
         fn floor_division(self,right:Self)->Result<Self>{IntegerArithmetic::floor_division(self,right)}
         fn euclidean_division(self,right:Self)->Result<Self>{IntegerArithmetic::euclidean_division(self,right)}
         fn euclidean_remainder(self,right:Self)->Result<Self>{IntegerArithmetic::euclidean_remainder(self,right)}
-        fn negation(self)->Result<Self>{scalar::validated_subtraction(0,self)}
-        fn absolute_value(self)->Result<Self>{Ok(self)}
+        fn negation(self)->Result<Self>{scalar::validated_negation(self)}
+        fn absolute_value(self)->Result<Self>{scalar::validated_absolute_value(self)}
     }
 )*};}
 unsigned!(u8, u16, u32, u64, u128, usize);
@@ -85,9 +85,9 @@ macro_rules! real {($($kind:ty),*)=>{$(
         fn subtraction(self,right:Self)->Result<Self>{scalar::validated_subtraction(self,right)}
         fn multiplication(self,right:Self)->Result<Self>{scalar::validated_multiplication(self,right)}
         fn division(self,right:Self)->Result<Self>{scalar::validated_division(self,right)}
-        fn negation(self)->Result<Self>{Ok(-self)}
-        fn absolute_value(self)->Result<Self>{Ok(self.abs())}
-        fn square_root(self)->Result<Self>{if self<0.0 {return unsupported("real square root of a negative value");}Ok(self.sqrt())}
+        fn negation(self)->Result<Self>{scalar::validated_negation(self)}
+        fn absolute_value(self)->Result<Self>{scalar::validated_absolute_value(self)}
+        fn square_root(self)->Result<Self>{scalar::validated_square_root(self)}
         fn floor_value(self)->Result<Self>{Ok(self.floor())}
         fn ceiling_value(self)->Result<Self>{Ok(self.ceil())}
         fn truncation(self)->Result<Self>{Ok(self.trunc())}
@@ -100,9 +100,9 @@ macro_rules! complex {($($component:ty),*)=>{$(
         fn subtraction(self,right:Self)->Result<Self>{scalar::validated_subtraction(self,right)}
         fn multiplication(self,right:Self)->Result<Self>{scalar::validated_multiplication(self,right)}
         fn division(self,right:Self)->Result<Self>{scalar::validated_division(self,right)}
-        fn negation(self)->Result<Self>{Ok(-self)}
-        fn conjugation(self)->Result<Self>{Ok(self.conj())}
-        fn square_root(self)->Result<Self>{let value=self.sqrt();value.validate().map_err(|_|Error::new(ErrorKind::Overflow,"complex square root overflow"))?;Ok(value)}
+        fn negation(self)->Result<Self>{scalar::validated_negation(self)}
+        fn conjugation(self)->Result<Self>{scalar::validated_conjugation(self)}
+        fn square_root(self)->Result<Self>{scalar::validated_square_root(self)}
     }
 )*};}
 complex!(f32, f64);

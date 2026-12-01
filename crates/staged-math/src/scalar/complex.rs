@@ -1,4 +1,4 @@
-use super::kernel::{ArithmeticKernel, DivisionKernel, ValidatedPair};
+use super::kernel::{ArithmeticKernel, DivisionKernel, ValidatedPair, ValidatedScalar};
 use super::{ComplexValue, ExplicitConversion, Representation, ScalarArithmetic, ScalarDivision};
 use crate::{Error, ErrorKind, Result, domain::Complex};
 
@@ -13,11 +13,17 @@ macro_rules! complex {
             fn validate(self) -> Result<()> { self.re.validate()?; self.im.validate() }
         }
         impl ScalarArithmetic for ComplexValue<$component> {
+            fn ieee_negation(self)->Result<Self> {Ok(-self)}
+            fn ieee_conjugation(self)->Result<Self> {Ok(self.conj())}
             fn ieee_addition(self, right: Self) -> Result<Self> { Ok(self + right) }
             fn ieee_subtraction(self, right: Self) -> Result<Self> { Ok(self - right) }
             fn ieee_multiplication(self, right: Self) -> Result<Self> { Ok(self * right) }
         }
         impl ArithmeticKernel for ComplexValue<$component> {
+            fn additive_identity_native()->Self {Self::new(0.0,0.0)}
+            fn multiplicative_identity_native()->Self {Self::new(1.0,0.0)}
+            fn negation_validated(value:ValidatedScalar<Self>)->Result<Self> {Ok(-value.value())}
+            fn conjugation_validated(value:ValidatedScalar<Self>)->Result<Self> {Ok(value.value().conj())}
             #[inline]
             fn addition_validated(pair: ValidatedPair<Self>) -> Result<Self> {
                 let (left, right) = pair.values();

@@ -9,6 +9,20 @@ assert!(combined.literal_descriptor().is_none());
 # Ok::<(), staged_math::Error>(())
 ```
 
+Explicit mathematical embeddings keep deferred field precision unresolved. The
+new result can receive its own first-binding constraint before preparation. An
+existing Real/Complex operand still fixes component width. Integer lifetime
+bounds belong to the original owner and do not turn into Real lifetime bounds.
+
+```
+use staged_math::{integer, NewObject, WriteResultTo, domain::Real, scalar::IntegerBounds};
+let count = integer!(3).with_integer_bounds(IntegerBounds::inclusive(0..=10)?)?;
+let divisor = integer!(2).with_integer_bounds(IntegerBounds::inclusive(1..=10)?)?;
+let ratio = (&count).write_result_to(NewObject.codomain::<Real>()).scalar_division(&divisor)?;
+let _double_precision_ratio = ratio.with_representation::<f64>()?;
+# Ok::<(), staged_math::Error>(())
+```
+
 An operation requires a conscious result destination:
 
 ```compile_fail
