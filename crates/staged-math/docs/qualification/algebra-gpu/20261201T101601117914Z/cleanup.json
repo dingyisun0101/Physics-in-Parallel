@@ -1,0 +1,10 @@
+{
+  "files": [
+    {
+      "path": "target/staged-build/debug/deps/gpu-15a0fe69af5b3509",
+      "bytes_before": 511258712,
+      "bytes_after": 172084856,
+      "text_sha256": "943150f6dde8e2312da5427c8739f2ab66853241f3aa51bc6e8682ec9c2d2171"
+    }
+  ]
+}

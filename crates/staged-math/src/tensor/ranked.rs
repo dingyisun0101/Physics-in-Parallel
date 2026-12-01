@@ -17,6 +17,14 @@ macro_rules! ranked_container {
                 $definition::from_tensor(&tensor)
             }
         }
+        impl<D: crate::domain::Domain, Destination> crate::WriteResultTo<Destination> for $definition<D> {
+            type Writer = crate::ResultWriter<Self,Destination>;
+            fn write_result_to(self,destination: Destination) -> Self::Writer { crate::ResultWriter { source:self,destination } }
+        }
+        impl<D: crate::domain::Domain, Destination> crate::WriteResultTo<Destination> for $state<D> {
+            type Writer = crate::ResultWriter<Self,Destination>;
+            fn write_result_to(self,destination: Destination) -> Self::Writer { crate::ResultWriter { source:self,destination } }
+        }
         impl<D: crate::domain::Domain> $definition<D> {
             /// Shares a borrowed tensor definition after checking its order, without
             /// copying numerical data or changing identity, indices or representation.
@@ -262,6 +270,9 @@ macro_rules! ranked_container {
             /// Existing tensor update carries destination and value identities.
             pub(in crate::tensor) tensor: crate::tensor::TensorUpdate<D>,
         }
+        impl<D: crate::domain::Domain> From<$update<D>> for crate::execution::Update {
+            fn from(update: $update<D>) -> Self { update.tensor.into() }
+        }
         impl<D: crate::domain::Domain> $update<D> {
             /// Borrows the destination's mathematical index signature.
             pub fn destination_axes(&self) -> &[crate::domain::Axis] {
@@ -273,52 +284,19 @@ macro_rules! ranked_container {
             }
         }
 
-        impl<D: crate::domain::NumericDomain>
-            crate::ResultWriter<&$definition<D>, crate::NewObject>
-        {
-            /// Describes entrywise tensor addition, preserving this container's order.
-            pub fn tensor_addition(self, right: &$definition<D>) -> crate::Result<$definition<D>> {
-                use crate::WriteResultTo;
-                Ok($definition {
-                    tensor: (&self.source.tensor)
-                        .write_result_to(crate::NewObject)
-                        .tensor_addition(&right.tensor)?,
-                })
-            }
-            /// Sums all logical entries into a scalar in the unchanged representation.
+        impl<D: crate::domain::NumericDomain> crate::ResultWriter<&$definition<D>,crate::NewObject> {
+            /// Sums entries into a scalar in the unchanged accumulation precision.
             pub fn summation(self) -> crate::Result<crate::scalar::Scalar<D>> {
-                use crate::WriteResultTo;
-                (&self.source.tensor)
-                    .write_result_to(crate::NewObject)
-                    .summation()
+                crate::ResultWriter { source: &self.source.tensor, destination: crate::NewObject }.summation()
             }
         }
-        impl<D: crate::domain::NumericDomain>
-            crate::ResultWriter<&mut $definition<D>, crate::ThisObject>
-        {
-            /// Describes a future in-place update; construction never mutates numbers.
-            pub fn tensor_addition(self, right: &$definition<D>) -> crate::Result<$update<D>> {
-                use crate::WriteResultTo;
-                Ok($update {
-                    tensor: (&mut self.source.tensor)
-                        .write_result_to(crate::ThisObject)
-                        .tensor_addition(&right.tensor)?,
-                })
+        impl<D: crate::domain::NumericDomain> crate::ResultWriter<&$state<D>,crate::NewObject> {
+            /// Sums ready entries into an independent scalar without host observation.
+            pub fn summation(self) -> crate::Result<crate::scalar::ScalarState<D>> {
+                crate::ResultWriter { source: &self.source.tensor, destination: crate::NewObject }.summation()
             }
         }
-        impl<D: crate::domain::NumericDomain>
-            crate::ResultWriter<&$definition<D>, &mut $definition<D>>
-        {
-            /// Describes writing to an existing compatible destination without resizing it.
-            pub fn tensor_addition(self, right: &$definition<D>) -> crate::Result<$update<D>> {
-                use crate::WriteResultTo;
-                Ok($update {
-                    tensor: (&self.source.tensor)
-                        .write_result_to(&mut self.destination.tensor)
-                        .tensor_addition(&right.tensor)?,
-                })
-            }
-        }
+
     };
 }
 pub(super) use ranked_container;

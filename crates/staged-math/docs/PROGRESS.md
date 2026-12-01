@@ -12,10 +12,14 @@ The current work adds:
 
 - Executable fixed-binding ready writes and checked disjoint selected writes;
   immediate new-object, in-place and supplied-destination arithmetic; consuming
-  scalar/tensor arithmetic with source recovery through `OperationFailure`.
+  scalar/tensor/ranked arithmetic with source recovery through `OperationFailure`.
+  Ready selected views support checked arithmetic without exposing another owner.
+  Shared ready reads use shared locks, including reversed concurrent operands.
 - Independent ready copies, explicit converted copies and consuming conversions;
   explicit deferred conversions preserve integer lifetime constraints. Conversion
   loops dispatch by source and target once and do not use a common f64 hub.
+  Ready copies/casts now execute directly inside compute scopes rather than
+  observing and reconstructing definitions.
 - A shared `InitializerRecipe<Object>` contract for custom definition factories;
   built-ins and composed recipes use the same constructors. Scalar, Tensor,
   Vector and Matrix validate the requested signature before initialization.
@@ -31,7 +35,9 @@ The current work adds:
   rounding and logical operations. Named-axis broadcasting, permutations and
   permuted views, selected-axis sums, tensor products/contractions/batched
   contractions, matrix products and vector products are implemented in the
-  combinations named by the coverage ledger.
+  combinations named by the coverage ledger. Ready general and batched products,
+  selected/full sums, broadcasts, permutations and scalar actions use the same
+  index rules. Tensor destinations include deferred updates and consuming forms.
 - Real/complex magnitudes, scaled norms and normalization, including per-axis
   vector batches. Zero-vector normalization and empty maximum magnitude report
   domain errors. Trace and bilinear/Hermitian inner products preserve their
@@ -41,6 +47,18 @@ The current work adds:
   eigenpairs use explicit Complex embedding and report defective/unresolved
   complete eigenspaces. Public APIs contain no nalgebra types. Numerical rank
   is optional when an algorithm does not estimate it.
+
+- Explicit `UpdatePlan::ordered()` and `UpdatePlan::simultaneous()` attach to
+  `ObjectCollection::with_transition`. Initial and future values bind together;
+  only initial roots fill during initialization. Repeated `execute()` reads live
+  values. Simultaneous writes freeze all RHSs before committing and reject
+  overlapping regions before filling. Retained aliases share their original
+  owners; every permanent overlapping integer constraint is enforced at its
+  actual coordinates. Compute owns admission, completed-step counts and poisoned
+  failure state. Hidden parent allocations do not widen public writable regions.
+  The generic transition contract lives in `execution`; future formulations can
+  build on it without introducing upward dependencies into scalar or tensor.
+  `retained.rs` and `destinations.rs` contain independent consumer checks.
 
 The archived [CPU checkpoint](qualification/algebra/20261201T084357159474Z/report.json)
 records 108 passing CPU/documentation cases, Clippy and dependency/layer checks,
@@ -59,7 +77,7 @@ Checkpoint cleanup reclaimed 3.19 GiB of disposable incremental cache and about
 4.5 GB of test debug sections. Archived sources/results, all 19 frozen baseline
 assets, executable code and dependency archives were preserved. Further work
 includes full result-destination/layout parity, sparse storage, initializer and
-mapping extensions, retained updates, persistence, structures/algorithms,
+mapping extensions, checkpoint restoration, structures/algorithms,
 downstream compatibility, representative performance and the consolidated
 full tutorial. No full-math completion or current universal parity is claimed.
 
@@ -164,7 +182,7 @@ Per-object binding additionally supports explicit conversion and real/complex
 component-width constraints in the active completion round.
 
 The historical foundation below predates ready writes and conversions. Retained
-update attachment/execution, full destination/storage coverage, self-describing
+update checkpoint/restore integration, full destination/storage coverage, self-describing
 persistence, structures, scientific algorithms, formulations and downstream
 migrations remain work. See the active-round inventory above for actual new
 operations. No complete algebra coverage, universal performance parity or

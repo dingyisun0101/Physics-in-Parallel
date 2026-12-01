@@ -1,21 +1,14 @@
-use super::{Tensor, TensorState};
-use crate::{
-    OperationFailure, Result,
-    domain::{Domain, Integer},
-    object::{ObjectDefinition, ObjectExpression},
-    scalar::Representation,
-};
+use super::TensorState;
+use crate::{OperationFailure, Result, domain::Domain, scalar::Representation};
 
 impl<D: Domain> TensorState<D> {
     /// Makes an independent owner with unchanged values, indices and binding.
     pub fn try_clone(&self) -> Result<Self> {
-        let observed = self.observe()?;
-        let values = crate::preparation::native_copy(&observed.values, self.representation_name())?;
-        let mut definition =
-            ObjectDefinition::<D>::new(self.axes().into(), ObjectExpression::Native(values))?;
-        definition.representation = Some(self.representation_name());
-        definition.integer_bounds = self.metadata.integer_bounds;
-        Tensor { definition }.initialize(&self.execution_context()?)
+        self.derived(
+            self.axes().to_vec(),
+            self.representation_name(),
+            crate::preparation::CopyPrimitive,
+        )
     }
     /// Copies into an explicitly selected representation and its mathematical domain.
     pub fn try_clone_as<T: Representation>(&self) -> Result<TensorState<T::Domain>> {
@@ -34,16 +27,10 @@ impl<D: Domain> TensorState<D> {
     }
     /// Uses the same source conversion policy as native scalar values.
     fn converted<T: Representation>(&self, exact: bool) -> Result<TensorState<T::Domain>> {
-        let observed = self.observe()?;
-        let values =
-            crate::preparation::convert::<T>(&observed.values, self.representation_name(), exact)?;
-        let mut definition = ObjectDefinition::<T::Domain>::new(
-            self.axes().into(),
-            ObjectExpression::Native(crate::initialization::NativeValues::new(values)),
-        )?;
-        if std::any::TypeId::of::<T::Domain>() == std::any::TypeId::of::<Integer>() {
-            definition.integer_bounds = self.metadata.integer_bounds;
-        }
-        Tensor { definition }.initialize(&self.execution_context()?)
+        self.derived::<T::Domain>(
+            self.axes().to_vec(),
+            std::any::type_name::<T>(),
+            crate::preparation::CastPrimitive::new::<T>(exact),
+        )
     }
 }

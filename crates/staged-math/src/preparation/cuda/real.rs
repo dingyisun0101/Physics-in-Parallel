@@ -54,6 +54,13 @@ struct GpuValue<R: Real> {
     representation: PhantomData<R>,
 }
 impl<R: Real> Payload for GpuValue<R> {
+    fn alias(&self) -> Box<dyn Payload> {
+        Box::new(Self {
+            owner: self.owner.clone(),
+            layout: Arc::clone(&self.layout),
+            representation: PhantomData,
+        })
+    }
     fn len(&self) -> usize {
         self.layout.len()
     }

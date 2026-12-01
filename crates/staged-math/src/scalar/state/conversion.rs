@@ -1,21 +1,15 @@
-use super::super::{Representation, Scalar, ScalarState};
-use crate::OperationFailure;
-use crate::{
-    Result,
-    domain::{Domain, Integer},
-    object::{ObjectDefinition, ObjectExpression},
-};
+use super::super::{Representation, ScalarState};
+use crate::{OperationFailure, Result, domain::Domain};
 
 impl<D: Domain> ScalarState<D> {
     /// Makes an independent scalar with unchanged mathematical and native binding.
     pub fn try_clone(&self) -> Result<Self> {
-        let observed = self.observe()?;
-        let values =
-            crate::preparation::native_copy(&observed.observed.values, self.representation_name())?;
-        let mut definition =
-            ObjectDefinition::<D>::new([].into(), ObjectExpression::Native(values))?;
-        definition.integer_bounds = self.metadata.integer_bounds;
-        Scalar::from_definition(definition).initialize(self.execution_context())
+        Ok(Self::from_instance(crate::preparation::ready_unary(
+            &self.instance,
+            &self.metadata,
+            self.metadata.clone(),
+            crate::preparation::CopyPrimitive,
+        )?))
     }
     /// Explicitly copies and converts into a separately bound scalar owner.
     pub fn try_clone_as<T: Representation>(&self) -> Result<ScalarState<T::Domain>> {
@@ -34,19 +28,13 @@ impl<D: Domain> ScalarState<D> {
     }
     /// Converts directly between the two registered native representations.
     fn converted<T: Representation>(&self, exact: bool) -> Result<ScalarState<T::Domain>> {
-        let observed = self.observe()?;
-        let values = crate::preparation::convert::<T>(
-            &observed.observed.values,
-            self.representation_name(),
-            exact,
-        )?;
-        let mut definition = ObjectDefinition::<T::Domain>::new(
-            [].into(),
-            ObjectExpression::Native(crate::initialization::NativeValues::new(values)),
-        )?;
-        if std::any::TypeId::of::<T::Domain>() == std::any::TypeId::of::<Integer>() {
-            definition.integer_bounds = self.metadata.integer_bounds;
-        }
-        Scalar::from_definition(definition).initialize(self.execution_context())
+        let mut output = self.metadata.clone();
+        output.representation = std::any::type_name::<T>();
+        Ok(ScalarState::from_instance(crate::preparation::ready_unary(
+            &self.instance,
+            &self.metadata,
+            output,
+            crate::preparation::CastPrimitive::new::<T>(exact),
+        )?))
     }
 }

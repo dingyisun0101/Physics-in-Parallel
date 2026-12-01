@@ -70,7 +70,7 @@ impl<D: Domain> RootRecipe for ObjectDefinition<D> {
 #[derive(Default)]
 pub(super) struct Collector {
     pub(super) instructions: Vec<Instruction>,
-    seen: HashMap<usize, usize>,
+    pub(super) seen: HashMap<usize, usize>,
 }
 impl Collector {
     pub(super) fn gather<D: Domain>(&mut self, object: &ObjectDefinition<D>) -> Result<usize> {

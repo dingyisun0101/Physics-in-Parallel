@@ -1,0 +1,106 @@
+use super::{ExecutionContext, MathematicalObject, ObjectCollection};
+use crate::{
+    Result,
+    execution::UpdatePlan,
+    preparation::{CollectionBindings, PreparedRetained, ResidentObjects},
+};
+use std::sync::Arc;
+
+/// Immutable initial definitions with one explicit retained transition.
+pub struct StatefulObjectCollection {
+    pub(super) initial: ObjectCollection,
+    pub(super) transition: UpdatePlan,
+}
+impl StatefulObjectCollection {
+    /// Binds initialization and every update together before filling any numbers.
+    pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedStatefulObjectCollection> {
+        Ok(PreparedStatefulObjectCollection {
+            prepared: crate::preparation::prepare_retained(
+                &self.initial.roots,
+                &self.transition,
+                context,
+            )?,
+        })
+    }
+    /// Prepares and initializes one independent state without executing an update.
+    pub fn initialize(&self, context: &ExecutionContext) -> Result<StatefulObjectCollectionState> {
+        self.prepare(context)?.initialize()
+    }
+}
+
+/// Reusable transition preparation; representations and destinations cannot rebind.
+pub struct PreparedStatefulObjectCollection {
+    prepared: PreparedRetained,
+}
+impl PreparedStatefulObjectCollection {
+    /// Borrows all bindings resolved jointly for initial values and future updates.
+    pub fn binding_report(&self) -> &super::BindingReport {
+        &self.prepared.bindings.report
+    }
+    /// Reports a fixed binding for an included object without numerical observation.
+    pub fn representation_of<O: MathematicalObject + ?Sized>(
+        &self,
+        object: &O,
+    ) -> Result<&'static str> {
+        let slot = self
+            .prepared
+            .bindings
+            .slot(object.object_key(), object.object_requirements())?;
+        Ok(self.prepared.bindings.metadata[slot].representation)
+    }
+    /// Fills initial state once; subsequent execute calls read this live owner.
+    pub fn initialize(&self) -> Result<StatefulObjectCollectionState> {
+        Ok(StatefulObjectCollectionState {
+            instance: self.prepared.initialize()?,
+            bindings: Arc::clone(&self.prepared.bindings),
+        })
+    }
+}
+
+/// One independently owned state; compute owns execution, admission and failure state.
+pub struct StatefulObjectCollectionState {
+    instance: staged_compute::StatefulInstance<ResidentObjects>,
+    bindings: Arc<CollectionBindings>,
+}
+impl StatefulObjectCollectionState {
+    /// Executes exactly one transition, without imposing a scientific timestep.
+    /// A failed transition poisons this state and is never automatically retried.
+    pub fn execute(&mut self) -> Result<()> {
+        self.instance
+            .execute()
+            .map_err(crate::preparation::execution_error)
+    }
+    /// Counts only complete successful transitions.
+    pub fn completed_steps(&self) -> u64 {
+        self.instance.completed_steps()
+    }
+    /// Reports a failure that prevents further execution and observation.
+    pub fn is_failed(&self) -> bool {
+        self.instance.is_failed()
+    }
+    /// Borrows the immutable joint numerical bindings.
+    pub fn binding_report(&self) -> &super::BindingReport {
+        &self.bindings.report
+    }
+    /// Reports one included object's fixed representation without reading its values.
+    pub fn representation_of<O: MathematicalObject + ?Sized>(
+        &self,
+        object: &O,
+    ) -> Result<&'static str> {
+        let slot = self
+            .bindings
+            .slot(object.object_key(), object.object_requirements())?;
+        Ok(self.bindings.metadata[slot].representation)
+    }
+    /// Observes only an included object; aliases never escape as mutable owners.
+    pub fn observe<O: MathematicalObject + ?Sized>(&self, object: &O) -> Result<O::Observation> {
+        let slot = self
+            .bindings
+            .slot(object.object_key(), object.object_requirements())?;
+        Ok(O::from_observation(
+            self.instance
+                .observe_with(crate::preparation::RootObservation(slot))
+                .map_err(crate::preparation::execution_error)?,
+        ))
+    }
+}

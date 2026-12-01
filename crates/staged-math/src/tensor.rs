@@ -5,6 +5,7 @@ mod algebra;
 pub(crate) use algebra::product_provider;
 mod conversion;
 mod definition;
+mod destinations;
 mod matrix;
 #[cfg(feature = "algorithms")]
 mod native_product;
@@ -12,6 +13,7 @@ mod prepare;
 mod ranked;
 mod ranked_operations;
 mod ready_algebra;
+mod ready_products;
 mod state;
 mod vector;
 pub use crate::domain::{Axis, Index, IndexSet, Selection};

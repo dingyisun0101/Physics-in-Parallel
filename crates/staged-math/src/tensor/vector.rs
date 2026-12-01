@@ -110,17 +110,6 @@ impl<D: crate::domain::NumericDomain> crate::ResultWriter<&Vector<D>, crate::New
     }
 }
 
-impl<D: crate::domain::FieldDomain> crate::ResultWriter<&Vector<D>, crate::NewObject> {
-    /// Describes a unit vector in the same field; zero vectors report a domain error.
-    pub fn euclidean_normalization(self) -> Result<Vector<D>> {
-        use crate::WriteResultTo;
-        Vector::from_tensor(
-            &(&self.source.tensor)
-                .write_result_to(crate::NewObject)
-                .euclidean_normalization()?,
-        )
-    }
-}
 impl<D: crate::domain::FieldDomain>
     crate::ResultWriter<
         &Vector<D>,

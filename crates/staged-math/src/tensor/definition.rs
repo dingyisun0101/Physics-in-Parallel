@@ -765,3 +765,13 @@ impl<D: Domain, Source: Into<Initializer<D>>> crate::initialization::Initializer
         ))
     }
 }
+
+impl<D: Domain> From<TensorUpdate<D>> for crate::execution::Update {
+    fn from(update: TensorUpdate<D>) -> Self {
+        use crate::execution::object::Sealed;
+        Self {
+            destination: update.destination.capture(),
+            values: update.values.capture(),
+        }
+    }
+}

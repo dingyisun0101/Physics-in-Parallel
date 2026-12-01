@@ -7,7 +7,6 @@ use crate::{
     preparation::{BroadcastPrimitive, CapturedObject, ProductPrimitive, ReductionPrimitive},
     scalar::Scalar,
 };
-use std::sync::Arc;
 /// Resolves a local mathematical axis name, never a storage offset.
 fn axis(axes: &[Axis], name: &str) -> Result<usize> {
     axes.iter()
@@ -132,19 +131,33 @@ pub(super) fn contraction<D: NumericDomain>(
     conjugate_left: bool,
     batches: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
 ) -> Result<Tensor<D>> {
+    let (axes, operation) =
+        contraction_signature(left.axes(), right.axes(), pairs, conjugate_left, batches)?;
+    Ok(Tensor::from_definition(ObjectDefinition::primitive(
+        axes.into(),
+        vec![
+            CapturedObject::new(left.definition.clone()),
+            CapturedObject::new(right.definition.clone()),
+        ],
+        operation,
+    )?))
+}
+
+/// Resolves all pairing and free-index relationships once for deferred and ready products.
+pub(super) fn contraction_signature(
+    left: &[Axis],
+    right: &[Axis],
+    pairs: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
+    conjugate_left: bool,
+    batches: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
+) -> Result<(Vec<Axis>, ProductPrimitive)> {
     let mut paired = Vec::new();
     let mut batch = Vec::new();
     for (a, b) in pairs {
-        paired.push((
-            axis(left.axes(), a.as_ref())?,
-            axis(right.axes(), b.as_ref())?,
-        ));
+        paired.push((axis(left, a.as_ref())?, axis(right, b.as_ref())?));
     }
     for (a, b) in batches {
-        batch.push((
-            axis(left.axes(), a.as_ref())?,
-            axis(right.axes(), b.as_ref())?,
-        ));
+        batch.push((axis(left, a.as_ref())?, axis(right, b.as_ref())?));
     }
     let mut used_left = std::collections::HashSet::new();
     let mut used_right = std::collections::HashSet::new();
@@ -155,7 +168,7 @@ pub(super) fn contraction<D: NumericDomain>(
                 "each contracted or batch axis must occur exactly once",
             ));
         }
-        if left.axes()[*a].index_set() != right.axes()[*b].index_set() {
+        if left[*a].index_set() != right[*b].index_set() {
             return Err(Error::new(
                 ErrorKind::Indices,
                 "contracted and batch index sets must agree exactly",
@@ -163,9 +176,9 @@ pub(super) fn contraction<D: NumericDomain>(
         }
     }
     let mut axes = Vec::new();
-    let mut left_map = vec![usize::MAX; left.axes().len()];
-    let mut right_map = vec![usize::MAX; right.axes().len()];
-    for (a, axis) in left.axes().iter().enumerate() {
+    let mut left_map = vec![usize::MAX; left.len()];
+    let mut right_map = vec![usize::MAX; right.len()];
+    for (a, axis) in left.iter().enumerate() {
         if !paired.iter().any(|(p, _)| *p == a) {
             left_map[a] = axes.len();
             axes.push(axis.clone());
@@ -174,7 +187,7 @@ pub(super) fn contraction<D: NumericDomain>(
     for (a, b) in &batch {
         right_map[*b] = left_map[*a];
     }
-    for (b, axis) in right.axes().iter().enumerate() {
+    for (b, axis) in right.iter().enumerate() {
         if !used_right.contains(&b) {
             right_map[b] = axes.len();
             axes.push(axis.clone());
@@ -184,14 +197,11 @@ pub(super) fn contraction<D: NumericDomain>(
     for (a, b) in paired {
         left_map[a] = axes.len() + contracted.len();
         right_map[b] = axes.len() + contracted.len();
-        contracted.push(left.axes()[a].len());
+        contracted.push(left[a].len());
     }
-    Ok(Tensor::from_definition(ObjectDefinition::primitive(
-        Arc::from(axes),
-        vec![
-            CapturedObject::new(left.definition.clone()),
-            CapturedObject::new(right.definition.clone()),
-        ],
+    crate::domain::validate_axes(&axes)?;
+    Ok((
+        axes,
         ProductPrimitive {
             native: crate::tensor::product_provider(),
             left: left_map,
@@ -199,7 +209,7 @@ pub(super) fn contraction<D: NumericDomain>(
             contracted,
             conjugate_left,
         },
-    )?))
+    ))
 }
 
 impl<D: crate::domain::FieldDomain>

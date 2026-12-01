@@ -20,7 +20,7 @@ pub(crate) struct CollectionBindings {
     pub(crate) metadata: Vec<ObjectMetadata>,
     pub(crate) slots: HashMap<usize, usize>,
     /// Weak control blocks prevent pointer reuse without keeping input payload alive.
-    _identities: Vec<ObjectIdentity>,
+    pub(super) _identities: Vec<ObjectIdentity>,
 }
 impl CollectionBindings {
     /// An included definition selects a retained root; lookup cannot impose a new binding.
@@ -72,7 +72,7 @@ impl PreparedCollection {
 
 /// Compute owns the entire collection's initialization and resource lifetime.
 pub(crate) struct ResidentObjects {
-    values: Vec<ResidentValue>,
+    pub(super) values: Vec<ResidentValue>,
 }
 impl Value for ResidentObjects {
     type Metadata = Vec<ObjectMetadata>;
@@ -166,7 +166,7 @@ pub(crate) fn prepare_collection(
 }
 
 /// Readback addresses one included object, without copying unrelated roots.
-struct RootObservation(usize);
+pub(crate) struct RootObservation(pub(crate) usize);
 impl Observation<ResidentObjects> for RootObservation {
     type Output = NativeObservation;
     fn observe(

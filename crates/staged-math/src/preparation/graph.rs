@@ -22,6 +22,8 @@ pub(super) struct BoundComponent {
     pub(super) metadata: Vec<ObjectMetadata>,
 }
 pub(super) struct BoundGraph {
+    /// Definition identity lookup used only during retained program preparation.
+    pub(super) indices: HashMap<usize, usize>,
     pub(super) components: Vec<BoundComponent>,
     pub(super) report: BindingReport,
     pub(super) metadata: Vec<ObjectMetadata>,
@@ -31,6 +33,14 @@ pub(super) struct BoundGraph {
 
 /// Collect all aliases first, then solve equality components independently.
 pub(super) fn bind(roots: &[CapturedObject]) -> Result<BoundGraph> {
+    bind_with_equalities(roots, &[], false)
+}
+/// Resolves mutation's value/destination equality before any numerical filling.
+pub(super) fn bind_with_equalities(
+    roots: &[CapturedObject],
+    equalities: &[(CapturedObject, CapturedObject)],
+    force_general: bool,
+) -> Result<BoundGraph> {
     if roots.is_empty() {
         return Err(Error::new(
             ErrorKind::Domain,
@@ -46,6 +56,15 @@ pub(super) fn bind(roots: &[CapturedObject]) -> Result<BoundGraph> {
             outputs.push(index);
         }
     }
+    let constraints = equalities
+        .iter()
+        .map(|(destination, values)| {
+            Ok((
+                destination.gather(&mut collector)?,
+                values.gather(&mut collector)?,
+            ))
+        })
+        .collect::<Result<Vec<_>>>()?;
     let instructions = &mut collector.instructions;
     derive_integer_bounds(instructions);
     let mut parents: Vec<_> = (0..instructions.len()).collect();
@@ -60,6 +79,15 @@ pub(super) fn bind(roots: &[CapturedObject]) -> Result<BoundGraph> {
             let right = representative(&mut parents, dependency);
             parents[left.max(right)] = left.min(right);
         }
+    }
+    for (destination, values) in constraints {
+        crate::domain::compatible_axes(
+            &instructions[destination].axes,
+            &instructions[values].axes,
+        )?;
+        let left = representative(&mut parents, destination);
+        let right = representative(&mut parents, values);
+        parents[left.max(right)] = left.min(right);
     }
     let mut components = Vec::<Vec<usize>>::new();
     let mut component_for = vec![0; instructions.len()];
@@ -199,21 +227,20 @@ pub(super) fn bind(roots: &[CapturedObject]) -> Result<BoundGraph> {
             }
         }
     }
-    let general = instructions
-        .iter()
-        .any(|instruction| matches!(instruction.kind, InstructionKind::Primitive(_, _)))
-        .then(|| {
-            (
-                instructions.clone(),
-                instructions
-                    .iter()
-                    .enumerate()
-                    .map(|(index, instruction)| {
-                        object_metadata(instruction, representations[index])
-                    })
-                    .collect(),
-            )
-        });
+    let general = (force_general
+        || instructions
+            .iter()
+            .any(|instruction| matches!(instruction.kind, InstructionKind::Primitive(_, _))))
+    .then(|| {
+        (
+            instructions.clone(),
+            instructions
+                .iter()
+                .enumerate()
+                .map(|(index, instruction)| object_metadata(instruction, representations[index]))
+                .collect(),
+        )
+    });
     let metadata = outputs
         .iter()
         .map(|root| object_metadata(&instructions[*root], representations[*root]))
@@ -236,6 +263,7 @@ pub(super) fn bind(roots: &[CapturedObject]) -> Result<BoundGraph> {
         placements: Vec::new(),
     };
     Ok(BoundGraph {
+        indices: collector.seen,
         components: bound,
         report,
         metadata,

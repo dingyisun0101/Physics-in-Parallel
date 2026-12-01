@@ -1,7 +1,7 @@
 //! Ready tensor reductions and normalization use the same prepared native primitives.
 use super::{MatrixState, TensorState, VectorState};
 use crate::{
-    Error, ErrorKind, NewObject, Result, ResultWriter, ThisObject,
+    Error, ErrorKind, NewObject, Result, ResultWriter,
     domain::{FieldDomain, NumericDomain, Real},
     preparation::{
         AxisMetric, MetricPrimitive, Normalization, ProductPrimitive, TracePrimitive, VectorProduct,
@@ -43,46 +43,6 @@ impl<D: FieldDomain> ResultWriter<&TensorState<D>, NewObject> {
             self.source.representation_name(),
             Normalization(Some(selected)),
         )
-    }
-}
-impl<D: FieldDomain> ResultWriter<&mut TensorState<D>, ThisObject> {
-    /// Normalizes in place after computing and validating the complete result.
-    pub fn euclidean_normalization(self) -> Result<()> {
-        let result = ResultWriter {
-            source: &*self.source,
-            destination: NewObject,
-        }
-        .euclidean_normalization()?;
-        self.source.assign_result(&result)
-    }
-    /// Normalizes selected-axis vectors in place; numerical failure preserves the owner.
-    pub fn axis_euclidean_normalization(self, name: &str) -> Result<()> {
-        let result = ResultWriter {
-            source: &*self.source,
-            destination: NewObject,
-        }
-        .axis_euclidean_normalization(name)?;
-        self.source.assign_result(&result)
-    }
-}
-impl<D: FieldDomain> ResultWriter<&TensorState<D>, &mut TensorState<D>> {
-    /// Writes unit components into a supplied destination without changing its binding.
-    pub fn euclidean_normalization(self) -> Result<()> {
-        let result = ResultWriter {
-            source: self.source,
-            destination: NewObject,
-        }
-        .euclidean_normalization()?;
-        self.destination.assign_result(&result)
-    }
-    /// Writes per-axis unit vectors into a compatible existing destination.
-    pub fn axis_euclidean_normalization(self, name: &str) -> Result<()> {
-        let result = ResultWriter {
-            source: self.source,
-            destination: NewObject,
-        }
-        .axis_euclidean_normalization(name)?;
-        self.destination.assign_result(&result)
     }
 }
 impl<D: FieldDomain>
@@ -283,18 +243,6 @@ impl<D: NumericDomain> ResultWriter<&MatrixState<D>, NewObject> {
                 TracePrimitive(self.source.row_axis().len()),
             )?
             .into_scalar()
-    }
-}
-impl<D: FieldDomain> ResultWriter<&VectorState<D>, NewObject> {
-    /// Computes independent unit components in the same field domain.
-    pub fn euclidean_normalization(self) -> Result<VectorState<D>> {
-        Ok(VectorState {
-            tensor: ResultWriter {
-                source: &self.source.tensor,
-                destination: NewObject,
-            }
-            .euclidean_normalization()?,
-        })
     }
 }
 impl<D: FieldDomain>

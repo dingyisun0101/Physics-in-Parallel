@@ -23,10 +23,10 @@ pub(crate) use operations::{BinaryPrimitive, CastPrimitive, CopyPrimitive, Unary
 #[cfg(feature = "tensor")]
 pub(crate) use operations::{IdentityMatrix, PermutationPrimitive};
 mod collection;
+mod retained;
+pub(crate) use retained::{PreparedRetained, prepare_retained};
 mod collector;
 mod compiled;
-mod conversion;
-pub(crate) use conversion::{convert, native_copy};
 #[cfg(feature = "cuda")]
 mod cuda;
 mod diagnostic;
@@ -50,7 +50,8 @@ mod write;
 pub(crate) use write::WriteNative;
 pub(crate) mod value;
 pub(crate) use collection::{
-    CollectionBindings, PreparedCollection, ResidentObjects, observe_root, prepare_collection,
+    CollectionBindings, PreparedCollection, ResidentObjects, RootObservation, observe_root,
+    prepare_collection,
 };
 pub(crate) use collector::{CapturedObject, ObjectRequirements};
 pub use plan::{BindingReport, ObjectBinding};

@@ -411,6 +411,9 @@ where
 }
 #[cfg(feature = "tensor")]
 impl Primitive for PermutationPrimitive {
+    fn permutation_alias(&self) -> Option<&[usize]> {
+        Some(&self.0)
+    }
     fn integer_bounds(
         &self,
         inputs: &[Option<crate::scalar::IntegerBounds>],

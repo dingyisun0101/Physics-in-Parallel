@@ -29,6 +29,13 @@ pub(crate) struct DenseStorage {
 }
 
 impl DenseStorage {
+    /// Internal shared handle, confined to a single exclusively owned retained state.
+    pub(super) fn alias(&self) -> Self {
+        Self {
+            payload: self.payload.alias(),
+        }
+    }
+
     /// Erases a typed numerical owner after its own kernel has completed validation.
     pub(crate) fn native<R: Element>(
         context: &KernelContext<'_>,
@@ -85,7 +92,7 @@ impl DenseStorage {
     }
     /// Makes a metadata-only alias of an already validated selection.
     #[cfg(feature = "tensor")]
-    pub(super) fn selected(&self, axes: &[Axis], selection: &ResolvedSelection) -> Self {
+    pub(crate) fn selected(&self, axes: &[Axis], selection: &ResolvedSelection) -> Self {
         Self {
             payload: self.payload.selected(axes, selection),
         }
@@ -238,6 +245,8 @@ impl DenseStorage {
 
 /// Erases only the container owner, never an individual numerical value.
 pub(super) trait Payload: std::any::Any + Send + Sync {
+    /// Preserves allocation identity without exposing a second public mutable owner.
+    fn alias(&self) -> Box<dyn Payload>;
     /// Logical cardinality for transient readback admission, independent of owner size.
     #[cfg(feature = "cpu")]
     fn len(&self) -> usize;
@@ -283,6 +292,13 @@ impl<R: Element> Payload for NativeValue<R>
 where
     R::Bounds: Send + Sync,
 {
+    fn alias(&self) -> Box<dyn Payload> {
+        Box::new(Self {
+            owner: Arc::clone(&self.owner),
+            layout: Arc::clone(&self.layout),
+            bounds: None,
+        })
+    }
     #[cfg(feature = "cpu")]
     fn len(&self) -> usize {
         self.layout.len()

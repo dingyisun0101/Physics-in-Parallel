@@ -1,4 +1,4 @@
 {
-  "report": "20261201T095535559249Z/report.json",
+  "report": "20261201T101601117914Z/report.json",
   "scope": "actual f32/f64 mixed GPU addition, selected writes/observations, rejected-write preservation, independent copies, CPU arithmetic and coherent GPU writeback; no GPU multiplication kernel claim"
 }

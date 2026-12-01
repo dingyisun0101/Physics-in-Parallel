@@ -1,0 +1,415 @@
+#![cfg(feature = "cpu")]
+use staged_math::{
+    ErrorKind, ThisObject, WriteResultTo,
+    domain::{Integer, Real},
+    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    initialization, input, real,
+    scalar::IntegerBounds,
+    tensor::{Axis, Selection, Tensor},
+};
+
+/// Later ordered reads see earlier writes; simultaneous reads see the starting state.
+#[test]
+fn update_order_is_explicit_and_initialization_is_independent() {
+    let context = ExecutionContext::cpu().unwrap();
+    for simultaneous in [false, true] {
+        let mut first = real!(1.0);
+        let mut second = real!(10.0);
+        let increment = real!(1.0);
+        let first_update = (&mut first)
+            .write_result_to(ThisObject)
+            .scalar_addition(&increment)
+            .unwrap();
+        let second_update = (&first)
+            .write_result_to(&mut second)
+            .scalar_addition(&increment)
+            .unwrap();
+        let transition = if simultaneous {
+            UpdatePlan::simultaneous()
+        } else {
+            UpdatePlan::ordered()
+        }
+        .include(first_update)
+        .include(second_update);
+        let prepared = ObjectCollection::new()
+            .include(&first)
+            .include(&second)
+            .with_transition(transition)
+            .prepare(&context)
+            .unwrap();
+        assert_eq!(prepared.representation_of(&first).unwrap(), "f32");
+        let mut state = prepared.initialize().unwrap();
+        let independent = prepared.initialize().unwrap();
+        assert_eq!(
+            state
+                .observe(&first)
+                .unwrap()
+                .native_value::<f32>()
+                .unwrap(),
+            1.
+        );
+        assert_eq!(state.completed_steps(), 0);
+        state.execute().unwrap();
+        assert_eq!(
+            state
+                .observe(&first)
+                .unwrap()
+                .native_value::<f32>()
+                .unwrap(),
+            2.
+        );
+        assert_eq!(
+            state
+                .observe(&second)
+                .unwrap()
+                .native_value::<f32>()
+                .unwrap(),
+            if simultaneous { 2. } else { 3. }
+        );
+        state.execute().unwrap();
+        assert_eq!(
+            state
+                .observe(&first)
+                .unwrap()
+                .native_value::<f32>()
+                .unwrap(),
+            3.
+        );
+        assert_eq!(
+            state
+                .observe(&second)
+                .unwrap()
+                .native_value::<f32>()
+                .unwrap(),
+            if simultaneous { 3. } else { 4. }
+        );
+        assert_eq!(state.completed_steps(), 2);
+        assert_eq!(
+            independent
+                .observe(&first)
+                .unwrap()
+                .native_value::<f32>()
+                .unwrap(),
+            1.
+        );
+        assert!(state.observe(&increment).is_err());
+        drop((state, independent, prepared));
+        assert_eq!(context.resident_bytes(), 0);
+    }
+}
+
+/// Regular aliases share current values and preserve labels across retained steps.
+#[test]
+fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_filling() {
+    let context = ExecutionContext::cpu().unwrap();
+    let mut values = Tensor::<Real>::from_initializer(
+        [
+            Axis::with_integer_indices("site", -1..=0).unwrap(),
+            Axis::with_labels("component", ["x", "y"]).unwrap(),
+        ],
+        input::native_values(vec![1_f32, 2., 3., 4.]),
+    )
+    .unwrap();
+    let column = values
+        .view(Selection::new().fix_index("component", "y").unwrap())
+        .unwrap();
+    let increment =
+        Tensor::from_initializer(column.axes().to_vec(), initialization::ones()).unwrap();
+    let mut selected = values
+        .view_mut(Selection::new().fix_index("component", "y").unwrap())
+        .unwrap();
+    let update = (&mut selected)
+        .write_result_to(ThisObject)
+        .tensor_addition(&increment)
+        .unwrap();
+    drop(selected);
+    let prepared = ObjectCollection::new()
+        .include(&values)
+        .include(&column)
+        .with_transition(UpdatePlan::ordered().include(update))
+        .prepare(&context)
+        .unwrap();
+    let mut state = prepared.initialize().unwrap();
+    state.execute().unwrap();
+    state.execute().unwrap();
+    assert_eq!(
+        state
+            .observe(&values)
+            .unwrap()
+            .native_values::<f32>()
+            .unwrap(),
+        &[1., 4., 3., 6.]
+    );
+    assert_eq!(
+        state
+            .observe(&column)
+            .unwrap()
+            .native_values::<f32>()
+            .unwrap(),
+        &[4., 6.]
+    );
+    let increment =
+        Tensor::from_initializer(values.axes().to_vec(), initialization::ones()).unwrap();
+    let first = (&mut values)
+        .write_result_to(ThisObject)
+        .tensor_addition(&increment)
+        .unwrap();
+    let second = (&mut values)
+        .write_result_to(ThisObject)
+        .tensor_addition(&increment)
+        .unwrap();
+    let overlap = ObjectCollection::new()
+        .include(&values)
+        .with_transition(UpdatePlan::simultaneous().include(first).include(second));
+    assert_eq!(
+        overlap.prepare(&context).err().unwrap().kind(),
+        ErrorKind::Aliasing
+    );
+    let outside = (&mut values)
+        .write_result_to(ThisObject)
+        .tensor_addition(&increment)
+        .unwrap();
+    assert_eq!(
+        ObjectCollection::new()
+            .include(&column)
+            .with_transition(UpdatePlan::ordered().include(outside))
+            .prepare(&context)
+            .err()
+            .unwrap()
+            .kind(),
+        ErrorKind::Aliasing
+    );
+}
+
+/// Future type conflicts fail at preparation, without decoding deferred numerical input.
+#[test]
+fn future_updates_participate_in_one_binding_and_failure_poisons_only_that_launch() {
+    let context = ExecutionContext::cpu().unwrap();
+    let mut value = real!(1.0).with_representation::<f32>().unwrap();
+    let increment = real!(1.0).with_representation::<f64>().unwrap();
+    let update = (&mut value)
+        .write_result_to(ThisObject)
+        .scalar_addition(&increment)
+        .unwrap();
+    assert_eq!(
+        ObjectCollection::new()
+            .include(&value)
+            .with_transition(UpdatePlan::ordered().include(update))
+            .prepare(&context)
+            .err()
+            .unwrap()
+            .kind(),
+        ErrorKind::Representation
+    );
+    let mut value = Tensor::<Integer>::from_initializer(
+        [Axis::with_length("site", 1).unwrap()],
+        input::native_values(vec![0_u8]),
+    )
+    .unwrap()
+    .with_integer_bounds(IntegerBounds::inclusive(0..=2).unwrap())
+    .unwrap();
+    let increment =
+        Tensor::from_initializer(value.axes().to_vec(), input::native_values(vec![1_u8])).unwrap();
+    let update = (&mut value)
+        .write_result_to(ThisObject)
+        .tensor_addition(&increment)
+        .unwrap();
+    let prepared = ObjectCollection::new()
+        .include(&value)
+        .with_transition(UpdatePlan::ordered().include(update))
+        .prepare(&context)
+        .unwrap();
+    let mut state = prepared.initialize().unwrap();
+    state.execute().unwrap();
+    state.execute().unwrap();
+    assert_eq!(
+        state
+            .observe(&value)
+            .unwrap()
+            .native_values::<u8>()
+            .unwrap(),
+        &[2]
+    );
+    assert_eq!(state.execute().unwrap_err().kind(), ErrorKind::Domain);
+    assert!(state.is_failed());
+    assert_eq!(state.completed_steps(), 2);
+    assert!(state.observe(&value).is_err());
+    assert!(state.execute().is_err());
+    assert_eq!(
+        prepared
+            .initialize()
+            .unwrap()
+            .observe(&value)
+            .unwrap()
+            .native_values::<u8>()
+            .unwrap(),
+        &[0]
+    );
+}
+
+/// Future erroneous expressions are not evaluated when only initial state is requested.
+#[test]
+fn future_arithmetic_is_deferred_until_execute_and_simultaneous_values_are_frozen() {
+    let context = ExecutionContext::cpu().unwrap();
+    let mut value = real!(1.0);
+    let zero = real!(0.0);
+    let update = (&mut value)
+        .write_result_to(ThisObject)
+        .scalar_division(&zero)
+        .unwrap();
+    let mut state = ObjectCollection::new()
+        .include(&value)
+        .with_transition(UpdatePlan::ordered().include(update))
+        .initialize(&context)
+        .unwrap();
+    assert_eq!(
+        state
+            .observe(&value)
+            .unwrap()
+            .native_value::<f32>()
+            .unwrap(),
+        1.
+    );
+    assert_eq!(state.execute().unwrap_err().kind(), ErrorKind::Domain);
+    let mut first = real!(2.0);
+    let mut second = real!(5.0);
+    let first_update = (&second)
+        .write_result_to(&mut first)
+        .scalar_addition(&zero)
+        .unwrap();
+    let second_update = (&first)
+        .write_result_to(&mut second)
+        .scalar_addition(&zero)
+        .unwrap();
+    let mut swap = ObjectCollection::new()
+        .include(&first)
+        .include(&second)
+        .with_transition(
+            UpdatePlan::simultaneous()
+                .include(first_update)
+                .include(second_update),
+        )
+        .initialize(&context)
+        .unwrap();
+    swap.execute().unwrap();
+    assert_eq!(
+        swap.observe(&first).unwrap().native_value::<f32>().unwrap(),
+        5.
+    );
+    assert_eq!(
+        swap.observe(&second)
+            .unwrap()
+            .native_value::<f32>()
+            .unwrap(),
+        2.
+    );
+}
+
+/// A narrow permanent alias constrains exactly its own coordinates, not neighboring values.
+#[test]
+fn retained_alias_bounds_are_enforced_only_at_their_actual_coordinates() {
+    let context = ExecutionContext::cpu().unwrap();
+    let mut values = Tensor::<Integer>::from_initializer(
+        [Axis::with_length("site", 2).unwrap()],
+        input::native_values(vec![0_u8, 0]),
+    )
+    .unwrap()
+    .with_integer_bounds(IntegerBounds::inclusive(0..=10).unwrap())
+    .unwrap();
+    let narrow = values
+        .view(Selection::new().select_range("site", 1..=1).unwrap())
+        .unwrap()
+        .with_integer_bounds(IntegerBounds::inclusive(0..=1).unwrap())
+        .unwrap();
+    for (increment, succeeds) in [(vec![0_u8, 5], true), (vec![2_u8, 0], false)] {
+        let increments =
+            Tensor::from_initializer(values.axes().to_vec(), input::native_values(increment))
+                .unwrap();
+        let update = (&mut values)
+            .write_result_to(ThisObject)
+            .tensor_addition(&increments)
+            .unwrap();
+        let mut state = ObjectCollection::new()
+            .include(&values)
+            .include(&narrow)
+            .with_transition(UpdatePlan::ordered().include(update))
+            .initialize(&context)
+            .unwrap();
+        if succeeds {
+            state.execute().unwrap();
+            assert_eq!(
+                state
+                    .observe(&values)
+                    .unwrap()
+                    .native_values::<u8>()
+                    .unwrap(),
+                &[0, 5]
+            );
+            assert_eq!(
+                state
+                    .observe(&narrow)
+                    .unwrap()
+                    .native_values::<u8>()
+                    .unwrap(),
+                &[0]
+            );
+        } else {
+            assert_eq!(state.execute().unwrap_err().kind(), ErrorKind::Domain);
+        }
+    }
+}
+
+/// Permutations preserve original-owner regions for exclusion and current-value reads.
+#[test]
+fn disjoint_simultaneous_regions_and_permuted_aliases_keep_one_owner() {
+    let context = ExecutionContext::cpu().unwrap();
+    let mut values = Tensor::<Real>::from_initializer(
+        [
+            Axis::with_length("row", 2).unwrap(),
+            Axis::with_labels("component", ["x", "y"]).unwrap(),
+        ],
+        input::native_values(vec![1_f32, 2., 3., 4.]),
+    )
+    .unwrap();
+    let permuted = values.permuted_view(["component", "row"]).unwrap();
+    let mut updates = UpdatePlan::simultaneous();
+    for name in ["x", "y"] {
+        let region = values
+            .view(Selection::new().fix_index("component", name).unwrap())
+            .unwrap();
+        let increments =
+            Tensor::from_initializer(region.axes().to_vec(), initialization::ones()).unwrap();
+        let mut view = values
+            .view_mut(Selection::new().fix_index("component", name).unwrap())
+            .unwrap();
+        updates = updates.include(
+            (&mut view)
+                .write_result_to(ThisObject)
+                .tensor_addition(&increments)
+                .unwrap(),
+        );
+    }
+    let mut state = ObjectCollection::new()
+        .include(&values)
+        .include(&permuted)
+        .with_transition(updates)
+        .initialize(&context)
+        .unwrap();
+    state.execute().unwrap();
+    assert_eq!(
+        state
+            .observe(&values)
+            .unwrap()
+            .native_values::<f32>()
+            .unwrap(),
+        &[2., 3., 4., 5.]
+    );
+    assert_eq!(
+        state
+            .observe(&permuted)
+            .unwrap()
+            .native_values::<f32>()
+            .unwrap(),
+        &[2., 4., 3., 5.]
+    );
+}

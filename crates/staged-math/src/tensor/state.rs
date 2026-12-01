@@ -1,5 +1,6 @@
 mod consuming;
 mod operations;
+mod views;
 use crate::domain::{Axis, ResolvedSelection, Selection};
 use crate::preparation::value::{NativeSnapshot, ObjectMetadata, ResidentValue};
 use crate::{Error, ErrorKind, Result, domain::Domain};

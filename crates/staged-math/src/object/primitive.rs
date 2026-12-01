@@ -39,6 +39,11 @@ pub(crate) trait Primitive: Send + Sync + std::fmt::Debug {
     ) -> Option<crate::scalar::IntegerBounds> {
         self.integer_bounds(inputs)
     }
+    /// Identifies regular permutation aliases for retained-state overlap proofs.
+    #[cfg(feature = "tensor")]
+    fn permutation_alias(&self) -> Option<&[usize]> {
+        None
+    }
     /// Creates one typed controller after all representations have been selected.
     fn prepare(
         &self,

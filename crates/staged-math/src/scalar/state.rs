@@ -45,6 +45,11 @@ pub struct ScalarState<D: Domain> {
     domain: PhantomData<D>,
 }
 impl<D: Domain> ScalarState<D> {
+    /// Supplies the shared compute value protocol to container scalar actions.
+    #[cfg(feature = "tensor")]
+    pub(crate) fn resident_instance(&self) -> &staged_compute::Instance<ResidentValue> {
+        &self.instance
+    }
     /// Overwrites the scalar after validating its fixed representation and bounds.
     pub fn write_native_value<R: Representation<Domain = D>>(&mut self, value: R) -> Result<()> {
         self.instance

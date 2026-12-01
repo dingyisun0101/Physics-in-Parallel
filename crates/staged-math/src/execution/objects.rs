@@ -12,7 +12,7 @@ use std::sync::Arc;
 #[derive(Default)]
 pub struct ObjectCollection {
     /// Root recipes own their identities; include never fills numerical values.
-    roots: Vec<CapturedObject>,
+    pub(super) roots: Vec<CapturedObject>,
 }
 impl ObjectCollection {
     /// Starts an empty definition collection; include at least one object to prepare.
@@ -24,6 +24,16 @@ impl ObjectCollection {
     pub fn include<O: MathematicalObject + ?Sized>(mut self, object: &O) -> Self {
         self.roots.push(object.capture());
         self
+    }
+    /// Attaches an explicitly ordered or simultaneous retained transition.
+    pub fn with_transition(
+        self,
+        transition: crate::execution::UpdatePlan,
+    ) -> super::StatefulObjectCollection {
+        super::StatefulObjectCollection {
+            initial: self,
+            transition,
+        }
     }
     /// Resolves all roots and shared dependencies before filling any numerical data.
     pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedObjectCollection> {

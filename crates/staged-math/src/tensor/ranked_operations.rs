@@ -1,184 +1,85 @@
-//! Ranked API forwarding preserves shape invariants and the shared tensor implementation.
-macro_rules! ranked_operations{($object:ident,$state:ident,$update:ident)=>{
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&$object<D>,crate::NewObject>{
-    #[doc="Describes tensor subtraction with checked logical indices."]
-    pub fn tensor_subtraction(self,right:&$object<D>)->crate::Result<$object<D>>{Ok($object{tensor:crate::ResultWriter{source:&self.source.tensor,destination:crate::NewObject}.tensor_subtraction(&right.tensor)?})}
+//! Ranked ownership forwarding; numerical algorithms remain in the tensor layer.
+/// Defines every ownership form while forwarding the same checked mathematical operation.
+macro_rules! ranked_method {
+    ($object:ident,$state:ident,$update:ident; [$($generic:tt)*] $domain:ty; $method:ident($($argument:ident: $definition_type:ty => $state_type:ty; $forward:expr),*)) => {
+        impl<$($generic)*> crate::ResultWriter<&$object<$domain>,crate::NewObject> {
+            /// Defines the operation using the tensor layer's mathematical contract.
+            pub fn $method(self,$($argument:$definition_type),*) -> crate::Result<$object<$domain>> {
+                Ok($object { tensor: crate::ResultWriter { source: &self.source.tensor, destination: crate::NewObject }.$method($($forward),*)? })
+            }
+        }
+        impl<$($generic)*> crate::ResultWriter<&mut $object<$domain>,crate::ThisObject> {
+            /// Describes an update without retaining this construction-time borrow.
+            pub fn $method(self,$($argument:$definition_type),*) -> crate::Result<$update<$domain>> {
+                Ok($update { tensor: crate::ResultWriter { source: &mut self.source.tensor, destination: crate::ThisObject }.$method($($forward),*)? })
+            }
+        }
+        impl<$($generic)*> crate::ResultWriter<&$object<$domain>,&mut $object<$domain>> {
+            /// Describes an update into an existing compatible object without rebinding.
+            pub fn $method(self,$($argument:$definition_type),*) -> crate::Result<$update<$domain>> {
+                Ok($update { tensor: crate::ResultWriter { source: &self.source.tensor, destination: &mut self.destination.tensor }.$method($($forward),*)? })
+            }
+        }
+        impl<$($generic)*> crate::ResultWriter<&$state<$domain>,crate::NewObject> {
+            /// Executes into an independent owner through the shared checked tensor kernel.
+            pub fn $method(self,$($argument:$state_type),*) -> crate::Result<$state<$domain>> {
+                Ok($state { tensor: crate::ResultWriter { source: &self.source.tensor, destination: crate::NewObject }.$method($($forward),*)? })
+            }
+        }
+        impl<$($generic)*> crate::ResultWriter<&mut $state<$domain>,crate::ThisObject> {
+            /// Writes in place after complete validation, preserving the original binding.
+            pub fn $method(self,$($argument:$state_type),*) -> crate::Result<()> {
+                crate::ResultWriter { source: &mut self.source.tensor, destination: crate::ThisObject }.$method($($forward),*)
+            }
+        }
+        impl<$($generic)*> crate::ResultWriter<&$state<$domain>,&mut $state<$domain>> {
+            /// Writes into supplied storage; numerical failure preserves the destination.
+            pub fn $method(self,$($argument:$state_type),*) -> crate::Result<()> {
+                crate::ResultWriter { source: &self.source.tensor, destination: &mut self.destination.tensor }.$method($($forward),*)
+            }
+        }
+        impl<$($generic)*> crate::ResultWriter<$object<$domain>,crate::NewObject> {
+            /// Consumes on success; failure recovers the unchanged source definition.
+            pub fn $method(self,$($argument:$definition_type),*) -> std::result::Result<$object<$domain>,Box<crate::OperationFailure<$object<$domain>>>> {
+                crate::ResultWriter { source: &self.source, destination: crate::NewObject }.$method($($argument),*)
+                    .map_err(|error|Box::new(crate::OperationFailure::new(error,self.source)))
+            }
+        }
+        impl<$($generic)*> crate::ResultWriter<$state<$domain>,crate::NewObject> {
+            /// Consumes on success; failure recovers the source owner and its fixed binding.
+            pub fn $method(self,$($argument:$state_type),*) -> std::result::Result<$state<$domain>,Box<crate::OperationFailure<$state<$domain>>>> {
+                crate::ResultWriter { source: &self.source, destination: crate::NewObject }.$method($($argument),*)
+                    .map_err(|error|Box::new(crate::OperationFailure::new(error,self.source)))
+            }
+        }
+    };
 }
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&mut $object<D>,crate::ThisObject>{
-    #[doc="Describes a retained update for tensor subtraction with checked logical indices."]
-    pub fn tensor_subtraction(self,right:&$object<D>)->crate::Result<$update<D>>{Ok($update{tensor:crate::ResultWriter{source:&mut self.source.tensor,destination:crate::ThisObject}.tensor_subtraction(&right.tensor)?})}
+/// Admits operations by mathematical domain, uniformly across machine representations.
+macro_rules! ranked_operations {
+    ($object:ident,$state:ident,$update:ident) => {
+        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::Domain] D; independent_copy());
+        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::NumericDomain] D; tensor_addition(right:&$object<D> => &$state<D>; &right.tensor));
+        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::NumericDomain] D; tensor_subtraction(right:&$object<D> => &$state<D>; &right.tensor));
+        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::NumericDomain] D; tensor_multiplication(right:&$object<D> => &$state<D>; &right.tensor));
+        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::FieldDomain] D; tensor_division(right:&$object<D> => &$state<D>; &right.tensor));
+        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::NumericDomain] D; scalar_addition(right:&crate::scalar::Scalar<D> => &crate::scalar::ScalarState<D>; right));
+        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::NumericDomain] D; scalar_multiplication(right:&crate::scalar::Scalar<D> => &crate::scalar::ScalarState<D>; right));
+        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::FieldDomain] D; scalar_division(right:&crate::scalar::Scalar<D> => &crate::scalar::ScalarState<D>; right));
+        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::NumericDomain] D; negation());
+        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::NumericDomain] D; conjugation());
+        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::OrderedNumericDomain] D; absolute_value());
+        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::FieldDomain] D; square_root());
+        super::ranked_operations::ranked_method!($object,$state,$update; [D:crate::domain::FieldDomain] D; euclidean_normalization());
+        super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Integer; floor_division(right:&$object<crate::domain::Integer> => &$state<crate::domain::Integer>; &right.tensor));
+        super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Integer; euclidean_division(right:&$object<crate::domain::Integer> => &$state<crate::domain::Integer>; &right.tensor));
+        super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Integer; euclidean_remainder(right:&$object<crate::domain::Integer> => &$state<crate::domain::Integer>; &right.tensor));
+        super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Boolean; logical_conjunction(right:&$object<crate::domain::Boolean> => &$state<crate::domain::Boolean>; &right.tensor));
+        super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Boolean; logical_disjunction(right:&$object<crate::domain::Boolean> => &$state<crate::domain::Boolean>; &right.tensor));
+        super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Boolean; logical_negation());
+        super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Real; floor());
+        super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Real; ceiling());
+        super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Real; truncation());
+        super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Real; nearest_integer());
+    };
 }
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&$object<D>,&mut $object<D>>{
-    #[doc="Describes a supplied destination for tensor subtraction with checked logical indices."]
-    pub fn tensor_subtraction(self,right:&$object<D>)->crate::Result<$update<D>>{Ok($update{tensor:crate::ResultWriter{source:&self.source.tensor,destination:&mut self.destination.tensor}.tensor_subtraction(&right.tensor)?})}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&$object<D>,crate::NewObject>{
-    #[doc="Describes tensor multiplication with checked logical indices."]
-    pub fn tensor_multiplication(self,right:&$object<D>)->crate::Result<$object<D>>{Ok($object{tensor:crate::ResultWriter{source:&self.source.tensor,destination:crate::NewObject}.tensor_multiplication(&right.tensor)?})}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&mut $object<D>,crate::ThisObject>{
-    #[doc="Describes a retained update for tensor multiplication with checked logical indices."]
-    pub fn tensor_multiplication(self,right:&$object<D>)->crate::Result<$update<D>>{Ok($update{tensor:crate::ResultWriter{source:&mut self.source.tensor,destination:crate::ThisObject}.tensor_multiplication(&right.tensor)?})}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&$object<D>,&mut $object<D>>{
-    #[doc="Describes a supplied destination for tensor multiplication with checked logical indices."]
-    pub fn tensor_multiplication(self,right:&$object<D>)->crate::Result<$update<D>>{Ok($update{tensor:crate::ResultWriter{source:&self.source.tensor,destination:&mut self.destination.tensor}.tensor_multiplication(&right.tensor)?})}
-}
-impl<D:crate::domain::FieldDomain> crate::ResultWriter<&$object<D>,crate::NewObject>{
-    #[doc="Describes tensor division with checked logical indices."]
-    pub fn tensor_division(self,right:&$object<D>)->crate::Result<$object<D>>{Ok($object{tensor:crate::ResultWriter{source:&self.source.tensor,destination:crate::NewObject}.tensor_division(&right.tensor)?})}
-}
-impl<D:crate::domain::FieldDomain> crate::ResultWriter<&mut $object<D>,crate::ThisObject>{
-    #[doc="Describes a retained update for tensor division with checked logical indices."]
-    pub fn tensor_division(self,right:&$object<D>)->crate::Result<$update<D>>{Ok($update{tensor:crate::ResultWriter{source:&mut self.source.tensor,destination:crate::ThisObject}.tensor_division(&right.tensor)?})}
-}
-impl<D:crate::domain::FieldDomain> crate::ResultWriter<&$object<D>,&mut $object<D>>{
-    #[doc="Describes a supplied destination for tensor division with checked logical indices."]
-    pub fn tensor_division(self,right:&$object<D>)->crate::Result<$update<D>>{Ok($update{tensor:crate::ResultWriter{source:&self.source.tensor,destination:&mut self.destination.tensor}.tensor_division(&right.tensor)?})}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&$object<D>,crate::NewObject>{
-    #[doc="Describes negation with checked logical indices."]
-    pub fn negation(self)->crate::Result<$object<D>>{Ok($object{tensor:crate::ResultWriter{source:&self.source.tensor,destination:crate::NewObject}.negation()?})}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&mut $object<D>,crate::ThisObject>{
-    #[doc="Describes a retained update for negation with checked logical indices."]
-    pub fn negation(self)->crate::Result<$update<D>>{Ok($update{tensor:crate::ResultWriter{source:&mut self.source.tensor,destination:crate::ThisObject}.negation()?})}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&$object<D>,&mut $object<D>>{
-    #[doc="Describes a supplied destination for negation with checked logical indices."]
-    pub fn negation(self)->crate::Result<$update<D>>{Ok($update{tensor:crate::ResultWriter{source:&self.source.tensor,destination:&mut self.destination.tensor}.negation()?})}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&$object<D>,crate::NewObject>{
-    #[doc="Describes conjugation with checked logical indices."]
-    pub fn conjugation(self)->crate::Result<$object<D>>{Ok($object{tensor:crate::ResultWriter{source:&self.source.tensor,destination:crate::NewObject}.conjugation()?})}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&mut $object<D>,crate::ThisObject>{
-    #[doc="Describes a retained update for conjugation with checked logical indices."]
-    pub fn conjugation(self)->crate::Result<$update<D>>{Ok($update{tensor:crate::ResultWriter{source:&mut self.source.tensor,destination:crate::ThisObject}.conjugation()?})}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&$object<D>,&mut $object<D>>{
-    #[doc="Describes a supplied destination for conjugation with checked logical indices."]
-    pub fn conjugation(self)->crate::Result<$update<D>>{Ok($update{tensor:crate::ResultWriter{source:&self.source.tensor,destination:&mut self.destination.tensor}.conjugation()?})}
-}
-impl<D:crate::domain::OrderedNumericDomain> crate::ResultWriter<&$object<D>,crate::NewObject>{
-    #[doc="Describes absolute value with checked logical indices."]
-    pub fn absolute_value(self)->crate::Result<$object<D>>{Ok($object{tensor:crate::ResultWriter{source:&self.source.tensor,destination:crate::NewObject}.absolute_value()?})}
-}
-impl<D:crate::domain::OrderedNumericDomain> crate::ResultWriter<&mut $object<D>,crate::ThisObject>{
-    #[doc="Describes a retained update for absolute value with checked logical indices."]
-    pub fn absolute_value(self)->crate::Result<$update<D>>{Ok($update{tensor:crate::ResultWriter{source:&mut self.source.tensor,destination:crate::ThisObject}.absolute_value()?})}
-}
-impl<D:crate::domain::OrderedNumericDomain> crate::ResultWriter<&$object<D>,&mut $object<D>>{
-    #[doc="Describes a supplied destination for absolute value with checked logical indices."]
-    pub fn absolute_value(self)->crate::Result<$update<D>>{Ok($update{tensor:crate::ResultWriter{source:&self.source.tensor,destination:&mut self.destination.tensor}.absolute_value()?})}
-}
-impl<D:crate::domain::FieldDomain> crate::ResultWriter<&$object<D>,crate::NewObject>{
-    #[doc="Describes square root with checked logical indices."]
-    pub fn square_root(self)->crate::Result<$object<D>>{Ok($object{tensor:crate::ResultWriter{source:&self.source.tensor,destination:crate::NewObject}.square_root()?})}
-}
-impl<D:crate::domain::FieldDomain> crate::ResultWriter<&mut $object<D>,crate::ThisObject>{
-    #[doc="Describes a retained update for square root with checked logical indices."]
-    pub fn square_root(self)->crate::Result<$update<D>>{Ok($update{tensor:crate::ResultWriter{source:&mut self.source.tensor,destination:crate::ThisObject}.square_root()?})}
-}
-impl<D:crate::domain::FieldDomain> crate::ResultWriter<&$object<D>,&mut $object<D>>{
-    #[doc="Describes a supplied destination for square root with checked logical indices."]
-    pub fn square_root(self)->crate::Result<$update<D>>{Ok($update{tensor:crate::ResultWriter{source:&self.source.tensor,destination:&mut self.destination.tensor}.square_root()?})}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&$state<D>,crate::NewObject>{
-    #[doc="Executes tensor addition while preserving shape and representation."]
-    pub fn tensor_addition(self,right:&$state<D>)->crate::Result<$state<D>>{Ok($state{tensor:crate::ResultWriter{source:&self.source.tensor,destination:crate::NewObject}.tensor_addition(&right.tensor)?})}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&mut $state<D>,crate::ThisObject>{
-    #[doc="Executes in place tensor addition while preserving shape and representation."]
-    pub fn tensor_addition(self,right:&$state<D>)->crate::Result<()>{crate::ResultWriter{source:&mut self.source.tensor,destination:crate::ThisObject}.tensor_addition(&right.tensor)}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&$state<D>,&mut $state<D>>{
-    #[doc="Executes into an existing destination tensor addition while preserving shape and representation."]
-    pub fn tensor_addition(self,right:&$state<D>)->crate::Result<()>{crate::ResultWriter{source:&self.source.tensor,destination:&mut self.destination.tensor}.tensor_addition(&right.tensor)}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&$state<D>,crate::NewObject>{
-    #[doc="Executes tensor subtraction while preserving shape and representation."]
-    pub fn tensor_subtraction(self,right:&$state<D>)->crate::Result<$state<D>>{Ok($state{tensor:crate::ResultWriter{source:&self.source.tensor,destination:crate::NewObject}.tensor_subtraction(&right.tensor)?})}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&mut $state<D>,crate::ThisObject>{
-    #[doc="Executes in place tensor subtraction while preserving shape and representation."]
-    pub fn tensor_subtraction(self,right:&$state<D>)->crate::Result<()>{crate::ResultWriter{source:&mut self.source.tensor,destination:crate::ThisObject}.tensor_subtraction(&right.tensor)}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&$state<D>,&mut $state<D>>{
-    #[doc="Executes into an existing destination tensor subtraction while preserving shape and representation."]
-    pub fn tensor_subtraction(self,right:&$state<D>)->crate::Result<()>{crate::ResultWriter{source:&self.source.tensor,destination:&mut self.destination.tensor}.tensor_subtraction(&right.tensor)}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&$state<D>,crate::NewObject>{
-    #[doc="Executes tensor multiplication while preserving shape and representation."]
-    pub fn tensor_multiplication(self,right:&$state<D>)->crate::Result<$state<D>>{Ok($state{tensor:crate::ResultWriter{source:&self.source.tensor,destination:crate::NewObject}.tensor_multiplication(&right.tensor)?})}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&mut $state<D>,crate::ThisObject>{
-    #[doc="Executes in place tensor multiplication while preserving shape and representation."]
-    pub fn tensor_multiplication(self,right:&$state<D>)->crate::Result<()>{crate::ResultWriter{source:&mut self.source.tensor,destination:crate::ThisObject}.tensor_multiplication(&right.tensor)}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&$state<D>,&mut $state<D>>{
-    #[doc="Executes into an existing destination tensor multiplication while preserving shape and representation."]
-    pub fn tensor_multiplication(self,right:&$state<D>)->crate::Result<()>{crate::ResultWriter{source:&self.source.tensor,destination:&mut self.destination.tensor}.tensor_multiplication(&right.tensor)}
-}
-impl<D:crate::domain::FieldDomain> crate::ResultWriter<&$state<D>,crate::NewObject>{
-    #[doc="Executes tensor division while preserving shape and representation."]
-    pub fn tensor_division(self,right:&$state<D>)->crate::Result<$state<D>>{Ok($state{tensor:crate::ResultWriter{source:&self.source.tensor,destination:crate::NewObject}.tensor_division(&right.tensor)?})}
-}
-impl<D:crate::domain::FieldDomain> crate::ResultWriter<&mut $state<D>,crate::ThisObject>{
-    #[doc="Executes in place tensor division while preserving shape and representation."]
-    pub fn tensor_division(self,right:&$state<D>)->crate::Result<()>{crate::ResultWriter{source:&mut self.source.tensor,destination:crate::ThisObject}.tensor_division(&right.tensor)}
-}
-impl<D:crate::domain::FieldDomain> crate::ResultWriter<&$state<D>,&mut $state<D>>{
-    #[doc="Executes into an existing destination tensor division while preserving shape and representation."]
-    pub fn tensor_division(self,right:&$state<D>)->crate::Result<()>{crate::ResultWriter{source:&self.source.tensor,destination:&mut self.destination.tensor}.tensor_division(&right.tensor)}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&$state<D>,crate::NewObject>{
-    #[doc="Executes negation while preserving shape and representation."]
-    pub fn negation(self)->crate::Result<$state<D>>{Ok($state{tensor:crate::ResultWriter{source:&self.source.tensor,destination:crate::NewObject}.negation()?})}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&mut $state<D>,crate::ThisObject>{
-    #[doc="Executes in place negation while preserving shape and representation."]
-    pub fn negation(self)->crate::Result<()>{crate::ResultWriter{source:&mut self.source.tensor,destination:crate::ThisObject}.negation()}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&$state<D>,&mut $state<D>>{
-    #[doc="Executes into an existing destination negation while preserving shape and representation."]
-    pub fn negation(self)->crate::Result<()>{crate::ResultWriter{source:&self.source.tensor,destination:&mut self.destination.tensor}.negation()}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&$state<D>,crate::NewObject>{
-    #[doc="Executes conjugation while preserving shape and representation."]
-    pub fn conjugation(self)->crate::Result<$state<D>>{Ok($state{tensor:crate::ResultWriter{source:&self.source.tensor,destination:crate::NewObject}.conjugation()?})}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&mut $state<D>,crate::ThisObject>{
-    #[doc="Executes in place conjugation while preserving shape and representation."]
-    pub fn conjugation(self)->crate::Result<()>{crate::ResultWriter{source:&mut self.source.tensor,destination:crate::ThisObject}.conjugation()}
-}
-impl<D:crate::domain::NumericDomain> crate::ResultWriter<&$state<D>,&mut $state<D>>{
-    #[doc="Executes into an existing destination conjugation while preserving shape and representation."]
-    pub fn conjugation(self)->crate::Result<()>{crate::ResultWriter{source:&self.source.tensor,destination:&mut self.destination.tensor}.conjugation()}
-}
-impl<D:crate::domain::OrderedNumericDomain> crate::ResultWriter<&$state<D>,crate::NewObject>{
-    #[doc="Executes absolute value while preserving shape and representation."]
-    pub fn absolute_value(self)->crate::Result<$state<D>>{Ok($state{tensor:crate::ResultWriter{source:&self.source.tensor,destination:crate::NewObject}.absolute_value()?})}
-}
-impl<D:crate::domain::OrderedNumericDomain> crate::ResultWriter<&mut $state<D>,crate::ThisObject>{
-    #[doc="Executes in place absolute value while preserving shape and representation."]
-    pub fn absolute_value(self)->crate::Result<()>{crate::ResultWriter{source:&mut self.source.tensor,destination:crate::ThisObject}.absolute_value()}
-}
-impl<D:crate::domain::OrderedNumericDomain> crate::ResultWriter<&$state<D>,&mut $state<D>>{
-    #[doc="Executes into an existing destination absolute value while preserving shape and representation."]
-    pub fn absolute_value(self)->crate::Result<()>{crate::ResultWriter{source:&self.source.tensor,destination:&mut self.destination.tensor}.absolute_value()}
-}
-impl<D:crate::domain::FieldDomain> crate::ResultWriter<&$state<D>,crate::NewObject>{
-    #[doc="Executes square root while preserving shape and representation."]
-    pub fn square_root(self)->crate::Result<$state<D>>{Ok($state{tensor:crate::ResultWriter{source:&self.source.tensor,destination:crate::NewObject}.square_root()?})}
-}
-impl<D:crate::domain::FieldDomain> crate::ResultWriter<&mut $state<D>,crate::ThisObject>{
-    #[doc="Executes in place square root while preserving shape and representation."]
-    pub fn square_root(self)->crate::Result<()>{crate::ResultWriter{source:&mut self.source.tensor,destination:crate::ThisObject}.square_root()}
-}
-impl<D:crate::domain::FieldDomain> crate::ResultWriter<&$state<D>,&mut $state<D>>{
-    #[doc="Executes into an existing destination square root while preserving shape and representation."]
-    pub fn square_root(self)->crate::Result<()>{crate::ResultWriter{source:&self.source.tensor,destination:&mut self.destination.tensor}.square_root()}
-}
-};}
-pub(super) use ranked_operations;
+pub(super) use {ranked_method, ranked_operations};

@@ -157,12 +157,12 @@ impl<D: Domain> ObjectDefinition<D> {
     #[cfg(feature = "tensor")]
     pub(crate) fn view(&self, selection: Selection) -> Result<Self> {
         let selection = selection.resolve(self.axes())?;
-        let mut view = Self::new(
+        // Inherited bounds are derived by the binder. Keep the new view's own
+        // declaration separate so it can state a stricter regional requirement.
+        Self::new(
             Arc::clone(&selection.axes),
             ObjectExpression::View(self.clone(), selection),
-        )?;
-        view.integer_bounds = self.integer_bounds;
-        Ok(view)
+        )
     }
     /// Declares a same-representation sum into a mathematical scalar.
     #[cfg(feature = "tensor")]

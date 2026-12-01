@@ -69,6 +69,53 @@ impl GeneralPlan {
             roots,
         })
     }
+    /// Prunes one executable region and stops traversal at fixed live-state inputs.
+    pub(super) fn select(&self, roots: Vec<usize>, live: &[(usize, usize)]) -> GeneralSelection {
+        let mut needed = vec![false; self.kernels.len()];
+        let mut live_slots = vec![None; self.kernels.len()];
+        for (node, slot) in live {
+            live_slots[*node] = Some(*slot);
+        }
+        for root in &roots {
+            needed[*root] = true;
+        }
+        let mut last_use = vec![None; self.kernels.len()];
+        for node in (0..self.kernels.len()).rev() {
+            if needed[node] && live_slots[node].is_none() {
+                for dependency in &self.dependencies[node] {
+                    needed[*dependency] = true;
+                }
+            }
+        }
+        let mut active = Vec::new();
+        let mut inputs = Vec::new();
+        for node in 0..self.kernels.len() {
+            if needed[node] {
+                if let Some(slot) = live_slots[node] {
+                    inputs.push((node, slot));
+                } else {
+                    active.push(node);
+                    for dependency in &self.dependencies[node] {
+                        last_use[*dependency] = Some(node);
+                    }
+                }
+            }
+        }
+        let mut release_after = vec![Vec::new(); self.kernels.len()];
+        for (source, last) in last_use.into_iter().enumerate() {
+            if let Some(last) = last
+                && !roots.contains(&source)
+            {
+                release_after[last].push(source);
+            }
+        }
+        GeneralSelection {
+            active,
+            inputs,
+            release_after,
+            roots,
+        }
+    }
     /// Evaluates dependencies in logical construction order and releases dead owners.
     pub(super) fn initialize(
         &self,
@@ -110,6 +157,75 @@ impl GeneralPlan {
                         "missing retained mathematical root",
                     )
                 })
+            })
+            .collect()
+    }
+}
+
+/// One prepared reachable subgraph, with live input slots and last-use releases fixed.
+pub(super) struct GeneralSelection {
+    active: Vec<usize>,
+    inputs: Vec<(usize, usize)>,
+    release_after: Vec<Vec<usize>>,
+    roots: Vec<usize>,
+}
+impl GeneralSelection {
+    /// Evaluates only this selected region; live values are never initialized again.
+    pub(super) fn evaluate(
+        &self,
+        plan: &GeneralPlan,
+        context: &staged_compute::KernelContext<'_>,
+        live: &[ResidentValue],
+    ) -> staged_compute::Result<Vec<ResidentValue>> {
+        let mut values: Vec<Option<ResidentValue>> =
+            (0..plan.kernels.len()).map(|_| None).collect();
+        for (node, slot) in &self.inputs {
+            values[*node] = Some(ResidentValue {
+                metadata: live[*slot].metadata.clone(),
+                storage: live[*slot].storage.alias(),
+            });
+        }
+        for node in &self.active {
+            let inputs = plan.dependencies[*node]
+                .iter()
+                .map(|source| {
+                    values[*source]
+                        .as_ref()
+                        .expect("prepared dependency is live")
+                })
+                .collect::<Vec<_>>();
+            let storage = plan.kernels[*node](context, &inputs)?;
+            if let Some(bounds) = plan.metadata[*node].integer_bounds {
+                validate_bounds(
+                    context,
+                    &storage,
+                    plan.metadata[*node].representation,
+                    bounds,
+                )?;
+            }
+            values[*node] = Some(ResidentValue {
+                metadata: plan.metadata[*node].clone(),
+                storage,
+            });
+            for source in &self.release_after[*node] {
+                values[*source] = None;
+            }
+        }
+        self.roots
+            .iter()
+            .map(|root| {
+                values[*root]
+                    .as_ref()
+                    .map(|value| ResidentValue {
+                        metadata: value.metadata.clone(),
+                        storage: value.storage.alias(),
+                    })
+                    .ok_or_else(|| {
+                        staged_compute::Error::new(
+                            staged_compute::Phase::Execution,
+                            "missing retained program output",
+                        )
+                    })
             })
             .collect()
     }
