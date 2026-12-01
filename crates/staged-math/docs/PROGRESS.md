@@ -36,6 +36,11 @@ in a separate consumer package. The qualified subset includes:
   equality components select their own representations. Included roots retain
   shared dependencies once, and failed initialization releases every partial
   output. The same resolver also serves standalone objects.
+- CUDA f32/f64 initialization/addition and ordered summation have explicit
+  real-device checks. Automatic mixed preparation records independent component
+  placement, and public matrix/integer examples verify coherent partial
+  observation, repeated launches and cross-component failure cleanup. Ordered
+  summation preserves the original fold and does not claim parallel speedup.
 - The [numerical contract](NUMERICAL-CONTRACT.md) is a correctness admission gate.
   Raw arithmetic/rounding rejects nonfinite input; validated owners avoid repeated
   input checks. Unsafe complex division intermediates error specifically. Deferred
@@ -78,18 +83,20 @@ are independently checked without rerunning historical measurements.
 The [joint-object comparison](PERFORMANCE.md#joint-object-initialization) covers
 24 cases with mixed real, bounded integer and Boolean objects. Joint preparation
 meets the declared PiP and separate-owner budgets; joint/separate median time
-ratios range from 0.787 to 1.019. A tiny collection still takes about 0.449 µs,
+ratios range from 0.798 to 1.008. A tiny collection still takes about 0.462 µs,
 roughly 11× the direct PiP/native-field reference. The dense and ranked-container
 corpora are rerun when shared binding/runtime changes; earlier evidence is kept.
 
 The API proof set covers implemented interfaces, not every method in the target
-draft. Complete Phase 1 numerical/performance qualification and Phase 2's CUDA
-vertical slice and broader reductions. Per-object binding currently admits the
+draft. Complete the remaining numerical/performance inventory and broader
+reductions. The initial CPU/CUDA/mixed vertical slice is recorded separately in
+[GPU support](GPU.md); its conservative placement model remains to be tuned.
+Per-object binding currently admits the
 implemented equality relationships; general domain-changing and explicit
 conversion relationships remain future coverage.
 
 Ready mutable views currently establish access capabilities, without a mutation
 method. Retained update attachment/execution, ready writes, tensor conversions,
 broader algebra, encoded persistence, structures, algorithms, formulations and
-downstream migrations remain work. No new GPU math kernel, performance parity or
-downstream qualification is claimed by this checkpoint.
+downstream migrations remain work. No complete algebra coverage, universal
+performance parity or downstream qualification is claimed by this checkpoint.

@@ -1,6 +1,13 @@
 use super::{ExecutionProfile, PlacementReport};
 use crate::{ExecutionContext, ExecutionTarget};
 use std::time::Duration;
+impl ExecutionContext {
+    /// Resolves an implementation owner's connected profile using the same
+    /// admission/capability policy as a complete prepared graph. No work runs.
+    pub fn placement_for(&self, profile: ExecutionProfile) -> PlacementReport {
+        select(self, std::iter::once(profile))
+    }
+}
 /// Selects once from complete connected work, never by element count alone.
 pub(in crate::prepare) fn select(
     context: &ExecutionContext,

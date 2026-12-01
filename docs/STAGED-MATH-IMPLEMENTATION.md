@@ -24,6 +24,15 @@ support and the expanded Phase 4 algebra scope before advancing to structures,
 formulations or downstream cutover. A foundation checkpoint is not mathematical
 operation completion.
 
+The initial Phase 2 CPU/CUDA/mixed gate now has
+[real-device and performance evidence](../crates/staged-math/docs/GPU.md): real
+initialization/addition and ordered summation, independent representation and
+component placement, repeated launches, coherent selected observation and failure
+cleanup. Ordered GPU summation is serial and the placement model remains
+conservative; those limits are explicit. The next implementation priority is the
+Phase 3 ownership/conversion prerequisites followed by the complete Phase 4
+inventory, without implying completion of tensor or linear algebra operations.
+
 Every phase finishes with a consumer-level correctness example and an updated
 coverage/evidence report. Numerical phases also record their approved integration
 and performance checks. A phase can be functionally complete with an explicitly

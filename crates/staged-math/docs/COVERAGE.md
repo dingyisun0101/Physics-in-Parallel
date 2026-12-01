@@ -1,9 +1,9 @@
 # Implemented mathematical coverage
 
 This ledger lists current public operations, not the complete target API. All
-rows follow the [numerical contract](NUMERICAL-CONTRACT.md). No row currently has
-a qualified GPU mathematical implementation. Enabling compute CUDA support does
-not change that fact.
+rows follow the [numerical contract](NUMERICAL-CONTRACT.md). CUDA coverage is
+limited to the explicitly listed real operations below; enabling a backend does
+not imply support for other mathematical operations.
 
 `Integer` below means all twelve primitive signed/unsigned native widths,
 including i128/u128 and isize/usize. `Real` means f32/f64, and `Complex` means
@@ -26,7 +26,10 @@ casts between widths or mathematical domains.
 | `summation` | Integer, Real, Complex | Dense CPU full logical-order fold into a Scalar, new object only; source precision unchanged; strided/empty input and intermediate overflow covered. | `reductions.rs`, `diagnostics.rs` |
 | Range/fixed-index views and selected observation | All supported representations | Dense CPU regular injective mappings. Original signed/integer/component labels retained. Ready ownership borrows and checked disjoint mutable capabilities; no ready write operation yet. | `definitions.rs`, `cpu.rs`, `reductions.rs`, `TENSOR-PROOFS.md` |
 | Vector and Matrix wrappers | All supported representations; numerical operations require NumericDomain | One component axis or row-then-column axes, across definition/prepared/state/observation. Same storage/compiler; addition preserves the wrapper, summation returns Scalar, general views may remove axes. Checked borrowed definition wrapping; consuming tensor access moves existing owners. | `containers.rs`, `CONTAINER-PROOFS.md` |
-| Joint per-object binding and initialization | All supported scalar/container representations | CPU ObjectCollection gathers every alias before selection. Independent equality components choose separate widths. Explicit roots retain shared allocations once; observation addresses only included identities and preserves frontend role. Numerical/resource failures release all partial outputs. | `object_collection.rs`, `OBJECT-COLLECTION-PROOFS.md`; standalone and joint preparation share the same resolver |
+| Joint per-object binding and initialization | All supported scalar/container representations | ObjectCollection gathers every alias before selection. Independent equality components choose separate widths and supported CPU/GPU placement. Explicit roots retain shared allocations once; observation addresses only included identities and preserves frontend role. Numerical/resource failures release all partial outputs. | `object_collection.rs`, `OBJECT-COLLECTION-PROOFS.md`; standalone and joint preparation share the same resolver |
+| CUDA initialization and addition | Finite Real f32/f64 | Typed native/literal/constant/broadcast initialization and contiguous addition. Per-result finite checks record the first failing logical ordinal before any ready state is returned. Views share coherent allocation; selected/strided observation preserves labels. Other arithmetic layouts stay on CPU. | Real-device private kernel tests in `preparation/cuda/tests.rs`; public `gpu.rs`; [GPU evidence](qualification/gpu-foundation/latest.json) |
+| CUDA ordered summation | Finite Real f32/f64, contiguous input | One-unit logical fold preserves the current accumulation contract, including empty sums, subnormals and partial-overflow diagnostics. Correctness coverage only; no parallel-reduction speed claim. Conservative automatic placement normally chooses CPU. | Real-device cancellation, empty and partial-overflow cases in `preparation/cuda/tests.rs` |
+| Automatic mixed placement | Per equality component; f32/f64 GPU candidates, other current types on CPU | Actual placement and cost provenance in `BindingReport.placements`. Initial conservative cost model includes startup, crossings, completion and ordered-sum cost; capabilities/budget can reject GPU before filling. No manual user transport. | Public `gpu.rs`: large matrix chains plus independent u8 state, two launches, cached partial observation, later CPU failure cleanup and budget rejection |
 
 The external consumer files live under `tests/staged-math-consumer/tests`.
 Qualification runs native, deferred-only, scalar CPU, tensor-definition and
@@ -34,8 +37,9 @@ combined CPU feature configurations. Counts overlap between feature runs. Source
 and dependency checks reject upward imports in shared compiler support and ensure
 scalar-only execution does not require the tensor feature.
 
-Current performance evidence covers scalar addition and contiguous prepared CPU
-addition chains only. Other tensor algebra, retained
+CPU performance evidence covers scalar addition and contiguous prepared CPU
+addition chains. Mixed-mode measurements are recorded separately in
+[PERFORMANCE.md](PERFORMANCE.md). Other tensor algebra, retained
 updates, ready writes, tensor casts, encoded persistence and downstream scientific
 cutover remain incomplete. Absence here means unimplemented/unqualified; it must
 not be inferred from a similar native operation or another compute backend.

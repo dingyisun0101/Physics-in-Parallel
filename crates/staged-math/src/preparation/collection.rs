@@ -81,7 +81,7 @@ impl Value for ResidentObjects {
         self.values.iter().map(Value::metadata).collect()
     }
     fn buffers(&self) -> Vec<staged_compute::Buffer> {
-        Vec::new()
+        self.values.iter().flat_map(Value::buffers).collect()
     }
     fn observe(&self, context: &KernelContext<'_>) -> staged_compute::Result<Self::Snapshot> {
         self.values
@@ -95,7 +95,7 @@ pub(crate) fn prepare_collection(
     roots: &[CapturedObject],
     context: &ExecutionContext,
 ) -> Result<PreparedCollection> {
-    let graph = graph::bind(roots)?;
+    let mut graph = graph::bind(roots)?;
     let mut slots = HashMap::new();
     let mut identities = Vec::new();
     let mut seen = HashSet::new();
@@ -107,14 +107,16 @@ pub(crate) fn prepare_collection(
     }
     let mut components = Vec::with_capacity(graph.components.len());
     for component in &graph.components {
-        components.push((component.slots.clone(), runtime::component(component)?));
+        let (load, placement) = runtime::component(component, context)?;
+        components.push((component.slots.clone(), load, placement.target));
+        graph.report.placements.push(placement);
     }
     let metadata = graph.metadata.clone();
     let root_count = metadata.len();
     let input = Input::deferred(metadata, move |context| {
         let mut roots: Vec<Option<ResidentValue>> = (0..root_count).map(|_| None).collect();
-        for (slots, initialize) in &components {
-            let values = initialize(context)?;
+        for (slots, initialize, target) in &components {
+            let values = context.on_target(*target, |context| initialize(context))?;
             for (slot, value) in slots.iter().zip(values) {
                 roots[*slot] = Some(value);
             }

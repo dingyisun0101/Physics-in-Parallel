@@ -140,6 +140,7 @@ pub(super) fn bind(roots: &[CapturedObject]) -> Result<BoundGraph> {
             })
             .collect(),
         outputs,
+        placements: Vec::new(),
     };
     Ok(BoundGraph {
         components: bound,

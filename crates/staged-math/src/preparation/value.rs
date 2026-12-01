@@ -84,7 +84,7 @@ impl Value for ResidentValue {
         self.metadata.clone()
     }
     fn buffers(&self) -> Vec<Buffer> {
-        Vec::new()
+        self.storage.buffers()
     }
     fn observe(&self, context: &KernelContext<'_>) -> staged_compute::Result<NativeObservation> {
         Ok(NativeObservation {

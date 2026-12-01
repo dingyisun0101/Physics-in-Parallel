@@ -14,7 +14,7 @@
         "--check"
       ],
       "exit_code": 0,
-      "seconds": 0.0854,
+      "seconds": 0.1152,
       "passed": 0,
       "failed": 0,
       "ignored": 0,
@@ -27,11 +27,11 @@
         "tests/staged-math-consumer/check_boundaries.py"
       ],
       "exit_code": 0,
-      "seconds": 0.2748,
+      "seconds": 0.307,
       "passed": 0,
       "failed": 0,
       "ignored": 0,
-      "log_sha256": "033b12e079fcf0bcbc1822b1ad5991400ed6ba01537eeb9894d08ae3aee64624"
+      "log_sha256": "d8c1ef3b29b2b0949070e2bce4311e17f5f91ed694c8f78ff9aa178211735d2b"
     },
     {
       "name": "scalar-only",
@@ -49,11 +49,11 @@
         "2"
       ],
       "exit_code": 0,
-      "seconds": 0.3655,
+      "seconds": 0.3891,
       "passed": 23,
       "failed": 0,
       "ignored": 0,
-      "log_sha256": "ed7d99964095b52241f4001d69fb0fc205fcd2fc83c81fcf1e11a72a24af63fd"
+      "log_sha256": "4df5d9f1747451506f3fd8ef1eda92af9e7b36fb18003f909d4604bdf8b01855"
     },
     {
       "name": "scalar-definitions",
@@ -72,11 +72,11 @@
         "2"
       ],
       "exit_code": 0,
-      "seconds": 0.4074,
+      "seconds": 0.5059,
       "passed": 33,
       "failed": 0,
       "ignored": 0,
-      "log_sha256": "c3a89323474bba929d5b4ef15397281128532909d881559aef18117a1639c0f1"
+      "log_sha256": "0cc56ab82d33941cfcc1eae3dfa743a295bea7d8cc612b77a51839483cb0780d"
     },
     {
       "name": "scalar-cpu",
@@ -95,11 +95,11 @@
         "2"
       ],
       "exit_code": 0,
-      "seconds": 1.0726,
+      "seconds": 1.5988,
       "passed": 44,
       "failed": 0,
       "ignored": 0,
-      "log_sha256": "4a0d67f1cbaa415af1c7989220b7bb6a8a4872bc82ef373179982c315c8f15fc"
+      "log_sha256": "61b6f19523698dac929c33a3f5e8a162313159d8202791c057387150dbbd8b1a"
     },
     {
       "name": "scalar-cpu-clippy",
@@ -120,11 +120,11 @@
         "warnings"
       ],
       "exit_code": 0,
-      "seconds": 0.2109,
+      "seconds": 0.3021,
       "passed": 0,
       "failed": 0,
       "ignored": 0,
-      "log_sha256": "4f27ac380b22e1d975eee20ce727fa8cbc09061177f6253af0777fd4de7b7506"
+      "log_sha256": "f591e097f22f91dd5c31fbbf7e587d80c0a4e0ed594f9c9012a544f38c52d926"
     },
     {
       "name": "definitions",
@@ -143,11 +143,11 @@
         "2"
       ],
       "exit_code": 0,
-      "seconds": 0.5192,
+      "seconds": 0.5894,
       "passed": 56,
       "failed": 0,
       "ignored": 0,
-      "log_sha256": "a1fcd9e046b47818ba612a5f6f1ae2e3f2fcc0a6b61b4ffaff3a73e617331503"
+      "log_sha256": "7c3e5bc79890b29493ab5eb8fd1516edf562d34084dd2dc5d442f9d15fc73026"
     },
     {
       "name": "cpu-consumer",
@@ -166,11 +166,11 @@
         "2"
       ],
       "exit_code": 0,
-      "seconds": 1.165,
+      "seconds": 1.9754,
       "passed": 88,
       "failed": 0,
       "ignored": 0,
-      "log_sha256": "8a23587e17b9a0bf1abcc40332c63b4168205764dacb17e58df3acb6506f5926"
+      "log_sha256": "5345261d2c112adec342cb28d42743dbceb5d59ae0e2e1d6abcac82169669436"
     },
     {
       "name": "clippy",
@@ -191,11 +191,11 @@
         "warnings"
       ],
       "exit_code": 0,
-      "seconds": 0.3248,
+      "seconds": 0.2491,
       "passed": 0,
       "failed": 0,
       "ignored": 0,
-      "log_sha256": "bc69f6eb9a8abeeff73a3f61a7f6ae637752eb071f07387e6688cf7830d8394c"
+      "log_sha256": "732186322402325172940531d8d6d7cfac85dc902585b2bef6715ad6839dacfd"
     },
     {
       "name": "retained-performance-evidence",
@@ -204,11 +204,11 @@
         "tests/staged-math-consumer/verify_evidence.py"
       ],
       "exit_code": 0,
-      "seconds": 0.0551,
+      "seconds": 0.0975,
       "passed": 0,
       "failed": 0,
       "ignored": 0,
-      "log_sha256": "63435f3f0f73748b230efb1217b5e732ce906cf008645bdb1864870417606a62"
+      "log_sha256": "7df2fe6e28c8fef7c49b906fef5396883bc35f962b04adee9ac9eccba6e3e73c"
     },
     {
       "name": "frozen-assets",
@@ -218,7 +218,7 @@
         "--verify-only"
       ],
       "exit_code": 0,
-      "seconds": 0.1538,
+      "seconds": 0.1585,
       "passed": 0,
       "failed": 0,
       "ignored": 0,
@@ -231,17 +231,18 @@
   "baseline_manifest_unchanged": true,
   "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)\nbinary: rustc\ncommit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3\ncommit-date: 2026-07-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.97.0\nLLVM version: 22.1.6\n",
   "source_sha256": {
-    "Cargo.lock": "712b39b1d85f0687df5c2f259fb4d819227a648b7362437e903859e5c1a60bd3",
+    "Cargo.lock": "b453bb724b36e9a5cd02ab0c0f5b24e45e6dc4aed5c17f2ae98a8e92dad26e18",
     "Cargo.toml": "d3532bd69e87d2b02619eacd31424f72c0de6a3975ded72b1ee94695a0151fd7",
-    "crates/staged-math/Cargo.toml": "c2b1c76879e884cdb76fbfaf8dace346ff2aecc34e8a7f99b1b12bf46384a3a1",
-    "crates/staged-math/README.md": "4d2f0133a39626e1ed2c7c902673af3fc030b8d086850321e76d1f30779103d4",
+    "crates/staged-math/Cargo.toml": "477249b6b51a4e3b6d75c6eba8431bbf4f5792494a1d5091989a6bc8290fbfb4",
+    "crates/staged-math/README.md": "3abf90cb9804220eb15cd14cad5744d54cfad7d74238d7fabd7788794db6895d",
     "crates/staged-math/docs/CONTAINER-PROOFS.md": "115e280d6c27f78f335c935ceb6f8a53fea194b88d355914c07c98845d6dfb08",
-    "crates/staged-math/docs/COVERAGE.md": "824867fcdcc7860122f2282e2e551547f799d3f0ef8b92a3ab63ff767b98ee62",
+    "crates/staged-math/docs/COVERAGE.md": "e2a830cde389876350927c4246a86099d6ca3c90f050d3cb7c662375d05a9d91",
+    "crates/staged-math/docs/GPU.md": "6b1265de90e18dece29ab881b9dedf467900fb8bdb03afe6496f0654c3d82c29",
     "crates/staged-math/docs/NATIVE-PROOFS.md": "3caeff600767885043e22a6da035abe1ac4699486fc5b32c0d138234ce29a5c4",
-    "crates/staged-math/docs/NUMERICAL-CONTRACT.md": "e8d9e2869fdad5c3d4ad71443fe51adc203bec1767b37fa6beadfc03ece0c0f4",
+    "crates/staged-math/docs/NUMERICAL-CONTRACT.md": "1e78a92120b4655441b0cef45fb3809e14c118956de2214e44eff36fc2d87944",
     "crates/staged-math/docs/OBJECT-COLLECTION-PROOFS.md": "2dd09784a4c95276344f5316a14a466eba4f374d4d2f5b1a31a3661ffdf04843",
-    "crates/staged-math/docs/PERFORMANCE.md": "780acd222efc6d2eab45d15740c428863afbb99570738659a2bb37cf6f1959d9",
-    "crates/staged-math/docs/PROGRESS.md": "e78cba1d5436e55bbabec225d112b979aa6d54587677ac5ad9e9ba24375cd276",
+    "crates/staged-math/docs/PERFORMANCE.md": "7e713c59387d1e1e09212abb0bd9e3e0d0376934a28d13b97e0a7b9e953e1de7",
+    "crates/staged-math/docs/PROGRESS.md": "a4436d95af2d5a465b5112bad80667a46102968605ff150066565e5a9265be37",
     "crates/staged-math/docs/SCALAR-INDEPENDENCE.md": "0a254dbba324cfd570a88f385fc023c114ea8f9fdb21592cc21e1d8912619df8",
     "crates/staged-math/docs/SCALAR-PROOFS.md": "259768628b384df279373f3e97cc282ecebe555afe26a6da5b3ffbe20647d434",
     "crates/staged-math/docs/TENSOR-PROOFS.md": "60b119fa7f3be5fa4e4eb97728279f0c6857a87aacf3c4f69804ee1d657d75a5",
@@ -256,7 +257,7 @@
     "crates/staged-math/src/error.rs": "fa61f468aff5bd7111ed6d60da755a3ba09e511c4ff29557f5859f61af15f5b5",
     "crates/staged-math/src/execution/object.rs": "a61374e7a3e35de1c9b9657ff2ed801c3ced1cc937cce3f55410f530ec32916b",
     "crates/staged-math/src/execution/objects.rs": "65e00ef165ef34878d131813d9f21588131c78c878f2d29d2970a1cbef17232f",
-    "crates/staged-math/src/execution.rs": "6f2a48ef21e66c893c2203235f34d3062883ce5ac13156b17773489533d5db65",
+    "crates/staged-math/src/execution.rs": "85a0f4edf75cd9053d9ebf9731a009b8c7b15412cf8c604669490e6776d738bf",
     "crates/staged-math/src/initialization/recipe.rs": "0bf108806caed407546a27b7fd48295331e821ba28f90ab05d81a619c1e3b182",
     "crates/staged-math/src/initialization/source.rs": "12985f4a840fa4cd14f7b33f0fb5928918a9bf916cadd60340365079aae0b920",
     "crates/staged-math/src/initialization.rs": "19817d44c6e57a7cd2d8677aefe58f5460e7451502f432900b9ddaaee9797f25",
@@ -266,19 +267,23 @@
     "crates/staged-math/src/object/definition.rs": "2f35c15bea0eb4cc5d790a56a5a86c5c05f3961777409b0258c0222a506daf0f",
     "crates/staged-math/src/object.rs": "df19502a9a6194a9eadd0794e979c5e31612ea2ea5bc56d5408a3224d51aee1b",
     "crates/staged-math/src/preparation/bounds.rs": "986323ee799d4e8292024e85b2372d063bb7aaf479fc0d9df1dc4ba6a5531a15",
-    "crates/staged-math/src/preparation/collection.rs": "18c5252dcf6118528f801d51f1211dc80eaea7afa09a3c26ba876f85c7f313a7",
+    "crates/staged-math/src/preparation/collection.rs": "5a661b0a74fd5a0271343bd36da01a535f7d5ae6fe169f42ff761b3f3d02fcb3",
     "crates/staged-math/src/preparation/collector.rs": "e6c5c152e7e578e3dab2554c5a9cb21ae3547b8c5d6ae03490315d4472eb89c6",
     "crates/staged-math/src/preparation/compiled.rs": "657119fe8ab7fd9b2787a5f2dd3b3043c0b2c8271d9044a7985c1662974fc5a7",
+    "crates/staged-math/src/preparation/cuda/kernels.rs": "dd4d13218df0404167442f85cf592ece0f84fda6906fef636447e632f90d6410",
+    "crates/staged-math/src/preparation/cuda/real.rs": "6d5defd4b09922696ac90e52f946d8d131f404a510f7cbb8c452722b0ece134b",
+    "crates/staged-math/src/preparation/cuda/tests.rs": "d4cf0e039ac33c52394cc05bfd43c7ff32e414cc9bc757d409ecb98f7173e1fa",
+    "crates/staged-math/src/preparation/cuda.rs": "3cb7d521e2cddd9f9ac8eb2ba8b18e08de54f1d2f6829618b91e94ad0f914ac6",
     "crates/staged-math/src/preparation/diagnostic.rs": "edd5378f773444956778e547d726be0c26d55c2150b01f32c2d77ef946055bbc",
     "crates/staged-math/src/preparation/element.rs": "b2c6aaa835329e6ef23170500495417a0a6ae736474abf09d62750741a2db6f9",
-    "crates/staged-math/src/preparation/graph.rs": "de55b43d0dd02346e345c650d7f455e91a136687975093d2533ea93f374d948d",
+    "crates/staged-math/src/preparation/graph.rs": "05eb6c4620bf9f8ee5d167aedc5ab83726896d05c589baad876bd52310df6009",
     "crates/staged-math/src/preparation/instruction.rs": "ffb5b6adc3ec6664c17ac55ced35b11dc6e81d473b41cf175de37bd157ea4875",
     "crates/staged-math/src/preparation/layout.rs": "5e4627df3bc439675f7f81afe4b2ab146646d4b8056f8d86f44343468c94800b",
-    "crates/staged-math/src/preparation/plan.rs": "11e6e6a43b2dc4dcc13190a48e6525a13e2682adfa8b8ec41d60a6243390763f",
+    "crates/staged-math/src/preparation/plan.rs": "8d80b162299bb394785e315aca026c66c7839393657048e816878357d7ebb110",
     "crates/staged-math/src/preparation/resolve.rs": "1f4e2d52400db83f5d958bbac21d946b7a30ad0a37ab8f77f3afb85fe2656e01",
-    "crates/staged-math/src/preparation/runtime.rs": "4d21a1c9c18ff64f441bb6f317a4c58a9cb9bc8973a2228fc5d4525fcf4f02c9",
-    "crates/staged-math/src/preparation/value.rs": "26e964b0050ab85b137f403992fed5fe1f2459b6c9ee462efe586b5b9f70b511",
-    "crates/staged-math/src/preparation.rs": "1d7dfb53060d6c93b87586670def041db4825b89dccbeeb34823a1cb53241e52",
+    "crates/staged-math/src/preparation/runtime.rs": "99b517462e7736ad76125409d3e02686d535d836452a40cbd0b010dc31a5432c",
+    "crates/staged-math/src/preparation/value.rs": "1d18a127710d805a4f2d9d7d72fcca8ef468bb45f12e8058d4f132affdfa75e2",
+    "crates/staged-math/src/preparation.rs": "f2796955e5b210adb011da16584b7e711e12dedfd53518fb220e26e5f5f4cadf",
     "crates/staged-math/src/scalar/bounds.rs": "2dee38d65ba4cdf53981e8d1674673dde6e563a58ce3c48ca74fbc42c6b52caf",
     "crates/staged-math/src/scalar/codomain.rs": "c15c7e25edecdb204afc78ef63748de601ebc3e7fa3e381740f1b92a62ba92e7",
     "crates/staged-math/src/scalar/complex.rs": "6d7540eabcd036285f8b69adfa0b9bb91cbc72266964b14a7916ef7a6fd606d3",
@@ -303,18 +308,21 @@
     "crates/staged-math/src/tensor/state.rs": "269138ac52a418bab056810403c494498873273d2559881c7b021be9bd4b8a1a",
     "crates/staged-math/src/tensor/vector.rs": "16c7247e2cbb4f3f3afed0949e1e35b7e5675d68c4c3e74cfdbdd53d59f30bdb",
     "crates/staged-math/src/tensor.rs": "ecb3824f663958c36bc95482bbb8c5fe09ea4f6b88f6843979c6e505a7d46b4c",
-    "tests/staged-math-consumer/Cargo.toml": "8f725928ea5a1275d900645bf5d61ace66bfd70d4dbd9fd0a1d35a795622e380",
+    "tests/staged-math-consumer/Cargo.toml": "ce7bd67db70648691c230081a4608ebeeefbdfc42a25dcf1f89cf84256f5b36c",
     "tests/staged-math-consumer/check_boundaries.py": "a369a067b9d7a217759a2e3104e63ad261d2854fedc5daff2d19055f946412b0",
-    "tests/staged-math-consumer/cleanup.py": "7473a1b20a35183ac8ceba067ae9c02c7985ddb00c8cb119a02f91a751e50511",
-    "tests/staged-math-consumer/container_performance.py": "85c2ef73efcb590230b245ea42166518013276e17172368cd1311560a5953c1e",
-    "tests/staged-math-consumer/dense_performance.py": "ffa3c34424a93e94206c18ba765fbf8938805813c17cc62136ce9404a2c2acb8",
+    "tests/staged-math-consumer/cleanup.py": "b44786c2e25ae785daf4cd319e8c84f9deda89537810bd6b4139e658b56664d7",
+    "tests/staged-math-consumer/container_performance.py": "7c4538d2fe8dfa6b04573fe42b838e7507371b4713a856dd9186ed37922a99fa",
+    "tests/staged-math-consumer/dense_performance.py": "0fd1b6e2549ea3f7307f9c6715bf464e483e806a64f7abcd6f01bd4582272d5c",
     "tests/staged-math-consumer/examples/container_performance.rs": "8ed515d8514da2c4d405be3220127be7609e1fd8caa5566ff71a6668329d13a3",
     "tests/staged-math-consumer/examples/dense_performance.rs": "9a83c1fd91841f160a70784a042486203279223b9be433aba9480144fb0b1466",
+    "tests/staged-math-consumer/examples/gpu_performance.rs": "c04758958f269d6a2b57508dd1ea3eb28677abe95aaf6226330b81883365246d",
     "tests/staged-math-consumer/examples/native_performance.rs": "4af395cbf84c1a130982b1dcf47039ca96225ebaee887da9f7b975341e446d49",
     "tests/staged-math-consumer/examples/object_collection_performance.rs": "33c0e035c8611615ae38f6278a81665707f01b8cc33df96c73d35452cb7ed642",
-    "tests/staged-math-consumer/object_collection_performance.py": "5ab6463634104b9e0ecee14747161902f0121a1172de7a6199f3d9686c7bf33d",
+    "tests/staged-math-consumer/mixed_performance.py": "4cdb386e29bf79b01c0adbc97a438a630cf0e6feadab1347146e1665029ba623",
+    "tests/staged-math-consumer/object_collection_performance.py": "d6c82c16edf2c2d7ff287c677393655c564932563fc8d53a3fa81bbdbf74b31e",
     "tests/staged-math-consumer/performance.py": "7b198e69de09fe80eb4fa480a46040c3071a69cfe69b8b13298354cca27331dc",
     "tests/staged-math-consumer/qualify.py": "dda83792e62733ab34b9295d1eb33a0c5a8dc0355089e2be383ec3a0491c7560",
+    "tests/staged-math-consumer/qualify_gpu.py": "09837a0a4112548ac6f58bbb8a2aff8d76e40003115df1f55ae5c9fd47ade6f7",
     "tests/staged-math-consumer/src/lib.rs": "ec64af40e115aaf762a46fb561144d7f48b4f93e3ee0fe6cfc68daf5fb0c7f06",
     "tests/staged-math-consumer/tests/arithmetic_contract.rs": "49a210668160ccd2e51fc0119305a1be2ed23b577e13d278399a7a7964676d92",
     "tests/staged-math-consumer/tests/containers.rs": "ce174e52f6b4f40b7ededd5d5816644fb0056db46c74f3f3bf6d1700853620c9",
@@ -322,12 +330,13 @@
     "tests/staged-math-consumer/tests/cpu.rs": "245cf8a8665af21fdf4848b5f2919d57011ce36e23b6cbc0ed08015cff285cd9",
     "tests/staged-math-consumer/tests/definitions.rs": "e1606e6204c78e1c26ee737941eb107e4c2d704e173d2963631fa67faf72836d",
     "tests/staged-math-consumer/tests/diagnostics.rs": "689f08051cf41fe084d50f560eef56a0930961427612cd0355406f47ca0a55aa",
+    "tests/staged-math-consumer/tests/gpu.rs": "d42bbdc6d74f5cf3f04e7164e738be603c502d30ba7a9ecce796f5916d6b14d9",
     "tests/staged-math-consumer/tests/native.rs": "857e512e1e994beddf6d49de6c7e8543f941482c8a82ffee1e06d4b0632fe52d",
     "tests/staged-math-consumer/tests/object_collection.rs": "646c318d374ff8346694f8dac468349ced30a0ce777ad3da7b6639c69236df96",
     "tests/staged-math-consumer/tests/policy.rs": "f0e999e6c618d9cd87fb7392d6269539b2b51f345578f0d842b0ad10ccb1b4c6",
     "tests/staged-math-consumer/tests/reductions.rs": "ce447b41d6d63e8d31566dc294f2bea9f05e19ec3bf334617c27396a252cd33f",
     "tests/staged-math-consumer/tests/scalar_deferred.rs": "d70b858f5d587ea993a5d483a509ca013ce382355a88a9fdb011046f17209cfc",
-    "tests/staged-math-consumer/verify_evidence.py": "b9c2f1a07062c5416a45b6bdafa5e7bee1f6efebe78f4770c97a57bdb680e404"
+    "tests/staged-math-consumer/verify_evidence.py": "b10e48824fb3a4bd88d917548d2b5657e842cf38546f29229dcd4c1b4fbab8e9"
   },
   "scope": "native scalar and typed dense CPU foundation; not GPU, full math, performance or downstream qualification"
 }

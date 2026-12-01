@@ -29,6 +29,16 @@ pub(crate) struct DenseStorage {
 }
 
 impl DenseStorage {
+    /// Erases one typed backend owner, retaining no per-entry dynamic dispatch.
+    #[cfg(feature = "cuda")]
+    pub(super) fn from_payload(payload: impl Payload + 'static) -> Self {
+        Self {
+            payload: Box::new(payload),
+        }
+    }
+    pub(crate) fn buffers(&self) -> Vec<staged_compute::Buffer> {
+        self.payload.buffers()
+    }
     /// Copies logical values at the explicit host observation boundary.
     pub(crate) fn snapshot(
         &self,
@@ -49,7 +59,11 @@ impl DenseStorage {
 }
 
 /// Erases only the container owner, never an individual numerical value.
-trait Payload: Send + Sync {
+pub(super) trait Payload: Send + Sync {
+    /// Resident backend allocations; native CPU storage has no opaque buffers.
+    fn buffers(&self) -> Vec<staged_compute::Buffer> {
+        Vec::new()
+    }
     /// Copies selected native values at the explicit observation boundary.
     fn snapshot(&self, context: &KernelContext<'_>) -> staged_compute::Result<NativeSnapshot>;
     /// Applies an already checked metadata mapping before making an independent copy.
@@ -102,7 +116,14 @@ impl<R: Element> NativeValue<R> {
 pub(super) fn input(
     instructions: &[Instruction],
     metadata: ObjectMetadata,
+    context: &staged_compute::ExecutionContext,
 ) -> crate::Result<staged_compute::Input<ResidentValue>> {
+    #[cfg(feature = "cuda")]
+    if let Some(input) = super::cuda::input(instructions, metadata.clone(), context)? {
+        return Ok(input);
+    }
+    #[cfg(not(feature = "cuda"))]
+    let _ = context;
     // The sealed representation registry is resolved once during preparation.
     macro_rules! dispatch {
         ($($representation:ty),* $(,)?) => {
@@ -454,7 +475,7 @@ where
 }
 
 /// The standalone owner keeps its existing allocation-free output selection.
-fn evaluate<R: Element>(
+pub(super) fn evaluate<R: Element>(
     context: &KernelContext<'_>,
     program: &Program<R>,
 ) -> staged_compute::Result<DenseStorage> {
@@ -492,10 +513,16 @@ pub(super) type ComponentLoader =
 /// Resolves the representation once, reusing the same typed kernels as standalone owners.
 pub(super) fn component(
     component: &super::graph::BoundComponent,
-) -> crate::Result<ComponentLoader> {
+    context: &staged_compute::ExecutionContext,
+) -> crate::Result<(ComponentLoader, staged_compute::PlacementReport)> {
+    #[cfg(feature = "cuda")]
+    if let Some(component) = super::cuda::component(component, context)? {
+        return Ok(component);
+    }
+    let placement = context.placement_for(staged_compute::ExecutionProfile::Cpu);
     macro_rules! dispatch {
         ($($representation:ty),* $(,)?) => {$(if component.representation == std::any::type_name::<$representation>() {
-            return compiled_component::<$representation>(component);
+            return Ok((compiled_component::<$representation>(component)?, placement));
         })*};
     }
     dispatch!(

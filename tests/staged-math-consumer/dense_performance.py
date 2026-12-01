@@ -27,8 +27,8 @@ def main():
     run = EVIDENCE / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     run.mkdir(parents=True)
     paths = [ROOT / "Cargo.toml", ROOT / "Cargo.lock", ROOT / "src/parallel.rs",
-             ROOT / "tests/staged-math-consumer/Cargo.toml", Path(__file__).resolve(), EVIDENCE / "cases.json"]
-    for folder in [ROOT / "crates/staged-math/src", ROOT / "src/math", ROOT / "tests/staged-math-consumer/examples"]:
+             ROOT / "tests/staged-math-consumer/Cargo.toml", Path(__file__).resolve(), EVIDENCE / "cases.json", ROOT / "crates/staged-math/Cargo.toml", ROOT / "crates/staged-compute/Cargo.toml"]
+    for folder in [ROOT / "crates/staged-compute/src", ROOT / "crates/staged-math/src", ROOT / "src/math", ROOT / "tests/staged-math-consumer/examples"]:
         paths += list(folder.rglob("*.rs"))
     fingerprints = {str(path.relative_to(ROOT)): digest(path) for path in sorted(set(paths))}
     base_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()

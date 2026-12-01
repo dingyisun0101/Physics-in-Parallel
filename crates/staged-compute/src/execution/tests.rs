@@ -1,6 +1,32 @@
 //! Hardware qualification is explicit; ordinary CPU builds do not require a GPU.
 use crate::*;
 
+/// Completed scopes release dead allocations and reject unavailable targets.
+#[cfg(feature = "cpu")]
+#[test]
+fn cpu_completion_releases_scope_retention_and_target_errors_restore_state() {
+    let context = ExecutionContext::cpu().unwrap();
+    context
+        .scope_on(
+            ExecutionTarget::Cpu,
+            Phase::Execution,
+            Vec::new(),
+            |scope| {
+                let live = scope.upload(&[0; 4])?;
+                let dead = scope.upload(&[0; 4])?;
+                scope.complete_pending()?;
+                drop(dead);
+                assert_eq!(context.resident_bytes(), 4);
+                assert!(scope.on_target(ExecutionTarget::Gpu, |_| Ok(())).is_err());
+                assert_eq!(scope.target(), ExecutionTarget::Cpu);
+                drop(live);
+                assert_eq!(context.resident_bytes(), 0);
+                Ok(())
+            },
+        )
+        .unwrap();
+}
+
 #[test]
 fn disabled_cuda_is_reported_without_losing_cpu_inventory() {
     let environment = ComputeEnvironment::inspect();
@@ -365,4 +391,48 @@ mod cuda {
         assert_eq!(after.download_bytes - before.download_bytes, 4);
         assert_eq!(after.cache_hits - before.cache_hits, 1);
     }
+}
+/// Checkpoints release dead buffers while later errors still invalidate live aliases.
+#[cfg(feature = "cuda")]
+#[test]
+#[ignore = "requires a real admitted CUDA device"]
+fn gpu_completion_reclaims_dead_buffers_and_retains_failure_tracking() {
+    use crate::{ExecutionMode, ExecutionTarget, Phase};
+    let context = super::ExecutionContext::builder()
+        .mode(ExecutionMode::Mixed)
+        .require_gpu()
+        .build()
+        .unwrap();
+    let mut escaped = None;
+    let result: crate::Result<()> = context.scope_on(
+        ExecutionTarget::Gpu,
+        Phase::Execution,
+        Vec::new(),
+        |scope| {
+            let live = scope.upload(&[0; 4])?;
+            let dead = scope.upload(&[0; 4])?;
+            // A real declared write establishes the alias failure obligation.
+            scope.write_range(&live, 0, &[1; 4])?;
+            scope.complete_pending()?;
+            drop(dead);
+            // live has GPU storage and a CPU replica after the host write.
+            assert_eq!(context.resident_bytes(), 8);
+            escaped = Some(live);
+            Err(crate::Error::new(
+                Phase::Execution,
+                "deliberate later failure",
+            ))
+        },
+    );
+    assert!(result.is_err());
+    let live = escaped.unwrap();
+    let read = context.scope_on(
+        ExecutionTarget::Cpu,
+        Phase::Observation,
+        vec![live.clone()],
+        |scope| scope.read(&live),
+    );
+    assert!(read.is_err());
+    drop(live);
+    assert_eq!(context.resident_bytes(), 0);
 }

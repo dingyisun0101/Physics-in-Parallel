@@ -1,0 +1,1537 @@
+{
+  "format": "staged-math.objects-cpu-performance.v1",
+  "case_ledger": {
+    "format": "staged-math.objects-cpu-cases.v1",
+    "operation": "typed Real tensor addition chain plus independent bounded Integer scalar and Boolean scalar",
+    "representations": [
+      "f32",
+      "f64"
+    ],
+    "lengths": [
+      1,
+      16,
+      4096,
+      1048576
+    ],
+    "steps": [
+      1,
+      16,
+      64
+    ],
+    "variants": [
+      "pip_allocating_with_native_scalars",
+      "three_independent_prepared_owners",
+      "joint_object_collection"
+    ],
+    "samples_per_variant": 9,
+    "trial_order": "rotate the first of all three variants for each paired trial",
+    "threads": 1,
+    "target_element_additions_per_sample": 65536,
+    "comparison_budget": {
+      "pip_maximum_relative_cost": 1.2,
+      "pip_absolute_allowance_ns_per_launch": 2000,
+      "collection_maximum_relative_cost": 1.1,
+      "collection_absolute_allowance_ns_per_launch": 100,
+      "rationale": "Keep the existing full initialization triage budget against PiP; separately compare joint initialization with equivalent independently prepared staged objects. Retain failures and relative gaps without changing budgets from observed data."
+    },
+    "memory": "Same strict budget of three Real arrays plus two scalar bytes for each staged variant; output Integer binds to u8 and Boolean to bool independently of Real precision.",
+    "scope": "CPU independent equality components and joint initialization only; no retained writes, GPU or downstream qualification."
+  },
+  "base_commit": "c9d20e266e5e1bd7d1494e68d4ee0e6d2cc527bc",
+  "command": [
+    "taskset",
+    "-c",
+    "0",
+    "/usr/bin/time",
+    "-v",
+    "-o",
+    "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-objects-time.txt",
+    "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/release/examples/object_collection_performance"
+  ],
+  "build_command": [
+    "cargo",
+    "+1.97.0",
+    "build",
+    "--offline",
+    "--release",
+    "-j",
+    "2",
+    "-p",
+    "staged-math-consumer",
+    "--features",
+    "cpu,performance",
+    "--example",
+    "object_collection_performance"
+  ],
+  "exit_code": 0,
+  "affinity": [
+    0
+  ],
+  "cases_expected": 24,
+  "cases_recorded": 24,
+  "all_declared_cases_ran": true,
+  "budget_failures": [],
+  "all_declared_budgets_passed": true,
+  "source_unchanged_during_run": true,
+  "maximum_runtime_rss_kib": 95612,
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)\nbinary: rustc\ncommit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3\ncommit-date: 2026-07-07\nhost: x86_64-unknown-linux-gnu\nrelease: 1.97.0\nLLVM version: 22.1.6\n",
+  "cpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           39 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  32\nOn-line CPU(s) list:                     0-31\nVendor ID:                               GenuineIntel\nModel name:                              13th Gen Intel(R) Core(TM) i9-13900KF\nCPU family:                              6\nModel:                                   183\nThread(s) per core:                      2\nCore(s) per socket:                      24\nSocket(s):                               1\nStepping:                                1\nCPU(s) scaling MHz:                      51%\nCPU max MHz:                             5300.0000\nCPU min MHz:                             800.0000\nBogoMIPS:                                5990.40\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdseed adx smap clflushopt clwb intel_pt sha_ni xsaveopt xsavec xgetbv1 xsaves split_lock_detect user_shstk avx_vnni dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp hwp_pkg_req hfi vnmi umip pku ospke waitpkg gfni vaes vpclmulqdq rdpid movdiri movdir64b fsrm md_clear serialize arch_lbr ibt flush_l1d arch_capabilities\nVirtualization:                          VT-x\nL1d cache:                               896 KiB (24 instances)\nL1i cache:                               1.3 MiB (24 instances)\nL2 cache:                                32 MiB (12 instances)\nL3 cache:                                36 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-31\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Mitigation; Clear Register File\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI BHI_DIS_S\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB before exit to userspace\n",
+  "source_sha256": {
+    "Cargo.lock": "b453bb724b36e9a5cd02ab0c0f5b24e45e6dc4aed5c17f2ae98a8e92dad26e18",
+    "Cargo.toml": "d3532bd69e87d2b02619eacd31424f72c0de6a3975ded72b1ee94695a0151fd7",
+    "crates/staged-compute/Cargo.toml": "60cc8bda979e2bff1cdd9b5fed6915af6f5659d50aba2c5f250149d16785fd60",
+    "crates/staged-compute/src/backend/buffer.rs": "5f1e1f3f205b9495b62139db0a187ee513dd8bca19b3304d8b7caad91ad0e2a4",
+    "crates/staged-compute/src/backend/coherence/ranges.rs": "b8a757044031658e4b257ee2f79c102dbf667c25deb4d0ca9cc1987763a34fac",
+    "crates/staged-compute/src/backend/coherence/residency.rs": "396d46b4b58c41288aba6a249dbe75f8b696c24385e87defe44cea574bc0ee8d",
+    "crates/staged-compute/src/backend/coherence.rs": "9ba559ec72db9fbc947dd429da3112b676d13da1b7dc74c99dd27b87b85ebaaf",
+    "crates/staged-compute/src/backend/cpu.rs": "710ada0ba99af1a9387d48ace326b125e8eae9b8d2f143fcb2698eb752b45b5a",
+    "crates/staged-compute/src/backend/cuda.rs": "2e3d522963f41c96653c1c44eb7fb8bb102cad8b1d1d66ee060fcb07ca08977b",
+    "crates/staged-compute/src/backend/host.rs": "07db69e4b2723e983dba5020434970f8b2b352abe96e1809aec4e1dc71e94753",
+    "crates/staged-compute/src/backend.rs": "60139505f2aaf3e2b705161ec875c59369090b6b7eadf8c1ed8f6bdc3e92ca33",
+    "crates/staged-compute/src/definition/api.rs": "377184e45e0800a96f11fab65b340f8c9db4911b135cbb6f5a876e38cd3429d5",
+    "crates/staged-compute/src/definition/node.rs": "2a442a90135ed7b5cfd5498a7741c61a13ad40ab375ab4a37466b62c2b1263fd",
+    "crates/staged-compute/src/definition/operation.rs": "0305f1d7d16fcfc52e1cb390b8f76ba8d716b673802fd70e9cedaa9d5d691f19",
+    "crates/staged-compute/src/definition/transition.rs": "02f2db664fe9cb0f9b2443778cebb195a1b645a8c188d99abd049e8cac2982c7",
+    "crates/staged-compute/src/definition.rs": "f58d2e83cf99df9bf023f8b8f5c455d117ef369e670c568c8c6da17425d4d714",
+    "crates/staged-compute/src/environment/cuda.rs": "355eadd199309828284fe6859f7e36517068732a120cc7ffb45bf49f3f08b3ad",
+    "crates/staged-compute/src/environment/inspection.rs": "fbafcd49e2949f6f8fb432077a1b722a9ba267969ba6a707578e461d5ce85e6b",
+    "crates/staged-compute/src/environment/report.rs": "40279e76f78fc47ee0a65b606dce97edb91a8cb75f09a22b99b9f6e6ff3121dc",
+    "crates/staged-compute/src/environment.rs": "bb9a417ff645d97bda0cf5ce98400fc94ce2f73a542ad56593c8dd19ab2a4bb5",
+    "crates/staged-compute/src/error/failure.rs": "734db40a4a8d92daefb44324ec6f160a6d28424a4205d7112ede5dfa96483222",
+    "crates/staged-compute/src/error.rs": "c21221268a41d361c0c8838b104c00fd51425cca2a9f45dd120803fe4b023a94",
+    "crates/staged-compute/src/execution/configuration.rs": "2ca05894744a0f0e4f50e302b9db8b9ce2fe210c83cd08f6bcde1c0604fd628b",
+    "crates/staged-compute/src/execution/context.rs": "9de38c0cf3850ceeab803026d9ce2db4d92f8c8a7ae62e481e9b9a14e339999d",
+    "crates/staged-compute/src/execution/instance.rs": "b3bf4843a5175b9331750537462a1c82609512f7ec32245924b15859548ba619",
+    "crates/staged-compute/src/execution/kernel/access.rs": "d0eff6b31d351fffb1ada76da9113f005a29561194b20d763b80a7d38ca7ca5e",
+    "crates/staged-compute/src/execution/kernel/host.rs": "0c9db7b490aef60b8d554ad84a005ee234ee07f18ad0f2c9e4e6e89a27f8e49e",
+    "crates/staged-compute/src/execution/kernel/scope.rs": "187311f1fa69322a57642dc2c75a632378d4071c7a39bec703c6ce3c7921116e",
+    "crates/staged-compute/src/execution/kernel/transfer.rs": "a21a2c33629deae7855eff0831592de42f884689d9919988b123abfe732468f8",
+    "crates/staged-compute/src/execution/kernel.rs": "88789c8bafe08acb1278c159b247c162b1e6f51b141ea2387a4d0b28083aec0e",
+    "crates/staged-compute/src/execution/observation.rs": "16ef0afab0a7439cbddf6287cdd0481ca9c68411ff3ccdfda8f549bd2c75bf44",
+    "crates/staged-compute/src/execution/stateful.rs": "03323df2376428d10bc69ee9a4ce9c407647e80d3e5ab26fffb109f91bcc3556",
+    "crates/staged-compute/src/execution/target.rs": "8d837bed464c511b0668628d74c49e2ec1c4c1c3b510ecaec085bda9813d1a63",
+    "crates/staged-compute/src/execution/tests.rs": "4101e49631bc0cb7056e41fc6fa874bf649ca5f439aa5657f3c1d5b028f19aa5",
+    "crates/staged-compute/src/execution/value.rs": "6cc2e8842f05788bea34f020e02b6c51f32c4018a0e53d706c8f1e39afcab22d",
+    "crates/staged-compute/src/execution/verification.rs": "5517e3e4ff522f089220f70647128bc6b8d4049a94fa90f5a01b9a2f52720ffb",
+    "crates/staged-compute/src/execution.rs": "a41de26695e92033f59174af441bd5f2c5d53e8f3f2989637a784d98ca1af5c1",
+    "crates/staged-compute/src/input/source.rs": "b904e79b783188dffb95fedc5b0a1013f62024a3f908495bb44602fd5a449e60",
+    "crates/staged-compute/src/input.rs": "d4c0bcdc3e511757adbcbd7c1fe8bfca9e20fcce74ab7a3fef893c367c31c571",
+    "crates/staged-compute/src/lib.rs": "7ab93cde96512bac0d79cb473e67041049cc21d64686002a41fbb3ed87298049",
+    "crates/staged-compute/src/prepare/bindings.rs": "da1477151e05261a5e1041616b4328f7d0b840c93fcd6f703b03fe3b978c57fd",
+    "crates/staged-compute/src/prepare/placement/capabilities.rs": "7ae72d8fbe38728737400228273e96f01e5b9d63da102b610843914b3adffe37",
+    "crates/staged-compute/src/prepare/placement/profile.rs": "ffd12028ac690bf79337d391ed3652971ced53979fbfa1258aebbd95eee458ea",
+    "crates/staged-compute/src/prepare/placement/selection.rs": "cef6be4f4dcaf4cb919a7f00982b27e2c9ae90d1529fdf876b6507707bf47d8c",
+    "crates/staged-compute/src/prepare/placement.rs": "13c4c5efeeeb9b6405c8f5635070a6b0257b921295470187a48d8f46693d73fe",
+    "crates/staged-compute/src/prepare/plan.rs": "e84b41597031ead0d8a9a55e6911af1000e6c8b54b5b3e6f370e57377754ab9c",
+    "crates/staged-compute/src/prepare/stateful.rs": "79bdd38860213cdf37f86ca4692dfbb8f0db3dd1b08057763b99e244f8c73b60",
+    "crates/staged-compute/src/prepare.rs": "68865be90c0128c6f311ae3fbba831c36c41822344276aa37194d2c02e8fff36",
+    "crates/staged-compute/src/resource/cpu.rs": "5569e062512a7149ef738d43577f113a0791cb5e6dc1f7195c256cc76d51ebc6",
+    "crates/staged-compute/src/resource.rs": "9c1a3223bbc8eb16714e0b02f22449a4bc9922e1729aa7f81e8d30978dad4726",
+    "crates/staged-math/Cargo.toml": "477249b6b51a4e3b6d75c6eba8431bbf4f5792494a1d5091989a6bc8290fbfb4",
+    "crates/staged-math/docs/qualification/objects-cpu/cases.json": "16c2f46a21f04ccff0eef5ecabfc7dbe1c19bb3514a92cd28c1438ba87005904",
+    "crates/staged-math/src/destination/writer.rs": "8e47fb5393bb74ea96991fb557d20846848333256810a39159579e20acc34430",
+    "crates/staged-math/src/destination.rs": "01e14eab2dd06d1c70cb76e0cc0a724877ef8e9770f69c583fed0a5dec3e5f41",
+    "crates/staged-math/src/domain/indices/axis.rs": "a33b604d5106bbc57ba53257ab3c3ba5bf1fd037d25360cb140cce8bda4e416c",
+    "crates/staged-math/src/domain/indices/selection.rs": "c97de16360d0c41e1a1f6b7ffd08c2c9e1fef7cfe1db67e0f81c1dfbbc4c89cc",
+    "crates/staged-math/src/domain/indices.rs": "a78e57945cf7fb9656b8c55b12a774e2086e5ce1525ae04718b4bd1ba7764f8b",
+    "crates/staged-math/src/domain/kinds.rs": "d8471711e8c12cd8993129afe06f15b91b940372fc786f2b08881ea0e84d3810",
+    "crates/staged-math/src/domain.rs": "9be773e3bfc41eb3d3794c0e1557f5b0dff292bbd5b3d7fc0865348fc28f5af4",
+    "crates/staged-math/src/error/diagnostic.rs": "4418192e9d38413cf35f9d6729c112d5142778c88502e4ca659d28fe2e59aa49",
+    "crates/staged-math/src/error.rs": "fa61f468aff5bd7111ed6d60da755a3ba09e511c4ff29557f5859f61af15f5b5",
+    "crates/staged-math/src/execution/object.rs": "a61374e7a3e35de1c9b9657ff2ed801c3ced1cc937cce3f55410f530ec32916b",
+    "crates/staged-math/src/execution/objects.rs": "65e00ef165ef34878d131813d9f21588131c78c878f2d29d2970a1cbef17232f",
+    "crates/staged-math/src/execution.rs": "85a0f4edf75cd9053d9ebf9731a009b8c7b15412cf8c604669490e6776d738bf",
+    "crates/staged-math/src/initialization/recipe.rs": "0bf108806caed407546a27b7fd48295331e821ba28f90ab05d81a619c1e3b182",
+    "crates/staged-math/src/initialization/source.rs": "12985f4a840fa4cd14f7b33f0fb5928918a9bf916cadd60340365079aae0b920",
+    "crates/staged-math/src/initialization.rs": "19817d44c6e57a7cd2d8677aefe58f5460e7451502f432900b9ddaaee9797f25",
+    "crates/staged-math/src/input/native.rs": "2bcef3be51ac46ea0009b1b82f0251e00baa2d82bfc5922a92601e03bba03916",
+    "crates/staged-math/src/input.rs": "5cff89b268a1b3456a4fca4ff9929172e485a5e8e8887c0ba4d68e00a2484803",
+    "crates/staged-math/src/lib.rs": "9bde03aeaebf20adb7ae3513b755e9310b383045a9dc7c9349f5a902c61b1109",
+    "crates/staged-math/src/object/definition.rs": "2f35c15bea0eb4cc5d790a56a5a86c5c05f3961777409b0258c0222a506daf0f",
+    "crates/staged-math/src/object.rs": "df19502a9a6194a9eadd0794e979c5e31612ea2ea5bc56d5408a3224d51aee1b",
+    "crates/staged-math/src/preparation/bounds.rs": "986323ee799d4e8292024e85b2372d063bb7aaf479fc0d9df1dc4ba6a5531a15",
+    "crates/staged-math/src/preparation/collection.rs": "5a661b0a74fd5a0271343bd36da01a535f7d5ae6fe169f42ff761b3f3d02fcb3",
+    "crates/staged-math/src/preparation/collector.rs": "e6c5c152e7e578e3dab2554c5a9cb21ae3547b8c5d6ae03490315d4472eb89c6",
+    "crates/staged-math/src/preparation/compiled.rs": "657119fe8ab7fd9b2787a5f2dd3b3043c0b2c8271d9044a7985c1662974fc5a7",
+    "crates/staged-math/src/preparation/cuda/kernels.rs": "dd4d13218df0404167442f85cf592ece0f84fda6906fef636447e632f90d6410",
+    "crates/staged-math/src/preparation/cuda/real.rs": "414146b1411d3908f61ff698f597b3020d1071bb54a2d340c5f5100876274927",
+    "crates/staged-math/src/preparation/cuda/tests.rs": "d4cf0e039ac33c52394cc05bfd43c7ff32e414cc9bc757d409ecb98f7173e1fa",
+    "crates/staged-math/src/preparation/cuda.rs": "3cb7d521e2cddd9f9ac8eb2ba8b18e08de54f1d2f6829618b91e94ad0f914ac6",
+    "crates/staged-math/src/preparation/diagnostic.rs": "edd5378f773444956778e547d726be0c26d55c2150b01f32c2d77ef946055bbc",
+    "crates/staged-math/src/preparation/element.rs": "b2c6aaa835329e6ef23170500495417a0a6ae736474abf09d62750741a2db6f9",
+    "crates/staged-math/src/preparation/graph.rs": "05eb6c4620bf9f8ee5d167aedc5ab83726896d05c589baad876bd52310df6009",
+    "crates/staged-math/src/preparation/instruction.rs": "ffb5b6adc3ec6664c17ac55ced35b11dc6e81d473b41cf175de37bd157ea4875",
+    "crates/staged-math/src/preparation/layout.rs": "5e4627df3bc439675f7f81afe4b2ab146646d4b8056f8d86f44343468c94800b",
+    "crates/staged-math/src/preparation/plan.rs": "8d80b162299bb394785e315aca026c66c7839393657048e816878357d7ebb110",
+    "crates/staged-math/src/preparation/resolve.rs": "1f4e2d52400db83f5d958bbac21d946b7a30ad0a37ab8f77f3afb85fe2656e01",
+    "crates/staged-math/src/preparation/runtime.rs": "99b517462e7736ad76125409d3e02686d535d836452a40cbd0b010dc31a5432c",
+    "crates/staged-math/src/preparation/value.rs": "1d18a127710d805a4f2d9d7d72fcca8ef468bb45f12e8058d4f132affdfa75e2",
+    "crates/staged-math/src/preparation.rs": "f2796955e5b210adb011da16584b7e711e12dedfd53518fb220e26e5f5f4cadf",
+    "crates/staged-math/src/scalar/bounds.rs": "2dee38d65ba4cdf53981e8d1674673dde6e563a58ce3c48ca74fbc42c6b52caf",
+    "crates/staged-math/src/scalar/codomain.rs": "c15c7e25edecdb204afc78ef63748de601ebc3e7fa3e381740f1b92a62ba92e7",
+    "crates/staged-math/src/scalar/complex.rs": "6d7540eabcd036285f8b69adfa0b9bb91cbc72266964b14a7916ef7a6fd606d3",
+    "crates/staged-math/src/scalar/conversion/numeric.rs": "735a9476f044d27d7e26701292c8e81d0164ba4aff772e71787f4c5e6f95af88",
+    "crates/staged-math/src/scalar/conversion.rs": "2065afacc2b6d6f2a32509ae8fc6c3b534f44f32754e00cc34fac1a53e8013be",
+    "crates/staged-math/src/scalar/deferred.rs": "8b7ff2d7423b5a4da256b681d12e5e50b545a6f2aa4efd9a6163d9611ac86468",
+    "crates/staged-math/src/scalar/kernel.rs": "43c5b34b695193adb1bf754cb1761bd662afb18f77e9ac273b79c83b5e9bc754",
+    "crates/staged-math/src/scalar/literal/descriptor.rs": "082cc04f4bc4a6381de83f0ca7006ed2b873ed4d2573d712241cafd9c70ce4b2",
+    "crates/staged-math/src/scalar/literal.rs": "23b91b93ee6ee66ddec36633dac24436d36fdfbff2da7c0cea28923e1f8cdb47",
+    "crates/staged-math/src/scalar/native.rs": "1131d271e48ecd66602f0c88f9cd918606c35da01ee616028dae7c46ef4369b4",
+    "crates/staged-math/src/scalar/operations.rs": "9aefaf09e4c1e90bfaa0302be2abd119b16507f557aa3a286489692b700640a0",
+    "crates/staged-math/src/scalar/policy.rs": "e4753f3e5e0c30267f082f9f084daeb6ad88019bac32b0c85c49036846242449",
+    "crates/staged-math/src/scalar/representation/primitives.rs": "d45819c4fb0fa9ad5a76d575eaac64a738544b9c76d5053eca49d17770329dd1",
+    "crates/staged-math/src/scalar/representation.rs": "85747a8dd30d84572ab48d38edb40a66a5341317b027be33bf337d93a2f41aa6",
+    "crates/staged-math/src/scalar/rounding.rs": "d9706cf1c869bb0c04cc05b55fe4ed8ac7c6c7e1f93a1954698079f4cdbada1e",
+    "crates/staged-math/src/scalar/state.rs": "f6b15db3e74124b9e092e92ee4ad3c3cae4a0ec29908003baacbf29ae70223da",
+    "crates/staged-math/src/scalar.rs": "8a5c34310c6652a33482c0a46c711ba16dc133795cb9262bbc9aca8026d261da",
+    "crates/staged-math/src/tensor/definition.rs": "46b12aa935ec7c78dc2373c13446bff0ee26fcc17cd7ab0f54f49bdb9aa6e96a",
+    "crates/staged-math/src/tensor/matrix.rs": "1ed95548bc0c0f1681b39b5ddf07e83c6b51eb6287f0bd05b59b0ede63306720",
+    "crates/staged-math/src/tensor/prepare.rs": "7ee98369f8ce1698808b2e4b9d542616a7d16dd8c777e9d32bc871bab0be5711",
+    "crates/staged-math/src/tensor/ranked.rs": "c7e39197928906a44b420e298d041f649dc79c1563c6eb6563eef824ca72d490",
+    "crates/staged-math/src/tensor/state.rs": "269138ac52a418bab056810403c494498873273d2559881c7b021be9bd4b8a1a",
+    "crates/staged-math/src/tensor/vector.rs": "16c7247e2cbb4f3f3afed0949e1e35b7e5675d68c4c3e74cfdbdd53d59f30bdb",
+    "crates/staged-math/src/tensor.rs": "ecb3824f663958c36bc95482bbb8c5fe09ea4f6b88f6843979c6e505a7d46b4c",
+    "src/math/io/json.rs": "c0244095e90389b28c97776000a00009761eb9adf03250d7abbd6aa8c7e25fe7",
+    "src/math/io/matrix.rs": "7534bad10fcaca896e9c01c1f0f6c1e0788b48eff9a4e24131455676750a579c",
+    "src/math/io/tensor.rs": "d7c487e8b4ad29e3e168bfa2cc08f9518cdbfd46ebc65dc8a29a972cafefbd1f",
+    "src/math/io/vector_list.rs": "06ca7f211329b9166ea50db1cae9fcb638b33e105465b6aff86ed78ca0bec8aa",
+    "src/math/io.rs": "8158d748f65e475a152057dc771155fbf421774f39af1515db3290608c6eb03f",
+    "src/math/kernels.rs": "92c779eb40e297f750377f147fdeaaad9297a539b009a0e9aa3d03704e5df172",
+    "src/math/labels.rs": "c6e1365ff4e631120c5f6700721c59a888985b9c4797dd66e88568655a5accb9",
+    "src/math/scalar/complex.rs": "5c6e0e8c1a7cce1187741eb664dda71c4ca8d7063634a8a6b204f2e0d942fa35",
+    "src/math/scalar/number.rs": "cc1720419e9d820b123673acde1012ff3fcfd95e906b518f47eca01e8e25a2e9",
+    "src/math/scalar/real.rs": "960a0e3534cc038dd4ecc8679ef4584e9f9c68f063b383c5e502cf1dc7c5c998",
+    "src/math/scalar/real_scalar.rs": "4e057c53af0c462b5c6287f7080a7031863e379dbd1701fd2f39f7f26bd3ea10",
+    "src/math/scalar/requirements.rs": "f747a69e5c859278bdea8be5849a777355638ea4f34534d9b407a79709bc013c",
+    "src/math/scalar/scalar_trait.rs": "07ca70ea525010efd70d109571a18b6f25a3983fd547caeff587f3513f89d80c",
+    "src/math/scalar.rs": "a32b8d3f2b824dd254c5a6606947744ef08a4be37da2b259fc9eac102bf5da3d",
+    "src/math/tensor/rank_2/matrix/generic.rs": "4835038e4e633e8736537af8918c5411530114fbe60bfafe2ad71ea2b0d0c258",
+    "src/math/tensor/rank_2/matrix/matrix_backend_trait.rs": "bbf40949c7e4459c60bc9069fa7a13810e75e0bf6e903834691e03798cab6c95",
+    "src/math/tensor/rank_2/matrix/structured.rs": "326c6c4ac9a66bb0dd3d700bcd510be5df3673c086f9ce4b678eb51fc8c97bb5",
+    "src/math/tensor/rank_2/matrix.rs": "de925d1efdbefe3b0f82178f1656cf1b9bfd191e674bbf85c5ead305306c3187",
+    "src/math/tensor/rank_2/vector_list/generic.rs": "a7dbb560bbfce30af085e46559d862b96268e23732fa1fb5ff1b9583f0efde95",
+    "src/math/tensor/rank_2/vector_list.rs": "d4303b593d97e2396f8a6b5e2c5778cb06b84f5975d6e0eb39c6312718e5bb3f",
+    "src/math/tensor/rank_2.rs": "01ffb230bb0911bb433833a09630208f4fffd6906e6b7a1211a8e3af767efc5f",
+    "src/math/tensor/rank_n/dense.rs": "c69fe8e1351b0d7758b3905c7c6e919ae84d713305576246369a92439a319e3a",
+    "src/math/tensor/rank_n/dense_rand.rs": "d7abdb0610dac737368b217796a7c13fbf0b40a68e01b19b37cd7af5626547c7",
+    "src/math/tensor/rank_n/errors.rs": "89de627a2f8a3bb129fbad6a0c2b0a061b66ce703ba6a40d768e3a8ab49eec17",
+    "src/math/tensor/rank_n/generic.rs": "951cfb054024ef140e392ef9ec70703f9b25f24797624f6a66bbf94be3823948",
+    "src/math/tensor/rank_n/layout.rs": "e8a319b683127179e6a7a593d7ee715a99f8980a315cd8c88aaa24a3dd320ab5",
+    "src/math/tensor/rank_n/ops.rs": "3498123ad30745d0f6e0e711d354cf4f118e38f3fcf0b97ee3e43b2337f311bf",
+    "src/math/tensor/rank_n/sparse.rs": "fcb91a04d8ec04f2b624a5016a93705044aaff3999dcad53583c07a40fc10b8e",
+    "src/math/tensor/rank_n/tensor_trait.rs": "37af7d897a31ebef2f0b0bb5dba973b10842a31166536e127b672066f139a3c7",
+    "src/math/tensor/rank_n.rs": "45cdb7b083076a07878035c94fed556ffbe2b34a1a4948b27aee332f26aa11c6",
+    "src/math/tensor/universal.rs": "83b674e985ef39ef20dccb77b7ed7873d75cd016cb2f87751340ef1a4f9a037e",
+    "src/math/tensor/universal_matrix.rs": "8c4795ac385d58853bae4f3805c108c04bee23828da90b98593282197a5b8853",
+    "src/math/tensor/universal_vector_list.rs": "3b046a780850e7691d0111aff0a08e71c74458094bd347eee30fd802c3e0e2cd",
+    "src/math/tensor.rs": "f13789bb1ef0e1bf3b8fa37e01b40787262b99232d333734658eb43be70f9e80",
+    "src/math/unsigned_values.rs": "765d2904cf527ab3b67a254929cd7fc86fa72fea617716af3b14e3c84414299e",
+    "src/parallel.rs": "d5efa6432b845cf06559c71673807c64234bff584ef7824155c09666a5a65bb2",
+    "tests/staged-math-consumer/Cargo.toml": "ce7bd67db70648691c230081a4608ebeeefbdfc42a25dcf1f89cf84256f5b36c",
+    "tests/staged-math-consumer/examples/container_performance.rs": "8ed515d8514da2c4d405be3220127be7609e1fd8caa5566ff71a6668329d13a3",
+    "tests/staged-math-consumer/examples/dense_performance.rs": "9a83c1fd91841f160a70784a042486203279223b9be433aba9480144fb0b1466",
+    "tests/staged-math-consumer/examples/gpu_performance.rs": "6f57e4888f3c2500ad1c8c025db1ff1f0ec909511cd9d040b585b44c50d834fd",
+    "tests/staged-math-consumer/examples/native_performance.rs": "4af395cbf84c1a130982b1dcf47039ca96225ebaee887da9f7b975341e446d49",
+    "tests/staged-math-consumer/examples/object_collection_performance.rs": "33c0e035c8611615ae38f6278a81665707f01b8cc33df96c73d35452cb7ed642",
+    "tests/staged-math-consumer/object_collection_performance.py": "d6c82c16edf2c2d7ff287c677393655c564932563fc8d53a3fa81bbdbf74b31e"
+  },
+  "cases": [
+    {
+      "representation": "f32",
+      "length": 1,
+      "steps": 1,
+      "construction_ns": 14231,
+      "independent_preparation_ns": 30284,
+      "collection_preparation_ns": 5295,
+      "first_collection_ns": 9089,
+      "first_independent_ns": 2113,
+      "observation_ns": 664,
+      "warm_ns": [
+        40.34906005859375,
+        575.1622161865234,
+        461.6006622314453
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 6,
+      "samples": [
+        [
+          40.32496643066406,
+          40.71728515625,
+          40.21333312988281,
+          40.57958984375,
+          40.08058166503906,
+          41.597076416015625,
+          40.34906005859375,
+          40.08543395996094,
+          40.679229736328125
+        ],
+        [
+          575.7079620361328,
+          575.0594787597656,
+          574.544921875,
+          575.1622161865234,
+          575.1547393798828,
+          575.1082611083984,
+          575.2693786621094,
+          575.5463256835938,
+          575.5302429199219
+        ],
+        [
+          461.9930725097656,
+          461.5631408691406,
+          460.77618408203125,
+          462.8115539550781,
+          461.55682373046875,
+          461.71592712402344,
+          461.708251953125,
+          461.6006622314453,
+          461.2001495361328
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 1,
+      "steps": 1,
+      "construction_ns": 2354,
+      "independent_preparation_ns": 13178,
+      "collection_preparation_ns": 5920,
+      "first_collection_ns": 4074,
+      "first_independent_ns": 874,
+      "observation_ns": 500,
+      "warm_ns": [
+        40.93360900878906,
+        579.7877044677734,
+        462.7914581298828
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 10,
+      "samples": [
+        [
+          41.55677795410156,
+          40.93360900878906,
+          41.39939880371094,
+          40.57208251953125,
+          40.627655029296875,
+          41.41044616699219,
+          40.87322998046875,
+          40.7606201171875,
+          41.080474853515625
+        ],
+        [
+          579.5118103027344,
+          580.0532684326172,
+          580.0076293945312,
+          579.7877044677734,
+          579.7764892578125,
+          580.5077209472656,
+          579.7861328125,
+          580.128662109375,
+          579.7744140625
+        ],
+        [
+          462.78692626953125,
+          462.7914581298828,
+          462.8492126464844,
+          463.43113708496094,
+          462.8101806640625,
+          463.12168884277344,
+          462.6130676269531,
+          462.6511535644531,
+          462.73011779785156
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 1,
+      "steps": 16,
+      "construction_ns": 6183,
+      "independent_preparation_ns": 20856,
+      "collection_preparation_ns": 12511,
+      "first_collection_ns": 4039,
+      "first_independent_ns": 1648,
+      "observation_ns": 568,
+      "warm_ns": [
+        463.97607421875,
+        1382.377197265625,
+        1262.326416015625
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 6,
+      "samples": [
+        [
+          469.0244140625,
+          463.97607421875,
+          467.47802734375,
+          462.197509765625,
+          468.67529296875,
+          461.34765625,
+          470.108642578125,
+          462.50390625,
+          460.892333984375
+        ],
+        [
+          1381.91796875,
+          1384.340576171875,
+          1380.219482421875,
+          1383.345947265625,
+          1382.375732421875,
+          1384.1533203125,
+          1382.377197265625,
+          1382.091064453125,
+          1386.0283203125
+        ],
+        [
+          1320.130615234375,
+          1263.525634765625,
+          1262.11572265625,
+          1262.123291015625,
+          1264.608642578125,
+          1262.049072265625,
+          1261.606689453125,
+          1262.326416015625,
+          1264.629150390625
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 1,
+      "steps": 16,
+      "construction_ns": 2475,
+      "independent_preparation_ns": 14937,
+      "collection_preparation_ns": 8774,
+      "first_collection_ns": 2846,
+      "first_independent_ns": 1612,
+      "observation_ns": 678,
+      "warm_ns": [
+        465.3251953125,
+        1351.47509765625,
+        1244.594970703125
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 10,
+      "samples": [
+        [
+          471.736083984375,
+          463.616455078125,
+          465.3251953125,
+          467.327392578125,
+          463.754638671875,
+          471.446533203125,
+          460.740234375,
+          479.60693359374994,
+          454.388916015625
+        ],
+        [
+          1349.731689453125,
+          1349.490966796875,
+          1349.5576171875,
+          1352.16552734375,
+          1359.89990234375,
+          1348.90576171875,
+          1351.94775390625,
+          1351.47509765625,
+          1353.326416015625
+        ],
+        [
+          1245.314208984375,
+          1243.0068359375,
+          1247.617431640625,
+          1244.51171875,
+          1244.594970703125,
+          1246.434814453125,
+          1248.888427734375,
+          1243.62158203125,
+          1243.80029296875
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 1,
+      "steps": 64,
+      "construction_ns": 6607,
+      "independent_preparation_ns": 47322,
+      "collection_preparation_ns": 26985,
+      "first_collection_ns": 6815,
+      "first_independent_ns": 5046,
+      "observation_ns": 715,
+      "warm_ns": [
+        1807.54296875,
+        3974.8720703124995,
+        3873.3789062499995
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 6,
+      "samples": [
+        [
+          1795.3408203125,
+          1783.3583984375,
+          1807.54296875,
+          1835.154296875,
+          1784.5732421875,
+          1824.1748046875,
+          1818.302734375,
+          1782.060546875,
+          1814.3232421875
+        ],
+        [
+          3975.9023437500005,
+          3972.2509765625005,
+          3967.580078125,
+          3976.71875,
+          3967.5371093749995,
+          3971.6132812499995,
+          3975.7832031250005,
+          3974.8720703124995,
+          3976.8710937500005
+        ],
+        [
+          3884.0419921875005,
+          3877.4541015625,
+          3871.2060546875,
+          3884.3759765625,
+          3872.1630859375,
+          3874.0302734375,
+          3873.3789062499995,
+          3868.0683593749995,
+          3867.7763671875
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 1,
+      "steps": 64,
+      "construction_ns": 6388,
+      "independent_preparation_ns": 24992,
+      "collection_preparation_ns": 17758,
+      "first_collection_ns": 5569,
+      "first_independent_ns": 4287,
+      "observation_ns": 424,
+      "warm_ns": [
+        1831.9599609375,
+        3910.8935546874995,
+        3772.19921875
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 10,
+      "samples": [
+        [
+          1813.923828125,
+          1831.9599609375,
+          1806.744140625,
+          1836.91015625,
+          1857.986328125,
+          1869.0419921875,
+          1811.3603515625,
+          1885.787109375,
+          1823.4228515625
+        ],
+        [
+          3911.5107421875,
+          3902.720703125,
+          3914.7558593750005,
+          3910.5166015625,
+          3911.142578125,
+          3920.591796875,
+          3902.958984375,
+          3902.0712890625,
+          3910.8935546874995
+        ],
+        [
+          3770.5166015625,
+          3778.6318359375,
+          3768.3720703125,
+          3769.8056640625,
+          3775.845703125,
+          3772.19921875,
+          3777.4638671875,
+          3767.1240234375,
+          3773.2705078125
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 16,
+      "steps": 1,
+      "construction_ns": 1167,
+      "independent_preparation_ns": 8683,
+      "collection_preparation_ns": 4077,
+      "first_collection_ns": 1434,
+      "first_independent_ns": 764,
+      "observation_ns": 549,
+      "warm_ns": [
+        41.29638671875,
+        572.919677734375,
+        463.62353515625
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 66,
+      "samples": [
+        [
+          40.5126953125,
+          41.17919921875,
+          41.524169921875,
+          41.0244140625,
+          41.775146484375,
+          40.750244140625,
+          41.572509765625,
+          41.29638671875,
+          41.519775390625
+        ],
+        [
+          572.923095703125,
+          573.556884765625,
+          572.780029296875,
+          574.100341796875,
+          572.82861328125,
+          572.69873046875,
+          572.1591796875,
+          572.919677734375,
+          575.313232421875
+        ],
+        [
+          464.846435546875,
+          462.772216796875,
+          462.952392578125,
+          464.964111328125,
+          464.26953125,
+          463.62353515625,
+          462.410400390625,
+          464.10302734375,
+          462.984130859375
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 16,
+      "steps": 1,
+      "construction_ns": 900,
+      "independent_preparation_ns": 6537,
+      "collection_preparation_ns": 4096,
+      "first_collection_ns": 2033,
+      "first_independent_ns": 775,
+      "observation_ns": 635,
+      "warm_ns": [
+        48.60205078125,
+        570.894287109375,
+        465.0048828125
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 130,
+      "samples": [
+        [
+          46.938232421875,
+          46.98193359375,
+          48.60205078125,
+          48.63671875,
+          46.65576171875,
+          45.86376953125,
+          48.719482421875,
+          49.54150390625,
+          49.245361328125
+        ],
+        [
+          570.300048828125,
+          589.011474609375,
+          575.984375,
+          570.894287109375,
+          571.717529296875,
+          568.400634765625,
+          571.267822265625,
+          569.164794921875,
+          570.659423828125
+        ],
+        [
+          507.067138671875,
+          464.56640625,
+          464.509033203125,
+          464.8857421875,
+          465.0048828125,
+          465.2607421875,
+          465.176513671875,
+          465.78564453125,
+          463.06005859375
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 16,
+      "steps": 16,
+      "construction_ns": 1955,
+      "independent_preparation_ns": 10968,
+      "collection_preparation_ns": 8285,
+      "first_collection_ns": 2466,
+      "first_independent_ns": 1538,
+      "observation_ns": 454,
+      "warm_ns": [
+        483.42968749999994,
+        1387.71484375,
+        1266.69140625
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 66,
+      "samples": [
+        [
+          477.3515625,
+          485.33984374999994,
+          483.42968749999994,
+          495.01953125,
+          480.14453125,
+          499.29296874999994,
+          477.23828125,
+          521.078125,
+          460.58203125
+        ],
+        [
+          1397.70703125,
+          1378.80078125,
+          1384.62890625,
+          1387.71484375,
+          1402.79296875,
+          1393.7578125,
+          1393.6171875,
+          1385.34765625,
+          1383.2734375
+        ],
+        [
+          1265.70703125,
+          1283.1875,
+          1265.234375,
+          1267.86328125,
+          1266.69140625,
+          1265.84765625,
+          1281.24609375,
+          1264.55859375,
+          1271.546875
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 16,
+      "steps": 16,
+      "construction_ns": 1791,
+      "independent_preparation_ns": 7732,
+      "collection_preparation_ns": 6709,
+      "first_collection_ns": 2058,
+      "first_independent_ns": 1441,
+      "observation_ns": 204,
+      "warm_ns": [
+        568.94140625,
+        1352.08984375,
+        1256.62109375
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 130,
+      "samples": [
+        [
+          581.2265625,
+          558.90625,
+          584.76953125,
+          558.6015625,
+          568.94140625,
+          576.21484375,
+          561.85546875,
+          564.87890625,
+          569.375
+        ],
+        [
+          1351.328125,
+          1361.9921875,
+          1376.28515625,
+          1347.53515625,
+          1352.08984375,
+          1350.1484375,
+          1358.2265625,
+          1348.4609375,
+          1370.41015625
+        ],
+        [
+          1268.30859375,
+          1247.80859375,
+          1248.0,
+          1269.2890625,
+          1246.29296875,
+          1265.890625,
+          1247.08984375,
+          1277.04296875,
+          1256.62109375
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 16,
+      "steps": 64,
+      "construction_ns": 5396,
+      "independent_preparation_ns": 18998,
+      "collection_preparation_ns": 34082,
+      "first_collection_ns": 4620,
+      "first_independent_ns": 4176,
+      "observation_ns": 120,
+      "warm_ns": [
+        1876.328125,
+        4050.1874999999995,
+        3898.078125
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 66,
+      "samples": [
+        [
+          1829.921875,
+          1876.328125,
+          1858.328125,
+          1881.890625,
+          1974.0625000000002,
+          1931.7812499999998,
+          1896.375,
+          1835.734375,
+          1866.171875
+        ],
+        [
+          4012.484375,
+          4097.359375,
+          4050.1874999999995,
+          3999.59375,
+          4109.125,
+          4078.0625,
+          3999.2812500000005,
+          4068.5156250000005,
+          4050.09375
+        ],
+        [
+          3896.34375,
+          3901.0468750000005,
+          3896.25,
+          3910.59375,
+          3896.828125,
+          3889.09375,
+          3898.9062499999995,
+          3905.53125,
+          3898.078125
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 16,
+      "steps": 64,
+      "construction_ns": 5805,
+      "independent_preparation_ns": 19141,
+      "collection_preparation_ns": 18520,
+      "first_collection_ns": 4937,
+      "first_independent_ns": 4057,
+      "observation_ns": 128,
+      "warm_ns": [
+        2195.84375,
+        3869.4218749999995,
+        3783.578125
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 130,
+      "samples": [
+        [
+          2160.640625,
+          2294.75,
+          2195.84375,
+          2191.6875,
+          2187.9375,
+          2305.6875,
+          2242.765625,
+          2171.59375,
+          2205.578125
+        ],
+        [
+          3869.4218749999995,
+          3963.765625,
+          3968.8281250000005,
+          3867.953125,
+          3865.578125,
+          3885.9374999999995,
+          3863.6093750000005,
+          3864.609375,
+          3876.5625
+        ],
+        [
+          3783.578125,
+          3801.9375,
+          3763.328125,
+          3787.203125,
+          3858.421875,
+          3774.578125,
+          3761.828125,
+          3886.7499999999995,
+          3759.375
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 4096,
+      "steps": 1,
+      "construction_ns": 835,
+      "independent_preparation_ns": 4853,
+      "collection_preparation_ns": 2934,
+      "first_collection_ns": 15744,
+      "first_independent_ns": 5173,
+      "observation_ns": 487,
+      "warm_ns": [
+        359.625,
+        1062.625,
+        955.125
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 16386,
+      "samples": [
+        [
+          533.4375,
+          495.87500000000006,
+          492.12499999999994,
+          448.4375,
+          353.75,
+          355.25,
+          355.8125,
+          356.625,
+          359.625
+        ],
+        [
+          1416.0,
+          1911.6874999999998,
+          1488.25,
+          1046.0,
+          1062.625,
+          1051.8125,
+          1054.125,
+          1073.375,
+          1060.625
+        ],
+        [
+          1350.25,
+          1332.125,
+          1323.9375,
+          946.1875,
+          948.9375,
+          955.125,
+          942.125,
+          944.9375,
+          956.3125000000001
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 4096,
+      "steps": 1,
+      "construction_ns": 1010,
+      "independent_preparation_ns": 3065,
+      "collection_preparation_ns": 2774,
+      "first_collection_ns": 33605,
+      "first_independent_ns": 4723,
+      "observation_ns": 674,
+      "warm_ns": [
+        1565.125,
+        2106.8125,
+        1999.125
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 32770,
+      "samples": [
+        [
+          1568.9375,
+          1565.125,
+          1559.9375,
+          1560.1875,
+          1560.75,
+          1571.5,
+          1677.4375,
+          1577.625,
+          1562.625
+        ],
+        [
+          2111.625,
+          2131.375,
+          2106.875,
+          2102.9375,
+          2094.875,
+          2332.625,
+          2104.125,
+          2085.875,
+          2106.8125
+        ],
+        [
+          2053.6875,
+          2005.3125000000002,
+          1999.125,
+          1995.375,
+          2003.2499999999998,
+          1993.8125,
+          2011.4375,
+          1987.3750000000002,
+          1987.6249999999998
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 4096,
+      "steps": 16,
+      "construction_ns": 1736,
+      "independent_preparation_ns": 8128,
+      "collection_preparation_ns": 6573,
+      "first_collection_ns": 9874,
+      "first_independent_ns": 9225,
+      "observation_ns": 349,
+      "warm_ns": [
+        5297.0,
+        6124.0,
+        5917.0
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 16386,
+      "samples": [
+        [
+          5242.0,
+          5372.0,
+          5270.0,
+          5329.0,
+          5334.0,
+          5377.0,
+          5226.0,
+          5240.0,
+          5297.0
+        ],
+        [
+          6140.0,
+          6100.0,
+          6159.0,
+          6054.0,
+          6147.0,
+          6169.0,
+          6041.0,
+          6124.0,
+          6062.0
+        ],
+        [
+          5950.0,
+          5902.0,
+          6013.0,
+          5971.0,
+          5925.0,
+          5917.0,
+          5912.0,
+          5914.0,
+          5903.0
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 4096,
+      "steps": 16,
+      "construction_ns": 1899,
+      "independent_preparation_ns": 7106,
+      "collection_preparation_ns": 6497,
+      "first_collection_ns": 24074,
+      "first_independent_ns": 14830,
+      "observation_ns": 610,
+      "warm_ns": [
+        18062.0,
+        18310.0,
+        18177.0
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 32770,
+      "samples": [
+        [
+          18211.0,
+          18063.0,
+          17980.0,
+          18125.0,
+          18050.0,
+          18062.0,
+          18105.0,
+          17991.0,
+          17921.0
+        ],
+        [
+          18413.0,
+          18402.0,
+          18278.0,
+          18250.0,
+          18233.0,
+          21395.0,
+          18382.0,
+          18282.0,
+          18310.0
+        ],
+        [
+          18336.0,
+          18284.0,
+          18177.0,
+          18184.0,
+          18133.0,
+          18176.0,
+          18155.0,
+          18095.0,
+          18195.0
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 4096,
+      "steps": 64,
+      "construction_ns": 5596,
+      "independent_preparation_ns": 16688,
+      "collection_preparation_ns": 16034,
+      "first_collection_ns": 28886,
+      "first_independent_ns": 25913,
+      "observation_ns": 306,
+      "warm_ns": [
+        22448.0,
+        22742.0,
+        22434.0
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 16386,
+      "samples": [
+        [
+          22441.0,
+          22749.0,
+          22399.0,
+          22448.0,
+          22680.0,
+          22277.0,
+          22459.0,
+          22107.0,
+          22623.0
+        ],
+        [
+          22723.0,
+          22755.0,
+          22742.0,
+          22823.0,
+          22800.0,
+          22716.0,
+          22566.0,
+          22616.0,
+          22819.0
+        ],
+        [
+          22434.0,
+          22507.0,
+          22536.0,
+          22452.0,
+          22208.0,
+          22411.0,
+          22396.0,
+          22136.0,
+          22532.0
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 4096,
+      "steps": 64,
+      "construction_ns": 5979,
+      "independent_preparation_ns": 18159,
+      "collection_preparation_ns": 15856,
+      "first_collection_ns": 56874,
+      "first_independent_ns": 45832,
+      "observation_ns": 592,
+      "warm_ns": [
+        61010.0,
+        43420.0,
+        43277.0
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 32770,
+      "samples": [
+        [
+          61262.0,
+          60948.0,
+          60825.0,
+          60923.0,
+          64969.99999999999,
+          61003.0,
+          61136.99999999999,
+          61010.0,
+          61216.99999999999
+        ],
+        [
+          43420.0,
+          43486.0,
+          43435.0,
+          43468.0,
+          43281.0,
+          43223.0,
+          43262.0,
+          43349.0,
+          44088.0
+        ],
+        [
+          43327.0,
+          43242.0,
+          43277.0,
+          43103.0,
+          43317.0,
+          46175.0,
+          43251.0,
+          43396.0,
+          43211.0
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 1048576,
+      "steps": 1,
+      "construction_ns": 1244949,
+      "independent_preparation_ns": 14027,
+      "collection_preparation_ns": 5343,
+      "first_collection_ns": 2911625,
+      "first_independent_ns": 2371725,
+      "observation_ns": 180498,
+      "warm_ns": [
+        1721292.0,
+        1651697.0,
+        1642204.0
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 4194306,
+      "samples": [
+        [
+          1368070.0,
+          1721292.0,
+          1683361.0,
+          1615118.0,
+          1786992.0,
+          1774539.0,
+          1712541.0,
+          1733783.0,
+          1743377.0
+        ],
+        [
+          1939908.0,
+          1695986.0,
+          1598847.0,
+          1586810.0,
+          1605838.0,
+          1715386.0,
+          1701550.0,
+          1597265.0,
+          1651697.0
+        ],
+        [
+          1736732.0,
+          1630760.0,
+          1603533.0,
+          1601442.0,
+          1660579.0,
+          1677520.0,
+          1642204.0,
+          1601895.0,
+          1689509.0
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 1048576,
+      "steps": 1,
+      "construction_ns": 1749667,
+      "independent_preparation_ns": 12551,
+      "collection_preparation_ns": 5886,
+      "first_collection_ns": 5696944,
+      "first_independent_ns": 4605518,
+      "observation_ns": 393030,
+      "warm_ns": [
+        4042320.9999999995,
+        3954742.0,
+        3987069.9999999995
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 8388610,
+      "samples": [
+        [
+          3141713.0,
+          4193281.0,
+          3913186.0,
+          4058288.0,
+          4398556.0,
+          4042320.9999999995,
+          4050632.0,
+          3995234.0000000005,
+          3963991.0
+        ],
+        [
+          4685908.0,
+          4280577.0,
+          4025898.0,
+          3930656.9999999995,
+          3702461.0,
+          3947255.9999999995,
+          3954742.0,
+          3676091.0,
+          4149968.0000000005
+        ],
+        [
+          4248791.0,
+          4134382.0,
+          3972285.0,
+          3817610.0,
+          4132643.0,
+          4130761.9999999995,
+          3920349.0,
+          3976475.9999999995,
+          3987069.9999999995
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 1048576,
+      "steps": 16,
+      "construction_ns": 1187741,
+      "independent_preparation_ns": 26863,
+      "collection_preparation_ns": 10490,
+      "first_collection_ns": 6270370,
+      "first_independent_ns": 4558618,
+      "observation_ns": 167973,
+      "warm_ns": [
+        5111320.0,
+        3776188.0,
+        3755473.0
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 4194306,
+      "samples": [
+        [
+          6250952.0,
+          5111320.0,
+          5120425.0,
+          5093192.0,
+          5107853.0,
+          5114723.0,
+          5118194.0,
+          5102240.0,
+          5103908.0
+        ],
+        [
+          3776188.0,
+          3724491.0,
+          3800145.0,
+          3799411.0,
+          3734717.0,
+          3795073.0,
+          3806925.0,
+          3735936.0,
+          3773428.0
+        ],
+        [
+          3791384.0,
+          3736480.0,
+          3755473.0,
+          3803354.0,
+          3735620.0,
+          3768379.0,
+          3797289.0,
+          3731929.0,
+          3753938.0
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 1048576,
+      "steps": 16,
+      "construction_ns": 1992183,
+      "independent_preparation_ns": 20010,
+      "collection_preparation_ns": 10082,
+      "first_collection_ns": 12684533,
+      "first_independent_ns": 12216648,
+      "observation_ns": 346912,
+      "warm_ns": [
+        15847612.0,
+        13807835.0,
+        13911324.0
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 8388610,
+      "samples": [
+        [
+          14824933.0,
+          16182284.000000002,
+          15832611.0,
+          16017693.0,
+          15602978.0,
+          16026124.0,
+          16182533.999999998,
+          15847612.0,
+          15684739.0
+        ],
+        [
+          13967048.0,
+          13603103.0,
+          14239316.0,
+          13605449.0,
+          13807835.0,
+          13570247.0,
+          14123402.0,
+          13505495.0,
+          13829922.0
+        ],
+        [
+          13881157.0,
+          14239446.0,
+          13911324.0,
+          14186561.0,
+          13652787.0,
+          13930240.0,
+          14060779.0,
+          13774424.0,
+          13394269.0
+        ]
+      ]
+    },
+    {
+      "representation": "f32",
+      "length": 1048576,
+      "steps": 64,
+      "construction_ns": 1276933,
+      "independent_preparation_ns": 38141,
+      "collection_preparation_ns": 21039,
+      "first_collection_ns": 17127469,
+      "first_independent_ns": 15495444,
+      "observation_ns": 163311,
+      "warm_ns": [
+        19819105.0,
+        14720163.0,
+        14726247.0
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 4194306,
+      "samples": [
+        [
+          20757014.0,
+          19810990.0,
+          19845895.0,
+          19814815.0,
+          19819105.0,
+          19821176.0,
+          19815879.0,
+          19829462.0,
+          19816563.0
+        ],
+        [
+          14729443.0,
+          14711034.0,
+          14723358.0,
+          14720163.0,
+          14716666.0,
+          14733801.0,
+          14731001.0,
+          14712727.0,
+          14712007.0
+        ],
+        [
+          14730684.0,
+          14741935.0,
+          14710524.0,
+          14714381.0,
+          14739121.0,
+          14720518.0,
+          14707553.0,
+          14726247.0,
+          14731327.0
+        ]
+      ]
+    },
+    {
+      "representation": "f64",
+      "length": 1048576,
+      "steps": 64,
+      "construction_ns": 2080271,
+      "independent_preparation_ns": 37109,
+      "collection_preparation_ns": 20385,
+      "first_collection_ns": 36265671,
+      "first_independent_ns": 35613709,
+      "observation_ns": 323021,
+      "warm_ns": [
+        46153674.0,
+        37556328.0,
+        37491834.0
+      ],
+      "pip_budget_pass": true,
+      "collection_budget_pass": true,
+      "resident_payload_bytes": 8388610,
+      "samples": [
+        [
+          44662307.0,
+          46016041.0,
+          45967739.0,
+          46469120.0,
+          47498975.0,
+          46350605.0,
+          46153674.0,
+          46433330.0,
+          46130949.0
+        ],
+        [
+          37366015.0,
+          37556328.0,
+          37311718.0,
+          38357423.0,
+          39796178.0,
+          48422199.0,
+          37145925.0,
+          37282784.0,
+          37629471.0
+        ],
+        [
+          37403834.0,
+          37280108.0,
+          37695124.0,
+          40229681.0,
+          38871955.0,
+          39810787.0,
+          37410570.0,
+          37403881.0,
+          37491834.0
+        ]
+      ]
+    }
+  ],
+  "scope": "CPU independent equality components and joint initialization only; no retained writes, GPU or downstream qualification."
+}

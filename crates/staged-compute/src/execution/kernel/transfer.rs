@@ -5,6 +5,30 @@ use std::ops::Range;
 use std::sync::Arc;
 
 impl KernelContext<'_> {
+    /// Runs an implementation on its prepared target within the existing scope.
+    /// Admission, streams, coherence and completion remain owned by this context.
+    pub fn on_target<T>(
+        &self,
+        target: ExecutionTarget,
+        operation: impl FnOnce(&Self) -> Result<T>,
+    ) -> Result<T> {
+        if target == ExecutionTarget::Gpu {
+            #[cfg(feature = "cpu")]
+            self.client_for(target)?;
+            #[cfg(not(feature = "cpu"))]
+            return Err(Error::new(Phase::Backend, "GPU backend is unavailable"));
+        }
+        struct Restore<'a>(&'a Cell<ExecutionTarget>, ExecutionTarget);
+        impl Drop for Restore<'_> {
+            fn drop(&mut self) {
+                self.0.set(self.1);
+            }
+        }
+        let restore = Restore(&self.target, self.target.replace(target));
+        let result = operation(self);
+        drop(restore);
+        result
+    }
     /// Returns the target bound for this operation controller.
     pub fn target(&self) -> ExecutionTarget {
         self.target.get()
@@ -190,7 +214,7 @@ impl KernelContext<'_> {
     pub(super) fn written(&self, buffer: &Buffer, target: ExecutionTarget, range: Range<usize>) {
         #[cfg(feature = "cuda")]
         if let Some(coherence) = &buffer.inner.coherence {
-            self.writes.borrow_mut().push(buffer.clone());
+            self.writes.borrow_mut().push(Arc::downgrade(&buffer.inner));
             coherence
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner)
@@ -215,8 +239,13 @@ impl KernelContext<'_> {
     /// Invalidates exported writable aliases after a later controller failure.
     pub(crate) fn fail_writes(&self) {
         #[cfg(feature = "cuda")]
-        for buffer in self.writes.borrow().iter() {
-            self.fail(buffer);
+        for inner in self
+            .writes
+            .borrow()
+            .iter()
+            .filter_map(std::sync::Weak::upgrade)
+        {
+            self.fail(&Buffer { inner });
         }
     }
     #[cfg(feature = "cpu")]

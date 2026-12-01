@@ -3,6 +3,8 @@ mod bounds;
 mod collection;
 mod collector;
 mod compiled;
+#[cfg(feature = "cuda")]
+mod cuda;
 mod diagnostic;
 mod element;
 mod graph;

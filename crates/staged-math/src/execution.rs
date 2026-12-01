@@ -7,5 +7,5 @@ pub use object::MathematicalObject;
 pub use objects::{ObjectCollection, ObjectCollectionState, PreparedObjectCollection};
 pub use staged_compute::{
     ComputeEnvironment, CpuResources, DeviceId, ExecutionContext, ExecutionMode, ExecutionReport,
-    ExecutionTarget,
+    ExecutionTarget, PlacementReport,
 };

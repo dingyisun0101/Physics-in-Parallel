@@ -33,3 +33,7 @@ required-features = ["performance", "cpu"]
 name = "object_collection_performance"
 required-features = ["performance", "cpu"]
 
+[[example]]
+name = "gpu_performance"
+required-features = ["performance", "cuda"]
+

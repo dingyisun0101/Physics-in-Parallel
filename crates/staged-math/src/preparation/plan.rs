@@ -34,18 +34,28 @@ pub struct BindingReport {
     pub objects: Vec<ObjectBinding>,
     /// Explicitly retained output object ordinals, with aliases deduplicated.
     pub outputs: Vec<usize>,
+    /// Actual prepared placement for each equality component, with cost provenance.
+    pub placements: Vec<staged_compute::PlacementReport>,
 }
 
 impl<D: Domain> ObjectDefinition<D> {
     /// Uses the same resolver as collections, retaining the existing single-owner path.
     pub(crate) fn prepare(&self, context: &ExecutionContext) -> Result<PreparedObject<D>> {
-        let graph = graph::bind(&[CapturedObject::new(self.clone())])?;
+        let mut graph = graph::bind(&[CapturedObject::new(self.clone())])?;
         let component = &graph.components[0];
         let metadata = graph.metadata[0].clone();
-        let definition =
-            Definition::input(runtime::input(&component.instructions, metadata.clone())?);
+        let definition = Definition::input(runtime::input(
+            &component.instructions,
+            metadata.clone(),
+            context,
+        )?);
+        let compute = definition.prepare(context).map_err(execution_error)?;
+        graph
+            .report
+            .placements
+            .push(compute.placement_report().clone());
         Ok(PreparedObject {
-            compute: definition.prepare(context).map_err(execution_error)?,
+            compute,
             report: graph.report,
             metadata,
             domain: PhantomData,

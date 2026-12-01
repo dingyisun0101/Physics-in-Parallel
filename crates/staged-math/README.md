@@ -207,6 +207,33 @@ provides independent observations; ready-view writes and retained transitions
 remain later-phase work. General codomain/conversion relationships are not yet
 lowered by this equality-component resolver.
 
+## CPU and automatic mixed execution
+
+Enable `cuda` alongside `tensor` to admit the CUDA implementation. User code uses
+the same definitions, operations and observations:
+
+```rust
+use staged_math::execution::{ComputeEnvironment, ExecutionContext, ExecutionMode};
+let environment = ComputeEnvironment::inspect();
+let context = ExecutionContext::builder().mode(ExecutionMode::Mixed).build()?;
+# let _ = (environment, context);
+# Ok::<(), staged_math::Error>(())
+```
+
+`require_gpu()` on the builder requires an admitted accelerator; it does not force
+every mathematical object onto GPU. `ExecutionContext::cpu()` does not initialize
+CUDA, even in a CUDA-enabled build. Preparation chooses each equality component
+independently and records the actual decision in `binding_report().placements`.
+Representation stays fixed independently of placement. Observation manages
+coherent transfers and preserves the requested native representation.
+
+The first CUDA slice implements finite f32/f64 initialization, contiguous addition
+and logical-order summation. The latter currently uses one unit to preserve its
+declared order; it is not a parallel reduction. Other types and unsupported
+arithmetic layouts retain native CPU execution in mixed mode. The initial cost
+model is deliberately conservative and is not universal hardware calibration.
+See [GPU support and limits](docs/GPU.md) and the actual qualification evidence.
+
 ## Current coverage and limits
 
 Implemented dense execution covers numerical CPU initialization, constant and
@@ -218,12 +245,12 @@ connected component; the full multi-object relational resolver remains planned.
 Update recipes own definition identities and are must-use, but attaching/executing
 retained tensor updates is not implemented yet. Ready mutable view capabilities
 have no write or host-pointer escape method yet. Tensor casts, other algebra,
-GPU math kernels, persistence, structures,
+broader GPU math kernels, persistence, structures,
 formulations and downstream cutover remain unqualified work in later phases.
 
 CPU allocations use compute's budgeted native storage and lifecycle. No second
-worker pool or manual user data transport is introduced. Existing compute CUDA
-support does not establish CUDA support for these mathematical operations.
+worker pool or manual user data transport is introduced. CUDA kernels have their
+own real-device qualification; compute support alone is not sufficient evidence.
 
 ## Verification
 

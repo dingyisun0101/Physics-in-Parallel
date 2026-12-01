@@ -25,7 +25,7 @@ pub struct KernelContext<'a> {
     pub(super) pending: RefCell<Vec<Buffer>>,
     /// Written aliases are invalidated if the enclosing operation fails later.
     #[cfg(feature = "cuda")]
-    pub(super) writes: RefCell<Vec<Buffer>>,
+    pub(super) writes: RefCell<Vec<std::sync::Weak<BufferInner>>>,
     /// A bufferless kernel still requires checked completion, including on panic.
     pub(super) launched: Cell<u8>,
     /// Acquired at first backend access and retained through completion/drop.
@@ -34,6 +34,15 @@ pub struct KernelContext<'a> {
 }
 
 impl<'a> KernelContext<'a> {
+    /// Completes submitted work before releasing scope-retained buffer references.
+    /// Live values keep their buffers; weak write tracking still invalidates live
+    /// writable aliases if a later operation in this scope fails.
+    pub fn complete_pending(&self) -> Result<()> {
+        self.finish()?;
+        self.pending.borrow_mut().clear();
+        self.launched.set(0);
+        Ok(())
+    }
     /// Creates a scope over caller-retained authoritative inputs.
     pub(crate) fn new(
         context: &'a ExecutionContext,

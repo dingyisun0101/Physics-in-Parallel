@@ -86,6 +86,14 @@ releases all partially initialized components and returns no ready collection.
 Diagnostics use the collection's global report ordinals, including when a
 component executes through a separate typed controller.
 
+CUDA f32/f64 addition validates native sources and checks every new result. A
+compact first-failure status is read before initialization publishes a ready
+object. The current CUDA summation keeps the same logical fold and checks partial
+overflow; it does not silently substitute a parallel reduction. Backend/coherence
+failure remains distinct from numerical overflow. Other representations or
+arithmetic layouts retain their supported CPU implementation in mixed mode;
+hardware admission alone does not establish that an operation ran on GPU.
+
 Unsupported mathematical domain combinations fail to compile. Unsupported
 representations, shapes, requirements and backend requests return explicit errors
 at the earliest boundary with sufficient information. Empty inputs do not make an

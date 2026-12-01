@@ -1,0 +1,12 @@
+{
+  "format": "staged-math.mixed-cases.v1",
+  "representations": ["f32", "f64"],
+  "workloads": [[1, 1], [4096, 16], [1048576, 64], [8388608, 96]],
+  "variants": ["pip_allocating", "staged_cpu", "staged_mixed"],
+  "samples_per_variant": 9,
+  "minimum_calibration_sample_ns": 5000000,
+  "trial_order": "rotate first of three variants; common calibrated repetition count",
+  "threads": 1,
+  "comparison_budget": {"pip_maximum_relative_cost": 1.20, "pip_absolute_allowance_ns_per_launch": 2000, "selection_maximum_relative_cost": 1.10, "selection_absolute_allowance_ns_per_launch": 500},
+  "scope": "Exact quarter-valued addition chains; CPU and automatic mixed initialization. Assert actual GPU placement for eight-million-entry cases and CPU elsewhere. Measure preparation, ambient-cache first initialization, full observation and nine warm paired trials. No claim of parallel reduction performance, controlled cold JIT, general placement calibration or linear algebra coverage."
+}

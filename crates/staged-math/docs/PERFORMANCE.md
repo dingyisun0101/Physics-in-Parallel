@@ -1,4 +1,4 @@
-# Mathematical CPU measurements
+# Mathematical CPU and mixed-mode measurements
 
 ## Native scalar addition
 
@@ -59,8 +59,8 @@ The [dense CPU run index](qualification/dense-cpu/latest.json) identifies a
 separately retained 72-case run, with its own source archive and predeclared
 case ledger. All cases completed within the declared 1.20× PiP plus 2 µs
 per-launch triage budget. Source hashes remained unchanged during the run. The latest dense run is
-`20261201T042719866469Z`, after joint per-object binding was added to the shared
-resolver. Earlier source archives and reports remain available.
+`20261201T054407479486Z`, after coherent CUDA storage and component placement were
+integrated. Earlier source archives and reports remain available.
 
 Both variants import the same exact fixture values, evaluate additions in the
 same order, allocate results and drop all per-launch owners. Warm staged launches
@@ -74,23 +74,23 @@ For 1,048,576 entries, median staged/PiP initialization ratios were:
 
 | Representation | One addition | 64 additions |
 | --- | ---: | ---: |
-| i8 | 0.985 | 0.862 |
-| u32 | 1.021 | 0.772 |
-| f32 | 0.995 | 0.771 |
-| f64 | 0.972 | 0.807 |
-| Complex f32 | 0.866 | 0.772 |
-| Complex f64 | 0.873 | 0.622 |
+| i8 | 1.004 | 0.859 |
+| u32 | 0.984 | 0.772 |
+| f32 | 0.983 | 0.775 |
+| f64 | 0.985 | 0.810 |
+| Complex f32 | 0.880 | 0.768 |
+| Complex f64 | 0.868 | 0.643 |
 
 Tiny launches have a real relative gap: a one-element single addition took
-0.218–0.222 µs through staged initialization, about 5.41–5.92× the direct PiP
+0.217–0.224 µs through staged initialization, about 5.25–5.80× the direct PiP
 path. The fixed overhead is below the predeclared absolute allowance, but that
 does not mean the relative slowdown disappeared. A one-element 64-addition
-launch took 3.49–3.78 µs, about 1.90–2.14× PiP. Native scalar use avoids the
+launch took 3.49–3.84 µs, about 1.89–2.18× PiP. Native scalar use avoids the
 prepared execution lifecycle and has its own measurements above.
 
-For the million-entry single f32 addition, construction took 1.153 ms,
-preparation 2.906 µs, first initialization 2.879 ms and observation 0.182 ms.
-Maximum measured process RSS across this corpus was 152,064 KiB. Charged native
+For the million-entry single f32 addition, construction took 1.232 ms,
+preparation 4.369 µs, first initialization 2.896 ms and observation 0.180 ms.
+Maximum measured process RSS across this corpus was 151,940 KiB. Charged native
 payload, immutable descriptors, host snapshots and allocator caches are distinct.
 
 These measurements qualify this bounded contiguous initialization corpus. They
@@ -108,7 +108,7 @@ python3 tests/staged-math-consumer/verify_evidence.py
 ## Ranked container comparison
 
 The [container run index](qualification/container-cpu/latest.json) identifies run
-`20261201T043507832271Z`. All 72 declared cases ran through four variants: PiP,
+`20261201T054519631538Z`. All 72 declared cases ran through four variants: PiP,
 Tensor, Vector and Matrix, with nine rotating paired trials per variant. Values
 and arithmetic order match exactly before timing. The staged variants share the
 same immutable typed input and each launch has the same three-array charged
@@ -126,12 +126,13 @@ frequency/timing transition and an outlier: Matrix/Tensor median time was 1.334�
 The new measurement protocol calibrates a common repetition count until every
 variant takes at least 5 ms, then retains nine rotating trials. It changes sample
 duration, not mathematical work or comparison budgets. The rerun measures that
-case at 1.007× Matrix/Tensor. This resolves the observed measurement instability;
+case at 1.007× Matrix/Tensor in the retained historical run
+`20261201T043507832271Z`. This resolves the observed measurement instability;
 it does not prove that all future timing variation is absent.
 
-Across million-entry cases, median Vector/Tensor ratios range from 0.973 to
-1.019; Matrix/Tensor from 0.974 to 1.018. Across the full corpus the respective
-ranges are 0.973–1.039 and 0.974–1.042. These are measured ratios, not a claim of
+Across million-entry cases, median Vector/Tensor ratios range from 0.982 to
+1.022; Matrix/Tensor from 0.963 to 1.018. Across the full corpus the respective
+ranges are 0.966–1.032 and 0.963–1.027. These are measured ratios, not a claim of
 exactly zero elapsed-time overhead or statistical significance. The wrappers are
 transparent one-field owners; they add no storage fields, payload copies or
 numerical loops. Consumer checks cover that layout and unchanged allocation when
@@ -141,16 +142,16 @@ For million-entry cases, median wrapper/Tensor ratios were:
 
 | Representation | Vector: one addition | Matrix: one addition | Vector: 64 additions | Matrix: 64 additions |
 | --- | ---: | ---: | ---: | ---: |
-| i8 | 0.998 | 0.995 | 1.002 | 1.000 |
-| u32 | 1.019 | 0.992 | 0.998 | 1.000 |
-| f32 | 0.973 | 0.977 | 0.998 | 0.999 |
-| f64 | 0.976 | 1.018 | 0.998 | 1.000 |
-| Complex f32 | 1.005 | 0.992 | 1.009 | 1.007 |
-| Complex f64 | 1.014 | 1.013 | 1.001 | 1.002 |
+| i8 | 1.002 | 1.000 | 0.996 | 0.994 |
+| u32 | 0.982 | 0.963 | 0.995 | 0.996 |
+| f32 | 0.992 | 0.987 | 0.996 | 0.998 |
+| f64 | 1.019 | 1.010 | 1.003 | 0.997 |
+| Complex f32 | 1.019 | 1.014 | 0.996 | 0.998 |
+| Complex f64 | 1.013 | 1.014 | 1.004 | 1.001 |
 
 The existing tiny-launch gap remains: one-element single-addition Vector and
-Matrix launches take 0.227–0.238 µs, about 5.75–6.45× PiP. This stays visible even
-though absolute allowances pass. Maximum process RSS was 152,236 KiB.
+Matrix launches take 0.226–0.237 µs, about 5.82–6.50× PiP. This stays visible even
+though absolute allowances pass. Maximum process RSS was 152,132 KiB.
 
 This qualifies contiguous prepared addition initialization through these wrappers,
 not matrix products, retained mutation, GPU or downstream models. Reproduce with
@@ -160,7 +161,7 @@ its own reports, raw samples, source archive and failures.
 ## Joint object initialization
 
 The [joint-object run index](qualification/objects-cpu/latest.json) identifies run
-`20261201T042532062643Z`. Its 24 declared cases cover real f32/f64 tensors,
+`20261201T054707894415Z`. Its 24 declared cases cover real f32/f64 tensors,
 four lengths and three addition-chain lengths. Each case also initializes an
 independent Integer scalar, selected as u8 from its lifetime bounds, and a Boolean
 scalar. All three variants produce exactly equal values before timing: allocating
@@ -172,22 +173,73 @@ observation are measured separately from warm initialization.
 All cases pass the predeclared PiP triage budget of 1.20× plus 2 µs per launch
 and the joint/separate budget of 1.10× plus 100 ns per launch. Nine rotating paired
 trials are retained for each variant; measured source hashes remained unchanged.
-Across this corpus, joint/separate median time ratios range from 0.787 to 1.019.
+Across this corpus, joint/separate median time ratios range from 0.798 to 1.008.
 
 Representative million-entry ratios are:
 
 | Representation | Joint / separate: one addition | Joint / PiP: one addition | Joint / separate: 64 additions | Joint / PiP: 64 additions |
 | --- | ---: | ---: | ---: | ---: |
-| f32 | 1.000 | 0.972 | 1.001 | 0.742 |
-| f64 | 0.971 | 1.014 | 1.002 | 0.807 |
+| f32 | 0.994 | 0.954 | 1.000 | 0.743 |
+| f64 | 1.008 | 0.986 | 0.998 | 0.812 |
 
 The tiny-launch gap remains material: a one-element single-addition collection
-takes 0.449 µs, about 10.96–10.98× PiP's 0.041 µs, while taking 0.787–0.801×
+takes 0.462–0.463 µs, about 11.31–11.44× PiP's 0.041 µs, while taking about 0.80×
 the time of three separately prepared staged owners. Passing the absolute budget
-does not establish PiP parity. Maximum process RSS was 94,960 KiB.
+does not establish PiP parity. Maximum process RSS was 95,612 KiB.
 
 This corpus qualifies CPU joint initialization of independent equality components.
 It does not measure retained writes, heterogeneous GPU placement, general
 conversion relationships or downstream models. Reproduce it with
 `python3 tests/staged-math-consumer/object_collection_performance.py`; reports,
 samples, source archives and failures are retained per invocation.
+
+## Automatic mixed CPU/CUDA initialization
+
+The [mixed run index](qualification/mixed/latest.json) identifies run
+`20261201T055548978363Z`. All eight predeclared cases ran through allocating PiP,
+staged CPU and automatic mixed execution. The GPU was an RTX 4090 with driver
+580.178.04; the report records its identity, actual placement, compiler/profile
+sources and raw samples. CPU work was pinned to one admitted core, with PiP
+limited to one thread. These ratios compare against that single-core reference.
+
+Each case initializes a constant quarter-valued source and evaluates the same
+ordered addition chain at f32/f64. Values are checked exactly before timing.
+The four workloads are one entry/one addition, 4,096 entries/16 additions,
+1,048,576 entries/64 additions, and 8,388,608 entries/96 additions. Preparation
+selects CPU for the first three and GPU for the last; tests assert these actual
+targets rather than infer GPU execution from a compiled feature.
+
+All cases pass the predeclared 1.20× PiP plus 2 µs warm-initialization budget and
+the mixed/CPU budget of 1.10× plus 500 ns. A common repetition count is calibrated
+to at least 5 ms per variant, followed by nine rotating paired trials. Sources
+remain unchanged during measurement. Maximum runtime RSS was 470,080 KiB,
+including runtime overhead and host snapshots; it is not GPU payload usage.
+
+For the largest 96-addition chains:
+
+| Precision | PiP warm initialization | Staged CPU warm initialization | Mixed GPU warm initialization | CPU / GPU |
+| --- | ---: | ---: | ---: | ---: |
+| f32 | 979.753 ms | 992.612 ms | 13.624 ms | 72.86× |
+| f64 | 1973.460 ms | 1999.034 ms | 25.733 ms | 77.68× |
+
+GPU first initialization took 23.811 ms for f32 and 39.590 ms for f64. These are
+ambient-cache observations; no controlled cold-JIT claim is made. Full first
+observation took 39.664 ms and 75.513 ms respectively, compared with CPU
+observation at 9.647 ms and 19.404 ms. Transfer and observation costs remain
+visible and are excluded from warm-initialization ratios. The previous retained
+mixed run, `20261201T053944425631Z`, predates the contiguous readback fast path;
+no report or sample was overwritten. Strided observation still gathers a selected
+enclosing span, while contiguous readback avoids per-entry index arithmetic.
+
+Smaller mixed regions remain on CPU and take 0.994–1.016× staged CPU time across
+these six cases. Tiny mixed initialization still takes 0.276–0.279 µs versus
+PiP's approximately 0.039 µs: a 7.04–7.19× relative gap. Passing the absolute
+allowance does not establish tiny-operation parity.
+
+This corpus qualifies only the declared initialization workloads on this machine.
+It does not qualify a universal placement model, parallel ordered reduction,
+retained updates, all transfer frequencies or linear algebra. The initial model
+includes a conservative startup charge and does not learn warm-cache history.
+Reproduce with `python3 tests/staged-math-consumer/mixed_performance.py` on admitted
+CUDA hardware. The independent real-device correctness report and its explicit
+hardware-test counts are in [GPU support](GPU.md).

@@ -268,7 +268,8 @@ The convenience `definition.initialize(&execution_context)` performs preparation
 and initialization. A prepared plan can initialize multiple independent states.
 The implemented binding report identifies each object's domain, representation,
 index signature, equality component and integer requirements, plus the retained
-output ordinals. Selected implementation, placement and scratch reporting remain
+output ordinals. `placements[component]` records actual prepared target, reason,
+estimates and provenance. Selected kernel details and scratch reporting remain
 planned extensions. Math owns the current equality resolver; compute owns resource
 admission and execution. General codomain/conversion relationships remain planned.
 
