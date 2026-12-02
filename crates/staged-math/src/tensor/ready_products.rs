@@ -61,7 +61,7 @@ impl<D: NumericDomain> ResultWriter<&TensorState<D>, NewObject> {
         self.source.derived(
             axes,
             self.source.representation_name(),
-            crate::preparation::ReductionPrimitive { retained, reduced },
+            crate::preparation::ReductionPrimitive::new(self.source.axes(), retained, reduced)?,
         )
     }
     /// Sums every entry into an order-zero scalar, preserving accumulation precision.

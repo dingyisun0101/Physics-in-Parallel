@@ -223,8 +223,50 @@ fn product<R: Element>(
 /// Ordered selected-axis sum, retaining the remaining axes in their original order.
 #[derive(Debug)]
 pub(crate) struct ReductionPrimitive {
-    pub(crate) retained: Vec<usize>,
-    pub(crate) reduced: Vec<usize>,
+    retained: Vec<usize>,
+    reduced: Vec<usize>,
+    /// Maximum checked additions per output, including every intermediate prefix.
+    terms: usize,
+    /// A two-axis diagonal owner or injective alias contributes at most once per row/column.
+    diagonal_terms: Option<usize>,
+}
+impl ReductionPrimitive {
+    /// Captures shape-only proofs before first representation binding; no values are filled.
+    pub(crate) fn new(
+        axes: &[crate::domain::Axis],
+        retained: Vec<usize>,
+        reduced: Vec<usize>,
+    ) -> Result<Self> {
+        let empty = axes.iter().any(crate::domain::Axis::is_empty);
+        let terms = if empty {
+            0
+        } else {
+            reduced
+                .iter()
+                .try_fold(1usize, |count, axis| count.checked_mul(axes[*axis].len()))
+                .ok_or_else(|| {
+                    Error::new(
+                        ErrorKind::Indices,
+                        "summation range proof exceeds supported metadata",
+                    )
+                })?
+        };
+        let diagonal_terms = (axes.len() == 2).then(|| {
+            if empty {
+                0
+            } else if reduced.len() == 2 {
+                axes[0].len().min(axes[1].len())
+            } else {
+                1
+            }
+        });
+        Ok(Self {
+            retained,
+            reduced,
+            terms,
+            diagonal_terms,
+        })
+    }
 }
 impl Primitive for ReductionPrimitive {
     fn storage(&self) -> crate::object::StorageRule {
@@ -235,6 +277,28 @@ impl Primitive for ReductionPrimitive {
     }
     fn binding(&self) -> BindingRelation {
         BindingRelation::SameRepresentation
+    }
+    fn integer_bounds(&self, inputs: &[Option<IntegerBounds>]) -> Option<IntegerBounds> {
+        inputs[0]?.summation(self.terms)
+    }
+    fn integer_bounds_with_storage(
+        &self,
+        inputs: &[Option<IntegerBounds>],
+        storage: &[crate::object::Storage],
+    ) -> Option<IntegerBounds> {
+        let terms = if storage.first() == Some(&crate::object::Storage::Diagonal) {
+            self.diagonal_terms.unwrap_or(self.terms)
+        } else {
+            self.terms
+        };
+        inputs[0]?.summation(terms)
+    }
+    fn intermediate_integer_bounds_with_storage(
+        &self,
+        inputs: &[Option<IntegerBounds>],
+        storage: &[crate::object::Storage],
+    ) -> Option<IntegerBounds> {
+        self.integer_bounds_with_storage(inputs, storage)
     }
     fn prepare(
         &self,

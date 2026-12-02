@@ -150,6 +150,13 @@ f64. Declare Integer lifetime bounds when automatic minimal width selection is
 wanted: `inclusive`, `contains` and `representation_name` describe/check that
 requirement. Initial values alone are not the future range of a mutable object.
 Derived operations account for their intermediate ranges too.
+For example, `axis_summation(["column"])` over three Integer entries with
+lifetime bounds `100..=100` selects u16 for its connected unbound component:
+the partial sums must cover `0..=300`. Summing only two such entries fits u8.
+A diagonal row or column has at most one contribution, so implicit zeros do
+not force a wider type. Ready objects keep their existing representation;
+if the sum's proven range needs more width, explicitly clone or convert the
+source before summing. The library never widens a ready source silently.
 
 All object roles use `from_initializer` or its synonym `define`. Tensor takes
 an ordered list of axes; Vector takes one component axis; Matrix takes row then

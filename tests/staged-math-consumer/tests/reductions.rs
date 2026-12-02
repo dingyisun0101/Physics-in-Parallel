@@ -4,9 +4,201 @@ use staged_math::{
     domain::{Integer, Real},
     execution::ExecutionContext,
     initialization, input,
-    scalar::{ComplexValue, IntegerBounds},
+    scalar::{ComplexValue, IntegerBounds, Scalar},
     tensor::{Axis, Selection, Tensor},
 };
+
+#[test]
+fn selected_integer_sums_bind_for_every_partial_sum_before_execution() {
+    let context = ExecutionContext::cpu().unwrap();
+    let coefficient = Scalar::<Integer>::from_decimal("100")
+        .unwrap()
+        .with_integer_bounds(IntegerBounds::inclusive(100..=100).unwrap())
+        .unwrap();
+    let source = Tensor::<Integer>::from_initializer(
+        [
+            Axis::with_length("row", 2).unwrap(),
+            Axis::with_length("column", 3).unwrap(),
+        ],
+        initialization::constant(coefficient),
+    )
+    .unwrap();
+    let rows = (&source)
+        .write_result_to(NewObject)
+        .axis_summation(["column"])
+        .unwrap();
+    let values = rows.initialize(&context).unwrap();
+    assert_eq!(values.representation_name(), "u16");
+    assert_eq!(
+        values.observe().unwrap().native_values::<u16>().unwrap(),
+        &[300, 300]
+    );
+    let columns = (&source)
+        .write_result_to(NewObject)
+        .axis_summation(["row"])
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    assert_eq!(columns.representation_name(), "u8");
+    assert_eq!(
+        columns.observe().unwrap().native_values::<u8>().unwrap(),
+        &[200; 3]
+    );
+    let total = (&source)
+        .write_result_to(NewObject)
+        .axis_summation(["row", "column"])
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    assert_eq!(
+        total.observe().unwrap().native_values::<u16>().unwrap(),
+        &[600]
+    );
+    assert_eq!(
+        rows.with_representation::<u8>()
+            .unwrap()
+            .prepare(&context)
+            .err()
+            .unwrap()
+            .kind(),
+        staged_math::ErrorKind::Representation
+    );
+
+    let ready = source.initialize(&context).unwrap();
+    assert_eq!(ready.representation_name(), "u8");
+    let error = (&ready)
+        .write_result_to(NewObject)
+        .axis_summation(["column"])
+        .err()
+        .unwrap();
+    assert_eq!(error.kind(), staged_math::ErrorKind::Representation);
+    assert_eq!(
+        ready.observe().unwrap().native_values::<u8>().unwrap(),
+        &[100; 6]
+    );
+    let wider = ready.try_clone_exact_as::<u16>().unwrap();
+    let result = (&wider)
+        .write_result_to(NewObject)
+        .axis_summation(["column"])
+        .unwrap();
+    assert_eq!(
+        result.observe().unwrap().native_values::<u16>().unwrap(),
+        &[300; 2]
+    );
+    let negative = Tensor::<Integer>::from_initializer(
+        [Axis::with_length("term", 3).unwrap()],
+        initialization::constant(
+            staged_math::integer!(-100)
+                .with_integer_bounds(IntegerBounds::inclusive(-100..=-100).unwrap())
+                .unwrap(),
+        ),
+    )
+    .unwrap();
+    let sum = (&negative)
+        .write_result_to(NewObject)
+        .axis_summation(["term"])
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    assert_eq!(
+        sum.observe().unwrap().native_values::<i16>().unwrap(),
+        &[-300]
+    );
+}
+
+#[test]
+fn diagonal_integer_axis_sums_use_one_contribution_but_full_sums_need_more() {
+    let context = ExecutionContext::cpu().unwrap();
+    let coefficient = staged_math::integer!(7)
+        .with_integer_bounds(IntegerBounds::inclusive(0..=7).unwrap())
+        .unwrap();
+    let axis = Axis::with_length("row", 50).unwrap();
+    let source = Tensor::<Integer>::from_initializer(
+        [axis.clone(), axis.renamed("column").unwrap()],
+        initialization::canonical_entries(
+            staged_math::tensor::Storage::Diagonal,
+            initialization::constant(coefficient),
+        ),
+    )
+    .unwrap();
+    for name in ["row", "column"] {
+        let reduced = (&source)
+            .write_result_to(NewObject)
+            .axis_summation([name])
+            .unwrap()
+            .initialize(&context)
+            .unwrap();
+        assert_eq!(reduced.representation_name(), "u8");
+        assert_eq!(
+            reduced.observe().unwrap().native_values::<u8>().unwrap(),
+            &[7; 50]
+        );
+    }
+    let total = (&source)
+        .write_result_to(NewObject)
+        .axis_summation(["row", "column"])
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    assert_eq!(
+        total.observe().unwrap().native_values::<u16>().unwrap(),
+        &[350]
+    );
+}
+
+#[test]
+fn selected_integer_sum_proofs_handle_order_zero_and_empty_huge_metadata() {
+    let context = ExecutionContext::cpu().unwrap();
+    let coefficient = staged_math::integer!(100)
+        .with_integer_bounds(IntegerBounds::inclusive(100..=100).unwrap())
+        .unwrap();
+    let scalar =
+        Tensor::<Integer>::from_initializer([], initialization::constant(coefficient.clone()))
+            .unwrap();
+    let sum = (&scalar)
+        .write_result_to(NewObject)
+        .axis_summation([] as [&str; 0])
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    assert_eq!(
+        sum.observe().unwrap().native_values::<u8>().unwrap(),
+        &[100]
+    );
+    let empty = Tensor::<Integer>::from_initializer(
+        [
+            Axis::with_length("empty", 0).unwrap(),
+            Axis::with_length("first", usize::MAX).unwrap(),
+            Axis::with_length("second", usize::MAX).unwrap(),
+        ],
+        initialization::constant(coefficient),
+    )
+    .unwrap();
+    let reduced = (&empty)
+        .write_result_to(NewObject)
+        .axis_summation(["first", "second"])
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    assert!(
+        reduced
+            .observe()
+            .unwrap()
+            .native_values::<u8>()
+            .unwrap()
+            .is_empty()
+    );
+    let total = (&empty)
+        .write_result_to(NewObject)
+        .axis_summation(["empty", "first", "second"])
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    assert_eq!(
+        total.observe().unwrap().native_values::<u8>().unwrap(),
+        &[0]
+    );
+}
 
 #[test]
 fn full_summation_returns_a_scalar_in_logical_order_and_source_precision() {

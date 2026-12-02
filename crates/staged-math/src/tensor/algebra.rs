@@ -91,7 +91,7 @@ impl<D: NumericDomain> ResultWriter<&Tensor<D>, NewObject> {
         Ok(Tensor::from_definition(ObjectDefinition::primitive(
             axes.into(),
             vec![CapturedObject::new(self.source.definition.clone())],
-            ReductionPrimitive { retained, reduced },
+            ReductionPrimitive::new(self.source.axes(), retained, reduced)?,
         )?))
     }
     /// Applies multiplication by a mathematical scalar, without changing representation.

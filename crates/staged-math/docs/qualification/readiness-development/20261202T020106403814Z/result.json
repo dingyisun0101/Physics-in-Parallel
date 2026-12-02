@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "test",
+    "--offline",
+    "-p",
+    "staged-math-consumer",
+    "--features",
+    "algorithms,serde,sparse",
+    "--test",
+    "reductions",
+    "selected_integer_sums_bind_for_every_partial_sum_before_execution",
+    "-j",
+    "1",
+    "--",
+    "--exact"
+  ],
+  "exit_code": 101,
+  "seconds": 8.068849946000228
+}

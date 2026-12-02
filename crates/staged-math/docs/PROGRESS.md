@@ -5,6 +5,26 @@ not completion of the [full plan](../../../docs/STAGED-MATH-IMPLEMENTATION.md).
 
 ## Active completion round
 
+The selected-axis integer-sum follow-up passes [328 test/documentation cases
+across 67 commands](qualification/algebra/20261202T020417222617Z/report.json),
+including both Workflow precisions, independent features/layers, strict Clippy,
+the public documentation audit and all 19 frozen assets. Sources stayed unchanged
+during qualification. Shape-only proofs now cover every partial sum before
+binding: three entries bounded at 100 select u16, while two fit u8. Diagonal
+rows/columns use their at-most-one-contribution proof. Ready objects retain their
+width and require an explicit conversion when necessary. Signed sums, order-zero
+objects and empty shapes with otherwise overflowing dimension products pass.
+Reduction descriptors keep their fields private; numerical loops are unchanged.
+
+The 20% scope enforced six CPU equivalents and 6 GiB RAM, peaked at 5.25 GiB,
+and recorded soft reclaim without hard-limit/OOM events. The run removed another
+17.15 GB of debug metadata and 3.93 GB of completed test incremental files, with
+allocated code/data and test discovery verified unchanged. The original failing
+integer-sum regression is retained. Compact sums/pairings still traverse logical
+entries; their large-shape performance, broader operation/layout coverage,
+scientific primitives and downstream candidate qualification remain unfinished.
+No GPU device work was launched.
+
 The current ownership checkpoint adds raw canonical-owner checkpoints, independent
 restoration with fixed axes/precision/storage/bounds, alias reconstruction and a
 restored transition count. Original initializers are pruned from restoration.
