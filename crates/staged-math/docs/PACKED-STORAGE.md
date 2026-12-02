@@ -152,3 +152,20 @@ and checkpoint lifecycle remain application policy.
 
 This guide does not claim complete structured algebra, CUDA execution or
 performance parity. The coverage and qualification reports retain those limits.
+
+## Ordered sums and pairings
+
+Complete sums of full, unpermuted diagonal and triangular owners visit canonical
+entries in their original logical order. They start at positive zero and omit
+only the implicit positive-zero background; stored signed zeros remain terms.
+Full diagonal row or column sums visit each stored coefficient once. General
+views and reflected sums use the logical fold, including both reflected entries.
+A full diagonal sum or axis sum therefore takes O(n) work and no dense matrix
+expansion. See [inner products](INNER-PRODUCTS.md) for mixed-support pairings.
+
+Integer full sums and pairings use the diagonal's at-most-n-contributions proof
+before first binding. For 5,000 entries bounded by `0..=7`, a full sum needs u16
+and a self-pairing needs u32. A ready u8 object keeps u8 and reports an error;
+explicitly clone it into a wider representation before that reduction. Errors
+retain the first original mathematical coordinate, and failed supplied writes
+preserve their destination.

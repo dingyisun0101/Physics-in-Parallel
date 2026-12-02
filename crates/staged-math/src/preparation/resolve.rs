@@ -164,6 +164,12 @@ pub(super) fn derive_integer_bounds(instructions: &mut [Instruction]) {
                 instructions[source].integer_bounds.and_then(|bounds| {
                     bounds.summation(if instructions[source].axes.iter().any(Axis::is_empty) {
                         0
+                    } else if instructions[source].storage == crate::object::Storage::Diagonal
+                        && instructions[source].axes.len() == 2
+                    {
+                        instructions[source].axes[0]
+                            .len()
+                            .min(instructions[source].axes[1].len())
                     } else {
                         instructions[source].axes.iter().map(Axis::len).product()
                     })

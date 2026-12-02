@@ -354,6 +354,10 @@ fn reduction<R: Element>(
         inverse[*source] = slot;
     }
     let input_strides = strides(&input.axes.iter().map(|a| a.len()).collect::<Vec<_>>());
+    let input_axes = input.axes.clone();
+    let complete = operation.retained.is_empty();
+    #[cfg(feature = "cpu")]
+    let diagonal_axis = input.axes.len() == 2 && operation.reduced.len() == 1;
     let reduced = if output_len == 0
         || operation
             .reduced
@@ -378,18 +382,41 @@ fn reduction<R: Element>(
     Ok(Box::new(move |context, inputs| {
         let source = inputs[0].storage.read::<R>(context)?;
         produce_native!(R, context, storage, &axes, |values| {
+            if complete {
+                values.push_checked(super::fold::summation(&source, &input_axes)?)?;
+                return Ok(());
+            }
+            #[cfg(feature = "cpu")]
+            if diagonal_axis
+                && let Some((support, entries)) = source.canonical_full()
+                && support.storage() == crate::object::Storage::Diagonal
+            {
+                let zero = R::parse_literal("0").map_err(failure)?;
+                // Every validated entry plus the additive identity is representable;
+                // keep the addition so explicitly stored negative zero follows the fold.
+                for &entry in entries {
+                    values.push_checked(zero.native_addition(entry))?;
+                }
+                return Ok(());
+            }
             for output in 0..output_len {
                 let mut sum = R::parse_literal("0").map_err(failure)?;
                 for entry in 0..reduced {
-                    sum = sum
-                        .checked_addition(source.get(offset(
-                            output * reduced + entry,
-                            &lengths,
-                            &all_strides,
-                            &inverse,
-                            &input_strides,
-                        )))
-                        .map_err(failure)?;
+                    let ordinal = offset(
+                        output * reduced + entry,
+                        &lengths,
+                        &all_strides,
+                        &inverse,
+                        &input_strides,
+                    );
+                    sum = sum.checked_addition(source.get(ordinal)).map_err(|error| {
+                        failure(super::diagnostic::at_local_entry::<R>(
+                            error,
+                            "summation partial sum",
+                            ordinal,
+                            &input_axes,
+                        ))
+                    })?;
                 }
                 values.push_checked(sum)?;
             }

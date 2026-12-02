@@ -1,0 +1,27 @@
+{
+  "binary_sha256": "571bd70486a7d09a7443de22d9cc99229b61ad3e31105fc593e4c2b73fb4f784",
+  "symbols": [
+    {
+      "symbol": "staged_math::preparation::fold::native_slice_summation::<num_complex::Complex<f64>>",
+      "address": "00000000021f7fa0",
+      "size": "000000000000009b"
+    },
+    {
+      "symbol": "staged_math::preparation::fold::native_slice_summation::<num_complex::Complex<f32>>",
+      "address": "0000000002208990",
+      "size": "0000000000000088"
+    },
+    {
+      "symbol": "staged_math::preparation::fold::native_slice_summation::<f64>",
+      "address": "00000000022196d0",
+      "size": "000000000000008e"
+    },
+    {
+      "symbol": "staged_math::preparation::fold::native_slice_summation::<f32>",
+      "address": "00000000022288e0",
+      "size": "000000000000008e"
+    }
+  ],
+  "measurement": "../../compact-reductions/20261202T041920620557Z/report.json",
+  "observation": "Successful slice folds are isolated from checked diagnostic closure state. Their accumulators stay in XMM registers; no reduction reassociation or unsafe arithmetic was introduced. The source-stable repeat passes the original ordered-reference gates."
+}

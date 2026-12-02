@@ -1,0 +1,27 @@
+{
+  "binary_sha256": "8aea2ebe63b45f73a5a4a69f73abd0edd0edf34b1c145b6838f9e0779d0b3af3",
+  "symbols": [
+    {
+      "symbol": "staged_math::preparation::fold::summation::<num_complex::Complex<f64>>",
+      "address": "00000000021f7810",
+      "size": "0000000000000b80"
+    },
+    {
+      "symbol": "staged_math::preparation::fold::summation::<num_complex::Complex<f32>>",
+      "address": "0000000002208150",
+      "size": "0000000000000b53"
+    },
+    {
+      "symbol": "staged_math::preparation::fold::summation::<f64>",
+      "address": "0000000002218f50",
+      "size": "0000000000000aea"
+    },
+    {
+      "symbol": "staged_math::preparation::fold::summation::<f32>",
+      "address": "0000000002228100",
+      "size": "0000000000000a96"
+    }
+  ],
+  "measurement": "../../structured/20261202T040300001118Z/report.json",
+  "observation": "Canonical field sum loop reloads/stores accumulator on stack each unrolled group. A separate native slice fold is the proposed correction; timing must verify it."
+}

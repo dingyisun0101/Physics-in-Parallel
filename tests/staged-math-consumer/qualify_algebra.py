@@ -113,6 +113,7 @@ def main():
         ("clippy", cargo + ["clippy", "--offline", "-p", "staged-math-consumer", "--features", "algorithms,serde,sparse", "--all-targets", "--", "-D", "warnings"], None),
         ("inner-product-benchmark-clippy", cargo + ["clippy", "--offline", "-p", "staged-math-consumer", "--features", "native-crates,serde", "--example", "inner_product_performance", "--", "-D", "warnings"], None),
         ("packed-benchmark-clippy", cargo + ["clippy", "--offline", "-p", "staged-math-consumer", "--features", "performance,serde", "--example", "packed_performance", "--", "-D", "warnings"], None),
+        ("compact-reduction-benchmark-clippy", cargo + ["clippy", "--offline", "-p", "staged-math-consumer", "--features", "native-crates,serde,algorithms", "--example", "compact_reduction_performance", "--", "-D", "warnings"], None),
         ("structured-benchmark-clippy", cargo + ["clippy", "--offline", "-p", "staged-math-consumer", "--features", "native-crates,serde,algorithms", "--example", "structured_performance", "--", "-D", "warnings"], None),
         ("tensor-definitions-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "tensor", "--", "-D", "warnings"], None),
         ("algorithm-definitions-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "algorithms", "--", "-D", "warnings"], None),
@@ -128,6 +129,7 @@ def main():
     for path in suites:
         command = cargo + ["test", "--offline", "-p", "staged-math-consumer", "--features", "algorithms,serde,sparse", "--test", path.stem, "-j", "1"]
         commands.append((path.stem, command, path.stem))
+    commands.append(("compact-reductions-without-sparse", cargo + ["test", "--offline", "-p", "staged-math-consumer", "--no-default-features", "--features", "cpu", "--test", "compact_reductions", "-j", "1"], "compact_reductions"))
     commands.append(("packed-without-sparse", cargo + ["test", "--offline", "-p", "staged-math-consumer", "--no-default-features", "--features", "cpu", "--test", "packed", "-j", "1"], "packed"))
     commands.append(("scalar-only-cpu", cargo + ["test", "--offline", "-p", "staged-math-consumer", "--no-default-features", "--features", "scalar-cpu", "--test", "scalar_deferred", "-j", "1"], "scalar_deferred"))
     commands.append(("scalar-only-sources", cargo + ["test", "--offline", "-p", "staged-math-consumer", "--no-default-features", "--features", "scalar-cpu", "--test", "scalar_sources", "-j", "1"], "scalar_sources"))

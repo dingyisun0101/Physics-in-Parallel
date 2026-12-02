@@ -339,17 +339,7 @@ fn builtin<R: Element>(
         #[cfg(feature = "tensor")]
         InstructionKind::Sum(_) => {
             let source = inputs[0].storage.read::<R>(context)?;
-            let mut sum = R::parse_literal("0").map_err(failure)?;
-            for entry in 0..source.len() {
-                sum = sum.checked_addition(source.get(entry)).map_err(|error| {
-                    failure(super::diagnostic::at_local_entry::<R>(
-                        error,
-                        "summation partial sum",
-                        entry,
-                        &inputs[0].metadata.axes,
-                    ))
-                })?;
-            }
+            let sum = super::fold::summation(&source, &inputs[0].metadata.axes)?;
             produce_native!(R, context, storage, &axes, |values| {
                 values.push_checked(sum)?;
                 Ok(())

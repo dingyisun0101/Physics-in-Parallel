@@ -10,9 +10,21 @@ use crate::{
 #[derive(Debug)]
 pub(crate) struct InnerProduct {
     /// Selects a separate monomorphized recurrence before execution.
-    pub(crate) conjugate_left: bool,
+    conjugate_left: bool,
     /// Complete logical cardinality, including an order-zero tensor's single value.
-    pub(crate) length: usize,
+    length: usize,
+    /// An injective two-axis diagonal alias has at most one contribution per row/column.
+    diagonal_terms: Option<usize>,
+}
+impl InnerProduct {
+    /// Captures shape proofs once, without selecting a representation or reading values.
+    pub(crate) fn new(conjugate_left: bool, axes: &[crate::domain::Axis]) -> Result<Self> {
+        Ok(Self {
+            conjugate_left,
+            length: crate::domain::validate_axes(axes)?,
+            diagonal_terms: (axes.len() == 2).then(|| axes[0].len().min(axes[1].len())),
+        })
+    }
 }
 impl Primitive for InnerProduct {
     fn name(&self) -> &'static str {
@@ -29,6 +41,27 @@ impl Primitive for InnerProduct {
         inputs[0]?
             .binary(inputs[1]?, crate::object::BinaryArithmetic::Multiplication)?
             .summation(self.length)
+    }
+    fn integer_bounds_with_storage(
+        &self,
+        inputs: &[Option<IntegerBounds>],
+        storage: &[crate::object::Storage],
+    ) -> Option<IntegerBounds> {
+        let terms = if storage.contains(&crate::object::Storage::Diagonal) {
+            self.diagonal_terms.unwrap_or(self.length)
+        } else {
+            self.length
+        };
+        inputs[0]?
+            .binary(inputs[1]?, crate::object::BinaryArithmetic::Multiplication)?
+            .summation(terms)
+    }
+    fn intermediate_integer_bounds_with_storage(
+        &self,
+        inputs: &[Option<IntegerBounds>],
+        storage: &[crate::object::Storage],
+    ) -> Option<IntegerBounds> {
+        self.integer_bounds_with_storage(inputs, storage)
     }
     fn prepare(
         &self,
@@ -107,6 +140,11 @@ fn checked_fold<R: Element, const CONJUGATE: bool>(
             ))
         })
     };
+    #[cfg(feature = "cpu")]
+    if let Some(result) = super::fold::canonical_pairing(left, right, &mut accumulate) {
+        result?;
+        return Ok(sum);
+    }
     if let (Some(left), Some(right)) = (left.contiguous(), right.contiguous()) {
         for (ordinal, (&left, &right)) in left.iter().zip(right).enumerate() {
             accumulate(ordinal, left, right)?;
@@ -154,16 +192,7 @@ fn field_kernel<R: FieldFold, const CONJUGATE: bool>(
         let left = inputs[0].storage.read::<R>(context)?;
         let right = inputs[1].storage.read::<R>(context)?;
         produce_native!(R, context, storage, &[], |values| {
-            let mut sum = R::parse_literal("0").map_err(failure)?;
-            if let (Some(left), Some(right)) = (left.contiguous(), right.contiguous()) {
-                for (&left, &right) in left.iter().zip(right) {
-                    sum = sum.native_addition(left.product::<CONJUGATE>(right));
-                }
-            } else {
-                for (left, right) in left.iter().zip(right.iter()) {
-                    sum = sum.native_addition(left.product::<CONJUGATE>(right));
-                }
-            }
+            let sum = field_fold::<R, CONJUGATE>(&left, &right)?;
             if sum.validate().is_err() {
                 // Overflow/NaN cannot be hidden by a later finite partial sum.
                 // Replay checks to report the earliest original label, before
@@ -180,4 +209,40 @@ fn field_kernel<R: FieldFold, const CONJUGATE: bool>(
             Ok(())
         })
     }))
+}
+
+/// Chooses addressing once; equal supports use the same slice loop as dense fields.
+fn field_fold<R: FieldFold, const CONJUGATE: bool>(
+    left: &ReadValues<'_, R>,
+    right: &ReadValues<'_, R>,
+) -> staged_compute::Result<R> {
+    let mut sum = R::parse_literal("0").map_err(failure)?;
+    #[cfg(feature = "cpu")]
+    if let (Some((left_support, left)), Some((right_support, right))) =
+        (left.canonical_full(), right.canonical_full())
+        && left_support == right_support
+    {
+        for (&left, &right) in left.iter().zip(right) {
+            sum = sum.native_addition(left.product::<CONJUGATE>(right));
+        }
+        return Ok(sum);
+    }
+    #[cfg(feature = "cpu")]
+    if let Some(result) = super::fold::canonical_pairing(left, right, |_, left, right| {
+        sum = sum.native_addition(left.product::<CONJUGATE>(right));
+        Ok(())
+    }) {
+        result?;
+        return Ok(sum);
+    }
+    if let (Some(left), Some(right)) = (left.contiguous(), right.contiguous()) {
+        for (&left, &right) in left.iter().zip(right) {
+            sum = sum.native_addition(left.product::<CONJUGATE>(right));
+        }
+    } else {
+        for (left, right) in left.iter().zip(right.iter()) {
+            sum = sum.native_addition(left.product::<CONJUGATE>(right));
+        }
+    }
+    Ok(sum)
 }

@@ -5,6 +5,36 @@ not completion of the [full plan](../../../docs/STAGED-MATH-IMPLEMENTATION.md).
 
 ## Active completion round
 
+The compact-reduction checkpoint passes [344 test/documentation cases across
+70 commands](qualification/algebra/20261202T041213399872Z/report.json), including
+both Workflow precisions, independent layers/features, strict Clippy, 134 public
+exports/3,584 own signatures and all 19 frozen assets unchanged. Feature runs
+overlap. Sources stayed unchanged during qualification. Full nonreflected compact
+sums and equal-support pairings use ordered canonical slices; mixed pairings visit
+the smaller compact support. Diagonal axis sums take O(n), with no dense matrix
+expansion. All 16 numeric representations, reflected/rectangular/empty forms,
+selected views, signed-zero/cancellation bits, minimal diagonal integer bounds,
+first-failure coordinates and unchanged destinations have focused checks.
+
+The [source-stable performance repeat](qualification/compact-reductions/20261202T041920620557Z/report.json)
+retains 12 profiles and 432 samples. Every predeclared ordered Vec/PiP budget
+passes. Million-entry f32/f64 sums and pairings are within 0.4% of PiP medians;
+tiny complete calls take 0.32–0.38 µs. Nalgebra's differently ordered large dot
+remains 2.5–4.0× faster. The original [failed sum measurement](qualification/structured/20261202T040300001118Z/report.json)
+is retained: sums were about 37% slower. Separating the native slice fold from
+checked replay removes the observed accumulator stack spills without reassociation.
+Both runs and their code-generation evidence remain archived; no budgets changed.
+
+The verified 20% scope enforced six CPU equivalents and 6 GiB RAM. Integrated
+qualification peaked at 5.25 GiB with soft reclaim and no hard-limit/OOM events;
+the performance repeat peaked at 2.59 GiB. Cleanup stripped 17.92 GB of debug
+metadata and removed 4.14 GB of completed test incremental data, preserving
+allocated code/data and test discovery. No GPU device work ran. Broader operation,
+layout and destination coverage, scientific primitives, and actual scientific
+downstream candidate qualification still gate the move to physics.
+
+### Earlier qualified checkpoints
+
 The selected-axis integer-sum follow-up passes [328 test/documentation cases
 across 67 commands](qualification/algebra/20261202T020417222617Z/report.json),
 including both Workflow precisions, independent features/layers, strict Clippy,
@@ -20,8 +50,8 @@ The 20% scope enforced six CPU equivalents and 6 GiB RAM, peaked at 5.25 GiB,
 and recorded soft reclaim without hard-limit/OOM events. The run removed another
 17.15 GB of debug metadata and 3.93 GB of completed test incremental files, with
 allocated code/data and test discovery verified unchanged. The original failing
-integer-sum regression is retained. Compact sums/pairings still traverse logical
-entries; their large-shape performance, broader operation/layout coverage,
+integer-sum regression is retained. At that checkpoint compact sums/pairings still traversed logical
+entries. Their fast paths are qualified above; broader operation/layout coverage,
 scientific primitives and downstream candidate qualification remain unfinished.
 No GPU device work was launched.
 

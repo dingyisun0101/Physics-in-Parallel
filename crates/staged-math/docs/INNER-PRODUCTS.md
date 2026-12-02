@@ -49,6 +49,16 @@ scratch and does not allocate a full product array. Sparse operands are read
 directly; current sparse traversal still visits logical entries and has separate
 performance work pending.
 
+A full, unpermuted nonreflected compact owner supplies its stored entries in
+logical order. Equal supports pair their canonical slices directly; mixed
+supports visit the smaller compact support and read the other operand at those
+logical coordinates. Implicit positive-zero products are omitted. Explicitly
+stored zeros are still evaluated, and no partial sums are reassociated. Aliases
+and reflected pairs without this proof retain logical traversal. Thus a full
+million-entry diagonal pairing uses O(n) work and constant accumulation scratch,
+rather than visiting its n² logical matrix positions. This optimization preserves
+the fold's result bits and first-failure coordinates under the finite-value policy.
+
 All four field representations and all twelve integer representations are
 supported. Integer result bounds enclose every partial sum; declare appropriate
 lifetime bounds or a representation as with other integer operations. Boolean

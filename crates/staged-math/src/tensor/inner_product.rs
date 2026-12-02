@@ -34,10 +34,7 @@ fn definition<D: NumericDomain>(
             CapturedObject::new(left.definition.clone()),
             CapturedObject::new(right.definition.clone()),
         ],
-        InnerProduct {
-            conjugate_left,
-            length: crate::domain::validate_axes(left.axes())?,
-        },
+        InnerProduct::new(conjugate_left, left.axes())?,
     )?))
 }
 
@@ -62,10 +59,7 @@ pub(in crate::tensor) fn initialized<D: NumericDomain>(
     left.derived_with(
         right,
         Vec::new(),
-        InnerProduct {
-            conjugate_left,
-            length: crate::domain::validate_axes(left.axes())?,
-        },
+        InnerProduct::new(conjugate_left, left.axes())?,
     )?
     .into_scalar()
 }

@@ -458,3 +458,41 @@ Only sample duration/count increased for the longer checkpoint; passing budgets
 and case identities did not change. Raw ranges and every failure remain archived.
 Later changes separate private modules and fix structural-zero unary/cast behavior;
 this report's source archive identifies the exact measured checkpoint.
+
+## Compact ordered reductions
+
+The [predeclared ledger](../../../tests/staged-math-consumer/compact_reduction_ledger.json)
+compares complete ready diagonal sums and bilinear pairings at 16, 4,096 and
+1,048,576 stored entries, in f32/f64. Vec and current PiP Tensor contain the
+independent diagonal coefficients and preserve ordered folds. Every staged call
+includes scalar admission, validation, allocation and drop; observations and
+initialization are outside timing. Nalgebra DVector is recorded separately since
+its dot may reassociate. The unchanged gate is staged median ≤ 1.25 × each ordered
+reference median + 1,000 ns.
+
+The [source-stable repeat](qualification/compact-reductions/20261202T041920620557Z/report.json)
+retains all 432 samples across 12 profiles, nine rotated trials per variant, a
+single measured CPU, compiler/hardware/profile records, exact sources/lockfile and
+verified resource caps. All ordered-reference gates pass. Million-entry medians:
+
+| Precision | Operation | Staged | PiP | Staged/PiP | Nalgebra |
+| --- | --- | ---: | ---: | ---: | ---: |
+| f32 | Full sum | 411.61 µs | 410.87 µs | 1.002 | 1,006.56 µs |
+| f64 | Full sum | 416.45 µs | 414.93 µs | 1.004 | 1,015.36 µs |
+| f32 | Bilinear pairing | 411.61 µs | 411.67 µs | 1.000 | 103.94 µs |
+| f64 | Bilinear pairing | 417.55 µs | 417.53 µs | 1.000 | 168.93 µs |
+
+Tiny complete staged calls take 0.32–0.38 µs, with a large relative lifecycle cost
+against bare scalar returns. At 4,096 entries the ratios to PiP are 1.23–1.26;
+the absolute overhead remains within the predeclared gate. Nalgebra's large dot
+is 2.5–4.0× faster under its different order. These comparisons do not establish
+universal parity or qualification of triangular, reflected, aliased, selected-axis,
+integer, GPU or scientific downstream performance.
+
+The [first failed run](qualification/structured/20261202T040300001118Z/report.json)
+is retained with its unchanged budgets and exact sources. Large sums were about
+37% slower while pairings already matched. Disassembly showed accumulator stack
+spills between unrolled sum groups; an isolated native slice fold removes those
+spills while preserving every addition's order. [Before/after code-generation evidence](qualification/readiness-development/compact-sum-codegen/after.json)
+and both measurements remain available. All 19 frozen assets were verified before
+and after each run; no historical numerical producer was rerun.

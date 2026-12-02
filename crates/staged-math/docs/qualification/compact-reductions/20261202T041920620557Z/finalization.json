@@ -1,0 +1,21 @@
+{
+  "reports": [
+    {
+      "report": "crates/staged-math/docs/qualification/algebra/20261202T041213399872Z/report.json",
+      "post_report_changes": [
+        "crates/staged-math/docs/PERFORMANCE.md",
+        "crates/staged-math/docs/PROGRESS.md"
+      ],
+      "numerical_sources_unchanged": true
+    },
+    {
+      "report": "crates/staged-math/docs/qualification/compact-reductions/20261202T041920620557Z/report.json",
+      "post_report_changes": [
+        "crates/staged-math/docs/PERFORMANCE.md",
+        "crates/staged-math/docs/PROGRESS.md"
+      ],
+      "numerical_sources_unchanged": true
+    }
+  ],
+  "note": "Only progress/performance prose was finalized after the source-stable checks; numerical sources, contracts, tests, benchmark ledger and compiler flags match the archived snapshots."
+}

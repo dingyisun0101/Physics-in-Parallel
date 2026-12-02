@@ -6,6 +6,8 @@ mod arithmetic;
 #[cfg(feature = "tensor")]
 mod assignment;
 #[cfg(feature = "tensor")]
+mod fold;
+#[cfg(feature = "tensor")]
 mod inner_product;
 #[cfg(feature = "tensor")]
 mod progression;

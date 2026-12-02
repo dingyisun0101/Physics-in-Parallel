@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "test",
+    "--offline",
+    "-p",
+    "staged-math-consumer",
+    "--features",
+    "algorithms,serde,sparse",
+    "--test",
+    "compact_reductions",
+    "--test",
+    "reductions",
+    "--test",
+    "tensor_inner_products",
+    "-j1"
+  ],
+  "exit_code": 101,
+  "seconds": 26.160947717000454
+}

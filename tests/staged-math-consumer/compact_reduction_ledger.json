@@ -1,0 +1,16 @@
+{
+  "scope": "CPU full sums and bilinear pairings of ready diagonal tensors; complete staged calls include scalar admission, validation, allocation and drop",
+  "entries": [16, 4096, 1048576],
+  "representations": ["f32", "f64"],
+  "operations": ["summation", "bilinear_inner_product"],
+  "variants": ["vec", "pip", "nalgebra", "staged"],
+  "gate_references": ["vec", "pip"],
+  "trials": 9,
+  "sample_target_ns": 100000000,
+  "maximum_iterations": 1000000,
+  "correctness": "all canonical coefficients two; independently checked sum 2*n and pairing 4*n are exactly representable at every size; inputs constructed once outside measurement",
+  "comparison": "Vec, current PiP dense Tensor and nalgebra DVector contain the independent diagonal values, avoiding quadratic dense matrices; Vec/PiP preserve ordered folds, nalgebra may reassociate and is diagnostic only",
+  "budget": {"relative": 1.25, "absolute_ns": 1000},
+  "acceptance": "predeclared before measurements: staged median at most 1.25 times each ordered reference median plus 1000 ns; archive every raw sample and miss",
+  "excluded": "triangular/reflected/aliased layout performance, selected-axis sums, integer speed, GPU and downstream scientific models; no historical producer rebuild"
+}

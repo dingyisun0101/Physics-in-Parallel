@@ -1,0 +1,19 @@
+{
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "clippy",
+    "--offline",
+    "-p",
+    "staged-math-consumer",
+    "--all-targets",
+    "--features",
+    "native-crates,serde,algorithms,sparse",
+    "-j1",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "exit_code": 0,
+  "seconds": 7.798340195000492
+}
