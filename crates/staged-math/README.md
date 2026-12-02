@@ -9,13 +9,15 @@ The [numerical operation contract](docs/NUMERICAL-CONTRACT.md) requires a valid
 result or a specific error for every supported operation. The
 [progress record](docs/PROGRESS.md) links retained qualification evidence.
 Start with the [complete current-API tutorial](docs/TUTORIAL.md), from scalar-only
-use through containers, linear algebra, persistence and retained execution. Its
+use through containers, linear algebra, persistence, retained execution and the
+scientific structure/randomness/transform families. Its
 [public API index](docs/PUBLIC-API.md) accounts for all-feature exports and generated
 method signatures. Runnable specialist lessons cover [initialization](docs/INITIALIZATION.md),
 [indexing](docs/INDEXING.md), [filling and metrics](docs/FILLING-AND-METRICS.md),
 [inner products](docs/INNER-PRODUCTS.md) [sparse storage/traversal](docs/SPARSE-STORAGE.md) and
 [compact matrix storage](docs/PACKED-STORAGE.md).
-The full mathematical milestone and downstream cutover remain in progress.
+The declared CPU mathematical contract and current downstream candidates are
+qualified; [readiness](docs/READINESS.md) states the exact handoff and exclusions.
 
 ## Native scalar use
 
@@ -263,13 +265,24 @@ explicit dense conversion for these dense factorizations.
 
 The optional `sparse` format has indexed initialization, checked selected writes,
 arithmetic and compressed encoding, with independent dtype/storage binding.
-Its full operation/performance matrix remains unfinished. Structured canonical
-matrix storage, scientific structures/algorithms, retained checkpoint restoration,
-full result-destination/layout parity and current downstream scientific cutover
-also remain work. The [legacy API map](../../docs/STAGED-MATH-PIP-API-MAP.md)
-keeps those gaps visible rather than inferring support from a similar method.
+Compact diagonal/triangular/reflected formats, stored-entry traversal and retained
+checkpoint restoration use the same public object and destination contracts.
 
-CPU allocations use compute's budgeted native storage and lifecycle. No second
+`structures` adds Cartesian topology, coordinate spaces, generic neighbor graphs
+and nonperiodic cell indices; `formulations` adds fields without requiring dense
+linear algebra. `algorithms` also supplies exact categorical/weighted tools,
+indexed initializers and coordinate maps/bases. `random-streams` adds the same
+pinned native rand family already used by PiP. `transforms` adds real
+half-spectrum DFTs with the approved optional internal RustFFT 6.4.1 backend and
+attributed packing source. No backend handle or new worker pool escapes.
+
+The [legacy API map](../../docs/STAGED-MATH-PIP-API-MAP.md) accounts for 195
+source declarations/aliases with implemented mappings or explicit semantic
+changes. [Downstream code](docs/DOWNSTREAM-CHANGES.md) shows actual adoption.
+Sparse factorization, complete complex Fourier and new CUDA algebra are not
+inferred from a broad module name; coverage and performance remain scoped.
+
+Mathematical CPU allocations use compute's budgeted native storage and lifecycle. No second
 worker pool or manual user data transport is introduced. CUDA kernels have their
 own real-device qualification; compute support alone is not sufficient evidence.
 
@@ -298,5 +311,7 @@ Sparse storage is available with `sparse` and uses the same Tensor/Matrix/Vector
 interfaces. See the [runnable sparse storage guide](docs/SPARSE-STORAGE.md) for
 independent precision/storage binding, mathematical indexed input, explicit
 storage copies and compressed deferred restoration. This CPU storage checkpoint
-is correctness-qualified; the remaining full-math/tutorial and performance work
-is tracked in [progress](docs/PROGRESS.md).
+is part of the 435-case/93-command CPU qualification. The complete tutorial,
+matched scientific measurements and 36 exact frozen candidate checks are linked
+in [readiness](docs/READINESS.md). Historical checkpoints stay in
+[progress](docs/PROGRESS.md); they do not override current coverage limits.

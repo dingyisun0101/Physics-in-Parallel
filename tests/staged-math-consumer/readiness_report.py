@@ -33,11 +33,16 @@ def main():
     parser.add_argument('--algebra', type=Path, required=True)
     parser.add_argument('--performance', type=Path, required=True)
     parser.add_argument('--downstream', type=Path, required=True)
+    parser.add_argument('--downstream-suites', type=Path, required=True)
     args = parser.parse_args()
     reports = {name: json.loads(path.read_text()) for name, path in vars(args).items()}
     assert all(report['all_passed'] for report in reports.values()), 'A required gate failed'
     assert reports['algebra']['source_unchanged_during_run']
     assert reports['performance']['source_unchanged_during_run']
+    for repository, application in reports['downstream_suites']['applications'].items():
+        assert application['source_unchanged_during_run'], repository
+        for relative, sha in application['source_sha256'].items():
+            assert digest(ROOT.parent / repository / relative) == sha, (repository, relative)
     paths = runtime_files()
     hashes = {str(path.relative_to(ROOT)): digest(path) for path in paths}
     for name in ['algebra', 'performance']:
@@ -86,7 +91,7 @@ def main():
                         for name, path in vars(args).items()},
               'baseline_manifest_sha256': digest(manifest),
               'frozen_verification': verification.stdout,
-              'scope': 'declared finite mathematical CPU API, independent features/layers, public docs, Workflow, matched scientific primitive performance and three exact downstream candidates',
+              'scope': 'declared finite mathematical CPU API, independent features/layers, public docs, Workflow, matched scientific primitive performance, full downstream regressions and three exact frozen candidates',
               'limits': 'not universal mathematical/performance coverage, no sparse factor provider/full complex FFT/periodic minimum-image cells; no GPU device work under current resource ceiling; no physics migration, publication or main merge'}
     (directory / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
     (directory.parent / 'latest.json').write_text(json.dumps({'report': stamp + '/report.json', 'scope': report['scope']}, indent=2) + '\n')

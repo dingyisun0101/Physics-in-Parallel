@@ -1,0 +1,255 @@
+{
+  "applications": {
+    "OmniFluid": {
+      "commands": [
+        {
+          "command": [
+            "cargo",
+            "+1.97.0",
+            "fmt",
+            "--all",
+            "--check"
+          ],
+          "exit_code": 0
+        },
+        {
+          "command": [
+            "cargo",
+            "+1.97.0",
+            "clippy",
+            "--config",
+            "patch.crates-io.physics_in_parallel.path=\"/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel\"",
+            "--offline",
+            "--workspace",
+            "--all-targets",
+            "-j1",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "exit_code": 0
+        },
+        {
+          "command": [
+            "cargo",
+            "+1.97.0",
+            "test",
+            "--config",
+            "patch.crates-io.physics_in_parallel.path=\"/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel\"",
+            "--release",
+            "--offline",
+            "--workspace",
+            "--lib",
+            "--tests",
+            "-j1"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "source_sha256": {
+        "Cargo.lock": "dfa9d9aab1c162376e202ecc7967031715702424b025e55b9d129761ff21b452",
+        "Cargo.toml": "a46a023768fb2e1058b8097a9fb5482241ac100eaf54db2127271a901404b8f0",
+        "examples/mask_probe.rs": "3dea1513a1790a73c467c210ec185c5e4aa683fc12f9c90b5d358ae79a2f5aa2",
+        "src/boundary.rs": "6c8eebc8c8e6c36186d11303daa9953b2ab7e45a6291e7127bb3c5449cfcd93d",
+        "src/config.rs": "8d529f7f22af32ca2a5ee518ea906b4ca00f981f0c0f5bf6bba84ad761931577",
+        "src/error.rs": "ec69df2b550d24f2e44a60d389163c0a700c280b2dc598e536af7a6ad840a970",
+        "src/lib.rs": "3ef0de2050fbeaa9a71613e26cccc2192cfeaa2f82daf038571b48902eaef2f8",
+        "src/main.rs": "944ca89793d918c72b1fc78ebff82a4873b3e7def40cd5113726e759b7300db3",
+        "src/mask/config.rs": "bf78401e452e63ca6d0cf0543ac2ae1dab488787e6e6f9a90c78d5872e4863ac",
+        "src/mask/empty.rs": "a94c220b0aa4b973cb7ff0dbe380a8d2ae13ba9c1b2f1e15944978a66f428314",
+        "src/mask/error.rs": "9c2de6f0ddc2dce1b0236158c98f407af1650a29809cba9916a685b04f341ef7",
+        "src/mask/factory.rs": "82bd00e38730e6863f884ef3dcbd25bd6f5bba03b65ded3e9b6653df13832dbb",
+        "src/mask/field.rs": "01206dd95497eacc3e9e9d713e1245e843f33806888312315b9fd819a0d13e4b",
+        "src/mask/geometry.rs": "9e4664e8f1251a3e87d345bad29290a34d1f13f63f1f5782c1a12e0876adc7b5",
+        "src/mask/group.rs": "da9fde742f70dd4904e209875c295fb0df326fb29fc7aa6ae2c7b960030e5110",
+        "src/mask/group_config.rs": "d50635b938ab46fb380ac3094f707a1a667376ff71cf7728697db3715f413b78",
+        "src/mask/interface.rs": "e464d49ae005a0b158562fd74f91d8d5143325c108e4c9793755960ac08b1fb6",
+        "src/mask/legacy_engine.rs": "9243378cfac69b0de589f97affae36668f3d4f95394f3d3d9a95ed642ac2f71f",
+        "src/mask/mapping.rs": "466e3e20914a6eedd122218f954625e4e1058a55f3ec2fe4409c7d93423c5186",
+        "src/mask/mod.rs": "b873b9f7f75aa0045d1555231e2dec3f952eae34606cffe480dbaa26d866557c",
+        "src/mask/modulation.rs": "c7f90e40b52f00d873fe242632dbd4cb4686b640a55449b47d1f279f0cc80936",
+        "src/mask/render.rs": "9f98be8510971dc7dbd6f38df3e84d3610534f580080066fb86b0fd1f48fd6e4",
+        "src/mask/source.rs": "0a41535611f2073baef4ef5e95076ce790ee7a5108ee18fd270a655dddeba0f2",
+        "src/mask/temporal.rs": "0854e4de81a5781c783cb69415a4626195237b1362164c905f535083f5bbb8f4",
+        "src/mask/timing.rs": "a6fc03b020638fdb339393bf1721c041312013129f4c03b2611eb7cd40558ec3",
+        "src/numerics.rs": "52a17d7b9b2ac5cc4e368577f2759b935b66a8996bbf0f17f847b284b7ed7002",
+        "src/physics/archive_dynamics.rs": "df964e33bb2f6bd768a074608d565795e2befc7c7d47cbfcb3a266985ec9789f",
+        "src/physics/mask_coupling.rs": "4f84e7f0a3dd1f345e0e8ec790dc48f49cf4a094cc5aa9242c2c12a1c375e02e",
+        "src/physics/verification_restart.rs": "6ca02d3b18c4630df5851559c20b0bce39ab1a98ab0ccab3bc6bd1bffd4b60b8",
+        "src/physics.rs": "2fea5e9daee6a6c4795fcb8bb0415e35db08ba9e7cd758ab4b4127041b0bdff4",
+        "src/workflow.rs": "bdf6e03744af32560c92519ea130c2b4f0a243eff45f4a7e91be628dc1c7164f",
+        "tests/field_mask.rs": "08554724a73dd3d8a6b7c349d901c048bd13820c4e069ac476748d4443bf2550",
+        "tests/initialization_config.rs": "83b3f03b4e600bade285b1b40742a06129d7bed00d277489535732ef0e5de878",
+        "tests/instance_config.rs": "ec03e404138940aac33ca4b34e507c1f54a429a53ae915f2fe4126fa197babcf",
+        "tests/mask_groups.rs": "f48bf810b1054d280edcc12b9ed77fd8be90a83e7827ed1e9d8b2b6957d5b999",
+        "tests/mask_render.rs": "86f6549112591ab69908fdece7a79a4e0102bd623996c69e77e0f43ab62c9e13",
+        "tests/workflow_run.rs": "016e8399b4f888339805215b93ed7f4b425a60868bad9c98cdfc9e5a13dce936",
+        "validation/Cargo.lock": "506ec8ba5c89df16e03e680e54955ac56b4123cf18c6b9cf5819623063d3348d",
+        "validation/Cargo.toml": "417b221555b621f5d06b92f05667eecbd60183e5969e1e4d42dcdb36dd21922e",
+        "validation/src/bin/archive_noise_fixture.rs": "214736dfccc01c451e434e2145e284158bd1c54d9240c71a2e5d0cf416cf8edd",
+        "validation/src/lib.rs": "09f0c3b8ee83802a4e4ae2b8af572950a891f3a893483a767b514294e0cb59d5",
+        "validation/tests/common/mod.rs": "e76cbf842d4dde3342b02770f6f6f96be1f7e8776ac0911f595457207e5162d1",
+        "validation/tests/langevin.rs": "e0f3cab000960c1a099f3981bd411929fbb23762ed7ac08f9f8a08ba50288962",
+        "validation/tests/mechanics.rs": "adedd4af6d3905ec0c8709ef1f0101fe66f8c34f71fdf979af7ac34ea3ae3b02",
+        "validation/tests/result_output/mod.rs": "bec25c3405e7983c8a8553cae3076922cbd7f5ee36fd98fae0cf1588c01941f5",
+        "validation/tests/static_analytic_masks.rs": "26efbacdcb6376ecc69581ecac1a2db85fe012327557895a8585d594621a5875",
+        "validation/tests/workflow_contract.rs": "bf9f022e4dadffb4226686a0a37b8086916db42437be6e0358cd0bb5dabd512f",
+        "validation/tests/workflow_support/mod.rs": "6e3abf85ff2a141186a3ab028c9dbdc54dc293971dbbb3ccbb134c3e5a33d6aa"
+      },
+      "source_unchanged_during_run": true
+    },
+    "DSES-simulator": {
+      "commands": [
+        {
+          "command": [
+            "cargo",
+            "+1.97.0",
+            "fmt",
+            "--all",
+            "--check"
+          ],
+          "exit_code": 0
+        },
+        {
+          "command": [
+            "cargo",
+            "+1.97.0",
+            "clippy",
+            "--config",
+            "patch.crates-io.physics_in_parallel.path=\"/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel\"",
+            "--offline",
+            "--workspace",
+            "--all-targets",
+            "-j1",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "exit_code": 0
+        },
+        {
+          "command": [
+            "cargo",
+            "+1.97.0",
+            "test",
+            "--config",
+            "patch.crates-io.physics_in_parallel.path=\"/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel\"",
+            "--release",
+            "--offline",
+            "--workspace",
+            "--lib",
+            "--tests",
+            "-j1"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "source_sha256": {
+        "Cargo.lock": "2e18a12da5da7be6339e15b25e7561d56e52a2cde85055b77796bed438c167d9",
+        "Cargo.toml": "e0d3420068eb058ffefce4ba546ce1f4497e4b35783ee7124bb0ca77200eb956",
+        "examples/default_kernel_sweep/Cargo.lock": "e00bb9bd6f6b206efa1c48a4d1402aaaed6ea0eed9a7bc1d04e0a5132aef4bf0",
+        "examples/default_kernel_sweep/Cargo.toml": "50ea807108cb7024295afb6e3bd42dbe3778130af5a623819acd8a5e303761bd",
+        "examples/default_kernel_sweep/src/main.rs": "f8431b43d026d29bf59b85dcc1fdf889fd6da95af7c845c6e85022688327da77",
+        "src/advanced.rs": "cd40bb730948ed5f6c4294d28321e6ae74839a4c1a8aa990de00eca2b50589e9",
+        "src/initialization.rs": "7d93e5a7c4e9fe1d47a134cca3742a0c46aa76edc6d0300537ad490736c7d0db",
+        "src/lib.rs": "13176052c6212b330a0023ee154b05d18916379f96d2a5e42cb97e90f5ea564d",
+        "src/numerics.rs": "52a17d7b9b2ac5cc4e368577f2759b935b66a8996bbf0f17f847b284b7ed7002",
+        "src/pairing.rs": "87f81ddaf4f2c99162724a1c6ec6af1f7cf6e341b7a9d6e66a3af20f86c7018e",
+        "src/prelude.rs": "0c0587290833768414ab0b34cc76b50054d30ab64caf7b888f6701af985e4158",
+        "src/replacement.rs": "668467be602c4673230441342f4be6d67dfc8ac9f759b3fd0ae3406f6401f09f",
+        "src/ring.rs": "04a767189158130727d36ce5c8b93980fc8031b9eb469a42a786d376586c8203",
+        "src/simulation.rs": "9b20ed13aab2fb1980368f0db0fb0ec54a52c0896ea29f576377475f9ddfb359",
+        "src/state.rs": "85f488c635d774406cfcced05aac3fb8d7de1baa31e1282d4cefd5a04530d9aa",
+        "src/workflow/execution.rs": "aab2ac8065f0a3d31df6c3affcf71d51fcbc5bdb5b9b2123522a51b85dddba43",
+        "src/workflow.rs": "331160dd658bab6f63533de1f51f77dae56a3f760ea394a3c4c3b8471513b59a",
+        "tests/ensemble.rs": "61263c5a8976a3c5ecf5da2f28d158149f5f5425b563571475997336c30f4bdc",
+        "tests/initialization_source.rs": "25797b98ce00ef611bb0de874ffd355c41b7da6eb1531a4ff899f09ca6b1bbc3",
+        "tests/legacy_parity.rs": "a62d9d4852445df849fb405c10236e0a2c39723a9b35617ecec43c513e6f48f5",
+        "tests/pairing_regression.rs": "31800818195dcd08f46d47a9414a28ba33125499994d75904cd91b21c3367360",
+        "tests/python_payload_conformance.rs": "33d1e57a05e32ecccf7a8cb83aeab30fa5228894b96a7c3866f9e57ad1521e99",
+        "tests/reproducibility.rs": "1f9679a48459bd553ac357666ff5a29f36c60df13e68a85680ebb9b7a051424d",
+        "tests/science.rs": "b1a7157a8803f6461e8edae11b5f9856acbf903b82773b9f9f1ec42cbcfce422",
+        "tests/workflow.rs": "b3dcb8f60e1faddd9e21b78786fd9b4a4e04ea37da90a3d91f35f9ce592c1375"
+      },
+      "source_unchanged_during_run": true
+    },
+    "fandong": {
+      "commands": [
+        {
+          "command": [
+            "cargo",
+            "+1.97.0",
+            "fmt",
+            "--all",
+            "--check"
+          ],
+          "exit_code": 0
+        },
+        {
+          "command": [
+            "cargo",
+            "+1.97.0",
+            "clippy",
+            "--config",
+            "patch.crates-io.physics_in_parallel.path=\"/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel\"",
+            "--offline",
+            "--workspace",
+            "--all-targets",
+            "-j1",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "exit_code": 0
+        },
+        {
+          "command": [
+            "cargo",
+            "+1.97.0",
+            "test",
+            "--config",
+            "patch.crates-io.physics_in_parallel.path=\"/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel\"",
+            "--release",
+            "--offline",
+            "--workspace",
+            "--lib",
+            "--tests",
+            "-j1"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "source_sha256": {
+        "Cargo.lock": "c308ce7005f9f57ea7e6aeca8f78f1d3c3f4d264e58e8e8f0902c3bca7201054",
+        "Cargo.toml": "34a5542f48af78d92c3d47e3310068476e64af60195c93d951335c45bed8273a",
+        "core/Cargo.toml": "d048e2d37cbb7bfaed6231eb5a9050c13f4d1cde2d0ba9586045c62ceacdf267",
+        "core/examples/basic.rs": "8289e0270792a923bb1723975da5e871c9738adf04c92db001ef18e9af8aebcb",
+        "core/src/activation_threshold.rs": "8f455ee5f7b262089636e88519abea375b2396d6a3f0b8d51eecf5f13bd3b1bc",
+        "core/src/domain.rs": "98fe12fe2d8cbaadc74c3be02e03895f7c1d5c9e1d3cb404ab4fae249701883d",
+        "core/src/error.rs": "6d8c6a032e262b89a108372618820e9d8b0587dd78a7cc12d7cf0ffb89d4616a",
+        "core/src/generation.rs": "aaf56425c7766c1757e5ceda1452cf9a97a1b7406862dbf4ccac025dd46085b1",
+        "core/src/graph.rs": "a066176f6c81836e02b658dabaa546d43a4dbc5b910c6ef6f2816b01df83a393",
+        "core/src/initialization.rs": "ba53d7d5de17ffaab0f4f25b4b25ecf7cd58a07881d83eb39680c43ae9404e93",
+        "core/src/ising.rs": "eb2d50f35ff212c26e9d0d7dc0ef9e8bd6bed8c2ecf6d02bd41cc57097887960",
+        "core/src/kernel.rs": "d36c2f7b68231d7d8e29070fbae76252cc374b62c50747e925fff198270a9606",
+        "core/src/lib.rs": "e9030860022a06f4bf97bb1cbcd7e4433af71f00995c96b18aa2f26f3f0d5f7b",
+        "core/src/regimes.rs": "f58373de01dd00487bdb531a09ceb553f53291928e84d8017903e25bd29499fa",
+        "core/src/system.rs": "0567b1dca21bdb794602c13e97a75f0644a6510feadbf1dc6c76cdbce04497bb",
+        "core/tests/core.rs": "9d0efeceb3e1cd0cc0d1488e769f4846347493fa73ee159dca28a2b1511d2190",
+        "core/tests/ising.rs": "7a9edf2e70e099ac27e3b6750913c51921a18f3834533503a47437d98c746cb8",
+        "dispatcher/Cargo.toml": "b5f21b22b2f0d4bc09b85be66c69019c7a344b36ea468b8b18aedefe83a88819",
+        "dispatcher/src/lib.rs": "076dd4238caa4b307f9e231a4028734eafb1cf2a0d93db7d1592df94f61bbadf",
+        "dispatcher/src/main.rs": "3c2dec2ab0cfb16256ef1fb0bbb440fc598df4aa79ab0320792d5022ea6b2f8f",
+        "dispatcher/studies/ising_mapping/Cargo.toml": "03016597815a740d4cb5955812aeb71a302dce72cd7bbe3d3b5e0e322529e001",
+        "dispatcher/studies/ising_mapping/src/lib.rs": "4687f4199ba7f131c2702ece25736ca14747e0fd0ad91501287192d5e2849b71",
+        "dispatcher/studies/ising_mapping/src/scans.rs": "d9a2023e58448eee123f95536da735d05248bfdbc3fb42e30e293fc183c4310c",
+        "dispatcher/studies/ising_mapping/src/science.rs": "35986cfad3e79f45342fa64d70c795e1241e1eaf64ab1b91c171f12b6fd3064a",
+        "dispatcher/tests/campaign.rs": "bffd31bb848441e093d76c957d6627d6b1d293148436b07f32e613ac7c49357a",
+        "dispatcher/tests/selector.rs": "cd8148c5485d1112112f77eadcd6e4770e304b71d56f1cf3f04150833d8f7e7b"
+      },
+      "source_unchanged_during_run": true
+    }
+  },
+  "all_passed": true,
+  "scope": "full current application library/integration and Workflow tests; no old producer, baseline regeneration or production campaign"
+}

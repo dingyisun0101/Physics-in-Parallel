@@ -1,5 +1,56 @@
 # Mathematical CPU and mixed-mode measurements
 
+## Matched scientific tools
+
+The [source-stable scientific-tool report](qualification/scientific-tools/20261202T085731270358Z/report.json)
+passes all 24 profiles and retains 432 rotated samples: f32/f64 at 16, 4,096 and
+65,536 entries. Current PiP and staged-math use identical inputs, native reusable
+output policy, compiler and one timed CPU. No historical producer was rebuilt.
+The [ledger](../../../tests/staged-math-consumer/scientific_tool_ledger.json)
+declared the 1.25x reference median + 1000 ns budget before measurement.
+
+| Operation, 65,536 entries | f32 staged / PiP | f64 staged / PiP | Staged f32 / f64 time |
+| --- | ---: | ---: | ---: |
+| Equal-weight neighborhood mean | 0.799x | 0.730x | 128.80 / 128.78 µs |
+| Unequal-weight neighborhood mean | 1.013x | 1.032x | 163.48 / 182.28 µs |
+| Indexed normal samples | 1.002x | 0.999x | 1,450.23 / 1,957.80 µs |
+| Reusable spatial rebuild | 1.002x | 1.006x | 1,494.28 / 1,502.20 µs |
+
+Equal-weight graph caches retain prefixes computed by the same ordered additions,
+then select by neighbor count; this preserves native bits while avoiding repeated
+warm floating additions/divisions. Unequal weights retain the ordered reduction.
+Indexed samples and candidate-pair order match unchanged PiP exactly. Independent
+integer/edge/distance oracles are in the consumer correctness suites.
+
+These measurements cover the native interoperability calls used by current
+models. They exclude graph construction, deferred-facade admission, stateful RNG
+filling, Fourier and GPU. Full candidate-controller timing/RSS and exact frozen
+outputs are a separate gate in [readiness](READINESS.md). Earlier localized
+lifecycle and tiny-call overhead below remains visible. The verified resource
+scope peaked at 2.91 GiB, with no soft/hard-limit or OOM events.
+
+## Current scientific candidate controllers
+
+The [exact candidate report](qualification/downstream/20261202T092237193409Z/report.json)
+retains full-controller timing, setup, raw trial payloads and per-invocation RSS,
+alongside all 36 exact correctness comparisons. Ratios below use stored historical
+medians and are **diagnostic**: current four logical workers use CPUs 0,1,2,3,
+sharing two physical cores; the historical four-worker probes used four physical
+cores (0,2,4,6). No historical producer was rebuilt.
+
+| Controller | One-worker ratio range | Four-worker historical ratio range |
+| --- | ---: | ---: |
+| OmniFluid | 0.983–0.999x | 0.981–1.000x |
+| DSES | 0.978–1.209x | 1.406–1.581x |
+| Fandong | 0.699–0.925x | 1.029–1.230x |
+
+DSES one-worker Fourier costs are 200.58 µs (f32, 1.209x historical) and
+252.10 µs (f64, 1.185x). Finite input/output checks remain enabled. The four-worker
+ratios do not establish a matched-hardware model regression or parity; they stay
+visible as a measurement limit. The separate matched current-PiP corpus above
+passes and isolates the reused native kernels. No universal model speed claim is
+made from either corpus.
+
 ## Compact matrix lifecycle
 
 The [predeclared ledger](../../../tests/staged-math-consumer/packed_ledger.json)

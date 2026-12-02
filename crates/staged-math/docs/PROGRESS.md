@@ -4,21 +4,39 @@ Work stays on the authorized test branch. The [readiness record](READINESS.md)
 separates the current finite consumer contract and its required aggregate gates
 from historical checkpoints. No publication or physics migration is implied.
 
-## Scientific-tool and documentation completion round
+<a id="active-completion-round"></a>
 
-The declared CPU implementation now includes exact generic categorical/weighted
-tools, native/indexed random initialization, graph/cache reductions, nonperiodic
-spatial cells, coordinate maps/bases, Fourier transforms and topology-bearing
-fields. The tutorial covers every public family and its reviewed all-feature
-inventory. New feature checks keep fields independent of dense linear algebra.
-The source map accounts for 195 legacy declarations/aliases (119 mapped and
-76 explicit semantic dispositions), with no pending/partial mapping.
+## Qualified handoff to physics
 
-Final qualification, matched primitive measurements and all three current
-scientific candidates must pass together in the aggregate report described by
-[READINESS.md](READINESS.md). Focused development failures and successful checks
-remain archived under `qualification/readiness-development`; they are not a
-replacement for a source-stable full run. All frozen expectations are unchanged.
+The [aggregate readiness report](qualification/readiness/20261202T092949442454Z/report.json)
+passes all required gates for unchanged current runtime sources:
+
+- [435 test/documentation cases across 93 commands](qualification/algebra/20261202T084624020724Z/report.json), including independent features/layers, strict Clippy, Workflow, CUDA compilation and CPU execution with CUDA enabled. Feature counts overlap; no GPU device work ran.
+- [24 matched scientific-tool profiles, 432 samples](qualification/scientific-tools/20261202T085731270358Z/report.json), all passing their unchanged predeclared budgets.
+- [Full downstream suites](qualification/downstream-suites/20261202T090758454853Z/report.json): 175 cases passed across OmniFluid, DSES and fandong, with strict linting; two pre-existing extended/campaign checks remain intentionally ignored.
+- [36 exact frozen comparisons](qualification/downstream/20261202T092237193409Z/report.json): both precisions and workers 1/4, complete trajectories, replay and large final state. All 19 stored assets are unchanged; no historical producer was rebuilt.
+
+The public tutorial covers 187 exports and 3,944 own signatures. The finite legacy
+map accounts for 195 declarations/aliases (119 mapped, 76 explicit semantic
+dispositions), with no pending/partial row. Fields remain independent of dense
+linear algebra. New scientific families include generic categorical/weighted
+tools, indexed/stateful initialization, graph/spatial caches, coordinates/bases,
+real Fourier transforms and topology-bearing fields.
+
+The 20% scopes enforced six CPU equivalents and 6 GiB RAM. Full qualification
+peaked at 5.25 GiB with soft reclaim and no hard-limit/OOM events. Matched
+scientific measurement peaked at 2.91 GiB, full downstream suites at 2.87 GiB.
+Qualification cleanup stripped 25.17 GiB of completed harness metadata and removed
+10.40 GiB of test incremental files, preserving loaded code/data and discovery.
+Earlier development cleanup reclaimed another 6.23 GiB. Gross reclamation is not
+net free-space growth because builds recreate disposable artifacts.
+
+[READINESS.md](READINESS.md) states the consumer contract and explicit limits;
+[DOWNSTREAM-CHANGES.md](DOWNSTREAM-CHANGES.md) presents actual code for review.
+Historical four-worker timing uses a different physical-core layout and remains
+diagnostic. New GPU algebra, sparse factorization, physical laws and publishing
+are not implied. Physics can now build against this declared CPU mathematical
+contract. All development failures and raw samples remain archived.
 
 ## Earlier compact-reduction checkpoint
 

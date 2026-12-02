@@ -1,4 +1,4 @@
 {
-  "report": "20261202T041213399872Z/report.json",
-  "scope": "CPU implemented algebra, ownership/restoration and application-owned Workflow adapter; not complete math, GPU, performance or scientific downstream qualification"
+  "report": "20261202T084624020724Z/report.json",
+  "scope": "finite declared scalar/tensor/matrix/linear-algebra, structures, random/sampling, Fourier and field API on CPU; independent layers, executable documentation, ownership/restoration and Workflow; CUDA compilation and CPU execution with CUDA enabled; performance/downstream comparisons separate; no GPU device execution or universal mathematical coverage"
 }

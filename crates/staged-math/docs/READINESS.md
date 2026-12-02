@@ -1,7 +1,7 @@
 # Readiness for the physics crate
 
 The finite approved mathematical inventory is recorded in [coverage](COVERAGE.md),
-with every legacy declaration accounted for in the [source map](../../../docs/STAGED-MATH-PIP-API-MAP.md).
+with [reviewable downstream code](DOWNSTREAM-CHANGES.md) and every legacy declaration accounted for in the [source map](../../../docs/STAGED-MATH-PIP-API-MAP.md).
 The [tutorial](TUTORIAL.md) teaches the public grammar; [PUBLIC-API.md](PUBLIC-API.md)
 and the reviewed signature inventory account for every exported item/overload.
 The authoritative aggregate is `qualification/readiness/latest.json`: readiness
@@ -52,7 +52,11 @@ independent host value, not a second authoritative model state.
    stays 1.25 times the matched reference median plus 1000 ns; it was declared
    before running. Historical tiny-call and localized diagnostic overhead remains
    visible in [performance](PERFORMANCE.md).
-3. OmniFluid, DSES-simulator and fandong candidates compare exact frozen f32/f64
+3. Full current application suites and strict lint checks pass separately. They
+   cover 175 cases, including Workflow integration. Two pre-existing ignored
+   checks remain excluded: OmniFluid's 4,000-step continuation requiring external
+   verification output and Fandong's separate native campaign/sealing test.
+4. OmniFluid, DSES-simulator and fandong candidates compare exact frozen f32/f64
    trajectories, replay and large final states for workers 1/4. All 19 historical
    assets remain immutable; the runner has no historical-producer build/recovery
    path. Full controller timing and RSS are retained separately from correctness.
