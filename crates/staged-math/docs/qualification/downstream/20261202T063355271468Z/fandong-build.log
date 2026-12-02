@@ -1,0 +1,20 @@
+     Locking 3 packages to latest Rust 1.97 compatible versions
+      Adding physics_in_parallel v4.2.0-alpha (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261202T063355271468Z/Physics-in-Parallel)
+      Adding staged-compute v0.1.0 (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261202T063355271468Z/Physics-in-Parallel/crates/staged-compute)
+      Adding staged-math v0.1.0 (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261202T063355271468Z/Physics-in-Parallel/crates/staged-math)
+   Compiling syn v3.0.10
+   Compiling libc v0.2.191
+   Compiling getrandom v0.4.3
+   Compiling serde_derive v1.0.229
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.154
+   Compiling num-complex v0.4.6
+   Compiling rand v0.10.4
+   Compiling ahash v0.8.15
+   Compiling rand_distr v0.6.0
+   Compiling thiserror-impl v2.0.21
+   Compiling staged-math v0.1.0 (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261202T063355271468Z/Physics-in-Parallel/crates/staged-math)
+   Compiling physics_in_parallel v4.2.0-alpha (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261202T063355271468Z/Physics-in-Parallel)
+   Compiling thiserror v2.0.21
+   Compiling fandong-core v0.1.0 (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261202T063355271468Z/fandong/core)
+    Finished `release` profile [optimized] target(s) in 42.44s

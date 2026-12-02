@@ -1,0 +1,8 @@
+{
+  "command": [
+    "python3",
+    "/tmp/staged-final-prepare.py"
+  ],
+  "exit_code": 0,
+  "seconds": 28.403382011998474
+}

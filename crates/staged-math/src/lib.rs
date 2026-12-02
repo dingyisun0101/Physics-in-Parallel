@@ -14,6 +14,8 @@ pub mod scalar;
 pub mod algorithm;
 #[cfg(feature = "deferred")]
 pub mod execution;
+#[cfg(feature = "formulations")]
+pub mod formulation;
 #[cfg(feature = "deferred")]
 pub mod initialization;
 #[cfg(feature = "deferred")]
@@ -22,6 +24,8 @@ pub mod input;
 mod object;
 #[cfg(feature = "deferred")]
 mod preparation;
+#[cfg(feature = "structures")]
+pub mod structure;
 #[cfg(feature = "tensor")]
 pub mod tensor;
 

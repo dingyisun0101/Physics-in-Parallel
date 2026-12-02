@@ -31,12 +31,12 @@ casts between widths or mathematical domains.
 | CUDA ordered summation | Finite Real f32/f64, contiguous input | One-unit logical fold preserves the current accumulation contract, including empty sums, subnormals and partial-overflow diagnostics. Correctness coverage only; no parallel-reduction speed claim. Conservative automatic placement normally chooses CPU. | Real-device cancellation, empty and partial-overflow cases in `preparation/cuda/tests.rs` |
 | Automatic mixed placement | Independent dependency groups, reported per equality component; f32/f64 GPU candidates, other current types on CPU | Actual placement and cost provenance in `BindingReport.placements`. Initial conservative cost model includes startup, crossings, completion and ordered-sum cost; capabilities/budget can reject GPU before filling. No manual user transport. | Public `gpu.rs`: large matrix chains plus independent u8 state, two launches, cached partial observation, later CPU failure cleanup and budget rejection |
 
-## Active dense-algebra coverage
+## Algebra and scientific support
 
-These additions are under integrated qualification. The archived checkpoint in
-[progress](PROGRESS.md#active-completion-round) identifies its exact sources;
-focused consumer tests cover later additions. The required full inventory remains
-[unfinished](../../../docs/STAGED-MATH-COMPLETION.md).
+The [readiness record](READINESS.md) links exact source snapshots and qualification
+for this finite operation inventory. Support here is conditional on the stated
+domain, result format and backend. A request violating those contracts errors;
+a missing mathematical family is not inferred from an analogous operation.
 
 | Operation group | Domain and implemented forms | Evidence / limitations |
 | --- | --- | --- |
@@ -68,17 +68,44 @@ focused consumer tests cover later additions. The required full inventory remain
 | Dense CPU linear algebra (`algorithms`) | Real/complex f32/f64; reusable LU, QR, Cholesky, SVD, Hermitian eigen and Schur; square/triangular/positive-definite solves and least squares; vector and multiple-column RHSs; general complex eigenpairs from explicit embedding | `linear_algebra.rs`, `systems.rs`, `vector_systems.rs`, `factor_ownership.rs`; scaled residual/stationarity checks, finite factors, bounded iteration and pivot/rank diagnostics; empty/minimum-norm cases and consuming recovery; factor recipes accept late first-binding precision requirements; new/supplied/consuming factor results and solve updates; broader storage/layout, reconstruction/accuracy and performance qualification remains unfinished |
 | GPU-ready coherence | Existing GPU addition graphs plus selected writes and CPU arithmetic fallback/writeback | Real-device `gpu.rs` and archived source report; no new CUDA product/factorization kernel is claimed |
 
+## Additional scientific families
+
+| Family | Supported contract | Evidence and limits |
+| --- | --- | --- |
+| Indexed randomness (`algorithms`) | Stable method/seed/coordinate identity; native f32/f64 uniform and Box–Muller, exact integer target sampling; deferred Scalar/Tensor/Vector/Matrix uniform/normal/Bernoulli | `scientific_tools.rs`: exact PiP bits, independent initializations, finite/domain/empty checks, all supported Bernoulli types, authoritative Integer counter and checkpoint continuation; native affine uniform can round to its upper endpoint. CPU only. |
+| Stateful random initialization (`random-streams`) | Six explicit native methods; all twelve integer uniform ranges, real uniform/normal, all-type Bernoulli; deterministic versioned lane mapping and transactional stream filling | `random_streams.rs`: exact unchanged PiP streams across call shapes, full native integer ranges, invalid parameters and failure-preserving engines/output. Mathematical seeded recipes bind once and restart on independent initialization; native engine persistence is application-owned. CPU only. |
+| Categorical state and histograms | Independent label/count widths; exact local transfers and conserved population checks; late-bound mathematical category histogram with derived minimal count bound | `categorical.rs`, `scientific_tools.rs`: all twelve label/count widths, signed/progression category values, empty/out-of-domain diagnostics, consuming restoration, supplied and retained outputs. Native categorical IDs are explicit zero-based ordinals; mathematical category axes are one-based by default. |
+| Dynamic weighted selection | Exact generic Fenwick mass, set/transfer/select/exclusion; all twelve integer widths and maximum-range shared-ancestor updates | `scientific_tools.rs`: independent linear order oracle and transactional failures. Integer order statistics, no implicit RNG or worker pool; caller supplies represented count buffers. |
+| Cartesian topology and fields (`structures`, `formulations`) | Mathematical lattice labels, explicit periodicity, translations, coordinate spaces; scalar/vector/tensor-valued fields with exact leading topology axes and separate trailing component arguments | `scientific_tools.rs`, `formulations.rs`: checked/empty cardinality, topology failures, one authoritative tensor identity, copied owners, coupled ordered/simultaneous updates, checkpoint restoration, fixed precision. Topology/space metadata optional validated Serde; physical spacing/laws remain external. `formulations` does not require nalgebra. |
+| Neighbor graphs (`structures`) | Simple undirected ordered edges; native/deferred weights for all sixteen numeric representations; selected sums, weighted sums and field-only degree means; mathematical labels and native interop | `scientific_tools.rs`: independent ordered edge oracle, all widths/complex precisions, exact homogeneous prefix means, isolates/overflow, cache copies/casts, supplied and retained outputs. Integer means require explicit field conversion. Immutable mathematical CPU cache; no automatic thread pool. |
+| Nonperiodic spatial cells (`structures`) | Jointly bound f32/f64 position/bounds/width objects, sparse occupied-cell cache and deterministic candidate pairs; native reusable rebuild and mathematical pair observation | `spatial.rs`: unchanged PiP pair order plus independent all-near-pair coverage in ranks 1/2/3/12, invalid geometry/rebuild, empty positions, admission and callback count. Candidates need an explicit distance test; no periodic minimum-image claim. High-rank fallback is occupied-cell quadratic. CPU only. |
+| Coordinate maps and bases (`algorithms,structures`) | Late-bound maps and square candidate bases in all four field representations; source/target index roles, numerical rank by pivoted QR, reusable coordinate solves and linear combinations | `coordinates.rs`, `coordinates_endomorphism.rs`: independent coordinate equations, labels/endomorphisms, rank failures, precision changes, independent copies and consuming recovery. No inferred metric, units, orientation or frame identity. Immutable CPU factors. |
+| Real half-spectrum Fourier (`transforms`) | f32/f64 real-to-complex and explicit real inverse, named arbitrary tensor axis/batches, required normalization, independent/supplied/consuming results and cached immutable prepared plans | `fourier.rs`: direct O(N²) DFT oracle for odd/even/prime/composite lengths, both precisions/all normalizations, middle-axis batching, invalid Hermitian endpoints, transactional destinations and cache admission/release. CPU RustFFT 6.4.1; private attributed RealFFT packing source. Native destructive workspaces have explicit weaker failure preservation. No full complex transform or physical frequency grid. |
+| Batched matrix actions | All nine storage families as inputs; both batch/component axis orders, f32/f64; independent tensor results and fixed dense/sparse destinations | `batched_matrix_actions.rs`: independent batch-row-column oracle. New tensor free arguments do not inherit matrix-specific support by coincidental rank; input owners keep their formats. Ranked matrix products preserve their declared support or error. |
+
+The [legacy source map](../../../docs/STAGED-MATH-PIP-API-MAP.md) accounts for all
+195 public declarations/aliases: 119 implemented mappings and 76 explicit semantic
+dispositions. No pending/partial source-map row remains. This is a finite API
+mapping, not a proof over every numerical input or a universal performance claim.
+Zero-vector unit direction explicitly errors; the old zero sentinel is an
+application convention. Full sparse factorization, arbitrary complex Fourier,
+physical meshes/metrics and additional CUDA kernels are outside this declared
+inventory.
+
 The external consumer files live under `tests/staged-math-consumer/tests`.
 Qualification runs native, deferred-only, scalar CPU, tensor-definition and
 combined CPU feature configurations. Counts overlap between feature runs. Source
 and dependency checks reject upward imports in shared compiler support and ensure
 scalar-only execution does not require the tensor feature.
 
-CPU performance evidence covers scalar addition and contiguous prepared CPU
-addition chains. Mixed-mode measurements are recorded separately in
-[PERFORMANCE.md](PERFORMANCE.md). Full tensor-algebra destination/storage parity, broader structures/algorithms and downstream scientific cutover remain
-incomplete. Measured dense inner products and full diagonal products/actions have
-retained [performance evidence](PERFORMANCE.md); four medium-size comparisons
-against bare Vec loops still miss their strict diagnostic budget. Broader new
-algebra performance remains unqualified. Absence here means unimplemented/unqualified; it must
-not be inferred from a similar native operation or another compute backend.
+CPU performance and numerical qualification have separate scopes. Earlier
+[performance evidence](PERFORMANCE.md) covers scalar/container initialization,
+retained updates, dense products/factors and compact operations. Localized tiny
+call and medium-size diagnostic overhead remains visible there. The readiness
+record adds matched scientific-tool and complete downstream candidate evidence;
+it does not extend a measured result to unmeasured shapes/layouts.
+
+CUDA remains the qualified initialization/addition/ordered-summation subset
+listed above, with CPU placement for other operations in mixed mode. This capped
+continuation compiles CUDA support and tests CPU execution with it enabled; it
+runs no GPU device work. A CPU fallback is never counted as a GPU algorithm pass.

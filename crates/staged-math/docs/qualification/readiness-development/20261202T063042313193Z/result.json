@@ -1,0 +1,8 @@
+{
+  "command": [
+    "python3",
+    "tests/migration/staged_candidate.py"
+  ],
+  "exit_code": 1,
+  "seconds": 108.37223296999946
+}

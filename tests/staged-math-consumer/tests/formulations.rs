@@ -1,0 +1,247 @@
+#![cfg(all(feature = "formulations", feature = "cpu"))]
+//! Field topology is metadata; coupling, state, checkpointing and binding use the common engine.
+use staged_math::{
+    NewObject, WriteResultTo,
+    domain::Real,
+    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    formulation::Field,
+    initialization, input, real,
+    structure::{CartesianLattice, CoordinateSpace},
+    tensor::{Axis, Tensor},
+};
+fn topology() -> CartesianLattice {
+    CartesianLattice::periodic([Axis::with_integer_indices("site", -1..=1).unwrap()]).unwrap()
+}
+
+#[test]
+fn fields_and_tensor_views_share_identity_and_coupled_updates_restore_exactly() {
+    let context = ExecutionContext::cpu().unwrap();
+    let mut density =
+        Field::<Real>::from_initializer(topology(), initialization::constant(real!(2))).unwrap();
+    let mut velocity =
+        Field::<Real>::from_initializer(topology(), initialization::constant(real!(3))).unwrap();
+    let density_update = (&velocity.values().clone())
+        .write_result_to(&mut density)
+        .field_assignment()
+        .unwrap();
+    let velocity_update = (&density.values().clone())
+        .write_result_to(&mut velocity)
+        .field_assignment()
+        .unwrap();
+    let prepared = ObjectCollection::new()
+        .include(&density)
+        .include(&velocity)
+        .include(density.values())
+        .with_transition(
+            UpdatePlan::simultaneous()
+                .include(density_update)
+                .include(velocity_update),
+        )
+        .prepare(&context)
+        .unwrap();
+    assert_eq!(context.resident_bytes(), 0);
+    let mut first = prepared.initialize().unwrap();
+    let second = prepared.initialize().unwrap();
+    first.execute().unwrap();
+    assert_eq!(
+        first
+            .observe(&density)
+            .unwrap()
+            .native_values::<f32>()
+            .unwrap(),
+        [3.; 3]
+    );
+    assert_eq!(
+        first
+            .observe(&velocity)
+            .unwrap()
+            .native_values::<f32>()
+            .unwrap(),
+        [2.; 3]
+    );
+    assert_eq!(
+        second
+            .observe(&density)
+            .unwrap()
+            .native_values::<f32>()
+            .unwrap(),
+        [2.; 3]
+    );
+    let checkpoint = first
+        .checkpoint("coupled-fields:v1", input::ByteOrder::LittleEndian)
+        .unwrap();
+    let mut restored = prepared.restore(&checkpoint, "coupled-fields:v1").unwrap();
+    first.execute().unwrap();
+    restored.execute().unwrap();
+    assert_eq!(
+        first
+            .observe(&density)
+            .unwrap()
+            .native_values::<f32>()
+            .unwrap(),
+        restored
+            .observe(&density)
+            .unwrap()
+            .native_values::<f32>()
+            .unwrap()
+    );
+    let ready = density.initialize(&context).unwrap();
+    assert_eq!(ready.topology().site_count(), 3);
+    assert_eq!(
+        ready
+            .try_clone_as::<f64>()
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_values::<f64>()
+            .unwrap(),
+        [2.; 3]
+    );
+    let independent = (&density)
+        .write_result_to(NewObject)
+        .independent_copy()
+        .unwrap();
+    assert_eq!(
+        independent
+            .initialize(&context)
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_values::<f32>()
+            .unwrap(),
+        [2.; 3]
+    );
+}
+
+#[test]
+fn field_assignments_preserve_topology_and_failed_ready_destinations() {
+    let context = ExecutionContext::cpu().unwrap();
+    let mut field = Field::<Real>::from_initializer(topology(), initialization::constant(real!(7)))
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    let invalid = Tensor::from_initializer(
+        [Axis::with_length("other", 3).unwrap()],
+        input::native_values(vec![1f32; 3]),
+    )
+    .unwrap()
+    .initialize(&context)
+    .unwrap();
+    assert!(
+        (&invalid)
+            .write_result_to(&mut field)
+            .field_assignment()
+            .is_err()
+    );
+    assert_eq!(
+        field.observe().unwrap().native_values::<f32>().unwrap(),
+        [7.; 3]
+    );
+    let wrong = Tensor::from_initializer(
+        topology().axes().to_vec(),
+        input::native_values(vec![1f64; 3]),
+    )
+    .unwrap()
+    .initialize(&context)
+    .unwrap();
+    assert!(
+        (&wrong)
+            .write_result_to(&mut field)
+            .field_assignment()
+            .is_err()
+    );
+    assert_eq!(
+        field.observe().unwrap().native_values::<f32>().unwrap(),
+        [7.; 3]
+    );
+    assert!(
+        Field::from_tensor(
+            topology(),
+            &Tensor::<Real>::from_initializer(
+                [Axis::with_length("other", 3).unwrap()],
+                initialization::zeros()
+            )
+            .unwrap()
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn coordinate_spaces_keep_physical_component_labels_without_a_metric_assumption() {
+    let axis = Axis::with_labels("component", ["x", "y", "z"]).unwrap();
+    let space = CoordinateSpace::new(axis.clone());
+    assert_eq!(space.dimension(), 3);
+    let vector = space
+        .vector::<Real>(initialization::constant(real!(2)))
+        .unwrap();
+    assert_eq!(vector.component_axis(), &axis);
+}
+
+#[test]
+fn field_copy_has_independent_values_and_assignment_preserves_exact_topology_axes() {
+    let context = ExecutionContext::cpu().unwrap();
+    let definition = Field::<Real>::from_initializer(topology(), initialization::ones()).unwrap();
+    let first = definition.initialize(&context).unwrap();
+    let mut second = (&first)
+        .write_result_to(NewObject)
+        .independent_copy()
+        .unwrap();
+    let update = Tensor::<Real>::from_initializer(
+        topology().axes().to_vec(),
+        initialization::constant(real!(3)),
+    )
+    .unwrap()
+    .initialize(&context)
+    .unwrap();
+    (&update)
+        .write_result_to(&mut second)
+        .field_assignment()
+        .unwrap();
+    assert_eq!(
+        first.observe().unwrap().native_values::<f32>().unwrap(),
+        [1.; 3]
+    );
+    assert_eq!(
+        second.observe().unwrap().native_values::<f32>().unwrap(),
+        [3.; 3]
+    );
+    let renamed = Tensor::<Real>::from_initializer(
+        [topology().axes()[0].renamed("other").unwrap()],
+        initialization::zeros(),
+    )
+    .unwrap();
+    assert!(Field::from_tensor(topology(), &renamed).is_err());
+    let renamed = renamed.initialize(&context).unwrap();
+    assert!(
+        (&renamed)
+            .write_result_to(&mut second)
+            .field_assignment()
+            .is_err()
+    );
+    assert_eq!(
+        second.observe().unwrap().native_values::<f32>().unwrap(),
+        [3.; 3]
+    );
+}
+
+#[test]
+fn vector_fields_keep_component_arguments_separate_from_lattice_dimensions() {
+    let topology = topology();
+    let values = Tensor::<Real>::from_initializer(
+        [
+            topology.axes()[0].clone(),
+            Axis::with_labels("component", ["x", "y"]).unwrap(),
+        ],
+        initialization::ones(),
+    )
+    .unwrap();
+    let field = Field::from_tensor(topology, &values).unwrap();
+    assert_eq!(field.topology().axes().len(), 1);
+    assert_eq!(field.values().axes().len(), 2);
+    let ready = field.initialize(&ExecutionContext::cpu().unwrap()).unwrap();
+    assert_eq!(
+        ready.observe().unwrap().native_values::<f32>().unwrap(),
+        [1.; 6]
+    );
+}

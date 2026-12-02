@@ -14,13 +14,24 @@ tensor = ["deferred"]
 sparse = ["tensor"]
 serde = ["deferred", "dep:serde"]
 cpu = ["deferred", "staged-compute/cpu"]
-algorithms = ["tensor", "dep:nalgebra"]
+structures = ["tensor", "dep:num-traits", "dep:ahash"]
+algorithms = ["tensor", "dep:nalgebra", "dep:num-traits"]
+random-streams = ["algorithms", "dep:rand", "dep:rand_distr", "dep:rand_chacha", "dep:rand_pcg"]
+formulations = ["structures"]
+transforms = ["algorithms", "dep:rustfft"]
 cuda = ["cpu", "staged-compute/cuda", "dep:cubecl", "cubecl/cuda"]
 
 [dependencies]
 serde = { version = "=1.0.229", features = ["derive", "rc"], optional = true }
 staged-compute = { path = "../staged-compute", optional = true }
 nalgebra = { version = "=0.35.0", default-features = false, features = ["std"], optional = true }
+num-traits = { version = "=0.2.19", default-features = false, features = ["std"], optional = true }
+ahash = { version = "=0.8.15", optional = true }
+rustfft = { version = "=6.4.1", optional = true }
+rand = { version = "=0.10.4", optional = true }
+rand_distr = { version = "=0.6.0", optional = true }
+rand_chacha = { version = "=0.10.0", optional = true }
+rand_pcg = { version = "=0.10.3", optional = true }
 num-complex = { version = "0.4.6", default-features = false }
 cubecl = { version = "=0.11.4", default-features = false, features = ["std"], optional = true }
 

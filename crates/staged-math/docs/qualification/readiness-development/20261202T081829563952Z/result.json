@@ -1,0 +1,8 @@
+{
+  "command": [
+    "python3",
+    "/tmp/staged-independent-new.py"
+  ],
+  "exit_code": 0,
+  "seconds": 46.86560724499941
+}

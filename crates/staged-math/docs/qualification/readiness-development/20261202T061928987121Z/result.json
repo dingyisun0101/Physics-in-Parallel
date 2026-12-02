@@ -1,0 +1,9 @@
+{
+  "command": [
+    "python3",
+    "-c",
+    "import os,subprocess,sys; from pathlib import Path; root=Path.cwd(); projects=[(\"OmniFluid\",[]),(\"DSES-simulator\",[]),(\"fandong\",[\"-p\",\"fandong-core\"])]; statuses=[]; [(statuses.append(subprocess.run([\"cargo\",\"+1.97.0\",\"--config\",\"patch.crates-io.physics_in_parallel.path=\"+chr(34)+str(root)+chr(34),\"check\",\"--offline\",\"--tests\",\"-j1\"]+selection,cwd=root.parent/name).returncode)) for name,selection in projects]; sys.exit(any(statuses))"
+  ],
+  "exit_code": 1,
+  "seconds": 0.05683594699803507
+}

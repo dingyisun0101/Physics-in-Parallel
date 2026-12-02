@@ -204,6 +204,7 @@ pub(super) fn contraction_signature(
         axes,
         ProductPrimitive {
             native: crate::tensor::product_provider(),
+            preserve_matrix_structure: false,
             left: left_map,
             right: right_map,
             contracted,

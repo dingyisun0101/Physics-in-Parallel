@@ -29,48 +29,45 @@ The initial Phase 2 CPU/CUDA/mixed gate now has
 initialization/addition and ordered summation, independent representation and
 component placement, repeated launches, coherent selected observation and failure
 cleanup. Ordered GPU summation is serial and the placement model remains
-conservative; those limits are explicit. The next implementation priority is the
-Phase 3 ownership/conversion prerequisites followed by the complete Phase 4
-inventory, without implying completion of tensor or linear algebra operations.
+conservative; those limits are explicit. The lifecycle and finite algebra inventory are implemented; the current round
+finishes structures, scientific algorithms, fields and downstream qualification.
+The [readiness record](../crates/staged-math/docs/READINESS.md) states the exact
+consumer contract and required evidence. Universal GPU algebra is not implied.
 
 ## Documentation entry point
 
 The [current-API tutorial](../crates/staged-math/docs/TUTORIAL.md) consolidates
 scalar-only use, staged initialization, mathematical indexing, preparation,
 ownership, algebra, dense linear algebra, compressed observation/persistence and
-retained execution. Its generated [public index](../crates/staged-math/docs/PUBLIC-API.md)
+retained execution, randomness, exact categorical/weighted selection, topology,
+fields, graphs/spatial cells, coordinates/bases and Fourier workspaces. Its generated [public index](../crates/staged-math/docs/PUBLIC-API.md)
 and reviewed signature inventory detect public API drift, including generated
 overloads. Documentation completeness is distinct from remaining numerical,
 storage/layout/backend and downstream qualification. This plan remains the
 approved scope rather than a duplicate user manual.
 
-## Remaining work before physics
+## Readiness gates before physics
 
-The user has accepted roughly comparable performance as the passing gate;
-further optimization follows later. The native CPU addition comparison is an
-accepted foundation checkpoint. It does not establish coverage or performance
-for operations that have not been implemented. Existing benchmark evidence and
-historical budgets remain unchanged. Functional result destinations and reuse
-interfaces remain required even when performance tuning is deferred.
+The user accepted roughly comparable representative performance; optimization
+follows later. This round implements the declared lifecycle, finite algebra,
+structures, scientific algorithms and field contracts. The coverage ledger and
+[source map](STAGED-MATH-PIP-API-MAP.md) state exact support and intentional semantic
+changes. An aggregate report must pass for current runtime sources before
+readiness is claimed; implemented source alone is not qualification.
 
-The remaining sequence under the approved full-math scope is:
-
-| Order | Remaining deliverable |
+| Gate | Required evidence |
 | --- | --- |
-| 1 | Finish Phase 3 object lifecycle and input: executable ready writes, in-place/supplied-destination/consuming operations, independent copies and explicit casts, permutations/reindexing, initializer composition/extensions, encoded input and restoration. Preserve aliases, fixed bindings and failure ownership. |
-| 2 | Complete Phase 4 tensor/vector/matrix algebra: entrywise and scalar actions, broadcasting, transpose/Hermitian transpose, selected-axis reductions, vector products/norms, matrix and batched products, tensor product and contraction, and the required dense/sparse/strided forms. |
-| 3 | Complete Phase 4 linear algebra: reusable LU/QR/Cholesky, linear/triangular/positive-definite solves, least squares, eigenproblems and SVD, with declared real/complex precision and numerical diagnostics. |
-| 4 | Implement Phase 5 mathematical structures and downstream-required algorithms: spaces/bases/coordinates, lattices/meshes/graphs, indexed RNG/sampling, categorical/count operations, graph reductions, spatial kernels and required transforms. |
-| 5 | Complete Phase 6 formulations and integration: fields, coupled definitions, explicitly ordered/simultaneous retained updates, stable bindings and stochastic state, observation/checkpoint restoration and Workflow adapters. Physical laws remain with physics. |
-| 6 | Close the coverage and compatibility gate: map every required old PiP operation, qualify supported CPU/CUDA/mixed and representation/layout/destination combinations, and validate representative OmniFluid/DSES/fandong candidates against retained references. Present before/after code without claiming full physics migration. |
+| Public mathematical API | Native/deferred/ready/supplied/consuming forms, fixed bindings, explicit casts, views and persistence; complete tutorial and reviewed all-feature API inventory. |
+| Finite tensor and linear-algebra inventory | Checked scalar/tensor/vector/matrix operations, compact/sparse/strided inputs, batched actions, reusable factorizations and declared numerical failure semantics; exact support rather than universal GPU/factorization claims. |
+| Structures and scientific algorithms | Spaces/bases/maps, Cartesian topology/fields, all-width categorical/count tools, weighted selection, indexed/stateful random initialization, graph reductions, nonperiodic cells and real Fourier transforms. |
+| Integration and performance | Source-stable full CPU/feature/Workflow qualification, unchanged 19 frozen assets, representative predeclared measurements with every miss retained, and exact current OmniFluid/DSES/fandong candidates against stored references. |
+| Handoff | Reviewable downstream changes and [consumer boundaries](../crates/staged-math/docs/READINESS.md). No physical-law migration, release or main merge. |
 
-The coverage ledger remains the implementation authority. Structure, algorithm
-and formulation modules are still planned rather than implemented public layers.
-Operation groups require independent mathematical/failure checks and roughly
-comparable representative execution cost. Fine tuning, universal GPU coverage
-and the fastest algorithm for every shape are not new prerequisites. Required
-backend support must still execute and be qualified on that backend; an error
-for a valid required but missing operation is unfinished work.
+Meshes with physical metrics, sparse factorization providers, complete complex
+Fourier and new CUDA algebra are not silently included by a broad module name.
+Existing CUDA/mixed foundation evidence remains separate. This continuation
+compiles CUDA and tests CPU use with it enabled; actual GPU work is excluded
+because the user's 20% resource ceiling has no verified GPU limiter.
 
 ## Phase completion rules
 

@@ -86,12 +86,24 @@ pub(crate) enum StorageRule {
     Fixed(Storage),
     /// Preserve one receiver format independently of operand dtype equality.
     Input(usize),
+    /// Preserve general tensor storage; matrix-specific support does not describe new free arguments.
+    #[cfg(feature = "tensor")]
+    InputWithoutMatrixStructure(usize),
 }
 impl StorageRule {
     /// Resolves one operation after all source formats are fixed.
     pub(crate) fn resolve(self, inputs: &[Storage], output_order: usize) -> crate::Result<Storage> {
         let storage = match self {
             Self::Fixed(storage) => Ok(storage),
+            #[cfg(feature = "tensor")]
+            Self::InputWithoutMatrixStructure(index) => {
+                inputs.get(index).copied().ok_or_else(|| {
+                    crate::Error::new(
+                        crate::ErrorKind::Indices,
+                        "storage relationship names a missing operand",
+                    )
+                })
+            }
             Self::Input(index) => inputs.get(index).copied().ok_or_else(|| {
                 crate::Error::new(
                     crate::ErrorKind::Indices,
@@ -100,7 +112,10 @@ impl StorageRule {
             }),
         }?;
         #[cfg(feature = "tensor")]
-        if matches!(self, Self::Input(_)) && storage.is_packed() && output_order != 2 {
+        if storage.is_packed()
+            && (matches!(self, Self::Input(_)) && output_order != 2
+                || matches!(self, Self::InputWithoutMatrixStructure(_)))
+        {
             // A new scalar/vector/higher-order result has no matrix-specific support.
             // The source alias keeps its original owner's format and representation.
             return Ok(Storage::Dense);

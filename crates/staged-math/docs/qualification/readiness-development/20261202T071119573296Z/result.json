@@ -1,0 +1,9 @@
+{
+  "command": [
+    "python3",
+    "-c",
+    "import subprocess,sys; statuses=[]; commands=[[\"cargo\",\"+1.97.0\",\"fmt\",\"--all\"],[\"cargo\",\"+1.97.0\",\"fmt\",\"--all\",\"--manifest-path\",\"../DSES-simulator/Cargo.toml\"],[\"cargo\",\"+1.97.0\",\"fmt\",\"--all\",\"--manifest-path\",\"../OmniFluid/Cargo.toml\"],[\"cargo\",\"+1.97.0\",\"fmt\",\"--all\",\"--manifest-path\",\"../fandong/Cargo.toml\"]]; [statuses.append(subprocess.run(command).returncode) for command in commands]; sys.exit(any(statuses))"
+  ],
+  "exit_code": 0,
+  "seconds": 2.361854274000507
+}

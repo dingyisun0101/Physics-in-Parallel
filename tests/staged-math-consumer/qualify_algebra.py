@@ -96,7 +96,7 @@ def main():
         "tests/staged-consumer/src/workflow/math.rs", "tests/staged-consumer/src/workflow/unit.rs",
         "tests/staged-consumer/tests/workflow.rs", "tests/staged-consumer/src/bin/staged-workflow.rs",
     ])
-    for folder in ["crates/staged-compute", "crates/staged-math", "tests/staged-math-consumer"]:
+    for folder in ["crates/staged-compute", "crates/staged-math", "vendor/cubecl-cpu", "tests/staged-math-consumer"]:
         paths.extend(path for path in (ROOT / folder).rglob("*") if path.is_file()
                      and "qualification" not in path.parts and "__pycache__" not in path.parts
                      and not path.name.endswith(".gz"))
@@ -106,11 +106,13 @@ def main():
         for path in paths:
             archive.add(path, arcname=str(path.relative_to(ROOT)))
     cargo = ["cargo", "+1.97.0"]
+    cpu_features = "algorithms,structures,formulations,transforms,random-streams,serde,sparse,performance"
+    math_features = "algorithms,structures,formulations,transforms,random-streams,cpu,serde,sparse"
     suites = sorted((ROOT / "tests/staged-math-consumer/tests").glob("*.rs"))
     commands = [
         ("frozen-before", ["python3", "tests/migration/frozen.py", "--verify-only"], None),
         ("format", cargo + ["fmt", "-p", "staged-compute", "-p", "staged-math", "-p", "staged-math-consumer", "--check"], None),
-        ("clippy", cargo + ["clippy", "--offline", "-p", "staged-math-consumer", "--features", "algorithms,serde,sparse", "--all-targets", "--", "-D", "warnings"], None),
+        ("clippy", cargo + ["clippy", "--offline", "-p", "staged-math-consumer", "--features", cpu_features, "--all-targets", "--", "-D", "warnings"], None),
         ("inner-product-benchmark-clippy", cargo + ["clippy", "--offline", "-p", "staged-math-consumer", "--features", "native-crates,serde", "--example", "inner_product_performance", "--", "-D", "warnings"], None),
         ("packed-benchmark-clippy", cargo + ["clippy", "--offline", "-p", "staged-math-consumer", "--features", "performance,serde", "--example", "packed_performance", "--", "-D", "warnings"], None),
         ("compact-reduction-benchmark-clippy", cargo + ["clippy", "--offline", "-p", "staged-math-consumer", "--features", "native-crates,serde,algorithms", "--example", "compact_reduction_performance", "--", "-D", "warnings"], None),
@@ -123,21 +125,27 @@ def main():
         ("legacy-api-map", ["python3", "tests/migration/audit_math_surface.py"], None),
         ("public-docs", cargo + ["doc", "--offline", "-p", "staged-math", "--all-features", "--no-deps", "-j", "1"], None),
         ("public-api-documentation", ["python3", "tests/staged-math-consumer/audit_public_api.py"], None),
-        ("library-proofs", cargo + ["test", "--offline", "-p", "staged-math", "--features", "algorithms,cpu,serde,sparse", "--lib", "-j", "1"], "staged_math"),
+        ("library-proofs", cargo + ["test", "--offline", "-p", "staged-math", "--features", math_features, "--lib", "-j", "1"], "staged_math"),
         ("frozen", ["python3", "tests/migration/frozen.py", "--verify-only"], None),
     ]
+    for feature in ["structures", "formulations", "transforms", "random-streams", "structures,serde"]:
+        commands.append((feature.replace(",", "-") + "-definitions-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", feature, "--", "-D", "warnings"], None))
+    commands.append(("cuda-compile", cargo + ["clippy", "--offline", "-p", "staged-math", "--all-features", "--", "-D", "warnings"], None))
+    commands.append(("scientific-benchmark-clippy", cargo + ["clippy", "--offline", "-p", "staged-math-consumer", "--features", cpu_features, "--example", "scientific_tool_performance", "--", "-D", "warnings"], None))
     for path in suites:
-        command = cargo + ["test", "--offline", "-p", "staged-math-consumer", "--features", "algorithms,serde,sparse", "--test", path.stem, "-j", "1"]
+        command = cargo + ["test", "--offline", "-p", "staged-math-consumer", "--features", cpu_features, "--test", path.stem, "-j", "1"]
         commands.append((path.stem, command, path.stem))
     commands.append(("compact-reductions-without-sparse", cargo + ["test", "--offline", "-p", "staged-math-consumer", "--no-default-features", "--features", "cpu", "--test", "compact_reductions", "-j", "1"], "compact_reductions"))
     commands.append(("packed-without-sparse", cargo + ["test", "--offline", "-p", "staged-math-consumer", "--no-default-features", "--features", "cpu", "--test", "packed", "-j", "1"], "packed"))
     commands.append(("scalar-only-cpu", cargo + ["test", "--offline", "-p", "staged-math-consumer", "--no-default-features", "--features", "scalar-cpu", "--test", "scalar_deferred", "-j", "1"], "scalar_deferred"))
     commands.append(("scalar-only-sources", cargo + ["test", "--offline", "-p", "staged-math-consumer", "--no-default-features", "--features", "scalar-cpu", "--test", "scalar_sources", "-j", "1"], "scalar_sources"))
     commands.append(("serde-definitions-independent", cargo + ["clippy", "--offline", "-p", "staged-math", "--no-default-features", "--features", "serde", "--", "-D", "warnings"], None))
-    commands.append(("documentation", cargo + ["test", "--offline", "-p", "staged-math", "--features", "algorithms,cpu,serde,sparse", "--doc", "-j", "1"], None))
+    commands.append(("documentation", cargo + ["test", "--offline", "-p", "staged-math", "--features", math_features, "--doc", "-j", "1"], None))
     commands.append(("scalar-documentation", cargo + ["test", "--offline", "-p", "staged-math", "--no-default-features", "--doc", "-j", "1"], None))
     commands.append(("math-workflow-clippy", cargo + ["clippy", "--offline", "-p", "staged-consumer", "--features", "math-workflow", "--all-targets", "--", "-D", "warnings"], None))
     commands.append(("math-workflow", cargo + ["test", "--offline", "-p", "staged-consumer", "--features", "math-workflow", "--test", "workflow", "mathematical_definitions_run_in_workflow_with_fixed_precision_and_no_host_state_mirror", "-j", "1", "--", "--exact"], "workflow"))
+    for suite in ["categorical", "coordinates", "formulations", "fourier", "random_streams", "scientific_tools", "spatial"]:
+        commands.append((suite + "-cpu-with-cuda", cargo + ["test", "--offline", "-p", "staged-math-consumer", "--features", cpu_features + ",cuda", "--test", suite, "-j", "1"], suite))
     commands.append(("frozen-after", ["python3", "tests/migration/frozen.py", "--verify-only"], None))
     results, cleanup, incremental_cleanup = [], [], []
     free_before = shutil.disk_usage(ROOT).free
@@ -161,7 +169,7 @@ def main():
                   "source_unchanged_during_run": all(digest(ROOT / path) == sha for path, sha in hashes.items()),
                   "baseline_manifest_before": baseline_before,
                   "baseline_manifest_after": digest(ROOT / "tests/migration/baselines/manifest.json"),
-                  "scope": "CPU implemented algebra, ownership/restoration and application-owned Workflow adapter; not complete math, GPU, performance or scientific downstream qualification"}
+                  "scope": "finite declared scalar/tensor/matrix/linear-algebra, structures, random/sampling, Fourier and field API on CPU; independent layers, executable documentation, ownership/restoration and Workflow; CUDA compilation and CPU execution with CUDA enabled; performance/downstream comparisons separate; no GPU device execution or universal mathematical coverage"}
         (evidence / "report.json").write_text(json.dumps(report, indent=2) + "\n")
         if result.returncode:
             print(result.stdout, flush=True)

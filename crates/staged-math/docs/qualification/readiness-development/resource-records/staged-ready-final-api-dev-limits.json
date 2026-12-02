@@ -1,0 +1,46 @@
+{
+  "policy": "one active task job; at most 20% physical CPU/RAM; GPU performance excluded",
+  "command": [
+    "python3",
+    "/tmp/staged-readiness-check.py",
+    "cargo",
+    "+1.97.0",
+    "test",
+    "--offline",
+    "-p",
+    "staged-math-consumer",
+    "--features",
+    "algorithms,structures,formulations,random-streams,transforms,serde,sparse,performance",
+    "--test",
+    "categorical",
+    "--test",
+    "coordinates_endomorphism",
+    "--test",
+    "formulations",
+    "--test",
+    "fourier",
+    "--test",
+    "scientific_tools",
+    "-j1"
+  ],
+  "visible_cpu_count": 32,
+  "physical_memory_bytes": 32881115136,
+  "allowed_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "cpu_equivalents": 6,
+  "memory_limit_bytes": 6442450944,
+  "verified": {
+    "cpu.max": [
+      600000,
+      100000
+    ],
+    "memory.max": 6442450944,
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261202T081618693999Z.scope"
+  }
+}

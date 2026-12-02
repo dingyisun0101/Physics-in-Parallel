@@ -66,14 +66,23 @@ impl<D: crate::domain::NumericDomain> crate::ResultWriter<&Matrix<D>, crate::New
     }
     /// Contracts the left column indices with the right row indices in logical order.
     pub fn matrix_multiplication(self, right: &Matrix<D>) -> Result<Matrix<D>> {
-        use crate::WriteResultTo;
+        let (axes, mut operation) = super::algebra::contraction_signature(
+            self.source.axes(),
+            right.axes(),
+            [(self.source.column_axis().name(), right.row_axis().name())],
+            false,
+            [] as [(&str, &str); 0],
+        )?;
+        operation.preserve_matrix_structure = true;
         Ok(Matrix {
-            tensor: (&self.source.tensor)
-                .write_result_to(crate::NewObject)
-                .contraction(
-                    &right.tensor,
-                    [(self.source.column_axis().name(), right.row_axis().name())],
-                )?,
+            tensor: super::Tensor::from_definition(crate::object::ObjectDefinition::primitive(
+                axes.into(),
+                vec![
+                    crate::preparation::CapturedObject::new(self.source.tensor.definition.clone()),
+                    crate::preparation::CapturedObject::new(right.tensor.definition.clone()),
+                ],
+                operation,
+            )?),
         })
     }
     /// Applies a matrix to a vector with the same column/component index set.
@@ -109,6 +118,7 @@ impl<D: crate::domain::NumericDomain> crate::ResultWriter<&MatrixState<D>, crate
         }
         let operation = crate::preparation::ProductPrimitive {
             native: crate::tensor::product_provider(),
+            preserve_matrix_structure: true,
             left: vec![0, 2],
             right: vec![2, 1],
             contracted: vec![self.source.column_axis().len()],

@@ -1,0 +1,27 @@
+{
+  "policy": "one active task job; at most 20% physical CPU/RAM; GPU performance excluded",
+  "command": [
+    "python3",
+    "/tmp/staged-checkpoint-scientific.py"
+  ],
+  "visible_cpu_count": 32,
+  "physical_memory_bytes": 32881115136,
+  "allowed_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "cpu_equivalents": 6,
+  "memory_limit_bytes": 6442450944,
+  "verified": {
+    "cpu.max": [
+      600000,
+      100000
+    ],
+    "memory.max": 6442450944,
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261202T084531373903Z.scope"
+  }
+}

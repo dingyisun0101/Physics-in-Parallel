@@ -1,0 +1,202 @@
+#![cfg(all(feature = "algorithms", feature = "cpu"))]
+//! Histogram oracle counts mathematical category values without borrowing its implementation.
+use staged_math::{
+    NewObject, WriteResultTo,
+    domain::Integer,
+    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    initialization, input,
+    scalar::IntegerBounds,
+    tensor::{Axis, Tensor, Vector},
+};
+#[test]
+fn label_and_count_widths_are_independent_and_default_counts_are_minimal() {
+    let context = ExecutionContext::cpu().unwrap();
+    let sites = Axis::with_length("site", 6).unwrap();
+    let categories = Axis::with_length("category", 3).unwrap();
+    macro_rules! labels {($($native:ty),*)=>{$({
+        let field=Tensor::from_initializer([sites.clone()],input::native_values(vec![1 as $native,3 as $native,2 as $native,3 as $native,1 as $native,3 as $native])).unwrap();
+        let counts=(&field).write_result_to(NewObject).category_counts(categories.clone()).unwrap();
+        assert_eq!(counts.initialize(&context).unwrap().representation_name(),"u8");
+        let field=field.initialize(&context).unwrap();assert_eq!((&field).write_result_to(NewObject).category_counts(categories.clone()).unwrap().observe().unwrap().native_values::<u8>().unwrap(),[2,1,3]);
+    })*};}
+    labels!(
+        i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize
+    );
+    let field = Tensor::from_initializer(
+        [sites.clone()],
+        input::native_values(vec![1u128, 3, 2, 3, 1, 3]),
+    )
+    .unwrap();
+    macro_rules! counts {($($native:ty),*)=>{$({
+        let counts=(&field).write_result_to(NewObject).category_counts(categories.clone()).unwrap().with_representation::<$native>().unwrap().initialize(&context).unwrap();
+        assert_eq!(counts.observe().unwrap().native_values::<$native>().unwrap(),[2 as $native,1 as $native,3 as $native]);
+        let mut destination=Vector::<Integer>::from_initializer(categories.clone(),initialization::zeros()).unwrap().with_representation::<$native>().unwrap().initialize(&context).unwrap();
+        (&field.initialize(&context).unwrap()).write_result_to(&mut destination).category_counts(categories.clone()).unwrap();
+        assert_eq!(destination.observe().unwrap().native_values::<$native>().unwrap(),[2 as $native,1 as $native,3 as $native]);
+    })*};}
+    counts!(
+        i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize
+    );
+    let large = Tensor::<Integer>::from_initializer(
+        [Axis::with_length("site", 256).unwrap()],
+        initialization::constant(staged_math::integer!(1)),
+    )
+    .unwrap()
+    .with_integer_bounds(IntegerBounds::inclusive(1..=1).unwrap())
+    .unwrap();
+    assert_eq!(
+        (&large)
+            .write_result_to(NewObject)
+            .category_counts(categories)
+            .unwrap()
+            .initialize(&context)
+            .unwrap()
+            .representation_name(),
+        "u16"
+    );
+}
+#[test]
+fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_explicit() {
+    let context = ExecutionContext::cpu().unwrap();
+    let categories = Axis::with_index_progression("category", 2, -2, 3).unwrap();
+    let field = Tensor::from_initializer(
+        [Axis::with_integer_indices("site", -2..=1).unwrap()],
+        input::native_values(vec![-2i16, 2, 0, -2]),
+    )
+    .unwrap()
+    .initialize(&context)
+    .unwrap();
+    let counts = (&field)
+        .write_result_to(NewObject)
+        .category_counts(categories.clone())
+        .unwrap();
+    assert_eq!(
+        counts.observe().unwrap().native_values::<u8>().unwrap(),
+        [1, 1, 2]
+    );
+    let mut destination =
+        Vector::from_initializer(categories.clone(), input::native_values(vec![9u8; 3]))
+            .unwrap()
+            .initialize(&context)
+            .unwrap();
+    let invalid = Tensor::from_initializer(
+        [Axis::with_integer_indices("site", -4..=-4).unwrap()],
+        input::native_values(vec![1i16]),
+    )
+    .unwrap()
+    .initialize(&context)
+    .unwrap();
+    let error = (&invalid)
+        .write_result_to(&mut destination)
+        .category_counts(categories.clone())
+        .unwrap_err();
+    assert!(error.to_string().contains("Integer(-4)"));
+    assert_eq!(
+        destination
+            .observe()
+            .unwrap()
+            .native_values::<u8>()
+            .unwrap(),
+        [9; 3]
+    );
+    let failure = invalid
+        .write_result_to(NewObject)
+        .category_counts(categories.clone())
+        .err()
+        .unwrap();
+    let original = failure.into_source();
+    assert_eq!(
+        original.observe().unwrap().native_values::<i16>().unwrap(),
+        [1]
+    );
+    let empty = Tensor::<Integer>::from_initializer(
+        [Axis::with_length("site", 0).unwrap()],
+        initialization::zeros(),
+    )
+    .unwrap()
+    .with_integer_bounds(IntegerBounds::inclusive(0..=0).unwrap())
+    .unwrap();
+    assert_eq!(
+        (&empty)
+            .write_result_to(NewObject)
+            .category_counts(categories)
+            .unwrap()
+            .initialize(&context)
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_values::<u8>()
+            .unwrap(),
+        [0, 0, 0]
+    );
+    assert!(
+        (&empty)
+            .write_result_to(NewObject)
+            .category_counts(Axis::with_labels("category", ["a"]).unwrap())
+            .is_err()
+    );
+    let overflow = Tensor::from_initializer(
+        [Axis::with_length("site", 1).unwrap()],
+        input::native_values(vec![u128::MAX]),
+    )
+    .unwrap()
+    .initialize(&context)
+    .unwrap();
+    assert!(
+        (&overflow)
+            .write_result_to(NewObject)
+            .category_counts(Axis::with_length("category", 1).unwrap())
+            .is_err()
+    );
+    assert_eq!(
+        counts.component_axis().index_set(),
+        &staged_math::domain::IndexSet::ArithmeticProgression {
+            first: 2,
+            step: -2,
+            length: 3
+        }
+    );
+}
+#[test]
+fn retained_histograms_replay_without_widening_or_converting_the_label_object() {
+    let context = ExecutionContext::cpu().unwrap();
+    let field = Tensor::from_initializer(
+        [Axis::with_length("site", 4).unwrap()],
+        input::native_values(vec![1i16, 2, 2, 1]),
+    )
+    .unwrap();
+    let categories = Axis::with_length("category", 2).unwrap();
+    let mut counts =
+        Vector::<Integer>::from_initializer(categories.clone(), initialization::zeros())
+            .unwrap()
+            .with_integer_bounds(IntegerBounds::inclusive(0..=4).unwrap())
+            .unwrap();
+    let update = (&field)
+        .write_result_to(&mut counts)
+        .category_counts(categories)
+        .unwrap();
+    let prepared = ObjectCollection::new()
+        .include(&field)
+        .include(&counts)
+        .with_transition(UpdatePlan::ordered().include(update))
+        .prepare(&context)
+        .unwrap();
+    let mut state = prepared.initialize().unwrap();
+    state.execute().unwrap();
+    assert_eq!(
+        state
+            .observe(&counts)
+            .unwrap()
+            .native_values::<u8>()
+            .unwrap(),
+        [2, 2]
+    );
+    assert_eq!(
+        state
+            .observe(&field)
+            .unwrap()
+            .native_values::<i16>()
+            .unwrap(),
+        [1, 2, 2, 1]
+    );
+}

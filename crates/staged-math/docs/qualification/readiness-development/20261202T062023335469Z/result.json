@@ -1,0 +1,8 @@
+{
+  "command": [
+    "python3",
+    "/tmp/staged-check-downstream.py"
+  ],
+  "exit_code": 1,
+  "seconds": 57.81085329199777
+}

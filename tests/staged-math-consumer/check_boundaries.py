@@ -74,12 +74,27 @@ def main():
     algorithms = dependency_names("algorithms")
     assert "nalgebra" in algorithms and "staged-compute" in algorithms
     assert not {"cubecl", "cubecl-cpu", "rayon", "serde"} & set(algorithms), algorithms
+    structures = dependency_names("structures")
+    assert "ahash" in structures and "staged-compute" in structures
+    assert not {"cubecl", "cubecl-cpu", "rayon", "nalgebra", "serde", "rustfft", "rand"} & set(structures), structures
+    formulations = dependency_names("formulations")
+    assert set(formulations) == set(structures), formulations
+    transforms = dependency_names("transforms")
+    assert "rustfft" in transforms and "realfft" not in transforms
+    assert not {"cubecl", "cubecl-cpu", "rayon", "serde"} & set(transforms), transforms
+    streams = dependency_names("random-streams")
+    assert {"rand", "rand_distr", "rand_pcg", "rand_chacha"} <= set(streams)
+    assert not {"cubecl", "cubecl-cpu", "rayon", "serde"} & set(streams), streams
     encoded = dependency_names("serde")
     assert "serde" in encoded and "staged-compute" in encoded
     assert not {"cubecl", "cubecl-cpu", "rayon", "nalgebra"} & set(encoded), encoded
     print(json.dumps({"encoded_source_dependencies": encoded, "algorithm_definition_dependencies": algorithms, "scalar_dependencies": scalar,
                       "deferred_scalar_dependencies": deferred,
                       "tensor_definition_dependencies": tensor, "sparse_definition_dependencies": sparse,
+                      "structure_definition_dependencies": structures,
+                      "field_definition_dependencies": formulations,
+                      "transform_definition_dependencies": transforms,
+                      "stateful_stream_dependencies": streams,
                       "checked_layer_files": source_boundaries(),
                       "status": "pass"}, indent=2))
 

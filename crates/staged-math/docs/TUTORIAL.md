@@ -1,7 +1,7 @@
 # staged-math tutorial
 
-This guide teaches the currently exported API on the test branch. It does not
-claim that the planned math milestone is complete. Start with the scalar lesson;
+This guide teaches the exported API on the test branch. The [readiness record](READINESS.md)
+links the qualified scope and limits. Start with the scalar lesson;
 add only the layers your program needs. The [coverage ledger](COVERAGE.md) and
 [progress record](PROGRESS.md) distinguish implemented operations from remaining
 work and link the qualification evidence. The [public API index](PUBLIC-API.md)
@@ -45,7 +45,11 @@ Follow these rules:
 | `cpu` | CPU execution for enabled definitions | Tensor API or CUDA |
 | `sparse` | Indexed storage and compressed input; implies `tensor` | A new numerical dependency or worker pool |
 | `serde` | Serialization of encoded metadata/bytes and index/bound descriptors | Eager numerical decoding |
-| `algorithms` | Tensor API and the internal dense CPU linear-algebra provider | BLAS or a second worker pool |
+| `algorithms` | Linear algebra, indexed random recipes, categorical counts and weighted selection | BLAS or a second worker pool |
+| `structures` | Cartesian topology, coordinate spaces, graphs and nonperiodic cell indices | Dense linear algebra or a worker pool |
+| `formulations` | Fields with topology, sharing the ordinary tensor identity | Physics laws or scheduling policy |
+| `transforms` | Real half-spectrum Fourier transforms; internal RustFFT 6.4.1 | RealFFT dependency, BLAS or another pool |
+| `random-streams` | Native stateful streams and seeded initialization recipes | An implicit entropy source or worker pool |
 | `cuda` | CPU plus optional CUDA support for the qualified operation subset | GPU placement for every operation |
 
 For example, use `features = ["tensor", "cpu"]` for dense CPU containers, or
@@ -437,6 +441,14 @@ contract fixes ordered sums where specified; faster reassociation by an external
 crate is not automatically the same finite-precision algorithm. Current
 qualification and cost limits remain in [performance](PERFORMANCE.md).
 
+General tensor contractions introduce new free arguments. A compact input matrix
+keeps its storage; a new tensor result uses ordinary dense storage rather than
+assuming those new arguments have the input's matrix-specific support. Sparse
+inputs retain a sparse result by default. Ranked `matrix_multiplication` instead
+preserves the receiver's declared matrix support and errors if the result would
+violate it. Explicit result storage requirements or supplied destinations select
+the intended representation without rebinding an existing source.
+
 ## 8. Dense linear algebra and reusable factorizations
 
 Enable `algorithms` and `cpu`. Operands must use f32/f64 or the corresponding
@@ -620,7 +632,378 @@ is application-authored and must identify equations and owner order. The
 optional Serde, fixed-binding failures and external stochastic-state obligations.
 
 
-## 11. Reference and verification
+## 11. Random initialization and reproducible streams
+
+Enable `algorithms` for indexed randomness. `ResolvedRng::new(seed, method)`
+records an explicit identity; `from_entropy` is a separate fallible request.
+`RngMethod` names and `encode_seed` are stable interchange metadata. Use
+`ensure_supported` at an application boundary. `IndexedRng::new` rejects a
+stateful-only method rather than substituting another algorithm.
+
+A random initializer is a definition. It fills numbers only at initialization
+or retained execution, in the precision selected for its component:
+
+```rust
+# #[cfg(all(feature="algorithms",feature="cpu"))] {
+use staged_math::{real, algorithm::random::{domain, IndexedRng, IndexedNormal,
+    RandomCoordinates, ResolvedRng, RngMethod}, domain::Real,
+    execution::ExecutionContext, tensor::{Axis, Vector}};
+let random = IndexedRng::new(ResolvedRng::new(7182, RngMethod::IndexedSplitMix64))?;
+let velocity = Vector::<Real>::from_initializer(
+    Axis::with_labels("component", ["x", "y", "z"] )?,
+    IndexedNormal::new(random,
+        RandomCoordinates::new(0, domain("tutorial.initial_velocity.v1")),
+        real!(0), real!(0.25)),
+)?;
+let prepared = velocity.prepare(&ExecutionContext::cpu()?)?;
+let first = prepared.initialize()?;
+let replay = prepared.initialize()?;
+assert_eq!(first.observe()?.native_values::<f32>()?,
+           replay.observe()?.native_values::<f32>()?);
+# }
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+`IndexedUniform` accepts minimum and maximum Real definitions. It applies the
+native formula `minimum + (maximum - minimum) * unit`; the unit is in [0,1),
+but rounding of that affine expression can reach the maximum. An overflowing
+width or nonfinite result errors. `IndexedNormal` uses native Box–Muller with
+finite mean and nonnegative standard deviation. `IndexedBernoulli` accepts a
+Real probability in [0,1] and produces Boolean or numerical zero/one, including
+Complex zero/one. Probability component precision agrees with Real/Complex output;
+Integer/Boolean outcomes have an independent binding. Invalid distributions error
+even when the output has zero entries.
+
+`RandomCoordinates` records iteration, stream, first item and components per item.
+Flattened ordinal `j` selects item `first_item + j/components` and component
+`j%components`; this is explicit native stream metadata, distinct from mathematical
+axis labels. Preserve all coordinates, not only the seed. `with_components`
+rejects zero and item-coordinate overflow is checked. `with_iteration_counter`
+uses an ordinary authoritative `Scalar<Integer>` as the iteration coordinate.
+Include that counter in the retained collection and advance it explicitly;
+checkpoint restoration then resumes randomness without a hidden host mirror.
+Each supplied counter replaces the fixed `iteration` coordinate and must fit u64
+without a floating conversion.
+
+`RandomReal` is a sealed native f32/f64 capability for interoperability.
+`unit_as`, `standard_normal_as`, the explicit `unit_f32/f64` and normal methods,
+and `uniform_index` use indexed coordinates directly. Integer target sampling
+uses rejection, avoiding floating scaling. `domain(name)` is stable FNV-1a over
+the exact UTF-8 name; it is neither cryptographic nor collision-free. Applications
+own fully qualified purpose names and their reserved-domain registry.
+
+Enable `random-streams` for six explicitly selected stateful methods. The
+`seeded_uniform`, `seeded_normal`, `seeded_uniform_integer` and
+`seeded_bernoulli` recipes also defer filling and endpoint precision. Integer
+recipes require lifetime bounds or an explicit representation, as other Integer
+objects do. Every independent initialization starts a fresh stream from its
+recorded seed. Reinitializing a recipe is not continuation of a stateful stream.
+
+For an application that already owns represented slices:
+
+```rust
+# #[cfg(feature="random-streams")] {
+use staged_math::algorithm::random::{NativeDistribution, NativeRandomStream,
+    RandomStreamLayout, ResolvedRng, RngMethod};
+let mut stream = NativeRandomStream::<f32>::new(
+    ResolvedRng::new(39, RngMethod::Pcg64),
+    NativeDistribution::Normal { mean: 0., standard_deviation: 1. },
+    RandomStreamLayout::PipVersion1,
+)?;
+let mut samples = [0.; 8];
+stream.fill_slice(&mut samples)?;
+stream.fill_slice(&mut samples)?; // advances the same owned stream
+# }
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+`NativeDistribution` has explicitly represented parameters. Its Bernoulli
+probability uses rand's declared f64 ABI; the mathematical Bernoulli recipe above
+has a late-bound Real probability. `RandomSample` is the sealed supported sample
+registry. `set_distribution` validates without advancing lanes; `distribution`,
+`resolved_rng` and `layout` inspect metadata. `fill_slice` stages samples and
+clones lanes so failure preserves both output and stream; include that cost when
+benchmarking. `PipVersion1` uses 32 deterministic lanes, with chunking dependent
+on call length, independent of worker count. Preserve method, seed, distribution,
+layout version and the complete sequence of call shapes for replay. Native
+stateful streams are application-owned; collection checkpoints do not serialize
+their private engines. Retained mathematical stochastic programs should use an
+included indexed counter.
+
+## 12. Categorical state and exact weighted selection
+
+A categorical tensor contains Integer category **values**. `category_counts`
+requires an integer-labelled category axis and returns counts in that axis's
+order. Default category labels are one through K; an explicit progression can
+include negative labels or descend. Named display labels can be applied with
+explicit result reindexing. A value outside the declared category set reports
+its mathematical input coordinates. Empty fields produce zero counts; an empty
+category set rejects every nonempty field.
+
+```rust
+# #[cfg(all(feature="algorithms",feature="cpu"))] {
+use staged_math::{NewObject, WriteResultTo, input, execution::ExecutionContext,
+    tensor::{Axis, Tensor}};
+let categories = Tensor::from_initializer(
+    [Axis::with_integer_indices("site", -1..=2)?],
+    input::native_values(vec![1_i16, 3, 1, 2]),
+)?;
+let counts = (&categories).write_result_to(NewObject)
+    .category_counts(Axis::with_length("category", 3)?)?
+    .initialize(&ExecutionContext::cpu()?)?;
+assert_eq!(counts.representation_name(), "u8");
+assert_eq!(counts.observe()?.native_values::<u8>()?, [2, 1, 1]);
+# }
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+Label and count representations are independent. The count result derives the
+lifetime bound zero through population and binds once to its minimal width,
+unless a supplied destination or explicit first requirement chooses another
+sufficient width. Ready, deferred, supplied, consuming and retained histogram
+forms share this rule. In-place replacement of a label field with a histogram
+has a different role and is not an available operation.
+
+The native interoperability boundary uses zero-based category IDs:
+`label_counts<L,C>`, `validate_label_counts<L,C>` and `replace_label<L,C>` support
+all twelve native integer widths independently. `replace_label` validates the
+affected balances before changing either the label or counts. It assumes the
+caller established global histogram consistency once. `CountedLabels<L,C>`
+owns that invariant, exposes immutable `labels`/`counts`, checks `replace(site,
+label)`, and returns buffers with `into_parts`. `from_labels` fixes native types
+immediately; `new` is the usize interoperability convenience. Explicit
+`try_clone_as` and `try_into_representation` check the entire conserved population
+and category domain, not only today's nonzero counts. Failure returns the owner.
+`LabelError` distinguishes category, site, overflow, underflow and mismatch.
+
+`DynamicWeightedIndex<C>` is an exact Fenwick order-statistic index. The type is
+selected once from native nonnegative counts; it never converts through Real.
+`select(order)` addresses zero-based cumulative mass, not an item label.
+`select_excluding(order, excluded)` removes an item's entire mass from that
+sampling domain. Both return `None` for an invalid order. `len`, `is_empty`,
+`total`, `weights` and `weight` inspect state; `set_weight` and `transfer_weight`
+validate all affected counts before publication. Transfers avoid transient
+shared-ancestor overflow, including a valid total at the representation maximum.
+The application supplies randomness explicitly, commonly `IndexedRng::uniform_index`;
+this structure does not own a stream, model or worker pool.
+
+## 13. Topologies, fields and neighborhood structures
+
+Enable `structures` for topology and spatial definitions. `CartesianLattice`
+stores mathematical axes and a periodicity flag for each axis, with checked site
+cardinality. `new` supplies explicit flags; `periodic` marks every declared
+lattice axis periodic. `axes`, `site_count` and `periodic_axes` inspect metadata.
+`mathematical_indices(native_ordinal)` and `native_ordinal(indices)` explicitly
+cross the native layout boundary. `translated_indices` applies signed ordinal
+steps in declared axis order: periodic axes wrap, a nonperiodic exit returns
+`None`, and an invalid starting coordinate errors. Spacing, metric and physical
+boundary laws are not inferred. `field(recipe)` returns an ordinary Tensor
+definition on the lattice. Optional Serde validates topology on decoding.
+
+Enable `formulations` for `Field`: topology plus the same authoritative Tensor
+identity, with no second numerical store:
+
+```rust
+# #[cfg(all(feature="formulations",feature="cpu"))] {
+use staged_math::{real, domain::Real, formulation::Field, initialization,
+    structure::CartesianLattice, tensor::Axis, execution::ExecutionContext};
+let lattice = CartesianLattice::periodic([
+    Axis::with_integer_indices("site", -2..=2)?,
+])?;
+let density = Field::<Real>::from_initializer(lattice,
+    initialization::constant(real!(1.25)))?;
+let prepared = density.prepare(&ExecutionContext::cpu()?)?;
+let state = prepared.initialize()?;
+assert_eq!(state.observe()?.native_values::<f32>()?, [1.25; 5]);
+# }
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+`Field::from_tensor` requires exact leading topology axes; extra trailing axes
+explicitly describe vector/tensor value components. Periodicity applies only to
+the topology axes. `values()` borrows the ordinary definition/state and
+`topology()` borrows metadata. Include a Field and its Tensor view in a collection:
+they retain one identity, one binding and one checkpoint owner. `field_assignment`
+requires identical complete value axes and fixed representation; a rename or
+reshape must be explicit before assignment. `with_representation` and Integer
+`with_integer_bounds` apply before preparation. Borrowed `independent_copy`
+creates a separate definition/owner. Ready `try_clone_as` and consuming
+`try_into_representation` retain topology and return the original owner on error.
+No field constructor chooses an evolution equation or scheduling policy.
+
+`NeighborGraph<D>` describes a simple undirected topology, ordered edges and
+late-bound edge weights. `from_initializer` accepts the node axis's mathematical
+labels. `from_ordinal_initializer` explicitly accepts native ordinals. The weight
+recipe uses a one-based `edge` axis; loops, duplicates and invalid endpoints error.
+`node_axis`, `edge_count`, preparation and binding reports inspect the definition.
+Initialization compiles an immutable CPU cache; the ready state reports fixed
+representation, exposes independent `weight_values`, and can explicitly copy or
+convert into another owner. `try_clone_native<R>` requests an independently
+represented native graph; it never borrows a mutable cache.
+
+The result writer exposes three operations, with new, supplied, consuming and
+retained forms where the result role permits them:
+
+- `selected_neighborhood_summation`: sum incident weights whose neighbor is
+  selected by a Boolean field.
+- `weighted_neighborhood_summation`: sum incident weight times the neighbor's
+  numerical value, in supplied edge order.
+- `selected_neighborhood_mean`: divide the selected-weight sum by **total degree**,
+  including unselected neighbors. Isolates yield zero. This requires a field
+  domain; Integer graphs require an explicit numerical conversion first.
+
+Integer sums check intermediate range, and real/complex results must be finite.
+A construction-time proof can remove repeated safe checks. Equal weights may use
+cached prefixes computed by the same ordered additions; they are not replaced
+by an algebraically reassociated product. `NativeNeighborGraph<W>` is the
+caller-owned native counterpart, with explicit ordinal topology, immutable edge
+and neighborhood inspection, reusable `*_into` buffers, and explicit conversion.
+Its constructor selects W immediately because the supplied weights already have
+an ABI. `GraphWeight` is the sealed native numeric capability. Native execution
+creates no worker pool; failures preserve numerical output buffers.
+
+`SpatialIndex` binds positions, minimum/maximum component vectors and cell width
+jointly. Positions have axes `[point, component]`; bounds have the matching
+ordered component index set and width is a Scalar<Real>. Preparing fills nothing;
+initialization evaluates each input once, builds a CPU cache under admission,
+and retains one authoritative input collection. `point_axis`, `component_axis`,
+`representation_name`, `observe_positions` and `observe_candidate_pairs` expose
+mathematical labels. Precision conflicts error. Borrowed `independent_copy` needs no new dtype choice.
+Explicit copies into another
+precision rebuild the spatial cache and do not rerun initialization callbacks.
+
+Spatial candidates are unordered distinct point pairs in deterministic traversal
+order. The cell search is nonperiodic, clips cell membership for outside points,
+keeps original positions, and does **not** distance-filter candidates. Apply your
+metric/cutoff explicitly; coordinate wrapping alone does not implement a periodic
+minimum-image search. The mathematical ready index is immutable, so its positions
+cannot silently become stale. `NativeSpatialIndex<R>` supports caller-owned
+`rebuild`, `clear`, geometry/cell inspection, callback traversal and collecting
+native-ordinal pairs. Rebuild after native positions change. Invalid geometry,
+shape, capacity or nonfinite coordinates return `SpatialIndexError`; invalid
+rebuild input leaves existing buckets intact. `SpatialReal` supports f32/f64.
+Neither structure implies a force law or contact model.
+
+## 14. Coordinate maps and numerical bases
+
+Enable both `algorithms` and `structures`. `CoordinateSpace` is an ordered
+component axis: `new`, `coordinate_axis`, `dimension` and `vector(recipe)` need
+no numeric representation. Axis names are local tensor argument roles. Ordered
+labels identify components; names alone do not establish physical frame identity,
+orientation, units or a metric. Applications own those scientific meanings.
+
+`CoordinateMap::new(source, target, coefficients)` declares a linear map:
+coefficient **rows are target**, columns are source. The ordered index sets must
+match those roles. An endomorphism may use the same space on both sides while
+its matrix uses distinct local row/column names. `source_space`, `target_space`
+and `coefficients` borrow metadata/ordinary matrices. Preparing and initializing
+use the existing Matrix compiler. `coordinate_transformation` accepts a compatible
+Vector and returns target coordinates; the result writer makes borrowing,
+consumption or a supplied vector explicit.
+
+```rust
+# #[cfg(all(feature="algorithms",feature="structures",feature="cpu"))] {
+use staged_math::{NewObject, WriteResultTo, domain::Real, initialization,
+    algorithm::coordinates::{CoordinateMap, Basis}, structure::CoordinateSpace,
+    tensor::{Axis, Matrix}, execution::ExecutionContext};
+let space = CoordinateSpace::new(Axis::with_labels("coordinate", ["x", "y"])?);
+let identity = Matrix::<Real>::from_initializer(
+    space.coordinate_axis().renamed("target")?,
+    space.coordinate_axis().renamed("source")?, initialization::identity_matrix())?;
+let map = CoordinateMap::new(space.clone(), space.clone(), &identity)?;
+let context = ExecutionContext::cpu()?;
+let basis = Basis::from_coordinate_map(&map)?.initialize(&context)?;
+let ambient = space.vector::<Real>(initialization::ones())?
+    .initialize(&context)?;
+let coordinates = (&basis).write_result_to(NewObject).coordinates_in_basis(&ambient)?;
+assert_eq!(coordinates.observe()?.native_values::<f32>()?, [1., 1.]);
+# }
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+A `Basis` is initially a **candidate** square generating family. Equal dimension
+is checked before filling; initialization checks numerical full rank with
+pivoted QR's precision- and scale-aware threshold and retains that factorization.
+`generating_map` borrows vectors, and ready `diagnostics` reports algorithm,
+precision and rank. `coordinates_in_basis` uses the reusable least-squares
+solver; `linear_combination` maps coefficients to an ambient vector. Deferred
+linear combinations also validate independence before publication. All four
+real/complex field representations work; Integer requires an explicit field
+domain conversion. A nearly dependent family can error in f32 and succeed in
+f64. `with_representation` requests that choice before first binding.
+
+Map/basis borrowed copies are independent; ready conversions preserve coordinate
+metadata and revalidate rank in the target precision. Failed consuming operations
+return the source owner. A basis or map does not expose mutable coefficients
+that could invalidate cached factors. To change coefficients, define a new map
+and basis explicitly. The supplied Vector destination retains its axes and
+binding, and numerical validation precedes publication.
+
+## 15. Explicit Fourier transforms
+
+Enable `transforms` and an execution backend. Real-to-complex DFTs operate along
+one named tensor axis and replace it with a declared half-spectrum axis of
+length floor(N/2)+1. The explicit inverse sample axis determines N, removing the
+odd/even ambiguity. Sample **ordinal order** determines DFT phase; mathematical
+labels do not imply timestep, physical origin or frequency units.
+
+```rust
+# #[cfg(all(feature="transforms",feature="cpu"))] {
+use staged_math::{NewObject, WriteResultTo, domain::{Real, Complex}, input,
+    algorithm::fourier::FourierNormalization, tensor::{Axis, Tensor},
+    execution::ExecutionContext};
+let signal = Tensor::from_initializer([Axis::with_length("sample", 4)?],
+    input::native_values(vec![1_f32, 2., 3., 4.]))?;
+let spectrum = (&signal).write_result_to(NewObject.codomain::<Complex>())
+    .discrete_fourier_transform("sample", Axis::with_length("frequency", 3)?,
+        FourierNormalization::Inverse)?;
+let restored = (&spectrum).write_result_to(NewObject.codomain::<Real>())
+    .inverse_discrete_fourier_transform("frequency", Axis::with_length("sample", 4)?,
+        FourierNormalization::Inverse)?
+    .initialize(&ExecutionContext::cpu()?)?;
+assert_eq!(restored.observe()?.native_values::<f32>()?, [1., 2., 3., 4.]);
+# }
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+`FourierNormalization` is required on every transform: `Unnormalized` scales
+neither direction, so a round trip multiplies by N; `Inverse` scales only the
+inverse by 1/N; `Unitary` scales both by 1/sqrt(N). Source and result component
+widths agree; the Real/Complex domain change is explicit. Supplied destinations
+express their domain through their type. Consuming transforms return the complete
+source owner if a check fails. No in-place domain rebinding is available.
+
+DFTs batch over every other axis, including a transformed middle axis, preserve
+those argument labels, and check finite input/output. Real inverse DC and even-N
+Nyquist entries must have exactly zero imaginary component; invalid spectra
+error rather than silently discard imaginary information. Empty signal axes
+error. CPU dense/sparse/regular input follows the same logical order; a requested
+output format must represent the complete result. Other operations are not
+implied: this API does not currently provide a full complex-to-complex transform,
+physical frequency grid, window selection or periodic physical model.
+
+Prepared mathematical transforms cache immutable native plans after the first
+initialization under compute admission. Repeated launches or retained execution
+reuse those plans but have independent scratch/results. Preparing alone fills
+nothing. A one-shot ready call may create a plan; measure it separately from a
+reused plan. No RustFFT or CubeCL handle escapes the public API.
+
+`NativeRealFourierPlan<R>` is the explicit native interoperability option when
+the application already owns reusable f32/f64 workspaces. `new(N)` fixes one
+precision and positive length. Inspect `signal_length`, `spectrum_length`,
+`forward_scratch_length`, `inverse_scratch_length`; obtain independent buffers
+with `zeroed_signal`, `zeroed_spectrum`, `forward_scratch` and `inverse_scratch`.
+Choose `real_to_complex_workspace` or `complex_to_real_workspace` to grant mutable
+access to all three supplied slices, then call the correspondingly named DFT
+method with explicit normalization. Shape, finite-input and Hermitian checks run
+before writes. These **destructive native workspaces** may be overwritten after
+an arithmetic/output failure; mathematical supplied destinations instead stage
+and validate before publication. Plan clones share only immutable plan data.
+`FourierReal` is the sealed f32/f64 native bound. No FFT operation creates a
+worker pool; RustFFT is an optional internal implementation dependency.
+
+
+## 16. Reference and verification
 
 The [public API index](PUBLIC-API.md) links every exported item and groups every
 own numerical method by this tutorial's lessons. The index is generated from

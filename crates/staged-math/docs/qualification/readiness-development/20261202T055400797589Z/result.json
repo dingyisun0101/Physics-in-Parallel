@@ -1,0 +1,15 @@
+{
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "check",
+    "--offline",
+    "-p",
+    "staged-math",
+    "--features",
+    "algorithms,structures,cpu,serde,sparse",
+    "-j1"
+  ],
+  "exit_code": 0,
+  "seconds": 2.420642441997188
+}

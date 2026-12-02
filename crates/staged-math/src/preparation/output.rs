@@ -101,3 +101,21 @@ impl<R: Copy> OutputEntries<R> for Vec<R> {
         Ok(())
     }
 }
+
+/// Publishes a statically typed mathematical producer into its declared storage.
+/// Storage dispatch stays outside the element loop; every callback is monomorphized.
+#[cfg(any(feature = "algorithms", feature = "structures"))]
+pub(crate) fn produce_values<R: super::element::Element>(
+    context: &staged_compute::KernelContext<'_>,
+    storage: crate::object::Storage,
+    axes: &[crate::domain::Axis],
+    mut value: impl FnMut(usize) -> staged_compute::Result<R>,
+) -> staged_compute::Result<super::runtime::ResidentStorage> {
+    let length = crate::domain::validate_axes(axes).map_err(super::general::failure)?;
+    produce_native!(R, context, storage, axes, |values| {
+        for ordinal in 0..length {
+            values.push_checked(value(ordinal)?)?;
+        }
+        Ok(())
+    })
+}

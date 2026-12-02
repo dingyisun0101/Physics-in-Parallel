@@ -106,7 +106,17 @@ def chapter(page):
     if prefix == 'input':
         return '9. Observation, sparse traversal and persistence'
     if prefix == 'algorithm':
+        if page.startswith('algorithm/random/'):
+            return '11. Random initialization and reproducible streams'
+        if page.startswith(('algorithm/categorical/', 'algorithm/sampling/')):
+            return '12. Categorical state and exact weighted selection'
+        if page.startswith('algorithm/coordinates/'):
+            return '14. Coordinate maps and numerical bases'
+        if page.startswith('algorithm/fourier/'):
+            return '15. Explicit Fourier transforms'
         return '8. Dense linear algebra and reusable factorizations'
+    if prefix in ['structure', 'formulation']:
+        return '13. Topologies, fields and neighborhood structures'
     if prefix == 'tensor':
         return '9. Observation, sparse traversal and persistence' if item.endswith('Observation') or item == 'StoredEntry' else '4. Mathematical indices and borrowed views'
     if prefix == 'execution':

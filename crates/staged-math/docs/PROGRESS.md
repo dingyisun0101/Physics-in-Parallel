@@ -1,9 +1,26 @@
 # Implementation progress
 
-This is an incremental implementation checkpoint on the authorized test branch,
-not completion of the [full plan](../../../docs/STAGED-MATH-IMPLEMENTATION.md).
+Work stays on the authorized test branch. The [readiness record](READINESS.md)
+separates the current finite consumer contract and its required aggregate gates
+from historical checkpoints. No publication or physics migration is implied.
 
-## Active completion round
+## Scientific-tool and documentation completion round
+
+The declared CPU implementation now includes exact generic categorical/weighted
+tools, native/indexed random initialization, graph/cache reductions, nonperiodic
+spatial cells, coordinate maps/bases, Fourier transforms and topology-bearing
+fields. The tutorial covers every public family and its reviewed all-feature
+inventory. New feature checks keep fields independent of dense linear algebra.
+The source map accounts for 195 legacy declarations/aliases (119 mapped and
+76 explicit semantic dispositions), with no pending/partial mapping.
+
+Final qualification, matched primitive measurements and all three current
+scientific candidates must pass together in the aggregate report described by
+[READINESS.md](READINESS.md). Focused development failures and successful checks
+remain archived under `qualification/readiness-development`; they are not a
+replacement for a source-stable full run. All frozen expectations are unchanged.
+
+## Earlier compact-reduction checkpoint
 
 The compact-reduction checkpoint passes [344 test/documentation cases across
 70 commands](qualification/algebra/20261202T041213399872Z/report.json), including
@@ -542,7 +559,7 @@ enabling its CPU/GPU backend. Common support is private to the crate; tensor/sca
 compiler machinery through narrow interfaces. Tensor-specific ownership remains
 limited to the tensor module.
 
-## Remaining work
+## Historical foundation scope
 
 The continuing task now runs heavy jobs sequentially within the user's
 [20% resource ceiling](../../../docs/STAGED-MATH-RESOURCE-BUDGET.md). The wrapper
@@ -589,16 +606,15 @@ ratios range from 0.798 to 1.008. A tiny collection still takes about 0.462 µs,
 roughly 11× the direct PiP/native-field reference. The dense and ranked-container
 corpora are rerun when shared binding/runtime changes; earlier evidence is kept.
 
-The API proof set covers implemented interfaces, not every method in the target
-draft. Complete the remaining numerical/performance inventory and broader
-reductions. The initial CPU/CUDA/mixed vertical slice is recorded separately in
+At the foundation checkpoint the proof set covered only the implemented vertical
+slice. Later algebra and scientific-tool gates are recorded above. The initial CPU/CUDA/mixed vertical slice is recorded separately in
 [GPU support](GPU.md); its conservative placement model remains to be tuned.
 Per-object binding additionally supports explicit conversion and real/complex
 component-width constraints in the active completion round.
 
 The historical foundation below predates ready writes and conversions. Retained
-update checkpoint/restore integration, full destination/storage coverage, self-describing
-persistence, structures, scientific algorithms, formulations and downstream
-migrations remain work. See the active-round inventory above for actual new
+update checkpoint/restore, broad destination/storage coverage, persistence,
+structures, scientific algorithms, fields and downstream candidates were not yet
+implemented at that historical checkpoint. See the active-round inventory above for actual new
 operations. No complete algebra coverage, universal performance parity or
 downstream qualification is claimed.

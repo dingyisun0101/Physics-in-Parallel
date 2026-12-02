@@ -88,7 +88,7 @@ pub struct ReadyTensorViewMut<'a, D: Domain> {
 
 impl<D: Domain> TensorState<D> {
     /// Borrows immutable kernel metadata without exposing mutable storage or frontend fields.
-    #[cfg(feature = "algorithms")]
+    #[cfg(any(feature = "algorithms", feature = "structures"))]
     pub(crate) fn bound_metadata(&self) -> &ObjectMetadata {
         &self.metadata
     }

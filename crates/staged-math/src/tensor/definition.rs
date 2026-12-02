@@ -803,10 +803,7 @@ impl<D: Domain> From<TensorUpdate<D>> for crate::execution::Update {
 
 impl<D: Domain> TensorUpdate<D> {
     /// Validates a shared update protocol while keeping construction fields inside the tensor layer.
-    pub(in crate::tensor) fn from_assignment(
-        destination: &Tensor<D>,
-        values: Tensor<D>,
-    ) -> Result<Self> {
+    pub(crate) fn from_assignment(destination: &Tensor<D>, values: Tensor<D>) -> Result<Self> {
         crate::domain::compatible_axes(destination.axes(), values.axes())?;
         Ok(Self {
             destination: destination.clone(),

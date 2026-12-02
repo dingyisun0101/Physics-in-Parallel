@@ -82,6 +82,18 @@ pub struct ObjectCollectionState {
     bindings: Arc<CollectionBindings>,
 }
 impl ObjectCollectionState {
+    /// Moves a composite's authoritative owner without exposing mutable root aliases.
+    #[cfg(feature = "structures")]
+    pub(crate) fn into_selected_roots(
+        self,
+        selectors: &[(usize, crate::preparation::ObjectRequirements)],
+    ) -> Result<(staged_compute::Instance<ResidentObjects>, Vec<usize>)> {
+        let slots = selectors
+            .iter()
+            .map(|&(key, requirements)| self.bindings.slot(key, requirements))
+            .collect::<Result<Vec<_>>>()?;
+        Ok((self.instance, slots))
+    }
     /// Borrows fixed per-object bindings without numerical observation.
     pub fn binding_report(&self) -> &super::BindingReport {
         &self.bindings.report

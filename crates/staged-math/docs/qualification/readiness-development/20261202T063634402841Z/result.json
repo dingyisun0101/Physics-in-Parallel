@@ -1,0 +1,10 @@
+{
+  "command": [
+    "python3",
+    "tests/migration/staged_candidate.py",
+    "--resume",
+    "20261202T063355271468Z"
+  ],
+  "exit_code": 0,
+  "seconds": 266.8262984799985
+}

@@ -13,10 +13,16 @@ use std::sync::Arc;
 pub(crate) enum BindingRelation {
     /// Every operand and the result have one unchanged representation.
     SameRepresentation,
+    /// Result matches one selected operand; other data inputs keep independent domains.
+    #[cfg(feature = "structures")]
+    InputRepresentation(usize),
     /// Result uses the real/complex component width of the indicated operand.
     ComponentWidth(usize),
     /// Every operand and result share component precision while retaining their mathematical domains.
     ComponentWidths,
+    /// Equates Real/Complex component widths only for a parameter prefix, excluding counters.
+    #[cfg(feature = "algorithms")]
+    ComponentWidthsPrefix(usize),
     /// An explicit conversion or independent mathematical result has its own binding.
     Independent,
 }

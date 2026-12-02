@@ -1,0 +1,17 @@
+{
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "check",
+    "--offline",
+    "-p",
+    "staged-math-consumer",
+    "--features",
+    "algorithms,structures,transforms,serde,sparse,performance",
+    "--test",
+    "scientific_tools",
+    "-j1"
+  ],
+  "exit_code": 101,
+  "seconds": 21.532275084999128
+}

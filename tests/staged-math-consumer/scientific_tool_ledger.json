@@ -1,0 +1,15 @@
+{
+  "scope": "Matched CPU native interoperability used by downstream models: warm neighborhood means, indexed normal samples and reusable spatial rebuilds; no historical producer build",
+  "entries": [16, 4096, 65536],
+  "representations": ["f32", "f64"],
+  "operations": ["homogeneous_neighborhood_mean", "heterogeneous_neighborhood_mean", "indexed_normal", "spatial_rebuild"],
+  "variants": ["pip", "staged"],
+  "gate_references": ["pip"],
+  "trials": 9,
+  "sample_target_ns": 50000000,
+  "maximum_iterations": 1000000,
+  "budget": {"relative": 1.25, "absolute_ns": 1000},
+  "acceptance": "Declared before running: staged median <= 1.25 * matched current PiP median + 1000 ns. Preserve every raw sample and miss. One timed CPU, unchanged finite checks, whole native calls, identical inputs and output allocation policy.",
+  "correctness": "Validate graph means and indexed sample bits exactly against unchanged current PiP; spatial candidate order exact. Independent correctness oracles are in scientific_tools.rs and spatial.rs.",
+  "excluded": "Construction/preparation, deferred admission, stateful RNG filling, Fourier, multiworker speed and GPU; model-level frozen payloads and historical timings have separate evidence."
+}

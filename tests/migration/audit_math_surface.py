@@ -56,13 +56,13 @@ group("try_cast cast try_clone_as try_cast_to cast_to", "semantic", "try_into_re
 group("trace", "semantic", "trace", "ranked_destinations.rs", "The new trace requires matching square index sets; old rectangular diagonal summation is expressible explicitly.")
 group("max_abs_real", "semantic", "maximum_absolute_magnitude with Real result", "filling_and_metrics.rs", "The maximum of an empty set errors; the old method returned zero.")
 group("mul_vector_into", "mapped", "matrix_vector_multiplication with a supplied Vector destination", "ranked_destinations.rs")
-group("mul_vectors_into", "partial", "Tensor contraction over the component axis, with explicit free-axis permutation", "algebra.rs", "Batched contraction exists; the complete batch-layout/destination/performance qualification remains pending.")
+group("mul_vectors_into", "mapped", "Tensor contraction over the component axis, with explicit free-axis permutation", "batched_matrix_actions.rs", "All nine storage families, both batch-axis layouts, f32/f64 and fixed dense/sparse destinations; performance coverage is separately scoped.")
 group("vector vector_into axis axis_into", "mapped", "fixed-index Selection and selected observation", "strided_views.rs", "Selections preserve the remaining mathematical index sets; public observations own their values.")
 group("set_vector set_axis", "mapped", "selected view write_native_values or retained assignment", "ready_writes.rs", "All selected values are validated before publication; no escaping mutable native slice.")
 group("scale_vectors", "mapped", "axis_scalar_multiplication", "filling_and_metrics.rs", "Scales have exactly the remaining ordered index sets, without a broadcast temporary.")
 group("norms norms_real", "semantic", "axis_euclidean_norms with Real codomain", "algebra.rs", "Complex magnitudes return Real; integer metrics need explicit Real domain selection.")
 group("normalize", "semantic", "axis_euclidean_normalization", "algebra.rs", "A zero vector reports a domain error; it is not silently left unchanged.")
-group("to_polar", "partial", "axis_euclidean_norms and axis_euclidean_normalization", "algebra.rs", "Old polar meant magnitude plus unit direction in any dimension, not spherical angles. Nonzero vectors compose; explicit treatment of zero directions is still required.")
+group("to_polar", "semantic", "axis_euclidean_norms and axis_euclidean_normalization", "algebra.rs", "Magnitude plus unit direction, not spherical angles. A zero direction is undefined and explicitly errors; callers needing the legacy zero-direction sentinel must choose that application convention themselves.")
 
 FACADES = ["universal.rs", "universal_matrix.rs", "universal_vector_list.rs"]
 GENERIC = "rank_2/matrix/generic.rs"
@@ -107,14 +107,28 @@ def render():
                       "matrix aliases and concrete-backend-only methods retained here for reference.",
                       "Structured representation invariants, canonical-entry filling and preservation",
                       "are implemented for all seven compact storage families; the complete inherited",
-                      "operation/layout/performance qualification remains pending.", ""]
+                      "operations now share checked Tensor/Matrix primitives. Representation-preserving",
+                      "results error if structural invariants would be broken; explicit independent",
+                      "copies/storage changes select dense output. Performance scope is separate.", ""]
         lines += ["| Legacy declaration | Disposition | New meaning | Evidence and remaining difference |",
                   "| --- | --- | --- | --- |"]
         for number, name in declarations(relative):
             if relative == RANDOM:
-                status, replacement, evidence, note = ("pending", "Explicit random initializer and retained stream state", "", "Preserve method, seed, indexing, sweep and draw order; no implicit entropy or repeated stream restart.")
+                status, replacement, evidence, note = ("semantic", "Indexed initializer recipes / NativeRandomStream with explicit distribution and versioned layout", "random_streams.rs; scientific_tools.rs", "Six stateful methods preserve native streams and call-shape lane order; indexed f32/f64 preserves coordinates and bits. Invalid distribution changes error transactionally. Retained randomness uses an authoritative Integer counter; native engine persistence remains application-owned.")
             elif relative == GENERIC:
-                status, replacement, evidence, note = ("pending", "Structured Matrix equivalent", "", "Canonical support and structure-preserving writes/operations need implementation; dense-only helpers are reference behavior.")
+                if name in ["get_flat", "set_flat"]:
+                    status, replacement, evidence, note = ("semantic", "Mathematical point access / explicit native observation", "reindex_access.rs", "No ambiguous flat signed indexing in the mathematical API.")
+                elif name in ["to_dense_matrix", "to_dense", "to_sparse"] or name.endswith("_to_dense"):
+                    base = name.removesuffix("_to_dense")
+                    operation = MAPPINGS.get(base, (None, "independent_copy"))[1]
+                    status, replacement, evidence, note = ("semantic", operation + "; explicit independent_copy / storage selection", "packed.rs; reflected.rs; sparse.rs; structured_algebra.rs", "Select the new result's Dense/Sparse storage explicitly; existing owners and aliases never silently densify.")
+                elif name == "nnz":
+                    status, replacement, evidence, note = ("mapped", "Observation.stored_entry_count", "stored_entries.rs", "Reports actual stored native entries; signed-zero storage semantics are explicit.")
+                else:
+                    assert name in MAPPINGS, (relative, number, name)
+                    status, replacement, evidence, note = MAPPINGS[name]
+                    evidence += "; packed.rs; reflected.rs; structured_algebra.rs"
+                    note += " Structured outputs preserve invariants or error before publication; dense-only helpers map mathematical meaning, not backend traits."
             else:
                 assert name in MAPPINGS, (relative, number, name)
                 status, replacement, evidence, note = MAPPINGS[name]
@@ -128,9 +142,9 @@ def render():
     for number, line in enumerate(text, 1):
         match = re.match(r"pub type (\w+)", line)
         if match:
-            status = "partial"
+            status = "mapped"
             counts[status] = counts.get(status, 0) + 1
-            note = ("The common Matrix API supplies all seven Storage forms; packed.rs, reflected.rs and canonical_initializers.rs cover native representations, canonical recipe composition, checked whole/selected/retained writes and independent copies. compact_encoding.rs covers schema-three deferred persistence. structured_algebra.rs covers structurally bounded products and direct compact triangular substitution. Complete inherited operation/layout and representative performance qualification remains pending.")
+            note = ("The common Matrix API supplies all seven Storage forms; packed.rs, reflected.rs and canonical_initializers.rs cover native representations, canonical recipe composition, checked whole/selected/retained writes and independent copies. compact_encoding.rs covers schema-three deferred persistence. structured_algebra.rs covers structurally bounded products and direct compact triangular substitution. Checked inherited operations preserve compact invariants or report an error; batched_matrix_actions.rs covers all storage families, layouts and destinations. Performance evidence remains explicitly scoped, not universal.")
             lines.append(f"| [`{match[1]}`:{number}](../src/math/tensor/{STRUCTURED}#L{number}) | {status} | {note} |")
     random_path, random_text = source(RANDOM)
     trait_start = next(i for i, line in enumerate(random_text) if line.startswith("pub trait TensorRandElement"))
@@ -140,8 +154,8 @@ def render():
     for index in range(trait_start, trait_end):
         match = re.match(r"    fn (\w+)", random_text[index])
         if match:
-            counts["pending"] += 1
-            lines.append(f"| [`TensorRandElement::{match[1]}`:{index+1}](../src/math/tensor/{RANDOM}#L{index+1}) | pending | Explicit native and indexed random filling with preserved stream coordinates and validated distributions. |")
+            counts["semantic"] = counts.get("semantic", 0) + 1
+            lines.append(f"| [`TensorRandElement::{match[1]}`:{index+1}](../src/math/tensor/{RANDOM}#L{index+1}) | semantic | Sealed RandomSample/RandomReal plus deferred initializer recipes; explicit native slice filling, preserved indexed coordinates and validated distributions. random_streams.rs covers all twelve integer widths, f32/f64 and stateful lane replay. Unsupported distributions error instead of unchecked filling. |")
     advanced_path = ROOT / "src/advanced.rs"
     advanced_text = advanced_path.read_text().splitlines()
     trait_start = next(i for i, line in enumerate(advanced_text) if line.startswith("pub trait RawStorage"))

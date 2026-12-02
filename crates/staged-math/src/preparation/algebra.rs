@@ -9,6 +9,7 @@ use crate::{
 #[derive(Debug)]
 pub(crate) struct ProductPrimitive {
     pub(crate) native: Option<NativeProduct>,
+    pub(crate) preserve_matrix_structure: bool,
     pub(crate) left: Vec<usize>,
     pub(crate) right: Vec<usize>,
     pub(crate) contracted: Vec<usize>,
@@ -28,8 +29,12 @@ impl Primitive for ProductPrimitive {
             .map_or(0, |slot| slot + 1);
         if arguments == self.contracted.len() {
             crate::object::StorageRule::Fixed(crate::object::Storage::Dense)
-        } else {
+        } else if self.preserve_matrix_structure {
             crate::object::StorageRule::Input(0)
+        } else {
+            // A free batch/component argument is not the matrix's column space,
+            // even if their cardinalities happen to agree. Source storage is unchanged.
+            crate::object::StorageRule::InputWithoutMatrixStructure(0)
         }
     }
     fn name(&self) -> &'static str {

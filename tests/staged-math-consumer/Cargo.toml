@@ -13,7 +13,11 @@ tensor = ["staged-math/tensor"]
 sparse = ["cpu", "staged-math/sparse"]
 cpu = ["tensor", "scalar-cpu"]
 cuda = ["cpu", "staged-math/cuda"]
+structures = ["tensor", "staged-math/structures"]
 algorithms = ["cpu", "staged-math/algorithms"]
+formulations = ["structures", "staged-math/formulations"]
+transforms = ["algorithms", "staged-math/transforms"]
+random-streams = ["algorithms", "staged-math/random-streams"]
 performance = ["dep:physics_in_parallel"]
 native-crates = ["performance", "cpu", "dep:ndarray", "dep:nalgebra"]
 
@@ -63,3 +67,7 @@ required-features = ["native-crates", "serde"]
 [[example]]
 name = "compact_reduction_performance"
 required-features = ["native-crates", "serde"]
+
+[[example]]
+name = "scientific_tool_performance"
+required-features = ["performance", "serde", "algorithms", "structures"]

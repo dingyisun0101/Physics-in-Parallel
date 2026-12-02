@@ -1,0 +1,23 @@
+{
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "test",
+    "--offline",
+    "-p",
+    "staged-math-consumer",
+    "--features",
+    "algorithms,structures,formulations,random-streams,transforms,serde,sparse,performance",
+    "--test",
+    "coordinates",
+    "--test",
+    "coordinates_endomorphism",
+    "--test",
+    "fourier",
+    "--test",
+    "scientific_tools",
+    "-j1"
+  ],
+  "exit_code": 0,
+  "seconds": 36.1114133029987
+}

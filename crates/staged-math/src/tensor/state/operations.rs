@@ -82,7 +82,7 @@ impl<D: Domain> TensorState<D> {
         )?))
     }
     /// Applies one domain-aware unary primitive while borrowing resident source values.
-    pub(in crate::tensor) fn derived<E: Domain>(
+    pub(crate) fn derived<E: Domain>(
         &self,
         axes: Vec<crate::domain::Axis>,
         representation: &'static str,
@@ -124,7 +124,7 @@ impl<D: Domain> TensorState<D> {
         )?))
     }
     /// Commits only after all numerical work and fixed destination checks succeed.
-    pub(in crate::tensor) fn assign_result(&mut self, result: &Self) -> Result<()> {
+    pub(crate) fn assign_result(&mut self, result: &Self) -> Result<()> {
         let source = result.instance()?;
         crate::preparation::ready_assign(
             &mut *self.instance_mut()?,

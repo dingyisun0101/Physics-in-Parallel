@@ -1,0 +1,16 @@
+//! Explicit random identities, indexed coordinates and deferred initialization.
+mod identity;
+pub use identity::{IndexedRng, RandomReal, ResolvedRng, RngError, RngMethod, domain};
+
+mod initialization;
+pub use initialization::{IndexedBernoulli, IndexedNormal, IndexedUniform, RandomCoordinates};
+#[cfg(feature = "random-streams")]
+mod stream;
+#[cfg(feature = "random-streams")]
+pub use stream::{NativeDistribution, NativeRandomStream, RandomSample, RandomStreamLayout};
+#[cfg(feature = "random-streams")]
+mod seeded;
+#[cfg(feature = "random-streams")]
+pub use seeded::{
+    SeededInitialization, seeded_bernoulli, seeded_normal, seeded_uniform, seeded_uniform_integer,
+};

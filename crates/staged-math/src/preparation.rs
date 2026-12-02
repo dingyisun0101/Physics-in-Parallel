@@ -1,6 +1,8 @@
 //! Shared first-binding compiler and lifecycle, independent of public math layers.
 #[macro_use]
 mod output;
+#[cfg(any(feature = "algorithms", feature = "structures"))]
+pub(crate) use output::produce_values;
 mod allocation;
 mod arithmetic;
 #[cfg(feature = "tensor")]
@@ -24,7 +26,7 @@ mod packed;
 pub(crate) use packed::canonical::CanonicalEntries;
 #[cfg(feature = "sparse")]
 mod sparse;
-#[cfg(feature = "algorithms")]
+#[cfg(any(feature = "algorithms", feature = "structures"))]
 pub(crate) use allocation::host_allocation;
 pub(crate) use constants::{CartesianComponents, ImaginaryUnit};
 mod metric;
@@ -51,7 +53,11 @@ pub(crate) use operations::{BinaryPrimitive, CastPrimitive, CopyPrimitive, Unary
 pub(crate) use operations::{IdentityMatrix, PermutationPrimitive, StorageCopyPrimitive};
 mod checkpoint;
 mod collection;
+#[cfg(feature = "structures")]
+mod composite;
 pub(crate) use checkpoint::CheckpointObservation;
+#[cfg(feature = "structures")]
+pub(crate) use composite::CompositeBinding;
 mod retained;
 pub(crate) use retained::{PreparedRetained, prepare_retained};
 mod collector;
@@ -62,13 +68,13 @@ mod diagnostic;
 #[cfg(feature = "algorithms")]
 pub(crate) use diagnostic::at_local_entry as kernel_entry_error;
 mod element;
-#[cfg(feature = "algorithms")]
+#[cfg(any(feature = "algorithms", feature = "structures"))]
 pub(crate) use element::Element as KernelElement;
 mod general;
 mod host;
 #[cfg(feature = "sparse")]
 mod indexed;
-#[cfg(feature = "algorithms")]
+#[cfg(any(feature = "algorithms", feature = "structures"))]
 pub(crate) use general::failure as kernel_failure;
 pub(crate) use host::{BinaryMapping, GeneratedNative, UnaryMapping};
 #[cfg(feature = "sparse")]
@@ -89,6 +95,8 @@ pub(crate) use collection::{
     CollectionBindings, PreparedCollection, ResidentObjects, RootObservation, observe_root,
     prepare_collection,
 };
+#[cfg(feature = "structures")]
+pub(crate) use collection::{convert_roots, derive_roots};
 pub(crate) use collector::{CapturedObject, ObjectRequirements};
 pub use plan::{BindingReport, ObjectBinding};
 pub(crate) use plan::{PreparedObject, execution_error};

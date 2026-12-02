@@ -172,6 +172,10 @@ pub(super) fn bind_with_equalities(
                     })?)
                 }
                 crate::object::BindingRelation::ComponentWidths => inputs.as_slice(),
+                #[cfg(feature = "algorithms")]
+                crate::object::BindingRelation::ComponentWidthsPrefix(count) => {
+                    &inputs[..count.min(inputs.len())]
+                }
                 _ => continue,
             };
             for &source in sources {
@@ -310,14 +314,14 @@ impl InstructionKind {
     /// Casting and codomain dependencies do not equate whole representations.
     fn binding_dependencies(&self) -> Vec<Option<usize>> {
         match self {
-            Self::Primitive(operation, _)
-                if !matches!(
-                    operation.binding(),
-                    crate::object::BindingRelation::SameRepresentation
-                ) =>
-            {
-                Vec::new()
-            }
+            Self::Primitive(operation, _inputs) => match operation.binding() {
+                crate::object::BindingRelation::SameRepresentation => self.dependencies(),
+                #[cfg(feature = "structures")]
+                crate::object::BindingRelation::InputRepresentation(operand) => {
+                    vec![_inputs.get(operand).copied()]
+                }
+                _ => Vec::new(),
+            },
             _ => self.dependencies(),
         }
     }

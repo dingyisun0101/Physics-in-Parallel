@@ -1,5 +1,792 @@
 {
   "items": {
+    "algorithm/categorical/enum.LabelError.html": {
+      "chapter": "12. Categorical state and exact weighted selection",
+      "declaration": "pub enum LabelError { EmptyCategories, LabelOutOfRange, SiteOutOfRange { site: usize, sites: usize, }, CountOverflow, CountUnderflow, CountMismatch { category: usize, }, }",
+      "fields_and_variants": [
+        "variant.CountMismatch",
+        "variant.CountMismatch.field.category",
+        "variant.CountOverflow",
+        "variant.CountUnderflow",
+        "variant.EmptyCategories",
+        "variant.LabelOutOfRange",
+        "variant.SiteOutOfRange",
+        "variant.SiteOutOfRange.field.site",
+        "variant.SiteOutOfRange.field.sites"
+      ],
+      "methods": {
+        "method.clone": [
+          "impl Clone for LabelError :: fn clone(&self) -> LabelError"
+        ],
+        "method.eq": [
+          "impl PartialEq for LabelError :: fn eq(&self, other: &LabelError) -> bool"
+        ],
+        "method.fmt": [
+          "impl Debug for LabelError :: fn fmt(&self, f: &mut Formatter<'_>) -> Result",
+          "impl Display for LabelError :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ]
+      }
+    },
+    "algorithm/categorical/fn.label_counts.html": {
+      "chapter": "12. Categorical state and exact weighted selection",
+      "declaration": "pub fn label_counts<L: PrimInt, C: PrimInt>( labels: &[L], categories: usize, ) -> Result<Vec<C>, LabelError>",
+      "fields_and_variants": [],
+      "methods": {}
+    },
+    "algorithm/categorical/fn.replace_label.html": {
+      "chapter": "12. Categorical state and exact weighted selection",
+      "declaration": "pub fn replace_label<L: PrimInt, C: PrimInt>( label: &mut L, replacement: L, counts: &mut [C], ) -> Result<Option<LabelChange<L>>, LabelError>",
+      "fields_and_variants": [],
+      "methods": {}
+    },
+    "algorithm/categorical/fn.validate_label_counts.html": {
+      "chapter": "12. Categorical state and exact weighted selection",
+      "declaration": "pub fn validate_label_counts<L: PrimInt, C: PrimInt>( labels: &[L], counts: &[C], ) -> Result<(), LabelError>",
+      "fields_and_variants": [],
+      "methods": {}
+    },
+    "algorithm/categorical/struct.CountedLabels.html": {
+      "chapter": "12. Categorical state and exact weighted selection",
+      "declaration": "pub struct CountedLabels<L = usize, C = usize> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.clone": [
+          "impl<L: Clone, C: Clone> Clone for CountedLabels<L, C> :: fn clone(&self) -> CountedLabels<L, C>"
+        ],
+        "method.counts": [
+          "impl<L: PrimInt, C: PrimInt> CountedLabels<L, C> :: pub fn counts(&self) -> &[C]"
+        ],
+        "method.eq": [
+          "impl<L: PartialEq, C: PartialEq> PartialEq for CountedLabels<L, C> :: fn eq(&self, other: &CountedLabels<L, C>) -> bool"
+        ],
+        "method.fmt": [
+          "impl<L: Debug, C: Debug> Debug for CountedLabels<L, C> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.from_labels": [
+          "impl<L: PrimInt, C: PrimInt> CountedLabels<L, C> :: pub fn from_labels( labels: Vec<L>, categories: usize, ) -> Result<Self, LabelError>"
+        ],
+        "method.into_parts": [
+          "impl<L: PrimInt, C: PrimInt> CountedLabels<L, C> :: pub fn into_parts(self) -> (Vec<L>, Vec<C>)"
+        ],
+        "method.labels": [
+          "impl<L: PrimInt, C: PrimInt> CountedLabels<L, C> :: pub fn labels(&self) -> &[L]"
+        ],
+        "method.new": [
+          "impl CountedLabels :: pub fn new(labels: Vec<usize>, categories: usize) -> Result<Self, LabelError>"
+        ],
+        "method.replace": [
+          "impl<L: PrimInt, C: PrimInt> CountedLabels<L, C> :: pub fn replace( &mut self, site: usize, replacement: L, ) -> Result<Option<LabelChange<L>>, LabelError>"
+        ],
+        "method.try_clone_as": [
+          "impl<L: PrimInt, C: PrimInt> CountedLabels<L, C> :: pub fn try_clone_as<M: PrimInt, N: PrimInt>( &self, ) -> Result<CountedLabels<M, N>>"
+        ],
+        "method.try_into_representation": [
+          "impl<L: PrimInt, C: PrimInt> CountedLabels<L, C> :: pub fn try_into_representation<M: PrimInt, N: PrimInt>( self, ) -> Result<CountedLabels<M, N>, Box<OperationFailure<Self>>>"
+        ]
+      }
+    },
+    "algorithm/categorical/struct.LabelChange.html": {
+      "chapter": "12. Categorical state and exact weighted selection",
+      "declaration": "pub struct LabelChange<L> { pub previous: L, pub current: L, }",
+      "fields_and_variants": [
+        "structfield.current",
+        "structfield.previous"
+      ],
+      "methods": {
+        "method.clone": [
+          "impl<L: Clone> Clone for LabelChange<L> :: fn clone(&self) -> LabelChange<L>"
+        ],
+        "method.eq": [
+          "impl<L: PartialEq> PartialEq for LabelChange<L> :: fn eq(&self, other: &LabelChange<L>) -> bool"
+        ],
+        "method.fmt": [
+          "impl<L: Debug> Debug for LabelChange<L> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ]
+      }
+    },
+    "algorithm/coordinates/struct.Basis.html": {
+      "chapter": "14. Coordinate maps and numerical bases",
+      "declaration": "pub struct Basis<D: FieldDomain> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "associatedtype.Writer": [
+          "impl<D: FieldDomain, Destination> WriteResultTo<Destination> for Basis<D> :: type Writer = ResultWriter<Basis<D>, Destination>"
+        ],
+        "method.clone": [
+          "impl<D: Clone + FieldDomain> Clone for Basis<D> :: fn clone(&self) -> Basis<D>"
+        ],
+        "method.fmt": [
+          "impl<D: Debug + FieldDomain> Debug for Basis<D> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.from_coordinate_map": [
+          "impl<D: FieldDomain> Basis<D> :: pub fn from_coordinate_map(map: &CoordinateMap<D>) -> Result<Self>"
+        ],
+        "method.generating_map": [
+          "impl<D: FieldDomain> Basis<D> :: pub fn generating_map(&self) -> &CoordinateMap<D>"
+        ],
+        "method.initialize": [
+          "impl<D: FieldDomain> Basis<D> :: pub fn initialize(&self, context: &ExecutionContext) -> Result<BasisState<D>>"
+        ],
+        "method.prepare": [
+          "impl<D: FieldDomain> Basis<D> :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedBasis<D>>"
+        ],
+        "method.with_representation": [
+          "impl<D: FieldDomain> Basis<D> :: pub fn with_representation<R: Representation<Domain = D>>(self) -> Result<Self>"
+        ],
+        "method.write_result_to": [
+          "impl<D: FieldDomain, Destination> WriteResultTo<Destination> for Basis<D> :: fn write_result_to(self, destination: Destination) -> Self::Writer"
+        ]
+      }
+    },
+    "algorithm/coordinates/struct.BasisState.html": {
+      "chapter": "14. Coordinate maps and numerical bases",
+      "declaration": "pub struct BasisState<D: FieldDomain> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "associatedtype.Writer": [
+          "impl<D: FieldDomain, Destination> WriteResultTo<Destination> for BasisState<D> :: type Writer = ResultWriter<BasisState<D>, Destination>"
+        ],
+        "method.diagnostics": [
+          "impl<D: FieldDomain> BasisState<D> :: pub fn diagnostics(&self) -> Result<FactorSummary>"
+        ],
+        "method.generating_map": [
+          "impl<D: FieldDomain> BasisState<D> :: pub fn generating_map(&self) -> &CoordinateMapState<D>"
+        ],
+        "method.try_clone_as": [
+          "impl<D: FieldDomain> BasisState<D> :: pub fn try_clone_as<R: Representation>(&self) -> Result<BasisState<R::Domain>>where R::Domain: FieldDomain,"
+        ],
+        "method.try_into_representation": [
+          "impl<D: FieldDomain> BasisState<D> :: pub fn try_into_representation<R: Representation>( self, ) -> Result<BasisState<R::Domain>, Box<OperationFailure<Self>>>where R::Domain: FieldDomain,"
+        ],
+        "method.write_result_to": [
+          "impl<D: FieldDomain, Destination> WriteResultTo<Destination> for BasisState<D> :: fn write_result_to(self, destination: Destination) -> Self::Writer"
+        ]
+      }
+    },
+    "algorithm/coordinates/struct.CoordinateMap.html": {
+      "chapter": "14. Coordinate maps and numerical bases",
+      "declaration": "pub struct CoordinateMap<D: NumericDomain> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "associatedtype.Writer": [
+          "impl<D: NumericDomain, Destination> WriteResultTo<Destination> for CoordinateMap<D> :: type Writer = ResultWriter<CoordinateMap<D>, Destination>"
+        ],
+        "method.clone": [
+          "impl<D: Clone + NumericDomain> Clone for CoordinateMap<D> :: fn clone(&self) -> CoordinateMap<D>"
+        ],
+        "method.coefficients": [
+          "impl<D: NumericDomain> CoordinateMap<D> :: pub fn coefficients(&self) -> &Matrix<D>"
+        ],
+        "method.fmt": [
+          "impl<D: Debug + NumericDomain> Debug for CoordinateMap<D> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.initialize": [
+          "impl<D: NumericDomain> CoordinateMap<D> :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<CoordinateMapState<D>>"
+        ],
+        "method.new": [
+          "impl<D: NumericDomain> CoordinateMap<D> :: pub fn new( source: CoordinateSpace, target: CoordinateSpace, coefficients: &Matrix<D>, ) -> Result<Self>"
+        ],
+        "method.prepare": [
+          "impl<D: NumericDomain> CoordinateMap<D> :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedCoordinateMap<D>>"
+        ],
+        "method.source_space": [
+          "impl<D: NumericDomain> CoordinateMap<D> :: pub fn source_space(&self) -> &CoordinateSpace"
+        ],
+        "method.target_space": [
+          "impl<D: NumericDomain> CoordinateMap<D> :: pub fn target_space(&self) -> &CoordinateSpace"
+        ],
+        "method.with_representation": [
+          "impl<D: NumericDomain> CoordinateMap<D> :: pub fn with_representation<R: Representation<Domain = D>>(self) -> Result<Self>"
+        ],
+        "method.write_result_to": [
+          "impl<D: NumericDomain, Destination> WriteResultTo<Destination> for CoordinateMap<D> :: fn write_result_to(self, destination: Destination) -> Self::Writer"
+        ]
+      }
+    },
+    "algorithm/coordinates/struct.CoordinateMapState.html": {
+      "chapter": "14. Coordinate maps and numerical bases",
+      "declaration": "pub struct CoordinateMapState<D: NumericDomain> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "associatedtype.Writer": [
+          "impl<D: NumericDomain, Destination> WriteResultTo<Destination> for CoordinateMapState<D> :: type Writer = ResultWriter<CoordinateMapState<D>, Destination>"
+        ],
+        "method.coefficients": [
+          "impl<D: NumericDomain> CoordinateMapState<D> :: pub fn coefficients(&self) -> &MatrixState<D>"
+        ],
+        "method.source_space": [
+          "impl<D: NumericDomain> CoordinateMapState<D> :: pub fn source_space(&self) -> &CoordinateSpace"
+        ],
+        "method.target_space": [
+          "impl<D: NumericDomain> CoordinateMapState<D> :: pub fn target_space(&self) -> &CoordinateSpace"
+        ],
+        "method.try_clone_as": [
+          "impl<D: NumericDomain> CoordinateMapState<D> :: pub fn try_clone_as<R: Representation>( &self, ) -> Result<CoordinateMapState<R::Domain>>where R::Domain: NumericDomain,"
+        ],
+        "method.try_into_representation": [
+          "impl<D: NumericDomain> CoordinateMapState<D> :: pub fn try_into_representation<R: Representation>( self, ) -> Result<CoordinateMapState<R::Domain>, Box<OperationFailure<Self>>>where R::Domain: NumericDomain,"
+        ],
+        "method.write_result_to": [
+          "impl<D: NumericDomain, Destination> WriteResultTo<Destination> for CoordinateMapState<D> :: fn write_result_to(self, destination: Destination) -> Self::Writer"
+        ]
+      }
+    },
+    "algorithm/coordinates/struct.PreparedBasis.html": {
+      "chapter": "14. Coordinate maps and numerical bases",
+      "declaration": "pub struct PreparedBasis<D: FieldDomain> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.binding_report": [
+          "impl<D: FieldDomain> PreparedBasis<D> :: pub fn binding_report(&self) -> &BindingReport"
+        ],
+        "method.initialize": [
+          "impl<D: FieldDomain> PreparedBasis<D> :: pub fn initialize(&self) -> Result<BasisState<D>>"
+        ]
+      }
+    },
+    "algorithm/coordinates/struct.PreparedCoordinateMap.html": {
+      "chapter": "14. Coordinate maps and numerical bases",
+      "declaration": "pub struct PreparedCoordinateMap<D: NumericDomain> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.binding_report": [
+          "impl<D: NumericDomain> PreparedCoordinateMap<D> :: pub fn binding_report(&self) -> &BindingReport"
+        ],
+        "method.initialize": [
+          "impl<D: NumericDomain> PreparedCoordinateMap<D> :: pub fn initialize(&self) -> Result<CoordinateMapState<D>>"
+        ]
+      }
+    },
+    "algorithm/fourier/enum.FourierNormalization.html": {
+      "chapter": "15. Explicit Fourier transforms",
+      "declaration": "pub enum FourierNormalization { Unnormalized, Inverse, Unitary, }",
+      "fields_and_variants": [
+        "variant.Inverse",
+        "variant.Unitary",
+        "variant.Unnormalized"
+      ],
+      "methods": {
+        "method.clone": [
+          "impl Clone for FourierNormalization :: fn clone(&self) -> FourierNormalization"
+        ],
+        "method.eq": [
+          "impl PartialEq for FourierNormalization :: fn eq(&self, other: &FourierNormalization) -> bool"
+        ],
+        "method.fmt": [
+          "impl Debug for FourierNormalization :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ]
+      }
+    },
+    "algorithm/fourier/struct.ForwardFourierWorkspace.html": {
+      "chapter": "15. Explicit Fourier transforms",
+      "declaration": "pub struct ForwardFourierWorkspace<'a, R: FourierReal> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.discrete_fourier_transform": [
+          "impl<R: FourierReal> ForwardFourierWorkspace<'_, R> :: pub fn discrete_fourier_transform( self, normalization: FourierNormalization, ) -> Result<()>"
+        ]
+      }
+    },
+    "algorithm/fourier/struct.InverseFourierWorkspace.html": {
+      "chapter": "15. Explicit Fourier transforms",
+      "declaration": "pub struct InverseFourierWorkspace<'a, R: FourierReal> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.inverse_discrete_fourier_transform": [
+          "impl<R: FourierReal> InverseFourierWorkspace<'_, R> :: pub fn inverse_discrete_fourier_transform( self, normalization: FourierNormalization, ) -> Result<()>"
+        ]
+      }
+    },
+    "algorithm/fourier/struct.NativeRealFourierPlan.html": {
+      "chapter": "15. Explicit Fourier transforms",
+      "declaration": "pub struct NativeRealFourierPlan<R: FourierReal> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.clone": [
+          "impl<R: FourierReal> Clone for NativeRealFourierPlan<R> :: fn clone(&self) -> Self"
+        ],
+        "method.complex_to_real_workspace": [
+          "impl<R: FourierReal> NativeRealFourierPlan<R> :: pub fn complex_to_real_workspace<'a>( &'a self, input: &'a mut [ComplexValue<R>], output: &'a mut [R], scratch: &'a mut [ComplexValue<R>], ) -> InverseFourierWorkspace<'a, R>"
+        ],
+        "method.forward_scratch": [
+          "impl<R: FourierReal> NativeRealFourierPlan<R> :: pub fn forward_scratch(&self) -> Vec<ComplexValue<R>>"
+        ],
+        "method.forward_scratch_length": [
+          "impl<R: FourierReal> NativeRealFourierPlan<R> :: pub fn forward_scratch_length(&self) -> usize"
+        ],
+        "method.inverse_scratch": [
+          "impl<R: FourierReal> NativeRealFourierPlan<R> :: pub fn inverse_scratch(&self) -> Vec<ComplexValue<R>>"
+        ],
+        "method.inverse_scratch_length": [
+          "impl<R: FourierReal> NativeRealFourierPlan<R> :: pub fn inverse_scratch_length(&self) -> usize"
+        ],
+        "method.new": [
+          "impl<R: FourierReal> NativeRealFourierPlan<R> :: pub fn new(length: usize) -> Result<Self>"
+        ],
+        "method.real_to_complex_workspace": [
+          "impl<R: FourierReal> NativeRealFourierPlan<R> :: pub fn real_to_complex_workspace<'a>( &'a self, input: &'a mut [R], output: &'a mut [ComplexValue<R>], scratch: &'a mut [ComplexValue<R>], ) -> ForwardFourierWorkspace<'a, R>"
+        ],
+        "method.signal_length": [
+          "impl<R: FourierReal> NativeRealFourierPlan<R> :: pub fn signal_length(&self) -> usize"
+        ],
+        "method.spectrum_length": [
+          "impl<R: FourierReal> NativeRealFourierPlan<R> :: pub fn spectrum_length(&self) -> usize"
+        ],
+        "method.zeroed_signal": [
+          "impl<R: FourierReal> NativeRealFourierPlan<R> :: pub fn zeroed_signal(&self) -> Vec<R>"
+        ],
+        "method.zeroed_spectrum": [
+          "impl<R: FourierReal> NativeRealFourierPlan<R> :: pub fn zeroed_spectrum(&self) -> Vec<ComplexValue<R>>"
+        ]
+      }
+    },
+    "algorithm/fourier/trait.FourierReal.html": {
+      "chapter": "15. Explicit Fourier transforms",
+      "declaration": "pub trait FourierReal: Representation<Domain = Real> + Native { }",
+      "fields_and_variants": [],
+      "methods": {}
+    },
+    "algorithm/random/enum.NativeDistribution.html": {
+      "chapter": "11. Random initialization and reproducible streams",
+      "declaration": "pub enum NativeDistribution<R> { Uniform { minimum: R, maximum: R, }, Normal { mean: R, standard_deviation: R, }, UniformInteger { minimum: R, maximum: R, }, Bernoulli { probability: f64, }, }",
+      "fields_and_variants": [
+        "variant.Bernoulli",
+        "variant.Bernoulli.field.probability",
+        "variant.Normal",
+        "variant.Normal.field.mean",
+        "variant.Normal.field.standard_deviation",
+        "variant.Uniform",
+        "variant.Uniform.field.maximum",
+        "variant.Uniform.field.minimum",
+        "variant.UniformInteger",
+        "variant.UniformInteger.field.maximum",
+        "variant.UniformInteger.field.minimum"
+      ],
+      "methods": {
+        "method.clone": [
+          "impl<R: Clone> Clone for NativeDistribution<R> :: fn clone(&self) -> NativeDistribution<R>"
+        ],
+        "method.eq": [
+          "impl<R: PartialEq> PartialEq for NativeDistribution<R> :: fn eq(&self, other: &NativeDistribution<R>) -> bool"
+        ],
+        "method.fmt": [
+          "impl<R: Debug> Debug for NativeDistribution<R> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ]
+      }
+    },
+    "algorithm/random/enum.RandomStreamLayout.html": {
+      "chapter": "11. Random initialization and reproducible streams",
+      "declaration": "pub enum RandomStreamLayout { PipVersion1, }",
+      "fields_and_variants": [
+        "variant.PipVersion1"
+      ],
+      "methods": {
+        "method.clone": [
+          "impl Clone for RandomStreamLayout :: fn clone(&self) -> RandomStreamLayout"
+        ],
+        "method.eq": [
+          "impl PartialEq for RandomStreamLayout :: fn eq(&self, other: &RandomStreamLayout) -> bool"
+        ],
+        "method.fmt": [
+          "impl Debug for RandomStreamLayout :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ]
+      }
+    },
+    "algorithm/random/enum.RngError.html": {
+      "chapter": "11. Random initialization and reproducible streams",
+      "declaration": "#[non_exhaustive]pub enum RngError { UnsupportedMethod { component: &'static str, method: RngMethod, }, }",
+      "fields_and_variants": [
+        "variant.UnsupportedMethod",
+        "variant.UnsupportedMethod.field.component",
+        "variant.UnsupportedMethod.field.method"
+      ],
+      "methods": {
+        "method.clone": [
+          "impl Clone for RngError :: fn clone(&self) -> RngError"
+        ],
+        "method.eq": [
+          "impl PartialEq for RngError :: fn eq(&self, other: &RngError) -> bool"
+        ],
+        "method.fmt": [
+          "impl Debug for RngError :: fn fmt(&self, f: &mut Formatter<'_>) -> Result",
+          "impl Display for RngError :: fn fmt(&self, formatter: &mut Formatter<'_>) -> Result"
+        ]
+      }
+    },
+    "algorithm/random/enum.RngMethod.html": {
+      "chapter": "11. Random initialization and reproducible streams",
+      "declaration": "pub enum RngMethod { IndexedSplitMix64, Pcg64, Pcg64Mcg, SmallRng, ChaCha8, ChaCha12, ChaCha20, }",
+      "fields_and_variants": [
+        "variant.ChaCha12",
+        "variant.ChaCha20",
+        "variant.ChaCha8",
+        "variant.IndexedSplitMix64",
+        "variant.Pcg64",
+        "variant.Pcg64Mcg",
+        "variant.SmallRng"
+      ],
+      "methods": {
+        "method.clone": [
+          "impl Clone for RngMethod :: fn clone(&self) -> RngMethod"
+        ],
+        "method.deserialize": [
+          "impl<'de> Deserialize<'de> for RngMethod :: fn deserialize<__D>(__deserializer: __D) -> Result<Self, __D::Error>where __D: Deserializer<'de>,"
+        ],
+        "method.eq": [
+          "impl PartialEq for RngMethod :: fn eq(&self, other: &RngMethod) -> bool"
+        ],
+        "method.fmt": [
+          "impl Debug for RngMethod :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.from_name": [
+          "impl RngMethod :: pub fn from_name(name: &str) -> Option<Self>"
+        ],
+        "method.hash": [
+          "impl Hash for RngMethod :: fn hash<__H: Hasher>(&self, state: &mut __H)"
+        ],
+        "method.name": [
+          "impl RngMethod :: pub const fn name(self) -> &'static str"
+        ],
+        "method.seed_encoding": [
+          "impl RngMethod :: pub const fn seed_encoding(self) -> &'static str"
+        ],
+        "method.serialize": [
+          "impl Serialize for RngMethod :: fn serialize<__S>(&self, __serializer: __S) -> Result<__S::Ok, __S::Error>where __S: Serializer,"
+        ],
+        "method.version": [
+          "impl RngMethod :: pub const fn version(self) -> &'static str"
+        ]
+      }
+    },
+    "algorithm/random/fn.domain.html": {
+      "chapter": "11. Random initialization and reproducible streams",
+      "declaration": "pub const fn domain(name: &str) -> u64",
+      "fields_and_variants": [],
+      "methods": {}
+    },
+    "algorithm/random/fn.seeded_bernoulli.html": {
+      "chapter": "11. Random initialization and reproducible streams",
+      "declaration": "pub fn seeded_bernoulli<D: Domain>( identity: ResolvedRng, probability: Scalar<Real>, ) -> SeededInitialization<D>",
+      "fields_and_variants": [],
+      "methods": {}
+    },
+    "algorithm/random/fn.seeded_normal.html": {
+      "chapter": "11. Random initialization and reproducible streams",
+      "declaration": "pub fn seeded_normal( identity: ResolvedRng, mean: Scalar<Real>, standard_deviation: Scalar<Real>, ) -> SeededInitialization<Real>",
+      "fields_and_variants": [],
+      "methods": {}
+    },
+    "algorithm/random/fn.seeded_uniform.html": {
+      "chapter": "11. Random initialization and reproducible streams",
+      "declaration": "pub fn seeded_uniform( identity: ResolvedRng, minimum: Scalar<Real>, maximum: Scalar<Real>, ) -> SeededInitialization<Real>",
+      "fields_and_variants": [],
+      "methods": {}
+    },
+    "algorithm/random/fn.seeded_uniform_integer.html": {
+      "chapter": "11. Random initialization and reproducible streams",
+      "declaration": "pub fn seeded_uniform_integer( identity: ResolvedRng, minimum: Scalar<Integer>, maximum: Scalar<Integer>, ) -> SeededInitialization<Integer>",
+      "fields_and_variants": [],
+      "methods": {}
+    },
+    "algorithm/random/struct.IndexedBernoulli.html": {
+      "chapter": "11. Random initialization and reproducible streams",
+      "declaration": "pub struct IndexedBernoulli { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.clone": [
+          "impl Clone for IndexedBernoulli :: fn clone(&self) -> IndexedBernoulli"
+        ],
+        "method.define": [
+          "impl<D, Source> InitializerRecipe<Matrix<D>> for Sourcewhere D: Domain, Source: InitializerRecipe<Tensor<D>>, :: fn define(self, axes: &[Axis]) -> Result<Matrix<D>, Error>",
+          "impl<D, Source> InitializerRecipe<Vector<D>> for Sourcewhere D: Domain, Source: InitializerRecipe<Tensor<D>>, :: fn define(self, axes: &[Axis]) -> Result<Vector<D>, Error>",
+          "impl<D: Domain> InitializerRecipe<Scalar<D>> for IndexedBernoulli :: fn define(self, axes: &[Axis]) -> Result<Scalar<D>>",
+          "impl<D: Domain> InitializerRecipe<Tensor<D>> for IndexedBernoulli :: fn define(self, axes: &[Axis]) -> Result<Tensor<D>>"
+        ],
+        "method.fmt": [
+          "impl Debug for IndexedBernoulli :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.new": [
+          "impl IndexedBernoulli :: pub fn new( random: IndexedRng, coordinates: RandomCoordinates, probability: Scalar<Real>, ) -> Self"
+        ],
+        "method.with_iteration_counter": [
+          "impl IndexedBernoulli :: pub fn with_iteration_counter(self, counter: &Scalar<Integer>) -> Self"
+        ]
+      }
+    },
+    "algorithm/random/struct.IndexedNormal.html": {
+      "chapter": "11. Random initialization and reproducible streams",
+      "declaration": "pub struct IndexedNormal { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.clone": [
+          "impl Clone for IndexedNormal :: fn clone(&self) -> IndexedNormal"
+        ],
+        "method.define": [
+          "impl InitializerRecipe<Scalar<Real>> for IndexedNormal :: fn define(self, axes: &[Axis]) -> Result<Scalar<Real>>",
+          "impl InitializerRecipe<Tensor<Real>> for IndexedNormal :: fn define(self, axes: &[Axis]) -> Result<Tensor<Real>>",
+          "impl<D, Source> InitializerRecipe<Matrix<D>> for Sourcewhere D: Domain, Source: InitializerRecipe<Tensor<D>>, :: fn define(self, axes: &[Axis]) -> Result<Matrix<D>, Error>",
+          "impl<D, Source> InitializerRecipe<Vector<D>> for Sourcewhere D: Domain, Source: InitializerRecipe<Tensor<D>>, :: fn define(self, axes: &[Axis]) -> Result<Vector<D>, Error>"
+        ],
+        "method.fmt": [
+          "impl Debug for IndexedNormal :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.new": [
+          "impl IndexedNormal :: pub fn new( random: IndexedRng, coordinates: RandomCoordinates, mean: Scalar<Real>, standard_deviation: Scalar<Real>, ) -> Self"
+        ],
+        "method.with_iteration_counter": [
+          "impl IndexedNormal :: pub fn with_iteration_counter(self, counter: &Scalar<Integer>) -> Self"
+        ]
+      }
+    },
+    "algorithm/random/struct.IndexedRng.html": {
+      "chapter": "11. Random initialization and reproducible streams",
+      "declaration": "pub struct IndexedRng(/* private fields */);",
+      "fields_and_variants": [],
+      "methods": {
+        "method.clone": [
+          "impl Clone for IndexedRng :: fn clone(&self) -> IndexedRng"
+        ],
+        "method.deserialize": [
+          "impl<'de> Deserialize<'de> for IndexedRng :: fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error>"
+        ],
+        "method.eq": [
+          "impl PartialEq for IndexedRng :: fn eq(&self, other: &IndexedRng) -> bool"
+        ],
+        "method.fmt": [
+          "impl Debug for IndexedRng :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.hash": [
+          "impl Hash for IndexedRng :: fn hash<__H: Hasher>(&self, state: &mut __H)"
+        ],
+        "method.new": [
+          "impl IndexedRng :: pub fn new(rng: ResolvedRng) -> Result<Self, RngError>"
+        ],
+        "method.resolved_rng": [
+          "impl IndexedRng :: pub const fn resolved_rng(self) -> ResolvedRng"
+        ],
+        "method.serialize": [
+          "impl Serialize for IndexedRng :: fn serialize<__S>(&self, __serializer: __S) -> Result<__S::Ok, __S::Error>where __S: Serializer,"
+        ],
+        "method.standard_normal": [
+          "impl IndexedRng :: pub fn standard_normal( self, step: u64, domain: u64, item: u64, component: u64, ) -> f64"
+        ],
+        "method.standard_normal_as": [
+          "impl IndexedRng :: pub fn standard_normal_as<F: RandomReal>( self, step: u64, domain: u64, item: u64, component: u64, ) -> F"
+        ],
+        "method.standard_normal_f32": [
+          "impl IndexedRng :: pub fn standard_normal_f32( self, step: u64, domain: u64, item: u64, component: u64, ) -> f32"
+        ],
+        "method.uniform_index": [
+          "impl IndexedRng :: pub fn uniform_index( self, step: u64, domain: u64, item: u64, component: u64, upper: usize, ) -> Option<usize>"
+        ],
+        "method.unit_as": [
+          "impl IndexedRng :: pub fn unit_as<F: RandomReal>( self, step: u64, domain: u64, item: u64, component: u64, draw: u64, ) -> F"
+        ],
+        "method.unit_f32": [
+          "impl IndexedRng :: pub fn unit_f32( self, step: u64, domain: u64, item: u64, component: u64, draw: u64, ) -> f32"
+        ],
+        "method.unit_f64": [
+          "impl IndexedRng :: pub fn unit_f64( self, step: u64, domain: u64, item: u64, component: u64, draw: u64, ) -> f64"
+        ]
+      }
+    },
+    "algorithm/random/struct.IndexedUniform.html": {
+      "chapter": "11. Random initialization and reproducible streams",
+      "declaration": "pub struct IndexedUniform { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.clone": [
+          "impl Clone for IndexedUniform :: fn clone(&self) -> IndexedUniform"
+        ],
+        "method.define": [
+          "impl InitializerRecipe<Scalar<Real>> for IndexedUniform :: fn define(self, axes: &[Axis]) -> Result<Scalar<Real>>",
+          "impl InitializerRecipe<Tensor<Real>> for IndexedUniform :: fn define(self, axes: &[Axis]) -> Result<Tensor<Real>>",
+          "impl<D, Source> InitializerRecipe<Matrix<D>> for Sourcewhere D: Domain, Source: InitializerRecipe<Tensor<D>>, :: fn define(self, axes: &[Axis]) -> Result<Matrix<D>, Error>",
+          "impl<D, Source> InitializerRecipe<Vector<D>> for Sourcewhere D: Domain, Source: InitializerRecipe<Tensor<D>>, :: fn define(self, axes: &[Axis]) -> Result<Vector<D>, Error>"
+        ],
+        "method.fmt": [
+          "impl Debug for IndexedUniform :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.new": [
+          "impl IndexedUniform :: pub fn new( random: IndexedRng, coordinates: RandomCoordinates, minimum: Scalar<Real>, maximum: Scalar<Real>, ) -> Self"
+        ],
+        "method.with_iteration_counter": [
+          "impl IndexedUniform :: pub fn with_iteration_counter(self, counter: &Scalar<Integer>) -> Self"
+        ]
+      }
+    },
+    "algorithm/random/struct.NativeRandomStream.html": {
+      "chapter": "11. Random initialization and reproducible streams",
+      "declaration": "pub struct NativeRandomStream<R: RandomSample> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.clone": [
+          "impl<R: Clone + RandomSample> Clone for NativeRandomStream<R> :: fn clone(&self) -> NativeRandomStream<R>"
+        ],
+        "method.distribution": [
+          "impl<R: RandomSample> NativeRandomStream<R> :: pub fn distribution(&self) -> NativeDistribution<R>"
+        ],
+        "method.fill_slice": [
+          "impl<R: RandomSample> NativeRandomStream<R> :: pub fn fill_slice(&mut self, values: &mut [R]) -> Result<()>"
+        ],
+        "method.layout": [
+          "impl<R: RandomSample> NativeRandomStream<R> :: pub fn layout(&self) -> RandomStreamLayout"
+        ],
+        "method.new": [
+          "impl<R: RandomSample> NativeRandomStream<R> :: pub fn new( identity: ResolvedRng, distribution: NativeDistribution<R>, layout: RandomStreamLayout, ) -> Result<Self>"
+        ],
+        "method.resolved_rng": [
+          "impl<R: RandomSample> NativeRandomStream<R> :: pub fn resolved_rng(&self) -> ResolvedRng"
+        ],
+        "method.set_distribution": [
+          "impl<R: RandomSample> NativeRandomStream<R> :: pub fn set_distribution( &mut self, distribution: NativeDistribution<R>, ) -> Result<()>"
+        ]
+      }
+    },
+    "algorithm/random/struct.RandomCoordinates.html": {
+      "chapter": "11. Random initialization and reproducible streams",
+      "declaration": "pub struct RandomCoordinates { pub iteration: u64, pub stream: u64, pub first_item: u64, pub components: usize, }",
+      "fields_and_variants": [
+        "structfield.components",
+        "structfield.first_item",
+        "structfield.iteration",
+        "structfield.stream"
+      ],
+      "methods": {
+        "method.clone": [
+          "impl Clone for RandomCoordinates :: fn clone(&self) -> RandomCoordinates"
+        ],
+        "method.eq": [
+          "impl PartialEq for RandomCoordinates :: fn eq(&self, other: &RandomCoordinates) -> bool"
+        ],
+        "method.fmt": [
+          "impl Debug for RandomCoordinates :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.new": [
+          "impl RandomCoordinates :: pub const fn new(iteration: u64, stream: u64) -> Self"
+        ],
+        "method.with_components": [
+          "impl RandomCoordinates :: pub fn with_components(self, components: usize) -> Result<Self>"
+        ]
+      }
+    },
+    "algorithm/random/struct.ResolvedRng.html": {
+      "chapter": "11. Random initialization and reproducible streams",
+      "declaration": "pub struct ResolvedRng { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.clone": [
+          "impl Clone for ResolvedRng :: fn clone(&self) -> ResolvedRng"
+        ],
+        "method.deserialize": [
+          "impl<'de> Deserialize<'de> for ResolvedRng :: fn deserialize<__D>(__deserializer: __D) -> Result<Self, __D::Error>where __D: Deserializer<'de>,"
+        ],
+        "method.encode_seed": [
+          "impl ResolvedRng :: pub fn encode_seed(self) -> String"
+        ],
+        "method.ensure_supported": [
+          "impl ResolvedRng :: pub fn ensure_supported( self, component: &'static str, supported_methods: &[RngMethod], ) -> Result<Self, RngError>"
+        ],
+        "method.eq": [
+          "impl PartialEq for ResolvedRng :: fn eq(&self, other: &ResolvedRng) -> bool"
+        ],
+        "method.fmt": [
+          "impl Debug for ResolvedRng :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.from_entropy": [
+          "impl ResolvedRng :: pub fn from_entropy(method: RngMethod) -> Result<Self>"
+        ],
+        "method.hash": [
+          "impl Hash for ResolvedRng :: fn hash<__H: Hasher>(&self, state: &mut __H)"
+        ],
+        "method.method": [
+          "impl ResolvedRng :: pub const fn method(self) -> RngMethod"
+        ],
+        "method.new": [
+          "impl ResolvedRng :: pub const fn new(seed: u64, method: RngMethod) -> Self"
+        ],
+        "method.seed": [
+          "impl ResolvedRng :: pub const fn seed(self) -> u64"
+        ],
+        "method.serialize": [
+          "impl Serialize for ResolvedRng :: fn serialize<__S>(&self, __serializer: __S) -> Result<__S::Ok, __S::Error>where __S: Serializer,"
+        ]
+      }
+    },
+    "algorithm/random/struct.SeededInitialization.html": {
+      "chapter": "11. Random initialization and reproducible streams",
+      "declaration": "pub struct SeededInitialization<D: Domain> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.clone": [
+          "impl<D: Clone + Domain> Clone for SeededInitialization<D> :: fn clone(&self) -> SeededInitialization<D>"
+        ],
+        "method.define": [
+          "impl<D, Source> InitializerRecipe<Matrix<D>> for Sourcewhere D: Domain, Source: InitializerRecipe<Tensor<D>>, :: fn define(self, axes: &[Axis]) -> Result<Matrix<D>, Error>",
+          "impl<D, Source> InitializerRecipe<Vector<D>> for Sourcewhere D: Domain, Source: InitializerRecipe<Tensor<D>>, :: fn define(self, axes: &[Axis]) -> Result<Vector<D>, Error>",
+          "impl<D: Domain> InitializerRecipe<Scalar<D>> for SeededInitialization<D> :: fn define(self, axes: &[Axis]) -> Result<Scalar<D>>",
+          "impl<D: Domain> InitializerRecipe<Tensor<D>> for SeededInitialization<D> :: fn define(self, axes: &[Axis]) -> Result<Tensor<D>>"
+        ]
+      }
+    },
+    "algorithm/random/trait.RandomReal.html": {
+      "chapter": "11. Random initialization and reproducible streams",
+      "declaration": "pub trait RandomReal: Representation<Domain = Real> + Random { }",
+      "fields_and_variants": [],
+      "methods": {}
+    },
+    "algorithm/random/trait.RandomSample.html": {
+      "chapter": "11. Random initialization and reproducible streams",
+      "declaration": "pub trait RandomSample: Representation + Sample { }",
+      "fields_and_variants": [],
+      "methods": {}
+    },
+    "algorithm/sampling/struct.DynamicWeightedIndex.html": {
+      "chapter": "12. Categorical state and exact weighted selection",
+      "declaration": "pub struct DynamicWeightedIndex<C: PrimInt = usize> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.clone": [
+          "impl<C: Clone + PrimInt> Clone for DynamicWeightedIndex<C> :: fn clone(&self) -> DynamicWeightedIndex<C>"
+        ],
+        "method.eq": [
+          "impl<C: PartialEq + PrimInt> PartialEq for DynamicWeightedIndex<C> :: fn eq(&self, other: &DynamicWeightedIndex<C>) -> bool"
+        ],
+        "method.fmt": [
+          "impl<C: Debug + PrimInt> Debug for DynamicWeightedIndex<C> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.is_empty": [
+          "impl<C: PrimInt> DynamicWeightedIndex<C> :: pub fn is_empty(&self) -> bool"
+        ],
+        "method.len": [
+          "impl<C: PrimInt> DynamicWeightedIndex<C> :: pub fn len(&self) -> usize"
+        ],
+        "method.new": [
+          "impl<C: PrimInt> DynamicWeightedIndex<C> :: pub fn new(weights: &[C]) -> Result<Self>"
+        ],
+        "method.select": [
+          "impl<C: PrimInt> DynamicWeightedIndex<C> :: pub fn select(&self, order: C) -> Option<usize>"
+        ],
+        "method.select_excluding": [
+          "impl<C: PrimInt> DynamicWeightedIndex<C> :: pub fn select_excluding(&self, order: C, excluded: usize) -> Option<usize>"
+        ],
+        "method.set_weight": [
+          "impl<C: PrimInt> DynamicWeightedIndex<C> :: pub fn set_weight(&mut self, ordinal: usize, weight: C) -> Result<()>"
+        ],
+        "method.total": [
+          "impl<C: PrimInt> DynamicWeightedIndex<C> :: pub fn total(&self) -> C"
+        ],
+        "method.transfer_weight": [
+          "impl<C: PrimInt> DynamicWeightedIndex<C> :: pub fn transfer_weight( &mut self, from: usize, to: usize, amount: C, ) -> Result<()>"
+        ],
+        "method.weight": [
+          "impl<C: PrimInt> DynamicWeightedIndex<C> :: pub fn weight(&self, ordinal: usize) -> Option<C>"
+        ],
+        "method.weights": [
+          "impl<C: PrimInt> DynamicWeightedIndex<C> :: pub fn weights(&self) -> &[C]"
+        ]
+      }
+    },
     "algorithm/struct.CholeskyFactorization.html": {
       "chapter": "8. Dense linear algebra and reusable factorizations",
       "declaration": "pub struct CholeskyFactorization;",
@@ -1255,10 +2042,86 @@
       "methods": {
         "associatedtype.Observation": [
           " :: type Observation",
+          "impl<D: Domain> MathematicalObject for Field<D> :: type Observation = TensorObservation",
           "impl<D: Domain> MathematicalObject for Matrix<D> :: type Observation = MatrixObservation",
           "impl<D: Domain> MathematicalObject for Scalar<D> :: type Observation = ScalarObservation",
           "impl<D: Domain> MathematicalObject for Tensor<D> :: type Observation = TensorObservation",
           "impl<D: Domain> MathematicalObject for Vector<D> :: type Observation = VectorObservation"
+        ]
+      }
+    },
+    "formulation/struct.Field.html": {
+      "chapter": "13. Topologies, fields and neighborhood structures",
+      "declaration": "pub struct Field<D: Domain> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "associatedtype.Observation": [
+          "impl<D: Domain> MathematicalObject for Field<D> :: type Observation = TensorObservation"
+        ],
+        "method.clone": [
+          "impl<D: Clone + Domain> Clone for Field<D> :: fn clone(&self) -> Field<D>"
+        ],
+        "method.fmt": [
+          "impl<D: Debug + Domain> Debug for Field<D> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.from_initializer": [
+          "impl<D: Domain> Field<D> :: pub fn from_initializer( topology: CartesianLattice, initializer: impl InitializerRecipe<Tensor<D>>, ) -> Result<Self>"
+        ],
+        "method.from_tensor": [
+          "impl<D: Domain> Field<D> :: pub fn from_tensor( topology: CartesianLattice, values: &Tensor<D>, ) -> Result<Self>"
+        ],
+        "method.initialize": [
+          "impl<D: Domain> Field<D> :: pub fn initialize(&self, context: &ExecutionContext) -> Result<FieldState<D>>"
+        ],
+        "method.prepare": [
+          "impl<D: Domain> Field<D> :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedField<D>>"
+        ],
+        "method.topology": [
+          "impl<D: Domain> Field<D> :: pub fn topology(&self) -> &CartesianLattice"
+        ],
+        "method.values": [
+          "impl<D: Domain> Field<D> :: pub fn values(&self) -> &Tensor<D>"
+        ],
+        "method.with_integer_bounds": [
+          "impl Field<Integer> :: pub fn with_integer_bounds(self, bounds: IntegerBounds) -> Result<Self>"
+        ],
+        "method.with_representation": [
+          "impl<D: Domain> Field<D> :: pub fn with_representation<R: Representation<Domain = D>>(self) -> Result<Self>"
+        ]
+      }
+    },
+    "formulation/struct.FieldState.html": {
+      "chapter": "13. Topologies, fields and neighborhood structures",
+      "declaration": "pub struct FieldState<D: Domain> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.observe": [
+          "impl<D: Domain> FieldState<D> :: pub fn observe(&self) -> Result<TensorObservation>"
+        ],
+        "method.topology": [
+          "impl<D: Domain> FieldState<D> :: pub fn topology(&self) -> &CartesianLattice"
+        ],
+        "method.try_clone_as": [
+          "impl<D: Domain> FieldState<D> :: pub fn try_clone_as<R: Representation>(&self) -> Result<FieldState<R::Domain>>"
+        ],
+        "method.try_into_representation": [
+          "impl<D: Domain> FieldState<D> :: pub fn try_into_representation<R: Representation>( self, ) -> Result<FieldState<R::Domain>, Box<OperationFailure<Self>>>"
+        ],
+        "method.values": [
+          "impl<D: Domain> FieldState<D> :: pub fn values(&self) -> &TensorState<D>"
+        ]
+      }
+    },
+    "formulation/struct.PreparedField.html": {
+      "chapter": "13. Topologies, fields and neighborhood structures",
+      "declaration": "pub struct PreparedField<D: Domain> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.binding_report": [
+          "impl<D: Domain> PreparedField<D> :: pub fn binding_report(&self) -> &BindingReport"
+        ],
+        "method.initialize": [
+          "impl<D: Domain> PreparedField<D> :: pub fn initialize(&self) -> Result<FieldState<D>>"
         ]
       }
     },
@@ -2160,7 +3023,11 @@
           "impl<D: Clone + Domain> Clone for Scalar<D> :: fn clone(&self) -> Scalar<D>"
         ],
         "method.define": [
+          "impl InitializerRecipe<Scalar<Real>> for IndexedNormal :: fn define(self, axes: &[Axis]) -> Result<Scalar<Real>>",
+          "impl InitializerRecipe<Scalar<Real>> for IndexedUniform :: fn define(self, axes: &[Axis]) -> Result<Scalar<Real>>",
           "impl<D, Source> InitializerRecipe<Scalar<D>> for Sourcewhere D: Domain, Source: Into<Initializer<D>>, :: fn define(self, axes: &[Axis]) -> Result<Scalar<D>, Error>",
+          "impl<D: Domain> InitializerRecipe<Scalar<D>> for IndexedBernoulli :: fn define(self, axes: &[Axis]) -> Result<Scalar<D>>",
+          "impl<D: Domain> InitializerRecipe<Scalar<D>> for SeededInitialization<D> :: fn define(self, axes: &[Axis]) -> Result<Scalar<D>>",
           "impl<R: Representation, F> InitializerRecipe<Scalar<<R as Representation>::Domain>> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Scalar<R::Domain>>"
         ],
         "method.fmt": [
@@ -3628,6 +4495,14 @@
           "impl<D: Domain> ResultWriter<Tensor<D>, NewObject> :: pub fn broadcasting( self, axes: impl IntoIterator<Item = Axis>, ) -> Result<Tensor<D>, Box<OperationFailure<Tensor<D>>>>",
           "impl<D: Domain> ResultWriter<TensorState<D>, NewObject> :: pub fn broadcasting( self, axes: impl IntoIterator<Item = Axis>, ) -> Result<TensorState<D>, Box<OperationFailure<TensorState<D>>>>"
         ],
+        "method.category_counts": [
+          "impl ResultWriter<&Tensor<Integer>, &mut Vector<Integer>> :: pub fn category_counts(self, categories: Axis) -> Result<VectorUpdate<Integer>>",
+          "impl ResultWriter<&Tensor<Integer>, NewObject> :: pub fn category_counts(self, categories: Axis) -> Result<Vector<Integer>>",
+          "impl ResultWriter<&TensorState<Integer>, &mut VectorState<Integer>> :: pub fn category_counts(self, categories: Axis) -> Result<()>",
+          "impl ResultWriter<&TensorState<Integer>, NewObject> :: pub fn category_counts(self, categories: Axis) -> Result<VectorState<Integer>>",
+          "impl ResultWriter<Tensor<Integer>, NewObject> :: pub fn category_counts( self, categories: Axis, ) -> Result<Vector<Integer>, Box<OperationFailure<Tensor<Integer>>>>",
+          "impl ResultWriter<TensorState<Integer>, NewObject> :: pub fn category_counts( self, categories: Axis, ) -> Result<VectorState<Integer>, Box<OperationFailure<TensorState<Integer>>>>"
+        ],
         "method.ceiling": [
           "impl ResultWriter<&Matrix<Real>, &mut Matrix<Real>> :: pub fn ceiling(self) -> Result<MatrixUpdate<Real>>",
           "impl ResultWriter<&Matrix<Real>, NewObject> :: pub fn ceiling(self) -> Result<Matrix<Real>>",
@@ -3768,6 +4643,22 @@
           "impl<D: Domain> ResultWriter<&Scalar<D>, NewObject> :: pub fn conversion<T: Representation>(self) -> Result<Scalar<T::Domain>>",
           "impl<D: Domain> ResultWriter<&Tensor<D>, NewObject> :: pub fn conversion<T: Representation>(self) -> Result<Tensor<T::Domain>>"
         ],
+        "method.coordinate_transformation": [
+          "impl<D: NumericDomain> ResultWriter<&CoordinateMap<D>, &mut Vector<D>> :: pub fn coordinate_transformation( self, coordinates: &Vector<D>, ) -> Result<VectorUpdate<D>>",
+          "impl<D: NumericDomain> ResultWriter<&CoordinateMap<D>, NewObject> :: pub fn coordinate_transformation( self, coordinates: &Vector<D>, ) -> Result<Vector<D>>",
+          "impl<D: NumericDomain> ResultWriter<&CoordinateMapState<D>, &mut VectorState<D>> :: pub fn coordinate_transformation( self, coordinates: &VectorState<D>, ) -> Result<()>",
+          "impl<D: NumericDomain> ResultWriter<&CoordinateMapState<D>, NewObject> :: pub fn coordinate_transformation( self, coordinates: &VectorState<D>, ) -> Result<VectorState<D>>",
+          "impl<D: NumericDomain> ResultWriter<CoordinateMap<D>, NewObject> :: pub fn coordinate_transformation( self, coordinates: &Vector<D>, ) -> Result<Vector<D>, Box<OperationFailure<CoordinateMap<D>>>>",
+          "impl<D: NumericDomain> ResultWriter<CoordinateMapState<D>, NewObject> :: pub fn coordinate_transformation( self, coordinates: &VectorState<D>, ) -> Result<VectorState<D>, Box<OperationFailure<CoordinateMapState<D>>>>"
+        ],
+        "method.coordinates_in_basis": [
+          "impl<D: FieldDomain> ResultWriter<&Basis<D>, &mut Vector<D>> :: pub fn coordinates_in_basis( self, coordinates: &Vector<D>, ) -> Result<VectorUpdate<D>>",
+          "impl<D: FieldDomain> ResultWriter<&Basis<D>, NewObject> :: pub fn coordinates_in_basis(self, vector: &Vector<D>) -> Result<Vector<D>>",
+          "impl<D: FieldDomain> ResultWriter<&BasisState<D>, &mut VectorState<D>> :: pub fn coordinates_in_basis(self, vector: &VectorState<D>) -> Result<()>",
+          "impl<D: FieldDomain> ResultWriter<&BasisState<D>, NewObject> :: pub fn coordinates_in_basis( self, vector: &VectorState<D>, ) -> Result<VectorState<D>>",
+          "impl<D: FieldDomain> ResultWriter<Basis<D>, NewObject> :: pub fn coordinates_in_basis( self, coordinates: &Vector<D>, ) -> Result<Vector<D>, Box<OperationFailure<Basis<D>>>>",
+          "impl<D: FieldDomain> ResultWriter<BasisState<D>, NewObject> :: pub fn coordinates_in_basis( self, coordinates: &VectorState<D>, ) -> Result<VectorState<D>, Box<OperationFailure<BasisState<D>>>>"
+        ],
         "method.cross_product": [
           "impl<D: NumericDomain> ResultWriter<&Vector<D>, &mut Vector<D>> :: pub fn cross_product(self, right: &Vector<D>) -> Result<VectorUpdate<D>>",
           "impl<D: NumericDomain> ResultWriter<&Vector<D>, NewObject> :: pub fn cross_product(self, right: &Vector<D>) -> Result<Vector<D>>",
@@ -3777,6 +4668,14 @@
           "impl<D: NumericDomain> ResultWriter<&mut VectorState<D>, ThisObject> :: pub fn cross_product(self, right: &VectorState<D>) -> Result<()>",
           "impl<D: NumericDomain> ResultWriter<Vector<D>, NewObject> :: pub fn cross_product( self, right: &Vector<D>, ) -> Result<Vector<D>, Box<OperationFailure<Vector<D>>>>",
           "impl<D: NumericDomain> ResultWriter<VectorState<D>, NewObject> :: pub fn cross_product( self, right: &VectorState<D>, ) -> Result<VectorState<D>, Box<OperationFailure<VectorState<D>>>>"
+        ],
+        "method.discrete_fourier_transform": [
+          "impl ResultWriter<&Tensor<Real>, &mut Tensor<Complex>> :: pub fn discrete_fourier_transform( self, axis: &str, result_axis: Axis, normalization: FourierNormalization, ) -> Result<TensorUpdate<Complex>>",
+          "impl ResultWriter<&Tensor<Real>, CodomainDestination<NewObject, Complex>> :: pub fn discrete_fourier_transform( self, axis: &str, frequency_axis: Axis, normalization: FourierNormalization, ) -> Result<Tensor<Complex>>",
+          "impl ResultWriter<&TensorState<Real>, &mut TensorState<Complex>> :: pub fn discrete_fourier_transform( self, axis: &str, result_axis: Axis, normalization: FourierNormalization, ) -> Result<()>",
+          "impl ResultWriter<&TensorState<Real>, CodomainDestination<NewObject, Complex>> :: pub fn discrete_fourier_transform( self, axis: &str, frequency_axis: Axis, normalization: FourierNormalization, ) -> Result<TensorState<Complex>>",
+          "impl ResultWriter<Tensor<Real>, CodomainDestination<NewObject, Complex>> :: pub fn discrete_fourier_transform( self, axis: &str, result_axis: Axis, normalization: FourierNormalization, ) -> Result<Tensor<Complex>, Box<OperationFailure<Tensor<Real>>>>",
+          "impl ResultWriter<TensorState<Real>, CodomainDestination<NewObject, Complex>> :: pub fn discrete_fourier_transform( self, axis: &str, result_axis: Axis, normalization: FourierNormalization, ) -> Result<TensorState<Complex>, Box<OperationFailure<TensorState<Real>>>>"
         ],
         "method.domain_embedding": [
           "impl<D, E: NumericDomain> ResultWriter<&Matrix<D>, CodomainDestination<NewObject, E>>where D: EmbedsInto<E> + NumericDomain, :: pub fn domain_embedding(self) -> Result<Matrix<E>>",
@@ -4028,6 +4927,10 @@
           "impl<D: NumericDomain> ResultWriter<Vector<D>, NewObject> :: pub fn exterior_product( self, right: &Vector<D>, row_name: &str, column_name: &str, ) -> Result<Matrix<D>, Box<OperationFailure<Vector<D>>>>",
           "impl<D: NumericDomain> ResultWriter<VectorState<D>, NewObject> :: pub fn exterior_product( self, right: &VectorState<D>, row_name: &str, column_name: &str, ) -> Result<MatrixState<D>, Box<OperationFailure<VectorState<D>>>>"
         ],
+        "method.field_assignment": [
+          "impl<D: Domain> ResultWriter<&Tensor<D>, &mut Field<D>> :: pub fn field_assignment(self) -> Result<TensorUpdate<D>>",
+          "impl<D: Domain> ResultWriter<&TensorState<D>, &mut FieldState<D>> :: pub fn field_assignment(self) -> Result<()>"
+        ],
         "method.floor": [
           "impl ResultWriter<&Matrix<Real>, &mut Matrix<Real>> :: pub fn floor(self) -> Result<MatrixUpdate<Real>>",
           "impl ResultWriter<&Matrix<Real>, NewObject> :: pub fn floor(self) -> Result<Matrix<Real>>",
@@ -4216,6 +5119,9 @@
           "impl<D: NumericDomain> ResultWriter<MatrixState<D>, NewObject> :: pub fn hermitian_transpose( self, ) -> Result<MatrixState<D>, Box<OperationFailure<MatrixState<D>>>>"
         ],
         "method.independent_copy": [
+          "impl ResultWriter<&SpatialIndexState, NewObject> :: pub fn independent_copy(self) -> Result<SpatialIndexState>",
+          "impl<D: Domain> ResultWriter<&Field<D>, NewObject> :: pub fn independent_copy(self) -> Result<Field<D>>",
+          "impl<D: Domain> ResultWriter<&FieldState<D>, NewObject> :: pub fn independent_copy(self) -> Result<FieldState<D>>",
           "impl<D: Domain> ResultWriter<&Matrix<D>, &mut Matrix<D>> :: pub fn independent_copy(self) -> Result<MatrixUpdate<D>>",
           "impl<D: Domain> ResultWriter<&Matrix<D>, NewObject> :: pub fn independent_copy(self) -> Result<Matrix<D>>",
           "impl<D: Domain> ResultWriter<&MatrixState<D>, &mut MatrixState<D>> :: pub fn independent_copy(self) -> Result<()>",
@@ -4240,7 +5146,21 @@
           "impl<D: Domain> ResultWriter<Tensor<D>, NewObject> :: pub fn independent_copy( self, ) -> Result<Tensor<D>, Box<OperationFailure<Tensor<D>>>>",
           "impl<D: Domain> ResultWriter<TensorState<D>, NewObject> :: pub fn independent_copy( self, ) -> Result<TensorState<D>, Box<OperationFailure<TensorState<D>>>>",
           "impl<D: Domain> ResultWriter<Vector<D>, NewObject> :: pub fn independent_copy( self, ) -> Result<Vector<D>, Box<OperationFailure<Vector<D>>>>",
-          "impl<D: Domain> ResultWriter<VectorState<D>, NewObject> :: pub fn independent_copy( self, ) -> Result<VectorState<D>, Box<OperationFailure<VectorState<D>>>>"
+          "impl<D: Domain> ResultWriter<VectorState<D>, NewObject> :: pub fn independent_copy( self, ) -> Result<VectorState<D>, Box<OperationFailure<VectorState<D>>>>",
+          "impl<D: FieldDomain> ResultWriter<&Basis<D>, NewObject> :: pub fn independent_copy(self) -> Result<Basis<D>>",
+          "impl<D: FieldDomain> ResultWriter<&BasisState<D>, NewObject> :: pub fn independent_copy(self) -> Result<BasisState<D>>",
+          "impl<D: NumericDomain> ResultWriter<&CoordinateMap<D>, NewObject> :: pub fn independent_copy(self) -> Result<CoordinateMap<D>>",
+          "impl<D: NumericDomain> ResultWriter<&CoordinateMapState<D>, NewObject> :: pub fn independent_copy(self) -> Result<CoordinateMapState<D>>",
+          "impl<D: NumericDomain> ResultWriter<&NeighborGraph<D>, NewObject> :: pub fn independent_copy(self) -> Result<NeighborGraph<D>>",
+          "impl<D: NumericDomain> ResultWriter<&NeighborGraphState<D>, NewObject> :: pub fn independent_copy(self) -> Result<NeighborGraphState<D>>"
+        ],
+        "method.inverse_discrete_fourier_transform": [
+          "impl ResultWriter<&Tensor<Complex>, &mut Tensor<Real>> :: pub fn inverse_discrete_fourier_transform( self, axis: &str, result_axis: Axis, normalization: FourierNormalization, ) -> Result<TensorUpdate<Real>>",
+          "impl ResultWriter<&Tensor<Complex>, CodomainDestination<NewObject, Real>> :: pub fn inverse_discrete_fourier_transform( self, axis: &str, sample_axis: Axis, normalization: FourierNormalization, ) -> Result<Tensor<Real>>",
+          "impl ResultWriter<&TensorState<Complex>, &mut TensorState<Real>> :: pub fn inverse_discrete_fourier_transform( self, axis: &str, result_axis: Axis, normalization: FourierNormalization, ) -> Result<()>",
+          "impl ResultWriter<&TensorState<Complex>, CodomainDestination<NewObject, Real>> :: pub fn inverse_discrete_fourier_transform( self, axis: &str, sample_axis: Axis, normalization: FourierNormalization, ) -> Result<TensorState<Real>>",
+          "impl ResultWriter<Tensor<Complex>, CodomainDestination<NewObject, Real>> :: pub fn inverse_discrete_fourier_transform( self, axis: &str, result_axis: Axis, normalization: FourierNormalization, ) -> Result<Tensor<Real>, Box<OperationFailure<Tensor<Complex>>>>",
+          "impl ResultWriter<TensorState<Complex>, CodomainDestination<NewObject, Real>> :: pub fn inverse_discrete_fourier_transform( self, axis: &str, result_axis: Axis, normalization: FourierNormalization, ) -> Result<TensorState<Real>, Box<OperationFailure<TensorState<Complex>>>>"
         ],
         "method.least_squares": [
           "impl<D: FieldDomain, A: LeastSquaresSolver> ResultWriter<&Factorization<D, A>, &mut Matrix<D>> :: pub fn least_squares(self, right: &Matrix<D>) -> Result<MatrixUpdate<D>>",
@@ -4266,6 +5186,14 @@
           "impl<D: FieldDomain> ResultWriter<&FactorizationState<D, SingularValueDecomposition>, &mut MatrixState<D>> :: pub fn left_singular_vectors(self) -> Result<()>",
           "impl<D: FieldDomain> ResultWriter<&FactorizationState<D, SingularValueDecomposition>, NewObject> :: pub fn left_singular_vectors(self) -> Result<MatrixState<D>>",
           "impl<D: FieldDomain> ResultWriter<FactorizationState<D, SingularValueDecomposition>, NewObject> :: pub fn left_singular_vectors( self, ) -> Result<MatrixState<D>, Box<OperationFailure<FactorizationState<D, SingularValueDecomposition>>>>"
+        ],
+        "method.linear_combination": [
+          "impl<D: FieldDomain> ResultWriter<&Basis<D>, &mut Vector<D>> :: pub fn linear_combination( self, coordinates: &Vector<D>, ) -> Result<VectorUpdate<D>>",
+          "impl<D: FieldDomain> ResultWriter<&Basis<D>, NewObject> :: pub fn linear_combination(self, coefficients: &Vector<D>) -> Result<Vector<D>>",
+          "impl<D: FieldDomain> ResultWriter<&BasisState<D>, &mut VectorState<D>> :: pub fn linear_combination(self, coefficients: &VectorState<D>) -> Result<()>",
+          "impl<D: FieldDomain> ResultWriter<&BasisState<D>, NewObject> :: pub fn linear_combination( self, coefficients: &VectorState<D>, ) -> Result<VectorState<D>>",
+          "impl<D: FieldDomain> ResultWriter<Basis<D>, NewObject> :: pub fn linear_combination( self, coordinates: &Vector<D>, ) -> Result<Vector<D>, Box<OperationFailure<Basis<D>>>>",
+          "impl<D: FieldDomain> ResultWriter<BasisState<D>, NewObject> :: pub fn linear_combination( self, coordinates: &VectorState<D>, ) -> Result<VectorState<D>, Box<OperationFailure<BasisState<D>>>>"
         ],
         "method.linear_solve": [
           "impl<D: FieldDomain, A: LinearSystemSolver> ResultWriter<&Factorization<D, A>, &mut Matrix<D>> :: pub fn linear_solve(self, right: &Matrix<D>) -> Result<MatrixUpdate<D>>",
@@ -4792,6 +5720,22 @@
           "impl<D: FieldDomain> ResultWriter<&FactorizationState<D, SchurDecomposition>, NewObject> :: pub fn schur_vectors(self) -> Result<MatrixState<D>>",
           "impl<D: FieldDomain> ResultWriter<FactorizationState<D, SchurDecomposition>, NewObject> :: pub fn schur_vectors( self, ) -> Result<MatrixState<D>, Box<OperationFailure<FactorizationState<D, SchurDecomposition>>>>"
         ],
+        "method.selected_neighborhood_mean": [
+          "impl<D: FieldDomain> ResultWriter<&NeighborGraph<D>, &mut Tensor<D>> :: pub fn selected_neighborhood_mean( self, source: &Tensor<Boolean>, ) -> Result<TensorUpdate<D>>",
+          "impl<D: FieldDomain> ResultWriter<&NeighborGraph<D>, NewObject> :: pub fn selected_neighborhood_mean( self, selected: &Tensor<Boolean>, ) -> Result<Tensor<D>>",
+          "impl<D: FieldDomain> ResultWriter<&NeighborGraphState<D>, &mut TensorState<D>> :: pub fn selected_neighborhood_mean( self, selected: &TensorState<Boolean>, ) -> Result<()>",
+          "impl<D: FieldDomain> ResultWriter<&NeighborGraphState<D>, NewObject> :: pub fn selected_neighborhood_mean( self, selected: &TensorState<Boolean>, ) -> Result<TensorState<D>>",
+          "impl<D: FieldDomain> ResultWriter<NeighborGraph<D>, NewObject> :: pub fn selected_neighborhood_mean( self, values: &Tensor<Boolean>, ) -> Result<Tensor<D>, Box<OperationFailure<NeighborGraph<D>>>>",
+          "impl<D: FieldDomain> ResultWriter<NeighborGraphState<D>, NewObject> :: pub fn selected_neighborhood_mean( self, values: &TensorState<Boolean>, ) -> Result<TensorState<D>, Box<OperationFailure<NeighborGraphState<D>>>>"
+        ],
+        "method.selected_neighborhood_summation": [
+          "impl<D: NumericDomain> ResultWriter<&NeighborGraph<D>, &mut Tensor<D>> :: pub fn selected_neighborhood_summation( self, source: &Tensor<Boolean>, ) -> Result<TensorUpdate<D>>",
+          "impl<D: NumericDomain> ResultWriter<&NeighborGraph<D>, NewObject> :: pub fn selected_neighborhood_summation( self, selected: &Tensor<Boolean>, ) -> Result<Tensor<D>>",
+          "impl<D: NumericDomain> ResultWriter<&NeighborGraphState<D>, &mut TensorState<D>> :: pub fn selected_neighborhood_summation( self, selected: &TensorState<Boolean>, ) -> Result<()>",
+          "impl<D: NumericDomain> ResultWriter<&NeighborGraphState<D>, NewObject> :: pub fn selected_neighborhood_summation( self, selected: &TensorState<Boolean>, ) -> Result<TensorState<D>>",
+          "impl<D: NumericDomain> ResultWriter<NeighborGraph<D>, NewObject> :: pub fn selected_neighborhood_summation( self, values: &Tensor<Boolean>, ) -> Result<Tensor<D>, Box<OperationFailure<NeighborGraph<D>>>>",
+          "impl<D: NumericDomain> ResultWriter<NeighborGraphState<D>, NewObject> :: pub fn selected_neighborhood_summation( self, values: &TensorState<Boolean>, ) -> Result<TensorState<D>, Box<OperationFailure<NeighborGraphState<D>>>>"
+        ],
         "method.singular_value_decomposition": [
           "impl<D: FieldDomain> ResultWriter<&Matrix<D>, NewObject> :: pub fn singular_value_decomposition( self, ) -> Result<Factorization<D, SingularValueDecomposition>>",
           "impl<D: FieldDomain> ResultWriter<&MatrixState<D>, NewObject> :: pub fn singular_value_decomposition( self, ) -> Result<FactorizationState<D, SingularValueDecomposition>>",
@@ -5205,6 +6149,14 @@
           "impl<D: FieldDomain> ResultWriter<&mut MatrixState<D>, ThisObject> :: pub fn upper_triangular_solve(self, right: &MatrixState<D>) -> Result<()>",
           "impl<D: FieldDomain> ResultWriter<Matrix<D>, NewObject> :: pub fn upper_triangular_solve<R: LinearSystemRightHandSide<D>>( self, right: &R, ) -> Result<R, Box<OperationFailure<Matrix<D>>>>",
           "impl<D: FieldDomain> ResultWriter<MatrixState<D>, NewObject> :: pub fn upper_triangular_solve<R: InitializedLinearSystemRightHandSide<D>>( self, right: &R, ) -> Result<R, Box<OperationFailure<MatrixState<D>>>>"
+        ],
+        "method.weighted_neighborhood_summation": [
+          "impl<D: NumericDomain> ResultWriter<&NeighborGraph<D>, &mut Tensor<D>> :: pub fn weighted_neighborhood_summation( self, source: &Tensor<D>, ) -> Result<TensorUpdate<D>>",
+          "impl<D: NumericDomain> ResultWriter<&NeighborGraph<D>, NewObject> :: pub fn weighted_neighborhood_summation( self, values: &Tensor<D>, ) -> Result<Tensor<D>>",
+          "impl<D: NumericDomain> ResultWriter<&NeighborGraphState<D>, &mut TensorState<D>> :: pub fn weighted_neighborhood_summation( self, values: &TensorState<D>, ) -> Result<()>",
+          "impl<D: NumericDomain> ResultWriter<&NeighborGraphState<D>, NewObject> :: pub fn weighted_neighborhood_summation( self, values: &TensorState<D>, ) -> Result<TensorState<D>>",
+          "impl<D: NumericDomain> ResultWriter<NeighborGraph<D>, NewObject> :: pub fn weighted_neighborhood_summation( self, values: &Tensor<D>, ) -> Result<Tensor<D>, Box<OperationFailure<NeighborGraph<D>>>>",
+          "impl<D: NumericDomain> ResultWriter<NeighborGraphState<D>, NewObject> :: pub fn weighted_neighborhood_summation( self, values: &TensorState<D>, ) -> Result<TensorState<D>, Box<OperationFailure<NeighborGraphState<D>>>>"
         ]
       }
     },
@@ -5220,6 +6172,374 @@
           "impl Debug for ThisObject :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ]
       }
+    },
+    "structure/enum.SpatialIndexError.html": {
+      "chapter": "13. Topologies, fields and neighborhood structures",
+      "declaration": "pub enum SpatialIndexError { Capacity { context: &'static str, }, NonfinitePosition { index: usize, }, InvalidCellWidth { cell_width: f64, }, InvalidBounds { axis: usize, min: f64, max: f64, }, InvalidPositionShape { expected_len: usize, got_len: usize, }, }",
+      "fields_and_variants": [
+        "variant.Capacity",
+        "variant.Capacity.field.context",
+        "variant.InvalidBounds",
+        "variant.InvalidBounds.field.axis",
+        "variant.InvalidBounds.field.max",
+        "variant.InvalidBounds.field.min",
+        "variant.InvalidCellWidth",
+        "variant.InvalidCellWidth.field.cell_width",
+        "variant.InvalidPositionShape",
+        "variant.InvalidPositionShape.field.expected_len",
+        "variant.InvalidPositionShape.field.got_len",
+        "variant.NonfinitePosition",
+        "variant.NonfinitePosition.field.index"
+      ],
+      "methods": {
+        "method.clone": [
+          "impl Clone for SpatialIndexError :: fn clone(&self) -> SpatialIndexError"
+        ],
+        "method.eq": [
+          "impl PartialEq for SpatialIndexError :: fn eq(&self, other: &SpatialIndexError) -> bool"
+        ],
+        "method.fmt": [
+          "impl Debug for SpatialIndexError :: fn fmt(&self, f: &mut Formatter<'_>) -> Result",
+          "impl Display for SpatialIndexError :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ]
+      }
+    },
+    "structure/struct.CartesianLattice.html": {
+      "chapter": "13. Topologies, fields and neighborhood structures",
+      "declaration": "pub struct CartesianLattice { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.axes": [
+          "impl CartesianLattice :: pub fn axes(&self) -> &[Axis]"
+        ],
+        "method.clone": [
+          "impl Clone for CartesianLattice :: fn clone(&self) -> CartesianLattice"
+        ],
+        "method.deserialize": [
+          "impl<'de> Deserialize<'de> for CartesianLattice :: fn deserialize<__D>(__deserializer: __D) -> Result<Self, __D::Error>where __D: Deserializer<'de>,"
+        ],
+        "method.field": [
+          "impl CartesianLattice :: pub fn field<D: Domain>( &self, initializer: impl InitializerRecipe<Tensor<D>>, ) -> Result<Tensor<D>>"
+        ],
+        "method.fmt": [
+          "impl Debug for CartesianLattice :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.mathematical_indices": [
+          "impl CartesianLattice :: pub fn mathematical_indices(&self, ordinal: usize) -> Result<Vec<Index>>"
+        ],
+        "method.native_ordinal": [
+          "impl CartesianLattice :: pub fn native_ordinal(&self, indices: &[Index]) -> Result<usize>"
+        ],
+        "method.new": [
+          "impl CartesianLattice :: pub fn new( axes: impl IntoIterator<Item = Axis>, periodic: impl IntoIterator<Item = bool>, ) -> Result<Self>"
+        ],
+        "method.periodic": [
+          "impl CartesianLattice :: pub fn periodic(axes: impl IntoIterator<Item = Axis>) -> Result<Self>"
+        ],
+        "method.periodic_axes": [
+          "impl CartesianLattice :: pub fn periodic_axes(&self) -> &[bool]"
+        ],
+        "method.serialize": [
+          "impl Serialize for CartesianLattice :: fn serialize<__S>(&self, __serializer: __S) -> Result<__S::Ok, __S::Error>where __S: Serializer,"
+        ],
+        "method.site_count": [
+          "impl CartesianLattice :: pub fn site_count(&self) -> usize"
+        ],
+        "method.translated_indices": [
+          "impl CartesianLattice :: pub fn translated_indices( &self, indices: &[Index], displacement: &[isize], ) -> Result<Option<Vec<Index>>>"
+        ]
+      }
+    },
+    "structure/struct.CoordinateSpace.html": {
+      "chapter": "13. Topologies, fields and neighborhood structures",
+      "declaration": "pub struct CoordinateSpace { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.clone": [
+          "impl Clone for CoordinateSpace :: fn clone(&self) -> CoordinateSpace"
+        ],
+        "method.coordinate_axis": [
+          "impl CoordinateSpace :: pub fn coordinate_axis(&self) -> &Axis"
+        ],
+        "method.deserialize": [
+          "impl<'de> Deserialize<'de> for CoordinateSpace :: fn deserialize<__D>(__deserializer: __D) -> Result<Self, __D::Error>where __D: Deserializer<'de>,"
+        ],
+        "method.dimension": [
+          "impl CoordinateSpace :: pub fn dimension(&self) -> usize"
+        ],
+        "method.eq": [
+          "impl PartialEq for CoordinateSpace :: fn eq(&self, other: &CoordinateSpace) -> bool"
+        ],
+        "method.fmt": [
+          "impl Debug for CoordinateSpace :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.new": [
+          "impl CoordinateSpace :: pub fn new(coordinates: Axis) -> Self"
+        ],
+        "method.serialize": [
+          "impl Serialize for CoordinateSpace :: fn serialize<__S>(&self, __serializer: __S) -> Result<__S::Ok, __S::Error>where __S: Serializer,"
+        ],
+        "method.vector": [
+          "impl CoordinateSpace :: pub fn vector<D: Domain>( &self, initializer: impl InitializerRecipe<Vector<D>>, ) -> Result<Vector<D>>"
+        ]
+      }
+    },
+    "structure/struct.NativeNeighborGraph.html": {
+      "chapter": "13. Topologies, fields and neighborhood structures",
+      "declaration": "pub struct NativeNeighborGraph<W: GraphWeight = f32> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.clone": [
+          "impl<W: Clone + GraphWeight> Clone for NativeNeighborGraph<W> :: fn clone(&self) -> NativeNeighborGraph<W>"
+        ],
+        "method.degree": [
+          "impl<W: GraphWeight> NativeNeighborGraph<W> :: pub fn degree(&self, node: usize) -> Option<usize>"
+        ],
+        "method.edge_count": [
+          "impl<W: GraphWeight> NativeNeighborGraph<W> :: pub fn edge_count(&self) -> usize"
+        ],
+        "method.edges": [
+          "impl<W: GraphWeight> NativeNeighborGraph<W> :: pub fn edges(&self) -> &[([usize; 2], W)]"
+        ],
+        "method.fmt": [
+          "impl<W: Debug + GraphWeight> Debug for NativeNeighborGraph<W> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.mean_selected_into": [
+          "impl<W: GraphWeight> NativeNeighborGraph<W> :: pub fn mean_selected_into<S>( &self, states: &[S], output: &mut [W], selected: impl Fn(&S) -> bool, ) -> Result<()>where W: ScalarDivision,"
+        ],
+        "method.new": [
+          "impl<W: GraphWeight> NativeNeighborGraph<W> :: pub fn new( node_count: usize, edges: impl IntoIterator<Item = ([usize; 2], W)>, ) -> Result<Self>"
+        ],
+        "method.node_count": [
+          "impl<W: GraphWeight> NativeNeighborGraph<W> :: pub fn node_count(&self) -> usize"
+        ],
+        "method.sum_selected_into": [
+          "impl<W: GraphWeight> NativeNeighborGraph<W> :: pub fn sum_selected_into<S>( &self, states: &[S], output: &mut [W], selected: impl Fn(&S) -> bool, ) -> Result<()>"
+        ],
+        "method.try_clone_as": [
+          "impl<W: GraphWeight> NativeNeighborGraph<W> :: pub fn try_clone_as<V: GraphWeight + ExplicitConversion<W>>( &self, ) -> Result<NativeNeighborGraph<V>>"
+        ],
+        "method.weighted_sum_into": [
+          "impl<W: GraphWeight> NativeNeighborGraph<W> :: pub fn weighted_sum_into(&self, values: &[W], output: &mut [W]) -> Result<()>"
+        ]
+      }
+    },
+    "structure/struct.NativeSpatialIndex.html": {
+      "chapter": "13. Topologies, fields and neighborhood structures",
+      "declaration": "pub struct NativeSpatialIndex<F: SpatialReal = f32> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.cell_width": [
+          "impl<F: SpatialReal> NativeSpatialIndex<F> :: pub fn cell_width(&self) -> F"
+        ],
+        "method.cells_per_axis": [
+          "impl<F: SpatialReal> NativeSpatialIndex<F> :: pub fn cells_per_axis(&self) -> &[usize]"
+        ],
+        "method.clear": [
+          "impl<F: SpatialReal> NativeSpatialIndex<F> :: pub fn clear(&mut self)"
+        ],
+        "method.clone": [
+          "impl<F: Clone + SpatialReal> Clone for NativeSpatialIndex<F> :: fn clone(&self) -> NativeSpatialIndex<F>"
+        ],
+        "method.collect_candidate_pairs": [
+          "impl<F: SpatialReal> NativeSpatialIndex<F> :: pub fn collect_candidate_pairs(&self) -> Vec<(usize, usize)>"
+        ],
+        "method.dimension": [
+          "impl<F: SpatialReal> NativeSpatialIndex<F> :: pub fn dimension(&self) -> usize"
+        ],
+        "method.fmt": [
+          "impl<F: Debug + SpatialReal> Debug for NativeSpatialIndex<F> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.for_each_candidate_pair": [
+          "impl<F: SpatialReal> NativeSpatialIndex<F> :: pub fn for_each_candidate_pair<G>(&self, f: G)where G: FnMut(usize, usize),"
+        ],
+        "method.logical_cell_count": [
+          "impl<F: SpatialReal> NativeSpatialIndex<F> :: pub fn logical_cell_count(&self) -> usize"
+        ],
+        "method.max": [
+          "impl<F: SpatialReal> NativeSpatialIndex<F> :: pub fn max(&self) -> &[F]"
+        ],
+        "method.min": [
+          "impl<F: SpatialReal> NativeSpatialIndex<F> :: pub fn min(&self) -> &[F]"
+        ],
+        "method.new": [
+          "impl<F: SpatialReal> NativeSpatialIndex<F> :: pub fn new( min: &[F], max: &[F], cell_width: F, ) -> Result<Self, SpatialIndexError>"
+        ],
+        "method.point_count": [
+          "impl<F: SpatialReal> NativeSpatialIndex<F> :: pub fn point_count(&self) -> usize"
+        ],
+        "method.rebuild": [
+          "impl<F: SpatialReal> NativeSpatialIndex<F> :: pub fn rebuild( &mut self, positions: &[F], n_objects: usize, ) -> Result<(), SpatialIndexError>"
+        ]
+      }
+    },
+    "structure/struct.NeighborGraph.html": {
+      "chapter": "13. Topologies, fields and neighborhood structures",
+      "declaration": "pub struct NeighborGraph<D: NumericDomain = Real> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "associatedtype.Writer": [
+          "impl<D: NumericDomain, Destination> WriteResultTo<Destination> for NeighborGraph<D> :: type Writer = ResultWriter<NeighborGraph<D>, Destination>"
+        ],
+        "method.clone": [
+          "impl<D: Clone + NumericDomain> Clone for NeighborGraph<D> :: fn clone(&self) -> NeighborGraph<D>"
+        ],
+        "method.edge_count": [
+          "impl<D: NumericDomain> NeighborGraph<D> :: pub fn edge_count(&self) -> usize"
+        ],
+        "method.fmt": [
+          "impl<D: Debug + NumericDomain> Debug for NeighborGraph<D> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.from_initializer": [
+          "impl<D: NumericDomain> NeighborGraph<D> :: pub fn from_initializer<I: Into<Index>>( nodes: Axis, edges: impl IntoIterator<Item = [I; 2]>, initializer: impl InitializerRecipe<Tensor<D>>, ) -> Result<Self>"
+        ],
+        "method.from_ordinal_initializer": [
+          "impl<D: NumericDomain> NeighborGraph<D> :: pub fn from_ordinal_initializer( nodes: Axis, edges: impl IntoIterator<Item = [usize; 2]>, initializer: impl InitializerRecipe<Tensor<D>>, ) -> Result<Self>"
+        ],
+        "method.initialize": [
+          "impl<D: NumericDomain> NeighborGraph<D> :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<NeighborGraphState<D>>"
+        ],
+        "method.node_axis": [
+          "impl<D: NumericDomain> NeighborGraph<D> :: pub fn node_axis(&self) -> &Axis"
+        ],
+        "method.prepare": [
+          "impl<D: NumericDomain> NeighborGraph<D> :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedNeighborGraph<D>>"
+        ],
+        "method.with_representation": [
+          "impl<D: NumericDomain> NeighborGraph<D> :: pub fn with_representation<R: Representation<Domain = D>>(self) -> Result<Self>"
+        ],
+        "method.write_result_to": [
+          "impl<D: NumericDomain, Destination> WriteResultTo<Destination> for NeighborGraph<D> :: fn write_result_to(self, destination: Destination) -> Self::Writer"
+        ]
+      }
+    },
+    "structure/struct.NeighborGraphState.html": {
+      "chapter": "13. Topologies, fields and neighborhood structures",
+      "declaration": "pub struct NeighborGraphState<D: NumericDomain> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "associatedtype.Writer": [
+          "impl<D: NumericDomain, Destination> WriteResultTo<Destination> for NeighborGraphState<D> :: type Writer = ResultWriter<NeighborGraphState<D>, Destination>"
+        ],
+        "method.edge_count": [
+          "impl<D: NumericDomain> NeighborGraphState<D> :: pub fn edge_count(&self) -> usize"
+        ],
+        "method.node_axis": [
+          "impl<D: NumericDomain> NeighborGraphState<D> :: pub fn node_axis(&self) -> &Axis"
+        ],
+        "method.representation_name": [
+          "impl<D: NumericDomain> NeighborGraphState<D> :: pub fn representation_name(&self) -> &'static str"
+        ],
+        "method.try_clone_as": [
+          "impl<D: NumericDomain> NeighborGraphState<D> :: pub fn try_clone_as<R: Representation>( &self, ) -> Result<NeighborGraphState<R::Domain>>where R::Domain: NumericDomain,"
+        ],
+        "method.try_clone_native": [
+          "impl<D: NumericDomain> NeighborGraphState<D> :: pub fn try_clone_native<R: GraphWeight + Representation<Domain = D>>( &self, ) -> Result<NativeNeighborGraph<R>>"
+        ],
+        "method.try_into_representation": [
+          "impl<D: NumericDomain> NeighborGraphState<D> :: pub fn try_into_representation<R: Representation>( self, ) -> Result<NeighborGraphState<R::Domain>, Box<OperationFailure<Self>>>where R::Domain: NumericDomain,"
+        ],
+        "method.weight_values": [
+          "impl<D: NumericDomain> NeighborGraphState<D> :: pub fn weight_values(&self) -> Result<TensorState<D>>"
+        ],
+        "method.write_result_to": [
+          "impl<D: NumericDomain, Destination> WriteResultTo<Destination> for NeighborGraphState<D> :: fn write_result_to(self, destination: Destination) -> Self::Writer"
+        ]
+      }
+    },
+    "structure/struct.PreparedNeighborGraph.html": {
+      "chapter": "13. Topologies, fields and neighborhood structures",
+      "declaration": "pub struct PreparedNeighborGraph<D: NumericDomain> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.binding_report": [
+          "impl<D: NumericDomain> PreparedNeighborGraph<D> :: pub fn binding_report(&self) -> &BindingReport"
+        ],
+        "method.initialize": [
+          "impl<D: NumericDomain> PreparedNeighborGraph<D> :: pub fn initialize(&self) -> Result<NeighborGraphState<D>>"
+        ]
+      }
+    },
+    "structure/struct.PreparedSpatialIndex.html": {
+      "chapter": "13. Topologies, fields and neighborhood structures",
+      "declaration": "pub struct PreparedSpatialIndex { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.binding_report": [
+          "impl PreparedSpatialIndex :: pub fn binding_report(&self) -> &BindingReport"
+        ],
+        "method.initialize": [
+          "impl PreparedSpatialIndex :: pub fn initialize(&self) -> Result<SpatialIndexState>"
+        ]
+      }
+    },
+    "structure/struct.SpatialIndex.html": {
+      "chapter": "13. Topologies, fields and neighborhood structures",
+      "declaration": "pub struct SpatialIndex { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.clone": [
+          "impl Clone for SpatialIndex :: fn clone(&self) -> SpatialIndex"
+        ],
+        "method.component_axis": [
+          "impl SpatialIndex :: pub fn component_axis(&self) -> &Axis"
+        ],
+        "method.initialize": [
+          "impl SpatialIndex :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<SpatialIndexState>"
+        ],
+        "method.new": [
+          "impl SpatialIndex :: pub fn new( positions: &Tensor<Real>, minimum: &Vector<Real>, maximum: &Vector<Real>, cell_width: &Scalar<Real>, ) -> Result<Self>"
+        ],
+        "method.point_axis": [
+          "impl SpatialIndex :: pub fn point_axis(&self) -> &Axis"
+        ],
+        "method.prepare": [
+          "impl SpatialIndex :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedSpatialIndex>"
+        ],
+        "method.with_representation": [
+          "impl SpatialIndex :: pub fn with_representation<R: SpatialReal>(self) -> Result<Self>"
+        ]
+      }
+    },
+    "structure/struct.SpatialIndexState.html": {
+      "chapter": "13. Topologies, fields and neighborhood structures",
+      "declaration": "pub struct SpatialIndexState { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.component_axis": [
+          "impl SpatialIndexState :: pub fn component_axis(&self) -> &Axis"
+        ],
+        "method.observe_candidate_pairs": [
+          "impl SpatialIndexState :: pub fn observe_candidate_pairs(&self) -> Result<Vec<[Index; 2]>>"
+        ],
+        "method.observe_positions": [
+          "impl SpatialIndexState :: pub fn observe_positions(&self) -> Result<TensorObservation>"
+        ],
+        "method.point_axis": [
+          "impl SpatialIndexState :: pub fn point_axis(&self) -> &Axis"
+        ],
+        "method.representation_name": [
+          "impl SpatialIndexState :: pub fn representation_name(&self) -> &'static str"
+        ],
+        "method.try_clone_as": [
+          "impl SpatialIndexState :: pub fn try_clone_as<R: SpatialReal>(&self) -> Result<Self>"
+        ],
+        "method.try_into_representation": [
+          "impl SpatialIndexState :: pub fn try_into_representation<R: SpatialReal>( self, ) -> Result<Self, Box<OperationFailure<Self>>>"
+        ]
+      }
+    },
+    "structure/trait.GraphWeight.html": {
+      "chapter": "13. Topologies, fields and neighborhood structures",
+      "declaration": "pub trait GraphWeight: Representation + ScalarArithmetic + Num + NumCast + Weight { }",
+      "fields_and_variants": [],
+      "methods": {}
+    },
+    "structure/trait.SpatialReal.html": {
+      "chapter": "13. Topologies, fields and neighborhood structures",
+      "declaration": "pub trait SpatialReal: Representation<Domain = Real> + ScalarArithmetic + Num + NumCast + PartialOrd + Coordinate { }",
+      "fields_and_variants": [],
+      "methods": {}
     },
     "tensor/enum.Storage.html": {
       "chapter": "4. Mathematical indices and borrowed views",
@@ -5641,8 +6961,12 @@
           "impl<D: Clone + Domain> Clone for Tensor<D> :: fn clone(&self) -> Tensor<D>"
         ],
         "method.define": [
+          "impl InitializerRecipe<Tensor<Real>> for IndexedNormal :: fn define(self, axes: &[Axis]) -> Result<Tensor<Real>>",
+          "impl InitializerRecipe<Tensor<Real>> for IndexedUniform :: fn define(self, axes: &[Axis]) -> Result<Tensor<Real>>",
           "impl<D, Source> InitializerRecipe<Tensor<D>> for Sourcewhere D: Domain, Source: Into<Initializer<D>>, :: fn define(self, axes: &[Axis]) -> Result<Tensor<D>, Error>",
           "impl<D: Domain, Recipe: InitializerRecipe<Tensor<D>>> InitializerRecipe<Tensor<D>> for CanonicalEntries<Recipe> :: fn define(self, axes: &[Axis]) -> Result<Tensor<D>>",
+          "impl<D: Domain> InitializerRecipe<Tensor<D>> for IndexedBernoulli :: fn define(self, axes: &[Axis]) -> Result<Tensor<D>>",
+          "impl<D: Domain> InitializerRecipe<Tensor<D>> for SeededInitialization<D> :: fn define(self, axes: &[Axis]) -> Result<Tensor<D>>",
           "impl<D: NumericDomain> InitializerRecipe<Tensor<D>> for ArithmeticProgression<D> :: fn define(self, axes: &[Axis]) -> Result<Tensor<D>>",
           "impl<R: Representation, F> InitializerRecipe<Tensor<<R as Representation>::Domain>> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Tensor<R::Domain>>",
           "impl<R: Representation> InitializerRecipe<Tensor<<R as Representation>::Domain>> for NativeEntries<R> :: fn define(self, axes: &[Axis]) -> Result<Tensor<R::Domain>>"
@@ -6068,6 +7392,12 @@
           "impl<D: Domain, Destination> WriteResultTo<Destination> for VectorState<D> :: type Writer = ResultWriter<VectorState<D>, Destination>",
           "impl<D: FieldDomain, A: FactorizationAlgorithm, Destination> WriteResultTo<Destination> for Factorization<D, A> :: type Writer = ResultWriter<Factorization<D, A>, Destination>",
           "impl<D: FieldDomain, A: FactorizationAlgorithm, Destination> WriteResultTo<Destination> for FactorizationState<D, A> :: type Writer = ResultWriter<FactorizationState<D, A>, Destination>",
+          "impl<D: FieldDomain, Destination> WriteResultTo<Destination> for Basis<D> :: type Writer = ResultWriter<Basis<D>, Destination>",
+          "impl<D: FieldDomain, Destination> WriteResultTo<Destination> for BasisState<D> :: type Writer = ResultWriter<BasisState<D>, Destination>",
+          "impl<D: NumericDomain, Destination> WriteResultTo<Destination> for CoordinateMap<D> :: type Writer = ResultWriter<CoordinateMap<D>, Destination>",
+          "impl<D: NumericDomain, Destination> WriteResultTo<Destination> for CoordinateMapState<D> :: type Writer = ResultWriter<CoordinateMapState<D>, Destination>",
+          "impl<D: NumericDomain, Destination> WriteResultTo<Destination> for NeighborGraph<D> :: type Writer = ResultWriter<NeighborGraph<D>, Destination>",
+          "impl<D: NumericDomain, Destination> WriteResultTo<Destination> for NeighborGraphState<D> :: type Writer = ResultWriter<NeighborGraphState<D>, Destination>",
           "impl<R: Representation, P: NonFinitePolicy, Destination> WriteResultTo<Destination> for ScalarValue<R, P> :: type Writer = ResultWriter<ScalarValue<R, P>, Destination>"
         ],
         "method.write_result_to": [
@@ -6093,9 +7423,11 @@
     "algorithm",
     "domain",
     "execution",
+    "formulation",
     "initialization",
     "input",
     "scalar",
+    "structure",
     "tensor"
   ],
   "scope": "all-feature exported items; own methods include generated overloads and compute re-exports; standard blanket/num-complex methods delegated"

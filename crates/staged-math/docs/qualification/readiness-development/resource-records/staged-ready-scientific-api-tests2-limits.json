@@ -1,0 +1,54 @@
+{
+  "policy": "one active task job; at most 20% physical CPU/RAM; GPU performance excluded",
+  "command": [
+    "python3",
+    "/tmp/staged-readiness-check.py",
+    "cargo",
+    "+1.97.0",
+    "test",
+    "--offline",
+    "-p",
+    "staged-math-consumer",
+    "--features",
+    "algorithms,structures,formulations,random-streams,transforms,serde,sparse,performance",
+    "--test",
+    "categorical",
+    "--test",
+    "coordinates",
+    "--test",
+    "coordinates_endomorphism",
+    "--test",
+    "formulations",
+    "--test",
+    "fourier",
+    "--test",
+    "spatial",
+    "-j1"
+  ],
+  "visible_cpu_count": 32,
+  "physical_memory_bytes": 32881115136,
+  "allowed_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "cpu_equivalents": 6,
+  "memory_limit_bytes": 6442450944,
+  "verified": {
+    "cpu.max": [
+      600000,
+      100000
+    ],
+    "memory.max": 6442450944,
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261202T081124549172Z.scope"
+  },
+  "exit_code": 101,
+  "usage": {
+    "cpu.stat": "usage_usec 7271346\nuser_usec 5229283\nsystem_usec 2042063\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 73\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+    "memory.peak": "2579447808",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+  }
+}

@@ -1,3 +1,5 @@
+#[cfg(feature = "structures")]
+mod derivation;
 mod hybrid;
 use super::{
     collector::{CapturedObject, ObjectIdentity},
@@ -6,6 +8,8 @@ use super::{
     value::{NativeObservation, ObjectMetadata, ResidentValue},
 };
 use crate::{Error, ErrorKind, Result};
+#[cfg(feature = "structures")]
+pub(crate) use derivation::{convert_roots, derive_roots};
 use staged_compute::{
     Definition, ExecutionContext, Input, Instance, KernelContext, Observation, Prepared, Value,
 };
