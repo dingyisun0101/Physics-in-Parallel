@@ -1,0 +1,7 @@
+{
+  "scope": "completed Cargo incremental work cache only",
+  "path": "target/staged-build/debug/incremental",
+  "logical_bytes_removed": 4460794432,
+  "filesystem_free_change": 4334669824,
+  "preserved": "all source, compiled libraries/executables, baseline payloads, source archives, raw outputs and qualification records"
+}
