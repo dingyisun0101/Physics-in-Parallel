@@ -47,6 +47,34 @@ impl Primitive for ProductPrimitive {
                     .try_fold(1usize, |n, k| n.checked_mul(*k))?,
             )
     }
+    fn integer_bounds_with_storage(
+        &self,
+        inputs: &[Option<IntegerBounds>],
+        storage: &[crate::object::Storage],
+    ) -> Option<IntegerBounds> {
+        use crate::object::Storage;
+        // Injective selections and permutations of a diagonal owner still have
+        // at most one contributing entry per matrix row or column. This proof
+        // applies only to matrix products/actions, never a full tensor pairing.
+        let matrix_product = self.left == [0, 2] && self.right == [2, 1];
+        let matrix_action = self.left == [0, 1] && self.right == [1];
+        if self.contracted.len() == 1
+            && ((matrix_product || matrix_action) && storage.first() == Some(&Storage::Diagonal)
+                || matrix_product && storage.get(1) == Some(&Storage::Diagonal))
+        {
+            return inputs[0]?
+                .binary(inputs[1]?, crate::object::BinaryArithmetic::Multiplication)?
+                .summation(usize::from(self.contracted[0] != 0));
+        }
+        self.integer_bounds(inputs)
+    }
+    fn intermediate_integer_bounds_with_storage(
+        &self,
+        inputs: &[Option<IntegerBounds>],
+        storage: &[crate::object::Storage],
+    ) -> Option<IntegerBounds> {
+        self.integer_bounds_with_storage(inputs, storage)
+    }
     fn prepare(
         &self,
         output: &ObjectMetadata,

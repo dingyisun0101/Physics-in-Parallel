@@ -15,10 +15,18 @@ pub struct StatefulInstance<T: Value> {
 impl<T: Value> StatefulInstance<T> {
     /// Constructs a ready instance only after checked initialization succeeds.
     pub(crate) fn new(initial: Instance<T>, prepared: PreparedState<T>) -> Self {
+        Self::restored(initial, prepared, 0)
+    }
+    /// A validated independent checkpoint supplies the successful-transition count.
+    pub(crate) fn restored(
+        initial: Instance<T>,
+        prepared: PreparedState<T>,
+        completed: u64,
+    ) -> Self {
         Self {
             initial,
             prepared,
-            completed: 0,
+            completed,
             failed: false,
         }
     }

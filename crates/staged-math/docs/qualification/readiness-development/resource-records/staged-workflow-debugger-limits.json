@@ -1,0 +1,44 @@
+{
+  "policy": "one active task job; at most 30% physical CPU/RAM; GPU performance excluded",
+  "command": [
+    "python3",
+    "/tmp/staged-readiness-check.py",
+    "gdb",
+    "--batch",
+    "-ex",
+    "run",
+    "-ex",
+    "bt",
+    "--args",
+    "target/staged-build/debug/staged-workflow",
+    "--help"
+  ],
+  "visible_cpu_count": 32,
+  "physical_memory_bytes": 32881115136,
+  "allowed_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "cpu_equivalents": 8,
+  "memory_limit_bytes": 8589934592,
+  "verified": {
+    "cpu.max": [
+      800000,
+      100000
+    ],
+    "memory.max": 8589934592,
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261202T000531719298Z.scope"
+  },
+  "exit_code": 0,
+  "usage": {
+    "cpu.stat": "usage_usec 1316074\nuser_usec 1048130\nsystem_usec 267943\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 11\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+    "memory.peak": "488275968",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+  }
+}

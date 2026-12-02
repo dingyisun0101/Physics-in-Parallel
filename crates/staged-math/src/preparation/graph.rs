@@ -66,8 +66,8 @@ pub(super) fn bind_with_equalities(
         })
         .collect::<Result<Vec<_>>>()?;
     let instructions = &mut collector.instructions;
-    derive_integer_bounds(instructions);
     super::storage::resolve(instructions)?;
+    derive_integer_bounds(instructions);
     let mut parents: Vec<_> = (0..instructions.len()).collect();
     for (index, instruction) in instructions.iter().enumerate() {
         for dependency in instruction

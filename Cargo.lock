@@ -4459,6 +4459,7 @@ dependencies = [
  "serde",
  "serde_json",
  "staged-compute",
+ "staged-math",
  "tempfile",
 ]
 

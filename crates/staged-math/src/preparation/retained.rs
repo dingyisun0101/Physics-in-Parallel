@@ -38,17 +38,22 @@ struct Assignment {
     checks: Vec<BoundCheck>,
 }
 /// Shared immutable program; it owns no mutable numerical state or worker pool.
-struct RetainedProgram {
-    plan: GeneralPlan,
+pub(super) struct RetainedProgram {
+    pub(super) plan: GeneralPlan,
     initial: GeneralSelection,
     assignments: Vec<Assignment>,
-    metadata: Vec<ObjectMetadata>,
+    pub(super) metadata: Vec<ObjectMetadata>,
     simultaneous: bool,
+    /// Reconstructs aliases from supplied canonical owners, pruning every original initializer.
+    pub(super) restoration: GeneralSelection,
 }
 /// Reusable compute preparation plus the public included-object lookup contract.
 pub(crate) struct PreparedRetained {
-    compute: PreparedState<ResidentObjects>,
+    pub(super) compute: PreparedState<ResidentObjects>,
     pub(crate) bindings: Arc<CollectionBindings>,
+    /// Live owner positions in the state, in stable retained-root order.
+    pub(crate) owner_slots: Arc<[usize]>,
+    pub(super) program: Arc<RetainedProgram>,
 }
 impl PreparedRetained {
     pub(crate) fn initialize(&self) -> Result<staged_compute::StatefulInstance<ResidentObjects>> {
@@ -133,6 +138,18 @@ pub(crate) fn prepare_retained(
         .collect();
     let plan = GeneralPlan::compile(&graph)?;
     let initial = plan.select(retained.clone(), &[]);
+    let owner_slots: Arc<[usize]> = retained
+        .iter()
+        .enumerate()
+        .filter_map(|(slot, node)| (regions[*node].owner == *node).then_some(slot))
+        .collect::<Vec<_>>()
+        .into();
+    let owner_inputs = owner_slots
+        .iter()
+        .enumerate()
+        .map(|(slot, position)| (retained[*position], slot))
+        .collect::<Vec<_>>();
+    let restoration = plan.select(retained.clone(), &owner_inputs);
     let mut assignments = Vec::new();
     let mut destinations = Vec::new();
     for update in &updates.updates {
@@ -205,6 +222,7 @@ pub(crate) fn prepare_retained(
         assignments,
         metadata: state_metadata.clone(),
         simultaneous: updates.simultaneous,
+        restoration,
     });
     let initial_program = Arc::clone(&program);
     let input = Input::deferred(state_metadata, move |context| {
@@ -215,10 +233,15 @@ pub(crate) fn prepare_retained(
         })
     });
     let compute = Definition::input(input)
-        .with_transition(RetainedTransition(program))
+        .with_transition(RetainedTransition(Arc::clone(&program)))
         .prepare(context)
         .map_err(super::execution_error)?;
-    Ok(PreparedRetained { compute, bindings })
+    Ok(PreparedRetained {
+        compute,
+        bindings,
+        owner_slots,
+        program,
+    })
 }
 /// Includes only alias ancestors; numerical expression inputs are independent values.
 fn add_lineage(mut node: usize, regions: &[Region], output: &mut HashSet<usize>) {

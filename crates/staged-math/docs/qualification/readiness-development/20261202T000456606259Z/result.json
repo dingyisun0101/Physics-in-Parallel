@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "test",
+    "--offline",
+    "-p",
+    "staged-math-consumer",
+    "--features",
+    "algorithms,serde,sparse",
+    "--test",
+    "structured_algebra",
+    "diagonal_products_bind_once_to_the_smallest_sufficient_integer_width",
+    "-j",
+    "2",
+    "--",
+    "--exact"
+  ],
+  "exit_code": 101,
+  "seconds": 3.968641710999975
+}

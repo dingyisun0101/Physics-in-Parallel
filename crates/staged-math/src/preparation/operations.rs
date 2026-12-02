@@ -240,6 +240,50 @@ fn unary<R: Element, const OP: u8>(output: &ObjectMetadata) -> Result<PreparedPr
     let storage = output.storage;
     Ok(Box::new(move |context, inputs| {
         let source = inputs[0].storage.read::<R>(context)?;
+        #[cfg(all(feature = "tensor", feature = "cpu"))]
+        if OP != Unary::LogicalNegation as u8
+            && let Some((support, canonical)) = source.canonical_full()
+            && let Some(result) = super::packed::map_canonical(
+                context,
+                storage,
+                &axes,
+                support,
+                canonical,
+                |entry, value| {
+                    unary_entry::<R, OP>(value).map_err(|error| {
+                        failure(super::diagnostic::at_local_entry::<R>(
+                            error,
+                            "entrywise unary operation",
+                            entry,
+                            &axes,
+                        ))
+                    })
+                },
+            )
+        {
+            return result;
+        }
+        #[cfg(all(feature = "tensor", feature = "cpu"))]
+        if OP != Unary::LogicalNegation as u8
+            && let Some(result) = super::packed::map_structural_zeros(
+                context,
+                storage,
+                &axes,
+                &source,
+                |entry, value| {
+                    unary_entry::<R, OP>(value).map_err(|error| {
+                        failure(super::diagnostic::at_local_entry::<R>(
+                            error,
+                            "entrywise unary operation",
+                            entry,
+                            &axes,
+                        ))
+                    })
+                },
+            )
+        {
+            return result;
+        }
         produce_native!(R, context, storage, &axes, |values| {
             let mut evaluate = |entry, value| {
                 values.push_checked(unary_entry::<R, OP>(value).map_err(|error| {
@@ -417,28 +461,39 @@ where
     let storage = output.storage;
     Ok(Box::new(move |context, inputs| {
         let source = inputs[0].storage.read::<S>(context)?;
+        let convert = |entry, original: S| {
+            let converted = T::convert_explicitly(original).map_err(|error| {
+                failure(super::diagnostic::at_local_entry::<T>(
+                    error,
+                    "explicit conversion",
+                    entry,
+                    &axes,
+                ))
+            })?;
+            if exact && !S::convert_explicitly(converted).is_ok_and(|restored| restored == original)
+            {
+                return Err(failure(super::diagnostic::at_local_entry::<T>(
+                    Error::new(
+                        ErrorKind::Inexact,
+                        "conversion changes the mathematical value",
+                    ),
+                    "explicit conversion",
+                    entry,
+                    &axes,
+                )));
+            }
+            Ok(converted)
+        };
+        #[cfg(all(feature = "tensor", feature = "cpu"))]
+        if let Some((support, canonical)) = source.canonical_full()
+            && let Some(result) =
+                super::packed::map_canonical(context, storage, &axes, support, canonical, convert)
+        {
+            return result;
+        }
         produce_native!(T, context, storage, &axes, |values| {
             for (entry, original) in source.iter().enumerate() {
-                let converted = T::convert_explicitly(original).map_err(|error| {
-                    failure(super::diagnostic::at_local_entry::<T>(
-                        error,
-                        "explicit conversion",
-                        entry,
-                        &axes,
-                    ))
-                })?;
-                if exact
-                    && !S::convert_explicitly(converted).is_ok_and(|restored| restored == original)
-                {
-                    return Err(failure(Error::new(
-                        ErrorKind::Inexact,
-                        format!(
-                            "conversion changes the value at logical ordinal {}",
-                            entry + 1
-                        ),
-                    )));
-                }
-                values.push_checked(converted)?;
+                values.push_checked(convert(entry, original)?)?;
             }
             Ok(())
         })

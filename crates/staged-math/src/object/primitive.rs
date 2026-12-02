@@ -45,6 +45,22 @@ pub(crate) trait Primitive: Send + Sync + std::fmt::Debug {
     ) -> Option<crate::scalar::IntegerBounds> {
         self.integer_bounds(inputs)
     }
+    /// Refines lifetime proofs using fixed storage without inspecting numerical values.
+    fn integer_bounds_with_storage(
+        &self,
+        inputs: &[Option<crate::scalar::IntegerBounds>],
+        _: &[super::Storage],
+    ) -> Option<crate::scalar::IntegerBounds> {
+        self.integer_bounds(inputs)
+    }
+    /// Refines intermediate proofs independently of an explicit result requirement.
+    fn intermediate_integer_bounds_with_storage(
+        &self,
+        inputs: &[Option<crate::scalar::IntegerBounds>],
+        _: &[super::Storage],
+    ) -> Option<crate::scalar::IntegerBounds> {
+        self.intermediate_integer_bounds(inputs)
+    }
     /// Identifies regular permutation aliases for retained-state overlap proofs.
     #[cfg(feature = "tensor")]
     fn permutation_alias(&self) -> Option<&[usize]> {

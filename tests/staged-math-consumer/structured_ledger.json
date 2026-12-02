@@ -1,0 +1,34 @@
+{
+  "scope": "CPU allocating diagonal matrix-vector action and diagonal matrix product; complete calls include admission, validation, allocation and drop",
+  "entries": [
+    16,
+    4096,
+    1048576
+  ],
+  "representations": [
+    "f32",
+    "f64"
+  ],
+  "operations": [
+    "diagonal_action",
+    "diagonal_product"
+  ],
+  "variants": [
+    "vec",
+    "nalgebra",
+    "staged"
+  ],
+  "additional_action_variant": "pip",
+  "trials": 9,
+  "sample_target_ns": 100000000,
+  "maximum_iterations": 1000000,
+  "correctness": "nonzero canonical weights two, vector values three; all output entries independently checked as six/four; no baseline producer rebuilt",
+  "comparison": "native Vec and nalgebra DVector represent the independent diagonal values; PiP uses its existing diagonal action; every variant allocates and drops an independent result",
+  "budget": {
+    "relative": 1.25,
+    "absolute_ns": 1000
+  },
+  "acceptance": "before measurements: staged median at most 1.25 times each reference median plus 1000 ns; preserve failures and tiny absolute costs",
+  "excluded": "triangular and reflected kernels, solves, irregular mappings, GPU execution and full scientific downstream performance",
+  "sampling_refinement": "Retained five-trial repeat had f64 million-entry action samples from 0.888 to 2.083 ms. Increase sampling duration/count for stability; case identities and passing budgets are unchanged."
+}

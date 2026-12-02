@@ -47,7 +47,9 @@ pub(crate) use embedding::{
 pub(crate) use operations::{BinaryPrimitive, CastPrimitive, CopyPrimitive, UnaryPrimitive};
 #[cfg(feature = "tensor")]
 pub(crate) use operations::{IdentityMatrix, PermutationPrimitive, StorageCopyPrimitive};
+mod checkpoint;
 mod collection;
+pub(crate) use checkpoint::CheckpointObservation;
 mod retained;
 pub(crate) use retained::{PreparedRetained, prepare_retained};
 mod collector;

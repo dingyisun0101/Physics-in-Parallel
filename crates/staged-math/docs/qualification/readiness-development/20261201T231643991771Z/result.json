@@ -1,0 +1,17 @@
+{
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "clippy",
+    "--offline",
+    "-p",
+    "staged-math-consumer",
+    "--features",
+    "algorithms,serde,sparse",
+    "--all-targets",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "exit_code": 0
+}

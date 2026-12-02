@@ -5,6 +5,46 @@ not completion of the [full plan](../../../docs/STAGED-MATH-IMPLEMENTATION.md).
 
 ## Active completion round
 
+The current ownership checkpoint adds raw canonical-owner checkpoints, independent
+restoration with fixed axes/precision/storage/bounds, alias reconstruction and a
+restored transition count. Original initializers are pruned from restoration.
+The application supplies the program revision and owns persistence/provenance;
+executable closures and external mutable callback state are not serialized.
+Five focused checkpoint cases pass, including hidden owners, corruption, failed
+state recovery, native pointer-width identity and Serde validation. The real
+Workflow engine adapter passes f32 and f64 through the mathematical API without
+an authoritative host mirror. An earlier cached executable crashed before main
+in LLVM initialization; its trace is retained, and a rebuilt executable passes.
+The precise cause of that artifact failure is not established.
+
+Full diagonal/triangular canonical casts and zero-preserving unary operations
+avoid logical background traversal; selected aliases preserve structural zeros
+and explicitly stored signed zeros. Storage-aware integer proofs keep diagonal
+matrix products/actions with `0..=7` operands in u8 (`0..=49` results), including
+empty products, ready values and a diagonal right operand. A complete tensor
+contraction still requires its multi-term bound. Six structured-algebra consumer
+cases pass. Compact mutation and encoded metadata are confined to their owning
+private modules, with thin roots and read-only access elsewhere.
+
+The [longer structured measurement](qualification/structured/20261201T233913723764Z/report.json)
+retains 12 profiles and 378 samples. All million-entry f32/f64 diagonal products
+and actions pass their predeclared reference budgets; staged/Vec medians are
+1.022–1.069. Four 4,096-entry Vec comparisons miss the strict budget by 64–373 ns;
+the corresponding PiP/nalgebra comparisons pass. Every failure and exact source
+archive is retained. Later integer-proof and structural-zero changes require
+their own qualification; these measurements do not qualify all current algebra.
+The [integrated CPU qualification](qualification/algebra/20261202T014459572040Z/report.json)
+passes 325 test/documentation cases across 67 commands, including both Workflow
+precisions, strict Clippy, 134 public exports/3,584 own signatures, independent
+layers/features and all 19 frozen assets. Feature runs overlap. Sources stayed
+unchanged during the run. The new 20% scope enforced six CPU equivalents and
+6 GiB RAM, peaked at 5.25 GiB, and recorded soft reclaim without hard-limit/OOM
+events. Cleanup removed 17.14 GB of debug metadata and 1.43 GB of completed
+test incremental files, preserving all allocated code/data sections and test
+discovery. Interrupted and failed attempts remain archived as such. Scientific
+primitives, broader operation/layout coverage and scientific downstream
+candidates remain open. No GPU device work was launched.
+
 The structured-initialization/persistence checkpoint passes [312 CPU/documentation cases](qualification/algebra/20261201T230815658086Z/report.json)
 across 63 commands. Strict Clippy, the 132-export/3,573-signature public audit,
 independent feature/layer checks and all 19 frozen assets pass. Sources stayed
@@ -455,7 +495,7 @@ limited to the tensor module.
 ## Remaining work
 
 The continuing task now runs heavy jobs sequentially within the user's
-[30% resource ceiling](../../../docs/STAGED-MATH-RESOURCE-BUDGET.md). The wrapper
+[20% resource ceiling](../../../docs/STAGED-MATH-RESOURCE-BUDGET.md). The wrapper
 verifies actual kernel CPU/memory caps, records peaks and never retries uncapped.
 Current inner-product performance evidence covers one pinned CPU; new GPU
 performance or stress runs are excluded from this capped checkpoint.

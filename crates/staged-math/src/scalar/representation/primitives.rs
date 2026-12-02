@@ -24,6 +24,9 @@ pub(in crate::scalar) mod sealed {
         fn same_storage_value(self, right: Self) -> bool
         where
             Self: Sized;
+        /// Allocation-free native finiteness predicate for deferred single-product checks.
+        #[cfg(feature = "tensor")]
+        fn storage_is_finite(self) -> bool;
     }
 }
 
@@ -152,6 +155,7 @@ macro_rules! integer {
             #[cfg(feature="tensor")] fn is_storage_default(&self)->bool { *self == 0 }
             #[cfg(feature="tensor")] fn storage_inverse(self)->Result<Self> { overflow((0 as Self).checked_sub(self), "antisymmetric reflection overflows the selected integer representation") }
             #[cfg(feature="tensor")] fn same_storage_value(self,right:Self)->bool {self==right}
+            #[cfg(feature="tensor")] #[inline] fn storage_is_finite(self)->bool {true}
         }
         impl Representation for $representation {
             type Domain = Integer;
@@ -209,6 +213,7 @@ macro_rules! real {
             #[cfg(feature="tensor")] fn is_storage_default(&self)->bool { self.to_bits() == 0 }
             #[cfg(feature="tensor")] fn storage_inverse(self)->Result<Self> {Ok(-self)}
             #[cfg(feature="tensor")] fn same_storage_value(self,right:Self)->bool {self.to_bits()==right.to_bits()}
+            #[cfg(feature="tensor")] #[inline] fn storage_is_finite(self)->bool {self.is_finite()}
         }
         impl Representation for $representation {
             type Domain = Real;
@@ -287,6 +292,10 @@ impl sealed::Sealed for bool {
     #[cfg(feature = "tensor")]
     fn same_storage_value(self, right: Self) -> bool {
         self == right
+    }
+    #[cfg(feature = "tensor")]
+    fn storage_is_finite(self) -> bool {
+        true
     }
 }
 impl Representation for bool {

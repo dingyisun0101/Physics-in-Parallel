@@ -8,6 +8,141 @@ use staged_math::{
 };
 
 #[test]
+fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
+    use staged_math::{domain::Integer, scalar::IntegerBounds};
+    let context = ExecutionContext::cpu().unwrap();
+    let coefficient = staged_math::integer!(7)
+        .with_integer_bounds(IntegerBounds::inclusive(0..=7).unwrap())
+        .unwrap();
+    for length in [0, 5_000] {
+        let axis = Axis::with_length("row", length).unwrap();
+        let diagonal = Matrix::<Integer>::from_initializer(
+            axis.clone(),
+            axis.renamed("column").unwrap(),
+            initialization::canonical_entries(
+                Storage::Diagonal,
+                initialization::constant(coefficient.clone()),
+            ),
+        )
+        .unwrap();
+        let square = (&diagonal)
+            .write_result_to(NewObject)
+            .matrix_multiplication(&diagonal)
+            .unwrap();
+        let initialized = square.initialize(&context).unwrap();
+        assert_eq!(initialized.representation_name(), "u8");
+        assert!(
+            initialized
+                .observe()
+                .unwrap()
+                .stored_entries::<u8>()
+                .unwrap()
+                .iter()
+                .all(|entry| entry.native_value() == 49)
+        );
+        // A hard u8 request must accept the same proof; it cannot widen on execution.
+        square
+            .with_representation::<u8>()
+            .unwrap()
+            .initialize(&context)
+            .unwrap();
+        let values = diagonal.initialize(&context).unwrap();
+        assert_eq!(values.representation_name(), "u8");
+        let square = (&values)
+            .write_result_to(NewObject)
+            .matrix_multiplication(&values)
+            .unwrap();
+        assert_eq!(square.representation_name(), "u8");
+        let vector = Vector::<Integer>::from_initializer(
+            axis,
+            initialization::constant(coefficient.clone()),
+        )
+        .unwrap();
+        let action = (&diagonal)
+            .write_result_to(NewObject)
+            .matrix_vector_multiplication(&vector)
+            .unwrap()
+            .initialize(&context)
+            .unwrap();
+        assert_eq!(action.representation_name(), "u8");
+        assert_eq!(
+            action.observe().unwrap().native_values::<u8>().unwrap(),
+            vec![49; length]
+        );
+        let vector = vector.initialize(&context).unwrap();
+        let action = (&values)
+            .write_result_to(NewObject)
+            .matrix_vector_multiplication(&vector)
+            .unwrap();
+        assert_eq!(action.representation_name(), "u8");
+    }
+}
+
+#[test]
+fn diagonal_width_proofs_distinguish_right_operand_from_complete_pairing() {
+    use staged_math::{domain::Integer, scalar::IntegerBounds};
+    let context = ExecutionContext::cpu().unwrap();
+    let coefficient = staged_math::integer!(7)
+        .with_integer_bounds(IntegerBounds::inclusive(0..=7).unwrap())
+        .unwrap();
+    let axis = Axis::with_length("row", 6).unwrap();
+    let diagonal = Matrix::<Integer>::from_initializer(
+        axis.clone(),
+        axis.renamed("column").unwrap(),
+        initialization::canonical_entries(
+            Storage::Diagonal,
+            initialization::constant(coefficient.clone()),
+        ),
+    )
+    .unwrap();
+    let dense = Matrix::<Integer>::from_initializer(
+        axis.clone(),
+        axis.renamed("column").unwrap(),
+        initialization::constant(coefficient),
+    )
+    .unwrap();
+    let product = (&dense)
+        .write_result_to(NewObject)
+        .matrix_multiplication(&diagonal)
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    assert_eq!(product.representation_name(), "u8");
+    assert_eq!(
+        product.observe().unwrap().native_values::<u8>().unwrap(),
+        &[49; 36]
+    );
+    let values = dense.initialize(&context).unwrap();
+    let diagonal_values = diagonal.initialize(&context).unwrap();
+    let product = (&values)
+        .write_result_to(NewObject)
+        .matrix_multiplication(&diagonal_values)
+        .unwrap();
+    assert_eq!(
+        product.observe().unwrap().native_values::<u8>().unwrap(),
+        &[49; 36]
+    );
+    // Contracting both axes sums six nonzero products, so a one-term proof is invalid.
+    let pairing = diagonal
+        .as_tensor()
+        .write_result_to(NewObject)
+        .contraction(diagonal.as_tensor(), [("row", "row"), ("column", "column")])
+        .unwrap();
+    let result = pairing.initialize(&context).unwrap();
+    assert_eq!(
+        result.observe().unwrap().native_values::<u16>().unwrap(),
+        &[294]
+    );
+    let error = pairing
+        .with_representation::<u8>()
+        .unwrap()
+        .prepare(&context)
+        .err()
+        .unwrap();
+    assert_eq!(error.kind(), ErrorKind::Representation);
+}
+
+#[test]
 fn compact_products_match_independent_logical_references_and_vector_actions() {
     let context = ExecutionContext::cpu().unwrap();
     for storage in [
@@ -235,4 +370,77 @@ fn triangular_solves_cover_compact_rhs_precisions_and_structural_failures() {
         ErrorKind::Domain
     );
     assert_eq!(context.resident_bytes(), 0);
+}
+
+#[test]
+fn direct_canonical_products_validate_overflow_and_preserve_ordered_zero_bits() {
+    let context = ExecutionContext::cpu().unwrap();
+    macro_rules! overflow {
+        ($native:ty,$maximum:expr) => {{
+            let row = Axis::with_length("row", 1).unwrap();
+            let operator = Matrix::from_initializer(
+                row.clone(),
+                row.renamed("column").unwrap(),
+                initialization::canonical_entries(
+                    Storage::Diagonal,
+                    input::native_values(vec![$maximum]),
+                ),
+            )
+            .unwrap()
+            .initialize(&context)
+            .unwrap();
+            let two = Vector::from_initializer(row, input::native_values(vec![2 as $native]))
+                .unwrap()
+                .initialize(&context)
+                .unwrap();
+            let error = (&operator)
+                .write_result_to(NewObject)
+                .matrix_vector_multiplication(&two)
+                .err()
+                .unwrap();
+            assert_eq!(error.kind(), ErrorKind::Overflow);
+            assert_eq!(
+                operator
+                    .observe()
+                    .unwrap()
+                    .native_values::<$native>()
+                    .unwrap(),
+                &[$maximum]
+            );
+            assert_eq!(
+                (&operator)
+                    .write_result_to(NewObject)
+                    .matrix_multiplication(&operator)
+                    .err()
+                    .unwrap()
+                    .kind(),
+                ErrorKind::Overflow
+            );
+        }};
+    }
+    overflow!(f32, f32::MAX);
+    overflow!(f64, f64::MAX);
+    overflow!(i8, i8::MAX);
+    overflow!(u128, u128::MAX);
+    let row = Axis::with_length("row", 1).unwrap();
+    let operator = Matrix::from_initializer(
+        row.clone(),
+        row.renamed("column").unwrap(),
+        initialization::canonical_entries(Storage::Diagonal, input::native_values(vec![-0_f64])),
+    )
+    .unwrap()
+    .initialize(&context)
+    .unwrap();
+    let one = Vector::from_initializer(row, input::native_values(vec![1_f64]))
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    let result = (&operator)
+        .write_result_to(NewObject)
+        .matrix_vector_multiplication(&one)
+        .unwrap();
+    assert_eq!(
+        result.observe().unwrap().native_values::<f64>().unwrap()[0].to_bits(),
+        0_f64.to_bits()
+    );
 }

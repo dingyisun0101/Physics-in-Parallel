@@ -1,0 +1,15 @@
+{
+  "command": [
+    "gdb",
+    "--batch",
+    "-ex",
+    "run",
+    "-ex",
+    "bt",
+    "--args",
+    "target/staged-build/debug/staged-workflow",
+    "--help"
+  ],
+  "exit_code": 0,
+  "seconds": 1.112852040000007
+}

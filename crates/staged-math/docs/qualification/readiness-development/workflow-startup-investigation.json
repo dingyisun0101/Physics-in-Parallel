@@ -1,0 +1,8 @@
+{
+  "failed_executable_sha256": "061c57ce7572a37b3f87bdf966fab04f7a17b1b51525bd8633a7d7f818c96ec3",
+  "failure": "SIGSEGV in llvm::DebugCounter::instance during static initialization before main",
+  "trace": "20261202T000531783558Z/output.log.gz",
+  "fresh_executable_sha256": "895163dc575969debb4b50efc9be3c07604b32591793288f973e19292ddf82ec",
+  "relinked_engine_test": "20261202T000622035500Z/result.json",
+  "result": "Both f32 and f64 engine cases pass after rebuilding the executable. The precise cause of the prior build artifact failure is not established."
+}

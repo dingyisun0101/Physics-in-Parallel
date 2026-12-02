@@ -30,7 +30,7 @@ impl StatefulObjectCollection {
 
 /// Reusable transition preparation; representations and destinations cannot rebind.
 pub struct PreparedStatefulObjectCollection {
-    prepared: PreparedRetained,
+    pub(super) prepared: PreparedRetained,
 }
 impl PreparedStatefulObjectCollection {
     /// Borrows all bindings resolved jointly for initial values and future updates.
@@ -53,14 +53,17 @@ impl PreparedStatefulObjectCollection {
         Ok(StatefulObjectCollectionState {
             instance: self.prepared.initialize()?,
             bindings: Arc::clone(&self.prepared.bindings),
+            owner_slots: Arc::clone(&self.prepared.owner_slots),
         })
     }
 }
 
 /// One independently owned state; compute owns execution, admission and failure state.
 pub struct StatefulObjectCollectionState {
-    instance: staged_compute::StatefulInstance<ResidentObjects>,
-    bindings: Arc<CollectionBindings>,
+    pub(super) instance: staged_compute::StatefulInstance<ResidentObjects>,
+    pub(super) bindings: Arc<CollectionBindings>,
+    /// Canonical owners are checkpointed once; aliases are restored from the prepared graph.
+    pub(super) owner_slots: Arc<[usize]>,
 }
 impl StatefulObjectCollectionState {
     /// Executes exactly one transition, without imposing a scientific timestep.

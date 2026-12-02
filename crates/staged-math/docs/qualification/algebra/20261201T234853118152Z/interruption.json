@@ -1,0 +1,10 @@
+{
+  "status": "interrupted",
+  "recorded_commands": 65,
+  "recorded_test_cases": 322,
+  "unfinished": [
+    "math-workflow",
+    "frozen-after"
+  ],
+  "note": "The active turn was interrupted before the Workflow engine result was recorded. No surviving process or final resource-usage record was available on resume. This is incomplete evidence, not a passed qualification."
+}

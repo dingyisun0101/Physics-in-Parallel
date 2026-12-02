@@ -11,6 +11,89 @@ use crate::{
 use staged_compute::KernelContext;
 use std::ops::Range;
 
+/// Independent field products cannot hide overflow through subsequent cancellation.
+/// A non-short-circuit predicate permits vectorized validation before publication.
+fn validate_single_products<R: Element>(
+    values: &[R],
+    axes: &[Axis],
+    position: impl Fn(usize) -> usize,
+) -> staged_compute::Result<()> {
+    if values
+        .iter()
+        .copied()
+        .fold(true, |valid, value| valid & value.storage_is_finite())
+    {
+        return Ok(());
+    }
+    let first = values
+        .iter()
+        .copied()
+        .position(|value| !value.storage_is_finite())
+        .expect("failed native finiteness reduction");
+    Err(failure(
+        crate::preparation::diagnostic::at_local_entry::<R>(
+            crate::Error::new(
+                crate::ErrorKind::Overflow,
+                "single product overflowed the selected representation",
+            ),
+            "structured contraction",
+            position(first),
+            axes,
+        ),
+    ))
+}
+
+/// Exact-size native slices let Vec initialize its reserved output directly.
+/// Fields fuse their finiteness reduction with the fill; integers keep checked
+/// arithmetic and never reach the field-only protocol's infallible branch.
+fn append_single_products<R: Element>(
+    values: &mut Vec<R>,
+    left: &[R],
+    right: &[R],
+    zero: R,
+    axes: &[Axis],
+    position: impl Fn(usize) -> usize,
+) -> staged_compute::Result<()> {
+    if left.len() != right.len() {
+        return Err(failure(crate::Error::new(
+            crate::ErrorKind::Indices,
+            "canonical product input cardinalities differ",
+        )));
+    }
+    if R::SINGLE_PRODUCT_CHECK_AT_END {
+        let mut finite = true;
+        values.extend(
+            left.iter()
+                .copied()
+                .zip(right.iter().copied())
+                .map(|(left, right)| {
+                    let term = left
+                        .product_for_final_validation(right)
+                        .expect("sealed infallible single-field-product protocol");
+                    let value = zero.native_addition(term);
+                    finite &= value.storage_is_finite();
+                    value
+                }),
+        );
+        if !finite {
+            validate_single_products(values, axes, position)?;
+        }
+    } else {
+        for (entry, (left, right)) in left.iter().copied().zip(right.iter().copied()).enumerate() {
+            let term = left.product_for_final_validation(right).map_err(|error| {
+                failure(crate::preparation::diagnostic::at_local_entry::<R>(
+                    error,
+                    "canonical product",
+                    position(entry),
+                    axes,
+                ))
+            })?;
+            values.push(zero.native_addition(term));
+        }
+    }
+    Ok(())
+}
+
 /// Intersects the two mathematical support constraints in contracted-index order.
 fn interval(storage: Option<Storage>, position: usize, inner: usize, column: bool) -> Range<usize> {
     match (storage, column) {
@@ -89,6 +172,65 @@ pub(in crate::preparation) fn try_product<R: Element>(
         Ok(length) => length,
         Err(error) => return Some(Err(failure(error))),
     };
+    let diagonal_left = a
+        .canonical_full()
+        .filter(|(support, _)| support.storage() == Storage::Diagonal)
+        .map(|(_, values)| values);
+    let diagonal_right = b
+        .canonical_full()
+        .filter(|(support, _)| support.storage() == Storage::Diagonal)
+        .map(|(_, values)| values);
+    if matrix
+        && storage == Storage::Diagonal
+        && let (Some(left), Some(right)) = (diagonal_left, diagonal_right)
+    {
+        return Some((|| {
+            let zero = R::parse_literal("0").map_err(failure)?;
+            super::produce(context, storage, axes, |output| {
+                append_single_products(
+                    &mut output.data.values,
+                    left,
+                    right,
+                    zero,
+                    axes,
+                    |entry| entry * (axes[1].len() + 1),
+                )?;
+                output.next = length;
+                Ok(())
+            })
+        })());
+    }
+    if vector
+        && storage == Storage::Dense
+        && let Some(diagonal) = diagonal_left
+    {
+        return Some((|| {
+            let zero = R::parse_literal("0").map_err(failure)?;
+            ResidentStorage::native::<R>(context, axes, |values| {
+                if let Some(right) = b.contiguous() {
+                    return append_single_products(values, diagonal, right, zero, axes, |entry| {
+                        entry
+                    });
+                }
+                let mut append = |entry, left: R, right: R| {
+                    let term = left.product_for_final_validation(right).map_err(|error| {
+                        failure(crate::preparation::diagnostic::at_local_entry::<R>(
+                            error,
+                            "diagonal matrix-vector product",
+                            entry,
+                            axes,
+                        ))
+                    })?;
+                    values.push(zero.native_addition(term));
+                    Ok::<(), staged_compute::Error>(())
+                };
+                for (entry, left) in diagonal.iter().copied().enumerate() {
+                    append(entry, left, b.get(entry))?;
+                }
+                validate_single_products(values, axes, |entry| entry)
+            })
+        })());
+    }
     let proof = if matrix && let (Some(left), Some(right)) = (a_support, b_support) {
         preserves(storage, left, right)
     } else {

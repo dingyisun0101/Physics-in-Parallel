@@ -110,7 +110,7 @@ def chapter(page):
     if prefix == 'tensor':
         return '9. Observation, sparse traversal and persistence' if item.endswith('Observation') or item == 'StoredEntry' else '4. Mathematical indices and borrowed views'
     if prefix == 'execution':
-        return '10. Retained execution and orchestration boundaries' if 'Stateful' in item or item in ['Update', 'UpdatePlan'] else '5. Preparation, environment and joint binding'
+        return '10. Retained execution and orchestration boundaries' if 'Stateful' in item or item in ['Update', 'UpdatePlan', 'StateCheckpoint', 'STATE_CHECKPOINT_SCHEMA_VERSION'] else '5. Preparation, environment and joint binding'
     assert not prefix, 'New public layer needs a tutorial chapter: ' + page
     return '3. Definitions, initializers and source data' if item in ['integer', 'real'] else '6. Explicit ownership, destinations and errors'
 

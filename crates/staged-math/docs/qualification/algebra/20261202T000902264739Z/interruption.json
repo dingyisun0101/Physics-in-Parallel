@@ -1,0 +1,10 @@
+{
+  "status": "interrupted",
+  "recorded_commands": 65,
+  "recorded_test_cases": 324,
+  "unfinished": [
+    "math-workflow",
+    "frozen-after"
+  ],
+  "note": "The turn was interrupted before the final engine result was recorded. The scope ended with exit 120. Sources stayed unchanged. This is incomplete qualification, not a passing integrated report."
+}

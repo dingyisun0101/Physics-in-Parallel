@@ -1,0 +1,17 @@
+{
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "clippy",
+    "--offline",
+    "-p",
+    "staged-math",
+    "--no-default-features",
+    "--features",
+    "tensor",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "exit_code": 101
+}

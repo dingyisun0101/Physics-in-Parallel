@@ -8,10 +8,12 @@ publish = false
 default = []
 cuda = ["staged-compute/cuda", "cubecl/cuda"]
 workflow = ["dep:scientific-workflow", "dep:serde", "dep:serde_json", "dep:tempfile"]
+math-workflow = ["workflow", "dep:staged-math"]
 performance = ["dep:physics_in_parallel", "dep:rayon", "dep:serde", "dep:serde_json", "dep:cubecl-environment"]
 
 [dependencies]
 staged-compute = { path = "../../crates/staged-compute", features = ["cpu"] }
+staged-math = { path = "../../crates/staged-math", features = ["cpu", "tensor"], optional = true }
 cubecl = { version = "=0.11.4", default-features = false, features = ["std", "cpu"] }
 
 scientific-workflow = { git = "https://github.com/dingyisun0101/Scientific-Workflow.git", rev = "c48994b7625b752d839c3f196e19d41a08d14e04", optional = true }

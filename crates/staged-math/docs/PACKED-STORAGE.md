@@ -73,8 +73,11 @@ initialization::arithmetic_progression(real!(1), real!(1)))` describes a diagona
 without fixing precision or constructing the implicit background. The adapter
 selects storage, so another `with_storage` call is unnecessary. It accepts the
 same built-ins, native/encoded inputs and custom mathematical recipes as Tensor.
-Wrong cardinalities or noncompact storage are errors. An unchanged full-owner `try_clone` copies only canonical values. Casts,
-most arithmetic and general copies of selected/permuted objects currently visit
+Wrong cardinalities or noncompact storage are errors. An unchanged full-owner `try_clone` copies only canonical values. Full unchanged diagonal/triangular owners cast and apply zero-preserving unary
+operations over canonical entries only. Implicit structural zeros remain canonical
+zeros, including under negation or complex conjugation; explicit signed zeros in
+stored entries retain the operation's native result. Other arithmetic and general
+copies of selected/permuted objects currently visit
 the logical entries, even though their outputs remain compact. Do not infer sparse
 or diagonal algorithmic complexity from compact allocation alone.
 
@@ -110,6 +113,12 @@ Full identity-order diagonal/triangular products and matrix-vector actions bound
 the contracted interval by structural support. Products with a proven compact
 result fill only its canonical positions; a diagonal-by-diagonal product uses
 O(n) work and payload. Other mappings retain the general logical kernel.
+Integer matrix products and matrix-vector actions use a diagonal operand's
+at-most-one-contribution proof during first binding. For example, coefficients
+and inputs with lifetime bounds `0..=7` need `0..=49` for a diagonal action,
+independently of matrix order; they can share u8 rather than widening for
+implicit zero terms. Ready operands retain that same fixed-width proof. This
+does not apply to complete tensor inner products, which sum multiple entries.
 Triangular solves accept compact/sparse operands through native logical reads,
 with no dense coefficient copy. Full diagonal operators use O(n times RHS count)
 substitution and a rowwise scaled backward-error check. Independent solutions

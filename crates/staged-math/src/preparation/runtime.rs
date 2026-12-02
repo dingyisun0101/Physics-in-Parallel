@@ -1071,6 +1071,26 @@ enum ReadData<'a, R> {
     },
 }
 impl<R: crate::scalar::Representation> ReadValues<'_, R> {
+    /// Identifies an implicit original-owner zero through any regular alias mapping.
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    pub(super) fn packed_background(&self, entry: usize) -> Option<bool> {
+        let ReadData::Packed(data) = &self.data else {
+            return None;
+        };
+        let position = self
+            .layout
+            .expect("compact reads retain owner mappings")
+            .position(entry);
+        Some(
+            data.support().address(position).is_none()
+                && data.support().reflected_position(position).is_none(),
+        )
+    }
+    /// Selects alias-aware structural treatment once, outside ordinary dense loops.
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    pub(super) fn is_packed(&self) -> bool {
+        matches!(self.data, ReadData::Packed(_))
+    }
     /// Exposes only a complete identity-order compact borrow to invariant validators.
     /// Selected/permuted subsets retain their ordinary logical traversal.
     #[cfg(all(feature = "tensor", feature = "cpu"))]
@@ -1078,13 +1098,13 @@ impl<R: crate::scalar::Representation> ReadValues<'_, R> {
         let ReadData::Packed(data) = &self.data else {
             return None;
         };
-        if self.layout?.contiguous_range() != Some(0..data.support.logical_len()) {
+        if self.layout?.contiguous_range() != Some(0..data.support().logical_len()) {
             return None;
         }
-        if data.support.storage().is_reflected() {
+        if data.support().storage().is_reflected() {
             return None;
         }
-        Some((data.support, &data.values))
+        Some((data.support(), data.canonical_values()))
     }
     /// Sequential logical traversal retains the prepared address cursor.
     pub(crate) fn iter(&self) -> impl ExactSizeIterator<Item = R> + '_ {

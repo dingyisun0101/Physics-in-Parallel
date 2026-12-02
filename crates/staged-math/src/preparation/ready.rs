@@ -15,7 +15,8 @@ pub(crate) fn unary(
     output.storage = operation
         .storage()
         .resolve(&[input.storage], output.axes.len())?;
-    output.integer_bounds = operation.integer_bounds(&[input.integer_bounds]);
+    output.integer_bounds =
+        operation.integer_bounds_with_storage(&[input.integer_bounds], &[input.storage]);
     #[cfg(feature = "tensor")]
     if output.storage.is_packed() {
         crate::object::PackedLayout::new(output.storage, &output.axes)?;
@@ -59,8 +60,10 @@ pub(crate) fn binary(
         &[left_metadata.storage, right_metadata.storage],
         output.axes.len(),
     )?;
-    output.integer_bounds =
-        operation.integer_bounds(&[left_metadata.integer_bounds, right_metadata.integer_bounds]);
+    output.integer_bounds = operation.integer_bounds_with_storage(
+        &[left_metadata.integer_bounds, right_metadata.integer_bounds],
+        &[left_metadata.storage, right_metadata.storage],
+    );
     #[cfg(feature = "tensor")]
     if output.storage.is_packed() {
         crate::object::PackedLayout::new(output.storage, &output.axes)?;

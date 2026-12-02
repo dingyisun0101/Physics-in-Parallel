@@ -426,3 +426,35 @@ includes a conservative startup charge and does not learn warm-cache history.
 Reproduce with `python3 tests/staged-math-consumer/mixed_performance.py` on admitted
 CUDA hardware. The independent real-device correctness report and its explicit
 hardware-test counts are in [GPU support](GPU.md).
+
+## Structured diagonal products and actions
+
+The [longer paired checkpoint](qualification/structured/20261201T233913723764Z/report.json)
+retains 12 f32/f64 profiles and 378 samples against Vec, nalgebra DVector and PiP's
+existing diagonal action. All complete calls allocate/drop an independent output;
+staged additionally includes admission, fixed bindings and numerical validation.
+Sources and all 19 frozen assets stayed unchanged during measurement. Each run
+used one pinned CPU inside the 30% resource scope. This is a kernel checkpoint,
+not complete structured algebra or scientific downstream performance qualification.
+
+Every million-entry profile meets the predeclared reference budgets. Staged/Vec
+median ratios are 1.045/1.069 for f32/f64 matrix-vector actions and 1.022/1.037 for
+diagonal matrix products. Corresponding actions take 0.332/0.480 of PiP time and
+0.722/0.786 of nalgebra time. Products take 0.515/0.507 of nalgebra time. The
+canonical contiguous path fuses independent multiplication, writing and finiteness
+checks; integer multiplication remains checked, and ordered signed-zero results
+are preserved. No reduction is reassociated and no unsafe buffer filling is added.
+
+The **whole strict corpus does not pass**: four 4,096-entry profiles exceed the
+Vec median-times-1.25 plus 1,000 ns allowance by approximately 64, 230, 179 and
+373 ns. Their complete staged medians are 1.65–2.44 microseconds. The corresponding
+PiP/nalgebra comparisons and all sixteen-entry absolute budgets pass. Preserve
+these localized misses instead of treating large-case results as universal parity.
+
+The [first run](qualification/structured/20261201T232727983096Z/report.json)
+retains the push-loop bottleneck and failed budgets. The [fused-fill repeat](qualification/structured/20261201T233149453236Z/report.json)
+improves those kernels but has a noisy f64 million-entry action (0.888–2.083 ms).
+Only sample duration/count increased for the longer checkpoint; passing budgets
+and case identities did not change. Raw ranges and every failure remain archived.
+Later changes separate private modules and fix structural-zero unary/cast behavior;
+this report's source archive identifies the exact measured checkpoint.

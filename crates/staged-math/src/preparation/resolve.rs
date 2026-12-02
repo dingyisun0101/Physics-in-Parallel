@@ -170,10 +170,14 @@ pub(super) fn derive_integer_bounds(instructions: &mut [Instruction]) {
                 });
         }
         if let InstructionKind::Primitive(operation, inputs) = &instructions[index].kind {
-            let derived = operation.intermediate_integer_bounds(
+            let derived = operation.intermediate_integer_bounds_with_storage(
                 &inputs
                     .iter()
                     .map(|source| instructions[*source].integer_bounds)
+                    .collect::<Vec<_>>(),
+                &inputs
+                    .iter()
+                    .map(|source| instructions[*source].storage)
                     .collect::<Vec<_>>(),
             );
             instructions[index].intermediate_integer_bounds = derived;
@@ -182,12 +186,17 @@ pub(super) fn derive_integer_bounds(instructions: &mut [Instruction]) {
             continue;
         }
         instructions[index].integer_bounds = match instructions[index].kind {
-            InstructionKind::Primitive(ref operation, ref inputs) => operation.integer_bounds(
-                &inputs
-                    .iter()
-                    .map(|source| instructions[*source].integer_bounds)
-                    .collect::<Vec<_>>(),
-            ),
+            InstructionKind::Primitive(ref operation, ref inputs) => operation
+                .integer_bounds_with_storage(
+                    &inputs
+                        .iter()
+                        .map(|source| instructions[*source].integer_bounds)
+                        .collect::<Vec<_>>(),
+                    &inputs
+                        .iter()
+                        .map(|source| instructions[*source].storage)
+                        .collect::<Vec<_>>(),
+                ),
             InstructionKind::Addition(left, right) => instructions[left]
                 .integer_bounds
                 .zip(instructions[right].integer_bounds)

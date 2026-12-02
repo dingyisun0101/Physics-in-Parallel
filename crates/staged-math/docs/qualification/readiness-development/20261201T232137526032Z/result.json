@@ -1,0 +1,10 @@
+{
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "fmt",
+    "-p",
+    "staged-consumer"
+  ],
+  "exit_code": 0
+}

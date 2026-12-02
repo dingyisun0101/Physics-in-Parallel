@@ -17,6 +17,69 @@ struct Project {
     root: tempfile::TempDir,
     input: PathBuf,
 }
+
+/// Exercise the real engine, backend admission and verified recording through the math API.
+#[cfg(feature = "math-workflow")]
+#[test]
+fn mathematical_definitions_run_in_workflow_with_fixed_precision_and_no_host_state_mirror() {
+    for precision in ["f32", "f64"] {
+        let project = Project::new(
+            json!({}),
+            5,
+            std::thread::available_parallelism().unwrap().get(),
+            1,
+        );
+        let config = project.input.join("wf_configs");
+        let mut study: Value =
+            serde_json::from_slice(&fs::read(config.join("study.json")).unwrap()).unwrap();
+        study["phases"]["simulate"]["tasks"][0]["simulation"] = "staged-math-series".into();
+        study["phases"]["simulate"]["tasks"][0]["record"] =
+            json!({"values":{"at":["initial","final"]}});
+        fs::write(
+            config.join("study.json"),
+            serde_json::to_vec(&study).unwrap(),
+        )
+        .unwrap();
+        let parameters = json!({"staged-math-series":{"entries":3,"initial_value":"1","increment":"0.5","precision":precision}});
+        fs::write(
+            config.join("parameters.json"),
+            serde_json::to_vec(&parameters).unwrap(),
+        )
+        .unwrap();
+        let handle = project.start();
+        let status = wait(&handle);
+        assert_eq!(status.outcome, Outcome::Completed, "{status:?}");
+        let artifacts = recordings(&handle);
+        assert_eq!(artifacts.len(), 1);
+        let metadata: Value =
+            serde_json::from_reader(artifacts[0].reader("metadata.json").unwrap()).unwrap();
+        assert_eq!(
+            metadata["user_metadata"]["workflow"]["compute"]["resource"],
+            "backend_managed"
+        );
+        let decoders = JsonPayloadDecoderRegistry::new()
+            .with_json_field::<Vec<f64>>("values")
+            .unwrap();
+        let records = StoredStateSeriesReader::from_artifacts(artifacts[0].clone(), decoders)
+            .unwrap()
+            .read_stream_as_state_series("values")
+            .unwrap();
+        let values: Vec<_> = records
+            .iter()
+            .map(|state| {
+                (
+                    state.time().iteration(),
+                    state.payload::<Vec<f64>>("values").unwrap().clone(),
+                )
+            })
+            .collect();
+        assert_eq!(values, vec![(0, vec![1.; 3]), (5, vec![3.5; 3])]);
+        assert_eq!(
+            fs::read(config.join("parameters.json")).unwrap(),
+            serde_json::to_vec(&parameters).unwrap()
+        );
+    }
+}
 impl Project {
     fn new(
         scientific_parameters: Value,
@@ -93,8 +156,10 @@ impl Project {
         }
         assert!(
             output.status.success(),
-            "{}",
-            String::from_utf8_lossy(&output.stderr)
+            "Workflow startup exited with {}; stdout: {}; stderr: {}",
+            output.status,
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr),
         );
         serde_json::from_slice(&output.stdout).unwrap()
     }

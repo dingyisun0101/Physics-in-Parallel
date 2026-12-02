@@ -1,0 +1,91 @@
+//! Single-core complete-call comparisons for independent diagonal mathematical values.
+use physics_in_parallel::advanced::DiagonalMatrix;
+use serde_json::{Value, json};
+use staged_math::{
+    NewObject, WriteResultTo,
+    domain::Real,
+    execution::ExecutionContext,
+    initialization, input, real,
+    tensor::{Axis, Matrix, Storage, Vector},
+};
+use std::{hint::black_box, time::Instant};
+
+/// Calibrates complete allocation/drop calls without clocks inside their numerical loops.
+fn measure(mut operation: impl FnMut(), target: u64, maximum: u64) -> Value {
+    let start = Instant::now();
+    for _ in 0..8 {
+        operation();
+    }
+    let iterations =
+        ((target as u128 * 8 / start.elapsed().as_nanos().max(1)) as u64).clamp(1, maximum);
+    let start = Instant::now();
+    for _ in 0..iterations {
+        operation();
+    }
+    let elapsed = start.elapsed().as_nanos();
+    json!({"iterations":iterations,"elapsed_ns":elapsed,"ns_per_operation":elapsed as f64/iterations as f64})
+}
+/// Each instantiation retains one native precision throughout construction, kernels and references.
+macro_rules! profile {($native:ty,$entries:expr,$ledger:ident,$profiles:ident)=>{{
+    let entries=$entries;
+    let context=ExecutionContext::cpu().unwrap();
+    let row=Axis::with_length("row",entries).unwrap();
+    let matrix=Matrix::<Real>::from_initializer(row.clone(),row.renamed("column").unwrap(),initialization::canonical_entries(Storage::Diagonal,initialization::constant(real!(2)))).unwrap().with_representation::<$native>().unwrap().initialize(&context).unwrap();
+    let vector=Vector::from_initializer(row,input::native_values(vec![3 as $native;entries])).unwrap().initialize(&context).unwrap();
+    let coefficients=vec![2 as $native;entries];let right=vec![3 as $native;entries];
+    let native_matrix=nalgebra::DVector::from_vec(coefficients.clone());let native_vector=nalgebra::DVector::from_vec(right.clone());
+    let mut pip=DiagonalMatrix::<$native>::empty(entries,entries);pip.fill(2 as $native);
+    for operation in $ledger["operations"].as_array().unwrap() {
+        let operation=operation.as_str().unwrap();
+        let expected=if operation=="diagonal_action"{6 as $native}else{4 as $native};
+        let result=if operation=="diagonal_action" {
+            (&matrix).write_result_to(NewObject).matrix_vector_multiplication(&vector).unwrap().observe().unwrap().native_values::<$native>().unwrap().to_vec()
+        } else {
+            (&matrix).write_result_to(NewObject).matrix_multiplication(&matrix).unwrap().observe().unwrap().stored_entries::<$native>().unwrap().iter().map(|entry|entry.native_value()).collect::<Vec<_>>()
+        };
+        assert_eq!(result.len(),entries);assert!(result.iter().all(|value|*value==expected));
+        let oracle=if operation=="diagonal_action" {native_matrix.component_mul(&native_vector)}else{native_matrix.component_mul(&native_matrix)};
+        assert!(oracle.iter().all(|value|*value==expected));
+        let mut variants=$ledger["variants"].as_array().unwrap().iter().map(|variant|variant.as_str().unwrap()).collect::<Vec<_>>();
+        if operation=="diagonal_action"{variants.push("pip");}
+        let mut samples=Vec::new();
+        for trial in 0..$ledger["trials"].as_u64().unwrap() {
+            for offset in 0..variants.len() {
+                let variant=variants[(offset+trial as usize)%variants.len()];
+                let target=$ledger["sample_target_ns"].as_u64().unwrap();let maximum=$ledger["maximum_iterations"].as_u64().unwrap();
+                let measured=match (operation,variant) {
+                    ("diagonal_action","vec")=>measure(||{black_box(black_box(&coefficients).iter().zip(black_box(&right)).map(|(left,right)|0 as $native+left*right).collect::<Vec<_>>());},target,maximum),
+                    ("diagonal_product","vec")=>measure(||{black_box(black_box(&coefficients).iter().zip(black_box(&coefficients)).map(|(left,right)|0 as $native+left*right).collect::<Vec<_>>());},target,maximum),
+                    ("diagonal_action","nalgebra")=>measure(||{black_box(black_box(&native_matrix).component_mul(black_box(&native_vector)));},target,maximum),
+                    ("diagonal_product","nalgebra")=>measure(||{black_box(black_box(&native_matrix).component_mul(black_box(&native_matrix)));},target,maximum),
+                    ("diagonal_action","pip")=>measure(||{let mut values=vec![0 as $native;entries];black_box(&pip).mul_vector_into(black_box(&right),&mut values).unwrap();black_box(values);},target,maximum),
+                    ("diagonal_action","staged")=>measure(||{black_box(black_box(&matrix).write_result_to(NewObject).matrix_vector_multiplication(black_box(&vector)).unwrap());},target,maximum),
+                    ("diagonal_product","staged")=>measure(||{black_box(black_box(&matrix).write_result_to(NewObject).matrix_multiplication(black_box(&matrix)).unwrap());},target,maximum),
+                    _=>panic!("unknown ledger operation/variant"),
+                };
+                samples.push(json!({"trial":trial,"variant":variant,"measurement":measured}));
+            }
+        }
+        $profiles.push(json!({"representation":stringify!($native),"entries":entries,"operation":operation,"validated":true,"variants":variants,"samples":samples}));
+    }
+}};}
+fn main() {
+    physics_in_parallel::threading::set_max_threads(Some(1)).unwrap();
+    let path = std::env::args().nth(1).expect("predeclared ledger path");
+    let ledger: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    let mut profiles = Vec::new();
+    for entries in ledger["entries"].as_array().unwrap() {
+        let entries = usize::try_from(entries.as_u64().unwrap()).unwrap();
+        for representation in ledger["representations"].as_array().unwrap() {
+            match representation.as_str().unwrap() {
+                "f32" => profile!(f32, entries, ledger, profiles),
+                "f64" => profile!(f64, entries, ledger, profiles),
+                _ => panic!("unregistered representation"),
+            }
+        }
+    }
+    println!(
+        "{}",
+        json!({"profiles":profiles,"affinity":std::fs::read_to_string("/proc/self/status").unwrap().lines().filter(|line|line.starts_with("Cpus_allowed_list:")).collect::<Vec<_>>(),"memory_status":std::fs::read_to_string("/proc/self/status").unwrap().lines().filter(|line|line.starts_with("VmHWM:")||line.starts_with("VmRSS:")).collect::<Vec<_>>()})
+    );
+}

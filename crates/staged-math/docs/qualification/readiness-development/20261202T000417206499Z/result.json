@@ -1,0 +1,21 @@
+{
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "test",
+    "--offline",
+    "-p",
+    "staged-consumer",
+    "--features",
+    "math-workflow",
+    "--test",
+    "workflow",
+    "mathematical_definitions_run_in_workflow_with_fixed_precision_and_no_host_state_mirror",
+    "-j",
+    "2",
+    "--",
+    "--exact"
+  ],
+  "exit_code": 101,
+  "seconds": 2.8346317080000176
+}

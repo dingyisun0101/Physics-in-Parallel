@@ -679,3 +679,63 @@ fn scalar_and_vector_results_do_not_inherit_matrix_only_support_from_a_borrow() 
         Storage::UpperTriangular
     );
 }
+
+#[test]
+fn zero_preserving_unary_operations_keep_structural_zeros_and_cast_canonical_entries_only() {
+    let context = ExecutionContext::cpu().unwrap();
+    let definition = Tensor::from_initializer(
+        axes(1_000_000, 1_000_000),
+        initialization::canonical_entries(
+            Storage::Diagonal,
+            initialization::constant(staged_math::real!(2)),
+        ),
+    )
+    .unwrap()
+    .with_representation::<f64>()
+    .unwrap();
+    let source = definition.initialize(&context).unwrap();
+    let negated = (&source).write_result_to(NewObject).negation().unwrap();
+    assert_eq!(negated.storage(), Storage::Diagonal);
+    assert_eq!(
+        negated
+            .observe_element([("row", 1.into()), ("column", 2.into())])
+            .unwrap()
+            .native_value::<f64>()
+            .unwrap()
+            .to_bits(),
+        0_f64.to_bits()
+    );
+    assert_eq!(
+        negated
+            .observe_element([("row", 1.into()), ("column", 1.into())])
+            .unwrap()
+            .native_value::<f64>()
+            .unwrap(),
+        -2.
+    );
+    let converted = source.try_clone_exact_as::<f32>().unwrap();
+    assert_eq!(converted.storage(), Storage::Diagonal);
+    assert_eq!(converted.representation_name(), "f32");
+    assert_eq!(context.resident_bytes(), 20_000_000);
+    drop((source, negated, converted));
+    let complex = Tensor::from_initializer(
+        axes(2, 2),
+        initialization::canonical_entries(
+            Storage::Diagonal,
+            input::native_values(vec![
+                ComplexValue::new(2_f64, 3.),
+                ComplexValue::new(4., -0.),
+            ]),
+        ),
+    )
+    .unwrap()
+    .initialize(&context)
+    .unwrap();
+    let conjugated = (&complex).write_result_to(NewObject).conjugation().unwrap();
+    let values = conjugated.observe().unwrap();
+    let values = values.native_values::<ComplexValue<f64>>().unwrap();
+    assert_eq!(values[0], ComplexValue::new(2., -3.));
+    assert_eq!(values[1].re.to_bits(), 0_f64.to_bits());
+    assert_eq!(values[1].im.to_bits(), 0_f64.to_bits());
+    assert_eq!(values[3].im.to_bits(), 0_f64.to_bits());
+}

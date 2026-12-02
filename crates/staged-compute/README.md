@@ -87,3 +87,10 @@ verification, connected placement, automatic coherent transfers and Workflow GPU
 admission. Existing CPU qualification remains separate from the new GPU evidence.
 The [GPU qualification report](docs/GPU-QUALIFICATION.md) records integrated checks,
 stored-baseline CPU comparisons, measured CUDA latency and remaining limits.
+
+`PreparedState::restore(deferred_input, completed_steps)` restores independent
+state without rerunning the original initializer. The input metadata must exactly
+match the prepared transition; loading remains under compute resource admission.
+The owning math/model layer validates numerical checkpoint contents, aliases,
+program revision and stochastic state. Compute retains the completed transition
+count and failure semantics; applications and Workflow own persistence policy.

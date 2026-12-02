@@ -602,7 +602,16 @@ permanent bounds are validated before execution wherever they can be proven.
 This machinery supplies mathematical transitions, not a scientific timestep,
 event law, experiment scheduler or independent worker pool. Scientific Workflow
 owns dispatch and coordination; physical laws belong to physics/application
-code. The dedicated adapter and retained checkpoint restoration are still work.
+code. The application-owned `staged-math-series` consumer demonstrates real
+Workflow admission and verified native-precision recording without a host mirror.
+
+Retained `checkpoint(program_revision, byte_order)` captures canonical owners once.
+`PreparedStatefulObjectCollection::restore(checkpoint, program_revision)` restores
+independent live state and aliases, without rerunning initializers. The revision
+is application-authored and must identify equations and owner order. The
+[checkpoint lesson](CHECKPOINTS.md) covers `StateCheckpoint`, header inspection,
+optional Serde, fixed-binding failures and external stochastic-state obligations.
+
 
 ## 11. Reference and verification
 

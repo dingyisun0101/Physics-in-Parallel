@@ -55,3 +55,7 @@ required-features = ["native-crates", "serde"]
 [[example]]
 name = "packed_performance"
 required-features = ["performance", "serde"]
+
+[[example]]
+name = "structured_performance"
+required-features = ["native-crates", "serde"]

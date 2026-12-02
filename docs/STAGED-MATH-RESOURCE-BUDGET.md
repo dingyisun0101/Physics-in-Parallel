@@ -1,14 +1,15 @@
 # Active task resource budget
 
-The user limited this continuing implementation to 30% of system resources on
-2026-12-01. Run heavy jobs sequentially through
+The user lowered this continuing implementation's ceiling from 30% to 20% of
+system resources on 2026-12-01. Earlier records retain their original limits.
+Run heavy jobs sequentially through
 `tests/staged-math-consumer/limited_run.py`.
 
 The wrapper creates a transient user systemd scope, restricts CPU affinity to a
-quarter of the visible logical CPUs, and sets an aggregate CPU quota. RAM is
-limited to the lesser of 8 GiB and 27% of physical memory. On the current machine
-this permits eight of 32 logical CPUs (25%) and 8 GiB of approximately 30.6 GiB
-RAM (26.1%). Cargo receives two build jobs. The actual benchmark executable is
+fifth of the visible logical CPUs, and sets an aggregate CPU quota. RAM is
+limited to the lesser of 6 GiB and 20% of physical memory. On the current machine
+this permits six of 32 logical CPUs (18.75%) and 6 GiB of approximately 30.6 GiB
+RAM (19.6%). Cargo receives one build job. The actual benchmark executable is
 additionally pinned to one CPU. Keep one heavy scope active at a time.
 
 Before launching a child, the wrapper reads its actual cgroup-v2 CPU and memory

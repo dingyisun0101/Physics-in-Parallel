@@ -812,6 +812,12 @@
         ]
       }
     },
+    "execution/constant.STATE_CHECKPOINT_SCHEMA_VERSION.html": {
+      "chapter": "10. Retained execution and orchestration boundaries",
+      "declaration": "pub const STATE_CHECKPOINT_SCHEMA_VERSION: u32 = 1;",
+      "fields_and_variants": [],
+      "methods": {}
+    },
     "execution/enum.DeviceId.html": {
       "chapter": "5. Preparation, environment and joint binding",
       "declaration": "pub enum DeviceId { Cpu, Cuda([u8; 16]), }",
@@ -1126,6 +1132,43 @@
         ],
         "method.representation_of": [
           "impl PreparedStatefulObjectCollection :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
+        ],
+        "method.restore": [
+          "impl PreparedStatefulObjectCollection :: pub fn restore( &self, checkpoint: &StateCheckpoint, program_revision: &str, ) -> Result<StatefulObjectCollectionState>"
+        ]
+      }
+    },
+    "execution/struct.StateCheckpoint.html": {
+      "chapter": "10. Retained execution and orchestration boundaries",
+      "declaration": "pub struct StateCheckpoint { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.clone": [
+          "impl Clone for StateCheckpoint :: fn clone(&self) -> StateCheckpoint"
+        ],
+        "method.completed_steps": [
+          "impl StateCheckpoint :: pub fn completed_steps(&self) -> u64"
+        ],
+        "method.deserialize": [
+          "impl<'de> Deserialize<'de> for StateCheckpoint :: fn deserialize<__D>(__deserializer: __D) -> Result<Self, __D::Error>where __D: Deserializer<'de>,"
+        ],
+        "method.fmt": [
+          "impl Debug for StateCheckpoint :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.from_parts": [
+          "impl StateCheckpoint :: pub fn from_parts( schema_version: u32, program_revision: impl Into<String>, completed_steps: u64, owner_objects: Vec<EncodedObject>, ) -> Result<Self>"
+        ],
+        "method.owner_objects": [
+          "impl StateCheckpoint :: pub fn owner_objects(&self) -> &[EncodedObject]"
+        ],
+        "method.program_revision": [
+          "impl StateCheckpoint :: pub fn program_revision(&self) -> &str"
+        ],
+        "method.schema_version": [
+          "impl StateCheckpoint :: pub fn schema_version(&self) -> u32"
+        ],
+        "method.serialize": [
+          "impl Serialize for StateCheckpoint :: fn serialize<__S>(&self, __serializer: __S) -> Result<__S::Ok, __S::Error>where __S: Serializer,"
         ]
       }
     },
@@ -1149,6 +1192,9 @@
       "methods": {
         "method.binding_report": [
           "impl StatefulObjectCollectionState :: pub fn binding_report(&self) -> &BindingReport"
+        ],
+        "method.checkpoint": [
+          "impl StatefulObjectCollectionState :: pub fn checkpoint( &self, program_revision: impl Into<String>, byte_order: ByteOrder, ) -> Result<StateCheckpoint>"
         ],
         "method.completed_steps": [
           "impl StatefulObjectCollectionState :: pub fn completed_steps(&self) -> u64"

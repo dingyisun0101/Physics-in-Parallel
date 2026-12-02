@@ -1,7 +1,10 @@
 //! Execution lifecycle supplied by our backend-independent compute crate.
 #![doc = include_str!("../docs/OBJECT-COLLECTION-PROOFS.md")]
+#![doc = include_str!("../docs/CHECKPOINTS.md")]
+mod checkpoint;
 pub(crate) mod object;
 mod objects;
+pub use checkpoint::{STATE_CHECKPOINT_SCHEMA_VERSION, StateCheckpoint};
 mod state;
 mod updates;
 pub use crate::preparation::{BindingReport, ObjectBinding};

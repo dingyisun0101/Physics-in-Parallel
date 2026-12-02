@@ -266,3 +266,67 @@ fn reflected_aliases_cannot_mutate_unselected_entries_and_full_updates_remain_tr
         &[49, 4, 9, 4, 64, 25, 9, 25, 36]
     );
 }
+
+#[test]
+fn reflected_negation_and_permuted_diagonals_preserve_implicit_zero_semantics() {
+    let context = ExecutionContext::cpu().unwrap();
+    let definition = Tensor::from_initializer(
+        axes(),
+        initialization::canonical_entries(
+            Storage::Antisymmetric,
+            input::native_values(vec![1_f32, 2., 3.]),
+        ),
+    )
+    .unwrap();
+    let source = definition.initialize(&context).unwrap();
+    let result = (&source).write_result_to(NewObject).negation().unwrap();
+    let observed = result.observe().unwrap();
+    assert_eq!(
+        observed.native_values::<f32>().unwrap(),
+        &[0., -1., -2., 1., 0., -3., 2., 3., 0.]
+    );
+    for index in [0, 4, 8] {
+        assert_eq!(
+            observed.native_values::<f32>().unwrap()[index].to_bits(),
+            0_f32.to_bits()
+        );
+    }
+    let diagonal = Tensor::from_initializer(
+        axes(),
+        initialization::canonical_entries(
+            Storage::Diagonal,
+            input::native_values(vec![1_f32, 2., 3.]),
+        ),
+    )
+    .unwrap();
+    let permuted = diagonal.permuted_view(["column", "row"]).unwrap();
+    let result = (&permuted)
+        .write_result_to(NewObject)
+        .negation()
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    assert_eq!(
+        result.observe().unwrap().native_values::<f32>().unwrap(),
+        &[-1., 0., 0., 0., -2., 0., 0., 0., -3.]
+    );
+    let selected = diagonal
+        .view(
+            Selection::new()
+                .select_range("row", -1..=0)
+                .unwrap()
+                .select_range("column", -1..=0)
+                .unwrap(),
+        )
+        .unwrap();
+    let result = (&selected)
+        .write_result_to(NewObject)
+        .negation()
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    assert_eq!(
+        result.observe().unwrap().native_values::<f32>().unwrap(),
+        &[-1., 0., 0., -2.]
+    );
+}

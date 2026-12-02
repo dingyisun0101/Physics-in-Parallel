@@ -1,4 +1,4 @@
 {
-  "report": "20261201T230815658086Z/report.json",
-  "scope": "CPU implemented algebra and ownership checkpoint; not complete math, GPU, performance or downstream qualification"
+  "report": "20261202T014459572040Z/report.json",
+  "scope": "CPU implemented algebra, ownership/restoration and application-owned Workflow adapter; not complete math, GPU, performance or scientific downstream qualification"
 }

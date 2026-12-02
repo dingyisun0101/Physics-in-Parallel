@@ -1,0 +1,17 @@
+{
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "fmt",
+    "-p",
+    "staged-compute",
+    "-p",
+    "staged-math",
+    "-p",
+    "staged-math-consumer",
+    "-p",
+    "staged-consumer"
+  ],
+  "exit_code": 0,
+  "seconds": 0.33420612800000526
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run one sequential qualification job under the user's 30% CPU/RAM ceiling."""
+"""Run one sequential qualification job under the user's 20% CPU/RAM ceiling."""
 from pathlib import Path
 import argparse
 import datetime
@@ -35,9 +35,9 @@ def inside(record, command):
     maximum = (scope / "memory.max").read_text().strip()
     if quota == "max" or maximum == "max":
         raise RuntimeError("Resource caps were not applied; refusing uncapped execution")
-    if int(quota) / int(period) > 0.30 * data["visible_cpu_count"]:
+    if int(quota) / int(period) > 0.20 * data["visible_cpu_count"]:
         raise RuntimeError("CPU cap exceeds the requested ceiling")
-    if int(maximum) > 0.30 * data["physical_memory_bytes"]:
+    if int(maximum) > 0.20 * data["physical_memory_bytes"]:
         raise RuntimeError("Memory cap exceeds the requested ceiling")
     if set(os.sched_getaffinity(0)) != set(data["allowed_cpus"]):
         raise RuntimeError("CPU affinity differs from the requested task scope")
@@ -47,7 +47,7 @@ def inside(record, command):
     print(f"Verified limits: {int(quota) / int(period):g} CPU equivalents; "
           f"{int(maximum) / 2**30:.2f} GiB RAM", flush=True)
     environment = os.environ.copy()
-    environment["CARGO_BUILD_JOBS"] = "2"
+    environment["CARGO_BUILD_JOBS"] = "1"
     result = subprocess.run(command, env=environment)
     data["exit_code"] = result.returncode
     data["usage"] = {name: (scope / name).read_text().strip()
@@ -69,12 +69,12 @@ def main():
     if args.inside:
         raise SystemExit(inside(record, command))
     visible = sorted(os.sched_getaffinity(0))
-    allowed = visible[:max(1, len(visible) // 4)]
-    cpu_equivalents = min(len(allowed), 0.25 * len(visible))
-    memory = min(8 * 2**30, int(0.27 * memory_bytes()))
+    allowed = visible[:max(1, len(visible) // 5)]
+    cpu_equivalents = min(len(allowed), 0.20 * len(visible))
+    memory = min(6 * 2**30, int(0.20 * memory_bytes()))
     record.parent.mkdir(parents=True, exist_ok=True)
     record.write_text(json.dumps({
-        "policy": "one active task job; at most 30% physical CPU/RAM; GPU performance excluded",
+        "policy": "one active task job; at most 20% physical CPU/RAM; GPU performance excluded",
         "command": command, "visible_cpu_count": len(visible),
         "physical_memory_bytes": memory_bytes(), "allowed_cpus": allowed,
         "cpu_equivalents": cpu_equivalents, "memory_limit_bytes": memory,

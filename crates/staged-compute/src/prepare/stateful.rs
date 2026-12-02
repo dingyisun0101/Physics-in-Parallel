@@ -61,6 +61,34 @@ impl<T: Value> PreparedState<T> {
             self.clone(),
         ))
     }
+    /// Restores independent state from a deferred source without rerunning initialization.
+    ///
+    /// The source must declare exactly the prepared state's immutable metadata.
+    /// The caller owns checkpoint provenance, numerical validation and the meaning
+    /// of its completed-transition count. Source loading runs under resource admission.
+    pub fn restore(
+        &self,
+        source: crate::Input<T>,
+        completed_steps: u64,
+    ) -> Result<StatefulInstance<T>> {
+        if source.metadata != *self.initial.metadata() {
+            return Err(Error::new(
+                Phase::Preparation,
+                "restored state metadata differs from the prepared transition",
+            ));
+        }
+        let initial = Definition::input(source)
+            .prepare_with(
+                &self.initial.graph.context,
+                self.initial.graph.bindings.clone(),
+            )?
+            .initialize()?;
+        Ok(StatefulInstance::restored(
+            initial,
+            self.clone(),
+            completed_steps,
+        ))
+    }
     /// Borrows the immutable policy shared by initialization and every transition.
     pub fn binding<P: Send + Sync + 'static>(&self) -> Option<&P> {
         self.initial.binding()

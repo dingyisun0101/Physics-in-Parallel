@@ -12,6 +12,17 @@ pub(crate) trait Element:
     /// Integer wrapping has no such property and requires checked partial sums.
     #[cfg(feature = "tensor")]
     const SUM_CHECK_AT_END: bool;
+    /// True only when product_for_final_validation always returns a raw field
+    /// product, including nonfinite results, for mandatory validation before publication.
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    const SINGLE_PRODUCT_CHECK_AT_END: bool = false;
+    /// Computes a single independent product whose final value must be validated.
+    /// Integer implementations retain checked multiplication; field implementations
+    /// may defer finiteness because no subsequent cancellation can hide overflow.
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    fn product_for_final_validation(self, right: Self) -> Result<Self> {
+        self.multiplication(right)
+    }
     /// Range facts valid only for this initialization's immutable values.
     type Bounds: Copy + Send + Sync + 'static;
     /// Parses directly into the selected representation without an f64 hub.
@@ -89,7 +100,14 @@ macro_rules! ordered {
         impl Element for $representation {
             #[cfg(feature = "tensor")]
     const SUM_CHECK_AT_END: bool = $defer_sum_check;
+            #[cfg(all(feature="tensor",feature="cpu"))]
+            const SINGLE_PRODUCT_CHECK_AT_END:bool=$defer_sum_check;
             type Bounds = Interval<Self>;
+            #[cfg(all(feature="tensor",feature="cpu"))]
+            #[inline]
+            fn product_for_final_validation(self,right:Self)->Result<Self> {
+                if $defer_sum_check {Ok(self*right)} else {super::arithmetic::Arithmetic::multiplication(self,right)}
+            }
             fn parse_literal(token: &str) -> Result<Self> { parse(token) }
             fn singleton(value: Self) -> Self::Bounds { Interval::singleton(value) }
             fn include(bounds: &mut Self::Bounds, value: Self) { bounds.include(value); }
@@ -117,6 +135,11 @@ macro_rules! complex {
         impl Element for ComplexValue<$component> {
             #[cfg(feature = "tensor")]
     const SUM_CHECK_AT_END: bool = true;
+            #[cfg(all(feature="tensor",feature="cpu"))]
+            const SINGLE_PRODUCT_CHECK_AT_END:bool=true;
+            #[cfg(all(feature="tensor",feature="cpu"))]
+            #[inline]
+            fn product_for_final_validation(self,right:Self)->Result<Self> { Ok(self*right) }
             type Bounds = (Interval<$component>, Interval<$component>);
             fn parse_literal(token: &str) -> Result<Self> { parse::<$component>(token).map(|real| Self::new(real, 0.0)) }
             fn singleton(value: Self) -> Self::Bounds { (Interval::singleton(value.re), Interval::singleton(value.im)) }

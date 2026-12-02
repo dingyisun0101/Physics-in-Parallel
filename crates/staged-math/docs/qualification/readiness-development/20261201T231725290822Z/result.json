@@ -1,0 +1,15 @@
+{
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "doc",
+    "--offline",
+    "-p",
+    "staged-math",
+    "--all-features",
+    "--no-deps",
+    "-j",
+    "2"
+  ],
+  "exit_code": 0
+}
