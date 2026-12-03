@@ -37,6 +37,13 @@ pub(crate) struct MetricPrimitive {
     pub(crate) maximum: bool,
 }
 impl Primitive for MetricPrimitive {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainKind::Real.admissible()
+    }
+    fn operand_domains(&self, _: usize) -> crate::domain::DomainSet {
+        crate::domain::DomainSet::FIELD
+    }
+
     fn storage(&self) -> crate::object::StorageRule {
         if self.reduction {
             crate::object::StorageRule::Fixed(crate::object::Storage::Dense)
@@ -50,7 +57,7 @@ impl Primitive for MetricPrimitive {
     fn binding(&self) -> BindingRelation {
         BindingRelation::ComponentWidth(0)
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],
@@ -152,6 +159,13 @@ pub(crate) struct AxisMetric {
 }
 #[cfg(feature = "tensor")]
 impl Primitive for AxisMetric {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainKind::Real.admissible()
+    }
+    fn operand_domains(&self, _: usize) -> crate::domain::DomainSet {
+        crate::domain::DomainSet::FIELD
+    }
+
     fn storage(&self) -> crate::object::StorageRule {
         crate::object::StorageRule::Input(0)
     }
@@ -161,7 +175,7 @@ impl Primitive for AxisMetric {
     fn binding(&self) -> BindingRelation {
         BindingRelation::ComponentWidth(0)
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],
@@ -244,6 +258,13 @@ fn axis_metric<R: Metric>(
 pub(crate) struct Normalization(pub(crate) Option<usize>);
 #[cfg(feature = "tensor")]
 impl Primitive for Normalization {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainSet::FIELD
+    }
+    fn operand_domains(&self, _: usize) -> crate::domain::DomainSet {
+        crate::domain::DomainSet::FIELD
+    }
+
     fn storage(&self) -> crate::object::StorageRule {
         crate::object::StorageRule::Input(0)
     }
@@ -253,7 +274,7 @@ impl Primitive for Normalization {
     fn binding(&self) -> BindingRelation {
         BindingRelation::SameRepresentation
     }
-    fn prepare(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
+    fn lower(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
         macro_rules! select{($($r:ty),*)=>{$(if output.representation==std::any::type_name::<$r>(){return normalize::<$r>(output,self.0);})*};}
         select!(f32, f64, ComplexValue<f32>, ComplexValue<f64>);
         Err(Error::new(

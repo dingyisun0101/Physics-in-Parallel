@@ -96,22 +96,10 @@ pub(super) fn bind_with_equalities(
         let right = representative(&mut parents, values);
         parents[left.max(right)] = left.min(right);
     }
-    let mut components = Vec::<Vec<usize>>::new();
-    let mut component_for = vec![0; instructions.len()];
-    let mut groups = HashMap::new();
-    for (index, assigned_component) in component_for.iter_mut().enumerate() {
-        let root = representative(&mut parents, index);
-        let next = components.len();
-        let group = *groups.entry(root).or_insert_with(|| {
-            components.push(Vec::new());
-            next
-        });
-        components[group].push(index);
-        *assigned_component = group;
-    }
+    let (domain_components, _) = partition(&mut parents);
     // Solve mathematical admissibility before selecting a machine representation.
     // Facts from native inputs and explicit requirements cannot become silent casts.
-    for (component, members) in components.iter().enumerate() {
+    for (component, members) in domain_components.iter().enumerate() {
         let mut domains = crate::domain::DomainSet::ALL;
         for &global in members {
             let instruction = &instructions[global];
@@ -139,6 +127,27 @@ pub(super) fn bind_with_equalities(
             instructions[global].domain = domain;
         }
     }
+    // Canonical inclusion cannot cast an already bound same-domain object. Only
+    // after domains resolve can we distinguish equal dtype from component-width
+    // preservation or a newly introduced field representation.
+    for (index, instruction) in instructions.iter().enumerate() {
+        if let InstructionKind::Primitive(operation, inputs) = &instruction.kind
+            && let crate::object::BindingRelation::DomainInclusion(operand) = operation.binding()
+        {
+            let source = *inputs.get(operand).ok_or_else(|| {
+                Error::new(
+                    ErrorKind::Domain,
+                    "domain inclusion names a missing operand",
+                )
+            })?;
+            if instruction.domain == instructions[source].domain {
+                let left = representative(&mut parents, index);
+                let right = representative(&mut parents, source);
+                parents[left.max(right)] = left.min(right);
+            }
+        }
+    }
+    let (components, component_for) = partition(&mut parents);
     derive_integer_bounds(instructions);
     let mut local = vec![0; instructions.len()];
     let mut requested_by_component = vec![Vec::new(); components.len()];
@@ -200,6 +209,14 @@ pub(super) fn bind_with_equalities(
     for (index, instruction) in instructions.iter().enumerate() {
         if let InstructionKind::Primitive(operation, inputs) = &instruction.kind {
             let sources = match operation.binding() {
+                crate::object::BindingRelation::DomainInclusion(operand)
+                    if instruction.domain == crate::domain::DomainKind::Complex
+                        && inputs.get(operand).is_some_and(|source| {
+                            instructions[*source].domain == crate::domain::DomainKind::Real
+                        }) =>
+                {
+                    std::slice::from_ref(&inputs[operand])
+                }
                 crate::object::BindingRelation::ComponentWidth(operand) => {
                     std::slice::from_ref(inputs.get(operand).ok_or_else(|| {
                         Error::new(
@@ -211,6 +228,15 @@ pub(super) fn bind_with_equalities(
                 crate::object::BindingRelation::ComponentWidths => inputs.as_slice(),
                 #[cfg(feature = "algorithms")]
                 crate::object::BindingRelation::ComponentWidthsPrefix(count) => {
+                    &inputs[..count.min(inputs.len())]
+                }
+                #[cfg(feature = "algorithms")]
+                crate::object::BindingRelation::FieldResultComponentWidthsPrefix(count)
+                    if matches!(
+                        instruction.domain,
+                        crate::domain::DomainKind::Real | crate::domain::DomainKind::Complex
+                    ) =>
+                {
                     &inputs[..count.min(inputs.len())]
                 }
                 _ => continue,
@@ -328,6 +354,23 @@ pub(super) fn representative(parents: &mut [usize], mut index: usize) -> usize {
         index = parents[index];
     }
     index
+}
+/// Stable topological groups shared by mathematical and representation equality.
+fn partition(parents: &mut [usize]) -> (Vec<Vec<usize>>, Vec<usize>) {
+    let mut groups = HashMap::new();
+    let mut components = Vec::<Vec<usize>>::new();
+    let mut component_for = vec![0; parents.len()];
+    for (index, assigned_component) in component_for.iter_mut().enumerate() {
+        let root = representative(parents, index);
+        let next = components.len();
+        let group = *groups.entry(root).or_insert_with(|| {
+            components.push(Vec::new());
+            next
+        });
+        components[group].push(index);
+        *assigned_component = group;
+    }
+    (components, component_for)
 }
 fn object_metadata(instruction: &Instruction, representation: &'static str) -> ObjectMetadata {
     ObjectMetadata {

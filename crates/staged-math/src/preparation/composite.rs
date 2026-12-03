@@ -17,7 +17,7 @@ impl Primitive for CompositeBinding {
     fn storage(&self) -> StorageRule {
         StorageRule::Input(0)
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],

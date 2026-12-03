@@ -144,6 +144,9 @@ pub(super) fn select_representation(
 /// Propagates operation meanings after all aliases have supplied their constraints.
 pub(super) fn derive_integer_bounds(instructions: &mut [Instruction]) {
     for index in 0..instructions.len() {
+        if instructions[index].domain != DomainKind::Integer {
+            continue;
+        }
         #[cfg(feature = "tensor")]
         if let InstructionKind::Sum(source) = instructions[index].kind {
             instructions[index].intermediate_integer_bounds =

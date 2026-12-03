@@ -100,6 +100,13 @@ macro_rules! consuming {
 consuming!(Tensor, Vector, definition);
 consuming!(TensorState, VectorState, ready);
 impl Primitive for Histogram {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainKind::Integer.admissible()
+    }
+    fn operand_domains(&self, _: usize) -> crate::domain::DomainSet {
+        crate::domain::DomainKind::Integer.admissible()
+    }
+
     fn name(&self) -> &'static str {
         "categorical histogram"
     }
@@ -109,7 +116,7 @@ impl Primitive for Histogram {
     fn integer_bounds(&self, _: &[Option<IntegerBounds>]) -> Option<IntegerBounds> {
         IntegerBounds::inclusive(0usize..=self.population).ok()
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],

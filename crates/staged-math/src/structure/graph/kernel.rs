@@ -25,7 +25,7 @@ impl Operation {
     fn name(self) -> &'static str {
         match self {
             Self::SelectedSum => "selected neighborhood summation",
-            Self::SelectedMean => "degree-normalized selected neighborhood mean",
+            Self::SelectedMean => "degree-normalized selected neighborhood summation",
             Self::WeightedSum => "weighted neighborhood summation",
         }
     }
@@ -397,6 +397,20 @@ impl GraphPrimitive {
     }
 }
 impl Primitive for GraphPrimitive {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        if matches!(self.operation, Operation::SelectedMean) {
+            crate::domain::DomainSet::FIELD
+        } else {
+            crate::domain::DomainSet::NUMERIC
+        }
+    }
+    fn operand_domains(&self, operand: usize) -> crate::domain::DomainSet {
+        if operand == 1 && !matches!(self.operation, Operation::WeightedSum) {
+            crate::domain::DomainKind::Boolean.admissible()
+        } else {
+            self.result_domains()
+        }
+    }
     fn name(&self) -> &'static str {
         self.operation.name()
     }
@@ -415,7 +429,7 @@ impl Primitive for GraphPrimitive {
         };
         bounds.summation(self.maximum_degree)
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],

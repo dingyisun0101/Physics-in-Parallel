@@ -45,7 +45,7 @@ mod bounds;
 mod embedding;
 mod operations;
 pub(crate) use embedding::{
-    DomainEmbedding, default_embedding_representation, embedding_representation,
+    DomainEmbedding, DomainInclusion, default_embedding_representation, embedding_representation,
     embedding_requirement,
 };
 pub(crate) use operations::{BinaryPrimitive, CastPrimitive, CopyPrimitive, UnaryPrimitive};
@@ -65,8 +65,10 @@ mod compiled;
 #[cfg(feature = "cuda")]
 mod cuda;
 mod diagnostic;
+mod domain_checks;
 #[cfg(feature = "algorithms")]
 pub(crate) use diagnostic::at_local_entry as kernel_entry_error;
+pub(crate) use domain_checks::validate_primitive_domains;
 mod element;
 #[cfg(any(feature = "algorithms", feature = "structures"))]
 pub(crate) use element::Element as KernelElement;

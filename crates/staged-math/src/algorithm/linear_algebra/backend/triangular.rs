@@ -8,6 +8,10 @@ pub(crate) struct TriangularSolve {
     pub(crate) upper: bool,
 }
 impl Primitive for TriangularSolve {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainSet::FIELD
+    }
+
     fn name(&self) -> &'static str {
         if self.upper {
             "upper triangular solve"
@@ -18,7 +22,7 @@ impl Primitive for TriangularSolve {
     fn binding(&self) -> BindingRelation {
         BindingRelation::SameRepresentation
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],

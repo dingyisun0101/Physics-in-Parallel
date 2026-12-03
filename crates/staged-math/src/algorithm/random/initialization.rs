@@ -171,10 +171,28 @@ struct RandomPrimitive {
     random: IndexedRng,
     coordinates: RandomCoordinates,
     distribution: Distribution,
-    domain: &'static str,
     counter: bool,
 }
 impl Primitive for RandomPrimitive {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        if matches!(self.distribution, Distribution::Bernoulli) {
+            crate::domain::DomainSet::ALL
+        } else {
+            crate::domain::DomainKind::Real.admissible()
+        }
+    }
+    fn operand_domains(&self, operand: usize) -> crate::domain::DomainSet {
+        let parameters = if matches!(self.distribution, Distribution::Bernoulli) {
+            1
+        } else {
+            2
+        };
+        if self.counter && operand == parameters {
+            crate::domain::DomainKind::Integer.admissible()
+        } else {
+            crate::domain::DomainKind::Real.admissible()
+        }
+    }
     fn name(&self) -> &'static str {
         match self.distribution {
             Distribution::Uniform => "indexed uniform initialization",
@@ -183,23 +201,17 @@ impl Primitive for RandomPrimitive {
         }
     }
     fn binding(&self) -> BindingRelation {
-        if self.domain == "Real" || self.domain == "Complex" {
-            BindingRelation::ComponentWidthsPrefix(
-                if matches!(self.distribution, Distribution::Bernoulli) {
-                    1
-                } else {
-                    2
-                },
-            )
+        if matches!(self.distribution, Distribution::Bernoulli) {
+            BindingRelation::FieldResultComponentWidthsPrefix(1)
         } else {
-            BindingRelation::Independent
+            BindingRelation::ComponentWidthsPrefix(2)
         }
     }
     fn integer_bounds(&self, _: &[Option<IntegerBounds>]) -> Option<IntegerBounds> {
-        (self.domain == "Integer")
+        matches!(self.distribution, Distribution::Bernoulli)
             .then(|| IntegerBounds::inclusive(0..=1).expect("Bernoulli interval"))
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],
@@ -292,7 +304,6 @@ fn definition<D: Domain>(
             random,
             coordinates,
             distribution,
-            domain: D::NAME,
             counter: has_counter,
         },
     )?))

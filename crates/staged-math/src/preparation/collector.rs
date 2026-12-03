@@ -214,13 +214,36 @@ impl Collector {
         if let InstructionKind::Native(values) = &kind {
             require(&mut required, Some(values.representation))?;
         }
+        let mut domains = object
+            .domains
+            .intersection(object.node.domain.admissible())?;
+        if let InstructionKind::Primitive(operation, inputs) = &kind {
+            domains = domains
+                .intersection(operation.result_domains())
+                .map_err(|error| {
+                    Error::new(
+                        error.kind(),
+                        format!("{} result: {error}", operation.name()),
+                    )
+                })?;
+            for (position, &source) in inputs.iter().enumerate() {
+                let input = &mut self.instructions[source];
+                input.domains = input
+                    .domains
+                    .intersection(operation.operand_domains(position))
+                    .map_err(|error| {
+                        Error::new(
+                            error.kind(),
+                            format!("{} operand {}: {error}", operation.name(), position + 1),
+                        )
+                    })?;
+            }
+        }
         let index = self.instructions.len();
         self.instructions.push(Instruction {
             object: index,
             domain: object.node.domain,
-            domains: object
-                .domains
-                .intersection(object.node.domain.admissible())?,
+            domains,
             required,
             required_storage: object.storage,
             storage: crate::object::Storage::Dense,

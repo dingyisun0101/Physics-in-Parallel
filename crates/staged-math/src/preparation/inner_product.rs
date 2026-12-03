@@ -27,6 +27,10 @@ impl InnerProduct {
     }
 }
 impl Primitive for InnerProduct {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainSet::NUMERIC
+    }
+
     fn name(&self) -> &'static str {
         if self.conjugate_left {
             "Hermitian inner product"
@@ -63,7 +67,7 @@ impl Primitive for InnerProduct {
     ) -> Option<IntegerBounds> {
         self.integer_bounds_with_storage(inputs, storage)
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],

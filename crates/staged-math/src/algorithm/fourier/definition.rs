@@ -172,6 +172,22 @@ macro_rules! destination {
 destination!(Real, Complex, discrete_fourier_transform, false);
 destination!(Complex, Real, inverse_discrete_fourier_transform, true);
 impl Primitive for FourierPrimitive {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        if self.inverse {
+            crate::domain::DomainKind::Real
+        } else {
+            crate::domain::DomainKind::Complex
+        }
+        .admissible()
+    }
+    fn operand_domains(&self, _: usize) -> crate::domain::DomainSet {
+        if self.inverse {
+            crate::domain::DomainKind::Complex
+        } else {
+            crate::domain::DomainKind::Real
+        }
+        .admissible()
+    }
     fn name(&self) -> &'static str {
         if self.inverse {
             "inverse discrete real Fourier transform"
@@ -182,7 +198,7 @@ impl Primitive for FourierPrimitive {
     fn binding(&self) -> BindingRelation {
         BindingRelation::ComponentWidths
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],

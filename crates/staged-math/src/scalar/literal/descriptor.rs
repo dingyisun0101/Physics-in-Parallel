@@ -1,16 +1,14 @@
 use crate::domain::{Domain, Integer, Real};
-use std::{marker::PhantomData, sync::Arc};
+use std::sync::Arc;
 
 /// An exact numerical token descriptor retained until first representation binding.
 #[derive(Clone, Debug)]
-pub struct Literal<D: Domain> {
+pub struct Literal {
     /// Text is immutable source information, not an already-rounded float.
     text: Arc<str>,
-    /// The mathematical domain does not select a machine representation.
-    domain: PhantomData<D>,
 }
 
-impl<D: Domain> Literal<D> {
+impl Literal {
     /// Borrows the original numerical token without evaluating it as a float.
     pub fn token(&self) -> &str {
         &self.text
@@ -23,7 +21,7 @@ pub struct Scalar<D: Domain> {
     /// Shared numerical identity; the scalar has an order-zero signature.
     pub(crate) definition: crate::object::ObjectDefinition<D>,
     /// Original token exists only for a literal, not a computed expression.
-    literal: Option<Literal<D>>,
+    literal: Option<Literal>,
 }
 impl<D: Domain> Scalar<D> {
     /// Declares a scalar input without selecting precision or inventing an initial value.
@@ -35,10 +33,7 @@ impl<D: Domain> Scalar<D> {
         let text: Arc<str> = Arc::from(text);
         Self {
             definition: crate::object::ObjectDefinition::literal(Arc::clone(&text)),
-            literal: Some(Literal {
-                text,
-                domain: PhantomData,
-            }),
+            literal: Some(Literal { text }),
         }
     }
     /// Wraps a scalar result produced by a higher mathematical layer.
@@ -56,7 +51,7 @@ impl<D: Domain> Scalar<D> {
         initializer.define(&[])
     }
     /// Borrows the exact source token when this definition is a literal.
-    pub fn literal_descriptor(&self) -> Option<&Literal<D>> {
+    pub fn literal_descriptor(&self) -> Option<&Literal> {
         self.literal.as_ref()
     }
     /// Adds a hard first-binding requirement, never an implicit cast.

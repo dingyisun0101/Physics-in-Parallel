@@ -760,13 +760,17 @@ pub(crate) struct SolvePrimitive {
     pub(crate) least_squares: bool,
 }
 impl crate::object::Primitive for SolvePrimitive {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainSet::FIELD
+    }
+
     fn name(&self) -> &'static str {
         "linear solve"
     }
     fn binding(&self) -> crate::object::BindingRelation {
         crate::object::BindingRelation::SameRepresentation
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],

@@ -28,7 +28,7 @@ impl Primitive for CanonicalEntries {
         };
         bounds.enclosing(IntegerBounds::inclusive(0_u8..=0).ok()?)
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],

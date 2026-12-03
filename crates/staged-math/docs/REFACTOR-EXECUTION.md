@@ -122,3 +122,20 @@ mark this phase complete on compile-only checks or unmeasured cases.
 - Package-scoped `cargo clean -p staged-math --profile dev` removed 7.4 GiB of
   disposable development artifacts. Release outputs, upstream dependency caches,
   qualification sources and frozen references were retained.
+- The next binding increment separates domain equality from dtype equality for
+  explicit canonical inclusions. It preserves existing field precision and
+  rejects Complex projection or Boolean coercion. Shared primitive result and
+  operand contracts now validate both graphs and ready operations before typed
+  lowering, including empty objects. Seventeen library tests passed, including
+  six new inclusion/admissibility/polymorphic-binding cases. The broader serial
+  [checkpoint](qualification/refactor-foundation/20261203T062552149953Z/report.json)
+  passed 305 tests across 72 commands, including independent layers, consumer
+  clippy and unchanged frozen assets. The distribution-level test was moved to
+  its owning algorithm module after the boundary check caught an upward test
+  reference; no boundary rule was relaxed.
+- Bernoulli binding now derives its domain from graph facts rather than a stored
+  frontend type name. Real/Complex outcomes retain probability component-width
+  constraints, while Integer/Boolean outcomes remain independent. Integer bounds
+  are derived only for resolved Integer nodes; explicit lifetime requirements can
+  constrain an otherwise polymorphic definition. Literal descriptors no longer
+  expose an unnecessary domain type parameter.

@@ -2,6 +2,8 @@
 mod identity;
 pub use identity::{IndexedRng, RandomReal, ResolvedRng, RngError, RngMethod, domain};
 
+#[cfg(all(test, feature = "cpu"))]
+mod binding_tests;
 mod initialization;
 pub use initialization::{IndexedBernoulli, IndexedNormal, IndexedUniform, RandomCoordinates};
 #[cfg(feature = "random-streams")]

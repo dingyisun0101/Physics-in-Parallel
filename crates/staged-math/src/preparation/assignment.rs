@@ -32,7 +32,7 @@ impl Primitive for ConstantAssignment {
     fn integer_bounds(&self, inputs: &[Option<IntegerBounds>]) -> Option<IntegerBounds> {
         inputs[1]
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],
@@ -62,6 +62,10 @@ fn constant<R: Element>(output: &ObjectMetadata) -> Result<PreparedPrimitive> {
     }))
 }
 impl Primitive for AxisScalarMultiplication {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainSet::NUMERIC
+    }
+
     fn name(&self) -> &'static str {
         "axis scalar multiplication"
     }
@@ -74,7 +78,7 @@ impl Primitive for AxisScalarMultiplication {
     fn integer_bounds(&self, inputs: &[Option<IntegerBounds>]) -> Option<IntegerBounds> {
         inputs[0]?.binary(inputs[1]?, crate::object::BinaryArithmetic::Multiplication)
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],

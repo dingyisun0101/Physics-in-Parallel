@@ -20,9 +20,14 @@ pub(crate) enum BindingRelation {
     ComponentWidth(usize),
     /// Every operand and result share component precision while retaining their mathematical domains.
     ComponentWidths,
+    /// Explicit inclusion: equal domains share dtype; Real into Complex preserves component precision.
+    DomainInclusion(usize),
     /// Equates Real/Complex component widths only for a parameter prefix, excluding counters.
     #[cfg(feature = "algorithms")]
     ComponentWidthsPrefix(usize),
+    /// Couples a parameter prefix only when the resolved result is Real or Complex.
+    #[cfg(feature = "algorithms")]
+    FieldResultComponentWidthsPrefix(usize),
     /// An explicit conversion or independent mathematical result has its own binding.
     Independent,
 }
@@ -33,6 +38,14 @@ pub(crate) trait Primitive: Send + Sync + std::fmt::Debug {
     fn name(&self) -> &'static str;
     /// Equality or component-width requirements, distinct from data dependencies.
     fn binding(&self) -> BindingRelation;
+    /// Admissible mathematical result domains, checked even for empty objects.
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainSet::ALL
+    }
+    /// Operand rules are distinct from dtype equality and explicit codomain relationships.
+    fn operand_domains(&self, _: usize) -> crate::domain::DomainSet {
+        crate::domain::DomainSet::ALL
+    }
     /// New mathematical results default to dense storage unless their family preserves its receiver.
     fn storage(&self) -> super::StorageRule {
         super::StorageRule::Fixed(super::Storage::Dense)
@@ -72,8 +85,17 @@ pub(crate) trait Primitive: Send + Sync + std::fmt::Debug {
     fn permutation_alias(&self) -> Option<&[usize]> {
         None
     }
-    /// Creates one typed controller after all representations have been selected.
+    /// Validates mathematical domains before lowering a concrete typed controller.
     fn prepare(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<PreparedPrimitive> {
+        crate::preparation::validate_primitive_domains(self, output, inputs)?;
+        self.lower(output, inputs)
+    }
+    /// Lowers validated metadata; never call this directly instead of `prepare`.
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],

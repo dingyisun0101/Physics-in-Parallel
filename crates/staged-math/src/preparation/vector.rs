@@ -12,6 +12,10 @@ pub(crate) enum VectorProduct {
     Exterior,
 }
 impl Primitive for VectorProduct {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainSet::NUMERIC
+    }
+
     fn storage(&self) -> crate::object::StorageRule {
         crate::object::StorageRule::Input(0)
     }
@@ -37,7 +41,7 @@ impl Primitive for VectorProduct {
             .binary(inputs[1]?, crate::object::BinaryArithmetic::Multiplication)?
             .enclosing(self.integer_bounds(inputs)?)
     }
-    fn prepare(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
+    fn lower(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
         macro_rules! select{($($r:ty),*)=>{$(if output.representation==std::any::type_name::<$r>(){return product::<$r>(output,*self);})*};}
         select!(
             i8,
@@ -101,6 +105,10 @@ fn product<R: Element>(
 #[derive(Debug)]
 pub(crate) struct TracePrimitive(pub(crate) usize);
 impl Primitive for TracePrimitive {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainSet::NUMERIC
+    }
+
     fn name(&self) -> &'static str {
         "matrix trace"
     }
@@ -110,7 +118,7 @@ impl Primitive for TracePrimitive {
     fn integer_bounds(&self, inputs: &[Option<IntegerBounds>]) -> Option<IntegerBounds> {
         inputs[0]?.summation(self.0)
     }
-    fn prepare(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
+    fn lower(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
         macro_rules! select{($($r:ty),*)=>{$(if output.representation==std::any::type_name::<$r>(){return trace::<$r>(output,self.0);})*};}
         select!(
             i8,

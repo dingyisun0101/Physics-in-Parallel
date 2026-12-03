@@ -7,6 +7,118 @@ use crate::{
 };
 use std::{any::TypeId, marker::PhantomData};
 
+/// Explicit canonical inclusion whose source domain is resolved from graph facts.
+#[derive(Debug)]
+pub(crate) struct DomainInclusion {
+    target: crate::domain::DomainKind,
+}
+impl DomainInclusion {
+    pub(crate) fn new<E: NumericDomain>() -> Result<Self> {
+        Ok(Self {
+            target: crate::domain::DomainKind::of::<E>()?,
+        })
+    }
+}
+impl Primitive for DomainInclusion {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        self.target.admissible()
+    }
+    fn operand_domains(&self, _: usize) -> crate::domain::DomainSet {
+        match self.target {
+            crate::domain::DomainKind::Integer => crate::domain::DomainKind::Integer.admissible(),
+            crate::domain::DomainKind::Real => crate::domain::DomainSet::ORDERED,
+            _ => crate::domain::DomainSet::NUMERIC,
+        }
+    }
+    fn name(&self) -> &'static str {
+        "explicit mathematical domain inclusion"
+    }
+    fn binding(&self) -> BindingRelation {
+        BindingRelation::DomainInclusion(0)
+    }
+    fn storage(&self) -> crate::object::StorageRule {
+        crate::object::StorageRule::Input(0)
+    }
+    fn integer_bounds(
+        &self,
+        inputs: &[Option<crate::scalar::IntegerBounds>],
+    ) -> Option<crate::scalar::IntegerBounds> {
+        (self.target == crate::domain::DomainKind::Integer)
+            .then(|| inputs[0])
+            .flatten()
+    }
+    fn lower(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<PreparedPrimitive> {
+        use crate::domain::DomainKind;
+        let source = super::resolve::representation_domain(inputs[0].representation)?;
+        let target = super::resolve::representation_domain(output.representation)?;
+        let allowed = match self.target {
+            DomainKind::Integer => source == DomainKind::Integer,
+            DomainKind::Real => matches!(source, DomainKind::Integer | DomainKind::Real),
+            DomainKind::Complex => matches!(
+                source,
+                DomainKind::Integer | DomainKind::Real | DomainKind::Complex
+            ),
+            _ => false,
+        };
+        if !allowed || target != self.target {
+            return Err(Error::new(
+                ErrorKind::Domain,
+                format!(
+                    "{} has no canonical inclusion into {}; request an explicit numerical conversion",
+                    source.name(),
+                    self.target.name()
+                ),
+            ));
+        }
+        let required = if source == target {
+            Some(inputs[0].representation)
+        } else if source == DomainKind::Real {
+            Some(if inputs[0].representation == "f64" {
+                std::any::type_name::<ComplexValue<f64>>()
+            } else {
+                std::any::type_name::<ComplexValue<f32>>()
+            })
+        } else {
+            None
+        };
+        if required.is_some_and(|required| required != output.representation) {
+            return Err(Error::new(
+                ErrorKind::Representation,
+                "mathematical inclusion must preserve an existing field precision; request an explicit numerical conversion",
+            ));
+        }
+        macro_rules! select {($($kind:ty),*)=>{$(if output.representation==std::any::type_name::<$kind>() {
+            return cast::<$kind>(output,&inputs[0],false);
+        })*};}
+        select!(
+            i8,
+            i16,
+            i32,
+            i64,
+            i128,
+            isize,
+            u8,
+            u16,
+            u32,
+            u64,
+            u128,
+            usize,
+            f32,
+            f64,
+            ComplexValue<f32>,
+            ComplexValue<f64>
+        );
+        Err(Error::new(
+            ErrorKind::Representation,
+            "unregistered inclusion result representation",
+        ))
+    }
+}
+
 /// The permitted mathematical inclusion is static; width is resolved only at preparation.
 pub(crate) struct DomainEmbedding<D, E>(PhantomData<(D, E)>);
 impl<D, E> DomainEmbedding<D, E> {
@@ -24,6 +136,16 @@ impl<D: NumericDomain, E: NumericDomain> std::fmt::Debug for DomainEmbedding<D, 
     }
 }
 impl<D: EmbedsInto<E>, E: NumericDomain> Primitive for DomainEmbedding<D, E> {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainKind::of::<E>()
+            .expect("registered sealed domain")
+            .admissible()
+    }
+    fn operand_domains(&self, _: usize) -> crate::domain::DomainSet {
+        crate::domain::DomainKind::of::<D>()
+            .expect("registered sealed domain")
+            .admissible()
+    }
     fn storage(&self) -> crate::object::StorageRule {
         crate::object::StorageRule::Input(0)
     }
@@ -49,7 +171,7 @@ impl<D: EmbedsInto<E>, E: NumericDomain> Primitive for DomainEmbedding<D, E> {
             None
         }
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],

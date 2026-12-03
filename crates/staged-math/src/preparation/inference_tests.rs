@@ -208,6 +208,120 @@ fn shared_late_source_does_not_alias_distinct_declared_owners() {
     assert_eq!(unchanged.values.native_values::<i16>().unwrap(), &[11]);
 }
 
+#[test]
+fn explicit_inclusion_of_inferred_sources_preserves_bound_field_precision() {
+    use crate::domain::Complex;
+    let complex = native(2_f64).inclusion::<Complex>().unwrap();
+    let graph = bind(complex.inferred());
+    assert_eq!(
+        graph.metadata[0].representation,
+        std::any::type_name::<ComplexValue<f64>>()
+    );
+    let real = native(2_f64).inclusion::<Real>().unwrap();
+    assert_eq!(bind(real.inferred()).metadata[0].representation, "f64");
+    let conflict = native(2_f64)
+        .inclusion::<Real>()
+        .unwrap()
+        .with_representation::<f32>()
+        .unwrap();
+    assert_eq!(
+        graph::bind(&[CapturedObject::new(conflict)])
+            .err()
+            .unwrap()
+            .kind(),
+        ErrorKind::Representation
+    );
+
+    let integer = ObjectDefinition::<Inferred>::literal(Arc::from("0"))
+        .inclusion::<Integer>()
+        .unwrap()
+        .with_representation::<u8>()
+        .unwrap();
+    assert!(
+        bind(integer.inferred())
+            .report
+            .objects
+            .iter()
+            .all(|object| object.domain == "Integer")
+    );
+}
+
+#[test]
+fn inferred_domain_inclusion_cannot_project_complex_or_coerce_boolean() {
+    let projected = native(ComplexValue::new(1_f32, 0.))
+        .inclusion::<Real>()
+        .unwrap();
+    assert_eq!(
+        graph::bind(&[CapturedObject::new(projected)])
+            .err()
+            .unwrap()
+            .kind(),
+        ErrorKind::Domain
+    );
+    let coerced = native(true).inclusion::<Integer>().unwrap();
+    assert_eq!(
+        graph::bind(&[CapturedObject::new(coerced)])
+            .err()
+            .unwrap()
+            .kind(),
+        ErrorKind::Domain
+    );
+}
+
+#[test]
+fn raw_primitives_reject_inadmissible_empty_domains_before_any_decode() {
+    let decodes = Arc::new(AtomicUsize::new(0));
+    let observed = Arc::clone(&decodes);
+    let axes: Arc<[crate::domain::Axis]> =
+        Arc::from([crate::domain::Axis::with_length(0).unwrap()]);
+    let source = ObjectDefinition::<Inferred>::new(
+        Arc::clone(&axes),
+        ObjectExpression::Native(NativeValues::deferred(0, move || {
+            observed.fetch_add(1, Ordering::SeqCst);
+            Ok(Vec::<ComplexValue<f32>>::new())
+        })),
+    )
+    .unwrap();
+    // Deliberately bypass the frontend helper: the primitive contract must still enforce its domain.
+    let invalid = ObjectDefinition::<Inferred>::primitive(
+        axes,
+        vec![CapturedObject::new(source)],
+        super::UnaryPrimitive(UnaryArithmetic::AbsoluteValue),
+    )
+    .unwrap();
+    let error = graph::bind(&[CapturedObject::new(invalid)]).err().unwrap();
+    assert_eq!(error.kind(), ErrorKind::Domain);
+    assert_eq!(decodes.load(Ordering::SeqCst), 0);
+}
+
+#[test]
+fn ready_lowering_uses_the_same_domain_contract_without_inspecting_entries() {
+    use crate::object::Primitive;
+    let metadata = super::value::ObjectMetadata {
+        axes: Arc::from([crate::domain::Axis::with_length(0).unwrap()]),
+        representation: std::any::type_name::<ComplexValue<f32>>(),
+        storage: crate::object::Storage::Dense,
+        integer_bounds: None,
+    };
+    let error = super::UnaryPrimitive(UnaryArithmetic::AbsoluteValue)
+        .prepare(&metadata, std::slice::from_ref(&metadata))
+        .err()
+        .unwrap();
+    assert_eq!(error.kind(), ErrorKind::Domain);
+    assert!(error.to_string().contains("absolute value"));
+    assert!(error.to_string().contains("Complex"));
+}
+
+#[test]
+fn integer_lifetime_requirements_resolve_an_otherwise_polymorphic_literal() {
+    let definition = ObjectDefinition::<Inferred>::literal(Arc::from("0"))
+        .with_integer_bounds(crate::scalar::IntegerBounds::inclusive(0..=300).unwrap())
+        .unwrap();
+    let graph = bind(definition);
+    assert_eq!(graph.report.objects[0].domain, "Integer");
+    assert_eq!(graph.metadata[0].representation, "u16");
+}
+
 #[cfg(feature = "cpu")]
 #[test]
 fn resolved_graph_still_executes_homogeneous_native_kernels() {

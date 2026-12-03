@@ -16,6 +16,10 @@ pub(crate) struct ArithmeticProgression {
 }
 
 impl Primitive for ArithmeticProgression {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainSet::NUMERIC
+    }
+
     fn name(&self) -> &'static str {
         "arithmetic progression initialization"
     }
@@ -27,7 +31,7 @@ impl Primitive for ArithmeticProgression {
         // exact sign/magnitude arithmetic and never converts through a field.
         inputs[0]?.addition(inputs[1]?.summation(self.terms.saturating_sub(1))?)
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],

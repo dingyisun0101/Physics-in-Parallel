@@ -138,7 +138,6 @@ impl<D: Domain> InitializerRecipe<Tensor<D>> for SeededInitialization<D> {
             SeededPrimitive {
                 identity: self.identity,
                 kind: self.kind,
-                domain: D::NAME,
             },
         )?))
     }
@@ -153,33 +152,42 @@ impl<D: Domain> InitializerRecipe<Scalar<D>> for SeededInitialization<D> {
 struct SeededPrimitive {
     identity: ResolvedRng,
     kind: Kind,
-    domain: &'static str,
 }
 impl Primitive for SeededPrimitive {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        match self.kind {
+            Kind::Uniform | Kind::Normal => crate::domain::DomainKind::Real.admissible(),
+            Kind::Integer => crate::domain::DomainKind::Integer.admissible(),
+            Kind::Bernoulli => crate::domain::DomainSet::ALL,
+        }
+    }
+    fn operand_domains(&self, _: usize) -> crate::domain::DomainSet {
+        if matches!(self.kind, Kind::Integer) {
+            crate::domain::DomainKind::Integer.admissible()
+        } else {
+            crate::domain::DomainKind::Real.admissible()
+        }
+    }
     fn name(&self) -> &'static str {
         "seeded initialization with fixed deterministic lanes"
     }
     fn binding(&self) -> BindingRelation {
         if matches!(self.kind, Kind::Bernoulli) {
-            if self.domain == "Real" || self.domain == "Complex" {
-                BindingRelation::ComponentWidths
-            } else {
-                BindingRelation::Independent
-            }
+            BindingRelation::FieldResultComponentWidthsPrefix(1)
         } else {
             BindingRelation::SameRepresentation
         }
     }
     fn integer_bounds(&self, inputs: &[Option<IntegerBounds>]) -> Option<IntegerBounds> {
-        if self.domain != "Integer" {
-            None
-        } else if matches!(self.kind, Kind::Bernoulli) {
+        if matches!(self.kind, Kind::Bernoulli) {
             IntegerBounds::inclusive(0..=1).ok()
-        } else {
+        } else if matches!(self.kind, Kind::Integer) {
             inputs[0]?.enclosing(inputs[1]?)
+        } else {
+            None
         }
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],

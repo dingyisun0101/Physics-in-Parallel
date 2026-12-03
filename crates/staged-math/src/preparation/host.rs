@@ -29,7 +29,7 @@ where
     fn binding(&self) -> BindingRelation {
         BindingRelation::Independent
     }
-    fn prepare(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
+    fn lower(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
         require::<R>(output)?;
         let axes = output.axes.clone();
         let storage = output.storage;
@@ -93,7 +93,7 @@ where
     fn binding(&self) -> BindingRelation {
         BindingRelation::SameRepresentation
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],
@@ -160,7 +160,7 @@ where
     fn binding(&self) -> BindingRelation {
         BindingRelation::SameRepresentation
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],

@@ -19,6 +19,10 @@ pub(crate) struct ProductPrimitive {
 pub(crate) type NativeProduct =
     fn(&ObjectMetadata, &[ObjectMetadata]) -> Option<Result<PreparedPrimitive>>;
 impl Primitive for ProductPrimitive {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainSet::NUMERIC
+    }
+
     fn storage(&self) -> crate::object::StorageRule {
         let arguments = self
             .left
@@ -80,7 +84,7 @@ impl Primitive for ProductPrimitive {
     ) -> Option<IntegerBounds> {
         self.integer_bounds_with_storage(inputs, storage)
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],
@@ -274,6 +278,10 @@ impl ReductionPrimitive {
     }
 }
 impl Primitive for ReductionPrimitive {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainSet::NUMERIC
+    }
+
     fn storage(&self) -> crate::object::StorageRule {
         crate::object::StorageRule::Input(0)
     }
@@ -305,7 +313,7 @@ impl Primitive for ReductionPrimitive {
     ) -> Option<IntegerBounds> {
         self.integer_bounds_with_storage(inputs, storage)
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],
@@ -445,7 +453,7 @@ impl Primitive for BroadcastPrimitive {
     fn integer_bounds(&self, inputs: &[Option<IntegerBounds>]) -> Option<IntegerBounds> {
         inputs[0]
     }
-    fn prepare(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
+    fn lower(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
         macro_rules! select {($($r:ty),*)=>{$(if output.representation==std::any::type_name::<$r>(){return broadcast::<$r>(output,&self.0);})*};}
         select!(
             i8,

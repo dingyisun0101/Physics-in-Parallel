@@ -9,13 +9,17 @@ use crate::{
 #[derive(Debug)]
 pub(crate) struct ImaginaryUnit;
 impl Primitive for ImaginaryUnit {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainKind::Complex.admissible()
+    }
+
     fn name(&self) -> &'static str {
         "imaginary unit initialization"
     }
     fn binding(&self) -> BindingRelation {
         BindingRelation::Independent
     }
-    fn prepare(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
+    fn lower(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
         if !output.axes.is_empty() {
             return Err(Error::new(
                 ErrorKind::Indices,
@@ -37,13 +41,20 @@ impl Primitive for ImaginaryUnit {
 #[derive(Debug)]
 pub(crate) struct CartesianComponents;
 impl Primitive for CartesianComponents {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainKind::Complex.admissible()
+    }
+    fn operand_domains(&self, _: usize) -> crate::domain::DomainSet {
+        crate::domain::DomainKind::Real.admissible()
+    }
+
     fn name(&self) -> &'static str {
         "Cartesian complex construction"
     }
     fn binding(&self) -> BindingRelation {
         BindingRelation::ComponentWidths
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],

@@ -7,17 +7,38 @@ use std::{any::TypeId, sync::Arc};
 mod integer_metrics;
 pub(crate) use integer_metrics::integer_metrics;
 
+impl ObjectDefinition<crate::domain::Inferred> {
+    /// An explicit mathematical codomain supplies admissibility without inventing a source type.
+    pub(crate) fn inclusion<E: NumericDomain>(&self) -> Result<ObjectDefinition<E>> {
+        use crate::domain::{DomainKind, DomainSet};
+        let sources = match DomainKind::of::<E>()? {
+            DomainKind::Integer => DomainKind::Integer.admissible(),
+            DomainKind::Real => DomainSet::ORDERED,
+            DomainKind::Complex => DomainSet::NUMERIC,
+            _ => {
+                return Err(crate::Error::new(
+                    crate::ErrorKind::Domain,
+                    "canonical inclusion requires a numerical target domain",
+                ));
+            }
+        };
+        ObjectDefinition::primitive(
+            Arc::clone(&self.node.axes),
+            vec![crate::preparation::CapturedObject::new(
+                self.clone().with_domains(sources)?,
+            )],
+            crate::preparation::DomainInclusion::new::<E>()?,
+        )
+    }
+}
+
 impl<D: NumericDomain> ObjectDefinition<D> {
     /// An explicit embedding creates an independent object; first binding remains unresolved.
     pub(crate) fn embedding<E: NumericDomain>(&self) -> Result<ObjectDefinition<E>>
     where
         D: EmbedsInto<E>,
     {
-        ObjectDefinition::primitive(
-            Arc::clone(&self.node.axes),
-            vec![crate::preparation::CapturedObject::new(self.clone())],
-            crate::preparation::DomainEmbedding::<D, E>::new(),
-        )
+        self.inferred().inclusion::<E>()
     }
 
     /// Same-domain operands retain their identities and hard binding requirements.

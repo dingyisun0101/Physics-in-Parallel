@@ -25,6 +25,10 @@ pub(super) fn after_validation<D: FieldDomain>(
 #[derive(Debug)]
 struct ValidatedResult;
 impl Primitive for ValidatedResult {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainSet::FIELD
+    }
+
     fn name(&self) -> &'static str {
         "basis result after numerical rank validation"
     }
@@ -34,7 +38,7 @@ impl Primitive for ValidatedResult {
     fn storage(&self) -> StorageRule {
         StorageRule::Input(0)
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],

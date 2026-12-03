@@ -254,6 +254,9 @@ impl<D: Domain> ObjectDefinition<D> {
             ));
         }
         self.integer_bounds = Some(bounds);
+        self.domains = self
+            .domains
+            .intersection(DomainKind::Integer.admissible())?;
         Ok(self)
     }
 }

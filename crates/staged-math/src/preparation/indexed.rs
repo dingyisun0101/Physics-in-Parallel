@@ -22,7 +22,7 @@ impl<R: Representation> Primitive for IndexedNative<R> {
     fn storage(&self) -> StorageRule {
         StorageRule::Fixed(Storage::Sparse)
     }
-    fn prepare(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
+    fn lower(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
         if output.representation != std::any::type_name::<R>() {
             return Err(Error::new(
                 ErrorKind::Representation,
@@ -79,7 +79,7 @@ impl<R: crate::input::EncodedRepresentation> Primitive for IndexedEncoded<R> {
     fn storage(&self) -> StorageRule {
         StorageRule::Fixed(Storage::Sparse)
     }
-    fn prepare(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
+    fn lower(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
         if output.representation != std::any::type_name::<R>() {
             return Err(Error::new(
                 ErrorKind::Representation,

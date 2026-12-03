@@ -52,6 +52,10 @@ macro_rules! dispatch {($output:ident,$kind:ident,$body:expr)=>{
 };}
 
 impl Primitive for BinaryPrimitive {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        self.operation.domains()
+    }
+
     fn storage(&self) -> crate::object::StorageRule {
         crate::object::StorageRule::Input(0)
     }
@@ -77,7 +81,7 @@ impl Primitive for BinaryPrimitive {
     fn binding(&self) -> BindingRelation {
         BindingRelation::SameRepresentation
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],
@@ -184,6 +188,10 @@ fn binary_entry<R: Element, const OP: u8>(left: R, right: R) -> Result<R> {
     }
 }
 impl Primitive for UnaryPrimitive {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        self.0.domains()
+    }
+
     fn storage(&self) -> crate::object::StorageRule {
         crate::object::StorageRule::Input(0)
     }
@@ -216,7 +224,7 @@ impl Primitive for UnaryPrimitive {
     fn binding(&self) -> BindingRelation {
         BindingRelation::SameRepresentation
     }
-    fn prepare(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
+    fn lower(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
         dispatch!(
             output,
             R,
@@ -349,7 +357,7 @@ impl Primitive for CopyPrimitive {
     fn binding(&self) -> BindingRelation {
         BindingRelation::SameRepresentation
     }
-    fn prepare(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
+    fn lower(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
         dispatch!(output, R, copy::<R>(output))
     }
 }
@@ -395,7 +403,7 @@ impl Primitive for CastPrimitive {
     fn binding(&self) -> BindingRelation {
         BindingRelation::Independent
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],
@@ -519,7 +527,7 @@ impl Primitive for PermutationPrimitive {
     fn binding(&self) -> BindingRelation {
         BindingRelation::SameRepresentation
     }
-    fn prepare(&self, _: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
+    fn lower(&self, _: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
         let order = self.0.clone();
         Ok(Box::new(move |_, inputs| {
             Ok(inputs[0].storage.permuted(&order))
@@ -533,13 +541,17 @@ impl Primitive for PermutationPrimitive {
 pub(crate) struct IdentityMatrix;
 #[cfg(feature = "tensor")]
 impl Primitive for IdentityMatrix {
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainSet::NUMERIC
+    }
+
     fn name(&self) -> &'static str {
         "identity matrix initialization"
     }
     fn binding(&self) -> BindingRelation {
         BindingRelation::Independent
     }
-    fn prepare(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
+    fn lower(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
         if output.axes.len() != 2 || output.axes[0].index_set() != output.axes[1].index_set() {
             return Err(Error::new(
                 ErrorKind::Indices,
@@ -589,7 +601,7 @@ impl Primitive for StorageCopyPrimitive {
     ) -> Option<crate::scalar::IntegerBounds> {
         inputs[0]
     }
-    fn prepare(
+    fn lower(
         &self,
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],
