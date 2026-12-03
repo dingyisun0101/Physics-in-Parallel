@@ -364,7 +364,7 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                 .unwrap()
                 .observe()
                 .unwrap()
-                .encoded_object(staged_math::input::ByteOrder::BigEndian)
+                .encoded_object()
                 .unwrap();
             let restored = encoded
                 .tensor_definition()
@@ -405,7 +405,7 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                 .unwrap()
                 .observe()
                 .unwrap()
-                .encoded_object(staged_math::input::ByteOrder::LittleEndian)
+                .encoded_object()
                 .unwrap();
             let restored_strided = encoded_strided
                 .tensor_definition()

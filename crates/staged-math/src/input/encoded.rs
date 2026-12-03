@@ -5,38 +5,28 @@ use crate::{
 };
 use std::{marker::PhantomData, sync::Arc};
 
-/// Source byte order; it is a file-format property, not an execution backend.
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ByteOrder {
-    /// Least significant source byte first.
-    LittleEndian,
-    /// Most significant source byte first.
-    BigEndian,
-}
-
-/// Native representations with an explicit binary element encoding.
+/// Native ABI element codecs for the package-owned canonical encoding.
+/// Mathematical object persistence records source metadata automatically; callers
+/// only use this low-level contract when integrating already encoded elements.
 pub trait EncodedRepresentation: Representation {
     /// Bytes occupied by one encoded element, including both complex components.
     const ELEMENT_BYTES: usize;
     /// Decodes exactly one element; malformed values return a specific error.
-    fn decode_element(bytes: &[u8], order: ByteOrder) -> Result<Self>;
+    fn decode_element(bytes: &[u8]) -> Result<Self>;
     /// Encodes exactly one element without changing its native representation.
-    fn encode_element(self, order: ByteOrder, output: &mut [u8]) -> Result<()>;
+    fn encode_element(self, output: &mut [u8]) -> Result<()>;
 }
 
-/// Raw immutable bytes with known source dtype; numerical decoding remains deferred.
+/// Raw canonical element bytes with known source dtype; numerical decoding remains deferred.
 #[derive(Clone, Debug)]
 pub struct EncodedInput<R: EncodedRepresentation> {
     bytes: Arc<[u8]>,
-    order: ByteOrder,
     source: PhantomData<R>,
 }
 
 /// Binds raw bytes to source metadata; shape and values are checked separately.
 pub fn encoded_values<R: EncodedRepresentation>(
     bytes: impl Into<Arc<[u8]>>,
-    order: ByteOrder,
 ) -> Result<EncodedInput<R>> {
     let bytes = bytes.into();
     if bytes.len() % R::ELEMENT_BYTES != 0 {
@@ -47,7 +37,6 @@ pub fn encoded_values<R: EncodedRepresentation>(
     }
     Ok(EncodedInput {
         bytes,
-        order,
         source: PhantomData,
     })
 }
@@ -107,7 +96,7 @@ impl<R: EncodedRepresentation> EncodedInput<R> {
             )
         })?;
         for (entry, bytes) in self.bytes.chunks_exact(R::ELEMENT_BYTES).enumerate() {
-            let value = R::decode_element(bytes, self.order).map_err(|error| {
+            let value = R::decode_element(bytes).map_err(|error| {
                 Error::new(
                     error.kind(),
                     format!("encoded source element {}: {error}", entry + 1),
@@ -132,13 +121,13 @@ impl<R: EncodedRepresentation> From<EncodedInput<R>> for Initializer {
 /// Fixed-width encodings use native bit patterns and never an intermediate float.
 macro_rules! primitive { ($($kind:ty),*) => {$(impl EncodedRepresentation for $kind {
     const ELEMENT_BYTES: usize = size_of::<Self>();
-    fn decode_element(bytes:&[u8],order:ByteOrder)->Result<Self>{
+    fn decode_element(bytes:&[u8])->Result<Self>{
         let bytes=bytes.try_into().map_err(|_|Error::new(ErrorKind::Indices,"encoded element has an incorrect byte width"))?;
-        Ok(match order { ByteOrder::LittleEndian=>Self::from_le_bytes(bytes), ByteOrder::BigEndian=>Self::from_be_bytes(bytes) })
+        Ok(Self::from_le_bytes(bytes))
     }
-    fn encode_element(self,order:ByteOrder,output:&mut[u8])->Result<()>{
+    fn encode_element(self,output:&mut[u8])->Result<()>{
         if output.len()!=Self::ELEMENT_BYTES{return Err(Error::new(ErrorKind::Indices,"encoded output has an incorrect byte width"));}
-        output.copy_from_slice(&match order { ByteOrder::LittleEndian=>self.to_le_bytes(),ByteOrder::BigEndian=>self.to_be_bytes() });Ok(())
+        output.copy_from_slice(&self.to_le_bytes());Ok(())
     }
 })*}; }
 primitive!(
@@ -147,7 +136,7 @@ primitive!(
 
 impl EncodedRepresentation for bool {
     const ELEMENT_BYTES: usize = 1;
-    fn decode_element(bytes: &[u8], _: ByteOrder) -> Result<Self> {
+    fn decode_element(bytes: &[u8]) -> Result<Self> {
         match bytes {
             [0] => Ok(false),
             [1] => Ok(true),
@@ -157,7 +146,7 @@ impl EncodedRepresentation for bool {
             )),
         }
     }
-    fn encode_element(self, _: ByteOrder, output: &mut [u8]) -> Result<()> {
+    fn encode_element(self, output: &mut [u8]) -> Result<()> {
         if output.len() != 1 {
             return Err(Error::new(
                 ErrorKind::Indices,
@@ -170,14 +159,14 @@ impl EncodedRepresentation for bool {
 }
 macro_rules! complex {($($component:ty),*)=>{$(impl EncodedRepresentation for ComplexValue<$component>{
     const ELEMENT_BYTES:usize=2*size_of::<$component>();
-    fn decode_element(bytes:&[u8],order:ByteOrder)->Result<Self>{
+    fn decode_element(bytes:&[u8])->Result<Self>{
         if bytes.len()!=Self::ELEMENT_BYTES{return Err(Error::new(ErrorKind::Indices,"encoded complex element has incorrect byte width"));}
         let (real,imaginary)=bytes.split_at(size_of::<$component>());
-        Ok(Self::new(<$component>::decode_element(real,order)?,<$component>::decode_element(imaginary,order)?))
+        Ok(Self::new(<$component>::decode_element(real)?,<$component>::decode_element(imaginary)?))
     }
-    fn encode_element(self,order:ByteOrder,output:&mut[u8])->Result<()>{
+    fn encode_element(self,output:&mut[u8])->Result<()>{
         if output.len()!=Self::ELEMENT_BYTES{return Err(Error::new(ErrorKind::Indices,"encoded complex output has incorrect byte width"));}
-        let (real,imaginary)=output.split_at_mut(size_of::<$component>());self.re.encode_element(order,real)?;self.im.encode_element(order,imaginary)
+        let (real,imaginary)=output.split_at_mut(size_of::<$component>());self.re.encode_element(real)?;self.im.encode_element(imaginary)
     }
 })*};}
 complex!(f32, f64);

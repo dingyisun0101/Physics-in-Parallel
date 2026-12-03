@@ -4,17 +4,13 @@ use super::{
     general::{GeneralPlan, failure},
     retained::PreparedRetained,
 };
-use crate::{
-    Error, ErrorKind, Result,
-    input::{ByteOrder, EncodedObject},
-};
+use crate::{Error, ErrorKind, Result, input::EncodedObject};
 use staged_compute::{Input, KernelContext, Observation, Value};
 use std::sync::Arc;
 
 /// One coherent state observation encodes canonical owners without duplicated aliases.
 pub(crate) struct CheckpointObservation {
     pub(crate) owner_slots: Arc<[usize]>,
-    pub(crate) byte_order: ByteOrder,
 }
 impl Observation<ResidentObjects> for CheckpointObservation {
     type Output = Vec<EncodedObject>;
@@ -28,12 +24,8 @@ impl Observation<ResidentObjects> for CheckpointObservation {
             .map(|slot| {
                 let value = &state.values[*slot];
                 let observation = value.observe(context)?;
-                crate::input::encode_object(
-                    &observation.values,
-                    &observation.metadata,
-                    self.byte_order,
-                )
-                .map_err(failure)
+                crate::input::encode_object(&observation.values, &observation.metadata)
+                    .map_err(failure)
             })
             .collect()
     }

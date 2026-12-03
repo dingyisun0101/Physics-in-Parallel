@@ -1,9 +1,6 @@
 //! Mathematical checkpoint contents are independent of files, atomic replacement and study policy.
 use super::{PreparedStatefulObjectCollection, StatefulObjectCollectionState};
-use crate::{
-    Error, ErrorKind, Result,
-    input::{ByteOrder, EncodedObject},
-};
+use crate::{Error, ErrorKind, Result, input::EncodedObject};
 use std::sync::Arc;
 
 /// Version of retained-owner metadata and the completed-transition counter.
@@ -78,11 +75,7 @@ impl StateCheckpoint {
 }
 impl StatefulObjectCollectionState {
     /// Captures coherent canonical owners once; failed states cannot be checkpointed.
-    pub fn checkpoint(
-        &self,
-        program_revision: impl Into<String>,
-        byte_order: ByteOrder,
-    ) -> Result<StateCheckpoint> {
+    pub fn checkpoint(&self, program_revision: impl Into<String>) -> Result<StateCheckpoint> {
         let program_revision = program_revision.into();
         if program_revision.trim().is_empty() {
             return Err(Error::new(
@@ -94,7 +87,6 @@ impl StatefulObjectCollectionState {
             .instance
             .observe_with(crate::preparation::CheckpointObservation {
                 owner_slots: Arc::clone(&self.owner_slots),
-                byte_order,
             })
             .map_err(crate::preparation::execution_error)?;
         StateCheckpoint::from_parts(

@@ -65,9 +65,7 @@ fn fields_and_tensor_views_share_identity_and_coupled_updates_restore_exactly() 
             .unwrap(),
         [2.; 3]
     );
-    let checkpoint = first
-        .checkpoint("coupled-fields:v1", input::ByteOrder::LittleEndian)
-        .unwrap();
+    let checkpoint = first.checkpoint("coupled-fields:v1").unwrap();
     let mut restored = prepared.restore(&checkpoint, "coupled-fields:v1").unwrap();
     first.execute().unwrap();
     restored.execute().unwrap();

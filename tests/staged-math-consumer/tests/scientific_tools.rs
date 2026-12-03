@@ -521,9 +521,7 @@ fn retained_random_coordinates_follow_authoritative_counters_and_checkpoint_rest
                 expected
             );
         }
-        let checkpoint = original
-            .checkpoint("indexed-field:v1", input::ByteOrder::LittleEndian)
-            .unwrap();
+        let checkpoint = original.checkpoint("indexed-field:v1").unwrap();
         let mut restored = prepared.restore(&checkpoint, "indexed-field:v1").unwrap();
         for _ in 0..4 {
             original.execute().unwrap();

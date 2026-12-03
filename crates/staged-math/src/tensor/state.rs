@@ -21,11 +21,8 @@ pub struct TensorObservation {
 
 impl TensorObservation {
     /// Encodes exact logical-order values and metadata without a numerical conversion.
-    pub fn encoded_object(
-        &self,
-        order: crate::input::ByteOrder,
-    ) -> Result<crate::input::EncodedObject> {
-        crate::input::encode_object(&self.values, &self.metadata, order)
+    pub fn encoded_object(&self) -> Result<crate::input::EncodedObject> {
+        crate::input::encode_object(&self.values, &self.metadata)
     }
 
     /// Borrows the observed logical axes in declared order.
@@ -107,11 +104,8 @@ impl TensorState {
         &self.metadata.axes
     }
     /// Encodes coherent current values; any required transfer is handled by compute.
-    pub fn encoded_object(
-        &self,
-        order: crate::input::ByteOrder,
-    ) -> Result<crate::input::EncodedObject> {
-        self.observe()?.encoded_object(order)
+    pub fn encoded_object(&self) -> Result<crate::input::EncodedObject> {
+        self.observe()?.encoded_object()
     }
     /// Makes an independent observation through compute-managed readback.
     pub fn observe(&self) -> Result<TensorObservation> {

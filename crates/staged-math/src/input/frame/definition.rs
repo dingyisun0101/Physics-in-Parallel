@@ -1,23 +1,18 @@
 //! Validated raw object metadata, deferred sources and exact native encoding.
 use super::*;
 
-/// Dense self-describing object format, independently of the crate version.
-pub const ENCODED_OBJECT_SCHEMA_VERSION: u32 = 1;
-/// Compressed indexed encoding; indices are fixed-width u64 in the declared byte order.
-#[cfg(feature = "sparse")]
-pub const SPARSE_ENCODED_OBJECT_SCHEMA_VERSION: u32 = 2;
-/// Compact matrix encoding; canonical values follow declared row-then-column order.
-#[cfg(feature = "tensor")]
-pub const COMPACT_ENCODED_OBJECT_SCHEMA_VERSION: u32 = 3;
+/// Canonical numerical object schema, shared by dense, sparse and compact storage.
+/// Earlier experimental schemas exposed byte order and are rejected, never reinterpreted.
+pub const ENCODED_OBJECT_SCHEMA_VERSION: u32 = 4;
 
 /// Wire layout metadata is checked before retaining a source or decoding values.
 #[derive(Clone)]
 pub(super) struct FrameFormat {
     /// Numerical wire version, independently of the package release.
     pub(super) schema_version: u32,
-    /// Schema-two records carry an explicit logical ordinal per value.
+    /// Canonical sparse records carry an explicit logical ordinal per value.
     pub(super) sparse: bool,
-    /// Schema-three support code; validated independently of numerical bytes.
+    /// Canonical compact support code; validated independently of numerical bytes.
     pub(super) compact: Option<String>,
 }
 
@@ -28,7 +23,6 @@ pub(super) struct FrameFormat {
 pub struct EncodedObject {
     pub(super) format: FrameFormat,
     pub(super) source_representation: SourceRepresentation,
-    pub(super) byte_order: ByteOrder,
     pub(super) axes: Arc<[Axis]>,
     pub(super) integer_bounds: Option<IntegerBounds>,
     pub(super) bytes: Arc<[u8]>,
@@ -48,7 +42,6 @@ impl EncodedObject {
     pub fn from_parts(
         schema_version: u32,
         source_representation: SourceRepresentation,
-        byte_order: ByteOrder,
         axes: impl IntoIterator<Item = Axis>,
         integer_bounds: Option<IntegerBounds>,
         bytes: impl Into<Arc<[u8]>>,
@@ -60,7 +53,6 @@ impl EncodedObject {
                 compact: None,
             },
             source_representation,
-            byte_order,
             axes,
             integer_bounds,
             bytes,
@@ -72,19 +64,17 @@ impl EncodedObject {
     #[cfg(feature = "sparse")]
     pub fn from_sparse_parts(
         source_representation: SourceRepresentation,
-        byte_order: ByteOrder,
         axes: impl IntoIterator<Item = Axis>,
         integer_bounds: Option<IntegerBounds>,
         bytes: impl Into<Arc<[u8]>>,
     ) -> Result<Self> {
         Self::validated_parts(
             FrameFormat {
-                schema_version: SPARSE_ENCODED_OBJECT_SCHEMA_VERSION,
+                schema_version: ENCODED_OBJECT_SCHEMA_VERSION,
                 sparse: true,
                 compact: None,
             },
             source_representation,
-            byte_order,
             axes,
             integer_bounds,
             bytes,
@@ -93,7 +83,6 @@ impl EncodedObject {
     pub(super) fn validated_parts(
         format: FrameFormat,
         source_representation: SourceRepresentation,
-        byte_order: ByteOrder,
         axes: impl IntoIterator<Item = Axis>,
         integer_bounds: Option<IntegerBounds>,
         bytes: impl Into<Arc<[u8]>>,
@@ -123,15 +112,7 @@ impl EncodedObject {
                 "an encoded object cannot be both sparse and compact",
             ));
         }
-        if schema_version
-            != if compact.is_some() {
-                3
-            } else if sparse {
-                2
-            } else {
-                ENCODED_OBJECT_SCHEMA_VERSION
-            }
-        {
+        if schema_version != ENCODED_OBJECT_SCHEMA_VERSION {
             return Err(Error::new(
                 ErrorKind::Unsupported,
                 format!("unsupported encoded-object schema version {schema_version}"),
@@ -158,7 +139,7 @@ impl EncodedObject {
             }
             let mut previous = None;
             for entry in bytes.chunks_exact(record) {
-                let index = u64::decode_element(&entry[..8], byte_order)?;
+                let index = u64::decode_element(&entry[..8])?;
                 if u128::from(index) >= length as u128
                     || previous.is_some_and(|previous| previous >= index)
                 {
@@ -196,7 +177,7 @@ impl EncodedObject {
         Ok(Self {
             format,
             source_representation,
-            byte_order,
+
             axes,
             integer_bounds,
             bytes,
@@ -213,10 +194,6 @@ impl EncodedObject {
     /// Reports the encoded source type; initialization cannot silently reinterpret it.
     pub fn source_representation(&self) -> SourceRepresentation {
         self.source_representation
-    }
-    /// Reports the file-format byte order without decoding data.
-    pub fn byte_order(&self) -> ByteOrder {
-        self.byte_order
     }
     /// Borrows the original mathematical labels in declared logical order.
     pub fn axes(&self) -> &[Axis] {
@@ -273,7 +250,6 @@ impl EncodedObject {
         if self.format.sparse {
             let mut definition = self.source_representation.sparse_definition(
                 Arc::clone(&self.bytes),
-                self.byte_order,
                 Arc::clone(&self.axes),
                 portable_conversion,
             )?;
@@ -335,11 +311,8 @@ impl EncodedObject {
         &self,
         portable_conversion: bool,
     ) -> Result<crate::initialization::NativeValues> {
-        self.source_representation.source(
-            Arc::clone(&self.bytes),
-            self.byte_order,
-            portable_conversion,
-        )
+        self.source_representation
+            .source(Arc::clone(&self.bytes), portable_conversion)
     }
 }
 
@@ -347,16 +320,14 @@ impl EncodedObject {
 pub(crate) fn encode(
     values: &crate::preparation::value::NativeSnapshot,
     metadata: &crate::preparation::value::ObjectMetadata,
-    order: ByteOrder,
 ) -> Result<EncodedObject> {
     fn typed<R: EncodedRepresentation>(
         values: &crate::preparation::value::NativeSnapshot,
         metadata: &crate::preparation::value::ObjectMetadata,
-        order: ByteOrder,
     ) -> Result<EncodedObject> {
         #[cfg(feature = "tensor")]
         if metadata.storage.is_packed() {
-            return compact::encode::<R>(values, metadata, order);
+            return compact::encode::<R>(values, metadata);
         }
         #[cfg(feature = "sparse")]
         if let Some((entries, _)) = values.indexed_entries::<R>()? {
@@ -379,12 +350,11 @@ pub(crate) fn encode(
                         "logical ordinal exceeds compressed u64 format",
                     )
                 })?;
-                index.encode_element(order, &mut output[..8])?;
-                value.encode_element(order, &mut output[8..])?;
+                index.encode_element(&mut output[..8])?;
+                value.encode_element(&mut output[8..])?;
             }
             return EncodedObject::from_sparse_parts(
                 SourceRepresentation::of::<R>()?,
-                order,
                 metadata.axes.iter().cloned(),
                 metadata.integer_bounds,
                 bytes,
@@ -404,18 +374,17 @@ pub(crate) fn encode(
         })?;
         bytes.resize(length, 0);
         for (value, output) in values.iter().zip(bytes.chunks_exact_mut(R::ELEMENT_BYTES)) {
-            value.encode_element(order, output)?;
+            value.encode_element(output)?;
         }
         EncodedObject::from_parts(
             ENCODED_OBJECT_SCHEMA_VERSION,
             SourceRepresentation::of::<R>()?,
-            order,
             metadata.axes.iter().cloned(),
             metadata.integer_bounds,
             bytes,
         )
     }
-    macro_rules! dispatch {($($kind:ty),*) => {$(if metadata.representation==std::any::type_name::<$kind>() {return typed::<$kind>(values,metadata,order);})*};}
+    macro_rules! dispatch {($($kind:ty),*) => {$(if metadata.representation==std::any::type_name::<$kind>() {return typed::<$kind>(values,metadata);})*};}
     dispatch!(
         i8,
         i16,
@@ -452,7 +421,6 @@ struct ObjectWire {
     compact: Option<String>,
     schema_version: u32,
     source_representation: SourceRepresentation,
-    byte_order: ByteOrder,
     axes: Arc<[Axis]>,
     integer_bounds: Option<IntegerBounds>,
     bytes: Arc<[u8]>,
@@ -465,7 +433,6 @@ impl From<EncodedObject> for ObjectWire {
             compact: value.format.compact,
             schema_version: value.format.schema_version,
             source_representation: value.source_representation,
-            byte_order: value.byte_order,
             axes: value.axes,
             integer_bounds: value.integer_bounds,
             bytes: value.bytes,
@@ -483,7 +450,6 @@ impl TryFrom<ObjectWire> for EncodedObject {
                 compact: value.compact,
             },
             value.source_representation,
-            value.byte_order,
             value.axes.iter().cloned(),
             value.integer_bounds,
             value.bytes,

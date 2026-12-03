@@ -1,4 +1,4 @@
-//! Schema-three stores exact canonical payloads without materializing implicit zeros.
+//! Canonical compact stores exact canonical payloads without materializing implicit zeros.
 use super::*;
 use crate::{
     object::{PackedLayout, Storage},
@@ -42,25 +42,23 @@ impl EncodedObject {
     pub fn from_compact_parts(
         storage: Storage,
         source_representation: SourceRepresentation,
-        byte_order: ByteOrder,
         axes: impl IntoIterator<Item = Axis>,
         integer_bounds: Option<IntegerBounds>,
         bytes: impl Into<Arc<[u8]>>,
     ) -> Result<Self> {
         Self::validated_parts(
             FrameFormat {
-                schema_version: COMPACT_ENCODED_OBJECT_SCHEMA_VERSION,
+                schema_version: ENCODED_OBJECT_SCHEMA_VERSION,
                 sparse: false,
                 compact: Some(code(storage)?.into()),
             },
             source_representation,
-            byte_order,
             axes,
             integer_bounds,
             bytes,
         )
     }
-    /// Reports the recorded compact format, if this source uses schema three.
+    /// Reports the recorded compact format, if this source uses canonical compact schema.
     pub fn compact_storage(&self) -> Option<Storage> {
         self.format
             .compact
@@ -72,7 +70,6 @@ impl EncodedObject {
 pub(super) fn encode<R: EncodedRepresentation>(
     values: &NativeSnapshot,
     metadata: &ObjectMetadata,
-    order: ByteOrder,
 ) -> Result<EncodedObject> {
     let support = PackedLayout::new(metadata.storage, &metadata.axes)?;
     let mut bytes = Vec::new();
@@ -136,7 +133,7 @@ pub(super) fn encode<R: EncodedRepresentation>(
             } else {
                 R::storage_default()
             };
-            value.encode_element(order, output)?;
+            value.encode_element(output)?;
         }
     } else {
         let dense = values.native_values::<R>()?;
@@ -155,13 +152,12 @@ pub(super) fn encode<R: EncodedRepresentation>(
             .positions()
             .zip(bytes.chunks_exact_mut(R::ELEMENT_BYTES))
         {
-            dense[position].encode_element(order, output)?;
+            dense[position].encode_element(output)?;
         }
     }
     EncodedObject::from_compact_parts(
         metadata.storage,
         SourceRepresentation::of::<R>()?,
-        order,
         metadata.axes.iter().cloned(),
         metadata.integer_bounds,
         bytes,

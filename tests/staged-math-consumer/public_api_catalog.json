@@ -2147,7 +2147,7 @@
           "impl StatefulObjectCollectionState :: pub fn binding_report(&self) -> &BindingReport"
         ],
         "method.checkpoint": [
-          "impl StatefulObjectCollectionState :: pub fn checkpoint( &self, program_revision: impl Into<String>, byte_order: ByteOrder, ) -> Result<StateCheckpoint>"
+          "impl StatefulObjectCollectionState :: pub fn checkpoint( &self, program_revision: impl Into<String>, ) -> Result<StateCheckpoint>"
         ],
         "method.completed_steps": [
           "impl StatefulObjectCollectionState :: pub fn completed_steps(&self) -> u64"
@@ -2559,48 +2559,11 @@
         ]
       }
     },
-    "input/constant.COMPACT_ENCODED_OBJECT_SCHEMA_VERSION.html": {
-      "chapter": "9. Observation, sparse traversal and persistence",
-      "declaration": "pub const COMPACT_ENCODED_OBJECT_SCHEMA_VERSION: u32 = 3;",
-      "fields_and_variants": [],
-      "methods": {}
-    },
     "input/constant.ENCODED_OBJECT_SCHEMA_VERSION.html": {
       "chapter": "9. Observation, sparse traversal and persistence",
-      "declaration": "pub const ENCODED_OBJECT_SCHEMA_VERSION: u32 = 1;",
+      "declaration": "pub const ENCODED_OBJECT_SCHEMA_VERSION: u32 = 4;",
       "fields_and_variants": [],
       "methods": {}
-    },
-    "input/constant.SPARSE_ENCODED_OBJECT_SCHEMA_VERSION.html": {
-      "chapter": "9. Observation, sparse traversal and persistence",
-      "declaration": "pub const SPARSE_ENCODED_OBJECT_SCHEMA_VERSION: u32 = 2;",
-      "fields_and_variants": [],
-      "methods": {}
-    },
-    "input/enum.ByteOrder.html": {
-      "chapter": "9. Observation, sparse traversal and persistence",
-      "declaration": "pub enum ByteOrder { LittleEndian, BigEndian, }",
-      "fields_and_variants": [
-        "variant.BigEndian",
-        "variant.LittleEndian"
-      ],
-      "methods": {
-        "method.clone": [
-          "impl Clone for ByteOrder :: fn clone(&self) -> ByteOrder"
-        ],
-        "method.deserialize": [
-          "impl<'de> Deserialize<'de> for ByteOrder :: fn deserialize<__D>(__deserializer: __D) -> Result<Self, __D::Error>where __D: Deserializer<'de>,"
-        ],
-        "method.eq": [
-          "impl PartialEq for ByteOrder :: fn eq(&self, other: &ByteOrder) -> bool"
-        ],
-        "method.fmt": [
-          "impl Debug for ByteOrder :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.serialize": [
-          "impl Serialize for ByteOrder :: fn serialize<__S>(&self, __serializer: __S) -> Result<__S::Ok, __S::Error>where __S: Serializer,"
-        ]
-      }
     },
     "input/enum.SourceRepresentation.html": {
       "chapter": "9. Observation, sparse traversal and persistence",
@@ -2652,7 +2615,7 @@
     },
     "input/fn.encoded_values.html": {
       "chapter": "9. Observation, sparse traversal and persistence",
-      "declaration": "pub fn encoded_values<R: EncodedRepresentation>( bytes: impl Into<Arc<[u8]>>, order: ByteOrder, ) -> Result<EncodedInput<R>>",
+      "declaration": "pub fn encoded_values<R: EncodedRepresentation>( bytes: impl Into<Arc<[u8]>>, ) -> Result<EncodedInput<R>>",
       "fields_and_variants": [],
       "methods": {}
     },
@@ -2716,9 +2679,6 @@
         "method.axes": [
           "impl EncodedObject :: pub fn axes(&self) -> &[Axis]"
         ],
-        "method.byte_order": [
-          "impl EncodedObject :: pub fn byte_order(&self) -> ByteOrder"
-        ],
         "method.clone": [
           "impl Clone for EncodedObject :: fn clone(&self) -> EncodedObject"
         ],
@@ -2759,13 +2719,13 @@
           "impl Debug for EncodedObject :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
         "method.from_compact_parts": [
-          "impl EncodedObject :: pub fn from_compact_parts( storage: Storage, source_representation: SourceRepresentation, byte_order: ByteOrder, axes: impl IntoIterator<Item = Axis>, integer_bounds: Option<IntegerBounds>, bytes: impl Into<Arc<[u8]>>, ) -> Result<Self>"
+          "impl EncodedObject :: pub fn from_compact_parts( storage: Storage, source_representation: SourceRepresentation, axes: impl IntoIterator<Item = Axis>, integer_bounds: Option<IntegerBounds>, bytes: impl Into<Arc<[u8]>>, ) -> Result<Self>"
         ],
         "method.from_parts": [
-          "impl EncodedObject :: pub fn from_parts( schema_version: u32, source_representation: SourceRepresentation, byte_order: ByteOrder, axes: impl IntoIterator<Item = Axis>, integer_bounds: Option<IntegerBounds>, bytes: impl Into<Arc<[u8]>>, ) -> Result<Self>"
+          "impl EncodedObject :: pub fn from_parts( schema_version: u32, source_representation: SourceRepresentation, axes: impl IntoIterator<Item = Axis>, integer_bounds: Option<IntegerBounds>, bytes: impl Into<Arc<[u8]>>, ) -> Result<Self>"
         ],
         "method.from_sparse_parts": [
-          "impl EncodedObject :: pub fn from_sparse_parts( source_representation: SourceRepresentation, byte_order: ByteOrder, axes: impl IntoIterator<Item = Axis>, integer_bounds: Option<IntegerBounds>, bytes: impl Into<Arc<[u8]>>, ) -> Result<Self>"
+          "impl EncodedObject :: pub fn from_sparse_parts( source_representation: SourceRepresentation, axes: impl IntoIterator<Item = Axis>, integer_bounds: Option<IntegerBounds>, bytes: impl Into<Arc<[u8]>>, ) -> Result<Self>"
         ],
         "method.integer_bounds": [
           "impl EncodedObject :: pub fn integer_bounds(&self) -> Option<&IntegerBounds>"
@@ -2816,7 +2776,7 @@
     },
     "input/trait.EncodedRepresentation.html": {
       "chapter": "9. Observation, sparse traversal and persistence",
-      "declaration": "pub trait EncodedRepresentation: Representation { const ELEMENT_BYTES: usize; // Required methods fn decode_element(bytes: &[u8], order: ByteOrder) -> Result<Self>; fn encode_element(self, order: ByteOrder, output: &mut [u8]) -> Result<()>; }",
+      "declaration": "pub trait EncodedRepresentation: Representation { const ELEMENT_BYTES: usize; // Required methods fn decode_element(bytes: &[u8]) -> Result<Self>; fn encode_element(self, output: &mut [u8]) -> Result<()>; }",
       "fields_and_variants": [],
       "methods": {
         "associatedconstant.ELEMENT_BYTES": [
@@ -2840,44 +2800,44 @@
           "impl EncodedRepresentation for usize :: const ELEMENT_BYTES: usize"
         ],
         "method.decode_element": [
-          "impl EncodedRepresentation for bool :: fn decode_element(bytes: &[u8], _: ByteOrder) -> Result<Self>",
-          "impl EncodedRepresentation for f32 :: fn decode_element(bytes: &[u8], order: ByteOrder) -> Result<Self>",
-          "impl EncodedRepresentation for f64 :: fn decode_element(bytes: &[u8], order: ByteOrder) -> Result<Self>",
-          "impl EncodedRepresentation for i128 :: fn decode_element(bytes: &[u8], order: ByteOrder) -> Result<Self>",
-          "impl EncodedRepresentation for i16 :: fn decode_element(bytes: &[u8], order: ByteOrder) -> Result<Self>",
-          "impl EncodedRepresentation for i32 :: fn decode_element(bytes: &[u8], order: ByteOrder) -> Result<Self>",
-          "impl EncodedRepresentation for i64 :: fn decode_element(bytes: &[u8], order: ByteOrder) -> Result<Self>",
-          "impl EncodedRepresentation for i8 :: fn decode_element(bytes: &[u8], order: ByteOrder) -> Result<Self>",
-          "impl EncodedRepresentation for isize :: fn decode_element(bytes: &[u8], order: ByteOrder) -> Result<Self>",
-          "impl EncodedRepresentation for u128 :: fn decode_element(bytes: &[u8], order: ByteOrder) -> Result<Self>",
-          "impl EncodedRepresentation for u16 :: fn decode_element(bytes: &[u8], order: ByteOrder) -> Result<Self>",
-          "impl EncodedRepresentation for u32 :: fn decode_element(bytes: &[u8], order: ByteOrder) -> Result<Self>",
-          "impl EncodedRepresentation for u64 :: fn decode_element(bytes: &[u8], order: ByteOrder) -> Result<Self>",
-          "impl EncodedRepresentation for u8 :: fn decode_element(bytes: &[u8], order: ByteOrder) -> Result<Self>",
-          "impl EncodedRepresentation for usize :: fn decode_element(bytes: &[u8], order: ByteOrder) -> Result<Self>"
+          "impl EncodedRepresentation for bool :: fn decode_element(bytes: &[u8]) -> Result<Self>",
+          "impl EncodedRepresentation for f32 :: fn decode_element(bytes: &[u8]) -> Result<Self>",
+          "impl EncodedRepresentation for f64 :: fn decode_element(bytes: &[u8]) -> Result<Self>",
+          "impl EncodedRepresentation for i128 :: fn decode_element(bytes: &[u8]) -> Result<Self>",
+          "impl EncodedRepresentation for i16 :: fn decode_element(bytes: &[u8]) -> Result<Self>",
+          "impl EncodedRepresentation for i32 :: fn decode_element(bytes: &[u8]) -> Result<Self>",
+          "impl EncodedRepresentation for i64 :: fn decode_element(bytes: &[u8]) -> Result<Self>",
+          "impl EncodedRepresentation for i8 :: fn decode_element(bytes: &[u8]) -> Result<Self>",
+          "impl EncodedRepresentation for isize :: fn decode_element(bytes: &[u8]) -> Result<Self>",
+          "impl EncodedRepresentation for u128 :: fn decode_element(bytes: &[u8]) -> Result<Self>",
+          "impl EncodedRepresentation for u16 :: fn decode_element(bytes: &[u8]) -> Result<Self>",
+          "impl EncodedRepresentation for u32 :: fn decode_element(bytes: &[u8]) -> Result<Self>",
+          "impl EncodedRepresentation for u64 :: fn decode_element(bytes: &[u8]) -> Result<Self>",
+          "impl EncodedRepresentation for u8 :: fn decode_element(bytes: &[u8]) -> Result<Self>",
+          "impl EncodedRepresentation for usize :: fn decode_element(bytes: &[u8]) -> Result<Self>"
         ],
         "method.encode_element": [
-          "impl EncodedRepresentation for bool :: fn encode_element(self, _: ByteOrder, output: &mut [u8]) -> Result<()>",
-          "impl EncodedRepresentation for f32 :: fn encode_element(self, order: ByteOrder, output: &mut [u8]) -> Result<()>",
-          "impl EncodedRepresentation for f64 :: fn encode_element(self, order: ByteOrder, output: &mut [u8]) -> Result<()>",
-          "impl EncodedRepresentation for i128 :: fn encode_element(self, order: ByteOrder, output: &mut [u8]) -> Result<()>",
-          "impl EncodedRepresentation for i16 :: fn encode_element(self, order: ByteOrder, output: &mut [u8]) -> Result<()>",
-          "impl EncodedRepresentation for i32 :: fn encode_element(self, order: ByteOrder, output: &mut [u8]) -> Result<()>",
-          "impl EncodedRepresentation for i64 :: fn encode_element(self, order: ByteOrder, output: &mut [u8]) -> Result<()>",
-          "impl EncodedRepresentation for i8 :: fn encode_element(self, order: ByteOrder, output: &mut [u8]) -> Result<()>",
-          "impl EncodedRepresentation for isize :: fn encode_element(self, order: ByteOrder, output: &mut [u8]) -> Result<()>",
-          "impl EncodedRepresentation for u128 :: fn encode_element(self, order: ByteOrder, output: &mut [u8]) -> Result<()>",
-          "impl EncodedRepresentation for u16 :: fn encode_element(self, order: ByteOrder, output: &mut [u8]) -> Result<()>",
-          "impl EncodedRepresentation for u32 :: fn encode_element(self, order: ByteOrder, output: &mut [u8]) -> Result<()>",
-          "impl EncodedRepresentation for u64 :: fn encode_element(self, order: ByteOrder, output: &mut [u8]) -> Result<()>",
-          "impl EncodedRepresentation for u8 :: fn encode_element(self, order: ByteOrder, output: &mut [u8]) -> Result<()>",
-          "impl EncodedRepresentation for usize :: fn encode_element(self, order: ByteOrder, output: &mut [u8]) -> Result<()>"
+          "impl EncodedRepresentation for bool :: fn encode_element(self, output: &mut [u8]) -> Result<()>",
+          "impl EncodedRepresentation for f32 :: fn encode_element(self, output: &mut [u8]) -> Result<()>",
+          "impl EncodedRepresentation for f64 :: fn encode_element(self, output: &mut [u8]) -> Result<()>",
+          "impl EncodedRepresentation for i128 :: fn encode_element(self, output: &mut [u8]) -> Result<()>",
+          "impl EncodedRepresentation for i16 :: fn encode_element(self, output: &mut [u8]) -> Result<()>",
+          "impl EncodedRepresentation for i32 :: fn encode_element(self, output: &mut [u8]) -> Result<()>",
+          "impl EncodedRepresentation for i64 :: fn encode_element(self, output: &mut [u8]) -> Result<()>",
+          "impl EncodedRepresentation for i8 :: fn encode_element(self, output: &mut [u8]) -> Result<()>",
+          "impl EncodedRepresentation for isize :: fn encode_element(self, output: &mut [u8]) -> Result<()>",
+          "impl EncodedRepresentation for u128 :: fn encode_element(self, output: &mut [u8]) -> Result<()>",
+          "impl EncodedRepresentation for u16 :: fn encode_element(self, output: &mut [u8]) -> Result<()>",
+          "impl EncodedRepresentation for u32 :: fn encode_element(self, output: &mut [u8]) -> Result<()>",
+          "impl EncodedRepresentation for u64 :: fn encode_element(self, output: &mut [u8]) -> Result<()>",
+          "impl EncodedRepresentation for u8 :: fn encode_element(self, output: &mut [u8]) -> Result<()>",
+          "impl EncodedRepresentation for usize :: fn encode_element(self, output: &mut [u8]) -> Result<()>"
         ],
         "tymethod.decode_element": [
-          " :: fn decode_element(bytes: &[u8], order: ByteOrder) -> Result<Self>"
+          " :: fn decode_element(bytes: &[u8]) -> Result<Self>"
         ],
         "tymethod.encode_element": [
-          " :: fn encode_element(self, order: ByteOrder, output: &mut [u8]) -> Result<()>"
+          " :: fn encode_element(self, output: &mut [u8]) -> Result<()>"
         ]
       }
     },
@@ -3065,8 +3025,8 @@
           "impl ExplicitConversion<usize> for ComplexValue<f64> :: fn convert_explicitly(source: usize) -> Result<Self>"
         ],
         "method.decode_element": [
-          "impl EncodedRepresentation for ComplexValue<f32> :: fn decode_element(bytes: &[u8], order: ByteOrder) -> Result<Self>",
-          "impl EncodedRepresentation for ComplexValue<f64> :: fn decode_element(bytes: &[u8], order: ByteOrder) -> Result<Self>"
+          "impl EncodedRepresentation for ComplexValue<f32> :: fn decode_element(bytes: &[u8]) -> Result<Self>",
+          "impl EncodedRepresentation for ComplexValue<f64> :: fn decode_element(bytes: &[u8]) -> Result<Self>"
         ],
         "method.division": [
           "impl ScalarDivision for ComplexValue<f32> :: fn division(self, right: Self) -> Result<Self>",
@@ -3131,8 +3091,8 @@
           "impl ScalarEmbedding<Complex> for ComplexValue<f64> :: fn embed_in_domain(self) -> Result<Self::Output>"
         ],
         "method.encode_element": [
-          "impl EncodedRepresentation for ComplexValue<f32> :: fn encode_element(self, order: ByteOrder, output: &mut [u8]) -> Result<()>",
-          "impl EncodedRepresentation for ComplexValue<f64> :: fn encode_element(self, order: ByteOrder, output: &mut [u8]) -> Result<()>"
+          "impl EncodedRepresentation for ComplexValue<f32> :: fn encode_element(self, output: &mut [u8]) -> Result<()>",
+          "impl EncodedRepresentation for ComplexValue<f64> :: fn encode_element(self, output: &mut [u8]) -> Result<()>"
         ],
         "method.ieee_addition": [
           "impl ScalarArithmetic for ComplexValue<f32> :: fn ieee_addition(self, right: Self) -> Result<Self>",
@@ -3400,7 +3360,7 @@
           "impl ScalarObservation :: pub fn byte_len(&self) -> usize"
         ],
         "method.encoded_object": [
-          "impl ScalarObservation :: pub fn encoded_object(&self, order: ByteOrder) -> Result<EncodedObject>"
+          "impl ScalarObservation :: pub fn encoded_object(&self) -> Result<EncodedObject>"
         ],
         "method.fmt": [
           "impl Debug for ScalarObservation :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
@@ -3422,7 +3382,7 @@
           "impl<Destination> WriteResultTo<Destination> for ScalarState :: type Writer = ResultWriter<ScalarState, Destination>"
         ],
         "method.encoded_object": [
-          "impl ScalarState :: pub fn encoded_object(&self, order: ByteOrder) -> Result<EncodedObject>"
+          "impl ScalarState :: pub fn encoded_object(&self) -> Result<EncodedObject>"
         ],
         "method.execution_context": [
           "impl ScalarState :: pub fn execution_context(&self) -> &ExecutionContext"
@@ -7099,7 +7059,7 @@
           "impl MatrixObservation :: pub fn column_axis(&self) -> &Axis"
         ],
         "method.encoded_object": [
-          "impl MatrixObservation :: pub fn encoded_object(&self, order: ByteOrder) -> Result<EncodedObject>"
+          "impl MatrixObservation :: pub fn encoded_object(&self) -> Result<EncodedObject>"
         ],
         "method.fmt": [
           "impl Debug for MatrixObservation :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
@@ -7151,7 +7111,7 @@
           "impl MatrixState :: pub fn column_axis(&self) -> &Axis"
         ],
         "method.encoded_object": [
-          "impl MatrixState :: pub fn encoded_object(&self, order: ByteOrder) -> Result<EncodedObject>"
+          "impl MatrixState :: pub fn encoded_object(&self) -> Result<EncodedObject>"
         ],
         "method.execution_context": [
           "impl MatrixState :: pub fn execution_context(&self) -> Result<ExecutionContext>"
@@ -7466,7 +7426,7 @@
           "impl TensorObservation :: pub fn byte_len(&self) -> usize"
         ],
         "method.encoded_object": [
-          "impl TensorObservation :: pub fn encoded_object(&self, order: ByteOrder) -> Result<EncodedObject>"
+          "impl TensorObservation :: pub fn encoded_object(&self) -> Result<EncodedObject>"
         ],
         "method.fmt": [
           "impl Debug for TensorObservation :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
@@ -7509,7 +7469,7 @@
           "impl TensorState :: pub fn axes(&self) -> &[Axis]"
         ],
         "method.encoded_object": [
-          "impl TensorState :: pub fn encoded_object(&self, order: ByteOrder) -> Result<EncodedObject>"
+          "impl TensorState :: pub fn encoded_object(&self) -> Result<EncodedObject>"
         ],
         "method.execution_context": [
           "impl TensorState :: pub fn execution_context(&self) -> Result<ExecutionContext>"
@@ -7704,7 +7664,7 @@
           "impl VectorObservation :: pub fn component_axis(&self) -> &Axis"
         ],
         "method.encoded_object": [
-          "impl VectorObservation :: pub fn encoded_object(&self, order: ByteOrder) -> Result<EncodedObject>"
+          "impl VectorObservation :: pub fn encoded_object(&self) -> Result<EncodedObject>"
         ],
         "method.fmt": [
           "impl Debug for VectorObservation :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
@@ -7753,7 +7713,7 @@
           "impl VectorState :: pub fn component_axis(&self) -> &Axis"
         ],
         "method.encoded_object": [
-          "impl VectorState :: pub fn encoded_object(&self, order: ByteOrder) -> Result<EncodedObject>"
+          "impl VectorState :: pub fn encoded_object(&self) -> Result<EncodedObject>"
         ],
         "method.execution_context": [
           "impl VectorState :: pub fn execution_context(&self) -> Result<ExecutionContext>"

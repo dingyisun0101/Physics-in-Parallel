@@ -196,7 +196,7 @@ macro_rules! ranked_container {
             /// Publishes only a checked result with matching axes, bounds and fixed representation.
             pub(crate) fn assign_result(&mut self,result:&Self)->crate::Result<()> {self.tensor.assign_result(&result.tensor)}
             /// Encodes exact current values with their fixed representation and mathematical labels.
-            pub fn encoded_object(&self,order:crate::input::ByteOrder)->crate::Result<crate::input::EncodedObject> { self.tensor.encoded_object(order) }
+            pub fn encoded_object(&self)->crate::Result<crate::input::EncodedObject> { self.tensor.encoded_object() }
 
             /// Rewraps an independent kernel result only after checking the ranked invariant.
             #[cfg(feature="algorithms")]
@@ -287,7 +287,7 @@ macro_rules! ranked_container {
         }
         impl $observation {
             /// Encodes observed values and their original mathematical index signature.
-            pub fn encoded_object(&self,order:crate::input::ByteOrder)->crate::Result<crate::input::EncodedObject> { self.tensor.encoded_object(order) }
+            pub fn encoded_object(&self)->crate::Result<crate::input::EncodedObject> { self.tensor.encoded_object() }
 
             /// Borrows observed axes in mathematical argument order.
             pub fn axes(&self) -> &[crate::domain::Axis] {

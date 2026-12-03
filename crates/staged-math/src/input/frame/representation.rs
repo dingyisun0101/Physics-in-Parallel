@@ -187,45 +187,43 @@ impl SourceRepresentation {
     pub(super) fn source(
         self,
         bytes: Arc<[u8]>,
-        order: ByteOrder,
         portable_conversion: bool,
     ) -> Result<crate::initialization::NativeValues> {
         fn typed<R: EncodedRepresentation>(
             bytes: Arc<[u8]>,
-            order: ByteOrder,
         ) -> Result<crate::initialization::NativeValues> {
-            let input = encoded_values::<R>(bytes, order)?;
+            let input = encoded_values::<R>(bytes)?;
             Ok(crate::initialization::NativeValues::deferred::<R>(
                 input.len(),
                 move || input.decode(),
             ))
         }
         match self {
-            Self::I8 => typed::<i8>(bytes, order),
-            Self::I16 => typed::<i16>(bytes, order),
-            Self::I32 => typed::<i32>(bytes, order),
-            Self::I64 => typed::<i64>(bytes, order),
-            Self::I128 => typed::<i128>(bytes, order),
-            Self::U8 => typed::<u8>(bytes, order),
-            Self::U16 => typed::<u16>(bytes, order),
-            Self::U32 => typed::<u32>(bytes, order),
-            Self::U64 => typed::<u64>(bytes, order),
-            Self::U128 => typed::<u128>(bytes, order),
-            Self::F32 => typed::<f32>(bytes, order),
-            Self::F64 => typed::<f64>(bytes, order),
-            Self::Complex32 => typed::<ComplexValue<f32>>(bytes, order),
-            Self::Complex64 => typed::<ComplexValue<f64>>(bytes, order),
-            Self::Boolean => typed::<bool>(bytes, order),
+            Self::I8 => typed::<i8>(bytes),
+            Self::I16 => typed::<i16>(bytes),
+            Self::I32 => typed::<i32>(bytes),
+            Self::I64 => typed::<i64>(bytes),
+            Self::I128 => typed::<i128>(bytes),
+            Self::U8 => typed::<u8>(bytes),
+            Self::U16 => typed::<u16>(bytes),
+            Self::U32 => typed::<u32>(bytes),
+            Self::U64 => typed::<u64>(bytes),
+            Self::U128 => typed::<u128>(bytes),
+            Self::F32 => typed::<f32>(bytes),
+            Self::F64 => typed::<f64>(bytes),
+            Self::Complex32 => typed::<ComplexValue<f32>>(bytes),
+            Self::Complex64 => typed::<ComplexValue<f64>>(bytes),
+            Self::Boolean => typed::<bool>(bytes),
             Self::Isize { bytes: width } | Self::Usize { bytes: width } => {
                 let signed = matches!(self, Self::Isize { .. });
                 if portable_conversion {
                     return match (signed, width) {
-                        (true, 2) => typed::<i16>(bytes, order),
-                        (true, 4) => typed::<i32>(bytes, order),
-                        (true, 8) => typed::<i64>(bytes, order),
-                        (false, 2) => typed::<u16>(bytes, order),
-                        (false, 4) => typed::<u32>(bytes, order),
-                        (false, 8) => typed::<u64>(bytes, order),
+                        (true, 2) => typed::<i16>(bytes),
+                        (true, 4) => typed::<i32>(bytes),
+                        (true, 8) => typed::<i64>(bytes),
+                        (false, 2) => typed::<u16>(bytes),
+                        (false, 4) => typed::<u32>(bytes),
+                        (false, 8) => typed::<u64>(bytes),
                         _ => Err(Error::new(
                             ErrorKind::Representation,
                             "unsupported pointer-width source",
@@ -239,9 +237,9 @@ impl SourceRepresentation {
                     ));
                 }
                 if signed {
-                    typed::<isize>(bytes, order)
+                    typed::<isize>(bytes)
                 } else {
-                    typed::<usize>(bytes, order)
+                    typed::<usize>(bytes)
                 }
             }
         }
@@ -250,50 +248,48 @@ impl SourceRepresentation {
     pub(super) fn sparse_definition(
         self,
         bytes: Arc<[u8]>,
-        order: ByteOrder,
         axes: Arc<[Axis]>,
         portable_conversion: bool,
     ) -> Result<crate::object::InferredDefinition> {
         fn typed<R: EncodedRepresentation>(
             bytes: Arc<[u8]>,
-            order: ByteOrder,
             axes: Arc<[Axis]>,
         ) -> Result<crate::object::InferredDefinition> {
             let mut definition = crate::object::InferredDefinition::primitive(
                 axes,
                 vec![],
-                crate::preparation::IndexedEncoded::<R>::new(bytes, order),
+                crate::preparation::IndexedEncoded::<R>::new(bytes),
             )?;
             // The public frame contract already checked its mathematical domain.
             definition.representation = Some(std::any::type_name::<R>());
             Ok(definition)
         }
         match self {
-            Self::I8 => typed::<i8>(bytes, order, axes),
-            Self::I16 => typed::<i16>(bytes, order, axes),
-            Self::I32 => typed::<i32>(bytes, order, axes),
-            Self::I64 => typed::<i64>(bytes, order, axes),
-            Self::I128 => typed::<i128>(bytes, order, axes),
-            Self::U8 => typed::<u8>(bytes, order, axes),
-            Self::U16 => typed::<u16>(bytes, order, axes),
-            Self::U32 => typed::<u32>(bytes, order, axes),
-            Self::U64 => typed::<u64>(bytes, order, axes),
-            Self::U128 => typed::<u128>(bytes, order, axes),
-            Self::F32 => typed::<f32>(bytes, order, axes),
-            Self::F64 => typed::<f64>(bytes, order, axes),
-            Self::Complex32 => typed::<ComplexValue<f32>>(bytes, order, axes),
-            Self::Complex64 => typed::<ComplexValue<f64>>(bytes, order, axes),
-            Self::Boolean => typed::<bool>(bytes, order, axes),
+            Self::I8 => typed::<i8>(bytes, axes),
+            Self::I16 => typed::<i16>(bytes, axes),
+            Self::I32 => typed::<i32>(bytes, axes),
+            Self::I64 => typed::<i64>(bytes, axes),
+            Self::I128 => typed::<i128>(bytes, axes),
+            Self::U8 => typed::<u8>(bytes, axes),
+            Self::U16 => typed::<u16>(bytes, axes),
+            Self::U32 => typed::<u32>(bytes, axes),
+            Self::U64 => typed::<u64>(bytes, axes),
+            Self::U128 => typed::<u128>(bytes, axes),
+            Self::F32 => typed::<f32>(bytes, axes),
+            Self::F64 => typed::<f64>(bytes, axes),
+            Self::Complex32 => typed::<ComplexValue<f32>>(bytes, axes),
+            Self::Complex64 => typed::<ComplexValue<f64>>(bytes, axes),
+            Self::Boolean => typed::<bool>(bytes, axes),
             Self::Isize { bytes: width } | Self::Usize { bytes: width } => {
                 let signed = matches!(self, Self::Isize { .. });
                 if portable_conversion {
                     return match (signed, width) {
-                        (true, 2) => typed::<i16>(bytes, order, axes),
-                        (true, 4) => typed::<i32>(bytes, order, axes),
-                        (true, 8) => typed::<i64>(bytes, order, axes),
-                        (false, 2) => typed::<u16>(bytes, order, axes),
-                        (false, 4) => typed::<u32>(bytes, order, axes),
-                        (false, 8) => typed::<u64>(bytes, order, axes),
+                        (true, 2) => typed::<i16>(bytes, axes),
+                        (true, 4) => typed::<i32>(bytes, axes),
+                        (true, 8) => typed::<i64>(bytes, axes),
+                        (false, 2) => typed::<u16>(bytes, axes),
+                        (false, 4) => typed::<u32>(bytes, axes),
+                        (false, 8) => typed::<u64>(bytes, axes),
                         _ => Err(Error::new(
                             ErrorKind::Representation,
                             "unsupported pointer-width source",
@@ -307,9 +303,9 @@ impl SourceRepresentation {
                     ));
                 }
                 if signed {
-                    typed::<isize>(bytes, order, axes)
+                    typed::<isize>(bytes, axes)
                 } else {
-                    typed::<usize>(bytes, order, axes)
+                    typed::<usize>(bytes, axes)
                 }
             }
         }

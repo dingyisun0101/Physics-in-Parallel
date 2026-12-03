@@ -1,7 +1,7 @@
 #![cfg(all(feature = "cpu", feature = "serde"))]
 use staged_math::{
     execution::ExecutionContext,
-    input::{ByteOrder, EncodedObject, SourceRepresentation},
+    input::{EncodedObject, SourceRepresentation},
     tensor::{Axis, Storage},
 };
 
@@ -19,7 +19,6 @@ fn compact_sources_validate_metadata_before_launch_and_numerical_values_at_launc
         EncodedObject::from_compact_parts(
             Storage::Dense,
             SourceRepresentation::F32,
-            ByteOrder::LittleEndian,
             axes.clone(),
             None,
             vec![0_u8; 16]
@@ -30,7 +29,6 @@ fn compact_sources_validate_metadata_before_launch_and_numerical_values_at_launc
         EncodedObject::from_compact_parts(
             Storage::Diagonal,
             SourceRepresentation::F32,
-            ByteOrder::LittleEndian,
             axes.clone(),
             None,
             vec![0_u8; 16]
@@ -40,7 +38,6 @@ fn compact_sources_validate_metadata_before_launch_and_numerical_values_at_launc
     let malformed = EncodedObject::from_compact_parts(
         Storage::Diagonal,
         SourceRepresentation::Boolean,
-        ByteOrder::LittleEndian,
         axes.clone(),
         None,
         vec![0_u8, 2],
@@ -56,12 +53,11 @@ fn compact_sources_validate_metadata_before_launch_and_numerical_values_at_launc
     assert!(prepared.initialize().is_err());
     assert_eq!(context.resident_bytes(), 0);
     let mut bytes = Vec::new();
-    bytes.extend_from_slice(&(-0_f64).to_be_bytes());
-    bytes.extend_from_slice(&(7_f64).to_be_bytes());
+    bytes.extend_from_slice(&(-0_f64).to_le_bytes());
+    bytes.extend_from_slice(&(7_f64).to_le_bytes());
     let encoded = EncodedObject::from_compact_parts(
         Storage::Diagonal,
         SourceRepresentation::F64,
-        ByteOrder::BigEndian,
         axes.clone(),
         None,
         bytes.clone(),
@@ -69,7 +65,10 @@ fn compact_sources_validate_metadata_before_launch_and_numerical_values_at_launc
     .unwrap();
     let serialized = serde_json::to_value(&encoded).unwrap();
     assert_eq!(serialized["compact"], "diagonal");
-    assert_eq!(serialized["schema_version"], 3);
+    assert_eq!(
+        serialized["schema_version"],
+        staged_math::input::ENCODED_OBJECT_SCHEMA_VERSION
+    );
     let decoded: EncodedObject = serde_json::from_value(serialized.clone()).unwrap();
     assert_eq!(decoded.encoded_bytes(), bytes);
     assert_eq!(decoded.axes(), axes);

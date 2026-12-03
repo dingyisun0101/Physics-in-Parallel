@@ -57,14 +57,12 @@ impl<R: Representation> Primitive for IndexedNative<R> {
 #[derive(Debug)]
 pub(crate) struct IndexedEncoded<R: crate::input::EncodedRepresentation> {
     bytes: Arc<[u8]>,
-    order: crate::input::ByteOrder,
     representation: std::marker::PhantomData<R>,
 }
 impl<R: crate::input::EncodedRepresentation> IndexedEncoded<R> {
-    pub(crate) fn new(bytes: Arc<[u8]>, order: crate::input::ByteOrder) -> Self {
+    pub(crate) fn new(bytes: Arc<[u8]>) -> Self {
         Self {
             bytes,
-            order,
             representation: std::marker::PhantomData,
         }
     }
@@ -89,18 +87,14 @@ impl<R: crate::input::EncodedRepresentation> Primitive for IndexedEncoded<R> {
         let axes = output.axes.clone();
         let storage = output.storage;
         let bytes = Arc::clone(&self.bytes);
-        let order = self.order;
         let length = crate::domain::validate_axes(&axes)?;
         Ok(Box::new(move |context, _| {
             produce_generated!(R, context, storage, &axes, |values| {
                 values.resize_checked(length, R::storage_default())?;
                 for record in bytes.chunks_exact(R::ELEMENT_BYTES + 8) {
                     let ordinal = usize::try_from(
-                        <u64 as crate::input::EncodedRepresentation>::decode_element(
-                            &record[..8],
-                            order,
-                        )
-                        .map_err(failure)?,
+                        <u64 as crate::input::EncodedRepresentation>::decode_element(&record[..8])
+                            .map_err(failure)?,
                     )
                     .map_err(|_| {
                         failure(Error::new(
@@ -108,7 +102,7 @@ impl<R: crate::input::EncodedRepresentation> Primitive for IndexedEncoded<R> {
                             "compressed ordinal exceeds this host address width",
                         ))
                     })?;
-                    let value = R::decode_element(&record[8..], order).map_err(failure)?;
+                    let value = R::decode_element(&record[8..]).map_err(failure)?;
                     value.validate().map_err(|error| {
                         failure(super::diagnostic::at_local_entry::<R>(
                             error,

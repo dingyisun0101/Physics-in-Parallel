@@ -23,11 +23,8 @@ pub struct ScalarObservation {
 }
 impl ScalarObservation {
     /// Encodes this independent observation with its exact type, labels and lifetime requirements.
-    pub fn encoded_object(
-        &self,
-        order: crate::input::ByteOrder,
-    ) -> Result<crate::input::EncodedObject> {
-        crate::input::encode_object(&self.observed.values, &self.observed.metadata, order)
+    pub fn encoded_object(&self) -> Result<crate::input::EncodedObject> {
+        crate::input::encode_object(&self.observed.values, &self.observed.metadata)
     }
     /// Reports independent host payload size, excluding metadata and resident storage.
     pub fn byte_len(&self) -> usize {
@@ -74,11 +71,8 @@ impl ScalarState {
         self.metadata.integer_bounds.as_ref()
     }
     /// Encodes coherent current values; compute performs any necessary observation/readback.
-    pub fn encoded_object(
-        &self,
-        order: crate::input::ByteOrder,
-    ) -> Result<crate::input::EncodedObject> {
-        self.observe()?.encoded_object(order)
+    pub fn encoded_object(&self) -> Result<crate::input::EncodedObject> {
+        self.observe()?.encoded_object()
     }
     /// Creates an independent host observation through compute's resource scope.
     pub fn observe(&self) -> Result<ScalarObservation> {

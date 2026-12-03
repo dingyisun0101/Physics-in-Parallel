@@ -3,7 +3,7 @@ use staged_math::{
     ErrorKind,
     domain::Real,
     execution::ExecutionContext,
-    input::{self, ByteOrder, EncodedObject, SourceRepresentation},
+    input::{self, EncodedObject, SourceRepresentation},
     scalar::{IntegerBounds, Scalar},
     tensor::{Axis, Tensor},
 };
@@ -23,7 +23,7 @@ fn serialized_raw_sources_preserve_exact_width_labels_bounds_and_signed_zero() {
     .unwrap()
     .initialize(&context)
     .unwrap();
-    let encoded = source.encoded_object(ByteOrder::BigEndian).unwrap();
+    let encoded = source.encoded_object().unwrap();
     let text = serde_json::to_string(&encoded).unwrap();
     assert!(text.contains(&format!("\"{}\"", u128::MAX)));
     let value: serde_json::Value = serde_json::from_str(&text).unwrap();
@@ -72,7 +72,7 @@ fn serialized_raw_sources_preserve_exact_width_labels_bounds_and_signed_zero() {
         .unwrap()
         .initialize(&context)
         .unwrap();
-    let bytes = serde_json::to_vec(&zero.encoded_object(ByteOrder::LittleEndian).unwrap()).unwrap();
+    let bytes = serde_json::to_vec(&zero.encoded_object().unwrap()).unwrap();
     let raw: EncodedObject = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(
         raw.scalar_definition()
@@ -96,9 +96,8 @@ fn malformed_headers_fail_early_and_invalid_values_fail_at_initialization() {
         .and_then(|declared_axis| declared_axis.with_name("entry"))
         .unwrap()];
     let encoded = EncodedObject::from_parts(
-        1,
+        input::ENCODED_OBJECT_SCHEMA_VERSION,
         SourceRepresentation::F32,
-        ByteOrder::LittleEndian,
         axes,
         None,
         f32::NAN.to_le_bytes().to_vec(),
@@ -138,15 +137,14 @@ fn malformed_headers_fail_early_and_invalid_values_fail_at_initialization() {
     .unwrap()
     .initialize(&context)
     .unwrap()
-    .encoded_object(ByteOrder::LittleEndian)
+    .encoded_object()
     .unwrap();
     let mut labels = serde_json::to_value(labels).unwrap();
     labels["axes"][0]["indices"] = serde_json::json!({"Labels":["x","x"]});
     assert!(serde_json::from_value::<EncodedObject>(labels).is_err());
     let boolean = EncodedObject::from_parts(
-        1,
+        input::ENCODED_OBJECT_SCHEMA_VERSION,
         SourceRepresentation::Boolean,
-        ByteOrder::LittleEndian,
         [Axis::with_length(1)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
@@ -177,9 +175,8 @@ fn pointer_width_sources_and_all_registered_representations_have_portable_explic
         7_i64.to_le_bytes().to_vec()
     };
     let source = EncodedObject::from_parts(
-        1,
+        input::ENCODED_OBJECT_SCHEMA_VERSION,
         SourceRepresentation::Isize { bytes: different },
-        ByteOrder::LittleEndian,
         [],
         None,
         bytes,
@@ -209,7 +206,7 @@ fn pointer_width_sources_and_all_registered_representations_have_portable_explic
                 .initialize(&context)
                 .unwrap();
             let raw: EncodedObject = serde_json::from_slice(
-                &serde_json::to_vec(&source.encoded_object(ByteOrder::BigEndian).unwrap()).unwrap(),
+                &serde_json::to_vec(&source.encoded_object().unwrap()).unwrap(),
             )
             .unwrap();
             assert_eq!(
@@ -249,7 +246,7 @@ fn pointer_width_sources_and_all_registered_representations_have_portable_explic
                 .initialize(&context)
                 .unwrap();
             let raw: EncodedObject = serde_json::from_slice(
-                &serde_json::to_vec(&source.encoded_object(ByteOrder::BigEndian).unwrap()).unwrap(),
+                &serde_json::to_vec(&source.encoded_object().unwrap()).unwrap(),
             )
             .unwrap();
             let value = raw
@@ -282,7 +279,7 @@ fn full_width_integer_axis_origins_do_not_pass_through_json_numbers() {
     .unwrap()
     .initialize(&context)
     .unwrap();
-    let encoded = values.encoded_object(ByteOrder::LittleEndian).unwrap();
+    let encoded = values.encoded_object().unwrap();
     let value = serde_json::to_value(encoded).unwrap();
     assert_eq!(
         value["axes"][0]["indices"]["Integers"]["first"],

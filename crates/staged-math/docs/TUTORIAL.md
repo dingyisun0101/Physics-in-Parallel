@@ -208,7 +208,7 @@ It does not infer a device implementation or a representation-independent ABI.
 `input::native_value` and `native_values` retain already rounded native sources.
 `native_entries` takes complete mathematical coordinates and selects sparse
 storage; duplicate coordinates error. `encoded_values::<R>` binds raw immutable
-bytes and `ByteOrder`, validates their structural size and decodes only on launch.
+bytes in the package's canonical element format, validates their structural size and decodes only on launch.
 Its `EncodedInput` exposes `len`/`is_empty` and explicit `convert_as` /
 `convert_exact_as` recipes. Reading a file is application I/O; the math crate
 accepts bytes. See persistence below for self-describing objects.
@@ -552,26 +552,29 @@ follow their mathematical cardinality. See the runnable
 [sparse guide](SPARSE-STORAGE.md), including billion-entry logical shapes without
 dense observation expansion.
 
-`encoded_object(ByteOrder)` on a ready owner or observation captures values,
+`encoded_object()` on a ready owner or observation captures values,
 source representation, axes, integer requirements and raw bytes in `EncodedObject`.
-Its `schema_version`, `source_representation`, `byte_order`, `axes`,
+Its `schema_version`, `source_representation`, `axes`,
 `integer_bounds`, `encoded_bytes` and `is_sparse` access metadata without decoding.
-`from_parts` / `from_sparse_parts` validate raw records; version constants identify
-dense schema 1, sparse schema 2 and compact matrix schema 3.
-`COMPACT_ENCODED_OBJECT_SCHEMA_VERSION`, `from_compact_parts` and
-`compact_storage` describe the compact contract; canonical bytes remain raw until launch. `SourceRepresentation::domain_name` and
+`from_parts` / `from_sparse_parts` validate raw records. One
+`ENCODED_OBJECT_SCHEMA_VERSION` identifies the canonical envelope for Dense,
+Sparse and compact storage. `from_compact_parts` and `compact_storage` describe
+compact support; canonical bytes remain raw until launch. Byte order is internal
+and has no user-selectable setting. Older experimental envelopes are rejected
+rather than silently reinterpreted. See [canonical encoding](CANONICAL-ENCODING.md).
+`SourceRepresentation::domain_name` and
 `element_bytes` interpret source format metadata; pointer widths are explicit.
 `EncodedRepresentation` supplies native `ELEMENT_BYTES`, `encode_element` and
 `decode_element` for approved source types.
 
 ```rust
 # #[cfg(all(feature="tensor",feature="cpu"))] {
-use staged_math::{input::{self, ByteOrder}, execution::ExecutionContext,
+use staged_math::{input, execution::ExecutionContext,
                   tensor::{Axis, Vector}, domain::Real};
 let context = ExecutionContext::cpu()?;
 let velocity = Vector::from_initializer(Axis::with_labels(["x","y"]).and_then(|declared_axis| declared_axis.with_name("component"))?,
     input::native_values(vec![-0_f32, 1.5]))?.initialize(&context)?;
-let saved = velocity.encoded_object(ByteOrder::BigEndian)?;
+let saved = velocity.encoded_object()?;
 let restored_definition = saved.vector_definition()?;
 // Values stay encoded until initialization.
 let restored = restored_definition.initialize(&context)?.observe()?;
@@ -590,9 +593,9 @@ request explicit launch-time conversion. Serde serializes `EncodedObject` and
 validated metadata descriptors; numerical bytes still decode at initialization.
 File paths, application schema migration and scientific checkpoints remain the
 application's responsibility. An encoded view restores an independent object,
-not its unsaved parent alias. A saved array is not yet a retained-program
-checkpoint: restoration of transitions, stream state and Workflow integration
-remains unfinished.
+not its unsaved parent alias. A saved array alone does not identify a retained program. Use the checkpoint
+contract below to restore the included owners and transition count; application
+callbacks and native advancing streams still require separate application state.
 
 ## 10. Retained execution and orchestration boundaries
 
@@ -635,7 +638,7 @@ owns dispatch and coordination; physical laws belong to physics/application
 code. The application-owned `staged-math-series` consumer demonstrates real
 Workflow admission and verified native-precision recording without a host mirror.
 
-Retained `checkpoint(program_revision, byte_order)` captures canonical owners once.
+Retained `checkpoint(program_revision)` captures canonical owners once.
 `PreparedStatefulObjectCollection::restore(checkpoint, program_revision)` restores
 independent live state and aliases, without rerunning initializers. The revision
 is application-authored and must identify equations and owner order. The

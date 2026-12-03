@@ -328,7 +328,7 @@ fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
 #[cfg(feature = "serde")]
 #[test]
 fn progression_encoding_preserves_direction_full_width_steps_and_current_values() {
-    use staged_math::input::{ByteOrder, EncodedObject};
+    use staged_math::input::EncodedObject;
     let context = ExecutionContext::cpu().unwrap();
     let source = Tensor::from_initializer(
         [Axis::with_index_progression(i128::MIN, i128::MAX, 3)
@@ -339,7 +339,7 @@ fn progression_encoding_preserves_direction_full_width_steps_and_current_values(
     .unwrap()
     .initialize(&context)
     .unwrap();
-    let encoded = source.encoded_object(ByteOrder::LittleEndian).unwrap();
+    let encoded = source.encoded_object().unwrap();
     let text = serde_json::to_string(&encoded).unwrap();
     assert!(text.contains(&format!("\"{}\"", i128::MAX)));
     let value: serde_json::Value = serde_json::from_str(&text).unwrap();

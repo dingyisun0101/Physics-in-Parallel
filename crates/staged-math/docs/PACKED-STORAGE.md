@@ -51,7 +51,7 @@ let general = matrix.try_clone_with_storage(Storage::Dense)?;
 assert_eq!(general.storage(), Storage::Dense);
 assert_eq!(matrix.storage(), Storage::Diagonal);
 // Schema three retains the structure and canonical values directly.
-let saved = matrix.encoded_object(input::ByteOrder::LittleEndian)?;
+let saved = matrix.encoded_object()?;
 assert_eq!(saved.compact_storage(), Some(Storage::Diagonal));
 let restored = saved.tensor_definition()?.initialize(&context)?;
 assert_eq!(restored.storage(), Storage::Diagonal);
@@ -137,8 +137,8 @@ observation cost differs from the compact resident payload; kernels continue to
 read the canonical allocation directly. Point observations capture only the
 requested entry.
 
-`EncodedObject` schema three stores the exact native canonical values and a stable
-compact-format name. `COMPACT_ENCODED_OBJECT_SCHEMA_VERSION`,
+`EncodedObject` with canonical compact-storage metadata stores the exact native canonical values and a stable
+compact-format name. `ENCODED_OBJECT_SCHEMA_VERSION`,
 `from_compact_parts` and `compact_storage` describe this contract. Constructors
 and Serde validate structure, labels, version and byte count without decoding
 numerical values. The recorded dtype is a hard source requirement; explicit
@@ -146,8 +146,8 @@ conversion is available through the ordinary converted-definition methods.
 Each initialization creates an independent ready owner. Malformed numerical
 bytes fail at initialization and release partial allocations. Encoding selected
 or permuted values validates their declared resulting structure; incompatible
-views require an explicit compatible storage conversion. Dense schema one and
-indexed sparse schema two retain their own meanings. Files, atomic replacement
+views require an explicit compatible storage conversion. Dense, indexed Sparse and compact records share one canonical envelope version,
+with distinct storage metadata. Files, atomic replacement
 and checkpoint lifecycle remain application policy.
 
 This guide does not claim complete structured algebra, CUDA execution or

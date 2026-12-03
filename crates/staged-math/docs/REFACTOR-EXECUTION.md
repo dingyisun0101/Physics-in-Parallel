@@ -79,6 +79,23 @@ mark this phase complete on compile-only checks or unmeasured cases.
 
 ## Phase 1 milestones
 
+- Canonical numerical envelopes now have one version across Dense, Sparse and
+  compact storage. Byte order is internal throughout scalar/container
+  observations, ready owners and retained checkpoints; no public byte-order
+  selector remains. Source dtype, pointer width, indices, support and lifetime
+  bounds remain recorded, with exact native bits and deferred decoding. Older
+  experimental versions and byte-order override fields are rejected before
+  numerical filling. The [CPU checkpoint](qualification/refactor-foundation/20261203T090957237795Z/report.json)
+  passed 329 tests across 76 commands; the
+  [follow-up](qualification/handle-follow-up/20261203T091515946933Z/report.json)
+  passed 167 documentation executions, four scalar-only model cases, one
+  Workflow case, strict linting, CUDA compilation, boundaries and frozen-asset
+  checks. No numerical baseline was regenerated. The earlier failed lint
+  attempt is preserved with its migration-helper correction; no numerical
+  expectation was relaxed. Deferred file/stream operations, structural input
+  schemas and whole-model files remain pending, so this does not close the full
+  persistence item. See [the encoding contract](CANONICAL-ENCODING.md).
+
 - Full Complex Fourier transforms now use the same Tensor/Vector/Matrix result
   grammar as the existing Real half-spectrum transforms. Real forward transforms
   also support the full conjugate-symmetric spectrum. Both native precisions,

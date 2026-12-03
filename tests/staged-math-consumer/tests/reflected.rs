@@ -59,7 +59,7 @@ fn symmetric_storage_covers_all_representations_and_persists_without_conjugation
                     .unwrap(),
                 expected
             );
-            let saved = values.encoded_object(input::ByteOrder::BigEndian).unwrap();
+            let saved = values.encoded_object().unwrap();
             assert_eq!(
                 saved.encoded_bytes().len(),
                 6 * std::mem::size_of::<$native>()
@@ -117,7 +117,7 @@ fn antisymmetry_checks_inverse_widths_and_preserves_signed_component_zeros() {
         assert_eq!(context.resident_bytes(),3*std::mem::size_of::<$native>());
         assert_eq!(values.observe().unwrap().native_values::<$native>().unwrap(), &[0 as $native,1 as $native,2 as $native,-1 as $native,0 as $native,3 as $native,-2 as $native,-3 as $native,0 as $native]);
         let cloned=values.try_clone().unwrap();
-        let restored=values.encoded_object(input::ByteOrder::LittleEndian).unwrap().tensor_definition().unwrap().initialize(&context).unwrap();
+        let restored=values.encoded_object().unwrap().tensor_definition().unwrap().initialize(&context).unwrap();
         assert_eq!(cloned.observe().unwrap().native_values::<$native>().unwrap(),restored.observe().unwrap().native_values::<$native>().unwrap());
         drop((values,cloned,restored));
     )*};}

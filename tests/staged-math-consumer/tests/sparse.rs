@@ -42,12 +42,12 @@ fn every_native_representation_keeps_sparse_binding_and_independent_owners() {
                 second.observe().unwrap().native_values::<$kind>().unwrap(),
                 &[$zero, $one, $zero]
             );
-            for order in [input::ByteOrder::LittleEndian, input::ByteOrder::BigEndian] {
-                let encoded = second.encoded_object(order).unwrap();
+            {
+                let encoded = second.encoded_object().unwrap();
                 assert!(encoded.is_sparse());
                 assert_eq!(
                     encoded.schema_version(),
-                    input::SPARSE_ENCODED_OBJECT_SCHEMA_VERSION
+                    input::ENCODED_OBJECT_SCHEMA_VERSION
                 );
                 assert_eq!(
                     encoded.encoded_bytes().len(),
@@ -593,9 +593,7 @@ fn compressed_views_restore_without_dense_observation_and_preserve_negative_zero
     let observation = selected.observe().unwrap();
     let sparse_bytes = observation.byte_len();
     assert_eq!(sparse_bytes, 2 * std::mem::size_of::<(usize, f64)>());
-    let encoded = observation
-        .encoded_object(input::ByteOrder::BigEndian)
-        .unwrap();
+    let encoded = observation.encoded_object().unwrap();
     assert_eq!(observation.byte_len(), sparse_bytes);
     assert_eq!(encoded.encoded_bytes().len(), 32);
     let restored = encoded
@@ -625,7 +623,7 @@ fn compressed_views_restore_without_dense_observation_and_preserve_negative_zero
 
 #[test]
 fn compressed_header_rejects_duplicates_and_defers_value_validation_until_launch() {
-    use input::{ByteOrder, EncodedObject, SourceRepresentation};
+    use input::{EncodedObject, SourceRepresentation};
     let context = ExecutionContext::cpu().unwrap();
     let axes = [Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("entry"))
@@ -638,7 +636,6 @@ fn compressed_header_rejects_duplicates_and_defers_value_validation_until_launch
     assert!(
         EncodedObject::from_sparse_parts(
             SourceRepresentation::F32,
-            ByteOrder::LittleEndian,
             axes.clone(),
             None,
             [record(0, 1.), record(0, 2.)].concat()
@@ -648,7 +645,6 @@ fn compressed_header_rejects_duplicates_and_defers_value_validation_until_launch
     assert!(
         EncodedObject::from_sparse_parts(
             SourceRepresentation::F32,
-            ByteOrder::LittleEndian,
             axes.clone(),
             None,
             record(2, 1.)
@@ -661,7 +657,6 @@ fn compressed_header_rejects_duplicates_and_defers_value_validation_until_launch
     ] {
         let definition = EncodedObject::from_sparse_parts(
             SourceRepresentation::F32,
-            ByteOrder::LittleEndian,
             axes.clone(),
             None,
             record(1, value),
@@ -785,9 +780,7 @@ fn sparse_norms_normalization_and_empty_cases_obey_the_dense_mathematical_contra
             .unwrap()
             .is_empty()
     );
-    let encoded = ready
-        .encoded_object(input::ByteOrder::LittleEndian)
-        .unwrap();
+    let encoded = ready.encoded_object().unwrap();
     assert!(encoded.is_sparse());
     assert!(encoded.encoded_bytes().is_empty());
 }

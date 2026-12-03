@@ -2,7 +2,7 @@
 use staged_math::{
     ErrorKind,
     execution::ExecutionContext,
-    input::{self, ByteOrder},
+    input,
     scalar::{ComplexValue, Scalar},
     tensor::{Axis, Tensor},
 };
@@ -10,14 +10,14 @@ use staged_math::{
 #[test]
 fn decoding_is_deferred_and_never_hides_a_source_type_conversion() {
     let context = ExecutionContext::cpu().unwrap();
-    let invalid = input::encoded_values::<bool>(vec![2], ByteOrder::LittleEndian).unwrap();
+    let invalid = input::encoded_values::<bool>(vec![2]).unwrap();
     let boolean = Scalar::from_initializer(invalid).unwrap();
     let plan = boolean.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
     assert_eq!(plan.initialize().err().unwrap().kind(), ErrorKind::Domain);
     assert_eq!(context.resident_bytes(), 0);
-    let bytes = 0.1_f64.to_be_bytes().to_vec();
-    let source = input::encoded_values::<f64>(bytes.clone(), ByteOrder::BigEndian).unwrap();
+    let bytes = 0.1_f64.to_le_bytes().to_vec();
+    let source = input::encoded_values::<f64>(bytes.clone()).unwrap();
     assert_eq!(source.len(), 1);
     let scalar = Scalar::from_initializer(source.clone())
         .unwrap()
@@ -40,7 +40,7 @@ fn decoding_is_deferred_and_never_hides_a_source_type_conversion() {
         rounded.observe().unwrap().native_value::<f32>().unwrap(),
         0.1_f32
     );
-    assert!(input::encoded_values::<f64>(vec![0; 7], ByteOrder::LittleEndian).is_err());
+    assert!(input::encoded_values::<f64>(vec![0; 7]).is_err());
 }
 
 #[test]
@@ -52,7 +52,6 @@ fn encoded_wide_integers_complex_components_and_independent_launches_are_preserv
             .unwrap()],
         input::encoded_values::<u128>(
             [u128::MAX.to_le_bytes(), (u128::MAX - 1).to_le_bytes()].concat(),
-            ByteOrder::LittleEndian,
         )
         .unwrap(),
     )
@@ -66,8 +65,7 @@ fn encoded_wide_integers_complex_components_and_independent_launches_are_preserv
         &[u128::MAX, u128::MAX - 1]
     );
     let source = input::encoded_values::<ComplexValue<f32>>(
-        [(-0_f32).to_be_bytes(), f32::from_bits(1).to_be_bytes()].concat(),
-        ByteOrder::BigEndian,
+        [(-0_f32).to_le_bytes(), f32::from_bits(1).to_le_bytes()].concat(),
     )
     .unwrap();
     let scalar = Scalar::from_initializer(source)

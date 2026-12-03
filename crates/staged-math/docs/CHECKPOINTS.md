@@ -24,7 +24,7 @@ let prepared = ObjectCollection::new().include(&count)
     .with_transition(UpdatePlan::ordered((update,))).prepare(&context)?;
 let mut original = prepared.initialize()?;
 original.execute()?;
-let saved = original.checkpoint("count-model:v1", input::ByteOrder::LittleEndian)?;
+let saved = original.checkpoint("count-model:v1",)?;
 assert_eq!(saved.completed_steps(), 1);
 let mut restored = prepared.restore(&saved, "count-model:v1")?;
 restored.execute()?;

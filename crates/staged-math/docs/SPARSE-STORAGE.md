@@ -78,9 +78,9 @@ materializes an independent dense host cache. `byte_len()` includes that cache
 after access. Observation data is separate from resident storage.
 
 Encoding a sparse observation uses its indexed entries directly. No dense cache
-is created. Dense encoded objects retain schema 1; compressed objects use schema
-2. Each compressed record contains an eight-byte unsigned logical ordinal and
-one native encoded value in the declared byte order. These internal ordinals do
+is created. Dense and compressed objects share the canonical envelope version; storage
+metadata distinguishes their payloads. Each compressed record contains an eight-byte unsigned logical ordinal and
+one native encoded value in the package-owned canonical format. These internal ordinals do
 not replace mathematical indexing in the public object API. Header validation
 checks record widths, ordering, uniqueness, indices, dtype and lifetime bounds.
 Numerical bytes remain raw until initialization. Canonical zero/false records and
@@ -99,7 +99,7 @@ let temperature = Tensor::from_initializer(
     input::native_entries(vec![(vec![750_000.into()], 2_f32)]),
 )?;
 let state = temperature.initialize(&environment)?;
-let encoded = state.encoded_object(input::ByteOrder::LittleEndian)?;
+let encoded = state.encoded_object()?;
 assert_eq!(encoded.encoded_bytes().len(), 12);
 let restored = encoded.tensor_definition()?.initialize(&environment)?;
 assert_eq!(restored.storage(), Storage::Sparse);
