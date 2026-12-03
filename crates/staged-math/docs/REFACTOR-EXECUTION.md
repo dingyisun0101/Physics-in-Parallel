@@ -79,6 +79,26 @@ mark this phase complete on compile-only checks or unmeasured cases.
 
 ## Phase 1 milestones
 
+- Full Complex Fourier transforms now use the same Tensor/Vector/Matrix result
+  grammar as the existing Real half-spectrum transforms. Real forward transforms
+  also support the full conjugate-symmetric spectrum. Both native precisions,
+  all normalizations, Dense/Sparse operands and compatible destinations, batched
+  arguments, retained/in-place/consuming effects and failure recovery are covered.
+  Short ambiguous inverse shapes prefer Complex only after hard domain constraints;
+  explicit Real inverses still validate Hermitian endpoints. Empty Cartesian
+  batches skip unused strides, plans and numerical workspace.
+  The [CPU checkpoint](qualification/refactor-foundation/20261203T084732881010Z/report.json)
+  passed 327 tests across 75 commands with unchanged frozen references. The
+  [follow-up](qualification/handle-follow-up/20261203T085300379041Z/report.json)
+  passed 167 documentation executions, four scalar-only model cases and one
+  Workflow integration case, plus strict linting and CUDA compilation. A final
+  [private-module check](qualification/full-fourier/20261203T085705083406Z/report.json)
+  passed 21 focused regressions, all-feature linting, public documentation,
+  boundaries and frozen references after separating the descriptor and native
+  kernels behind a 39-line module root. Completed resource records are retained.
+  This completes the Fourier coverage increment, not phase 1 or any performance
+  round. No GPU kernel ran in these checks.
+
 - The in-memory model batch contract now supports a single
   `model.initialize_from(inputs, context)` call. Model authors associate their
   complete source structure once through `MathematicalModel`; `Initializers`

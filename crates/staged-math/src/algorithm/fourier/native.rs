@@ -23,16 +23,20 @@ pub enum FourierNormalization {
     reason = "registered precisions use a closed backend protocol"
 )]
 pub trait FourierReal: Representation<Domain = Real> + sealed::Native {}
-mod sealed {
+pub(super) mod sealed {
     use super::*;
     /// Private static backend factory and scaling arithmetic.
     pub(super) trait Native: Sized {
         fn plan(length: usize) -> Arc<dyn Plan<Self>>;
+        fn complex_plan(length: usize) -> Arc<dyn super::super::backend::complex_fft::Plan<Self>>;
         fn scale(length: usize, normalization: FourierNormalization, inverse: bool)
         -> Result<Self>;
         fn native_zero() -> Self;
     }
     impl Native for f32 {
+        fn complex_plan(length: usize) -> Arc<dyn super::super::backend::complex_fft::Plan<Self>> {
+            super::super::backend::complex_fft::plan::<Self>(length)
+        }
         fn plan(length: usize) -> Arc<dyn Plan<Self>> {
             Arc::new(Backend::<Self>::new(length))
         }
@@ -48,6 +52,9 @@ mod sealed {
         }
     }
     impl Native for f64 {
+        fn complex_plan(length: usize) -> Arc<dyn super::super::backend::complex_fft::Plan<Self>> {
+            super::super::backend::complex_fft::plan::<Self>(length)
+        }
         fn plan(length: usize) -> Arc<dyn Plan<Self>> {
             Arc::new(Backend::<Self>::new(length))
         }
@@ -62,7 +69,7 @@ mod sealed {
             scale::<Self>(length, normalization, inverse)
         }
     }
-    fn scale<R: rustfft::FftNum + num_traits::Float>(
+    pub(in crate::algorithm::fourier) fn scale<R: rustfft::FftNum + num_traits::Float>(
         length: usize,
         normalization: FourierNormalization,
         inverse: bool,
@@ -101,6 +108,12 @@ mod sealed {
 }
 impl FourierReal for f32 {}
 impl FourierReal for f64 {}
+/// Factory dispatch stays at the precision boundary and returns only an internal plan.
+pub(super) fn complex_plan<R: FourierReal>(
+    length: usize,
+) -> Arc<dyn super::backend::complex_fft::Plan<R>> {
+    R::complex_plan(length)
+}
 pub(super) trait Plan<R>: Send + Sync {
     fn forward_scratch(&self) -> usize;
     fn inverse_scratch(&self) -> usize;

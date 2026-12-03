@@ -1,0 +1,590 @@
+//! Full spectra use independent DFT oracles, explicit effects and fixed precision.
+#![cfg(all(feature = "transforms", feature = "cpu"))]
+use staged_math::{
+    ErrorKind, NewObject, ThisObject, WriteResultTo,
+    algorithm::fourier::FourierNormalization as Normalization,
+    domain::{Axis, Complex},
+    execution::{CpuResources, ExecutionContext},
+    initialization, input,
+    scalar::ComplexValue,
+    tensor::{Storage, Tensor},
+};
+
+fn direct(
+    values: &[ComplexValue<f64>],
+    inverse: bool,
+    normalization: Normalization,
+) -> Vec<ComplexValue<f64>> {
+    let length = values.len();
+    let scale = match normalization {
+        Normalization::Unnormalized => 1.,
+        Normalization::Inverse if inverse => 1. / length as f64,
+        Normalization::Inverse => 1.,
+        Normalization::Unitary => 1. / (length as f64).sqrt(),
+    };
+    (0..length)
+        .map(|frequency| {
+            values
+                .iter()
+                .enumerate()
+                .fold(ComplexValue::new(0., 0.), |sum, (sample, &value)| {
+                    let angle = if inverse { 1. } else { -1. }
+                        * 2.
+                        * std::f64::consts::PI
+                        * (sample * frequency) as f64
+                        / length as f64;
+                    sum + value * ComplexValue::new(angle.cos(), angle.sin()) * scale
+                })
+        })
+        .collect()
+}
+
+#[test]
+fn full_complex_transforms_match_direct_dft_in_both_precisions_and_storage_formats() {
+    let context = ExecutionContext::cpu().unwrap();
+    let storages = [
+        Storage::Dense,
+        #[cfg(feature = "sparse")]
+        Storage::Sparse,
+    ];
+    macro_rules! check {($($native:ty),*)=>{$(
+        for length in [1usize,2,3,4,5,8,11,16,31,64] {
+            let values=(0..length).map(|sample|ComplexValue::new(
+                (sample*7%13) as $native/7 as $native-0.5 as $native,
+                (sample*3%11) as $native/5 as $native-0.25 as $native)).collect::<Vec<_>>();
+            let reference=values.iter().map(|value|ComplexValue::new(value.re as f64,value.im as f64)).collect::<Vec<_>>();
+            let tolerance=128.*<$native>::EPSILON as f64*length as f64;
+            for storage in storages {
+                let signal=Tensor::on_axes([Axis::with_length(length).unwrap()])
+                    .with_initializer(input::native_values(values.clone())).unwrap().with_storage(storage).unwrap();
+                for normalization in [Normalization::Unnormalized,Normalization::Inverse,Normalization::Unitary] {
+                    let spectrum=(&signal).write_result_to(NewObject)
+                        .discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization).unwrap().with_storage(storage).unwrap();
+                    let observed=spectrum.initialize(&context).unwrap().observe().unwrap();
+                    for (actual,expected) in observed.native_values::<ComplexValue<$native>>().unwrap().iter()
+                        .zip(direct(&reference,false,normalization)) {
+                        assert!((actual.re as f64-expected.re).abs()<=tolerance,"forward N={length}");
+                        assert!((actual.im as f64-expected.im).abs()<=tolerance);
+                    }
+                    let inverse=(&spectrum).write_result_to(NewObject.codomain::<Complex>())
+                        .inverse_discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization).unwrap();
+                    let observed=inverse.initialize(&context).unwrap().observe().unwrap();
+                    let scale=if normalization==Normalization::Unnormalized {length as $native}else{1 as $native};
+                    for (actual,expected) in observed.native_values::<ComplexValue<$native>>().unwrap().iter().zip(&values) {
+                        assert!((actual.re-expected.re*scale).abs() as f64<=tolerance,"inverse N={length}");
+                        assert!((actual.im-expected.im*scale).abs() as f64<=tolerance);
+                    }
+                    let ready=signal.initialize(&context).unwrap();
+                    let spectrum=(&ready).write_result_to(NewObject)
+                        .discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization).unwrap();
+                    for (actual,expected) in spectrum.observe().unwrap().native_values::<ComplexValue<$native>>().unwrap().iter()
+                        .zip(direct(&reference,false,normalization)) {
+                        assert!((actual.re as f64-expected.re).abs()<=tolerance);
+                        assert!((actual.im as f64-expected.im).abs()<=tolerance);
+                    }
+                }
+            }
+        }
+    )*};}
+    check!(f32, f64);
+}
+
+#[test]
+fn real_full_spectra_preserve_half_spectrum_bits_and_hermitian_symmetry() {
+    let context = ExecutionContext::cpu().unwrap();
+    macro_rules! check {($($native:ty),*)=>{$(
+        for length in [1usize,2,3,4,5,8,11,16] {
+            let values=(0..length).map(|sample|(sample*7%13) as $native/7 as $native-0.5 as $native).collect::<Vec<_>>();
+            let signal=Tensor::on_axes([Axis::with_length(length).unwrap()]).with_initializer(input::native_values(values.clone())).unwrap();
+            let reference=values.iter().map(|&value|ComplexValue::new(value as f64,0.)).collect::<Vec<_>>();
+            for normalization in [Normalization::Unnormalized,Normalization::Inverse,Normalization::Unitary] {
+                let full=(&signal).write_result_to(NewObject.codomain::<Complex>())
+                    .discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization).unwrap()
+                    .initialize(&context).unwrap().observe().unwrap();
+                let half=(&signal).write_result_to(NewObject.codomain::<Complex>())
+                    .discrete_fourier_transform(1,Axis::with_length(length/2+1).unwrap(),normalization).unwrap()
+                    .initialize(&context).unwrap().observe().unwrap();
+                let full=full.native_values::<ComplexValue<$native>>().unwrap();
+                let half=half.native_values::<ComplexValue<$native>>().unwrap();
+                for (actual,expected) in full.iter().zip(half) {
+                    assert_eq!(actual.re.to_bits(),expected.re.to_bits());
+                    assert_eq!(actual.im.to_bits(),expected.im.to_bits());
+                }
+                for frequency in 1..half.len() {
+                    if frequency*2!=length {
+                        assert_eq!(full[length-frequency].re.to_bits(),full[frequency].re.to_bits());
+                        assert_eq!(full[length-frequency].im.to_bits(),(-full[frequency].im).to_bits());
+                    }
+                }
+                for (actual,expected) in full.iter().zip(direct(&reference,false,normalization)) {
+                    let tolerance=128.*<$native>::EPSILON as f64*length as f64;
+                    assert!((actual.re as f64-expected.re).abs()<=tolerance);
+                    assert!((actual.im as f64-expected.im).abs()<=tolerance);
+                }
+            }
+        }
+    )*};}
+    check!(f32, f64);
+}
+
+#[test]
+fn middle_argument_batches_follow_mathematical_order_and_write_sparse_destinations() {
+    let context = ExecutionContext::cpu().unwrap();
+    let axes = [
+        Axis::with_length(2).unwrap(),
+        Axis::with_length(3).unwrap(),
+        Axis::with_length(2).unwrap(),
+    ];
+    let values = (0..12)
+        .map(|sample| ComplexValue::new(sample as f64 / 3., 1. - sample as f64 / 7.))
+        .collect::<Vec<_>>();
+    let signal = Tensor::on_axes(axes.clone())
+        .with_initializer(input::native_values(values.clone()))
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    #[cfg(feature = "sparse")]
+    let destination_storage = Storage::Sparse;
+    #[cfg(not(feature = "sparse"))]
+    let destination_storage = Storage::Dense;
+    let mut destination = Tensor::on_axes(axes.clone())
+        .with_initializer(input::native_values(vec![ComplexValue::new(0_f64, 0.); 12]))
+        .unwrap()
+        .with_storage(destination_storage)
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    (&signal)
+        .write_result_to(&mut destination)
+        .discrete_fourier_transform(2, axes[1].clone(), Normalization::Inverse)
+        .unwrap();
+    let observed = destination.observe().unwrap();
+    let actual = observed.native_values::<ComplexValue<f64>>().unwrap();
+    for batch in 0..2 {
+        for lane in 0..2 {
+            let source = (0..3)
+                .map(|sample| values[(batch * 3 + sample) * 2 + lane])
+                .collect::<Vec<_>>();
+            for (sample, expected) in direct(&source, false, Normalization::Inverse)
+                .iter()
+                .enumerate()
+            {
+                assert!((actual[(batch * 3 + sample) * 2 + lane] - expected).norm() < 1e-12);
+            }
+        }
+    }
+    assert_eq!(
+        signal
+            .observe()
+            .unwrap()
+            .native_values::<ComplexValue<f64>>()
+            .unwrap(),
+        values
+    );
+}
+
+#[test]
+fn full_complex_transforms_support_in_place_retained_and_consuming_effects() {
+    let context = ExecutionContext::cpu().unwrap();
+    let axis = Axis::with_length(4).unwrap();
+    let original = vec![
+        ComplexValue::new(1_f32, 2.),
+        ComplexValue::new(-3., 0.5),
+        ComplexValue::new(2., -1.),
+        ComplexValue::new(0., 3.),
+    ];
+    let mut signal = Tensor::on_axes([axis.clone()])
+        .with_initializer(input::native_values(original.clone()))
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    (&mut signal)
+        .write_result_to(ThisObject)
+        .discrete_fourier_transform(1, axis.clone(), Normalization::Inverse)
+        .unwrap();
+    (&mut signal)
+        .write_result_to(ThisObject)
+        .inverse_discrete_fourier_transform(1, axis.clone(), Normalization::Inverse)
+        .unwrap();
+    for (actual, expected) in signal
+        .observe()
+        .unwrap()
+        .native_values::<ComplexValue<f32>>()
+        .unwrap()
+        .iter()
+        .zip(&original)
+    {
+        assert!((*actual - *expected).norm() < 1e-5);
+    }
+    let failure = signal
+        .write_result_to(NewObject)
+        .discrete_fourier_transform(2, axis.clone(), Normalization::Inverse)
+        .err()
+        .unwrap();
+    assert_eq!(failure.error().kind(), ErrorKind::Indices);
+    let signal = failure.into_source();
+    let transformed = signal
+        .write_result_to(NewObject)
+        .discrete_fourier_transform(1, axis.clone(), Normalization::Inverse)
+        .unwrap();
+    let restored = transformed
+        .write_result_to(NewObject)
+        .inverse_discrete_fourier_transform(1, axis.clone(), Normalization::Inverse)
+        .unwrap();
+    for (actual, expected) in restored
+        .observe()
+        .unwrap()
+        .native_values::<ComplexValue<f32>>()
+        .unwrap()
+        .iter()
+        .zip(&original)
+    {
+        assert!((*actual - *expected).norm() < 1e-5);
+    }
+    let mut declaration = Tensor::on_axes([axis.clone()])
+        .with_initializer(input::native_values(original.clone()))
+        .unwrap();
+    let update = (&mut declaration)
+        .write_result_to(ThisObject)
+        .discrete_fourier_transform(1, axis, Normalization::Inverse)
+        .unwrap();
+    let mut run = update.initialize(&context).unwrap();
+    assert_eq!(
+        run.observe()
+            .unwrap()
+            .native_values::<ComplexValue<f32>>()
+            .unwrap(),
+        original
+    );
+    run.execute().unwrap();
+    assert_eq!(run.completed_steps(), 1);
+}
+
+#[test]
+fn supplied_polymorphic_inverse_destination_infers_complex_domain_from_full_shape() {
+    let context = ExecutionContext::cpu().unwrap();
+    let axis = Axis::with_length(4).unwrap();
+    let values = vec![
+        ComplexValue::new(1_f64, 2.),
+        ComplexValue::new(-3., 0.5),
+        ComplexValue::new(2., -1.),
+        ComplexValue::new(0., 3.),
+    ];
+    let spectrum = Tensor::on_axes([axis.clone()])
+        .with_initializer(input::native_values(values.clone()))
+        .unwrap();
+    let mut destination = Tensor::on_axes([axis.clone()])
+        .with_initializer(initialization::zeros())
+        .unwrap();
+    let update = (&spectrum)
+        .write_result_to(&mut destination)
+        .inverse_discrete_fourier_transform(1, axis, Normalization::Inverse)
+        .unwrap();
+    let mut run = update.initialize(&context).unwrap();
+    run.execute().unwrap();
+    let actual = run.observe().unwrap();
+    for (actual, expected) in actual
+        .native_values::<ComplexValue<f64>>()
+        .unwrap()
+        .iter()
+        .zip(direct(&values, true, Normalization::Inverse))
+    {
+        assert!((*actual - expected).norm() < 1e-12);
+    }
+}
+
+#[test]
+fn unsupported_domains_shapes_and_widths_fail_without_modifying_destinations() {
+    let context = ExecutionContext::cpu().unwrap();
+    let source = Tensor::on_axes([Axis::with_length(3).unwrap()])
+        .with_initializer(input::native_values(vec![ComplexValue::new(1_f64, 2.); 3]))
+        .unwrap();
+    assert!(
+        (&source)
+            .write_result_to(NewObject)
+            .discrete_fourier_transform(1, Axis::with_length(2).unwrap(), Normalization::Inverse)
+            .is_err()
+    );
+    let truncated = (&source)
+        .write_result_to(NewObject.codomain::<Complex>())
+        .discrete_fourier_transform(1, Axis::with_length(2).unwrap(), Normalization::Inverse)
+        .unwrap();
+    assert_eq!(
+        truncated.prepare(&context).err().unwrap().kind(),
+        ErrorKind::Domain
+    );
+    let source = source.initialize(&context).unwrap();
+    let mut destination = Tensor::on_axes(source.axes().to_vec())
+        .with_initializer(input::native_values(vec![ComplexValue::new(7_f32, 8.); 3]))
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    let resident_before = context.resident_bytes();
+    assert_eq!(
+        (&source)
+            .write_result_to(&mut destination)
+            .discrete_fourier_transform(1, source.axes()[0].clone(), Normalization::Inverse)
+            .unwrap_err()
+            .kind(),
+        ErrorKind::Representation
+    );
+    assert_eq!(context.resident_bytes(), resident_before);
+    assert_eq!(
+        destination
+            .observe()
+            .unwrap()
+            .native_values::<ComplexValue<f32>>()
+            .unwrap(),
+        [ComplexValue::new(7., 8.); 3]
+    );
+    for definition in [
+        Tensor::on_axes([Axis::with_length(0).unwrap(), Axis::with_length(3).unwrap()])
+            .with_initializer(input::native_values(Vec::<bool>::new()))
+            .unwrap(),
+        Tensor::on_axes([Axis::with_length(0).unwrap(), Axis::with_length(3).unwrap()])
+            .with_initializer(input::native_values(Vec::<i8>::new()))
+            .unwrap(),
+    ] {
+        let invalid = (&definition)
+            .write_result_to(NewObject.codomain::<Complex>())
+            .discrete_fourier_transform(2, Axis::with_length(3).unwrap(), Normalization::Inverse)
+            .unwrap();
+        assert_eq!(
+            invalid.prepare(&context).err().unwrap().kind(),
+            ErrorKind::Domain
+        );
+    }
+}
+
+#[test]
+fn empty_batches_skip_unused_strides_plans_and_workspaces() {
+    let context = ExecutionContext::builder()
+        .cpu_resources(CpuResources::process().unwrap().with_memory_limit(1024))
+        .build()
+        .unwrap();
+    let axes = [
+        Axis::with_length(usize::MAX).unwrap(),
+        Axis::with_length(usize::MAX).unwrap(),
+        Axis::with_length(0).unwrap(),
+        Axis::with_length(257).unwrap(),
+    ];
+    for definition in [
+        Tensor::on_axes(axes.clone())
+            .with_initializer(input::native_values(Vec::<f32>::new()))
+            .unwrap(),
+        Tensor::on_axes(axes)
+            .with_initializer(input::native_values(Vec::<ComplexValue<f32>>::new()))
+            .unwrap(),
+    ] {
+        let spectrum = (&definition)
+            .write_result_to(NewObject.codomain::<Complex>())
+            .discrete_fourier_transform(4, Axis::with_length(257).unwrap(), Normalization::Unitary)
+            .unwrap();
+        let run = spectrum.initialize(&context).unwrap();
+        assert!(
+            run.observe()
+                .unwrap()
+                .native_values::<ComplexValue<f32>>()
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!(context.resident_bytes(), 0);
+    }
+}
+
+#[test]
+fn ranked_transforms_preserve_vector_and_matrix_roles_with_the_same_destination_grammar() {
+    use staged_math::{
+        domain::Real,
+        tensor::{Matrix, Vector},
+    };
+    let context = ExecutionContext::cpu().unwrap();
+    let component = Axis::with_length(4).unwrap();
+    let vector = Vector::on_axis(component.clone())
+        .with_initializer(input::native_values(vec![1_f32, 2., 3., 4.]))
+        .unwrap();
+    let spectrum = (&vector)
+        .write_result_to(NewObject.codomain::<Complex>())
+        .discrete_fourier_transform(1, Axis::with_length(3).unwrap(), Normalization::Inverse)
+        .unwrap();
+    let restored = spectrum
+        .write_result_to(NewObject.codomain::<Real>())
+        .inverse_discrete_fourier_transform(1, component, Normalization::Inverse)
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    assert_eq!(
+        restored.observe().unwrap().native_values::<f32>().unwrap(),
+        [1., 2., 3., 4.]
+    );
+
+    let row = Axis::with_labels(["first", "second"])
+        .unwrap()
+        .with_name("batch")
+        .unwrap();
+    let column = Axis::with_length(3)
+        .unwrap()
+        .with_name("component")
+        .unwrap();
+    let frequency = Axis::with_integer_indices(-1..=1)
+        .unwrap()
+        .with_name("frequency")
+        .unwrap();
+    let values = (0..6)
+        .map(|sample| ComplexValue::new(sample as f64, 1. - sample as f64 / 3.))
+        .collect::<Vec<_>>();
+    let definition = Matrix::on_axes(row.clone(), column.clone())
+        .with_initializer(input::native_values(values.clone()))
+        .unwrap();
+    let transformed = (&definition)
+        .write_result_to(NewObject)
+        .discrete_fourier_transform("component", frequency.clone(), Normalization::Inverse)
+        .unwrap();
+    assert_eq!(transformed.row_axis(), &row);
+    assert_eq!(transformed.column_axis(), &frequency);
+    let source = definition.initialize(&context).unwrap();
+    let mut destination = Matrix::on_axes(row, frequency.clone())
+        .with_initializer(input::native_values(vec![ComplexValue::new(0_f64, 0.); 6]))
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    (&source)
+        .write_result_to(&mut destination)
+        .discrete_fourier_transform("component", frequency, Normalization::Inverse)
+        .unwrap();
+    let actual = destination.observe().unwrap();
+    let actual = actual.native_values::<ComplexValue<f64>>().unwrap();
+    for batch in 0..2 {
+        for (sample, expected) in direct(
+            &values[batch * 3..(batch + 1) * 3],
+            false,
+            Normalization::Inverse,
+        )
+        .iter()
+        .enumerate()
+        {
+            assert!((actual[batch * 3 + sample] - expected).norm() < 1e-12);
+        }
+    }
+    let mut source = source;
+    (&mut source)
+        .write_result_to(ThisObject)
+        .discrete_fourier_transform(2, column.clone(), Normalization::Inverse)
+        .unwrap();
+    (&mut source)
+        .write_result_to(ThisObject)
+        .inverse_discrete_fourier_transform(2, column, Normalization::Inverse)
+        .unwrap();
+    for (actual, expected) in source
+        .observe()
+        .unwrap()
+        .native_values::<ComplexValue<f64>>()
+        .unwrap()
+        .iter()
+        .zip(&values)
+    {
+        assert!((*actual - *expected).norm() < 1e-12);
+    }
+}
+
+#[test]
+fn numerical_failure_recovers_consumed_source_and_releases_partial_transform_storage() {
+    let context = ExecutionContext::cpu().unwrap();
+    let original = vec![ComplexValue::new(f32::MAX, 0.); 4];
+    let source = Tensor::on_axes([Axis::with_length(4).unwrap()])
+        .with_initializer(input::native_values(original.clone()))
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    let resident_before = context.resident_bytes();
+    let failure = source
+        .write_result_to(NewObject)
+        .discrete_fourier_transform(
+            1,
+            Axis::with_length(4).unwrap(),
+            Normalization::Unnormalized,
+        )
+        .err()
+        .unwrap();
+    assert_eq!(failure.error().kind(), ErrorKind::Overflow);
+    let source = failure.into_source();
+    assert_eq!(
+        source
+            .observe()
+            .unwrap()
+            .native_values::<ComplexValue<f32>>()
+            .unwrap(),
+        original
+    );
+    assert_eq!(context.resident_bytes(), resident_before);
+    drop(source);
+    let invalid = Tensor::on_axes([Axis::with_length(2).unwrap()])
+        .with_initializer(input::native_values(vec![
+            ComplexValue::new(1_f32, 0.),
+            ComplexValue::new(f32::NAN, 0.),
+        ]))
+        .unwrap();
+    let transform = (&invalid)
+        .write_result_to(NewObject)
+        .discrete_fourier_transform(1, Axis::with_length(2).unwrap(), Normalization::Inverse)
+        .unwrap();
+    assert_eq!(
+        transform.initialize(&context).err().unwrap().kind(),
+        ErrorKind::NonFinite
+    );
+    assert_eq!(context.resident_bytes(), 0);
+}
+
+#[test]
+fn ambiguous_short_inverse_shapes_preserve_complex_unless_real_is_required() {
+    let context = ExecutionContext::cpu().unwrap();
+    for length in [1, 2] {
+        let axis = Axis::with_length(length).unwrap();
+        let values = (0..length)
+            .map(|sample| ComplexValue::new(1_f32 + sample as f32, 1. - 3. * sample as f32))
+            .collect::<Vec<_>>();
+        let source = Tensor::on_axes([axis.clone()])
+            .with_initializer(input::native_values(values.clone()))
+            .unwrap();
+        let mut destination = Tensor::on_axes([axis.clone()])
+            .with_initializer(initialization::zeros())
+            .unwrap();
+        let update = (&source)
+            .write_result_to(&mut destination)
+            .inverse_discrete_fourier_transform(1, axis.clone(), Normalization::Inverse)
+            .unwrap();
+        let mut run = update.initialize(&context).unwrap();
+        run.execute().unwrap();
+        let observed = run.observe().unwrap();
+        let reference = values
+            .iter()
+            .map(|value| ComplexValue::new(value.re as f64, value.im as f64))
+            .collect::<Vec<_>>();
+        for (actual, expected) in observed
+            .native_values::<ComplexValue<f32>>()
+            .unwrap()
+            .iter()
+            .zip(direct(&reference, true, Normalization::Inverse))
+        {
+            assert!((actual.re as f64 - expected.re).abs() < 1e-6);
+            assert!((actual.im as f64 - expected.im).abs() < 1e-6);
+        }
+        let real_spectrum = Tensor::on_axes([axis.clone()])
+            .with_initializer(input::native_values(
+                (0..length)
+                    .map(|sample| ComplexValue::new(1_f32 + sample as f32, 0.))
+                    .collect(),
+            ))
+            .unwrap();
+        let mut real_destination = Tensor::on_axes([axis.clone()])
+            .with_initializer(initialization::constant(staged_math::real!(0)))
+            .unwrap();
+        let update = (&real_spectrum)
+            .write_result_to(&mut real_destination)
+            .inverse_discrete_fourier_transform(1, axis, Normalization::Inverse)
+            .unwrap();
+        let mut run = update.initialize(&context).unwrap();
+        run.execute().unwrap();
+        assert!(run.observe().unwrap().native_values::<f32>().is_ok());
+    }
+}

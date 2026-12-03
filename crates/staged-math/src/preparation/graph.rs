@@ -201,6 +201,8 @@ pub(super) fn bind_with_equalities(
                     std::slice::from_ref(&inputs[operand])
                 }
                 crate::object::BindingRelation::ComponentWidths => inputs.as_slice(),
+                #[cfg(feature = "transforms")]
+                crate::object::BindingRelation::ComponentWidthsPreferResult(_) => inputs.as_slice(),
                 #[cfg(feature = "algorithms")]
                 crate::object::BindingRelation::ComponentWidthsPrefix(count) => {
                     &inputs[..count.min(inputs.len())]

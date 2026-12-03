@@ -60,8 +60,16 @@ pub(super) fn solve(
         domains.push(allowed);
     }
     let mut relations = Vec::new();
+    #[cfg(feature = "transforms")]
+    let mut preferences = Vec::new();
     let mut adjacent = vec![Vec::new(); components.len()];
     for (object, instruction) in instructions.iter().enumerate() {
+        #[cfg(feature = "transforms")]
+        if let InstructionKind::Primitive(operation, _) = &instruction.kind
+            && let BindingRelation::ComponentWidthsPreferResult(domain) = operation.binding()
+        {
+            preferences.push((component_for[object], domain));
+        }
         if let InstructionKind::Primitive(operation, inputs) = &instruction.kind
             && let BindingRelation::Magnitude(operand) = operation.binding()
         {
@@ -102,6 +110,28 @@ pub(super) fn solve(
         &mut queued,
         true,
     )?;
+    // Intrinsic operation defaults apply after alias and destination facts.
+    // They do not authorize a cast or override an explicit mathematical requirement.
+    #[cfg(feature = "transforms")]
+    for (component, preferred) in preferences {
+        if domains[component].contains(preferred) {
+            domains[component] = preferred.admissible();
+            for &edge in &adjacent[component] {
+                if !queued[edge] {
+                    queued[edge] = true;
+                    queue.push_back(edge);
+                }
+            }
+            propagate(
+                &mut domains,
+                &relations,
+                &adjacent,
+                &mut queue,
+                &mut queued,
+                true,
+            )?;
+        }
+    }
     for component in 0..domains.len() {
         domains[component] = domains[component].resolve().admissible();
         for &edge in &adjacent[component] {

@@ -58,7 +58,7 @@ Follow these rules:
 | `algorithms` | Linear algebra, indexed random recipes, categorical counts and weighted selection | BLAS or a second worker pool |
 | `structures` | Cartesian topology, coordinate spaces, graphs and nonperiodic cell indices | Dense linear algebra or a worker pool |
 | `formulations` | Fields with topology, sharing the ordinary tensor identity | Physics laws or scheduling policy |
-| `transforms` | Real half-spectrum Fourier transforms; internal RustFFT 6.4.1 | RealFFT dependency, BLAS or another pool |
+| `transforms` | Real half/full spectra and full complex Fourier transforms; internal RustFFT 6.4.1 | RealFFT dependency, BLAS or another pool |
 | `random-streams` | Native stateful streams and seeded initialization recipes | An implicit entropy source or worker pool |
 | `cuda` | CPU plus optional CUDA support for the qualified operation subset | GPU placement for every operation |
 
@@ -950,11 +950,18 @@ binding, and numerical validation precedes publication.
 
 ## 15. Explicit Fourier transforms
 
-Enable `transforms` and an execution backend. Real-to-complex DFTs operate along
-one named tensor axis and replace it with a declared half-spectrum axis of
-length floor(N/2)+1. The explicit inverse sample axis determines N, removing the
-odd/even ambiguity. Sample **ordinal order** determines DFT phase; mathematical
-labels do not imply timestep, physical origin or frequency units.
+Enable `transforms` and an execution backend. Tensor, Vector and Matrix use the
+same transform methods and ownership grammar. A transform replaces one selected
+argument and batches over all others. Real input supports a Complex half-spectrum
+with floor(N/2)+1 entries or a full Complex spectrum with N entries. Complex input
+uses N full frequencies. The explicit inverse sample axis determines N.
+
+Sample order determines DFT phase: the forward convention is
+`X[k] = Σ_n x[n] exp(-2π i k n/N)` for positions n and k from zero through N-1.
+The inverse uses the positive exponent and the requested normalization. These
+positions follow declared order, independently of the mathematical index labels.
+Default element labels remain one-based. Labels do not imply timestep, physical
+origin, frequency units or an automatic frequency shift.
 
 ```rust
 # #[cfg(all(feature="transforms",feature="cpu"))] {
@@ -978,18 +985,55 @@ assert_eq!(restored.observe()?.native_values::<f32>()?, [1., 2., 3., 4.]);
 `FourierNormalization` is required on every transform: `Unnormalized` scales
 neither direction, so a round trip multiplies by N; `Inverse` scales only the
 inverse by 1/N; `Unitary` scales both by 1/sqrt(N). Source and result component
-widths agree; the Real/Complex domain change is explicit. Supplied destinations
-express their domain through their type. Consuming transforms return the complete
-source owner if a check fails. No in-place domain rebinding is available.
+widths agree. Real-to-Complex and half-spectrum-to-Real changes use an explicit
+codomain or a supplied destination. Full Complex transforms use `NewObject`
+for an independent result. Supplied destinations constrain the result domain
+and precision through their existing definition or ready binding. A polymorphic
+inverse destination defaults to Complex when full and half-spectrum lengths
+coincide at N=1 or N=2; a Real requirement selects the checked real inverse.
+Consuming failures recover the complete source owner. `ThisObject` supports full
+Complex transforms with compatible fixed indices and preserves the receiver's
+labels, domain and dtype.
 
 DFTs batch over every other axis, including a transformed middle axis, preserve
 those argument labels, and check finite input/output. Real inverse DC and even-N
 Nyquist entries must have exactly zero imaginary component; invalid spectra
 error rather than silently discard imaginary information. Empty signal axes
-error. CPU dense/sparse/regular input follows the same logical order; a requested
-output format must represent the complete result. Other operations are not
-implied: this API does not currently provide a full complex-to-complex transform,
-physical frequency grid, window selection or periodic physical model.
+error. Empty Cartesian batches perform no FFT planning, stride multiplication or
+workspace allocation. CPU dense/sparse/regular input follows the same logical
+order; a requested output format must represent the complete result. Full real
+spectra reuse real packing and exact conjugate symmetry. A physical frequency
+grid, window selection and periodic physical model remain application choices.
+In unshifted full spectra, positions after N/2 represent negative frequencies;
+the package does not infer physical spacing or relabel them automatically.
+
+Full Complex signals keep their domain without a repeated label:
+
+```rust
+# #[cfg(all(feature="transforms",feature="cpu"))] {
+use staged_math::{NewObject, WriteResultTo, input, scalar::ComplexValue,
+    algorithm::fourier::FourierNormalization, tensor::{Axis, Vector},
+    execution::ExecutionContext};
+let sample_axis = Axis::with_length(4)?.with_name("sample")?;
+let wave = Vector::on_axis(sample_axis.clone()).with_initializer(input::native_values(vec![
+    ComplexValue::new(1_f32, 2.), ComplexValue::new(3., -1.),
+    ComplexValue::new(0., 0.), ComplexValue::new(0., 0.),
+]))?;
+let spectrum = (&wave).write_result_to(NewObject).discrete_fourier_transform(
+    "sample", Axis::with_length(4)?.with_name("frequency")?, FourierNormalization::Inverse)?;
+let restored = spectrum.write_result_to(NewObject).inverse_discrete_fourier_transform(
+    "frequency", sample_axis, FourierNormalization::Inverse)?.initialize(&ExecutionContext::cpu()?)?;
+assert_eq!(restored.observe()?.native_values::<ComplexValue<f32>>()?, [
+    ComplexValue::new(1., 2.), ComplexValue::new(3., -1.),
+    ComplexValue::new(0., 0.), ComplexValue::new(0., 0.),
+]);
+# }
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+For a Field, transform its value tensor and supply the target lattice explicitly
+when constructing a transformed Field. The topology and physical argument domain
+belong to that construction rather than the FFT's numerical storage.
 
 Prepared mathematical transforms cache immutable native plans after the first
 initialization under compute admission. Repeated launches or retained execution
@@ -1012,7 +1056,22 @@ and validate before publication. Plan clones share only immutable plan data.
 worker pool; RustFFT is an optional internal implementation dependency.
 
 
-## 16. Reference and verification
+## 16. Model declarations and late batch inputs
+
+Store plain mathematical handles in a model, build its updates once, and supply
+all initial conditions at task startup with
+`model.initialize_from(inputs, &execution_context)`. `MathematicalModel` supplies
+the shared lifecycle; the model author associates their complete source structure
+once through the advanced `Initializers` adapter. `InitializableObject` identifies
+the mathematical role accepted by an object's initializer recipes.
+
+The [model initialization lesson](MODEL-INITIALIZATION.md) gives a complete
+executable example and the missing-source, alias, failure and independence rules.
+Its in-memory batch contract uses no tensor or GPU dependency when only scalars
+are needed. Stable input schemas and canonical whole-batch files remain pending
+in this refactor.
+
+## 17. Reference and verification
 
 The [public API index](PUBLIC-API.md) links every exported item and groups every
 own numerical method by this tutorial's lessons. The index is generated from
@@ -1030,18 +1089,3 @@ strict Clippy, dependency/layer checks, public documentation audit and frozen
 asset verification. Frozen references are verified only; historical numerical
 producers are never rebuilt. Real-device GPU qualification is separate and is
 excluded from this continuation's capped jobs.
-
-## 16. Model declarations and late batch inputs
-
-Store plain mathematical handles in a model, build its updates once, and supply
-all initial conditions at task startup with
-`model.initialize_from(inputs, &execution_context)`. `MathematicalModel` supplies
-the shared lifecycle; the model author associates their complete source structure
-once through the advanced `Initializers` adapter. `InitializableObject` identifies
-the mathematical role accepted by an object's initializer recipes.
-
-The [model initialization lesson](MODEL-INITIALIZATION.md) gives a complete
-executable example and the missing-source, alias, failure and independence rules.
-Its in-memory batch contract uses no tensor or GPU dependency when only scalars
-are needed. Stable input schemas and canonical whole-batch files remain pending
-in this refactor.

@@ -5,6 +5,8 @@ mod output;
 pub(crate) use output::produce_values;
 mod allocation;
 mod arithmetic;
+#[cfg(feature = "transforms")]
+pub(crate) use arithmetic::Arithmetic as KernelArithmetic;
 #[cfg(feature = "tensor")]
 mod assignment;
 #[cfg(feature = "tensor")]

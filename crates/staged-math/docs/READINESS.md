@@ -1,5 +1,12 @@
 # Readiness for the physics crate
 
+This readiness assessment records the earlier source snapshots linked below.
+The accepted refactor is active; its current gates and remaining work are in
+[REFACTOR-EXECUTION.md](REFACTOR-EXECUTION.md). The active resource ceiling is 30%.
+Full Complex Fourier support is being qualified separately from this historical
+assessment.
+
+
 The finite approved mathematical inventory is recorded in [coverage](COVERAGE.md),
 with [reviewable downstream code](DOWNSTREAM-CHANGES.md) and every legacy declaration accounted for in the [source map](../../../docs/STAGED-MATH-PIP-API-MAP.md).
 The [tutorial](TUTORIAL.md) teaches the public grammar; [PUBLIC-API.md](PUBLIC-API.md)

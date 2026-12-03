@@ -312,7 +312,7 @@ fn consuming_fourier_failure_returns_the_original_domain_and_impossible_lengths_
     .unwrap();
     let failure = source
         .write_result_to(NewObject.codomain::<Complex>())
-        .discrete_fourier_transform("time", axis("frequency", 4), Normalization::Inverse)
+        .discrete_fourier_transform("time", axis("frequency", 5), Normalization::Inverse)
         .err()
         .unwrap();
     let original = failure.into_source();

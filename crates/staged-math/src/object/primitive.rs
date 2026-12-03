@@ -22,6 +22,9 @@ pub(crate) enum BindingRelation {
     Magnitude(usize),
     /// Every operand and result share component precision while retaining their mathematical domains.
     ComponentWidths,
+    /// Preserves field precision and prefers an intrinsic codomain after hard requirements.
+    #[cfg(feature = "transforms")]
+    ComponentWidthsPreferResult(crate::domain::DomainKind),
     /// Explicit inclusion: equal domains share dtype; Real into Complex preserves component precision.
     DomainInclusion(usize),
     /// Equates Real/Complex component widths only for a parameter prefix, excluding counters.

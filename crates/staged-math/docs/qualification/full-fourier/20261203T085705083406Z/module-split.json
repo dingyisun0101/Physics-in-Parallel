@@ -1,0 +1,6 @@
+{
+  "original_sha256": "ec602ddc1aea520ec7c7d7a4c088a59bfbb2b240517ffd61c3f5d0cfe2148216",
+  "original_lines": 668,
+  "new_root_lines": 39,
+  "meaning": "Code moved into descriptor and real kernel leaf modules; only sibling-private visibility was introduced. No numerical expression changed."
+}
