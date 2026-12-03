@@ -8,6 +8,8 @@ mod initializers;
 mod model;
 pub(crate) mod object;
 mod objects;
+#[cfg(feature = "serde")]
+mod persistence;
 pub use checkpoint::{STATE_CHECKPOINT_SCHEMA_VERSION, StateCheckpoint};
 mod single_update;
 mod state;

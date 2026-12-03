@@ -1,0 +1,90 @@
+{
+  "executables": [
+    {
+      "path": "target/staged-build/debug/deps/stored_entries-f2ee4871ad5de3b8",
+      "bytes_removed": 544698184,
+      "sha256": "75768e3e3fae276be7d66d5cb7f15d708e9d8f1104e1fadd55ba88404f4e40f0",
+      "reason": "completed debug test executable; numerical results and sources retained"
+    },
+    {
+      "path": "target/staged-build/debug/deps/strided_views-d1802812bf9a13d9",
+      "bytes_removed": 550887760,
+      "sha256": "1fffa5ff4a4ba54558fd701a5fef3db7268cd49768b2399a1f071aeaa65b428e",
+      "reason": "completed debug test executable; numerical results and sources retained"
+    },
+    {
+      "path": "target/staged-build/debug/deps/structured_algebra-86c02fdb1568ea5f",
+      "bytes_removed": 548010952,
+      "sha256": "07f0ee8c5d0387b6e6b53a47c27cee05a0a8453995f9bad8d42dd2c5ed5ef3a5",
+      "reason": "completed debug test executable; numerical results and sources retained"
+    },
+    {
+      "path": "target/staged-build/debug/deps/systems-e3ee5ee9c1fc6b8b",
+      "bytes_removed": 561557016,
+      "sha256": "ed299ae7e016127777cce18cbcdad1b2a993dcc878b09b83ca4aa73c9399c5b4",
+      "reason": "completed debug test executable; numerical results and sources retained"
+    },
+    {
+      "path": "target/staged-build/debug/deps/tensor_inner_products-ebe7e0bf5066d147",
+      "bytes_removed": 547261200,
+      "sha256": "b488442f94d903f18ac3996ae5b67fdbbec71b1c2b13db940d9ff90c201d3542",
+      "reason": "completed debug test executable; numerical results and sources retained"
+    },
+    {
+      "path": "target/staged-build/debug/deps/vector_systems-46b4c828e6ebe879",
+      "bytes_removed": 550711392,
+      "sha256": "cd2a7c1ff264345aa4fdceb530623827a56461f8898d54e2455548f7c7afb7ce",
+      "reason": "completed debug test executable; numerical results and sources retained"
+    }
+  ],
+  "incremental": [
+    {
+      "path": "target/staged-build/debug/incremental/stored_entries-2734ff6d84hid",
+      "bytes_removed": 3588426
+    },
+    {
+      "path": "target/staged-build/debug/incremental/stored_entries-0lajbwbwe970c",
+      "bytes_removed": 17806486
+    },
+    {
+      "path": "target/staged-build/debug/incremental/strided_views-16p4wem5k2r13",
+      "bytes_removed": 4621795
+    },
+    {
+      "path": "target/staged-build/debug/incremental/strided_views-1byj2b17ujv3q",
+      "bytes_removed": 20167636
+    },
+    {
+      "path": "target/staged-build/debug/incremental/structured_algebra-3ae31vuxxsmem",
+      "bytes_removed": 11507454
+    },
+    {
+      "path": "target/staged-build/debug/incremental/structured_algebra-38tc0s40vzct2",
+      "bytes_removed": 5383097
+    },
+    {
+      "path": "target/staged-build/debug/incremental/systems-0fa9jqf0oroe4",
+      "bytes_removed": 2510755
+    },
+    {
+      "path": "target/staged-build/debug/incremental/systems-16edf8tuoqt6d",
+      "bytes_removed": 10653355
+    },
+    {
+      "path": "target/staged-build/debug/incremental/tensor_inner_products-2sl8oblflwkes",
+      "bytes_removed": 14446776
+    },
+    {
+      "path": "target/staged-build/debug/incremental/tensor_inner_products-17g8xvhxxhlvj",
+      "bytes_removed": 4239052
+    },
+    {
+      "path": "target/staged-build/debug/incremental/vector_systems-1js41lndf3rb5",
+      "bytes_removed": 11757636
+    },
+    {
+      "path": "target/staged-build/debug/incremental/vector_systems-114pdv1dfbt8n",
+      "bytes_removed": 4461619
+    }
+  ]
+}

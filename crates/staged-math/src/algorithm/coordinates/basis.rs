@@ -48,9 +48,20 @@ impl Basis {
     }
     /// Resolves coefficients; no numerical rank assumption is made at this stage.
     pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedBasis> {
-        Ok(PreparedBasis {
-            map: self.map.prepare(context)?,
-        })
+        let map = self.map.prepare(context)?;
+        let report = map.binding_report();
+        if !matches!(
+            crate::preparation::representation_domain(
+                report.objects[report.outputs[0]].representation
+            )?,
+            crate::domain::DomainKind::Real | crate::domain::DomainKind::Complex
+        ) {
+            return Err(Error::new(
+                ErrorKind::Domain,
+                "numerical basis validation requires Real or Complex coefficients; request an explicit conversion for other source domains",
+            ));
+        }
+        Ok(PreparedBasis { map })
     }
     /// Manifests vectors and rejects numerical rank deficiency before returning a basis owner.
     pub fn initialize(&self, context: &ExecutionContext) -> Result<BasisState> {

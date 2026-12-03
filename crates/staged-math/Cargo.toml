@@ -12,7 +12,7 @@ default = []
 deferred = ["dep:staged-compute", "num-complex/std"]
 tensor = ["deferred"]
 sparse = ["tensor"]
-serde = ["deferred", "dep:serde"]
+serde = ["deferred", "dep:serde", "dep:serde_json"]
 cpu = ["deferred", "staged-compute/cpu"]
 structures = ["tensor", "dep:num-traits", "dep:ahash"]
 algorithms = ["tensor", "dep:nalgebra", "dep:num-traits"]
@@ -23,6 +23,7 @@ cuda = ["cpu", "staged-compute/cuda", "dep:cubecl", "cubecl/cuda"]
 
 [dependencies]
 serde = { version = "=1.0.229", features = ["derive", "rc"], optional = true }
+serde_json = { version = "=1.0.154", features = ["float_roundtrip"], optional = true }
 staged-compute = { path = "../staged-compute", optional = true }
 nalgebra = { version = "=0.35.0", default-features = false, features = ["std"], optional = true }
 num-traits = { version = "=0.2.19", default-features = false, features = ["std"], optional = true }

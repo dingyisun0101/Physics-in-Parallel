@@ -143,6 +143,17 @@ impl<A: FactorizationAlgorithm> Factorization<A> {
     ) -> Result<PreparedFactorization<A>> {
         let source = self.source.as_tensor().prepare(environment)?;
         let report = source.binding_report();
+        if !matches!(
+            crate::preparation::representation_domain(
+                report.objects[report.outputs[0]].representation
+            )?,
+            crate::domain::DomainKind::Real | crate::domain::DomainKind::Complex
+        ) {
+            return Err(Error::new(
+                ErrorKind::Domain,
+                "numerical factorization requires Real or Complex coefficients; request an explicit conversion for other source domains",
+            ));
+        }
         if report.objects[report.outputs[0]].storage != "dense" {
             return Err(Error::new(
                 ErrorKind::Unsupported,

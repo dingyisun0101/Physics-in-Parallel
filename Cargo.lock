@@ -4501,6 +4501,7 @@ dependencies = [
  "rand_pcg 0.10.3",
  "rustfft",
  "serde",
+ "serde_json",
  "staged-compute",
 ]
 

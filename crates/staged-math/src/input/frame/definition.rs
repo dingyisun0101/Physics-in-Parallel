@@ -38,6 +38,36 @@ impl std::fmt::Debug for EncodedObject {
     }
 }
 impl EncodedObject {
+    /// Shares the canonical storage vocabulary with file framing without exposing format choices.
+    #[cfg(feature = "serde")]
+    pub(crate) fn canonical_storage_code(&self) -> &str {
+        if self.format.sparse {
+            "sparse"
+        } else {
+            self.format.compact.as_deref().unwrap_or("dense")
+        }
+    }
+    /// Validates file metadata through the same numerical-envelope constructor as Serde.
+    #[cfg(feature = "serde")]
+    pub(crate) fn from_encoding_parts(
+        source_representation: SourceRepresentation,
+        axes: Vec<Axis>,
+        integer_bounds: Option<IntegerBounds>,
+        storage: &str,
+        bytes: Vec<u8>,
+    ) -> Result<Self> {
+        Self::validated_parts(
+            FrameFormat {
+                schema_version: ENCODED_OBJECT_SCHEMA_VERSION,
+                sparse: storage == "sparse",
+                compact: (!matches!(storage, "dense" | "sparse")).then(|| storage.to_owned()),
+            },
+            source_representation,
+            axes,
+            integer_bounds,
+            bytes,
+        )
+    }
     /// Checks version, labels, shape, source width and lifetime bounds without decoding values.
     pub fn from_parts(
         schema_version: u32,

@@ -1,0 +1,38 @@
+{
+  "policy": "one active task job; verified physical CPU/RAM ceiling; record actual mixed placement",
+  "resource_fraction": 0.3,
+  "command": [
+    "python3",
+    "-c",
+    "from pathlib import Path; import json,hashlib,shutil; names={p.stem for p in Path(\"tests/staged-math-consumer/tests\").glob(\"*.rs\")}|{\"staged_math\",\"workflow\"}; directory=Path(\"target/staged-build/debug/deps\").resolve(); removed=[]; candidates=[p for p in directory.iterdir() if p.is_file() and p.suffix==\"\" and any(p.name.startswith(n+\"-\") for n in names)]; destination=Path(\"/tmp/staged-completed-binary-cleanup.json\"); destination.write_text(json.dumps({\"policy\":\"Completed task-owned debug test executables are disposable; sources, source snapshots, numerical baselines, logs, dependency libraries and release outputs are preserved\",\"removed\":removed},indent=2)); total=0\nfor path in candidates:\n size=path.stat().st_size\n with path.open(\"rb\") as stream:\n  if stream.read(4)!=b\"\\x7fELF\": continue\n  stream.seek(0); digest=hashlib.file_digest(stream,\"sha256\").hexdigest()\n removed.append({\"path\":str(path.relative_to(Path.cwd())),\"bytes_removed\":size,\"sha256\":digest});path.unlink();total+=size\n destination.write_text(json.dumps({\"policy\":\"Completed task-owned debug test executables are disposable; sources, source snapshots, numerical baselines, logs, dependency libraries and release outputs are preserved\",\"removed\":removed},indent=2)+\"\\n\")\nprint(\"Removed\",len(removed),\"completed test executables; GiB:\",round(total/2**30,2));print(\"Free GiB:\",round(shutil.disk_usage(\".\").free/2**30,2))"
+  ],
+  "visible_cpu_count": 32,
+  "physical_memory_bytes": 32881115136,
+  "allowed_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "cpu_equivalents": 9,
+  "memory_limit_bytes": 8589934592,
+  "verified": {
+    "cpu.max": [
+      900000,
+      100000
+    ],
+    "memory.max": 8589934592,
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261203T103515177427Z.scope"
+  },
+  "exit_code": 0,
+  "usage": {
+    "cpu.stat": "usage_usec 27398827\nuser_usec 21200919\nsystem_usec 6197908\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 616\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+    "memory.peak": "601112576",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+  }
+}

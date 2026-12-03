@@ -10,7 +10,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[2]
 CRATE = ROOT / "crates/staged-math"
 RANK = {"domain": 0, "scalar": 1, "object": 1, "preparation": 1,
-        "initialization": 1, "input": 1, "execution": 1, "tensor": 2, "structure": 3,
+        "initialization": 1, "input": 1, "serialization": 1, "execution": 1, "tensor": 2, "structure": 3,
         "algorithm": 4, "formulation": 5}
 
 
@@ -61,7 +61,7 @@ def main():
     manifest = tomllib.loads((CRATE / "Cargo.toml").read_text())
     assert manifest["features"]["default"] == []
     scalar = dependency_names("")
-    forbidden = {"staged-compute", "cubecl", "cubecl-cpu", "rayon", "serde", "ndarray", "nalgebra"}
+    forbidden = {"staged-compute", "cubecl", "cubecl-cpu", "rayon", "serde", "serde_json", "ndarray", "nalgebra"}
     assert not forbidden & set(scalar), scalar
     tensor = dependency_names("tensor")
     assert "staged-compute" in tensor
@@ -86,7 +86,7 @@ def main():
     assert {"rand", "rand_distr", "rand_pcg", "rand_chacha"} <= set(streams)
     assert not {"cubecl", "cubecl-cpu", "rayon", "serde"} & set(streams), streams
     encoded = dependency_names("serde")
-    assert "serde" in encoded and "staged-compute" in encoded
+    assert {"serde", "serde_json", "staged-compute"} <= set(encoded)
     assert not {"cubecl", "cubecl-cpu", "rayon", "nalgebra"} & set(encoded), encoded
     print(json.dumps({"encoded_source_dependencies": encoded, "algorithm_definition_dependencies": algorithms, "scalar_dependencies": scalar,
                       "deferred_scalar_dependencies": deferred,

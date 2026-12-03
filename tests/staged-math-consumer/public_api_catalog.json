@@ -130,6 +130,9 @@
         "method.prepare": [
           "impl Basis :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedBasis>"
         ],
+        "method.prepare_deserialization_from": [
+          "impl Basis :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
         "method.with_representation": [
           "impl Basis :: pub fn with_representation<R: Representation>(self) -> Result<Self>"
         ],
@@ -151,6 +154,9 @@
         ],
         "method.generating_map": [
           "impl BasisState :: pub fn generating_map(&self) -> &LinearMapState"
+        ],
+        "method.prepare_serialization_to": [
+          "impl BasisState :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
         "method.try_clone_as": [
           "impl BasisState :: pub fn try_clone_as<R: Representation>(&self) -> Result<BasisState>where R::Domain: FieldDomain,"
@@ -189,6 +195,9 @@
         "method.prepare": [
           "impl LinearMap :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedLinearMap>"
         ],
+        "method.prepare_deserialization_from": [
+          "impl LinearMap :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
         "method.source_space": [
           "impl LinearMap :: pub fn source_space(&self) -> &CoordinateSpace"
         ],
@@ -213,6 +222,9 @@
         ],
         "method.coefficients": [
           "impl LinearMapState :: pub fn coefficients(&self) -> &MatrixState"
+        ],
+        "method.prepare_serialization_to": [
+          "impl LinearMapState :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
         "method.source_space": [
           "impl LinearMapState :: pub fn source_space(&self) -> &CoordinateSpace"
@@ -2108,6 +2120,12 @@
         "method.owner_objects": [
           "impl StateCheckpoint :: pub fn owner_objects(&self) -> &[EncodedObject]"
         ],
+        "method.prepare_deserialization_from": [
+          "impl StateCheckpoint :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
+        "method.prepare_serialization_to": [
+          "impl StateCheckpoint :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
+        ],
         "method.program_revision": [
           "impl StateCheckpoint :: pub fn program_revision(&self) -> &str"
         ],
@@ -2337,6 +2355,9 @@
         "method.prepare": [
           "impl Field :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedField>"
         ],
+        "method.prepare_deserialization_from": [
+          "impl Field :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
         "method.topology": [
           "impl Field :: pub fn topology(&self) -> &CartesianLattice"
         ],
@@ -2380,6 +2401,9 @@
         ],
         "method.observe": [
           "impl FieldState :: pub fn observe(&self) -> Result<TensorObservation>"
+        ],
+        "method.prepare_serialization_to": [
+          "impl FieldState :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
         "method.topology": [
           "impl FieldState :: pub fn topology(&self) -> &CartesianLattice"
@@ -3337,6 +3361,9 @@
         "method.prepare": [
           "impl Scalar :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedScalar>"
         ],
+        "method.prepare_deserialization_from": [
+          "impl Scalar :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
         "method.with_domain": [
           "impl Scalar :: pub fn with_domain<RequestedDomain: Domain>(self) -> Result<Self>"
         ],
@@ -3368,6 +3395,9 @@
         "method.native_value": [
           "impl ScalarObservation :: pub fn native_value<R: Representation>(&self) -> Result<R>"
         ],
+        "method.prepare_serialization_to": [
+          "impl ScalarObservation :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
+        ],
         "method.representation_name": [
           "impl ScalarObservation :: pub fn representation_name(&self) -> &'static str"
         ]
@@ -3395,6 +3425,9 @@
         ],
         "method.observe": [
           "impl ScalarState :: pub fn observe(&self) -> Result<ScalarObservation>"
+        ],
+        "method.prepare_serialization_to": [
+          "impl ScalarState :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
         "method.representation_name": [
           "impl ScalarState :: pub fn representation_name(&self) -> &'static str"
@@ -4414,6 +4447,94 @@
         ],
         "method.square_root": [
           " :: fn square_root(self) -> Result<Self>"
+        ]
+      }
+    },
+    "serialization/fn.reader.html": {
+      "chapter": "9. Observation, sparse traversal and persistence",
+      "declaration": "pub fn reader<'a>(reader: impl Read + Send + 'a) -> SerializationSource<'a>",
+      "fields_and_variants": [],
+      "methods": {}
+    },
+    "serialization/fn.writer.html": {
+      "chapter": "9. Observation, sparse traversal and persistence",
+      "declaration": "pub fn writer<'a>( writer: impl Write + Send + 'a, ) -> SerializationDestination<'a>",
+      "fields_and_variants": [],
+      "methods": {}
+    },
+    "serialization/struct.PreparedDeserialization.html": {
+      "chapter": "9. Observation, sparse traversal and persistence",
+      "declaration": "pub struct PreparedDeserialization<'a, Object> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.define": [
+          "impl<Object: MathematicalObject> InitializerRecipe<Object> for PreparedDeserialization<'_, Object> :: fn define(self, axes: &[Axis]) -> Result<Object>",
+          "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
+          "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
+        ],
+        "method.execute": [
+          "impl<'a, Object> PreparedDeserialization<'a, Object> :: pub fn execute(self) -> Result<Object>"
+        ],
+        "method.with_conversion_to": [
+          "impl PreparedDeserialization<'_, Basis> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl PreparedDeserialization<'_, Field> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl PreparedDeserialization<'_, LinearMap> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl PreparedDeserialization<'_, Matrix> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl PreparedDeserialization<'_, Scalar> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl PreparedDeserialization<'_, Tensor> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl PreparedDeserialization<'_, Vector> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>"
+        ],
+        "method.with_exact_conversion_to": [
+          "impl PreparedDeserialization<'_, Basis> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl PreparedDeserialization<'_, Field> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl PreparedDeserialization<'_, LinearMap> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl PreparedDeserialization<'_, Matrix> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl PreparedDeserialization<'_, Scalar> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl PreparedDeserialization<'_, Tensor> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl PreparedDeserialization<'_, Vector> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>"
+        ]
+      }
+    },
+    "serialization/struct.PreparedSerialization.html": {
+      "chapter": "9. Observation, sparse traversal and persistence",
+      "declaration": "pub struct PreparedSerialization<'a> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.execute": [
+          "impl<'a> PreparedSerialization<'a> :: pub fn execute(self) -> Result<()>"
+        ]
+      }
+    },
+    "serialization/struct.SerializationDestination.html": {
+      "chapter": "9. Observation, sparse traversal and persistence",
+      "declaration": "pub struct SerializationDestination<'a> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.from": [
+          "impl From<&Path> for SerializationDestination<'_> :: fn from(path: &Path) -> Self",
+          "impl From<&PathBuf> for SerializationDestination<'_> :: fn from(path: &PathBuf) -> Self",
+          "impl From<&String> for SerializationDestination<'_> :: fn from(path: &String) -> Self",
+          "impl From<&str> for SerializationDestination<'_> :: fn from(path: &str) -> Self",
+          "impl From<PathBuf> for SerializationDestination<'_> :: fn from(path: PathBuf) -> Self",
+          "impl From<String> for SerializationDestination<'_> :: fn from(path: String) -> Self"
+        ]
+      }
+    },
+    "serialization/struct.SerializationSource.html": {
+      "chapter": "9. Observation, sparse traversal and persistence",
+      "declaration": "pub struct SerializationSource<'a> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.from": [
+          "impl From<&Path> for SerializationSource<'_> :: fn from(path: &Path) -> Self",
+          "impl From<&PathBuf> for SerializationSource<'_> :: fn from(path: &PathBuf) -> Self",
+          "impl From<&String> for SerializationSource<'_> :: fn from(path: &String) -> Self",
+          "impl From<&str> for SerializationSource<'_> :: fn from(path: &str) -> Self",
+          "impl From<PathBuf> for SerializationSource<'_> :: fn from(path: PathBuf) -> Self",
+          "impl From<String> for SerializationSource<'_> :: fn from(path: String) -> Self"
+        ],
+        "method.with_maximum_bytes": [
+          "impl SerializationSource<'_> :: pub fn with_maximum_bytes(self, bytes: u64) -> Self"
         ]
       }
     },
@@ -6602,6 +6723,12 @@
         "method.periodic_axes": [
           "impl CartesianLattice :: pub fn periodic_axes(&self) -> &[bool]"
         ],
+        "method.prepare_deserialization_from": [
+          "impl CartesianLattice :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
+        "method.prepare_serialization_to": [
+          "impl CartesianLattice :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
+        ],
         "method.serialize": [
           "impl Serialize for CartesianLattice :: fn serialize<__S>(&self, __serializer: __S) -> Result<__S::Ok, __S::Error>where __S: Serializer,"
         ],
@@ -6638,6 +6765,12 @@
         ],
         "method.new": [
           "impl CoordinateSpace :: pub fn new(coordinates: Axis) -> Self"
+        ],
+        "method.prepare_deserialization_from": [
+          "impl CoordinateSpace :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
+        "method.prepare_serialization_to": [
+          "impl CoordinateSpace :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
         "method.serialize": [
           "impl Serialize for CoordinateSpace :: fn serialize<__S>(&self, __serializer: __S) -> Result<__S::Ok, __S::Error>where __S: Serializer,"
@@ -7009,6 +7142,9 @@
         "method.prepare": [
           "impl Matrix :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedMatrix>"
         ],
+        "method.prepare_deserialization_from": [
+          "impl Matrix :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
         "method.reindexed_view": [
           "impl Matrix :: pub fn reindexed_view( &self, axes: impl IntoIterator<Item = Axis>, ) -> Result<Self>"
         ],
@@ -7079,6 +7215,9 @@
         "method.native_values": [
           "impl MatrixObservation :: pub fn native_values<R: Representation>(&self) -> Result<&[R]>"
         ],
+        "method.prepare_serialization_to": [
+          "impl MatrixObservation :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
+        ],
         "method.representation_name": [
           "impl MatrixObservation :: pub fn representation_name(&self) -> &'static str"
         ],
@@ -7127,6 +7266,9 @@
         ],
         "method.observe_element": [
           "impl MatrixState :: pub fn observe_element( &self, row: impl Into<Index>, column: impl Into<Index>, ) -> Result<ScalarObservation>"
+        ],
+        "method.prepare_serialization_to": [
+          "impl MatrixState :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
         "method.representation_name": [
           "impl MatrixState :: pub fn representation_name(&self) -> &'static str"
@@ -7385,6 +7527,9 @@
         "method.prepare": [
           "impl Tensor :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedTensor>"
         ],
+        "method.prepare_deserialization_from": [
+          "impl Tensor :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
         "method.reindexed_view": [
           "impl Tensor :: pub fn reindexed_view( &self, axes: impl IntoIterator<Item = Axis>, ) -> Result<Self>"
         ],
@@ -7443,6 +7588,9 @@
         "method.native_values": [
           "impl TensorObservation :: pub fn native_values<R: Representation>(&self) -> Result<&[R]>"
         ],
+        "method.prepare_serialization_to": [
+          "impl TensorObservation :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
+        ],
         "method.representation_name": [
           "impl TensorObservation :: pub fn representation_name(&self) -> &'static str"
         ],
@@ -7482,6 +7630,9 @@
         ],
         "method.observe_element": [
           "impl TensorState :: pub fn observe_element( &self, indices: impl IntoIterator<Item = (impl Into<AxisSelector>, Index)>, ) -> Result<ScalarObservation>"
+        ],
+        "method.prepare_serialization_to": [
+          "impl TensorState :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
         "method.representation_name": [
           "impl TensorState :: pub fn representation_name(&self) -> &'static str"
@@ -7617,6 +7768,9 @@
         "method.prepare": [
           "impl Vector :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedVector>"
         ],
+        "method.prepare_deserialization_from": [
+          "impl Vector :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
         "method.reindexed_view": [
           "impl Vector :: pub fn reindexed_view( &self, axes: impl IntoIterator<Item = Axis>, ) -> Result<Self>"
         ],
@@ -7684,6 +7838,9 @@
         "method.native_values": [
           "impl VectorObservation :: pub fn native_values<R: Representation>(&self) -> Result<&[R]>"
         ],
+        "method.prepare_serialization_to": [
+          "impl VectorObservation :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
+        ],
         "method.representation_name": [
           "impl VectorObservation :: pub fn representation_name(&self) -> &'static str"
         ],
@@ -7729,6 +7886,9 @@
         ],
         "method.observe_element": [
           "impl VectorState :: pub fn observe_element( &self, component: impl Into<Index>, ) -> Result<ScalarObservation>"
+        ],
+        "method.prepare_serialization_to": [
+          "impl VectorState :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
         "method.representation_name": [
           "impl VectorState :: pub fn representation_name(&self) -> &'static str"
@@ -7858,6 +8018,7 @@
     "initialization",
     "input",
     "scalar",
+    "serialization",
     "structure",
     "tensor"
   ],

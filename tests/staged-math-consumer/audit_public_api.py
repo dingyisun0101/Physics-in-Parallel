@@ -103,7 +103,7 @@ def chapter(page):
         return '2. Scalar-only programs'
     if prefix == 'initialization':
         return '3. Definitions, initializers and source data'
-    if prefix == 'input':
+    if prefix in ['input', 'serialization']:
         return '9. Observation, sparse traversal and persistence'
     if prefix == 'algorithm':
         if page.startswith('algorithm/random/'):

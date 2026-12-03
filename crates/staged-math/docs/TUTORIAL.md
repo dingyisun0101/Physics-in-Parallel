@@ -210,8 +210,9 @@ It does not infer a device implementation or a representation-independent ABI.
 storage; duplicate coordinates error. `encoded_values::<R>` binds raw immutable
 bytes in the package's canonical element format, validates their structural size and decodes only on launch.
 Its `EncodedInput` exposes `len`/`is_empty` and explicit `convert_as` /
-`convert_exact_as` recipes. Reading a file is application I/O; the math crate
-accepts bytes. See persistence below for self-describing objects.
+`convert_exact_as` recipes. Canonical file/stream endpoints are prepared by the
+package; the application chooses where and when to read them. See persistence
+below for self-describing objects.
 
 ## 4. Mathematical indices and borrowed views
 
@@ -567,10 +568,67 @@ rather than silently reinterpreted. See [canonical encoding](CANONICAL-ENCODING.
 `EncodedRepresentation` supplies native `ELEMENT_BYTES`, `encode_element` and
 `decode_element` for approved source types.
 
+With the `serde` feature, the package also owns canonical file and stream I/O.
+`prepare_serialization_to(destination)` and
+`prepare_deserialization_from(source)` retain endpoints; their consuming
+`execute()` methods perform the requested I/O once. Paths convert directly to
+endpoints. `serialization::reader` and `writer` adapt caller-owned streams.
+The format contains a compact metadata header followed by native binary payloads;
+there is no codec or byte-order setting.
+
+```rust
+# #[cfg(all(feature="tensor",feature="cpu",feature="serde"))] {
+use staged_math::{execution::ExecutionContext, initialization::constant, real,
+                  serialization, tensor::{Axis, Vector}};
+use std::io::Cursor;
+let execution_context = ExecutionContext::cpu()?;
+let velocity_definition = Vector::on_axis(
+    Axis::with_labels(["horizontal", "vertical"])?.with_name("component")?
+).with_initializer(constant(real!(1.5)))?;
+let velocity_state = velocity_definition.initialize(&execution_context)?;
+let mut saved_velocity = Vec::new();
+velocity_state.prepare_serialization_to(
+    serialization::writer(&mut saved_velocity)
+)?.execute()?;
+// File paths use the same grammar: prepare_serialization_to("velocity.staged").
+let velocity_source = Vector::prepare_deserialization_from(
+    serialization::reader(Cursor::new(saved_velocity))
+)?;
+// A declaration can receive the source directly; there is one initialization call.
+let restored_velocity = Vector::on_axis(velocity_state.component_axis().clone())
+    .declare()?.initialize_from(velocity_source, &execution_context)?;
+assert_eq!(restored_velocity.representation_name(), "f32");
+# }
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+Loading returns a deferred definition, or supplies one through `initialize_from`;
+metadata parsing precedes joint binding and numerical decoding. The saved native
+dtype remains a hard source requirement. A conflicting precision request errors;
+it does not cast the input. Numerical load plans support
+`with_conversion_to::<T>()` or `with_exact_conversion_to::<T>()` before execution.
+These configure a new owner's conversion, performed when it initializes; the
+saved source remains unchanged. A plan accepts one conversion target. Exact
+conversion preserves the mathematical value; unchanged-dtype persistence also
+preserves native signed-zero bits.
+`SerializationSource::with_maximum_bytes` bounds encoded input size, including
+metadata. Dropping a prepared operation leaves its endpoint untouched. File
+writes replace the destination after a complete write; a failed stream write can
+leave bytes in the caller's stream. Prepared operations are consumed by execution.
+
+The same preparation methods preserve Field topology, LinearMap coordinate-space
+roles, Basis generating vectors, CartesianLattice/CoordinateSpace descriptors and
+StateCheckpoint metadata. Basis independence is rechecked when it initializes;
+recomputable factors are not stored as executable backend objects. These methods
+retain the independent feature layers. Stable whole-model input files remain a
+separate refactor item. See [canonical encoding](CANONICAL-ENCODING.md).
+
+For low-level numerical envelopes and explicit source conversions:
+
 ```rust
 # #[cfg(all(feature="tensor",feature="cpu"))] {
 use staged_math::{input, execution::ExecutionContext,
-                  tensor::{Axis, Vector}, domain::Real};
+                  tensor::{Axis, Vector}};
 let context = ExecutionContext::cpu()?;
 let velocity = Vector::from_initializer(Axis::with_labels(["x","y"]).and_then(|declared_axis| declared_axis.with_name("component"))?,
     input::native_values(vec![-0_f32, 1.5]))?.initialize(&context)?;
@@ -591,8 +649,8 @@ assert_eq!(wider.representation_name(), "f64");
 `converted_*_definition::<T>` and `exactly_converted_*_definition::<T>` families
 request explicit launch-time conversion. Serde serializes `EncodedObject` and
 validated metadata descriptors; numerical bytes still decode at initialization.
-File paths, application schema migration and scientific checkpoints remain the
-application's responsibility. An encoded view restores an independent object,
+The application chooses locations, timing, model revisions and schema migration.
+An encoded view restores an independent object,
 not its unsaved parent alias. A saved array alone does not identify a retained program. Use the checkpoint
 contract below to restore the included owners and transition count; application
 callbacks and native advancing streams still require separate application state.

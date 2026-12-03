@@ -14,6 +14,8 @@ mod literal;
 mod magnitude;
 mod native;
 mod operations;
+#[cfg(feature = "serde")]
+mod persistence;
 mod policy;
 mod representation;
 mod rounding;

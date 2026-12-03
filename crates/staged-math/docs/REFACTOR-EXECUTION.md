@@ -79,6 +79,30 @@ mark this phase complete on compile-only checks or unmeasured cases.
 
 ## Phase 1 milestones
 
+- Deferred canonical file/stream I/O now retains endpoints without reads or
+  writes until execution. Scalar/container definitions can consume prepared
+  reads through `initialize_from`; loaded values keep their saved dtype unless
+  one explicit conversion is requested. Field topology, coordinate-map spaces,
+  basis generating vectors, structural descriptors and retained checkpoints have
+  role-specific adapters. Basis rank is revalidated at initialization. Known
+  nonfield basis/factorization requests now error during preparation before
+  source callbacks. The existing pinned Serde JSON implementation handles only
+  metadata; numerical payloads stay binary. It remains optional and adds no pool.
+  The source-verified [CPU gate](qualification/refactor-foundation/20261203T103652745994Z/report.json)
+  passed 342 tests across 77 commands. Its
+  [interrupted predecessor](qualification/refactor-foundation/20261203T102357960606Z/report.json)
+  stopped during symbol cleanup after 312 passing tests because accumulated debug
+  executables exhausted disk space. Removing 208 disposable debug executables
+  reclaimed 27.2 GiB; sources, frozen assets, dependency libraries and release
+  outputs remained. The continuation verified identical source hashes and
+  finished the remaining checks. The runner now removes completed debug test
+  executables and incrementals instead of accumulating stripped copies.
+  The [follow-up](qualification/handle-follow-up/20261203T104506041893Z/report.json)
+  passed 170 documentation executions, four scalar-only model cases, one
+  Workflow integration case, strict linting, CUDA compilation, boundaries and
+  frozen references. No GPU kernel or performance round ran. Stable whole-model
+  input schemas/files and the remaining phase-1 contracts are still pending.
+
 - Canonical numerical envelopes now have one version across Dense, Sparse and
   compact storage. Byte order is internal throughout scalar/container
   observations, ready owners and retained checkpoints; no public byte-order

@@ -6,6 +6,8 @@
 //! coefficient matrix uses distinct row/column argument names.
 mod basis;
 mod map;
+#[cfg(feature = "serde")]
+mod persistence;
 mod validation;
 pub use basis::{Basis, BasisState, PreparedBasis};
 pub use map::{LinearMap, LinearMapState, PreparedLinearMap};

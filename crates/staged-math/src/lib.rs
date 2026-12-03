@@ -25,6 +25,8 @@ pub mod input;
 mod object;
 #[cfg(feature = "deferred")]
 mod preparation;
+#[cfg(feature = "serde")]
+pub mod serialization;
 #[cfg(feature = "structures")]
 pub mod structure;
 #[cfg(feature = "tensor")]

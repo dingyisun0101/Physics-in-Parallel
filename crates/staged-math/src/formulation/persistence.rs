@@ -1,0 +1,65 @@
+//! Field topology is structural metadata; numerical values retain their common tensor owner.
+use super::{Field, FieldState};
+use crate::{
+    Result,
+    serialization::{
+        PreparedDeserialization, PreparedSerialization, Record, SerializationDestination,
+        SerializationSource,
+    },
+    structure::CartesianLattice,
+};
+fn restore(
+    record: Record,
+    convert: fn(&crate::input::EncodedObject) -> Result<crate::tensor::Tensor>,
+) -> Result<Field> {
+    let (topology, mut objects): (CartesianLattice, _) = record.into_described("field", 1)?;
+    Field::from_tensor(
+        topology,
+        &convert(&objects.pop().expect("checked field payload"))?,
+    )
+}
+impl Field {
+    /// Prepares loading topology and encoded values; initialization fills one authoritative tensor.
+    pub fn prepare_deserialization_from<'a>(
+        source: impl Into<SerializationSource<'a>>,
+    ) -> Result<PreparedDeserialization<'a, Self>> {
+        PreparedDeserialization::new(source, |record| {
+            restore(record, crate::input::EncodedObject::tensor_definition)
+        })
+    }
+}
+impl PreparedDeserialization<'_, Field> {
+    /// Converts a new field's values explicitly while preserving the complete lattice descriptor.
+    pub fn with_conversion_to<R: crate::scalar::Representation>(self) -> Result<Self> {
+        self.with_conversion::<R>(|record| {
+            restore(
+                record,
+                crate::input::EncodedObject::converted_tensor_definition::<R>,
+            )
+        })
+    }
+    /// Requires exact value round trips when the field initializes at the requested precision.
+    pub fn with_exact_conversion_to<R: crate::scalar::Representation>(self) -> Result<Self> {
+        self.with_conversion::<R>(|record| {
+            restore(
+                record,
+                crate::input::EncodedObject::exactly_converted_tensor_definition::<R>,
+            )
+        })
+    }
+}
+impl FieldState {
+    /// Prepares saving the field's topology and one coherent numerical payload.
+    pub fn prepare_serialization_to<'a>(
+        &'a self,
+        destination: impl Into<SerializationDestination<'a>>,
+    ) -> Result<PreparedSerialization<'a>> {
+        PreparedSerialization::new(destination, move || {
+            Record::described(
+                "field",
+                self.topology(),
+                vec![self.values().encoded_object()?],
+            )
+        })
+    }
+}

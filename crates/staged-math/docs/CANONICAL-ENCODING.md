@@ -33,7 +33,45 @@ dtype from the envelope and does not require a type annotation. Explicit
 `converted_*_definition` and `exactly_converted_*_definition` methods retain the
 existing deliberate conversion contract.
 
-This increment standardizes numerical envelopes and retained owner payloads.
-The accepted deferred file/stream preparation methods and stable whole-model
-input schemas are still being implemented; this document does not claim their
-completion. Generic Serde adapters remain available for application containers.
+The `serde` feature supplies deferred file/stream preparation. Ready scalar and
+container owners or observations use `prepare_serialization_to(destination)`;
+the corresponding definition type supplies `prepare_deserialization_from(source)`.
+Both return one-shot operations. Preparation performs no reads or writes; owned
+streams retain their ordinary Rust drop behavior. Saving observes values only at execution.
+Loading retains validated raw sources; the returned definition still initializes
+through compute. Prepared reads can also supply matching `initialize_from` calls.
+Numerical load plans accept one explicit `with_conversion_to::<T>()` or
+`with_exact_conversion_to::<T>()` request. This also supports foreign pointer-width
+sources through an explicit portable integer conversion. Conversion and exactness
+checks occur at numerical initialization. Exact conversion preserves the
+mathematical value; unchanged-dtype encoding retains the original native bits.
+Paths are owned by the prepared operation. `serialization::reader` and `writer`
+accept owned or borrowed `Read + Send` / `Write + Send` streams, respectively.
+`SerializationSource::with_maximum_bytes` caps complete encoded input bytes.
+
+Canonical files start with `STGMATH4`, an internal little-endian 64-bit header
+byte count, a compact UTF-8 JSON metadata header and the numerical payloads in
+header order. Serde JSON is the existing pinned internal metadata implementation;
+payloads remain native binary bytes. The header records schema version, object
+role, structural metadata and each payload's dtype, axes, bounds, support and byte
+count. Unknown fields, unsupported roles, mismatched payload counts, truncation,
+trailing bytes and requested byte-limit violations return contextual errors.
+There are no alternative writer formats to select.
+
+Supported role adapters cover Scalar, Tensor, Vector, Matrix, Field, LinearMap,
+Basis, CartesianLattice, CoordinateSpace and StateCheckpoint. Fields retain full
+lattice metadata; maps retain both coordinate spaces even when local coefficient
+axis names differ. Bases save generating vectors and revalidate independence at
+initialization. Structural descriptors carry no numerical payload. Checkpoints
+retain the program revision, completed transition count and canonical owners;
+the existing prepared program supplies equations and alias reconstruction.
+
+File destinations use a private same-directory temporary, preserve existing
+regular-file permissions and replace the destination after a complete flushed
+write. Failed publication removes the temporary and preserves the old destination.
+New files use private permissions on Unix. Stream writes retain their standard
+partial-write behavior on failure. Numerical source owners remain unchanged.
+
+Stable whole-model input schemas and files remain in progress. Generic Serde
+adapters remain available for application containers; executable closures and
+native advancing stream state are outside the canonical numerical snapshot.
