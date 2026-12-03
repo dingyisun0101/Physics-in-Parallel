@@ -45,6 +45,11 @@ pub(crate) struct CapturedObject {
     sources: Arc<[(CapturedObject, CapturedObject)]>,
 }
 impl CapturedObject {
+    /// Schema registration can reject initialized expressions without binding or filling them.
+    #[cfg(feature = "serde")]
+    pub(crate) fn is_uninitialized_input(&self) -> bool {
+        self.recipe.is_input()
+    }
     /// Borrows the declared mathematical signature without exposing its private recipe.
     pub(crate) fn axes(&self) -> &[crate::domain::Axis] {
         self.recipe.axes()
@@ -69,12 +74,7 @@ impl CapturedObject {
                 "initialize_from requires an uninitialized declaration; an existing initializer cannot be overridden",
             ));
         }
-        if self.recipe.axes() != source.recipe.axes() {
-            return Err(Error::new(
-                ErrorKind::Indices,
-                "input source changed the declaration's mathematical arguments",
-            ));
-        }
+        crate::domain::compatible_axes(self.recipe.axes(), source.recipe.axes())?;
         let mut bindings = self.sources.to_vec();
         let mut declaration = self.clone();
         declaration.sources = Arc::from([]);

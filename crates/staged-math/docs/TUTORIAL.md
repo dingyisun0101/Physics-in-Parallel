@@ -1129,8 +1129,13 @@ the mathematical role accepted by an object's initializer recipes.
 The [model initialization lesson](MODEL-INITIALIZATION.md) gives a complete
 executable example and the missing-source, alias, failure and independence rules.
 Its in-memory batch contract uses no tensor or GPU dependency when only scalars
-are needed. Stable input schemas and canonical whole-batch files remain pending
-in this refactor.
+are needed. With `serde`, `ModelInputSchema` registers stable semantic keys and
+`capture_from` creates an immutable `ModelInputBatch`. Canonical batches load
+through `prepare_model_inputs_from(source)` into the same model startup call;
+the model's Rust input-structure type is inferred. A loaded batch's `into_source`
+avoids repeated I/O. `ModelInputSource` adapts ordinary input structures
+statically. Per-input conversion requests remain explicit, and schema keys are
+separate from optional human names. The lesson demonstrates the complete path.
 
 ## 17. Reference and verification
 

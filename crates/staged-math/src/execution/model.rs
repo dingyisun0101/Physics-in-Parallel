@@ -1,6 +1,6 @@
 //! A model's complete input structure is the ordinary unit of late initialization.
 use super::{
-    ExecutionContext, Initializers, PreparedStatefulObjectCollection,
+    ExecutionContext, Initializers, ModelInputSource, PreparedStatefulObjectCollection,
     StatefulObjectCollectionState, UpdatePlan,
 };
 use crate::Result;
@@ -22,14 +22,26 @@ pub trait MathematicalModel {
     /// Compose definitions or retain source data here; do not initialize numerical owners.
     fn initializers_from(&self, inputs: Self::Inputs) -> Result<Initializers>;
 
+    /// Registers stable input identities for canonical batches; ordinary in-memory startup needs no schema.
+    #[cfg(feature = "serde")]
+    fn input_schema(&self) -> Result<super::ModelInputSchema> {
+        Err(crate::Error::new(
+            crate::ErrorKind::Unsupported,
+            "this model has no canonical input schema; register its input declarations through input_schema",
+        ))
+    }
+
     /// Validates all sources, aliases and future updates together without filling numbers.
     fn prepare_from(
         &self,
-        inputs: Self::Inputs,
+        inputs: impl ModelInputSource<Self::Inputs>,
         context: &ExecutionContext,
-    ) -> Result<PreparedStatefulObjectCollection> {
+    ) -> Result<PreparedStatefulObjectCollection>
+    where
+        Self: Sized,
+    {
         self.computation()
-            .prepare_from(self.initializers_from(inputs)?, context)
+            .prepare_from(inputs.initializers_for(self)?, context)
     }
 
     /// Materializes one independent run only after all required inputs bind successfully.
@@ -37,9 +49,12 @@ pub trait MathematicalModel {
     /// or filesystem effects are outside this numerical-state guarantee.
     fn initialize_from(
         &self,
-        inputs: Self::Inputs,
+        inputs: impl ModelInputSource<Self::Inputs>,
         context: &ExecutionContext,
-    ) -> Result<StatefulObjectCollectionState> {
+    ) -> Result<StatefulObjectCollectionState>
+    where
+        Self: Sized,
+    {
         self.prepare_from(inputs, context)?.initialize()
     }
 }

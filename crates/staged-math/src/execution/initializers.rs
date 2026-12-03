@@ -27,6 +27,22 @@ pub struct Initializers {
     identities: HashSet<usize>,
 }
 impl Initializers {
+    /// Schema adapters use the same duplicate-source and declaration checks as ordinary recipes.
+    #[cfg(feature = "serde")]
+    pub(super) fn with_captured_source(
+        mut self,
+        declaration: CapturedObject,
+        values: CapturedObject,
+    ) -> Result<Self> {
+        if !self.identities.insert(declaration.identity.key) {
+            return Err(Error::new(
+                ErrorKind::Domain,
+                "an input declaration or one of its aliases has more than one initialization source",
+            ));
+        }
+        self.roots.push(declaration.with_source(values)?);
+        Ok(self)
+    }
     /// Starts an empty per-launch source set without selecting any representation.
     pub fn new() -> Self {
         Self::default()

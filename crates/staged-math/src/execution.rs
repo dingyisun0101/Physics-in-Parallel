@@ -5,7 +5,10 @@
 mod checkpoint;
 mod error;
 mod initializers;
+#[cfg(feature = "serde")]
+mod input_schema;
 mod model;
+mod model_source;
 pub(crate) mod object;
 mod objects;
 #[cfg(feature = "serde")]
@@ -16,7 +19,15 @@ mod state;
 mod updates;
 pub use crate::preparation::{BindingReport, ObjectBinding};
 pub use initializers::{InitializableObject, Initializers};
+#[cfg(feature = "serde")]
+pub(crate) use input_schema::{InputDescriptor, InputSchemaObject};
+#[cfg(feature = "serde")]
+pub use input_schema::{
+    ModelInputBatch, ModelInputObject, ModelInputSchema, PreparedModelInputSource,
+    prepare_model_inputs_from,
+};
 pub use model::MathematicalModel;
+pub use model_source::ModelInputSource;
 pub use object::MathematicalObject;
 pub use objects::{ObjectCollection, ObjectCollectionState, PreparedObjectCollection};
 pub(crate) use single_update::prepare_single_update;

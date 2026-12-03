@@ -31,7 +31,7 @@ build artifacts periodically while retaining source and measurement receipts.
 - [x] Optional names, mathematical indices and uniform axis selectors.
 - [x] Non-generic mathematical handles with checked domain inference.
 - [x] Consistent base object builders and named initializer parameters.
-- [ ] Uninitialized declarations, late sources and model batch initialization.
+- [x] Uninitialized declarations, late sources and model batch initialization.
 - [x] Direct update/program lifecycle with automatic dependency capture.
 - [ ] Canonical persistence without public byte-order choices.
 - [ ] Shared deferred factor/basis identity and general LinearMap naming.
@@ -78,6 +78,25 @@ a materially inefficient individual operation. Do not claim universal parity or
 mark this phase complete on compile-only checks or unmeasured cases.
 
 ## Phase 1 milestones
+
+- Stable whole-model input schemas now bind canonical batches by model revision
+  and semantic field keys. Model authors register Scalar, Tensor, Vector, Matrix
+  and Field declarations once; callers load the complete batch with one
+  `model.initialize_from(prepare_model_inputs_from(source)?, context)` call.
+  Raw batches remain reusable across independent runs, with an optional explicit
+  conversion for each named input. Optional display names do not affect binding;
+  ordered indices, roles and Field boundary conditions remain checked. Expression
+  initializers create independent values while preserving the declaration's
+  requested axes. The [CPU gate](qualification/refactor-foundation/20261203T111423933491Z/report.json)
+  passed 349 tests across 78 serial commands. The
+  [follow-up](qualification/handle-follow-up/20261203T111845754057Z/report.json)
+  passed 170 documentation executions, four scalar-only model cases and one
+  Workflow integration case, plus strict linting, independent layers, CUDA
+  compilation and unchanged frozen references. Strict public documentation and
+  the API inventory passed (208 exports, 4,361 own signatures). Completed resource
+  records verify the 30% ceiling. No GPU execution or performance round ran.
+  The permanent qualification runner now hashes and removes completed debug test
+  executables, keeping sources, dependency libraries, release outputs and evidence.
 
 - Deferred canonical file/stream I/O now retains endpoints without reads or
   writes until execution. Scalar/container definitions can consume prepared

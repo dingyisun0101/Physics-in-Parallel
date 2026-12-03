@@ -5,6 +5,12 @@ and records its dependencies. `prepare` selects representations, storage and
 execution resources. `initialize` fills a new independent owner. Reusing a
 prepared definition creates another owner; it does not share mutable values.
 
+Tensor, Vector and Matrix expressions are also initializer recipes, owned or
+borrowed. They retain the requested argument names and define independent values;
+changing the initialized destination cannot mutate the source expression's owner.
+Use explicit view constructors when shared numerical identity is intended.
+Late declarations accept the same recipes through `initialize_from`.
+
 Use built-in mathematical recipes when precision should remain unresolved:
 
 | Recipe | Meaning and admissible signature |

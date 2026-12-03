@@ -72,6 +72,10 @@ write. Failed publication removes the temporary and preserves the old destinatio
 New files use private permissions on Unix. Stream writes retain their standard
 partial-write behavior on failure. Numerical source owners remain unchanged.
 
-Stable whole-model input schemas and files remain in progress. Generic Serde
+`ModelInputSchema` also supplies stable whole-model input files. A captured
+`ModelInputBatch` stores semantic field keys, role/structural descriptors and
+canonical numerical sources under a schema revision. `prepare_model_inputs_from`
+loads it through the ordinary model `initialize_from` call. Field association
+uses semantic keys, never allocation addresses or matching shapes. Generic Serde
 adapters remain available for application containers; executable closures and
 native advancing stream state are outside the canonical numerical snapshot.

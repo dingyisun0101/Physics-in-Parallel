@@ -63,3 +63,48 @@ impl FieldState {
         })
     }
 }
+
+impl crate::execution::InputSchemaObject for Field {
+    fn input_descriptor(&self) -> Result<crate::execution::InputDescriptor> {
+        Ok(crate::execution::InputDescriptor {
+            role: "field".into(),
+            metadata: serde_json::to_value(self.topology()).map_err(|error| {
+                crate::Error::new(
+                    crate::ErrorKind::Domain,
+                    format!("describe model field topology: {error}"),
+                )
+            })?,
+        })
+    }
+    fn encode_input(
+        observation: crate::tensor::TensorObservation,
+    ) -> Result<crate::input::EncodedObject> {
+        observation.encoded_object()
+    }
+    fn validate_input_descriptor(
+        &self,
+        descriptor: &crate::execution::InputDescriptor,
+    ) -> Result<()> {
+        if descriptor.role != "field" {
+            return Err(crate::Error::new(
+                crate::ErrorKind::Domain,
+                "model field source has a different mathematical role",
+            ));
+        }
+        let topology: CartesianLattice = serde_json::from_value(descriptor.metadata.clone())
+            .map_err(|error| {
+                crate::Error::new(
+                    crate::ErrorKind::Domain,
+                    format!("model field topology metadata is invalid: {error}"),
+                )
+            })?;
+        crate::domain::compatible_axes(self.topology().axes(), topology.axes())?;
+        if self.topology().periodic_axes() != topology.periodic_axes() {
+            return Err(crate::Error::new(
+                crate::ErrorKind::Indices,
+                "model field input has different lattice periodicity",
+            ));
+        }
+        Ok(())
+    }
+}

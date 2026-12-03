@@ -10,6 +10,8 @@ structure with those declarations. Ordinary startup is one call:
 use staged_math::{Result, ThisObject, WriteResultTo, input,
     initialization::Initializer, scalar::Scalar,
     execution::{ExecutionContext, Initializers, MathematicalModel, UpdatePlan}};
+# #[cfg(feature="serde")]
+use staged_math::execution::{ModelInputSchema, prepare_model_inputs_from};
 
 struct Accumulation {
     total: Scalar,
@@ -36,6 +38,13 @@ impl MathematicalModel for Accumulation {
             .with_initializer(&self.total, inputs.total)?
             .with_initializer(&self.increment, inputs.increment)
     }
+    // Semantic keys are registered once, independently of optional display labels.
+    # #[cfg(feature="serde")]
+    fn input_schema(&self) -> Result<ModelInputSchema> {
+        ModelInputSchema::new("accumulation-inputs:v1")?
+            .with_input("total", &self.total)?
+            .with_input("increment", &self.increment)
+    }
 }
 
 let model = Accumulation::declare()?;
@@ -46,8 +55,23 @@ let initial_values = InitialValues {
     increment: input::native_value(0.5_f64),
 };
 let mut run = model.initialize_from(initial_values, &context)?;
+# #[cfg(feature="serde")]
+let saved_inputs = model.input_schema()?.capture_from(&run)?;
 run.execute()?;
 assert_eq!(run.observe(&model.total)?.native_value::<f64>()?, 2.5);
+# #[cfg(feature="serde")] {
+use staged_math::serialization;
+use std::io::Cursor;
+let mut encoded_inputs = Vec::new();
+saved_inputs.prepare_serialization_to(serialization::writer(&mut encoded_inputs))?.execute()?;
+let reconstructed_model = Accumulation::declare()?;
+let input_source = prepare_model_inputs_from(
+    serialization::reader(Cursor::new(encoded_inputs))
+)?;
+let mut independent_run = reconstructed_model.initialize_from(input_source, &context)?;
+independent_run.execute()?;
+assert_eq!(independent_run.observe(&reconstructed_model.total)?.native_value::<f64>()?, 2.5);
+# }
 # }
 # Ok::<(), staged_math::Error>(())
 ```
@@ -82,5 +106,42 @@ declarations remain unchanged, so another task can supply a fresh source set.
 `initialize_from`. These calls retain the supplied inputs alongside requested
 outputs. Labels remain optional, and meaningful mathematical labels are encouraged.
 
-This checkpoint supports in-memory source batches. Stable input schemas and
-canonical whole-batch persistence remain pending in the accepted refactor.
+`ModelInputSource<Inputs>` supplies the same startup method for ordinary Rust
+input structures and canonical batches. The ordinary adapter remains unchanged.
+It is statically selected before numerical execution and adds no per-entry type
+wrapper. Generic startup methods require a sized model; describing methods remain
+available through a model trait object.
+
+With `serde`, register a `ModelInputSchema` through `input_schema` when canonical
+input persistence is needed. A schema revision and semantic field keys establish
+portable associations; allocation addresses and matching shapes never identify
+fields. These keys are structural identities, like Rust structure field names,
+independent of optional human labels and mathematical axis names. Change the
+schema revision when field meaning changes. `input_keys` and `revision` inspect
+the contract. Unknown/missing keys, repeated aliases, initialized expressions,
+wrong roles, incompatible ordered indices and Field periodicity are errors.
+Optional axis names can differ without changing positional mathematical agreement.
+
+`capture_from` snapshots current registered values as a `ModelInputBatch` for a
+future launch. Capture before transitions when the original initial values are
+needed. A batch preserves every input's own dtype and raw bytes; executable
+initializers are not serialized. Its canonical preparation methods read/write
+the complete batch. `prepare_model_inputs_from(path)` retains one endpoint for
+`model.initialize_from(source, context)`; metadata loading and complete schema
+validation precede numerical filling. The Rust input-structure type is inferred
+by the model call. A previously read batch can use `into_source()` for another
+launch without repeating I/O. Cloned raw batches initialize independent owners.
+
+An explicit `with_conversion_for::<T>("field")` or
+`with_exact_conversion_for::<T>("field")` on the prepared model source applies
+only to that semantic input. Choose a conversion target once per input; other
+domains and widths remain independent. All connected requirements still agree
+before filling, so converting only one member of an equality group can error.
+Exact conversion errors occur at initialization when values are checked.
+
+The schema's `initializers_from(&batch)` is an advanced adapter for callers
+composing collections directly. `ModelInputBatch::prepare_deserialization_from`
+returns a separately executable raw-batch read when inspection or reuse is needed.
+The ordinary model source path requires one initialization call. Shape-defining
+metadata must still be available during preparation; symbolic extents remain a
+separate proposed capability.

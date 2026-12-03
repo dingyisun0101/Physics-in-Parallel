@@ -20,6 +20,17 @@ macro_rules! role {
                 PreparedDeserialization::new(source, |record| record.into_single($name)?.$restore())
             }
         }
+        impl crate::execution::InputSchemaObject for $object {
+            fn input_descriptor(&self) -> Result<crate::execution::InputDescriptor> {
+                Ok(crate::execution::InputDescriptor {
+                    role: $name.into(),
+                    metadata: serde_json::Value::Null,
+                })
+            }
+            fn encode_input(observation: $observation) -> Result<crate::input::EncodedObject> {
+                observation.encoded_object()
+            }
+        }
         impl PreparedDeserialization<'_, $object> {
             /// Describes explicit launch-time conversion, preserving mathematical indices and storage.
             pub fn with_conversion_to<R: crate::scalar::Representation>(self) -> Result<Self> {

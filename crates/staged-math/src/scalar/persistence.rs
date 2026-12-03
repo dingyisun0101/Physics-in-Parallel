@@ -46,3 +46,15 @@ macro_rules! save {
     )*};
 }
 save!(ScalarState, ScalarObservation);
+
+impl crate::execution::InputSchemaObject for Scalar {
+    fn input_descriptor(&self) -> Result<crate::execution::InputDescriptor> {
+        Ok(crate::execution::InputDescriptor {
+            role: "scalar".into(),
+            metadata: serde_json::Value::Null,
+        })
+    }
+    fn encode_input(observation: ScalarObservation) -> Result<crate::input::EncodedObject> {
+        observation.encoded_object()
+    }
+}
