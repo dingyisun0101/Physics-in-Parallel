@@ -4,7 +4,8 @@ mod frontend;
 mod mapping;
 mod metric_destinations;
 pub(crate) use frontend::{
-    binary_method, consuming_unary, definition_copies, ready_unary_method, unary_method,
+    assignments, binary_method, consuming_unary, definition_copies, ready_unary_method,
+    unary_method,
 };
 pub(crate) use mapping::host_mappings;
 pub(crate) use metric_destinations::{metric_owned, metric_supplied};

@@ -103,11 +103,7 @@ impl<D: NumericDomain> ResultWriter<&Vector<D>, &mut Matrix<D>> {
             source: self.source,
             destination: NewObject,
         }
-        .exterior_product(
-            right,
-            self.destination.row_axis().name(),
-            self.destination.column_axis().name(),
-        )?;
+        .exterior_product(right)?;
         MatrixUpdate::from_assignment(self.destination, result)
     }
 }
@@ -118,11 +114,7 @@ impl<D: NumericDomain> ResultWriter<&VectorState<D>, &mut MatrixState<D>> {
             source: self.source,
             destination: NewObject,
         }
-        .exterior_product(
-            right,
-            self.destination.row_axis().name(),
-            self.destination.column_axis().name(),
-        )?;
+        .exterior_product(right)?;
         self.destination.assign_result(&result)
     }
 }
@@ -131,14 +123,12 @@ impl<D: NumericDomain> ResultWriter<Vector<D>, NewObject> {
     pub fn exterior_product(
         self,
         right: &Vector<D>,
-        row_name: &str,
-        column_name: &str,
     ) -> std::result::Result<Matrix<D>, Box<crate::OperationFailure<Vector<D>>>> {
         ResultWriter {
             source: &self.source,
             destination: NewObject,
         }
-        .exterior_product(right, row_name, column_name)
+        .exterior_product(right)
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
@@ -147,14 +137,12 @@ impl<D: NumericDomain> ResultWriter<VectorState<D>, NewObject> {
     pub fn exterior_product(
         self,
         right: &VectorState<D>,
-        row_name: &str,
-        column_name: &str,
     ) -> std::result::Result<MatrixState<D>, Box<crate::OperationFailure<VectorState<D>>>> {
         ResultWriter {
             source: &self.source,
             destination: NewObject,
         }
-        .exterior_product(right, row_name, column_name)
+        .exterior_product(right)
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }

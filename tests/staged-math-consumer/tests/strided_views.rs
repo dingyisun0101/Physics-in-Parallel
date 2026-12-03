@@ -13,8 +13,12 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
     let context = ExecutionContext::cpu().unwrap();
     let source = Tensor::from_initializer(
         [
-            Axis::with_integer_indices("row", -2..=2).unwrap(),
-            Axis::with_length("column", 4).unwrap(),
+            Axis::with_integer_indices(-2..=2)
+                .and_then(|declared_axis| declared_axis.with_name("row"))
+                .unwrap(),
+            Axis::with_length(4)
+                .and_then(|declared_axis| declared_axis.with_name("column"))
+                .unwrap(),
         ],
         input::native_values((0..20).map(|entry| entry as f32).collect()),
     )
@@ -96,7 +100,9 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
 fn interleaved_mutable_selections_are_exactly_disjoint_and_writes_follow_declared_order() {
     let context = ExecutionContext::cpu().unwrap();
     let source = Tensor::<Real>::from_initializer(
-        [Axis::with_length("site", 8).unwrap()],
+        [Axis::with_length(8)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         initialization::zeros(),
     )
     .unwrap();
@@ -156,7 +162,9 @@ fn interleaved_mutable_selections_are_exactly_disjoint_and_writes_follow_declare
 fn retained_progressions_enforce_actual_membership_and_permanent_alias_bounds() {
     let context = ExecutionContext::cpu().unwrap();
     let source = Tensor::<Integer>::from_initializer(
-        [Axis::with_length("site", 8).unwrap()],
+        [Axis::with_length(8)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         initialization::zeros(),
     )
     .unwrap()
@@ -191,7 +199,7 @@ fn retained_progressions_enforce_actual_membership_and_permanent_alias_bounds() 
         .include(&source)
         .include(&odd)
         .include(&even)
-        .with_transition(UpdatePlan::ordered().include(update))
+        .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
     let mut state = prepared.initialize().unwrap();
@@ -217,7 +225,7 @@ fn retained_progressions_enforce_actual_membership_and_permanent_alias_bounds() 
     assert_eq!(
         ObjectCollection::new()
             .include(&odd)
-            .with_transition(UpdatePlan::ordered().include(update))
+            .with_transition(UpdatePlan::ordered((update,)))
             .prepare(&context)
             .err()
             .unwrap()
@@ -228,8 +236,16 @@ fn retained_progressions_enforce_actual_membership_and_permanent_alias_bounds() 
 
 #[test]
 fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
-    assert!(Axis::with_index_progression("site", 0, 0, 1).is_err());
-    assert!(Axis::with_index_progression("site", i128::MAX, 1, 2).is_err());
+    assert!(
+        Axis::with_index_progression(0, 0, 1)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .is_err()
+    );
+    assert!(
+        Axis::with_index_progression(i128::MAX, 1, 2)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .is_err()
+    );
     assert!(
         Selection::new()
             .select_progression("site", 1, 0, 3)
@@ -237,7 +253,9 @@ fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
     );
     let context = ExecutionContext::cpu().unwrap();
     let source = Tensor::<Integer>::from_initializer(
-        [Axis::with_index_progression("site", i128::MIN, i128::MAX, 3).unwrap()],
+        [Axis::with_index_progression(i128::MIN, i128::MAX, 3)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         initialization::generated_native(|indices| {
             let Index::Integer(site) = indices[0] else {
                 unreachable!()
@@ -259,7 +277,9 @@ fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
         &[i128::MAX - 1]
     );
     let gaps = Tensor::<Real>::from_initializer(
-        [Axis::with_index_progression("site", 1, 2, 4).unwrap()],
+        [Axis::with_index_progression(1, 2, 4)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         initialization::zeros(),
     )
     .unwrap();
@@ -284,7 +304,9 @@ fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
             .is_err()
     );
     let exceptional = Tensor::from_initializer(
-        [Axis::with_length("site", 4).unwrap()],
+        [Axis::with_length(4)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         input::native_values(vec![0_f32, f32::MAX, 0., f32::MAX]),
     )
     .unwrap();
@@ -310,7 +332,9 @@ fn progression_encoding_preserves_direction_full_width_steps_and_current_values(
     use staged_math::input::{ByteOrder, EncodedObject};
     let context = ExecutionContext::cpu().unwrap();
     let source = Tensor::from_initializer(
-        [Axis::with_index_progression("site", i128::MIN, i128::MAX, 3).unwrap()],
+        [Axis::with_index_progression(i128::MIN, i128::MAX, 3)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         input::native_values(vec![1_i16, 2, 3]),
     )
     .unwrap()

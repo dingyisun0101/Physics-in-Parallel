@@ -1,7 +1,4 @@
-use super::{
-    instruction::{Instruction, InstructionKind},
-    resolve::DomainKind,
-};
+use super::instruction::{Instruction, InstructionKind};
 use crate::{
     Error, ErrorKind, Result,
     domain::{Domain, validate_axes},
@@ -10,7 +7,7 @@ use crate::{
 };
 use std::{
     any::Any,
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     sync::{Arc, Weak},
 };
 
@@ -44,6 +41,8 @@ pub(crate) struct CapturedObject {
     recipe: Arc<dyn RootRecipe>,
     /// Independent weak identity token survives when recipes are dropped.
     pub(crate) identity: ObjectIdentity,
+    /// Per-launch bindings preserve the shared declaration without mutating it.
+    sources: Arc<[(CapturedObject, CapturedObject)]>,
 }
 impl CapturedObject {
     /// Captures metadata and graph identity, never numerical state.
@@ -51,7 +50,52 @@ impl CapturedObject {
         Self {
             identity: ObjectIdentity::new(&object),
             recipe: Arc::new(object),
+            sources: Arc::from([]),
         }
+    }
+    /// Retains the actual allocation owner when an update targets a regular alias.
+    pub(crate) fn owner(&self) -> Self {
+        self.recipe.owner()
+    }
+    /// Binds an explicit input to a mathematical source, retaining the original identity.
+    pub(crate) fn with_source(mut self, source: Self) -> Result<Self> {
+        if !self.recipe.is_input() {
+            return Err(Error::new(
+                ErrorKind::Domain,
+                "initialize_from requires an uninitialized declaration; an existing initializer cannot be overridden",
+            ));
+        }
+        if self.recipe.axes() != source.recipe.axes() {
+            return Err(Error::new(
+                ErrorKind::Indices,
+                "input source changed the declaration's mathematical arguments",
+            ));
+        }
+        let mut bindings = self.sources.to_vec();
+        let mut declaration = self.clone();
+        declaration.sources = Arc::from([]);
+        bindings.push((declaration, source));
+        self.sources = bindings.into();
+        Ok(self)
+    }
+    /// Install all source bindings before visiting any dependency or alias.
+    pub(super) fn install_sources(&self, collector: &mut Collector) -> Result<()> {
+        for (declaration, source) in self.sources.iter() {
+            if let Some(previous) = collector.sources.get(&declaration.identity.key) {
+                if previous.identity.key != source.identity.key {
+                    return Err(Error::new(
+                        ErrorKind::Domain,
+                        "aliases of an input have conflicting initialization sources",
+                    ));
+                }
+            } else {
+                collector
+                    .sources
+                    .insert(declaration.identity.key, source.clone());
+                source.install_sources(collector)?;
+            }
+        }
+        Ok(())
     }
     pub(super) fn gather(&self, collector: &mut Collector) -> Result<usize> {
         self.recipe.gather(collector)
@@ -59,10 +103,30 @@ impl CapturedObject {
 }
 trait RootRecipe: Send + Sync {
     fn gather(&self, collector: &mut Collector) -> Result<usize>;
+    fn axes(&self) -> &[crate::domain::Axis];
+    fn is_input(&self) -> bool;
+    fn owner(&self) -> CapturedObject;
 }
 impl<D: Domain> RootRecipe for ObjectDefinition<D> {
     fn gather(&self, collector: &mut Collector) -> Result<usize> {
         collector.gather(self)
+    }
+    fn axes(&self) -> &[crate::domain::Axis] {
+        self.axes()
+    }
+    fn is_input(&self) -> bool {
+        matches!(self.node.expression, ObjectExpression::Input)
+    }
+    fn owner(&self) -> CapturedObject {
+        match &self.node.expression {
+            #[cfg(feature = "tensor")]
+            ObjectExpression::View(source, _) => CapturedObject::new(source.clone()).owner(),
+            #[cfg(feature = "tensor")]
+            ObjectExpression::Primitive(node) if node.operation.permutation_alias().is_some() => {
+                node.inputs[0].owner()
+            }
+            _ => CapturedObject::new(self.clone()),
+        }
     }
 }
 
@@ -71,11 +135,17 @@ impl<D: Domain> RootRecipe for ObjectDefinition<D> {
 pub(super) struct Collector {
     pub(super) instructions: Vec<Instruction>,
     pub(super) seen: HashMap<usize, usize>,
+    sources: HashMap<usize, CapturedObject>,
+    resolving_sources: HashSet<usize>,
 }
 impl Collector {
     pub(super) fn gather<D: Domain>(&mut self, object: &ObjectDefinition<D>) -> Result<usize> {
         if let Some(&index) = self.seen.get(&object.key()) {
             let instruction = &mut self.instructions[index];
+            instruction.domains = instruction
+                .domains
+                .intersection(object.domains)?
+                .intersection(object.node.domain.admissible())?;
             require(&mut instruction.required, object.representation)?;
             require_storage(&mut instruction.required_storage, object.storage)?;
             if let Some(bounds) = object.integer_bounds {
@@ -95,26 +165,50 @@ impl Collector {
             return Ok(index);
         }
         validate_axes(object.axes())?;
-        let kind = match &object.node.expression {
-            ObjectExpression::Literal(token) => InstructionKind::Constant(Arc::clone(token)),
-            ObjectExpression::Native(values) => InstructionKind::Native(values.clone()),
-            ObjectExpression::Primitive(node) => InstructionKind::Primitive(
-                Arc::clone(&node.operation),
-                node.inputs
-                    .iter()
-                    .map(|input| input.gather(self))
-                    .collect::<Result<_>>()?,
-            ),
-            ObjectExpression::Broadcast(scalar) => InstructionKind::Broadcast(self.gather(scalar)?),
-            ObjectExpression::Addition(left, right) => {
-                InstructionKind::Addition(self.gather(left)?, self.gather(right)?)
+        let kind = if let Some(source) = self.sources.get(&object.key()).cloned() {
+            if !self.resolving_sources.insert(object.key()) {
+                return Err(Error::new(
+                    ErrorKind::Domain,
+                    "initialization sources contain a dependency cycle",
+                ));
             }
-            #[cfg(feature = "tensor")]
-            ObjectExpression::View(source, selection) => {
-                InstructionKind::View(self.gather(source)?, selection.clone())
+            let source_index = source.gather(self)?;
+            self.resolving_sources.remove(&object.key());
+            // Each declaration owns its values, even when initialization recipes are shared.
+            InstructionKind::Primitive(Arc::new(super::CopyPrimitive), vec![source_index])
+        } else {
+            match &object.node.expression {
+                ObjectExpression::Input => {
+                    return Err(Error::new(
+                        ErrorKind::Domain,
+                        format!(
+                            "missing initialization source for declared input with arguments {:?}",
+                            object.axes()
+                        ),
+                    ));
+                }
+                ObjectExpression::Literal(token) => InstructionKind::Constant(Arc::clone(token)),
+                ObjectExpression::Native(values) => InstructionKind::Native(values.clone()),
+                ObjectExpression::Primitive(node) => InstructionKind::Primitive(
+                    Arc::clone(&node.operation),
+                    node.inputs
+                        .iter()
+                        .map(|input| input.gather(self))
+                        .collect::<Result<_>>()?,
+                ),
+                ObjectExpression::Broadcast(scalar) => {
+                    InstructionKind::Broadcast(self.gather(scalar)?)
+                }
+                ObjectExpression::Addition(left, right) => {
+                    InstructionKind::Addition(self.gather(left)?, self.gather(right)?)
+                }
+                #[cfg(feature = "tensor")]
+                ObjectExpression::View(source, selection) => {
+                    InstructionKind::View(self.gather(source)?, selection.clone())
+                }
+                #[cfg(feature = "tensor")]
+                ObjectExpression::Sum(source) => InstructionKind::Sum(self.gather(source)?),
             }
-            #[cfg(feature = "tensor")]
-            ObjectExpression::Sum(source) => InstructionKind::Sum(self.gather(source)?),
         };
         let mut required = object.representation;
         if let InstructionKind::Native(values) = &kind {
@@ -123,7 +217,10 @@ impl Collector {
         let index = self.instructions.len();
         self.instructions.push(Instruction {
             object: index,
-            domain: DomainKind::of::<D>()?,
+            domain: object.node.domain,
+            domains: object
+                .domains
+                .intersection(object.node.domain.admissible())?,
             required,
             required_storage: object.storage,
             storage: crate::object::Storage::Dense,
@@ -177,6 +274,9 @@ pub(super) fn require_storage(
 /// Only explicitly requested bounds are checked at ready-object lookup.
 #[derive(Clone, Copy)]
 pub(crate) struct ObjectRequirements {
+    /// Mathematical facts and operation constraints remain valid at ready lookup.
+    pub(crate) domain: crate::domain::DomainKind,
+    pub(crate) domains: crate::domain::DomainSet,
     /// A lookup request cannot rebind a live object.
     pub(crate) representation: Option<&'static str>,
     /// Live-object lookup cannot change its resident format.
@@ -188,6 +288,8 @@ impl ObjectRequirements {
     /// Reads an object's requirements without cloning numerical data.
     pub(crate) fn of<D: Domain>(object: &ObjectDefinition<D>) -> Self {
         Self {
+            domain: object.node.domain,
+            domains: object.domains,
             representation: object.representation,
             storage: object.storage,
             integer_bounds: object.integer_bounds,

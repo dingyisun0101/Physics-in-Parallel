@@ -1,0 +1,164 @@
+{
+  "scope": "Additional Workflow integration after the immutable foundation checkpoint; no performance claim",
+  "source": "tests/staged-consumer/src/workflow/math.rs",
+  "source_sha256": "abaa6e3a51789938636b64f1854accd6243aa55583250f99b8cff36aa572d3e7",
+  "checks": [
+    {
+      "name": "math-workflow-clippy",
+      "exit_code": 0,
+      "limits": {
+        "policy": "one active task job; verified physical CPU/RAM ceiling; record actual mixed placement",
+        "resource_fraction": 0.3,
+        "command": [
+          "env",
+          "CARGO_HOME=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-cargo-home",
+          "CARGO_TARGET_DIR=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build",
+          "cargo",
+          "+1.97.0",
+          "clippy",
+          "-p",
+          "staged-consumer",
+          "--features",
+          "math-workflow",
+          "--all-targets",
+          "--offline",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "visible_cpu_count": 32,
+        "physical_memory_bytes": 32881115136,
+        "allowed_cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "cpu_equivalents": 9,
+        "memory_limit_bytes": 8589934592,
+        "verified": {
+          "cpu.max": [
+            900000,
+            100000
+          ],
+          "memory.max": 8589934592,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261203T053943876372Z.scope"
+        },
+        "exit_code": 0,
+        "usage": {
+          "cpu.stat": "usage_usec 3459517\nuser_usec 3068232\nsystem_usec 391284\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 40\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "memory.peak": "524668928",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+        }
+      }
+    },
+    {
+      "name": "mathematical_definitions_run_in_workflow_with_fixed_precision_and_no_host_state_mirror",
+      "exit_code": 0,
+      "passed": 1,
+      "seconds": 78.08,
+      "limits": {
+        "policy": "one active task job; verified physical CPU/RAM ceiling; record actual mixed placement",
+        "resource_fraction": 0.3,
+        "command": [
+          "env",
+          "CARGO_HOME=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-cargo-home",
+          "CARGO_TARGET_DIR=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build",
+          "cargo",
+          "+1.97.0",
+          "test",
+          "-p",
+          "staged-consumer",
+          "--features",
+          "math-workflow",
+          "--test",
+          "workflow",
+          "mathematical_definitions_run_in_workflow_with_fixed_precision_and_no_host_state_mirror",
+          "--offline",
+          "--",
+          "--exact"
+        ],
+        "visible_cpu_count": 32,
+        "physical_memory_bytes": 32881115136,
+        "allowed_cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "cpu_equivalents": 9,
+        "memory_limit_bytes": 8589934592,
+        "verified": {
+          "cpu.max": [
+            900000,
+            100000
+          ],
+          "memory.max": 8589934592,
+          "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261203T054039572324Z.scope"
+        },
+        "exit_code": 0,
+        "usage": {
+          "cpu.stat": "usage_usec 100415350\nuser_usec 96973927\nsystem_usec 3441423\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 1056\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+          "memory.peak": "3685982208",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+        }
+      }
+    }
+  ],
+  "development_cleanup": {
+    "policy": "one active task job; verified physical CPU/RAM ceiling; record actual mixed placement",
+    "resource_fraction": 0.3,
+    "command": [
+      "env",
+      "CARGO_HOME=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-cargo-home",
+      "CARGO_TARGET_DIR=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build",
+      "cargo",
+      "+1.97.0",
+      "clean",
+      "-p",
+      "staged-math",
+      "--profile",
+      "dev",
+      "--offline"
+    ],
+    "visible_cpu_count": 32,
+    "physical_memory_bytes": 32881115136,
+    "allowed_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cpu_equivalents": 9,
+    "memory_limit_bytes": 8589934592,
+    "verified": {
+      "cpu.max": [
+        900000,
+        100000
+      ],
+      "memory.max": 8589934592,
+      "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261203T053925197890Z.scope"
+    },
+    "exit_code": 0,
+    "usage": {
+      "cpu.stat": "usage_usec 167004\nuser_usec 65819\nsystem_usec 101184\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 2\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+      "memory.peak": "68268032",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    }
+  }
+}

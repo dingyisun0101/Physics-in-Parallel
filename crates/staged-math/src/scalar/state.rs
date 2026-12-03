@@ -122,6 +122,18 @@ impl<D: Domain> Scalar<D> {
     pub fn initialize(&self, context: &ExecutionContext) -> Result<ScalarState<D>> {
         self.prepare(context)?.initialize()
     }
+    /// Supplies a declared scalar's source at launch; independent calls create independent state.
+    pub fn initialize_from(
+        &self,
+        source: impl crate::initialization::InitializerRecipe<Self>,
+        context: &ExecutionContext,
+    ) -> Result<ScalarState<D>> {
+        let source = Self::from_initializer(source)?;
+        PreparedScalar {
+            prepared: self.definition.prepare_from(source.definition, context)?,
+        }
+        .initialize()
+    }
 }
 
 impl<D: Domain> crate::execution::object::Sealed for Scalar<D> {

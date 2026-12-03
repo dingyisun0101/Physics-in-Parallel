@@ -1,4 +1,7 @@
 //! A field adds topology metadata while retaining the tensor's single numerical identity.
+mod builder;
+mod codomain;
+mod operations;
 use crate::{
     NewObject, Result, ResultWriter,
     domain::Domain,
@@ -9,6 +12,7 @@ use crate::{
     structure::CartesianLattice,
     tensor::{PreparedTensor, Tensor, TensorObservation, TensorState, TensorUpdate},
 };
+pub use builder::FieldBuilder;
 
 /// A field on a Cartesian topology; trailing tensor axes describe explicit value components.
 /// Topology and values share mathematical arguments. No force, evolution law or scheduler is implied.
@@ -28,6 +32,10 @@ pub struct FieldState<D: Domain> {
     values: TensorState<D>,
 }
 impl<D: Domain> Field<D> {
+    /// Declares a field's lattice independently of its numerical source and precision.
+    pub fn on_lattice(topology: CartesianLattice) -> FieldBuilder<D> {
+        FieldBuilder::new(topology)
+    }
     /// Describes initialization on every declared site without filling numbers or choosing precision.
     pub fn from_initializer(
         topology: CartesianLattice,
@@ -74,6 +82,17 @@ impl<D: Domain> Field<D> {
     /// Initializes independently through the common compute owner.
     pub fn initialize(&self, context: &ExecutionContext) -> Result<FieldState<D>> {
         self.prepare(context)?.initialize()
+    }
+    /// Supplies declared field values at task startup through the common Tensor owner.
+    pub fn initialize_from(
+        &self,
+        source: impl InitializerRecipe<Tensor<D>>,
+        context: &ExecutionContext,
+    ) -> Result<FieldState<D>> {
+        Ok(FieldState {
+            topology: self.topology.clone(),
+            values: self.values.initialize_from(source, context)?,
+        })
     }
 }
 impl Field<Integer> {

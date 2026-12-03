@@ -30,8 +30,10 @@ fn support(storage: Storage, row: usize, column: usize) -> bool {
     }
 }
 fn axes(length: usize) -> [Axis; 2] {
-    let row = Axis::with_length("row", length).unwrap();
-    [row.clone(), row.renamed("column").unwrap()]
+    let row = Axis::with_length(length)
+        .and_then(|declared_axis| declared_axis.with_name("row"))
+        .unwrap();
+    [row.clone(), row.with_name("column").unwrap()]
 }
 
 #[test]
@@ -137,8 +139,12 @@ fn unequal_supports_dense_sparse_and_reflected_operands_match_logical_pairing() 
         let expected = logical.iter().fold(0_f32, |sum, value| sum + value);
         let source = Tensor::from_initializer(
             [
-                Axis::with_length("row", 5).unwrap(),
-                Axis::with_length("column", 3).unwrap(),
+                Axis::with_length(5)
+                    .and_then(|declared_axis| declared_axis.with_name("row"))
+                    .unwrap(),
+                Axis::with_length(3)
+                    .and_then(|declared_axis| declared_axis.with_name("column"))
+                    .unwrap(),
             ],
             input::native_values(logical),
         )
@@ -348,8 +354,10 @@ fn diagonal_full_sum_and_pairing_bind_minimal_safe_integer_widths() {
 #[test]
 fn checked_replay_reports_first_original_coordinate_and_preserves_ready_inputs() {
     let context = ExecutionContext::cpu().unwrap();
-    let row = Axis::with_integer_indices("row", -1..=1).unwrap();
-    let index_axes = [row.clone(), row.renamed("column").unwrap()];
+    let row = Axis::with_integer_indices(-1..=1)
+        .and_then(|declared_axis| declared_axis.with_name("row"))
+        .unwrap();
+    let index_axes = [row.clone(), row.with_name("column").unwrap()];
     let source = Tensor::from_initializer(
         index_axes,
         input::native_values(vec![f32::MAX, 0., 0., 0., f32::MAX, 0., 0., 0., -f32::MAX]),

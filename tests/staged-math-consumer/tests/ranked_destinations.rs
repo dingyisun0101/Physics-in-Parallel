@@ -14,8 +14,12 @@ fn matrix_and_reduction_destinations_are_uniform_across_field_precisions() {
         ($native:ty,$value:expr) => {{
             let value = $value;
             let definition = Matrix::from_initializer(
-                Axis::with_length("row", 2).unwrap(),
-                Axis::with_length("column", 2).unwrap(),
+                Axis::with_length(2)
+                    .and_then(|declared_axis| declared_axis.with_name("row"))
+                    .unwrap(),
+                Axis::with_length(2)
+                    .and_then(|declared_axis| declared_axis.with_name("column"))
+                    .unwrap(),
                 input::native_values(vec![value(1), value(2), value(3), value(4)]),
             )
             .unwrap();
@@ -44,7 +48,7 @@ fn matrix_and_reduction_destinations_are_uniform_across_field_precisions() {
                 .write_result_to(ThisObject)
                 .transpose()
                 .unwrap();
-            assert_eq!(matrix.row_axis().name(), "row");
+            assert_eq!(matrix.row_axis().name(), Some("row"));
             assert_eq!(
                 matrix
                     .observe()
@@ -55,7 +59,9 @@ fn matrix_and_reduction_destinations_are_uniform_across_field_precisions() {
             );
             let matrix = matrix.write_result_to(NewObject).transpose().unwrap();
             let right = Vector::from_initializer(
-                Axis::with_length("component", 2).unwrap(),
+                Axis::with_length(2)
+                    .and_then(|declared_axis| declared_axis.with_name("component"))
+                    .unwrap(),
                 input::native_values(vec![value(1), value(2)]),
             )
             .unwrap()
@@ -125,7 +131,9 @@ fn matrix_and_reduction_destinations_are_uniform_across_field_precisions() {
 #[test]
 fn vector_destinations_preserve_cross_and_inner_product_meanings() {
     let context = ExecutionContext::cpu().unwrap();
-    let axes = Axis::with_labels("component", ["x", "y", "z"]).unwrap();
+    let axes = Axis::with_labels(["x", "y", "z"])
+        .and_then(|declared_axis| declared_axis.with_name("component"))
+        .unwrap();
     let mut first = Vector::from_initializer(axes.clone(), input::native_values(vec![1_i16, 0, 0]))
         .unwrap()
         .initialize(&context)
@@ -146,10 +154,12 @@ fn vector_destinations_preserve_cross_and_inner_product_meanings() {
         .unwrap()
         .initialize(&context)
         .unwrap();
-    let wedge_axes = Axis::with_labels("row", ["x", "y", "z"]).unwrap();
+    let wedge_axes = Axis::with_labels(["x", "y", "z"])
+        .and_then(|declared_axis| declared_axis.with_name("row"))
+        .unwrap();
     let mut wedge = Matrix::from_initializer(
         wedge_axes.clone(),
-        wedge_axes.renamed("column").unwrap(),
+        wedge_axes.with_name("column").unwrap(),
         input::native_values(vec![0_i16; 9]),
     )
     .unwrap()
@@ -179,13 +189,19 @@ fn vector_destinations_preserve_cross_and_inner_product_meanings() {
 fn deferred_ranked_destinations_execute_through_the_retained_update_contract() {
     let context = ExecutionContext::cpu().unwrap();
     let mut matrix = Matrix::from_initializer(
-        Axis::with_length("row", 2).unwrap(),
-        Axis::with_length("column", 2).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
         input::native_values(vec![1_f64, 2., 3., 4.]),
     )
     .unwrap();
     let right = Vector::from_initializer(
-        Axis::with_length("component", 2).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
         input::native_values(vec![1_f64, 2.]),
     )
     .unwrap();
@@ -209,12 +225,7 @@ fn deferred_ranked_destinations_execute_through_the_retained_update_contract() {
         .include(&right)
         .include(&result)
         .include(&trace)
-        .with_transition(
-            UpdatePlan::ordered()
-                .include(transpose)
-                .include(multiply)
-                .include(observe_trace),
-        )
+        .with_transition(UpdatePlan::ordered((transpose, multiply, observe_trace)))
         .prepare(&context)
         .unwrap();
     let mut state = prepared.initialize().unwrap();
@@ -250,8 +261,12 @@ fn deferred_ranked_destinations_execute_through_the_retained_update_contract() {
 fn rank_and_shape_failures_preserve_in_place_supplied_and_consumed_owners() {
     let context = ExecutionContext::cpu().unwrap();
     let mut matrix = Matrix::from_initializer(
-        Axis::with_length("row", 2).unwrap(),
-        Axis::with_length("column", 3).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(3)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
         input::native_values(vec![1_f32, 2., 3., 4., 5., 6.]),
     )
     .unwrap()
@@ -270,7 +285,9 @@ fn rank_and_shape_failures_preserve_in_place_supplied_and_consumed_owners() {
         &[1., 2., 3., 4., 5., 6.]
     );
     let wrong = Vector::from_initializer(
-        Axis::with_length("component", 2).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
         input::native_values(vec![1_f32, 2.]),
     )
     .unwrap()

@@ -28,8 +28,12 @@ fn supported(format: Storage, row: usize, column: usize) -> bool {
 }
 fn axes(rows: usize, columns: usize) -> [Axis; 2] {
     [
-        Axis::with_length("row", rows).unwrap(),
-        Axis::with_length("column", columns).unwrap(),
+        Axis::with_length(rows)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(columns)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
     ]
 }
 
@@ -195,7 +199,9 @@ fn rectangular_empty_and_singleton_support_matches_independent_coordinates() {
     for format in FORMATS {
         assert_eq!(
             Tensor::<Real>::from_initializer(
-                [Axis::with_length("entry", 3).unwrap()],
+                [Axis::with_length(3)
+                    .and_then(|declared_axis| declared_axis.with_name("entry"))
+                    .unwrap()],
                 initialization::zeros()
             )
             .unwrap()
@@ -306,7 +312,7 @@ fn views_permutations_and_retained_writes_keep_the_original_owner_support() {
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&definition)
-        .with_transition(UpdatePlan::ordered().include(update))
+        .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
     let mut run = prepared.initialize().unwrap();

@@ -32,9 +32,9 @@ onto a structure.
 use staged_math::{domain::Real, execution::ExecutionContext, initialization,
                   input, tensor::{Axis, Storage, Tensor}};
 let context = ExecutionContext::cpu()?;
-let sites = Axis::with_integer_indices("row", -1..=1)?;
+let sites = Axis::with_integer_indices(-1..=1).and_then(|declared_axis| declared_axis.with_name("row"))?;
 let definition = Tensor::<Real>::from_initializer(
-    [sites.clone(), sites.renamed("column")?], initialization::identity_matrix(),
+    [sites.clone(), sites.with_name("column")?], initialization::identity_matrix(),
 )?.with_storage(Storage::Diagonal)?.with_representation::<f64>()?;
 let prepared = definition.prepare(&context)?;
 assert_eq!(context.resident_bytes(), 0);
@@ -69,7 +69,7 @@ logical entry. Use `initialization::canonical_entries(storage, recipe)` to compo
 an ordinary deferred recipe over only the independent entries. Its nested recipe
 receives one one-based axis named `entry`, in canonical row-then-column order.
 For example, `canonical_entries(Storage::Diagonal,
-initialization::arithmetic_progression(real!(1), real!(1)))` describes a diagonal
+initialization::arithmetic_progression().first_term(real!(1)).common_difference(real!(1)))` describes a diagonal
 without fixing precision or constructing the implicit background. The adapter
 selects storage, so another `with_storage` call is unnecessary. It accepts the
 same built-ins, native/encoded inputs and custom mathematical recipes as Tensor.

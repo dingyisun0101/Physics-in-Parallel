@@ -20,8 +20,8 @@ crate::object::integer_metrics!(Tensor;
     euclidean_norm()=>crate::scalar::Scalar<crate::domain::Real>,
     squared_euclidean_norm()=>crate::scalar::Scalar<crate::domain::Real>,
     maximum_absolute_magnitude()=>crate::scalar::Scalar<crate::domain::Real>,
-    axis_euclidean_norms(name:&str)=>Tensor<crate::domain::Real>,
-    axis_squared_euclidean_norms(name:&str)=>Tensor<crate::domain::Real>,
+    axis_euclidean_norms(name:impl Into<crate::domain::AxisSelector>)=>Tensor<crate::domain::Real>,
+    axis_squared_euclidean_norms(name:impl Into<crate::domain::AxisSelector>)=>Tensor<crate::domain::Real>,
 );
 crate::object::integer_metrics!(TensorState;
     absolute_value()=>TensorState<crate::domain::Real>,
@@ -29,8 +29,8 @@ crate::object::integer_metrics!(TensorState;
     euclidean_norm()=>crate::scalar::ScalarState<crate::domain::Real>,
     squared_euclidean_norm()=>crate::scalar::ScalarState<crate::domain::Real>,
     maximum_absolute_magnitude()=>crate::scalar::ScalarState<crate::domain::Real>,
-    axis_euclidean_norms(name:&str)=>TensorState<crate::domain::Real>,
-    axis_squared_euclidean_norms(name:&str)=>TensorState<crate::domain::Real>,
+    axis_euclidean_norms(name:impl Into<crate::domain::AxisSelector>)=>TensorState<crate::domain::Real>,
+    axis_squared_euclidean_norms(name:impl Into<crate::domain::AxisSelector>)=>TensorState<crate::domain::Real>,
 );
 use crate::{
     Result,
@@ -174,12 +174,12 @@ tensor_owned_metrics!(
 );
 crate::object::metric_owned!([D:crate::domain::FieldDomain] D;Tensor,TensorState=>Tensor,TensorState;absolute_value());
 crate::object::metric_owned!([D:crate::domain::FieldDomain] D;Tensor,TensorState=>Tensor,TensorState;squared_magnitude());
-crate::object::metric_owned!([D:crate::domain::FieldDomain] D;Tensor,TensorState=>Tensor,TensorState;axis_euclidean_norms(name:&str));
-crate::object::metric_owned!([D:crate::domain::FieldDomain] D;Tensor,TensorState=>Tensor,TensorState;axis_squared_euclidean_norms(name:&str));
-crate::object::metric_supplied!([D:crate::domain::FieldDomain] D;Tensor,TensorState=>Tensor,TensorState,TensorUpdate;field;axis_euclidean_norms(name:&str));
-crate::object::metric_supplied!([D:crate::domain::FieldDomain] D;Tensor,TensorState=>Tensor,TensorState,TensorUpdate;field;axis_squared_euclidean_norms(name:&str));
-crate::object::metric_supplied!([] crate::domain::Integer;Tensor,TensorState=>Tensor,TensorState,TensorUpdate;integer;axis_euclidean_norms(name:&str));
-crate::object::metric_supplied!([] crate::domain::Integer;Tensor,TensorState=>Tensor,TensorState,TensorUpdate;integer;axis_squared_euclidean_norms(name:&str));
+crate::object::metric_owned!([D:crate::domain::FieldDomain] D;Tensor,TensorState=>Tensor,TensorState;axis_euclidean_norms(name:impl Into<crate::domain::AxisSelector>));
+crate::object::metric_owned!([D:crate::domain::FieldDomain] D;Tensor,TensorState=>Tensor,TensorState;axis_squared_euclidean_norms(name:impl Into<crate::domain::AxisSelector>));
+crate::object::metric_supplied!([D:crate::domain::FieldDomain] D;Tensor,TensorState=>Tensor,TensorState,TensorUpdate;field;axis_euclidean_norms(name:impl Into<crate::domain::AxisSelector>));
+crate::object::metric_supplied!([D:crate::domain::FieldDomain] D;Tensor,TensorState=>Tensor,TensorState,TensorUpdate;field;axis_squared_euclidean_norms(name:impl Into<crate::domain::AxisSelector>));
+crate::object::metric_supplied!([] crate::domain::Integer;Tensor,TensorState=>Tensor,TensorState,TensorUpdate;integer;axis_euclidean_norms(name:impl Into<crate::domain::AxisSelector>));
+crate::object::metric_supplied!([] crate::domain::Integer;Tensor,TensorState=>Tensor,TensorState,TensorUpdate;integer;axis_squared_euclidean_norms(name:impl Into<crate::domain::AxisSelector>));
 crate::object::metric_supplied!([] crate::domain::Complex;Tensor,TensorState=>Tensor,TensorState,TensorUpdate;field;absolute_value());
 crate::object::metric_supplied!([] crate::domain::Complex;Tensor,TensorState=>Tensor,TensorState,TensorUpdate;field;squared_magnitude());
 crate::object::metric_supplied!([] crate::domain::Integer;Tensor,TensorState=>Tensor,TensorState,TensorUpdate;integer;absolute_value());

@@ -28,11 +28,14 @@ fn progression_uses_every_numeric_representation_and_both_storage_formats() {
         ($first:expr,$difference:expr,$expected:expr,$native:ty) => {{
             for storage in formats {
                 let values = Vector::from_initializer(
-                    Axis::with_length("term", 4).unwrap(),
-                    initialization::arithmetic_progression(
-                        Scalar::from_initializer(input::native_value($first)).unwrap(),
-                        Scalar::from_initializer(input::native_value($difference)).unwrap(),
-                    ),
+                    Axis::with_length(4)
+                        .and_then(|declared_axis| declared_axis.with_name("term"))
+                        .unwrap(),
+                    initialization::arithmetic_progression()
+                        .first_term(Scalar::from_initializer(input::native_value($first)).unwrap())
+                        .common_difference(
+                            Scalar::from_initializer(input::native_value($difference)).unwrap(),
+                        ),
                 )
                 .unwrap()
                 .with_storage(storage)
@@ -76,8 +79,12 @@ fn progression_uses_every_numeric_representation_and_both_storage_formats() {
 fn exact_prefix_bounds_select_integer_width_before_filling_and_precision_stays_late() {
     let environment = ExecutionContext::cpu().unwrap();
     let values = Vector::<Integer>::from_initializer(
-        Axis::with_length("term", 200).unwrap(),
-        initialization::arithmetic_progression(bounded_integer(0), bounded_integer(2)),
+        Axis::with_length(200)
+            .and_then(|declared_axis| declared_axis.with_name("term"))
+            .unwrap(),
+        initialization::arithmetic_progression()
+            .first_term(bounded_integer(0))
+            .common_difference(bounded_integer(2)),
     )
     .unwrap();
     let prepared = values.prepare(&environment).unwrap();
@@ -93,8 +100,12 @@ fn exact_prefix_bounds_select_integer_width_before_filling_and_precision_stays_l
         &(0..200).map(|n| n * 2).collect::<Vec<_>>()
     );
     let backwards = Vector::<Integer>::from_initializer(
-        Axis::with_length("term", 4).unwrap(),
-        initialization::arithmetic_progression(bounded_integer(3), bounded_integer(-2)),
+        Axis::with_length(4)
+            .and_then(|declared_axis| declared_axis.with_name("term"))
+            .unwrap(),
+        initialization::arithmetic_progression()
+            .first_term(bounded_integer(3))
+            .common_difference(bounded_integer(-2)),
     )
     .unwrap()
     .initialize(&environment)
@@ -105,8 +116,12 @@ fn exact_prefix_bounds_select_integer_width_before_filling_and_precision_stays_l
     );
 
     let values = Vector::<Real>::from_initializer(
-        Axis::with_length("term", 9).unwrap(),
-        initialization::arithmetic_progression(real!(0.1), real!(0.1)),
+        Axis::with_length(9)
+            .and_then(|declared_axis| declared_axis.with_name("term"))
+            .unwrap(),
+        initialization::arithmetic_progression()
+            .first_term(real!(0.1))
+            .common_difference(real!(0.1)),
     )
     .unwrap();
     let narrow = values.initialize(&environment).unwrap();
@@ -145,13 +160,21 @@ fn exact_prefix_bounds_select_integer_width_before_filling_and_precision_stays_l
 fn explicit_middle_axis_repeats_terms_in_declared_order_and_composes() {
     let environment = ExecutionContext::cpu().unwrap();
     let axes = [
-        Axis::with_labels("sample", ["a", "b"]).unwrap(),
-        Axis::with_index_progression("position", 3, -2, 3).unwrap(),
-        Axis::with_labels("component", ["x", "y"]).unwrap(),
+        Axis::with_labels(["a", "b"])
+            .and_then(|declared_axis| declared_axis.with_name("sample"))
+            .unwrap(),
+        Axis::with_index_progression(3, -2, 3)
+            .and_then(|declared_axis| declared_axis.with_name("position"))
+            .unwrap(),
+        Axis::with_labels(["x", "y"])
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
     ];
     let grid = Tensor::<Integer>::from_initializer(
         axes,
-        initialization::arithmetic_progression(bounded_integer(2), bounded_integer(3))
+        initialization::arithmetic_progression()
+            .first_term(bounded_integer(2))
+            .common_difference(bounded_integer(3))
             .along_axis("position"),
     )
     .unwrap();
@@ -175,9 +198,16 @@ fn explicit_middle_axis_repeats_terms_in_declared_order_and_composes() {
         &[4, 4, 25, 25, 64, 64, 4, 4, 25, 25, 64, 64]
     );
     let matrix = Matrix::<Real>::from_initializer(
-        Axis::with_length("row", 2).unwrap(),
-        Axis::with_length("column", 3).unwrap(),
-        initialization::arithmetic_progression(real!(2), real!(-0.5)).along_axis("column"),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(3)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
+        initialization::arithmetic_progression()
+            .first_term(real!(2))
+            .common_difference(real!(-0.5))
+            .along_axis("column"),
     )
     .unwrap()
     .initialize(&environment)
@@ -193,11 +223,12 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
     let environment = ExecutionContext::cpu().unwrap();
     for length in [0, 1] {
         let definition = Vector::<Integer>::from_initializer(
-            Axis::with_length("term", length).unwrap(),
-            initialization::arithmetic_progression(
-                Scalar::from_initializer(input::native_value(i8::MAX)).unwrap(),
-                Scalar::from_initializer(input::native_value(1_i8)).unwrap(),
-            ),
+            Axis::with_length(length)
+                .and_then(|declared_axis| declared_axis.with_name("term"))
+                .unwrap(),
+            initialization::arithmetic_progression()
+                .first_term(Scalar::from_initializer(input::native_value(i8::MAX)).unwrap())
+                .common_difference(Scalar::from_initializer(input::native_value(1_i8)).unwrap()),
         )
         .unwrap();
         let values = definition
@@ -210,11 +241,20 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
     // Empty output does not evaluate a progression hidden by another empty axis.
     let values = Tensor::<Real>::from_initializer(
         [
-            Axis::with_length("term", usize::MAX).unwrap(),
-            Axis::with_length("empty", 0).unwrap(),
-            Axis::with_length("huge", usize::MAX).unwrap(),
+            Axis::with_length(usize::MAX)
+                .and_then(|declared_axis| declared_axis.with_name("term"))
+                .unwrap(),
+            Axis::with_length(0)
+                .and_then(|declared_axis| declared_axis.with_name("empty"))
+                .unwrap(),
+            Axis::with_length(usize::MAX)
+                .and_then(|declared_axis| declared_axis.with_name("huge"))
+                .unwrap(),
         ],
-        initialization::arithmetic_progression(real!(1), real!(1)).along_axis("term"),
+        initialization::arithmetic_progression()
+            .first_term(real!(1))
+            .common_difference(real!(1))
+            .along_axis("term"),
     )
     .unwrap()
     .initialize(&environment)
@@ -229,14 +269,17 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
     );
     let empty_integer = Tensor::<Integer>::from_initializer(
         [
-            Axis::with_length("term", 4).unwrap(),
-            Axis::with_length("empty", 0).unwrap(),
+            Axis::with_length(4)
+                .and_then(|declared_axis| declared_axis.with_name("term"))
+                .unwrap(),
+            Axis::with_length(0)
+                .and_then(|declared_axis| declared_axis.with_name("empty"))
+                .unwrap(),
         ],
-        initialization::arithmetic_progression(
-            bounded_integer(127).with_representation::<i8>().unwrap(),
-            bounded_integer(1),
-        )
-        .along_axis("term"),
+        initialization::arithmetic_progression()
+            .first_term(bounded_integer(127).with_representation::<i8>().unwrap())
+            .common_difference(bounded_integer(1))
+            .along_axis("term"),
     )
     .unwrap()
     .initialize(&environment)
@@ -250,8 +293,12 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
             .is_empty()
     );
     let negative_zero = Vector::<Real>::from_initializer(
-        Axis::with_length("term", 1).unwrap(),
-        initialization::arithmetic_progression(real!(-0.0), real!(0)),
+        Axis::with_length(1)
+            .and_then(|declared_axis| declared_axis.with_name("term"))
+            .unwrap(),
+        initialization::arithmetic_progression()
+            .first_term(real!(-0.0))
+            .common_difference(real!(0)),
     )
     .unwrap()
     .initialize(&environment)
@@ -268,11 +315,17 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
 fn invalid_axes_bindings_and_overflow_report_errors_without_a_partial_owner() {
     let environment = ExecutionContext::cpu().unwrap();
     let axes = [
-        Axis::with_length("row", 2).unwrap(),
-        Axis::with_length("column", 2).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
     ];
     for axis in [None, Some("missing")] {
-        let mut initializer = initialization::arithmetic_progression(real!(0), real!(1));
+        let mut initializer = initialization::arithmetic_progression()
+            .first_term(real!(0))
+            .common_difference(real!(1));
         if let Some(axis) = axis {
             initializer = initializer.along_axis(axis);
         }
@@ -284,11 +337,12 @@ fn invalid_axes_bindings_and_overflow_report_errors_without_a_partial_owner() {
         );
     }
     let conflicting = Vector::<Real>::from_initializer(
-        Axis::with_length("term", 2).unwrap(),
-        initialization::arithmetic_progression(
-            Scalar::from_initializer(input::native_value(1_f32)).unwrap(),
-            Scalar::from_initializer(input::native_value(1_f64)).unwrap(),
-        ),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("term"))
+            .unwrap(),
+        initialization::arithmetic_progression()
+            .first_term(Scalar::from_initializer(input::native_value(1_f32)).unwrap())
+            .common_difference(Scalar::from_initializer(input::native_value(1_f64)).unwrap()),
     )
     .unwrap();
     assert_eq!(
@@ -296,11 +350,12 @@ fn invalid_axes_bindings_and_overflow_report_errors_without_a_partial_owner() {
         ErrorKind::Representation
     );
     let overflow = Vector::<Integer>::from_initializer(
-        Axis::with_length("term", 2).unwrap(),
-        initialization::arithmetic_progression(
-            Scalar::from_initializer(input::native_value(u128::MAX)).unwrap(),
-            Scalar::from_initializer(input::native_value(1_u128)).unwrap(),
-        ),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("term"))
+            .unwrap(),
+        initialization::arithmetic_progression()
+            .first_term(Scalar::from_initializer(input::native_value(u128::MAX)).unwrap())
+            .common_difference(Scalar::from_initializer(input::native_value(1_u128)).unwrap()),
     )
     .unwrap();
     assert_eq!(
@@ -308,11 +363,12 @@ fn invalid_axes_bindings_and_overflow_report_errors_without_a_partial_owner() {
         ErrorKind::Overflow
     );
     let field_overflow = Vector::<Real>::from_initializer(
-        Axis::with_integer_indices("term", -2..=-1).unwrap(),
-        initialization::arithmetic_progression(
-            Scalar::from_initializer(input::native_value(f32::MAX)).unwrap(),
-            Scalar::from_initializer(input::native_value(f32::MAX)).unwrap(),
-        ),
+        Axis::with_integer_indices(-2..=-1)
+            .and_then(|declared_axis| declared_axis.with_name("term"))
+            .unwrap(),
+        initialization::arithmetic_progression()
+            .first_term(Scalar::from_initializer(input::native_value(f32::MAX)).unwrap())
+            .common_difference(Scalar::from_initializer(input::native_value(f32::MAX)).unwrap()),
     )
     .unwrap();
     let error = field_overflow.initialize(&environment).err().unwrap();
@@ -326,8 +382,12 @@ fn complex_terms_reuse_the_normal_cartesian_first_binding_contract() {
     let first = Scalar::<Complex>::from_cartesian(&real!(1), &real!(-1)).unwrap();
     let difference = Scalar::<Complex>::from_cartesian(&real!(0.5), &real!(2)).unwrap();
     let definition = Vector::from_initializer(
-        Axis::with_labels("term", ["start", "middle", "end"]).unwrap(),
-        initialization::arithmetic_progression(first, difference),
+        Axis::with_labels(["start", "middle", "end"])
+            .and_then(|declared_axis| declared_axis.with_name("term"))
+            .unwrap(),
+        initialization::arithmetic_progression()
+            .first_term(first)
+            .common_difference(difference),
     )
     .unwrap()
     .with_representation::<ComplexValue<f64>>()

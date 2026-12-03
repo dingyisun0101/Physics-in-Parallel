@@ -3,8 +3,8 @@ Vectors and matrices preserve their mathematical index slots through preparation
 
 ```
 use staged_math::{domain::Real, initialization, tensor::{Axis, Matrix, Vector}, NewObject, WriteResultTo};
-let row_axis = Axis::with_integer_indices("row", -1..=1)?;
-let component_axis = Axis::with_labels("component", ["x", "y"])?;
+let row_axis = Axis::with_integer_indices(-1..=1).and_then(|declared_axis| declared_axis.with_name("row"))?;
+let component_axis = Axis::with_labels(["x", "y"]).and_then(|declared_axis| declared_axis.with_name("component"))?;
 let field = Matrix::<Real>::from_initializer(row_axis, component_axis.clone(), initialization::zeros())?;
 let offset = Vector::<Real>::from_initializer(component_axis, initialization::ones())?;
 let shifted_offset: Vector<Real> = (&offset).write_result_to(NewObject).tensor_addition(&offset)?;
@@ -62,7 +62,7 @@ Boolean containers do not acquire numerical arithmetic, even when empty:
 
 ```compile_fail
 use staged_math::{domain::Boolean, initialization, tensor::{Axis, Vector}, NewObject, WriteResultTo};
-let flags = Vector::<Boolean>::from_initializer(Axis::with_length("component", 0).unwrap(), initialization::zeros()).unwrap();
+let flags = Vector::<Boolean>::from_initializer(Axis::with_length(0).and_then(|declared_axis| declared_axis.with_name("component")).unwrap(), initialization::zeros()).unwrap();
 let _sum = (&flags).write_result_to(NewObject).tensor_addition(&flags);
 ```
 

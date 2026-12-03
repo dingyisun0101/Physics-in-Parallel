@@ -4,7 +4,7 @@ Updates own definition identities instead of retaining borrowed callbacks:
 ```
 use staged_math::{domain::Real, initialization, real, tensor::{Axis, Selection, Tensor}, ThisObject, WriteResultTo};
 fn require_owned<T: Send + Sync + 'static>(_: T) {}
-let axis = Axis::with_integer_indices("site", -2..=2)?;
+let axis = Axis::with_integer_indices(-2..=2).and_then(|declared_axis| declared_axis.with_name("site"))?;
 let mut state = Tensor::<Real>::from_initializer([axis.clone()], initialization::zeros())?;
 let increment = Tensor::<Real>::from_initializer([axis], initialization::constant(real!(0.25)))?;
 let update = {
@@ -68,7 +68,7 @@ Domains do not change silently during arithmetic:
 
 ```compile_fail
 use staged_math::{domain::{Integer, Real}, initialization, tensor::{Axis, Tensor}, NewObject, WriteResultTo};
-let axis = Axis::with_length("site", 3).unwrap();
+let axis = Axis::with_length(3).and_then(|declared_axis| declared_axis.with_name("site")).unwrap();
 let integers = Tensor::<Integer>::from_initializer([axis.clone()], initialization::zeros()).unwrap();
 let reals = Tensor::<Real>::from_initializer([axis], initialization::zeros()).unwrap();
 let _result = (&integers).write_result_to(NewObject).tensor_addition(&reals);

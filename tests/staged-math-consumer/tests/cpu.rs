@@ -10,7 +10,9 @@ use staged_math::{
 #[test]
 fn prepare_does_not_fill_and_initializations_have_independent_admission() {
     let context = ExecutionContext::cpu().unwrap();
-    let axis = Axis::with_length("sample", 3).unwrap();
+    let axis = Axis::with_length(3)
+        .and_then(|declared_axis| declared_axis.with_name("sample"))
+        .unwrap();
     let values =
         Tensor::<Real>::from_initializer([axis.clone()], initialization::constant(real!(0.1)))
             .unwrap();
@@ -49,7 +51,9 @@ fn prepare_does_not_fill_and_initializations_have_independent_admission() {
 #[test]
 fn hard_precision_and_typed_source_constraints_are_not_casts() {
     let context = ExecutionContext::cpu().unwrap();
-    let axis = Axis::with_length("sample", 2).unwrap();
+    let axis = Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("sample"))
+        .unwrap();
     let definition = Tensor::<Real>::from_initializer(
         [axis.clone()],
         initialization::constant(real!(0.10000000000000001)),
@@ -97,8 +101,12 @@ fn hard_precision_and_typed_source_constraints_are_not_casts() {
 #[test]
 fn selected_definitions_preserve_alias_payload_and_signed_index_labels() {
     let context = ExecutionContext::cpu().unwrap();
-    let rows = Axis::with_integer_indices("site", -2..=0).unwrap();
-    let components = Axis::with_labels("component", ["x", "y"]).unwrap();
+    let rows = Axis::with_integer_indices(-2..=0)
+        .and_then(|declared_axis| declared_axis.with_name("site"))
+        .unwrap();
+    let components = Axis::with_labels(["x", "y"])
+        .and_then(|declared_axis| declared_axis.with_name("component"))
+        .unwrap();
     let source = Tensor::<Real>::from_initializer(
         [rows, components],
         input::native_values(vec![0_f64, 1., 2., 3., 4., 5.]),
@@ -158,7 +166,9 @@ fn selected_definitions_preserve_alias_payload_and_signed_index_labels() {
 #[test]
 fn invalid_input_or_overflow_cannot_expose_ready_state_or_leak_admission() {
     let context = ExecutionContext::cpu().unwrap();
-    let axis = Axis::with_length("sample", 1).unwrap();
+    let axis = Axis::with_length(1)
+        .and_then(|declared_axis| declared_axis.with_name("sample"))
+        .unwrap();
     let invalid =
         Tensor::<Real>::from_initializer([axis.clone()], input::native_values(vec![f32::NAN]))
             .unwrap();
@@ -187,7 +197,9 @@ fn invalid_input_or_overflow_cannot_expose_ready_state_or_leak_admission() {
     );
     assert_eq!(context.resident_bytes(), 0);
     let empty = Tensor::<Real>::from_initializer(
-        [Axis::with_length("sample", 0).unwrap()],
+        [Axis::with_length(0)
+            .and_then(|declared_axis| declared_axis.with_name("sample"))
+            .unwrap()],
         initialization::zeros(),
     )
     .unwrap();
@@ -215,7 +227,9 @@ fn finite_range_proofs_preserve_native_results_and_inconclusive_cases_fall_back(
         // Independent extrema can overflow even when every paired sum is finite.
         (vec![f32::MAX, 0.0], vec![0.0, f32::MAX], vec![f32::MAX; 2]),
     ] {
-        let axis = Axis::with_length("sample", left.len()).unwrap();
+        let axis = Axis::with_length(left.len())
+            .and_then(|declared_axis| declared_axis.with_name("sample"))
+            .unwrap();
         let left =
             Tensor::<Real>::from_initializer([axis.clone()], input::native_values(left)).unwrap();
         let right = Tensor::<Real>::from_initializer([axis], input::native_values(right)).unwrap();
@@ -233,7 +247,9 @@ fn finite_range_proofs_preserve_native_results_and_inconclusive_cases_fall_back(
     assert_eq!(context.resident_bytes(), 0);
     let forged = staged_math::scalar::Scalar::from_real_token("1 2");
     let invalid = Tensor::<Real>::from_initializer(
-        [Axis::with_length("sample", 2).unwrap()],
+        [Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("sample"))
+            .unwrap()],
         initialization::constant(forged),
     )
     .unwrap();
@@ -252,7 +268,9 @@ fn the_same_dense_algorithm_preserves_every_native_numerical_representation() {
         R::Domain: NumericDomain,
     {
         let context = ExecutionContext::cpu().unwrap();
-        let axis = Axis::with_length("sample", left.len()).unwrap();
+        let axis = Axis::with_length(left.len())
+            .and_then(|declared_axis| declared_axis.with_name("sample"))
+            .unwrap();
         let left =
             Tensor::<R::Domain>::from_initializer([axis.clone()], input::native_values(left))
                 .unwrap();
@@ -311,7 +329,9 @@ fn the_same_dense_algorithm_preserves_every_native_numerical_representation() {
 fn boolean_inputs_and_large_real_literals_bind_without_casting() {
     use staged_math::domain::Boolean;
     let context = ExecutionContext::cpu().unwrap();
-    let axis = Axis::with_length("sample", 2).unwrap();
+    let axis = Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("sample"))
+        .unwrap();
     let flags = Tensor::<Boolean>::from_initializer(
         [axis.clone()],
         input::native_values(vec![false, true]),
@@ -357,7 +377,9 @@ fn boolean_inputs_and_large_real_literals_bind_without_casting() {
 fn integer_lifetime_bounds_select_minimal_width_and_cover_derived_results() {
     use staged_math::{domain::Integer, integer, scalar::IntegerBounds};
     let context = ExecutionContext::cpu().unwrap();
-    let axis = Axis::with_length("site", 3).unwrap();
+    let axis = Axis::with_length(3)
+        .and_then(|declared_axis| declared_axis.with_name("site"))
+        .unwrap();
     let zero =
         Tensor::<Integer>::from_initializer([axis.clone()], initialization::constant(integer!(-0)))
             .unwrap()
@@ -466,14 +488,12 @@ fn empty_index_products_are_empty_independently_of_axis_order() {
     for empty_position in 0..3 {
         let axes: Vec<_> = (0..3)
             .map(|axis| {
-                Axis::with_length(
-                    &format!("axis_{axis}"),
-                    if axis == empty_position {
-                        0
-                    } else {
-                        usize::MAX
-                    },
-                )
+                Axis::with_length(if axis == empty_position {
+                    0
+                } else {
+                    usize::MAX
+                })
+                .and_then(|declared_axis| declared_axis.with_name(&format!("axis_{axis}")))
                 .unwrap()
             })
             .collect();
@@ -507,7 +527,9 @@ fn consumed_intermediates_release_budget_without_invalidating_shared_inputs() {
         .build()
         .unwrap();
     let source = Tensor::<Real>::from_initializer(
-        [Axis::with_length("sample", length).unwrap()],
+        [Axis::with_length(length)
+            .and_then(|declared_axis| declared_axis.with_name("sample"))
+            .unwrap()],
         input::native_values(vec![1_f32; length]),
     )
     .unwrap();

@@ -11,7 +11,7 @@ and performance interpretation are linked by [readiness](READINESS.md).
 Previously the sampler expanded conserved counts to usize:
 
 ```rust,ignore
-let weighted_taxa = DynamicWeightedIndex::new(&abundance.to_vec())?;
+let weighted_taxa = NativeWeightedIndex::new(&abundance.to_vec())?;
 ```
 
 Now workspace construction visits the count object's already selected native
@@ -23,7 +23,7 @@ impl UnsignedPairReduction for BuildIndex {
     fn run<L: Scalar + PrimInt + Unsigned, C: Scalar + PrimInt + Unsigned>(
         &self, counts: &[L], _: &[C],
     ) -> Self::Output {
-        Ok(Box::new(DynamicWeightedIndex::new(counts)?))
+        Ok(Box::new(NativeWeightedIndex::new(counts)?))
     }
 }
 ```
@@ -32,7 +32,7 @@ The event batch selects its cache once before the loop:
 
 ```rust,ignore
 let mut weighted_taxa = workspace.weighted_taxa.as_deref_mut().map(|index| {
-    index.downcast_mut::<DynamicWeightedIndex<C>>()
+    index.downcast_mut::<NativeWeightedIndex<C>>()
         .expect("weighted index retains the conserved count representation")
 });
 for pair in 0..batch.num_pairs() {

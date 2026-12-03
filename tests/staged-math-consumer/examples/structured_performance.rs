@@ -29,8 +29,8 @@ fn measure(mut operation: impl FnMut(), target: u64, maximum: u64) -> Value {
 macro_rules! profile {($native:ty,$entries:expr,$ledger:ident,$profiles:ident)=>{{
     let entries=$entries;
     let context=ExecutionContext::cpu().unwrap();
-    let row=Axis::with_length("row",entries).unwrap();
-    let matrix=Matrix::<Real>::from_initializer(row.clone(),row.renamed("column").unwrap(),initialization::canonical_entries(Storage::Diagonal,initialization::constant(real!(2)))).unwrap().with_representation::<$native>().unwrap().initialize(&context).unwrap();
+    let row=Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("row")).unwrap();
+    let matrix=Matrix::<Real>::from_initializer(row.clone(),row.with_name("column").unwrap(),initialization::canonical_entries(Storage::Diagonal,initialization::constant(real!(2)))).unwrap().with_representation::<$native>().unwrap().initialize(&context).unwrap();
     let vector=Vector::from_initializer(row,input::native_values(vec![3 as $native;entries])).unwrap().initialize(&context).unwrap();
     let coefficients=vec![2 as $native;entries];let right=vec![3 as $native;entries];
     let native_matrix=nalgebra::DVector::from_vec(coefficients.clone());let native_vector=nalgebra::DVector::from_vec(right.clone());

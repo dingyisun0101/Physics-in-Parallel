@@ -44,7 +44,9 @@ fn measure<R: Element>(length: usize, steps: usize) {
         .unwrap();
     let started = Instant::now();
     let initial = Tensor::<Real>::from_initializer(
-        [Axis::with_length("sample", length).unwrap()],
+        [Axis::with_length(length)
+            .and_then(|declared_axis| declared_axis.with_name("sample"))
+            .unwrap()],
         input::native_values(source.clone()),
     )
     .unwrap();

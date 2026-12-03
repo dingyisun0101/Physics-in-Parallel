@@ -14,12 +14,10 @@ pub struct StatefulObjectCollection {
 impl StatefulObjectCollection {
     /// Binds initialization and every update together before filling any numbers.
     pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedStatefulObjectCollection> {
+        let mut roots = self.initial.roots.clone();
+        roots.extend(self.transition.retained.iter().cloned());
         Ok(PreparedStatefulObjectCollection {
-            prepared: crate::preparation::prepare_retained(
-                &self.initial.roots,
-                &self.transition,
-                context,
-            )?,
+            prepared: crate::preparation::prepare_retained(&roots, &self.transition, context)?,
         })
     }
     /// Prepares and initializes one independent state without executing an update.

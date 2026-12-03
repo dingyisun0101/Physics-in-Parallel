@@ -8,4 +8,4 @@ mod basis;
 mod map;
 mod validation;
 pub use basis::{Basis, BasisState, PreparedBasis};
-pub use map::{CoordinateMap, CoordinateMapState, PreparedCoordinateMap};
+pub use map::{LinearMap, LinearMapState, PreparedLinearMap};

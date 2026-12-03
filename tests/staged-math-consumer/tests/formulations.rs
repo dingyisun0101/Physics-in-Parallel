@@ -10,7 +10,10 @@ use staged_math::{
     tensor::{Axis, Tensor},
 };
 fn topology() -> CartesianLattice {
-    CartesianLattice::periodic([Axis::with_integer_indices("site", -1..=1).unwrap()]).unwrap()
+    CartesianLattice::periodic([Axis::with_integer_indices(-1..=1)
+        .and_then(|declared_axis| declared_axis.with_name("site"))
+        .unwrap()])
+    .unwrap()
 }
 
 #[test]
@@ -32,11 +35,7 @@ fn fields_and_tensor_views_share_identity_and_coupled_updates_restore_exactly() 
         .include(&density)
         .include(&velocity)
         .include(density.values())
-        .with_transition(
-            UpdatePlan::simultaneous()
-                .include(density_update)
-                .include(velocity_update),
-        )
+        .with_transition(UpdatePlan::simultaneous((density_update, velocity_update)))
         .prepare(&context)
         .unwrap();
     assert_eq!(context.resident_bytes(), 0);
@@ -121,7 +120,9 @@ fn field_assignments_preserve_topology_and_failed_ready_destinations() {
         .initialize(&context)
         .unwrap();
     let invalid = Tensor::from_initializer(
-        [Axis::with_length("other", 3).unwrap()],
+        [Axis::with_length(3)
+            .and_then(|declared_axis| declared_axis.with_name("other"))
+            .unwrap()],
         input::native_values(vec![1f32; 3]),
     )
     .unwrap()
@@ -158,7 +159,9 @@ fn field_assignments_preserve_topology_and_failed_ready_destinations() {
         Field::from_tensor(
             topology(),
             &Tensor::<Real>::from_initializer(
-                [Axis::with_length("other", 3).unwrap()],
+                [Axis::with_length(3)
+                    .and_then(|declared_axis| declared_axis.with_name("other"))
+                    .unwrap()],
                 initialization::zeros()
             )
             .unwrap()
@@ -169,7 +172,9 @@ fn field_assignments_preserve_topology_and_failed_ready_destinations() {
 
 #[test]
 fn coordinate_spaces_keep_physical_component_labels_without_a_metric_assumption() {
-    let axis = Axis::with_labels("component", ["x", "y", "z"]).unwrap();
+    let axis = Axis::with_labels(["x", "y", "z"])
+        .and_then(|declared_axis| declared_axis.with_name("component"))
+        .unwrap();
     let space = CoordinateSpace::new(axis.clone());
     assert_eq!(space.dimension(), 3);
     let vector = space
@@ -207,7 +212,7 @@ fn field_copy_has_independent_values_and_assignment_preserves_exact_topology_axe
         [3.; 3]
     );
     let renamed = Tensor::<Real>::from_initializer(
-        [topology().axes()[0].renamed("other").unwrap()],
+        [topology().axes()[0].with_name("other").unwrap()],
         initialization::zeros(),
     )
     .unwrap();
@@ -231,7 +236,9 @@ fn vector_fields_keep_component_arguments_separate_from_lattice_dimensions() {
     let values = Tensor::<Real>::from_initializer(
         [
             topology.axes()[0].clone(),
-            Axis::with_labels("component", ["x", "y"]).unwrap(),
+            Axis::with_labels(["x", "y"])
+                .and_then(|declared_axis| declared_axis.with_name("component"))
+                .unwrap(),
         ],
         initialization::ones(),
     )

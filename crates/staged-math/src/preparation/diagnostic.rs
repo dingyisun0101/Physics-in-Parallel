@@ -73,7 +73,12 @@ fn describe_entry<R: Representation>(
             Index::Integer(index) => index.to_string(),
             Index::Label(label) => format!("{label:?}"),
         };
-        indices.push(format!("{}={label}", axis.name()));
+        indices.push(format!(
+            "{}={label}",
+            axis.name()
+                .map(str::to_owned)
+                .unwrap_or_else(|| format!("argument {}", indices.len() + 1))
+        ));
     }
     indices.reverse();
     let object = object.map_or_else(String::new, |object| format!(", object {object}"));

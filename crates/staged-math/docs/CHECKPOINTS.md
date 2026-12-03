@@ -21,7 +21,7 @@ let mut count = Scalar::from_initializer(input::native_value(1_u16))?;
 let increment = Scalar::from_initializer(input::native_value(2_u16))?;
 let update = (&mut count).write_result_to(ThisObject).scalar_addition(&increment)?;
 let prepared = ObjectCollection::new().include(&count)
-    .with_transition(UpdatePlan::ordered().include(update)).prepare(&context)?;
+    .with_transition(UpdatePlan::ordered((update,))).prepare(&context)?;
 let mut original = prepared.initialize()?;
 original.execute()?;
 let saved = original.checkpoint("count-model:v1", input::ByteOrder::LittleEndian)?;

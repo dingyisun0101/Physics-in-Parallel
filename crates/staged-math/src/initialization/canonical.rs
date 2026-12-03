@@ -38,7 +38,8 @@ impl<Recipe> CanonicalEntries<Recipe> {
         let support = PackedLayout::new(self.storage, axes)?;
         let entries = define(
             self.recipe,
-            &[Axis::with_length("entry", support.stored_len())?],
+            &[Axis::with_length(support.stored_len())
+                .and_then(|declared_axis| declared_axis.with_name("entry"))?],
         )?;
         ObjectDefinition::primitive(
             axes.to_vec().into(),

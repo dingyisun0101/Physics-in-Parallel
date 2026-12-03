@@ -39,8 +39,12 @@ fn ranked_wrappers_add_no_storage_fields_to_definitions_or_ready_owners() {
 
 #[test]
 fn constructors_preserve_mathematical_arguments_and_reject_invalid_orders() {
-    let rows = Axis::with_integer_indices("site", -1..=0).unwrap();
-    let columns = Axis::with_labels("component", ["x", "y", "z"]).unwrap();
+    let rows = Axis::with_integer_indices(-1..=0)
+        .and_then(|declared_axis| declared_axis.with_name("site"))
+        .unwrap();
+    let columns = Axis::with_labels(["x", "y", "z"])
+        .and_then(|declared_axis| declared_axis.with_name("component"))
+        .unwrap();
     let matrix =
         Matrix::<Real>::from_initializer(rows.clone(), columns.clone(), initialization::zeros())
             .unwrap();
@@ -84,7 +88,9 @@ fn constructors_preserve_mathematical_arguments_and_reject_invalid_orders() {
 #[test]
 fn wrappers_use_the_same_destination_grammar_and_keep_updates_owned() {
     fn require_owned<T: Send + Sync + 'static>(_: T) {}
-    let axis = Axis::with_length("component", 3).unwrap();
+    let axis = Axis::with_length(3)
+        .and_then(|declared_axis| declared_axis.with_name("component"))
+        .unwrap();
     let mut vector =
         Vector::<Real>::from_initializer(axis.clone(), initialization::zeros()).unwrap();
     let increment =
@@ -107,7 +113,9 @@ fn wrappers_use_the_same_destination_grammar_and_keep_updates_owned() {
             .unwrap(),
     );
     let mut wrong = Vector::<Real>::from_initializer(
-        Axis::with_length("component", 2).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
         initialization::zeros(),
     )
     .unwrap();
@@ -121,7 +129,9 @@ fn wrappers_use_the_same_destination_grammar_and_keep_updates_owned() {
     );
     assert_eq!(wrong.component_axis().len(), 2);
     let mut matrix = Matrix::<Real>::from_initializer(
-        Axis::with_length("row", 2).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
         axis,
         initialization::zeros(),
     )
@@ -166,7 +176,9 @@ fn vector_and_matrix_execution_preserve_every_native_numerical_representation() 
     {
         let context = ExecutionContext::cpu().unwrap();
         let vector = Vector::<R::Domain>::from_initializer(
-            Axis::with_labels("component", ["x", "y"]).unwrap(),
+            Axis::with_labels(["x", "y"])
+                .and_then(|declared_axis| declared_axis.with_name("component"))
+                .unwrap(),
             input::native_values(source.clone()),
         )
         .unwrap();
@@ -208,7 +220,9 @@ fn vector_and_matrix_execution_preserve_every_native_numerical_representation() 
             total
         );
         let matrix = Matrix::<R::Domain>::from_initializer(
-            Axis::with_integer_indices("row", -1..=-1).unwrap(),
+            Axis::with_integer_indices(-1..=-1)
+                .and_then(|declared_axis| declared_axis.with_name("row"))
+                .unwrap(),
             vector.component_axis().clone(),
             input::native_values(source),
         )
@@ -262,8 +276,12 @@ fn matrix_order_and_ready_borrows_follow_rows_then_columns() {
     use staged_math::execution::ExecutionContext;
     let context = ExecutionContext::cpu().unwrap();
     let matrix = Matrix::from_initializer(
-        Axis::with_integer_indices("site", -1..=0).unwrap(),
-        Axis::with_labels("component", ["x", "y", "z"]).unwrap(),
+        Axis::with_integer_indices(-1..=0)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap(),
+        Axis::with_labels(["x", "y", "z"])
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
         input::native_values(vec![1_f64, 2.0, 4.0, 8.0, 16.0, 32.0]),
     )
     .unwrap();
@@ -325,7 +343,9 @@ fn wrapping_a_definition_preserves_shared_identity_and_single_initialization() {
         .build()
         .unwrap();
     let tensor = Tensor::from_initializer(
-        [Axis::with_labels("component", ["x", "y"]).unwrap()],
+        [Axis::with_labels(["x", "y"])
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap()],
         input::native_values(vec![1_f64, 2.0]),
     )
     .unwrap();
@@ -365,7 +385,9 @@ fn binding_empty_cases_and_failure_diagnostics_are_identical_to_tensor_execution
     };
     let context = ExecutionContext::cpu().unwrap();
     let counts = Vector::<Integer>::from_initializer(
-        Axis::with_length("component", 2).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
         initialization::constant(integer!(100)),
     )
     .unwrap()
@@ -387,7 +409,9 @@ fn binding_empty_cases_and_failure_diagnostics_are_identical_to_tensor_execution
             .is_err()
     );
     let flags = Vector::<Boolean>::from_initializer(
-        Axis::with_labels("component", ["active", "visible"]).unwrap(),
+        Axis::with_labels(["active", "visible"])
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
         input::native_values(vec![false, true]),
     )
     .unwrap();
@@ -402,8 +426,12 @@ fn binding_empty_cases_and_failure_diagnostics_are_identical_to_tensor_execution
         &[false, true]
     );
     let invalid = Matrix::<Real>::from_initializer(
-        Axis::with_integer_indices("row", -1..=-1).unwrap(),
-        Axis::with_labels("column", ["bad"]).unwrap(),
+        Axis::with_integer_indices(-1..=-1)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_labels(["bad"])
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
         input::native_values(vec![f32::NAN]),
     )
     .unwrap();
@@ -411,8 +439,12 @@ fn binding_empty_cases_and_failure_diagnostics_are_identical_to_tensor_execution
     assert_eq!(error.kind(), ErrorKind::NonFinite);
     assert!(error.to_string().contains("row=-1, column=\"bad\""));
     let matrix = Matrix::<Real>::from_initializer(
-        Axis::with_length("row", 0).unwrap(),
-        Axis::with_length("column", usize::MAX).unwrap(),
+        Axis::with_length(0)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(usize::MAX)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
         initialization::zeros(),
     )
     .unwrap();

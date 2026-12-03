@@ -147,7 +147,7 @@ impl Layout {
         let mut reversed = Vec::new();
         let mut arguments = Vec::new();
         let mut regions = self.regions.clone();
-        for (logical, ((axis, positions), stride)) in axes
+        for (logical, ((_axis, positions), stride)) in axes
             .iter()
             .zip(&selection.positions)
             .zip(&self.strides)
@@ -161,11 +161,7 @@ impl Layout {
             } else {
                 base += distance;
             }
-            if selection
-                .axes
-                .iter()
-                .any(|selected| selected.name() == axis.name())
-            {
+            if selection.retained[logical] {
                 strides.push(if positions.length > 1 {
                     *stride * positions.step
                 } else {

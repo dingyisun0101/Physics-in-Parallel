@@ -40,6 +40,18 @@ impl CollectionBindings {
             )
         })?;
         let metadata = &self.metadata[slot];
+        requirements
+            .domains
+            .intersection(requirements.domain.admissible())?
+            .intersection(
+                super::resolve::representation_domain(metadata.representation)?.admissible(),
+            )
+            .map_err(|error| {
+                Error::new(
+                    error.kind(),
+                    "lookup cannot change the object's prepared mathematical domain",
+                )
+            })?;
         if requirements
             .representation
             .is_some_and(|required| required != metadata.representation)

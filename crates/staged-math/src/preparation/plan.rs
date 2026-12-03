@@ -43,7 +43,23 @@ pub struct BindingReport {
 impl<D: Domain> ObjectDefinition<D> {
     /// Uses the same resolver as collections, retaining the existing single-owner path.
     pub(crate) fn prepare(&self, context: &ExecutionContext) -> Result<PreparedObject<D>> {
-        let mut graph = graph::bind(&[CapturedObject::new(self.clone())])?;
+        self.prepare_root(CapturedObject::new(self.clone()), context)
+    }
+    /// Resolves an independent input binding without modifying any shared definition.
+    pub(crate) fn prepare_from(
+        &self,
+        source: Self,
+        context: &ExecutionContext,
+    ) -> Result<PreparedObject<D>> {
+        let root = CapturedObject::new(self.clone()).with_source(CapturedObject::new(source))?;
+        self.prepare_root(root, context)
+    }
+    fn prepare_root(
+        &self,
+        root: CapturedObject,
+        context: &ExecutionContext,
+    ) -> Result<PreparedObject<D>> {
+        let mut graph = graph::bind(&[root])?;
         if graph.general.is_some() {
             let program = super::general::GeneralPlan::compile(&graph)?;
             let metadata = graph.metadata[0].clone();

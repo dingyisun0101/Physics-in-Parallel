@@ -1,12 +1,9 @@
-use super::{ObjectDefinition, definition::ObjectNode};
+use super::ObjectDefinition;
 use crate::{
     Result,
     domain::{EmbedsInto, NumericDomain},
 };
-use std::{
-    any::{Any, TypeId},
-    sync::Arc,
-};
+use std::{any::TypeId, sync::Arc};
 mod integer_metrics;
 pub(crate) use integer_metrics::integer_metrics;
 
@@ -30,15 +27,7 @@ impl<D: NumericDomain> ObjectDefinition<D> {
         D: EmbedsInto<E>,
     {
         if TypeId::of::<D>() == TypeId::of::<E>() {
-            let erased: Arc<dyn Any + Send + Sync> = self.node.clone();
-            let node = Arc::downcast::<ObjectNode<E>>(erased)
-                .expect("equal domain types have equal node types");
-            Ok(ObjectDefinition {
-                node,
-                representation: self.representation,
-                storage: self.storage,
-                integer_bounds: self.integer_bounds,
-            })
+            self.in_domain::<E>()
         } else {
             self.embedding::<E>()
         }

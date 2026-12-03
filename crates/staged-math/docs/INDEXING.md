@@ -1,13 +1,13 @@
 # Mathematical labels and regular views
 
-`Axis::with_length("site", 4)` declares labels 1 through 4.
-`Axis::with_integer_indices("site", -2..=2)` declares five signed labels.
-`Axis::with_labels("component", ["x", "y", "z"])` declares three categorical
+`Axis::with_length(4).and_then(|declared_axis| declared_axis.with_name("site"))` declares labels 1 through 4.
+`Axis::with_integer_indices(-2..=2).and_then(|declared_axis| declared_axis.with_name("site"))` declares five signed labels.
+`Axis::with_labels(["x", "y", "z"]).and_then(|declared_axis| declared_axis.with_name("component"))` declares three categorical
 labels in that order. Names identify local argument slots; equal names do not
 automatically align, contract or broadcast objects. Mathematical compatibility
 compares the ordered index sets in corresponding slots.
 
-`Axis::with_index_progression("site", 7, -2, 4)` declares labels 7, 5, 3, 1.
+`Axis::with_index_progression(7, -2, 4).and_then(|declared_axis| declared_axis.with_name("site"))` declares labels 7, 5, 3, 1.
 The arguments are first label, signed nonzero step and cardinality. Every label
 must fit i128; this metadata range does not choose the representation of tensor
 elements. Zero cardinality is an explicit empty axis. Unit-step and singleton

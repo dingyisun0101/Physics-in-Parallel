@@ -105,6 +105,26 @@ macro_rules! ranked_container {
             ) -> crate::Result<$state<D>> {
                 self.prepare(context)?.initialize()
             }
+            /// Supplies a deferred source at launch without changing the reusable declaration.
+            pub fn initialize_from(
+                &self,
+                source: impl crate::initialization::InitializerRecipe<Self>,
+                context: &crate::execution::ExecutionContext,
+            ) -> crate::Result<$state<D>> {
+                let source = source.define(self.axes())?;
+                let prepared = self.tensor.definition.prepare_from(source.tensor.definition, context)?;
+                Ok($state { tensor: crate::tensor::TensorState::from_instance(prepared.initialize()?) })
+            }
+        }
+        impl<D: crate::domain::Domain> crate::initialization::Declarable for $definition<D> {
+            fn signature(&self) -> &[crate::domain::Axis] { self.axes() }
+            fn declare_on_axes(axes: Vec<crate::domain::Axis>) -> crate::Result<Self> {
+                if axes.len() != $order {
+                    return Err(crate::Error::new(crate::ErrorKind::Indices,
+                        concat!(stringify!($definition), " declaration has the wrong number of arguments")));
+                }
+                Ok(Self::from_definition(crate::object::ObjectDefinition::input(axes.into())?))
+            }
         }
         impl $definition<crate::domain::Integer> {
             /// Declares lifetime requirements for minimal checked integer binding.
@@ -304,12 +324,23 @@ macro_rules! ranked_container {
         }
 
         /// Owned future update; construction or dropping never performs mutation.
-        #[must_use = "attach this update to a computation's transition before initialization"]
+        #[must_use = "initialize this update or group it in an UpdatePlan"]
         #[repr(transparent)]
-        #[derive(Debug)]
+        #[derive(Clone, Debug)]
         pub struct $update<D: crate::domain::Domain> {
             /// Existing tensor update carries destination and value identities.
             pub(in crate::tensor) tensor: crate::tensor::TensorUpdate<D>,
+        }
+        impl<D: crate::domain::Domain> $update<D> {
+            /// Captures written owners and transitive reads without a separate collection.
+            pub fn prepare(&self, context: &crate::execution::ExecutionContext) -> crate::Result<crate::execution::PreparedUpdate<$observation>> {
+                let destination = $definition::from_tensor(&self.tensor.destination)?;
+                crate::execution::prepare_single_update(&destination, self.clone().into(), context)
+            }
+            /// Initializes independent starting state; `execute` applies the update once.
+            pub fn initialize(&self, context: &crate::execution::ExecutionContext) -> crate::Result<crate::execution::UpdateState<$observation>> {
+                self.prepare(context)?.initialize()
+            }
         }
         impl<D: crate::domain::Domain> From<$update<D>> for crate::execution::Update {
             fn from(update: $update<D>) -> Self { update.tensor.into() }

@@ -20,8 +20,12 @@ fn indexed_native_initialization_is_deferred_per_launch_and_preserves_labels() {
     let count = Arc::clone(&calls);
     let definition = Tensor::<Integer>::from_initializer(
         [
-            Axis::with_integer_indices("site", -1..=1).unwrap(),
-            Axis::with_labels("component", ["x", "y"]).unwrap(),
+            Axis::with_integer_indices(-1..=1)
+                .and_then(|declared_axis| declared_axis.with_name("site"))
+                .unwrap(),
+            Axis::with_labels(["x", "y"])
+                .and_then(|declared_axis| declared_axis.with_name("component"))
+                .unwrap(),
         ],
         initialization::generated_native(move |indices| {
             count.fetch_add(1, Ordering::SeqCst);
@@ -62,7 +66,9 @@ fn generic_mapping_preserves_every_supported_width_without_casting() {
     macro_rules! identity {
         ($kind:ty,$value:expr) => {{
             let definition = Tensor::from_initializer(
-                [Axis::with_length("entry", 2).unwrap()],
+                [Axis::with_length(2)
+                    .and_then(|declared_axis| declared_axis.with_name("entry"))
+                    .unwrap()],
                 input::native_values(vec![$value as $kind; 2]),
             )
             .unwrap();
@@ -101,7 +107,9 @@ fn generic_mapping_preserves_every_supported_width_without_casting() {
             type Native = staged_math::scalar::ComplexValue<$component>;
             let original = Native::new(1., 2.);
             let definition = Tensor::from_initializer(
-                [Axis::with_length("entry", 2).unwrap()],
+                [Axis::with_length(2)
+                    .and_then(|declared_axis| declared_axis.with_name("entry"))
+                    .unwrap()],
                 input::native_values(vec![original; 2]),
             )
             .unwrap();
@@ -126,7 +134,9 @@ fn generic_mapping_preserves_every_supported_width_without_casting() {
 fn mapping_respects_binding_failure_preservation_and_retained_execution() {
     let context = ExecutionContext::cpu().unwrap();
     let mut source = Tensor::<Real>::from_initializer(
-        [Axis::with_length("entry", 2).unwrap()],
+        [Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("entry"))
+            .unwrap()],
         input::native_values(vec![2_f32, 3.]),
     )
     .unwrap();
@@ -143,7 +153,7 @@ fn mapping_respects_binding_failure_preservation_and_retained_execution() {
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&source)
-        .with_transition(UpdatePlan::ordered().include(update))
+        .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
@@ -215,7 +225,9 @@ fn generation_respects_admission_empty_shapes_and_numerical_failures() {
     let calls = Arc::new(AtomicUsize::new(0));
     let counter = Arc::clone(&calls);
     let source = Tensor::<Real>::from_initializer(
-        [Axis::with_length("entry", 2).unwrap()],
+        [Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("entry"))
+            .unwrap()],
         initialization::generated_native(move |_| {
             counter.fetch_add(1, Ordering::SeqCst);
             ScalarValue::try_from_native(1_f32)
@@ -226,7 +238,9 @@ fn generation_respects_admission_empty_shapes_and_numerical_failures() {
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     assert_eq!(context.resident_bytes(), 0);
     let empty = Tensor::<Real>::from_initializer(
-        [Axis::with_length("entry", 0).unwrap()],
+        [Axis::with_length(0)
+            .and_then(|declared_axis| declared_axis.with_name("entry"))
+            .unwrap()],
         initialization::generated_native(|_| -> staged_math::Result<ScalarValue<f32>> {
             panic!("empty initialization must not invoke its generator")
         }),

@@ -1,5 +1,5 @@
 //! Basis manifestation checks numerical rank once and retains the reusable coordinate solver.
-use super::{CoordinateMap, CoordinateMapState, PreparedCoordinateMap};
+use super::{LinearMap, LinearMapState, PreparedLinearMap};
 use crate::{
     Error, ErrorKind, NewObject, Result, ResultWriter, WriteResultTo,
     algorithm::linear_algebra::{FactorSummary, FactorizationState, HouseholderQr},
@@ -13,22 +13,22 @@ use crate::{
 /// Independence is established at initialization, never inferred from shape alone.
 #[derive(Clone, Debug)]
 pub struct Basis<D: FieldDomain> {
-    map: CoordinateMap<D>,
+    map: LinearMap<D>,
 }
 /// First-bound candidate basis without filled vectors or computed factors.
 pub struct PreparedBasis<D: FieldDomain> {
-    map: PreparedCoordinateMap<D>,
+    map: PreparedLinearMap<D>,
 }
 /// Numerically full-rank basis with immutable vectors and a reusable pivoted-QR solver.
 pub struct BasisState<D: FieldDomain> {
-    map: CoordinateMapState<D>,
+    map: LinearMapState<D>,
     factors: FactorizationState<D, HouseholderQr>,
 }
 impl<D: FieldDomain> Basis<D> {
     /// Declares a square coordinate basis; the two frames may use different component labels.
     /// Ordered component labels identify coordinates; local axis names are argument roles.
     /// Rank is checked after manifestation.
-    pub fn from_coordinate_map(map: &CoordinateMap<D>) -> Result<Self> {
+    pub fn from_linear_map(map: &LinearMap<D>) -> Result<Self> {
         if map.source_space().dimension() != map.target_space().dimension() {
             return Err(Error::new(
                 ErrorKind::Indices,
@@ -38,7 +38,7 @@ impl<D: FieldDomain> Basis<D> {
         Ok(Self { map: map.clone() })
     }
     /// Borrows the candidate generating map; it does not certify independence before initialization.
-    pub fn generating_map(&self) -> &CoordinateMap<D> {
+    pub fn generating_map(&self) -> &LinearMap<D> {
         &self.map
     }
     /// Adds one first-binding precision requirement without filling vectors.
@@ -68,7 +68,7 @@ impl<D: FieldDomain> PreparedBasis<D> {
     }
 }
 impl<D: FieldDomain> BasisState<D> {
-    fn from_map(map: CoordinateMapState<D>) -> Result<Self> {
+    fn from_map(map: LinearMapState<D>) -> Result<Self> {
         let factors = map
             .coefficients()
             .write_result_to(NewObject)
@@ -83,7 +83,7 @@ impl<D: FieldDomain> BasisState<D> {
         Ok(Self { map, factors })
     }
     /// Borrows the immutable generating map of the validated basis.
-    pub fn generating_map(&self) -> &CoordinateMapState<D> {
+    pub fn generating_map(&self) -> &LinearMapState<D> {
         &self.map
     }
     /// Reports the rank estimate, algorithm and native precision used to validate this basis.
@@ -123,7 +123,7 @@ impl<D: FieldDomain> ResultWriter<&BasisState<D>, NewObject> {
     pub fn linear_combination(self, coefficients: &VectorState<D>) -> Result<VectorState<D>> {
         (&self.source.map)
             .write_result_to(NewObject)
-            .coordinate_transformation(coefficients)
+            .linear_transformation(coefficients)
     }
 }
 impl<D: FieldDomain> ResultWriter<&BasisState<D>, &mut VectorState<D>> {
@@ -148,7 +148,7 @@ impl<D: FieldDomain> ResultWriter<&BasisState<D>, &mut VectorState<D>> {
     pub fn linear_combination(self, coefficients: &VectorState<D>) -> Result<()> {
         (&self.source.map)
             .write_result_to(self.destination)
-            .coordinate_transformation(coefficients)
+            .linear_transformation(coefficients)
     }
 }
 impl<D: FieldDomain> ResultWriter<&Basis<D>, NewObject> {
@@ -172,7 +172,7 @@ impl<D: FieldDomain> ResultWriter<&Basis<D>, NewObject> {
     pub fn linear_combination(self, coefficients: &Vector<D>) -> Result<Vector<D>> {
         let result = (&self.source.map)
             .write_result_to(NewObject)
-            .coordinate_transformation(coefficients)?;
+            .linear_transformation(coefficients)?;
         let zeros = self
             .source
             .map

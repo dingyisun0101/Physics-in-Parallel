@@ -1,52 +1,38 @@
 use super::instruction::{Instruction, InstructionKind};
 #[cfg(feature = "tensor")]
 use crate::domain::Axis;
-use crate::{
-    Error, ErrorKind, Result,
-    domain::{Boolean, Complex, Domain, Integer, Real},
-};
-
-/// Closed mathematical domain registry; never inspected inside a numerical loop.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum DomainKind {
-    Integer,
-    Real,
-    Complex,
-    Boolean,
-}
-impl DomainKind {
-    pub(super) fn of<D: Domain>() -> Result<Self> {
-        use std::any::TypeId;
-        if TypeId::of::<D>() == TypeId::of::<Integer>() {
-            Ok(Self::Integer)
-        } else if TypeId::of::<D>() == TypeId::of::<Real>() {
-            Ok(Self::Real)
-        } else if TypeId::of::<D>() == TypeId::of::<Complex>() {
-            Ok(Self::Complex)
-        } else if TypeId::of::<D>() == TypeId::of::<Boolean>() {
-            Ok(Self::Boolean)
-        } else {
-            Err(Error::new(
-                ErrorKind::Unsupported,
-                "mathematical domain has no binding implementation",
-            ))
+pub(super) use crate::domain::DomainKind;
+/// Native representation facts belong to binding, independently of abstract domains.
+pub(super) fn representation_domain(name: &str) -> Result<DomainKind> {
+    match name {
+        "i8" | "i16" | "i32" | "i64" | "i128" | "isize" | "u8" | "u16" | "u32" | "u64" | "u128"
+        | "usize" => Ok(DomainKind::Integer),
+        "f32" | "f64" => Ok(DomainKind::Real),
+        "bool" => Ok(DomainKind::Boolean),
+        name if name == std::any::type_name::<crate::scalar::ComplexValue<f32>>()
+            || name == std::any::type_name::<crate::scalar::ComplexValue<f64>>() =>
+        {
+            Ok(DomainKind::Complex)
         }
-    }
-    pub(super) fn name(self) -> &'static str {
-        match self {
-            Self::Integer => "Integer",
-            Self::Real => "Real",
-            Self::Complex => "Complex",
-            Self::Boolean => "Boolean",
-        }
+        _ => Err(Error::new(
+            ErrorKind::Representation,
+            format!("unregistered numerical representation {name}"),
+        )),
     }
 }
+use crate::{Error, ErrorKind, Result};
 /// Chooses a soft default only after checking literal representability constraints.
 pub(super) fn select_representation(
     instructions: &[Instruction],
     domain: DomainKind,
     required: Option<&'static str>,
 ) -> Result<&'static str> {
+    if domain == DomainKind::Unresolved {
+        return Err(Error::new(
+            ErrorKind::Domain,
+            "unresolved mathematical domain reached numerical binding",
+        ));
+    }
     for instruction in instructions {
         if let InstructionKind::Constant(token) = &instruction.kind
             && !crate::scalar::valid_literal_token(token, domain != DomainKind::Integer)

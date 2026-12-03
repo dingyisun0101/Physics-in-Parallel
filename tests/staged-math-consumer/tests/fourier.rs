@@ -10,7 +10,9 @@ use staged_math::{
     tensor::{Axis, Storage, Tensor},
 };
 fn axis(name: &str, length: usize) -> Axis {
-    Axis::with_length(name, length).unwrap()
+    Axis::with_length(length)
+        .and_then(|declared_axis| declared_axis.with_name(name))
+        .unwrap()
 }
 
 #[test]
@@ -74,8 +76,12 @@ fn native_shape_hermitian_and_nonfinite_errors_precede_writes() {
 #[test]
 fn deferred_transforms_preserve_axis_labels_precision_borrowing_and_sparse_storage() {
     let context = ExecutionContext::cpu().unwrap();
-    let samples = Axis::with_integer_indices("time", -2..=2).unwrap();
-    let frequency = Axis::with_integer_indices("frequency", 0..=2).unwrap();
+    let samples = Axis::with_integer_indices(-2..=2)
+        .and_then(|declared_axis| declared_axis.with_name("time"))
+        .unwrap();
+    let frequency = Axis::with_integer_indices(0..=2)
+        .and_then(|declared_axis| declared_axis.with_name("frequency"))
+        .unwrap();
     let signal = Tensor::<Real>::from_initializer(
         [samples.clone()],
         input::native_values(vec![1f64, 2., 3., 4., 5.]),

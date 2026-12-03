@@ -15,6 +15,10 @@ ranked_container!(
 );
 
 impl<D: Domain> Matrix<D> {
+    /// Declares row and column arguments without filling matrix entries.
+    pub fn on_axes(row: Axis, column: Axis) -> crate::initialization::ObjectBuilder<Self> {
+        crate::initialization::ObjectBuilder::new([row, column])
+    }
     /// Describes row-then-column indices; tensor order is distinct from algebraic rank.
     pub fn from_initializer(
         row_axis: Axis,
@@ -42,10 +46,7 @@ impl<D: crate::domain::Domain> crate::ResultWriter<&Matrix<D>, crate::NewObject>
         use crate::WriteResultTo;
         let transposed = (&self.source.tensor)
             .write_result_to(crate::NewObject)
-            .axis_permutation([
-                self.source.column_axis().name(),
-                self.source.row_axis().name(),
-            ])?;
+            .axis_permutation([2_usize, 1_usize])?;
         Ok(Matrix { tensor: transposed })
     }
 }
@@ -69,7 +70,7 @@ impl<D: crate::domain::NumericDomain> crate::ResultWriter<&Matrix<D>, crate::New
         let (axes, mut operation) = super::algebra::contraction_signature(
             self.source.axes(),
             right.axes(),
-            [(self.source.column_axis().name(), right.row_axis().name())],
+            [(2_usize, 1_usize)],
             false,
             [] as [(&str, &str); 0],
         )?;
@@ -94,13 +95,7 @@ impl<D: crate::domain::NumericDomain> crate::ResultWriter<&Matrix<D>, crate::New
         super::Vector::from_tensor(
             &(&self.source.tensor)
                 .write_result_to(crate::NewObject)
-                .contraction(
-                    right.as_tensor(),
-                    [(
-                        self.source.column_axis().name(),
-                        right.component_axis().name(),
-                    )],
-                )?,
+                .contraction(right.as_tensor(), [(2_usize, 1_usize)])?,
         )
     }
 }
@@ -209,4 +204,4 @@ crate::object::host_mappings!(
 
 super::ranked_operations::ranked_method!(@forward Matrix,MatrixState,MatrixUpdate;[D:crate::domain::FieldDomain] D;frobenius_normalization=>euclidean_normalization());
 
-super::ranked_operations::ranked_method!(Matrix,MatrixState,MatrixUpdate;[D:crate::domain::NumericDomain] D;axis_scalar_multiplication(component_axis:&str=>&str;component_axis,scales:&crate::tensor::Vector<D> => &crate::tensor::VectorState<D>;&scales.tensor));
+super::ranked_operations::ranked_method!(Matrix,MatrixState,MatrixUpdate;[D:crate::domain::NumericDomain] D;axis_scalar_multiplication(component_axis:impl Into<crate::domain::AxisSelector> => impl Into<crate::domain::AxisSelector>;component_axis,scales:&crate::tensor::Vector<D> => &crate::tensor::VectorState<D>;&scales.tensor));

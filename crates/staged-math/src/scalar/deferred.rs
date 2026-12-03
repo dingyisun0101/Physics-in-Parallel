@@ -1,4 +1,5 @@
 mod consuming;
+crate::object::assignments!(Scalar, ScalarState, ScalarUpdate);
 crate::object::embedding_grammar!(Scalar;
     scalar_addition=>Addition:NumericDomain,
     scalar_subtraction=>Subtraction:NumericDomain,
@@ -24,8 +25,8 @@ use crate::{
 };
 
 /// Owned deferred scalar update; construction and dropping never perform mutation.
-#[must_use = "attach this update to a computation's transition before initialization"]
-#[derive(Debug)]
+#[must_use = "initialize this update or group it in an UpdatePlan"]
+#[derive(Clone, Debug)]
 pub struct ScalarUpdate<D: Domain> {
     /// Destination and value identities are independent of construction borrows.
     destination: Scalar<D>,
@@ -33,6 +34,20 @@ pub struct ScalarUpdate<D: Domain> {
     values: Scalar<D>,
 }
 impl<D: Domain> ScalarUpdate<D> {
+    /// Captures the written scalar and transitive reads, then fixes numerical bindings.
+    pub fn prepare(
+        &self,
+        context: &crate::execution::ExecutionContext,
+    ) -> Result<crate::execution::PreparedUpdate<crate::scalar::ScalarObservation>> {
+        crate::execution::prepare_single_update(&self.destination, self.clone().into(), context)
+    }
+    /// Fills independent starting state; `execute` applies this update once.
+    pub fn initialize(
+        &self,
+        context: &crate::execution::ExecutionContext,
+    ) -> Result<crate::execution::UpdateState<crate::scalar::ScalarObservation>> {
+        self.prepare(context)?.initialize()
+    }
     /// Borrows the destination definition without exposing a numerical owner alias.
     pub fn destination(&self) -> &Scalar<D> {
         &self.destination

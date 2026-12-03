@@ -9,6 +9,8 @@ pub(super) struct Instruction {
     pub(super) object: usize,
     /// Mathematical kind selected outside numerical loops.
     pub(super) domain: super::resolve::DomainKind,
+    /// Intersected object/operation constraints; aliases cannot weaken a requirement.
+    pub(super) domains: crate::domain::DomainSet,
     /// Hard source or first-binding representation requirement.
     pub(super) required: Option<&'static str>,
     /// Explicit physical format; aliases must agree without constraining independent outputs.

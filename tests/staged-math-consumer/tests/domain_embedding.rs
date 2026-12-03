@@ -171,7 +171,9 @@ fn field_component_width_propagates_through_explicit_embeddings_without_rebindin
 fn tensor_embeddings_preserve_labels_and_integer_widths_while_binding_field_results_once() {
     use staged_math::tensor::{Axis, Tensor};
     let context = ExecutionContext::cpu().unwrap();
-    let axes = [Axis::with_integer_indices("site", -1..=0).unwrap()];
+    let axes = [Axis::with_integer_indices(-1..=0)
+        .and_then(|declared_axis| declared_axis.with_name("site"))
+        .unwrap()];
     let left =
         Tensor::from_initializer(axes.clone(), input::native_values(vec![3_i128, 5])).unwrap();
     let right =
@@ -211,7 +213,9 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
     use staged_math::tensor::{Axis, Matrix, Tensor, Vector};
     let context = ExecutionContext::cpu().unwrap();
     let vector = Vector::from_initializer(
-        Axis::with_labels("component", ["x", "y"]).unwrap(),
+        Axis::with_labels(["x", "y"])
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
         input::native_values(vec![3_i16, 4]),
     )
     .unwrap();
@@ -262,8 +266,12 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
     );
 
     let matrix = Matrix::from_initializer(
-        Axis::with_length("row", 1).unwrap(),
-        Axis::with_length("column", 2).unwrap(),
+        Axis::with_length(1)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
         input::native_values(vec![9_u8, 16]),
     )
     .unwrap();
@@ -290,7 +298,9 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
     );
 
     let widest = Tensor::from_initializer(
-        [Axis::with_length("entry", 1).unwrap()],
+        [Axis::with_length(1)
+            .and_then(|declared_axis| declared_axis.with_name("entry"))
+            .unwrap()],
         input::native_values(vec![u128::MAX]),
     )
     .unwrap();

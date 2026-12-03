@@ -40,7 +40,9 @@ fn device_addition_and_ordered_reduction_preserve_precision_and_fail_closed() {
                 -1e20 as $kind,
                 <$kind>::from_bits(1),
             ])
-            .into_definition(Arc::from([Axis::with_length("entry", 4).unwrap()]))
+            .into_definition(Arc::from([Axis::with_length(4)
+                .and_then(|declared_axis| declared_axis.with_name("entry"))
+                .unwrap()]))
             .unwrap();
             for definition in [source.addition(&source).unwrap(), source.sum()] {
                 let graph = graph::bind(&[CapturedObject::new(definition)]).unwrap();
@@ -68,9 +70,9 @@ fn device_addition_and_ordered_reduction_preserve_precision_and_fail_closed() {
                 }
             }
             let maximum = input::native_values(vec![<$kind>::MAX])
-                .into_definition(Arc::from([
-                    Axis::with_integer_indices("entry", -2..=-2).unwrap()
-                ]))
+                .into_definition(Arc::from([Axis::with_integer_indices(-2..=-2)
+                    .and_then(|declared_axis| declared_axis.with_name("entry"))
+                    .unwrap()]))
                 .unwrap();
             let overflow = maximum.addition(&maximum).unwrap();
             let graph = graph::bind(&[CapturedObject::new(overflow)]).unwrap();
@@ -94,7 +96,9 @@ fn device_addition_and_ordered_reduction_preserve_precision_and_fail_closed() {
     check!(f64);
     // Empty fold, literal filling and native nonfinite input have separate meanings.
     let empty = input::native_values(Vec::<f32>::new())
-        .into_definition(Arc::from([Axis::with_length("entry", 0).unwrap()]))
+        .into_definition(Arc::from([Axis::with_length(0)
+            .and_then(|declared_axis| declared_axis.with_name("entry"))
+            .unwrap()]))
         .unwrap()
         .sum();
     let load_empty = graph::bind(&[CapturedObject::new(empty)]).unwrap();
@@ -118,7 +122,9 @@ fn device_addition_and_ordered_reduction_preserve_precision_and_fail_closed() {
     );
     drop(state);
     let literal = ObjectDefinition::<crate::domain::Real>::new(
-        Arc::from([Axis::with_length("entry", 513).unwrap()]),
+        Arc::from([Axis::with_length(513)
+            .and_then(|declared_axis| declared_axis.with_name("entry"))
+            .unwrap()]),
         crate::object::ObjectExpression::Literal(Arc::from("0.25")),
     )
     .unwrap();
@@ -173,7 +179,9 @@ fn device_lifetime_budget_views_and_invalid_inputs() {
         }};
     }
     let source = input::native_values(vec![0.25_f64; 65_536])
-        .into_definition(Arc::from([Axis::with_length("entry", 65_536).unwrap()]))
+        .into_definition(Arc::from([Axis::with_length(65_536)
+            .and_then(|declared_axis| declared_axis.with_name("entry"))
+            .unwrap()]))
         .unwrap();
     let mut result = source.clone();
     for _ in 0..64 {
@@ -195,8 +203,12 @@ fn device_lifetime_budget_views_and_invalid_inputs() {
     assert_eq!(context.resident_bytes(), 0);
     let matrix = input::native_values(vec![1_f32, 2., 3., 4., 5., 6.])
         .into_definition(Arc::from([
-            Axis::with_integer_indices("row", -1..=0).unwrap(),
-            Axis::with_labels("component", ["x", "y", "z"]).unwrap(),
+            Axis::with_integer_indices(-1..=0)
+                .and_then(|declared_axis| declared_axis.with_name("row"))
+                .unwrap(),
+            Axis::with_labels(["x", "y", "z"])
+                .and_then(|declared_axis| declared_axis.with_name("component"))
+                .unwrap(),
         ]))
         .unwrap();
     let view = matrix
@@ -235,7 +247,9 @@ fn device_lifetime_budget_views_and_invalid_inputs() {
         .unwrap();
     assert!(run!(invalid).initialize().is_err());
     let partial_overflow = input::native_values(vec![f64::MAX, f64::MAX, -f64::MAX])
-        .into_definition(Arc::from([Axis::with_length("entry", 3).unwrap()]))
+        .into_definition(Arc::from([Axis::with_length(3)
+            .and_then(|declared_axis| declared_axis.with_name("entry"))
+            .unwrap()]))
         .unwrap()
         .sum();
     let error = run!(partial_overflow).initialize().err().unwrap();

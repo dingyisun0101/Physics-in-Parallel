@@ -25,9 +25,9 @@ fn update_order_is_explicit_and_initialization_is_independent() {
             .scalar_addition(&increment)
             .unwrap();
         let transition = if simultaneous {
-            UpdatePlan::simultaneous()
+            UpdatePlan::simultaneous(())
         } else {
-            UpdatePlan::ordered()
+            UpdatePlan::ordered(())
         }
         .include(first_update)
         .include(second_update);
@@ -104,8 +104,12 @@ fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_fillin
     let context = ExecutionContext::cpu().unwrap();
     let mut values = Tensor::<Real>::from_initializer(
         [
-            Axis::with_integer_indices("site", -1..=0).unwrap(),
-            Axis::with_labels("component", ["x", "y"]).unwrap(),
+            Axis::with_integer_indices(-1..=0)
+                .and_then(|declared_axis| declared_axis.with_name("site"))
+                .unwrap(),
+            Axis::with_labels(["x", "y"])
+                .and_then(|declared_axis| declared_axis.with_name("component"))
+                .unwrap(),
         ],
         input::native_values(vec![1_f32, 2., 3., 4.]),
     )
@@ -126,7 +130,7 @@ fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_fillin
     let prepared = ObjectCollection::new()
         .include(&values)
         .include(&column)
-        .with_transition(UpdatePlan::ordered().include(update))
+        .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
     let mut state = prepared.initialize().unwrap();
@@ -160,7 +164,7 @@ fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_fillin
         .unwrap();
     let overlap = ObjectCollection::new()
         .include(&values)
-        .with_transition(UpdatePlan::simultaneous().include(first).include(second));
+        .with_transition(UpdatePlan::simultaneous((first, second)));
     assert_eq!(
         overlap.prepare(&context).err().unwrap().kind(),
         ErrorKind::Aliasing
@@ -172,7 +176,7 @@ fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_fillin
     assert_eq!(
         ObjectCollection::new()
             .include(&column)
-            .with_transition(UpdatePlan::ordered().include(outside))
+            .with_transition(UpdatePlan::ordered((outside,)))
             .prepare(&context)
             .err()
             .unwrap()
@@ -194,7 +198,7 @@ fn future_updates_participate_in_one_binding_and_failure_poisons_only_that_launc
     assert_eq!(
         ObjectCollection::new()
             .include(&value)
-            .with_transition(UpdatePlan::ordered().include(update))
+            .with_transition(UpdatePlan::ordered((update,)))
             .prepare(&context)
             .err()
             .unwrap()
@@ -202,7 +206,9 @@ fn future_updates_participate_in_one_binding_and_failure_poisons_only_that_launc
         ErrorKind::Representation
     );
     let mut value = Tensor::<Integer>::from_initializer(
-        [Axis::with_length("site", 1).unwrap()],
+        [Axis::with_length(1)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         input::native_values(vec![0_u8]),
     )
     .unwrap()
@@ -216,7 +222,7 @@ fn future_updates_participate_in_one_binding_and_failure_poisons_only_that_launc
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&value)
-        .with_transition(UpdatePlan::ordered().include(update))
+        .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
     let mut state = prepared.initialize().unwrap();
@@ -259,7 +265,7 @@ fn future_arithmetic_is_deferred_until_execute_and_simultaneous_values_are_froze
         .unwrap();
     let mut state = ObjectCollection::new()
         .include(&value)
-        .with_transition(UpdatePlan::ordered().include(update))
+        .with_transition(UpdatePlan::ordered((update,)))
         .initialize(&context)
         .unwrap();
     assert_eq!(
@@ -284,11 +290,7 @@ fn future_arithmetic_is_deferred_until_execute_and_simultaneous_values_are_froze
     let mut swap = ObjectCollection::new()
         .include(&first)
         .include(&second)
-        .with_transition(
-            UpdatePlan::simultaneous()
-                .include(first_update)
-                .include(second_update),
-        )
+        .with_transition(UpdatePlan::simultaneous((first_update, second_update)))
         .initialize(&context)
         .unwrap();
     swap.execute().unwrap();
@@ -310,7 +312,9 @@ fn future_arithmetic_is_deferred_until_execute_and_simultaneous_values_are_froze
 fn retained_alias_bounds_are_enforced_only_at_their_actual_coordinates() {
     let context = ExecutionContext::cpu().unwrap();
     let mut values = Tensor::<Integer>::from_initializer(
-        [Axis::with_length("site", 2).unwrap()],
+        [Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         input::native_values(vec![0_u8, 0]),
     )
     .unwrap()
@@ -332,7 +336,7 @@ fn retained_alias_bounds_are_enforced_only_at_their_actual_coordinates() {
         let mut state = ObjectCollection::new()
             .include(&values)
             .include(&narrow)
-            .with_transition(UpdatePlan::ordered().include(update))
+            .with_transition(UpdatePlan::ordered((update,)))
             .initialize(&context)
             .unwrap();
         if succeeds {
@@ -365,14 +369,18 @@ fn disjoint_simultaneous_regions_and_permuted_aliases_keep_one_owner() {
     let context = ExecutionContext::cpu().unwrap();
     let mut values = Tensor::<Real>::from_initializer(
         [
-            Axis::with_length("row", 2).unwrap(),
-            Axis::with_labels("component", ["x", "y"]).unwrap(),
+            Axis::with_length(2)
+                .and_then(|declared_axis| declared_axis.with_name("row"))
+                .unwrap(),
+            Axis::with_labels(["x", "y"])
+                .and_then(|declared_axis| declared_axis.with_name("component"))
+                .unwrap(),
         ],
         input::native_values(vec![1_f32, 2., 3., 4.]),
     )
     .unwrap();
     let permuted = values.permuted_view(["component", "row"]).unwrap();
-    let mut updates = UpdatePlan::simultaneous();
+    let mut updates = UpdatePlan::simultaneous(());
     for name in ["x", "y"] {
         let region = values
             .view(Selection::new().fix_index("component", name).unwrap())

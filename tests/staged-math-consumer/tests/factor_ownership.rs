@@ -10,10 +10,12 @@ use staged_math::{
 #[test]
 fn factorization_precision_remains_unresolved_until_an_explicit_first_binding_requirement() {
     let context = ExecutionContext::cpu().unwrap();
-    let axis = Axis::with_length("row", 2).unwrap();
+    let axis = Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("row"))
+        .unwrap();
     let matrix = Matrix::<Real>::from_initializer(
         axis.clone(),
-        axis.renamed("column").unwrap(),
+        axis.with_name("column").unwrap(),
         staged_math::initialization::identity_matrix(),
     )
     .unwrap();
@@ -40,7 +42,7 @@ fn factorization_precision_remains_unresolved_until_an_explicit_first_binding_re
     );
     let matrix = Matrix::from_initializer(
         axis.clone(),
-        axis.renamed("column").unwrap(),
+        axis.with_name("column").unwrap(),
         input::native_values(vec![1_f32, 0., 0., 1.]),
     )
     .unwrap();
@@ -59,10 +61,12 @@ fn factorization_precision_remains_unresolved_until_an_explicit_first_binding_re
 #[test]
 fn retained_factors_support_vector_destinations_and_consuming_extraction() {
     let context = ExecutionContext::cpu().unwrap();
-    let axis = Axis::with_length("row", 2).unwrap();
+    let axis = Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("row"))
+        .unwrap();
     let operator = Matrix::from_initializer(
         axis.clone(),
-        axis.renamed("column").unwrap(),
+        axis.with_name("column").unwrap(),
         input::native_values(vec![2_f64, 0., 0., 4.]),
     )
     .unwrap();
@@ -96,7 +100,7 @@ fn retained_factors_support_vector_destinations_and_consuming_extraction() {
     );
     let mut upper = Matrix::from_initializer(
         axis.clone(),
-        axis.renamed("column").unwrap(),
+        axis.with_name("column").unwrap(),
         input::native_values(vec![0_f64; 4]),
     )
     .unwrap()
@@ -153,10 +157,12 @@ fn retained_factors_support_vector_destinations_and_consuming_extraction() {
 #[test]
 fn failed_consuming_factorization_and_solving_return_the_original_owners() {
     let context = ExecutionContext::cpu().unwrap();
-    let axis = Axis::with_length("row", 2).unwrap();
+    let axis = Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("row"))
+        .unwrap();
     let operator = Matrix::from_initializer(
         axis.clone(),
-        axis.renamed("column").unwrap(),
+        axis.with_name("column").unwrap(),
         input::native_values(vec![1_f64, 2., 2., 1.]),
     )
     .unwrap()
@@ -179,7 +185,7 @@ fn failed_consuming_factorization_and_solving_return_the_original_owners() {
     );
     let singular = Matrix::from_initializer(
         axis.clone(),
-        axis.renamed("column").unwrap(),
+        axis.with_name("column").unwrap(),
         input::native_values(vec![1_f64, 2., 2., 4.]),
     )
     .unwrap()
@@ -212,10 +218,12 @@ fn failed_consuming_factorization_and_solving_return_the_original_owners() {
 #[test]
 fn factor_recipes_write_vector_solutions_through_explicit_retained_updates() {
     let context = ExecutionContext::cpu().unwrap();
-    let axis = Axis::with_length("row", 2).unwrap();
+    let axis = Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("row"))
+        .unwrap();
     let operator = Matrix::from_initializer(
         axis.clone(),
-        axis.renamed("column").unwrap(),
+        axis.with_name("column").unwrap(),
         input::native_values(vec![2_f64, 0., 0., 4.]),
     )
     .unwrap();
@@ -235,7 +243,7 @@ fn factor_recipes_write_vector_solutions_through_explicit_retained_updates() {
         .include(&operator)
         .include(&right)
         .include(&destination)
-        .with_transition(UpdatePlan::ordered().include(update))
+        .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
     let mut state = prepared.initialize().unwrap();

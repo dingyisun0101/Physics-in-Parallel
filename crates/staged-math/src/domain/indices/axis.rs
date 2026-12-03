@@ -163,7 +163,7 @@ impl IndexSet {
     }
 }
 
-/// One named mathematical index slot, independent of storage stride.
+/// One mathematical argument, with an optional name, independent of storage stride.
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(
     feature = "serde",
@@ -175,7 +175,7 @@ impl IndexSet {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Axis {
     /// Locally unique selection name; not a physical space identifier.
-    name: Arc<str>,
+    name: Option<Arc<str>>,
     /// Labels and their declared order.
     indices: IndexSet,
 }
@@ -183,14 +183,9 @@ pub struct Axis {
 impl Axis {
     /// Defines ordered labels `first, first + step, ...` without allocating a label list.
     /// The step must be nonzero and every label must fit the mathematical i128 index range.
-    pub fn with_index_progression(
-        name: &str,
-        first: i128,
-        step: i128,
-        length: usize,
-    ) -> Result<Self> {
+    pub fn with_index_progression(first: i128, step: i128, length: usize) -> Result<Self> {
         Self::new(
-            name,
+            None,
             IndexSet::ArithmeticProgression {
                 first,
                 step,
@@ -199,14 +194,11 @@ impl Axis {
         )
     }
     /// Defines default mathematical component indices one through length.
-    pub fn with_length(name: &str, length: usize) -> Result<Self> {
-        Self::new(name, IndexSet::Integers { first: 1, length })
+    pub fn with_length(length: usize) -> Result<Self> {
+        Self::new(None, IndexSet::Integers { first: 1, length })
     }
     /// Defines an inclusive integer index set; reversed ranges are rejected.
-    pub fn with_integer_indices<T: Copy + TryInto<i128>>(
-        name: &str,
-        range: RangeInclusive<T>,
-    ) -> Result<Self> {
+    pub fn with_integer_indices<T: Copy + TryInto<i128>>(range: RangeInclusive<T>) -> Result<Self> {
         let first = (*range.start()).try_into().map_err(|_| {
             Error::new(
                 ErrorKind::Indices,
@@ -222,7 +214,7 @@ impl Axis {
         if last < first {
             return Err(Error::new(
                 ErrorKind::Indices,
-                "inclusive index range is reversed; use with_length(name, 0) for an empty domain",
+                "inclusive index range is reversed; use with_length(0) for an empty domain",
             ));
         }
         let length = last
@@ -235,22 +227,19 @@ impl Axis {
                     "index range is reversed or exceeds supported length",
                 )
             })?;
-        Self::new(name, IndexSet::Integers { first, length })
+        Self::new(None, IndexSet::Integers { first, length })
     }
     /// Defines unique component labels, preserving the caller's declared order.
-    pub fn with_labels<S: AsRef<str>>(
-        name: &str,
-        labels: impl IntoIterator<Item = S>,
-    ) -> Result<Self> {
+    pub fn with_labels<S: AsRef<str>>(labels: impl IntoIterator<Item = S>) -> Result<Self> {
         let labels: Vec<Arc<str>> = labels
             .into_iter()
             .map(|label| Arc::from(label.as_ref()))
             .collect();
-        Self::new(name, IndexSet::Labels(labels.into()))
+        Self::new(None, IndexSet::Labels(labels.into()))
     }
     /// Validates a locally named logical index slot.
-    pub(crate) fn new(name: &str, mut indices: IndexSet) -> Result<Self> {
-        if name.is_empty() {
+    pub(crate) fn new(name: Option<&str>, mut indices: IndexSet) -> Result<Self> {
+        if name.is_some_and(str::is_empty) {
             return Err(Error::new(ErrorKind::Indices, "axis name must be nonempty"));
         }
         indices.validate()?;
@@ -264,17 +253,29 @@ impl Axis {
             indices = IndexSet::Integers { first, length };
         }
         Ok(Self {
-            name: Arc::from(name),
+            name: name.map(Arc::from),
             indices,
         })
     }
     /// Copies this index set under a different local axis name; labels and order are unchanged.
-    pub fn renamed(&self, name: &str) -> Result<Self> {
+    pub fn with_name(&self, name: &str) -> Result<Self> {
+        Self::new(Some(name), self.indices.clone())
+    }
+    /// Removes an optional name without changing mathematical indices or order.
+    pub fn without_name(&self) -> Self {
+        Self {
+            name: None,
+            indices: self.indices.clone(),
+        }
+    }
+    /// Preserves an optional name during internal structural transformations.
+    #[cfg(feature = "tensor")]
+    pub(crate) fn with_optional_name(&self, name: Option<&str>) -> Result<Self> {
         Self::new(name, self.indices.clone())
     }
-    /// Borrows the selection name; names never trigger automatic alignment.
-    pub fn name(&self) -> &str {
-        &self.name
+    /// Borrows the optional selection name; names never trigger automatic alignment.
+    pub fn name(&self) -> Option<&str> {
+        self.name.as_deref()
     }
     /// Borrows logical index labels in their declared order.
     pub fn index_set(&self) -> &IndexSet {
@@ -317,7 +318,7 @@ pub(super) fn integer_progression_at(first: i128, step: i128, ordinal: usize) ->
 pub(crate) fn validate_axes(axes: &[Axis]) -> Result<usize> {
     let mut names = std::collections::HashSet::new();
     for axis in axes {
-        if !names.insert(axis.name()) {
+        if axis.name().is_some_and(|name| !names.insert(name)) {
             return Err(Error::new(
                 ErrorKind::Indices,
                 "axis names must resolve uniquely within an object",

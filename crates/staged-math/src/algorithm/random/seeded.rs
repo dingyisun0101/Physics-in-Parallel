@@ -20,7 +20,7 @@ use std::marker::PhantomData;
 /// This is initialization, not persistent mutable stream state. Use an indexed recipe
 /// and an authoritative counter for retained stochastic evolution/checkpoint replay.
 #[derive(Clone)]
-pub struct SeededInitialization<D: Domain> {
+struct SeededInitialization<D: Domain> {
     identity: ResolvedRng,
     kind: Kind,
     parameters: Vec<CapturedObject>,
@@ -45,61 +45,84 @@ fn recipe<D: Domain>(
         domain: PhantomData,
     }
 }
-/// Describes native-precision uniform real initialization with no immediate numerical filling.
-pub fn seeded_uniform(
-    identity: ResolvedRng,
-    minimum: Scalar<Real>,
-    maximum: Scalar<Real>,
-) -> SeededInitialization<Real> {
-    recipe(
-        identity,
-        Kind::Uniform,
-        vec![
-            CapturedObject::new(minimum.definition),
-            CapturedObject::new(maximum.definition),
-        ],
-    )
+macro_rules! named_recipe {
+    ($builder:ident, $constructor:ident, $domain:ty, $kind:ident; $($parameter:ident => $label:literal),+) => {
+        /// Deferred seeded initialization with required, explicitly named distribution parameters.
+        #[derive(Clone)]
+        pub struct $builder {
+            identity: ResolvedRng,
+            $($parameter: Option<Scalar<$domain>>),+
+        }
+        /// Starts a seeded recipe; supply its named parameters before using it as an initializer.
+        pub fn $constructor(identity: ResolvedRng) -> $builder {
+            $builder { identity, $($parameter: None),+ }
+        }
+        impl $builder {
+            $(
+                #[doc = concat!("Supplies the deferred ", $label, "; no sample is drawn or precision selected.")]
+                pub fn $parameter(mut self, value: Scalar<$domain>) -> Self {
+                    self.$parameter = Some(value);
+                    self
+                }
+            )+
+            fn finish(self) -> Result<SeededInitialization<$domain>> {
+                Ok(recipe(self.identity, Kind::$kind, vec![$(
+                    CapturedObject::new(self.$parameter.ok_or_else(|| Error::new(ErrorKind::Domain,
+                        concat!(stringify!($constructor), " requires ", $label)))?.definition)
+                ),+]))
+            }
+        }
+        impl InitializerRecipe<Tensor<$domain>> for $builder {
+            fn define(self, axes: &[Axis]) -> Result<Tensor<$domain>> { self.finish()?.define(axes) }
+        }
+        impl InitializerRecipe<Scalar<$domain>> for $builder {
+            fn define(self, axes: &[Axis]) -> Result<Scalar<$domain>> { self.finish()?.define(axes) }
+        }
+    };
 }
-/// Describes normal real initialization; parameters join the result's single component binding.
-pub fn seeded_normal(
+named_recipe!(SeededUniform, seeded_uniform, Real, Uniform; minimum => "minimum", maximum => "maximum");
+named_recipe!(SeededNormal, seeded_normal, Real, Normal; mean => "mean", standard_deviation => "standard deviation");
+named_recipe!(SeededUniformInteger, seeded_uniform_integer, Integer, Integer; minimum => "minimum", maximum => "maximum");
+
+/// Deferred seeded zero/one initialization; the probability is always Real.
+#[derive(Clone)]
+pub struct SeededBernoulli {
     identity: ResolvedRng,
-    mean: Scalar<Real>,
-    standard_deviation: Scalar<Real>,
-) -> SeededInitialization<Real> {
-    recipe(
-        identity,
-        Kind::Normal,
-        vec![
-            CapturedObject::new(mean.definition),
-            CapturedObject::new(standard_deviation.definition),
-        ],
-    )
+    probability: Option<Scalar<Real>>,
 }
-/// Describes exact inclusive integer uniform initialization over the complete declared interval.
-pub fn seeded_uniform_integer(
-    identity: ResolvedRng,
-    minimum: Scalar<Integer>,
-    maximum: Scalar<Integer>,
-) -> SeededInitialization<Integer> {
-    recipe(
+/// Starts Bernoulli initialization without selecting the result's mathematical domain or width.
+pub fn seeded_bernoulli(identity: ResolvedRng) -> SeededBernoulli {
+    SeededBernoulli {
         identity,
-        Kind::Integer,
-        vec![
-            CapturedObject::new(minimum.definition),
-            CapturedObject::new(maximum.definition),
-        ],
-    )
+        probability: None,
+    }
 }
-/// Describes zero/one initialization into a declared mathematical domain; probability stays Real.
-pub fn seeded_bernoulli<D: Domain>(
-    identity: ResolvedRng,
-    probability: Scalar<Real>,
-) -> SeededInitialization<D> {
-    recipe(
-        identity,
-        Kind::Bernoulli,
-        vec![CapturedObject::new(probability.definition)],
-    )
+impl SeededBernoulli {
+    /// Supplies a deferred Real probability; zero/one outcomes bind with the result object.
+    pub fn probability(mut self, probability: Scalar<Real>) -> Self {
+        self.probability = Some(probability);
+        self
+    }
+    fn finish<D: Domain>(self) -> Result<SeededInitialization<D>> {
+        let probability = self.probability.ok_or_else(|| {
+            Error::new(ErrorKind::Domain, "seeded_bernoulli requires probability")
+        })?;
+        Ok(recipe(
+            self.identity,
+            Kind::Bernoulli,
+            vec![CapturedObject::new(probability.definition)],
+        ))
+    }
+}
+impl<D: Domain> InitializerRecipe<Tensor<D>> for SeededBernoulli {
+    fn define(self, axes: &[Axis]) -> Result<Tensor<D>> {
+        self.finish()?.define(axes)
+    }
+}
+impl<D: Domain> InitializerRecipe<Scalar<D>> for SeededBernoulli {
+    fn define(self, axes: &[Axis]) -> Result<Scalar<D>> {
+        self.finish()?.define(axes)
+    }
 }
 impl<D: Domain> InitializerRecipe<Tensor<D>> for SeededInitialization<D> {
     fn define(self, axes: &[Axis]) -> Result<Tensor<D>> {

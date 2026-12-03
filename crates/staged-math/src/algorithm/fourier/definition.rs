@@ -20,19 +20,11 @@ struct FourierPrimitive {
 }
 fn axes(
     source: &[Axis],
-    name: &str,
+    name: impl Into<crate::domain::AxisSelector>,
     result: Axis,
     inverse: bool,
 ) -> Result<(Vec<Axis>, FourierPrimitive)> {
-    let axis = source
-        .iter()
-        .position(|axis| axis.name() == name)
-        .ok_or_else(|| {
-            Error::new(
-                ErrorKind::Indices,
-                format!("Fourier source has no axis named {name}"),
-            )
-        })?;
+    let axis = name.into().resolve(source)?;
     let length = if inverse {
         result.len()
     } else {
@@ -65,7 +57,7 @@ fn axes(
 }
 fn definition<D: Domain, E: Domain>(
     source: &Tensor<D>,
-    axis: &str,
+    axis: impl Into<crate::domain::AxisSelector>,
     result: Axis,
     inverse: bool,
     normalization: FourierNormalization,
@@ -80,7 +72,7 @@ fn definition<D: Domain, E: Domain>(
 }
 fn ready<D: Domain, E: Domain>(
     source: &TensorState<D>,
-    axis: &str,
+    axis: impl Into<crate::domain::AxisSelector>,
     result: Axis,
     inverse: bool,
     normalization: FourierNormalization,
@@ -106,7 +98,7 @@ impl ResultWriter<&Tensor<Real>, CodomainDestination<NewObject, Complex>> {
     /// The replacement frequency axis has floor(N/2)+1 entries. No type is chosen or data filled.
     pub fn discrete_fourier_transform(
         self,
-        axis: &str,
+        axis: impl Into<crate::domain::AxisSelector>,
         frequency_axis: Axis,
         normalization: FourierNormalization,
     ) -> Result<Tensor<Complex>> {
@@ -118,7 +110,7 @@ impl ResultWriter<&Tensor<Complex>, CodomainDestination<NewObject, Real>> {
     /// Zero-frequency and even-N Nyquist entries must have exactly zero imaginary components.
     pub fn inverse_discrete_fourier_transform(
         self,
-        axis: &str,
+        axis: impl Into<crate::domain::AxisSelector>,
         sample_axis: Axis,
         normalization: FourierNormalization,
     ) -> Result<Tensor<Real>> {
@@ -129,7 +121,7 @@ impl ResultWriter<&TensorState<Real>, CodomainDestination<NewObject, Complex>> {
     /// Computes a native-precision real half-spectrum while preserving the borrowed source.
     pub fn discrete_fourier_transform(
         self,
-        axis: &str,
+        axis: impl Into<crate::domain::AxisSelector>,
         frequency_axis: Axis,
         normalization: FourierNormalization,
     ) -> Result<TensorState<Complex>> {
@@ -140,7 +132,7 @@ impl ResultWriter<&TensorState<Complex>, CodomainDestination<NewObject, Real>> {
     /// Computes a checked real inverse into an independent owner in the existing component precision.
     pub fn inverse_discrete_fourier_transform(
         self,
-        axis: &str,
+        axis: impl Into<crate::domain::AxisSelector>,
         sample_axis: Axis,
         normalization: FourierNormalization,
     ) -> Result<TensorState<Real>> {
@@ -153,7 +145,7 @@ macro_rules! destination {
             /// Defines a transactional retained Fourier assignment into the supplied mathematical domain.
             pub fn $method(
                 self,
-                axis: &str,
+                axis: impl Into<crate::domain::AxisSelector>,
                 result_axis: Axis,
                 normalization: FourierNormalization,
             ) -> Result<TensorUpdate<$target>> {
@@ -167,7 +159,7 @@ macro_rules! destination {
             /// Computes and checks the complete Fourier result before publishing to the supplied binding.
             pub fn $method(
                 self,
-                axis: &str,
+                axis: impl Into<crate::domain::AxisSelector>,
                 result_axis: Axis,
                 normalization: FourierNormalization,
             ) -> Result<()> {
@@ -377,7 +369,7 @@ macro_rules! consuming {
             /// Consumes on success; invalid axes, precision or numerical values return the original owner.
             pub fn $method(
                 self,
-                axis: &str,
+                axis: impl Into<crate::domain::AxisSelector>,
                 result_axis: Axis,
                 normalization: FourierNormalization,
             ) -> std::result::Result<$kind<$target>, Box<crate::OperationFailure<$kind<$source>>>>

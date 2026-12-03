@@ -386,8 +386,12 @@ fn roots_sharing_a_component_and_views_retain_one_allocation() {
         .build()
         .unwrap();
     let matrix = Matrix::from_initializer(
-        Axis::with_integer_indices("site", -1..=0).unwrap(),
-        Axis::with_labels("component", ["x", "y", "z"]).unwrap(),
+        Axis::with_integer_indices(-1..=0)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap(),
+        Axis::with_labels(["x", "y", "z"])
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
         input::native_values(vec![1_f64, 2.0, 4.0, 8.0, 16.0, 32.0]),
     )
     .unwrap();
@@ -441,7 +445,9 @@ fn roots_sharing_a_component_and_views_retain_one_allocation() {
         18.0
     );
     let unrelated = Tensor::from_initializer(
-        [Axis::with_length("sample", 1).unwrap()],
+        [Axis::with_length(1)
+            .and_then(|declared_axis| declared_axis.with_name("sample"))
+            .unwrap()],
         input::native_values(vec![1_f64]),
     )
     .unwrap();

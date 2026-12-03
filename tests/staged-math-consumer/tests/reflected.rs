@@ -10,8 +10,12 @@ use staged_math::{
 
 fn axes() -> [Axis; 2] {
     [
-        Axis::with_integer_indices("row", -1..=1).unwrap(),
-        Axis::with_integer_indices("column", -1..=1).unwrap(),
+        Axis::with_integer_indices(-1..=1)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_integer_indices(-1..=1)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
     ]
 }
 
@@ -243,7 +247,7 @@ fn reflected_aliases_cannot_mutate_unselected_entries_and_full_updates_remain_tr
         .unwrap();
     let mut run = ObjectCollection::new()
         .include(&definition)
-        .with_transition(UpdatePlan::simultaneous().include(update))
+        .with_transition(UpdatePlan::simultaneous((update,)))
         .prepare(&context)
         .unwrap()
         .initialize()

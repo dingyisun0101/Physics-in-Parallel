@@ -174,3 +174,21 @@ macro_rules! ready_unary_method {
     };
 }
 pub(crate) use {consuming_unary, ready_unary_method};
+/// Supplied-destination assignment copies values without a fabricated arithmetic operation.
+macro_rules! assignments {
+    ($definition:ident, $state:ident, $update:ident) => {
+        impl<D: crate::domain::Domain> crate::ResultWriter<&$definition<D>, &mut $definition<D>> {
+            /// Describes assigning source values to this existing destination with unchanged indices and binding.
+            pub fn assignment(self) -> crate::Result<$update<D>> {
+                $update::from_assignment(self.destination, self.source.clone())
+            }
+        }
+        impl<D: crate::domain::Domain> crate::ResultWriter<&$state<D>, &mut $state<D>> {
+            /// Assigns only after complete shape, representation and value validation; failure preserves the destination.
+            pub fn assignment(self) -> crate::Result<()> {
+                self.destination.assign_result(self.source)
+            }
+        }
+    };
+}
+pub(crate) use assignments;

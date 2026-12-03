@@ -43,8 +43,8 @@ pub struct TensorViewMut<'a, D: Domain> {
 }
 
 /// Owned deferred update; constructing or dropping it never performs mutation.
-#[must_use = "attach this update to a computation's transition before initialization"]
-#[derive(Debug)]
+#[must_use = "initialize this update or group it in an UpdatePlan"]
+#[derive(Clone, Debug)]
 pub struct TensorUpdate<D: Domain> {
     /// Destination identity, including any view mapping.
     pub(in crate::tensor) destination: Tensor<D>,
@@ -53,6 +53,12 @@ pub struct TensorUpdate<D: Domain> {
 }
 
 impl<D: Domain> Tensor<D> {
+    /// Declares ordered mathematical arguments; attach a recipe or finish with `declare`.
+    pub fn on_axes(
+        axes: impl IntoIterator<Item = Axis>,
+    ) -> crate::initialization::ObjectBuilder<Self> {
+        crate::initialization::ObjectBuilder::new(axes)
+    }
     /// Wraps a shared, shape-validated mathematical definition.
     pub(crate) fn from_definition(definition: ObjectDefinition<D>) -> Self {
         Self { definition }
@@ -103,6 +109,14 @@ impl<D: Domain> Tensor<D> {
         })
     }
 }
+impl<D: Domain> crate::initialization::Declarable for Tensor<D> {
+    fn signature(&self) -> &[Axis] {
+        self.axes()
+    }
+    fn declare_on_axes(axes: Vec<Axis>) -> Result<Self> {
+        Ok(Self::from_definition(ObjectDefinition::input(axes.into())?))
+    }
+}
 impl Tensor<Integer> {
     /// Declares lifetime requirements used for minimal checked integer binding.
     pub fn with_integer_bounds(self, bounds: IntegerBounds) -> Result<Self> {
@@ -112,6 +126,20 @@ impl Tensor<Integer> {
     }
 }
 impl<D: Domain> TensorUpdate<D> {
+    /// Captures the written tensor owner and transitive reads, without filling values.
+    pub fn prepare(
+        &self,
+        context: &crate::execution::ExecutionContext,
+    ) -> Result<crate::execution::PreparedUpdate<super::TensorObservation>> {
+        crate::execution::prepare_single_update(&self.destination, self.clone().into(), context)
+    }
+    /// Fills independent starting state; `execute` applies this update once.
+    pub fn initialize(
+        &self,
+        context: &crate::execution::ExecutionContext,
+    ) -> Result<crate::execution::UpdateState<super::TensorObservation>> {
+        self.prepare(context)?.initialize()
+    }
     /// Borrows the destination's mathematical index signature.
     pub fn destination_axes(&self) -> &[Axis] {
         self.destination.axes()
@@ -711,12 +739,9 @@ impl<D: Domain> Tensor<D> {
     /// Describes a regular alias with the named axes in exactly the requested order.
     pub fn permuted_view(
         &self,
-        names: impl IntoIterator<Item = impl AsRef<str>>,
+        names: impl IntoIterator<Item = impl Into<crate::domain::AxisSelector>>,
     ) -> Result<Tensor<D>> {
-        let names = names
-            .into_iter()
-            .map(|name| name.as_ref().to_owned())
-            .collect::<Vec<_>>();
+        let names = names.into_iter().map(Into::into).collect::<Vec<_>>();
         if names.len() != self.axes().len() {
             return Err(crate::Error::new(
                 crate::ErrorKind::Indices,
@@ -725,16 +750,7 @@ impl<D: Domain> Tensor<D> {
         }
         let mut order = Vec::new();
         for name in names {
-            let position = self
-                .axes()
-                .iter()
-                .position(|axis| axis.name() == name)
-                .ok_or_else(|| {
-                    crate::Error::new(
-                        crate::ErrorKind::Indices,
-                        format!("unknown permutation axis {name:?}"),
-                    )
-                })?;
+            let position = name.resolve(self.axes())?;
             if order.contains(&position) {
                 return Err(crate::Error::new(
                     crate::ErrorKind::Indices,
@@ -760,7 +776,7 @@ impl<D: Domain> ResultWriter<&Tensor<D>, NewObject> {
     /// Permutes named axes into an independent result, preserving their original labels.
     pub fn axis_permutation(
         self,
-        names: impl IntoIterator<Item = impl AsRef<str>>,
+        names: impl IntoIterator<Item = impl Into<crate::domain::AxisSelector>>,
     ) -> Result<Tensor<D>> {
         Ok(Tensor::from_definition(
             self.source
@@ -834,7 +850,7 @@ impl<D: NumericDomain> ResultWriter<&mut super::TensorViewMut<'_, D>, crate::Thi
     /// Describes per-vector scaling only inside this exclusive selected region.
     pub fn axis_scalar_multiplication(
         self,
-        component_axis: &str,
+        component_axis: impl Into<crate::domain::AxisSelector>,
         scales: &Tensor<D>,
     ) -> Result<super::TensorUpdate<D>> {
         ResultWriter {

@@ -26,6 +26,10 @@ pub struct Scalar<D: Domain> {
     literal: Option<Literal<D>>,
 }
 impl<D: Domain> Scalar<D> {
+    /// Declares a scalar input without selecting precision or inventing an initial value.
+    pub fn declare() -> crate::Result<Self> {
+        crate::initialization::ObjectBuilder::new([]).declare()
+    }
     /// Retains exact source text without selecting a machine representation.
     pub(crate) fn token(text: &str) -> Self {
         let text: Arc<str> = Arc::from(text);
@@ -63,6 +67,22 @@ impl<D: Domain> Scalar<D> {
             definition: self.definition.with_representation::<R>()?,
             literal: self.literal,
         })
+    }
+}
+impl<D: Domain> crate::initialization::Declarable for Scalar<D> {
+    fn signature(&self) -> &[crate::domain::Axis] {
+        self.definition.axes()
+    }
+    fn declare_on_axes(axes: Vec<crate::domain::Axis>) -> crate::Result<Self> {
+        if !axes.is_empty() {
+            return Err(crate::Error::new(
+                crate::ErrorKind::Indices,
+                "a scalar declaration has no index arguments",
+            ));
+        }
+        Ok(Self::from_definition(
+            crate::object::ObjectDefinition::input(axes.into())?,
+        ))
     }
 }
 impl Scalar<Integer> {

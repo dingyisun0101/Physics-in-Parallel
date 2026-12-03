@@ -298,7 +298,8 @@ impl EncodedObject {
             let storage = compact::storage(name)?;
             let support = crate::object::PackedLayout::new(storage, &self.axes)?;
             let entries = crate::object::ObjectDefinition::<D>::new(
-                Arc::from([Axis::with_length("entry", support.stored_len())?]),
+                Arc::from([Axis::with_length(support.stored_len())
+                    .and_then(|declared_axis| declared_axis.with_name("entry"))?]),
                 crate::object::ObjectExpression::Native(self.native_source(portable_conversion)?),
             )?;
             let mut definition = crate::object::ObjectDefinition::primitive(

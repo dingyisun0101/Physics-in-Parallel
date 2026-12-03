@@ -8,27 +8,19 @@ use crate::{
     scalar::Scalar,
 };
 /// Resolves a local mathematical axis name, never a storage offset.
-fn axis(axes: &[Axis], name: &str) -> Result<usize> {
-    axes.iter()
-        .position(|a| a.name() == name)
-        .ok_or_else(|| Error::new(ErrorKind::Indices, format!("unknown axis {name:?}")))
+fn axis(axes: &[Axis], selector: impl Into<crate::domain::AxisSelector>) -> Result<usize> {
+    selector.into().resolve(axes)
 }
 impl<D: Domain> ResultWriter<&Tensor<D>, NewObject> {
-    /// Broadcasts into explicit target axes; each source axis must occur with the same index set.
-    pub fn broadcasting(self, axes: impl IntoIterator<Item = Axis>) -> Result<Tensor<D>> {
+    /// Broadcasts into explicit target axes, naming one target argument per source argument in source order.
+    /// Names never align arguments automatically; the mapped ordered index sets must agree.
+    pub fn broadcasting(
+        self,
+        axes: impl IntoIterator<Item = Axis>,
+        target_arguments: impl IntoIterator<Item = impl Into<crate::domain::AxisSelector>>,
+    ) -> Result<Tensor<D>> {
         let axes = axes.into_iter().collect::<Vec<_>>();
-        crate::domain::validate_axes(&axes)?;
-        let mut slots = Vec::new();
-        for source in self.source.axes() {
-            let slot = axis(&axes, source.name())?;
-            if source.index_set() != axes[slot].index_set() {
-                return Err(Error::new(
-                    ErrorKind::Indices,
-                    "broadcasting cannot alter a source index set",
-                ));
-            }
-            slots.push(slot);
-        }
+        let slots = broadcasting_slots(self.source.axes(), &axes, target_arguments)?;
         Ok(Tensor::from_definition(ObjectDefinition::primitive(
             axes.into(),
             vec![CapturedObject::new(self.source.definition.clone())],
@@ -36,12 +28,55 @@ impl<D: Domain> ResultWriter<&Tensor<D>, NewObject> {
         )?))
     }
 }
+
+/// Shared metadata proof for every deferred and ready broadcasting destination.
+pub(super) fn broadcasting_slots(
+    source: &[Axis],
+    target: &[Axis],
+    target_arguments: impl IntoIterator<Item = impl Into<crate::domain::AxisSelector>>,
+) -> Result<Vec<usize>> {
+    crate::domain::validate_axes(target)?;
+    let slots = target_arguments
+        .into_iter()
+        .map(|argument| argument.into().resolve(target))
+        .collect::<Result<Vec<_>>>()?;
+    if slots.len() != source.len() {
+        return Err(Error::new(
+            ErrorKind::Indices,
+            "broadcasting requires one explicit target argument per source argument",
+        ));
+    }
+    for (position, (&slot, source)) in slots.iter().zip(source).enumerate() {
+        if slots[..position].contains(&slot) {
+            return Err(Error::new(
+                ErrorKind::Indices,
+                "broadcasting maps two source arguments onto the same target argument",
+            ));
+        }
+        if source.index_set() != target[slot].index_set() {
+            return Err(Error::new(
+                ErrorKind::Indices,
+                format!(
+                    "broadcasting source argument {} and target argument {} have different ordered index sets",
+                    position + 1,
+                    slot + 1
+                ),
+            ));
+        }
+    }
+    Ok(slots)
+}
 impl<D: NumericDomain> ResultWriter<&Tensor<D>, NewObject> {
     /// Multiplies tensors and sums the explicitly paired axes in left-to-right logical order.
     pub fn contraction(
         self,
         right: &Tensor<D>,
-        pairs: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
+        pairs: impl IntoIterator<
+            Item = (
+                impl Into<crate::domain::AxisSelector>,
+                impl Into<crate::domain::AxisSelector>,
+            ),
+        >,
     ) -> Result<Tensor<D>> {
         contraction(self.source, right, pairs, false, [] as [(&str, &str); 0])
     }
@@ -59,19 +94,29 @@ impl<D: NumericDomain> ResultWriter<&Tensor<D>, NewObject> {
     pub fn batched_contraction(
         self,
         right: &Tensor<D>,
-        contracted: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
-        batches: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
+        contracted: impl IntoIterator<
+            Item = (
+                impl Into<crate::domain::AxisSelector>,
+                impl Into<crate::domain::AxisSelector>,
+            ),
+        >,
+        batches: impl IntoIterator<
+            Item = (
+                impl Into<crate::domain::AxisSelector>,
+                impl Into<crate::domain::AxisSelector>,
+            ),
+        >,
     ) -> Result<Tensor<D>> {
         contraction(self.source, right, contracted, false, batches)
     }
     /// Sums named axes; reduced axes accumulate in their declared mathematical order.
     pub fn axis_summation(
         self,
-        names: impl IntoIterator<Item = impl AsRef<str>>,
+        names: impl IntoIterator<Item = impl Into<crate::domain::AxisSelector>>,
     ) -> Result<Tensor<D>> {
         let mut reduced = Vec::new();
         for name in names {
-            let position = axis(self.source.axes(), name.as_ref())?;
+            let position = axis(self.source.axes(), name)?;
             if reduced.contains(&position) {
                 return Err(Error::new(
                     ErrorKind::Indices,
@@ -127,9 +172,19 @@ impl<D: FieldDomain> ResultWriter<&Tensor<D>, NewObject> {
 pub(super) fn contraction<D: NumericDomain>(
     left: &Tensor<D>,
     right: &Tensor<D>,
-    pairs: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
+    pairs: impl IntoIterator<
+        Item = (
+            impl Into<crate::domain::AxisSelector>,
+            impl Into<crate::domain::AxisSelector>,
+        ),
+    >,
     conjugate_left: bool,
-    batches: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
+    batches: impl IntoIterator<
+        Item = (
+            impl Into<crate::domain::AxisSelector>,
+            impl Into<crate::domain::AxisSelector>,
+        ),
+    >,
 ) -> Result<Tensor<D>> {
     let (axes, operation) =
         contraction_signature(left.axes(), right.axes(), pairs, conjugate_left, batches)?;
@@ -147,17 +202,27 @@ pub(super) fn contraction<D: NumericDomain>(
 pub(super) fn contraction_signature(
     left: &[Axis],
     right: &[Axis],
-    pairs: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
+    pairs: impl IntoIterator<
+        Item = (
+            impl Into<crate::domain::AxisSelector>,
+            impl Into<crate::domain::AxisSelector>,
+        ),
+    >,
     conjugate_left: bool,
-    batches: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
+    batches: impl IntoIterator<
+        Item = (
+            impl Into<crate::domain::AxisSelector>,
+            impl Into<crate::domain::AxisSelector>,
+        ),
+    >,
 ) -> Result<(Vec<Axis>, ProductPrimitive)> {
     let mut paired = Vec::new();
     let mut batch = Vec::new();
     for (a, b) in pairs {
-        paired.push((axis(left, a.as_ref())?, axis(right, b.as_ref())?));
+        paired.push((axis(left, a)?, axis(right, b)?));
     }
     for (a, b) in batches {
-        batch.push((axis(left, a.as_ref())?, axis(right, b.as_ref())?));
+        batch.push((axis(left, a)?, axis(right, b)?));
     }
     let mut used_left = std::collections::HashSet::new();
     let mut used_right = std::collections::HashSet::new();
@@ -339,7 +404,10 @@ impl<D: FieldDomain> ResultWriter<&Tensor<D>, NewObject> {
         )?))
     }
     /// Normalizes each vector along the named component axis; any zero vector is an error.
-    pub fn axis_euclidean_normalization(self, name: &str) -> Result<Tensor<D>> {
+    pub fn axis_euclidean_normalization(
+        self,
+        name: impl Into<crate::domain::AxisSelector>,
+    ) -> Result<Tensor<D>> {
         let selected = axis(self.source.axes(), name)?;
         Ok(Tensor::from_definition(ObjectDefinition::primitive(
             self.source.axes().to_vec().into(),
@@ -352,14 +420,24 @@ impl<D: FieldDomain>
     ResultWriter<&Tensor<D>, crate::destination::CodomainDestination<NewObject, Real>>
 {
     /// Computes independent Euclidean norms along one explicitly named component axis.
-    pub fn axis_euclidean_norms(self, name: &str) -> Result<Tensor<Real>> {
+    pub fn axis_euclidean_norms(
+        self,
+        name: impl Into<crate::domain::AxisSelector>,
+    ) -> Result<Tensor<Real>> {
         self.axis_metrics(name, false)
     }
     /// Computes independent squared norms in the unchanged real component precision.
-    pub fn axis_squared_euclidean_norms(self, name: &str) -> Result<Tensor<Real>> {
+    pub fn axis_squared_euclidean_norms(
+        self,
+        name: impl Into<crate::domain::AxisSelector>,
+    ) -> Result<Tensor<Real>> {
         self.axis_metrics(name, true)
     }
-    fn axis_metrics(self, name: &str, squared: bool) -> Result<Tensor<Real>> {
+    fn axis_metrics(
+        self,
+        name: impl Into<crate::domain::AxisSelector>,
+        squared: bool,
+    ) -> Result<Tensor<Real>> {
         let selected = axis(self.source.axes(), name)?;
         let axes = self
             .source

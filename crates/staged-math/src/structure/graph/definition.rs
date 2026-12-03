@@ -57,8 +57,11 @@ impl<D: NumericDomain> NeighborGraph<D> {
     ) -> Result<Self> {
         let edges = edges.into_iter().collect::<Vec<_>>();
         kernel::validate_topology(nodes.len(), &edges)?;
-        let weights =
-            Tensor::from_initializer([Axis::with_length("edge", edges.len())?], initializer)?;
+        let weights = Tensor::from_initializer(
+            [Axis::with_length(edges.len())
+                .and_then(|declared_axis| declared_axis.with_name("edge"))?],
+            initializer,
+        )?;
         Ok(Self {
             nodes,
             edges: edges.into(),
@@ -169,7 +172,10 @@ impl<D: NumericDomain> ResultWriter<&NeighborGraph<D>, NewObject> {
 }
 impl<D: FieldDomain> ResultWriter<&NeighborGraph<D>, NewObject> {
     /// Divides selected-weight sums by total degree, including unselected neighbors.
-    pub fn selected_neighborhood_mean(self, selected: &Tensor<Boolean>) -> Result<Tensor<D>> {
+    pub fn degree_normalized_selected_neighborhood_summation(
+        self,
+        selected: &Tensor<Boolean>,
+    ) -> Result<Tensor<D>> {
         self.source
             .operation(selected, kernel::Operation::SelectedMean)
     }
@@ -194,7 +200,7 @@ impl<D: NumericDomain> ResultWriter<&NeighborGraphState<D>, NewObject> {
 }
 impl<D: FieldDomain> ResultWriter<&NeighborGraphState<D>, NewObject> {
     /// Computes degree-normalized selected weights; isolated nodes yield zero.
-    pub fn selected_neighborhood_mean(
+    pub fn degree_normalized_selected_neighborhood_summation(
         self,
         selected: &TensorState<Boolean>,
     ) -> Result<TensorState<D>> {
@@ -230,7 +236,10 @@ impl<D: NumericDomain> ResultWriter<&NeighborGraphState<D>, &mut TensorState<D>>
 }
 impl<D: FieldDomain> ResultWriter<&NeighborGraphState<D>, &mut TensorState<D>> {
     /// Publishes degree-normalized weights only after every neighborhood has succeeded.
-    pub fn selected_neighborhood_mean(self, selected: &TensorState<Boolean>) -> Result<()> {
+    pub fn degree_normalized_selected_neighborhood_summation(
+        self,
+        selected: &TensorState<Boolean>,
+    ) -> Result<()> {
         let result = self
             .source
             .operation(selected, kernel::Operation::SelectedMean)?;
@@ -265,7 +274,7 @@ supplied!(
 );
 supplied!(
     FieldDomain,
-    selected_neighborhood_mean,
+    degree_normalized_selected_neighborhood_summation,
     Tensor<Boolean>,
     SelectedMean
 );

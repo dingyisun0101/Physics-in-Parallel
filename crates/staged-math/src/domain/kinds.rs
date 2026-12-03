@@ -39,6 +39,16 @@ domain!(Integer, "The mathematical domain of integers.");
 domain!(Real, "The mathematical domain of real numbers.");
 domain!(Complex, "The mathematical domain of complex numbers.");
 domain!(Boolean, "The mathematical domain of truth values.");
+/// Internal definition descriptor with its domain resolved by graph constraints.
+#[cfg(feature = "deferred")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Inferred;
+#[cfg(feature = "deferred")]
+impl sealed::Sealed for Inferred {}
+#[cfg(feature = "deferred")]
+impl Domain for Inferred {
+    const NAME: &'static str = "inferred";
+}
 impl NumericDomain for Integer {}
 impl NumericDomain for Real {}
 impl NumericDomain for Complex {}

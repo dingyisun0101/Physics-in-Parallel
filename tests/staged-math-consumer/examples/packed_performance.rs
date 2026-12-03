@@ -29,7 +29,7 @@ macro_rules! profile { ($r:ty,$entries:expr,$fixture:expr,$ledger:ident,$profile
     let entries=$entries;
     let context=ExecutionContext::cpu().unwrap();
     let start=Instant::now();
-    let definition=Tensor::<Real>::from_initializer([Axis::with_length("row",entries).unwrap(),Axis::with_length("column",entries).unwrap()],initialization::zeros()).unwrap().with_storage(Storage::Diagonal).unwrap().with_representation::<$r>().unwrap();
+    let definition=Tensor::<Real>::from_initializer([Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("row")).unwrap(),Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("column")).unwrap()],initialization::zeros()).unwrap().with_storage(Storage::Diagonal).unwrap().with_representation::<$r>().unwrap();
     let construction=start.elapsed().as_nanos();
     let start=Instant::now();let prepared=definition.prepare(&context).unwrap();let preparation=start.elapsed().as_nanos();
     assert_eq!(context.resident_bytes(),0);

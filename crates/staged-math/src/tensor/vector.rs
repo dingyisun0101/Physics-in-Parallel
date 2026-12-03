@@ -15,6 +15,10 @@ ranked_container!(
 );
 
 impl<D: Domain> Vector<D> {
+    /// Declares one component argument without choosing precision or filling values.
+    pub fn on_axis(axis: Axis) -> crate::initialization::ObjectBuilder<Self> {
+        crate::initialization::ObjectBuilder::new([axis])
+    }
     /// Describes a vector on one declared component index set, without filling values.
     pub fn from_initializer(
         component_axis: Axis,
@@ -75,18 +79,10 @@ impl<D: crate::domain::NumericDomain> crate::ResultWriter<&Vector<D>, crate::New
         })
     }
     /// Forms the antisymmetric components a_i b_j minus a_j b_i with explicit local axis names.
-    pub fn exterior_product(
-        self,
-        right: &Vector<D>,
-        row_name: &str,
-        column_name: &str,
-    ) -> Result<super::Matrix<D>> {
+    pub fn exterior_product(self, right: &Vector<D>) -> Result<super::Matrix<D>> {
         crate::domain::compatible_axes(self.source.axes(), right.axes())?;
         let component = self.source.component_axis();
-        let axes = vec![
-            component.renamed(row_name)?,
-            component.renamed(column_name)?,
-        ];
+        let axes = vec![component.without_name(), component.without_name()];
         let definition = crate::object::ObjectDefinition::primitive(
             axes.into(),
             vec![

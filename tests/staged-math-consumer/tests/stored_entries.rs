@@ -14,8 +14,12 @@ fn all_native_representations_use_mathematical_coordinates_and_include_dense_zer
     macro_rules! check {
         ($native:ty,$zero:expr,$value:expr) => {{
             let source = Matrix::from_initializer(
-                Axis::with_integer_indices("row", -1..=0).unwrap(),
-                Axis::with_labels("component", ["x", "y"]).unwrap(),
+                Axis::with_integer_indices(-1..=0)
+                    .and_then(|declared_axis| declared_axis.with_name("row"))
+                    .unwrap(),
+                Axis::with_labels(["x", "y"])
+                    .and_then(|declared_axis| declared_axis.with_name("component"))
+                    .unwrap(),
                 input::native_values(vec![$zero, $value, $value, $zero]),
             )
             .unwrap()
@@ -84,7 +88,9 @@ fn all_native_representations_use_mathematical_coordinates_and_include_dense_zer
 fn wrong_representation_precedes_callbacks_and_callback_failure_stops_at_exact_prefix() {
     let context = ExecutionContext::cpu().unwrap();
     let source = Vector::from_initializer(
-        Axis::with_length("component", 4).unwrap(),
+        Axis::with_length(4)
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
         input::native_values(vec![1_u8, 2, 3, 4]),
     )
     .unwrap()
@@ -123,7 +129,9 @@ fn wrong_representation_precedes_callbacks_and_callback_failure_stops_at_exact_p
 fn empty_and_order_zero_observations_have_exact_traversal_cardinality() {
     let context = ExecutionContext::cpu().unwrap();
     let empty = Tensor::<Real>::from_initializer(
-        [Axis::with_length("site", 0).unwrap()],
+        [Axis::with_length(0)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         initialization::zeros(),
     )
     .unwrap()
@@ -156,7 +164,9 @@ fn huge_sparse_observation_avoids_dense_cache_for_count_point_and_visits() {
     use staged_math::tensor::Storage;
     let context = ExecutionContext::cpu().unwrap();
     let source = Tensor::from_initializer(
-        [Axis::with_length("site", 1_000_000_000).unwrap()],
+        [Axis::with_length(1_000_000_000)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         input::native_entries(vec![(vec![Index::Integer(999_999_999)], u128::MAX)]),
     )
     .unwrap()
@@ -202,8 +212,12 @@ fn dense_sparse_and_strided_permuted_observations_follow_their_local_labels() {
     for storage in [Storage::Dense, Storage::Sparse] {
         let source = Tensor::from_initializer(
             [
-                Axis::with_integer_indices("row", -1..=1).unwrap(),
-                Axis::with_length("column", 4).unwrap(),
+                Axis::with_integer_indices(-1..=1)
+                    .and_then(|declared_axis| declared_axis.with_name("row"))
+                    .unwrap(),
+                Axis::with_length(4)
+                    .and_then(|declared_axis| declared_axis.with_name("column"))
+                    .unwrap(),
             ],
             input::native_values(vec![0_i16, 1, 0, 2, 3, 0, 4, 0, 0, 5, 0, 6]),
         )
@@ -252,7 +266,9 @@ fn sparse_stored_count_includes_signed_zero_and_is_independent_of_dense_cache() 
     let context = ExecutionContext::cpu().unwrap();
     for storage in [Storage::Dense, Storage::Sparse] {
         let source = Tensor::from_initializer(
-            [Axis::with_length("entry", 4).unwrap()],
+            [Axis::with_length(4)
+                .and_then(|declared_axis| declared_axis.with_name("entry"))
+                .unwrap()],
             input::native_values(vec![
                 ComplexValue::new(0_f64, 0.),
                 ComplexValue::new(-0_f64, 0.),

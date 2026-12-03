@@ -10,24 +10,24 @@ use crate::{
 
 /// Deferred linear map from one ordered coordinate space into another.
 #[derive(Clone, Debug)]
-pub struct CoordinateMap<D: NumericDomain> {
+pub struct LinearMap<D: NumericDomain> {
     pub(super) source: CoordinateSpace,
     pub(super) target: CoordinateSpace,
     pub(super) coefficients: Matrix<D>,
 }
 /// Resolves map coefficients without filling them.
-pub struct PreparedCoordinateMap<D: NumericDomain> {
+pub struct PreparedLinearMap<D: NumericDomain> {
     pub(super) source: CoordinateSpace,
     pub(super) target: CoordinateSpace,
     pub(super) coefficients: PreparedMatrix<D>,
 }
 /// Fixed-representation initialized map; coefficients have one authoritative owner.
-pub struct CoordinateMapState<D: NumericDomain> {
+pub struct LinearMapState<D: NumericDomain> {
     pub(super) source: CoordinateSpace,
     pub(super) target: CoordinateSpace,
     pub(super) coefficients: MatrixState<D>,
 }
-impl<D: NumericDomain> CoordinateMap<D> {
+impl<D: NumericDomain> LinearMap<D> {
     /// Declares orientation: rows are target coordinates, columns are source coordinates.
     pub fn new(
         source: CoordinateSpace,
@@ -65,33 +65,33 @@ impl<D: NumericDomain> CoordinateMap<D> {
         Ok(self)
     }
     /// Prepares coefficients without creating numerical values.
-    pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedCoordinateMap<D>> {
-        Ok(PreparedCoordinateMap {
+    pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedLinearMap<D>> {
+        Ok(PreparedLinearMap {
             source: self.source.clone(),
             target: self.target.clone(),
             coefficients: self.coefficients.prepare(context)?,
         })
     }
     /// Initializes an independent numerical map in one representation.
-    pub fn initialize(&self, context: &ExecutionContext) -> Result<CoordinateMapState<D>> {
+    pub fn initialize(&self, context: &ExecutionContext) -> Result<LinearMapState<D>> {
         self.prepare(context)?.initialize()
     }
 }
-impl<D: NumericDomain> PreparedCoordinateMap<D> {
+impl<D: NumericDomain> PreparedLinearMap<D> {
     /// Reports actual precision and placement before coefficients are filled.
     pub fn binding_report(&self) -> &crate::execution::BindingReport {
         self.coefficients.binding_report()
     }
     /// Creates independently owned coefficients at each launch.
-    pub fn initialize(&self) -> Result<CoordinateMapState<D>> {
-        Ok(CoordinateMapState {
+    pub fn initialize(&self) -> Result<LinearMapState<D>> {
+        Ok(LinearMapState {
             source: self.source.clone(),
             target: self.target.clone(),
             coefficients: self.coefficients.initialize()?,
         })
     }
 }
-impl<D: NumericDomain> CoordinateMapState<D> {
+impl<D: NumericDomain> LinearMapState<D> {
     /// Borrows fixed source-space metadata.
     pub fn source_space(&self) -> &CoordinateSpace {
         &self.source
@@ -105,11 +105,11 @@ impl<D: NumericDomain> CoordinateMapState<D> {
         &self.coefficients
     }
     /// Explicitly clones coefficients into a new representation without rebinding this owner.
-    pub fn try_clone_as<R: Representation>(&self) -> Result<CoordinateMapState<R::Domain>>
+    pub fn try_clone_as<R: Representation>(&self) -> Result<LinearMapState<R::Domain>>
     where
         R::Domain: NumericDomain,
     {
-        Ok(CoordinateMapState {
+        Ok(LinearMapState {
             source: self.source.clone(),
             target: self.target.clone(),
             coefficients: self.coefficients.try_clone_as::<R>()?,
@@ -118,7 +118,7 @@ impl<D: NumericDomain> CoordinateMapState<D> {
     /// Consumes on success; a failed conversion returns the unchanged map owner.
     pub fn try_into_representation<R: Representation>(
         self,
-    ) -> std::result::Result<CoordinateMapState<R::Domain>, Box<crate::OperationFailure<Self>>>
+    ) -> std::result::Result<LinearMapState<R::Domain>, Box<crate::OperationFailure<Self>>>
     where
         R::Domain: NumericDomain,
     {
@@ -126,27 +126,27 @@ impl<D: NumericDomain> CoordinateMapState<D> {
             .map_err(|error| Box::new(crate::OperationFailure::new(error, self)))
     }
 }
-impl<D: NumericDomain> ResultWriter<&CoordinateMap<D>, NewObject> {
+impl<D: NumericDomain> ResultWriter<&LinearMap<D>, NewObject> {
     /// Defines the map's linear coordinate transformation, with native precision resolved jointly.
-    pub fn coordinate_transformation(self, coordinates: &Vector<D>) -> Result<Vector<D>> {
+    pub fn linear_transformation(self, coordinates: &Vector<D>) -> Result<Vector<D>> {
         check_coordinate_indices(self.source.source_space(), coordinates.component_axis())?;
         (&self.source.coefficients)
             .write_result_to(NewObject)
             .matrix_vector_multiplication(coordinates)
     }
 }
-impl<D: NumericDomain> ResultWriter<&CoordinateMapState<D>, NewObject> {
+impl<D: NumericDomain> ResultWriter<&LinearMapState<D>, NewObject> {
     /// Transforms a compatible initialized vector without converting or mutating either operand.
-    pub fn coordinate_transformation(self, coordinates: &VectorState<D>) -> Result<VectorState<D>> {
+    pub fn linear_transformation(self, coordinates: &VectorState<D>) -> Result<VectorState<D>> {
         check_coordinate_indices(self.source.source_space(), coordinates.component_axis())?;
         (&self.source.coefficients)
             .write_result_to(NewObject)
             .matrix_vector_multiplication(coordinates)
     }
 }
-impl<D: NumericDomain> ResultWriter<&CoordinateMap<D>, &mut Vector<D>> {
+impl<D: NumericDomain> ResultWriter<&LinearMap<D>, &mut Vector<D>> {
     /// Defines a retained coordinate transformation into the supplied vector identity.
-    pub fn coordinate_transformation(
+    pub fn linear_transformation(
         self,
         coordinates: &Vector<D>,
     ) -> Result<crate::tensor::VectorUpdate<D>> {
@@ -160,9 +160,9 @@ impl<D: NumericDomain> ResultWriter<&CoordinateMap<D>, &mut Vector<D>> {
             .matrix_vector_multiplication(coordinates)
     }
 }
-impl<D: NumericDomain> ResultWriter<&CoordinateMapState<D>, &mut VectorState<D>> {
+impl<D: NumericDomain> ResultWriter<&LinearMapState<D>, &mut VectorState<D>> {
     /// Validates the complete transformed vector before publishing to a supplied binding.
-    pub fn coordinate_transformation(self, coordinates: &VectorState<D>) -> Result<()> {
+    pub fn linear_transformation(self, coordinates: &VectorState<D>) -> Result<()> {
         check_coordinate_indices(self.source.source_space(), coordinates.component_axis())?;
         check_coordinate_indices(
             self.source.target_space(),
@@ -184,10 +184,10 @@ pub(super) fn check_coordinate_indices(
     )
 }
 
-impl<D: NumericDomain> ResultWriter<&CoordinateMap<D>, NewObject> {
+impl<D: NumericDomain> ResultWriter<&LinearMap<D>, NewObject> {
     /// Copies the coefficients into an independent definition with the same coordinate roles.
-    pub fn independent_copy(self) -> Result<CoordinateMap<D>> {
-        Ok(CoordinateMap {
+    pub fn independent_copy(self) -> Result<LinearMap<D>> {
+        Ok(LinearMap {
             source: self.source.source.clone(),
             target: self.source.target.clone(),
             coefficients: (&self.source.coefficients)
@@ -196,10 +196,10 @@ impl<D: NumericDomain> ResultWriter<&CoordinateMap<D>, NewObject> {
         })
     }
 }
-impl<D: NumericDomain> ResultWriter<&CoordinateMapState<D>, NewObject> {
+impl<D: NumericDomain> ResultWriter<&LinearMapState<D>, NewObject> {
     /// Copies initialized coefficients without changing precision or coordinate roles.
-    pub fn independent_copy(self) -> Result<CoordinateMapState<D>> {
-        Ok(CoordinateMapState {
+    pub fn independent_copy(self) -> Result<LinearMapState<D>> {
+        Ok(LinearMapState {
             source: self.source.source.clone(),
             target: self.source.target.clone(),
             coefficients: (&self.source.coefficients)
@@ -209,7 +209,7 @@ impl<D: NumericDomain> ResultWriter<&CoordinateMapState<D>, NewObject> {
     }
 }
 
-impl<D: NumericDomain, Destination> WriteResultTo<Destination> for CoordinateMap<D> {
+impl<D: NumericDomain, Destination> WriteResultTo<Destination> for LinearMap<D> {
     type Writer = ResultWriter<Self, Destination>;
     fn write_result_to(self, destination: Destination) -> Self::Writer {
         ResultWriter {
@@ -218,20 +218,20 @@ impl<D: NumericDomain, Destination> WriteResultTo<Destination> for CoordinateMap
         }
     }
 }
-impl<D: NumericDomain> ResultWriter<CoordinateMap<D>, NewObject> {
+impl<D: NumericDomain> ResultWriter<LinearMap<D>, NewObject> {
     /// Consumes the map on success; failure returns its unchanged coefficient owner.
-    pub fn coordinate_transformation(
+    pub fn linear_transformation(
         self,
         coordinates: &Vector<D>,
-    ) -> std::result::Result<Vector<D>, Box<crate::OperationFailure<CoordinateMap<D>>>> {
+    ) -> std::result::Result<Vector<D>, Box<crate::OperationFailure<LinearMap<D>>>> {
         (&self.source)
             .write_result_to(NewObject)
-            .coordinate_transformation(coordinates)
+            .linear_transformation(coordinates)
             .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
 
-impl<D: NumericDomain, Destination> WriteResultTo<Destination> for CoordinateMapState<D> {
+impl<D: NumericDomain, Destination> WriteResultTo<Destination> for LinearMapState<D> {
     type Writer = ResultWriter<Self, Destination>;
     fn write_result_to(self, destination: Destination) -> Self::Writer {
         ResultWriter {
@@ -240,16 +240,15 @@ impl<D: NumericDomain, Destination> WriteResultTo<Destination> for CoordinateMap
         }
     }
 }
-impl<D: NumericDomain> ResultWriter<CoordinateMapState<D>, NewObject> {
+impl<D: NumericDomain> ResultWriter<LinearMapState<D>, NewObject> {
     /// Consumes the map on success; failure returns its unchanged coefficient owner.
-    pub fn coordinate_transformation(
+    pub fn linear_transformation(
         self,
         coordinates: &VectorState<D>,
-    ) -> std::result::Result<VectorState<D>, Box<crate::OperationFailure<CoordinateMapState<D>>>>
-    {
+    ) -> std::result::Result<VectorState<D>, Box<crate::OperationFailure<LinearMapState<D>>>> {
         (&self.source)
             .write_result_to(NewObject)
-            .coordinate_transformation(coordinates)
+            .linear_transformation(coordinates)
             .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }

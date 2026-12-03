@@ -14,7 +14,9 @@ fn constant_assignment_preserves_every_native_type_and_all_three_destination_for
     macro_rules! check {
         ($kind:ty,$zero:expr,$one:expr) => {{
             let definition = Tensor::from_initializer(
-                [Axis::with_length("entry", 3).unwrap()],
+                [Axis::with_length(3)
+                    .and_then(|declared_axis| declared_axis.with_name("entry"))
+                    .unwrap()],
                 input::native_values(vec![$zero; 3]),
             )
             .unwrap();
@@ -109,15 +111,21 @@ fn per_vector_scaling_covers_all_numeric_types_without_broadcasting() {
     macro_rules! check {
         ($kind:ty,$zero:expr,$one:expr,$two:expr,$three:expr,$four:expr) => {{
             let matrix = Matrix::from_initializer(
-                Axis::with_integer_indices("particle", -1..=0).unwrap(),
-                Axis::with_labels("component", ["x", "y", "z"]).unwrap(),
+                Axis::with_integer_indices(-1..=0)
+                    .and_then(|declared_axis| declared_axis.with_name("particle"))
+                    .unwrap(),
+                Axis::with_labels(["x", "y", "z"])
+                    .and_then(|declared_axis| declared_axis.with_name("component"))
+                    .unwrap(),
                 input::native_values(vec![$one, $zero, $two, $zero, $three, $zero]),
             )
             .unwrap()
             .initialize(&context)
             .unwrap();
             let scales = Vector::from_initializer(
-                Axis::with_integer_indices("scale", -1..=0).unwrap(),
+                Axis::with_integer_indices(-1..=0)
+                    .and_then(|declared_axis| declared_axis.with_name("scale"))
+                    .unwrap(),
                 input::native_values(vec![$two, $zero]),
             )
             .unwrap()
@@ -183,9 +191,15 @@ fn a_middle_component_axis_and_reversed_views_preserve_the_scaling_coordinates()
     let context = ExecutionContext::cpu().unwrap();
     let source = Tensor::from_initializer(
         [
-            Axis::with_integer_indices("row", -1..=0).unwrap(),
-            Axis::with_labels("component", ["x", "y", "z"]).unwrap(),
-            Axis::with_length("sample", 2).unwrap(),
+            Axis::with_integer_indices(-1..=0)
+                .and_then(|declared_axis| declared_axis.with_name("row"))
+                .unwrap(),
+            Axis::with_labels(["x", "y", "z"])
+                .and_then(|declared_axis| declared_axis.with_name("component"))
+                .unwrap(),
+            Axis::with_length(2)
+                .and_then(|declared_axis| declared_axis.with_name("sample"))
+                .unwrap(),
         ],
         input::native_values((1..=12).map(f64::from).collect()),
     )
@@ -236,8 +250,12 @@ fn retained_fill_then_scaling_binds_future_requirements_once_and_reads_in_order(
     let context = ExecutionContext::cpu().unwrap();
     let mut source = Tensor::<Integer>::from_initializer(
         [
-            Axis::with_length("particle", 2).unwrap(),
-            Axis::with_length("component", 3).unwrap(),
+            Axis::with_length(2)
+                .and_then(|declared_axis| declared_axis.with_name("particle"))
+                .unwrap(),
+            Axis::with_length(3)
+                .and_then(|declared_axis| declared_axis.with_name("component"))
+                .unwrap(),
         ],
         initialization::zeros(),
     )
@@ -259,7 +277,7 @@ fn retained_fill_then_scaling_binds_future_requirements_once_and_reads_in_order(
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&source)
-        .with_transition(UpdatePlan::ordered().include(fill).include(scale))
+        .with_transition(UpdatePlan::ordered((fill, scale)))
         .prepare(&context)
         .unwrap();
     assert_eq!(prepared.representation_of(&source).unwrap(), "u8");
@@ -288,7 +306,9 @@ fn retained_fill_then_scaling_binds_future_requirements_once_and_reads_in_order(
 fn assignment_errors_preserve_values_and_selected_filling_changes_only_its_region() {
     let context = ExecutionContext::cpu().unwrap();
     let mut source = Tensor::from_initializer(
-        [Axis::with_length("entry", 4).unwrap()],
+        [Axis::with_length(4)
+            .and_then(|declared_axis| declared_axis.with_name("entry"))
+            .unwrap()],
         input::native_values(vec![1_f32, 2., 3., 4.]),
     )
     .unwrap()
@@ -330,8 +350,12 @@ fn frobenius_metrics_are_distinct_from_operator_norm_and_preserve_component_prec
     macro_rules! check {
         ($native:ty,$real:ty,$values:expr) => {{
             let matrix = Matrix::from_initializer(
-                Axis::with_length("row", 2).unwrap(),
-                Axis::with_length("column", 2).unwrap(),
+                Axis::with_length(2)
+                    .and_then(|declared_axis| declared_axis.with_name("row"))
+                    .unwrap(),
+                Axis::with_length(2)
+                    .and_then(|declared_axis| declared_axis.with_name("column"))
+                    .unwrap(),
                 input::native_values($values),
             )
             .unwrap()
@@ -413,8 +437,12 @@ fn frobenius_metrics_are_distinct_from_operator_norm_and_preserve_component_prec
         ]
     );
     let diagonal = Matrix::from_initializer(
-        Axis::with_length("row", 2).unwrap(),
-        Axis::with_length("column", 2).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
         input::native_values(vec![3_f64, 0., 0., 4.]),
     )
     .unwrap()
@@ -462,7 +490,9 @@ fn integer_real_destinations_bind_directly_without_an_f32_intermediate() {
         u128::MAX as f64
     );
     let vector = Vector::from_initializer(
-        Axis::with_length("component", 2).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
         input::native_values(vec![u128::MAX, 0]),
     )
     .unwrap()
@@ -477,8 +507,12 @@ fn integer_real_destinations_bind_directly_without_an_f32_intermediate() {
         u128::MAX as f64
     );
     let matrix = Matrix::from_initializer(
-        Axis::with_length("row", 1).unwrap(),
-        Axis::with_length("column", 2).unwrap(),
+        Axis::with_length(1)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
         input::native_values(vec![u128::MAX, 0]),
     )
     .unwrap()
@@ -514,7 +548,9 @@ fn integer_real_destinations_bind_directly_without_an_f32_intermediate() {
 fn existing_field_precision_is_never_changed_to_fit_a_metric_destination() {
     let context = ExecutionContext::cpu().unwrap();
     let source = Vector::from_initializer(
-        Axis::with_length("component", 2).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
         input::native_values(vec![3_f64, 4.]),
     )
     .unwrap()
@@ -544,7 +580,9 @@ fn existing_field_precision_is_never_changed_to_fit_a_metric_destination() {
 fn deferred_real_destinations_and_consumed_errors_preserve_declared_bindings() {
     let context = ExecutionContext::cpu().unwrap();
     let source = Vector::from_initializer(
-        Axis::with_length("component", 2).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
         input::native_values(vec![3_i16, 4]),
     )
     .unwrap();
@@ -556,7 +594,7 @@ fn deferred_real_destinations_and_consumed_errors_preserve_declared_bindings() {
     let prepared = ObjectCollection::new()
         .include(&source)
         .include(&destination)
-        .with_transition(UpdatePlan::ordered().include(update))
+        .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
     let mut state = prepared.initialize().unwrap();
@@ -570,7 +608,9 @@ fn deferred_real_destinations_and_consumed_errors_preserve_declared_bindings() {
         5.
     );
     let empty = Vector::<Real>::from_initializer(
-        Axis::with_length("component", 0).unwrap(),
+        Axis::with_length(0)
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
         initialization::zeros(),
     )
     .unwrap()
@@ -591,8 +631,12 @@ fn sparse_fill_batch_scaling_and_real_metric_destinations_keep_sparse_storage() 
     use staged_math::tensor::Storage;
     let context = ExecutionContext::cpu().unwrap();
     let mut matrix = Matrix::from_initializer(
-        Axis::with_length("particle", 2).unwrap(),
-        Axis::with_length("component", 3).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("particle"))
+            .unwrap(),
+        Axis::with_length(3)
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
         input::native_entries(vec![(vec![1.into(), 2.into()], 2_f32)]),
     )
     .unwrap()

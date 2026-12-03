@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run one sequential qualification job under the user's 20% CPU/RAM ceiling."""
+"""Run one sequential qualification job under a verified CPU/RAM fraction."""
 from pathlib import Path
 import argparse
 import datetime
@@ -35,9 +35,10 @@ def inside(record, command):
     maximum = (scope / "memory.max").read_text().strip()
     if quota == "max" or maximum == "max":
         raise RuntimeError("Resource caps were not applied; refusing uncapped execution")
-    if int(quota) / int(period) > 0.20 * data["visible_cpu_count"]:
+    fraction = data["resource_fraction"]
+    if int(quota) / int(period) > fraction * data["visible_cpu_count"]:
         raise RuntimeError("CPU cap exceeds the requested ceiling")
-    if int(maximum) > 0.20 * data["physical_memory_bytes"]:
+    if int(maximum) > fraction * data["physical_memory_bytes"]:
         raise RuntimeError("Memory cap exceeds the requested ceiling")
     if set(os.sched_getaffinity(0)) != set(data["allowed_cpus"]):
         raise RuntimeError("CPU affinity differs from the requested task scope")
@@ -60,21 +61,26 @@ def main():
     """Create only a transient scope; never fall back to an uncapped command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--record", type=Path, required=True)
+    parser.add_argument("--fraction", type=float, default=0.30,
+                        help="Maximum fraction of CPU/RAM (default: authorized 30%%)")
     parser.add_argument("--inside", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
+    if not 0 < args.fraction <= 0.30:
+        parser.error("The requested fraction must be positive and at most the authorized 30%")
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
     assert command, "Supply a command after --"
     record = args.record.resolve()
     if args.inside:
         raise SystemExit(inside(record, command))
     visible = sorted(os.sched_getaffinity(0))
-    allowed = visible[:max(1, len(visible) // 5)]
-    cpu_equivalents = min(len(allowed), 0.20 * len(visible))
-    memory = min(6 * 2**30, int(0.20 * memory_bytes()))
+    allowed = visible[:max(1, int(len(visible) * args.fraction))]
+    cpu_equivalents = min(len(allowed), args.fraction * len(visible))
+    memory = min(8 * 2**30, int(args.fraction * memory_bytes()))
     record.parent.mkdir(parents=True, exist_ok=True)
     record.write_text(json.dumps({
-        "policy": "one active task job; at most 20% physical CPU/RAM; GPU performance excluded",
+        "policy": "one active task job; verified physical CPU/RAM ceiling; record actual mixed placement",
+        "resource_fraction": args.fraction,
         "command": command, "visible_cpu_count": len(visible),
         "physical_memory_bytes": memory_bytes(), "allowed_cpus": allowed,
         "cpu_equivalents": cpu_equivalents, "memory_limit_bytes": memory,

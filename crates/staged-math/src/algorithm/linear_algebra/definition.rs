@@ -451,10 +451,10 @@ impl<D: FieldDomain, A: LeastSquaresSolver>
 
 fn internal_axis(name: &str, length: usize, other: &Axis) -> Result<Axis> {
     let mut name = name.to_owned();
-    while name == other.name() {
+    while Some(name.as_str()) == other.name() {
         name.push('_');
     }
-    Axis::with_length(&name, length)
+    Axis::with_length(length).and_then(|declared_axis| declared_axis.with_name(&name))
 }
 
 impl<D: FieldDomain> ResultWriter<&FactorizationState<D, PivotedLu>, NewObject> {
@@ -466,9 +466,11 @@ impl<D: FieldDomain> ResultWriter<&FactorizationState<D, PivotedLu>, NewObject> 
         MatrixState::from_tensor_state(self.source.component::<D>(
             Piece::Lower,
             vec![
-                Axis::with_length("pivot_row", m)?,
-                Axis::with_length("factor_column", k)?,
-            ],
+                    Axis::with_length(m)
+                        .and_then(|declared_axis| declared_axis.with_name("pivot_row"))?,
+                    Axis::with_length(k)
+                        .and_then(|declared_axis| declared_axis.with_name("factor_column"))?,
+                ],
             false,
         )?)
     }
@@ -483,9 +485,11 @@ impl<D: FieldDomain> ResultWriter<&FactorizationState<D, PivotedLu>, NewObject> 
         MatrixState::from_tensor_state(self.source.component::<D>(
             Piece::Upper,
             vec![
-                Axis::with_length("factor_row", k)?,
-                Axis::with_length("pivot_column", n)?,
-            ],
+                    Axis::with_length(k)
+                        .and_then(|declared_axis| declared_axis.with_name("factor_row"))?,
+                    Axis::with_length(n)
+                        .and_then(|declared_axis| declared_axis.with_name("pivot_column"))?,
+                ],
             false,
         )?)
     }
@@ -548,9 +552,11 @@ impl<D: FieldDomain> ResultWriter<&FactorizationState<D, HouseholderQr>, NewObje
         MatrixState::from_tensor_state(self.source.component::<D>(
             Piece::Upper,
             vec![
-                Axis::with_length("factor_row", k)?,
-                Axis::with_length("pivot_column", n)?,
-            ],
+                    Axis::with_length(k)
+                        .and_then(|declared_axis| declared_axis.with_name("factor_row"))?,
+                    Axis::with_length(n)
+                        .and_then(|declared_axis| declared_axis.with_name("pivot_column"))?,
+                ],
             false,
         )?)
     }
@@ -656,9 +662,11 @@ impl<D: FieldDomain> ResultWriter<&FactorizationState<D, SchurDecomposition>, Ne
         MatrixState::from_tensor_state(self.source.component::<D>(
             Piece::SchurForm,
             vec![
-                Axis::with_length("schur_row", n)?,
-                Axis::with_length("schur_column", n)?,
-            ],
+                    Axis::with_length(n)
+                        .and_then(|declared_axis| declared_axis.with_name("schur_row"))?,
+                    Axis::with_length(n)
+                        .and_then(|declared_axis| declared_axis.with_name("schur_column"))?,
+                ],
             false,
         )?)
     }
@@ -676,7 +684,10 @@ impl<D: FieldDomain>
         let length = axes[0].len().min(axes[1].len());
         VectorState::from_tensor_state(self.source.component::<Real>(
             Piece::SingularValues,
-            vec![Axis::with_length("spectral_index", length)?],
+            vec![
+                    Axis::with_length(length)
+                        .and_then(|declared_axis| declared_axis.with_name("spectral_index"))?,
+                ],
             true,
         )?)
     }
@@ -694,7 +705,10 @@ impl<D: FieldDomain>
         let length = axes[0].len().min(axes[1].len());
         VectorState::from_tensor_state(self.source.component::<Real>(
             Piece::Eigenvalues,
-            vec![Axis::with_length("spectral_index", length)?],
+            vec![
+                    Axis::with_length(length)
+                        .and_then(|declared_axis| declared_axis.with_name("spectral_index"))?,
+                ],
             true,
         )?)
     }
@@ -823,7 +837,10 @@ impl
         let n = self.source.source_axes()[0].len();
         VectorState::from_tensor_state(self.source.component::<crate::domain::Complex>(
             Piece::Eigenvalues,
-            vec![Axis::with_length("spectral_index", n)?],
+            vec![
+                    Axis::with_length(n)
+                        .and_then(|declared_axis| declared_axis.with_name("spectral_index"))?,
+                ],
             false,
         )?)
     }

@@ -1,7 +1,7 @@
 use crate::{domain::Domain, execution::object::Sealed, preparation::CapturedObject};
 
 /// One owned assignment recipe; construction and dropping never mutate numbers.
-#[must_use = "include the update in an UpdatePlan and attach it to a collection"]
+#[must_use = "initialize this update or include it in an UpdatePlan"]
 #[derive(Clone)]
 pub struct Update {
     /// Existing mathematical destination, including its alias mapping.
@@ -23,25 +23,28 @@ impl<D: Domain> From<crate::scalar::ScalarUpdate<D>> for Update {
 /// Ordered assignments read earlier writes in this plan. Simultaneous assignments
 /// read the starting state and require pairwise disjoint destination regions.
 /// An execution error poisons the state; initialize or restore a new state.
-#[must_use = "attach this plan with ObjectCollection::with_transition"]
+#[must_use = "initialize this plan to create a retained run"]
 #[derive(Clone)]
 pub struct UpdatePlan {
     pub(crate) simultaneous: bool,
     pub(crate) updates: Vec<Update>,
+    pub(super) retained: Vec<CapturedObject>,
 }
 impl UpdatePlan {
-    /// Starts a sequence whose later assignments read earlier committed values.
-    pub fn ordered() -> Self {
+    /// Groups updates whose later assignments read earlier writes in the same execution.
+    pub fn ordered(updates: impl UpdateSequence) -> Self {
         Self {
             simultaneous: false,
-            updates: Vec::new(),
+            updates: updates.into_updates(),
+            retained: Vec::new(),
         }
     }
-    /// Starts assignments that all read the same initial state; overlap is an error.
-    pub fn simultaneous() -> Self {
+    /// Groups updates that read the same starting state; overlapping writes are an error.
+    pub fn simultaneous(updates: impl UpdateSequence) -> Self {
         Self {
             simultaneous: true,
-            updates: Vec::new(),
+            updates: updates.into_updates(),
+            retained: Vec::new(),
         }
     }
     /// Appends an owned update, retaining no construction-time mutable borrow.
@@ -49,4 +52,86 @@ impl UpdatePlan {
         self.updates.push(update.into());
         self
     }
+    /// Retains another initialized owner for observation; it changes only through explicit updates.
+    pub fn retain<O: super::MathematicalObject + ?Sized>(mut self, object: &O) -> Self {
+        self.retained.push(object.capture());
+        self
+    }
+    /// Captures written owners and transitive reads, then resolves bindings without filling data.
+    pub fn prepare(
+        &self,
+        context: &super::ExecutionContext,
+    ) -> crate::Result<super::PreparedStatefulObjectCollection> {
+        let mut roots = Vec::with_capacity(self.updates.len() * 2);
+        for update in &self.updates {
+            roots.push(update.destination.owner());
+            roots.push(update.destination.clone());
+        }
+        super::StatefulObjectCollection {
+            initial: super::ObjectCollection { roots },
+            transition: self.clone(),
+        }
+        .prepare(context)
+    }
+    /// Initializes independent starting state; call `execute` to apply this plan once.
+    pub fn initialize(
+        &self,
+        context: &super::ExecutionContext,
+    ) -> crate::Result<super::StatefulObjectCollectionState> {
+        self.prepare(context)?.initialize()
+    }
 }
+
+mod sealed {
+    pub trait Sequence {}
+}
+
+/// Construction-time grouping of heterogeneous updates, with no numerical dispatch.
+/// Tuples accept different update kinds directly; arrays and vectors serve generated lists.
+pub trait UpdateSequence: sealed::Sequence {
+    /// Converts owned update descriptions, without executing or initializing them.
+    #[doc(hidden)]
+    fn into_updates(self) -> Vec<Update>;
+}
+impl sealed::Sequence for () {}
+impl UpdateSequence for () {
+    fn into_updates(self) -> Vec<Update> {
+        Vec::new()
+    }
+}
+impl<T: Into<Update>> sealed::Sequence for Vec<T> {}
+impl<T: Into<Update>> UpdateSequence for Vec<T> {
+    fn into_updates(self) -> Vec<Update> {
+        self.into_iter().map(Into::into).collect()
+    }
+}
+impl<T: Into<Update>, const N: usize> sealed::Sequence for [T; N] {}
+impl<T: Into<Update>, const N: usize> UpdateSequence for [T; N] {
+    fn into_updates(self) -> Vec<Update> {
+        self.into_iter().map(Into::into).collect()
+    }
+}
+macro_rules! tuple_sequence {
+    ($($element:ident: $position:tt),+) => {
+        impl<$($element: Into<Update>),+> sealed::Sequence for ($($element,)+) {}
+        impl<$($element: Into<Update>),+> UpdateSequence for ($($element,)+) {
+            fn into_updates(self) -> Vec<Update> { vec![$(self.$position.into()),+] }
+        }
+    };
+}
+tuple_sequence!(A:0);
+tuple_sequence!(A:0,B:1);
+tuple_sequence!(A:0,B:1,C:2);
+tuple_sequence!(A:0,B:1,C:2,D:3);
+tuple_sequence!(A:0,B:1,C:2,D:3,E:4);
+tuple_sequence!(A:0,B:1,C:2,D:3,E:4,F:5);
+tuple_sequence!(A:0,B:1,C:2,D:3,E:4,F:5,G:6);
+tuple_sequence!(A:0,B:1,C:2,D:3,E:4,F:5,G:6,H:7);
+tuple_sequence!(A:0,B:1,C:2,D:3,E:4,F:5,G:6,H:7,I:8);
+tuple_sequence!(A:0,B:1,C:2,D:3,E:4,F:5,G:6,H:7,I:8,J:9);
+tuple_sequence!(A:0,B:1,C:2,D:3,E:4,F:5,G:6,H:7,I:8,J:9,K:10);
+tuple_sequence!(A:0,B:1,C:2,D:3,E:4,F:5,G:6,H:7,I:8,J:9,K:10,L:11);
+tuple_sequence!(A:0,B:1,C:2,D:3,E:4,F:5,G:6,H:7,I:8,J:9,K:10,L:11,M:12);
+tuple_sequence!(A:0,B:1,C:2,D:3,E:4,F:5,G:6,H:7,I:8,J:9,K:10,L:11,M:12,N:13);
+tuple_sequence!(A:0,B:1,C:2,D:3,E:4,F:5,G:6,H:7,I:8,J:9,K:10,L:11,M:12,N:13,O:14);
+tuple_sequence!(A:0,B:1,C:2,D:3,E:4,F:5,G:6,H:7,I:8,J:9,K:10,L:11,M:12,N:13,O:14,P:15);

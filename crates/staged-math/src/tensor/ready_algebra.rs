@@ -24,18 +24,11 @@ impl<D: FieldDomain> ResultWriter<&TensorState<D>, NewObject> {
         )
     }
     /// Normalizes vectors along one named axis; zero vectors cause an error before publication.
-    pub fn axis_euclidean_normalization(self, name: &str) -> Result<TensorState<D>> {
-        let selected = self
-            .source
-            .axes()
-            .iter()
-            .position(|axis| axis.name() == name)
-            .ok_or_else(|| {
-                Error::new(
-                    ErrorKind::Indices,
-                    format!("unknown component axis {name:?}"),
-                )
-            })?;
+    pub fn axis_euclidean_normalization(
+        self,
+        name: impl Into<crate::domain::AxisSelector>,
+    ) -> Result<TensorState<D>> {
+        let selected = name.into().resolve(self.source.axes())?;
         self.source.derived(
             self.source.axes().to_vec(),
             self.source.representation_name(),
@@ -89,25 +82,25 @@ impl<D: FieldDomain>
             .into_scalar()
     }
     /// Computes norms along one named axis and retains all other logical axes.
-    pub fn axis_euclidean_norms(self, name: &str) -> Result<TensorState<Real>> {
+    pub fn axis_euclidean_norms(
+        self,
+        name: impl Into<crate::domain::AxisSelector>,
+    ) -> Result<TensorState<Real>> {
         self.axis_metrics(name, false)
     }
     /// Computes squared norms along one named component axis.
-    pub fn axis_squared_euclidean_norms(self, name: &str) -> Result<TensorState<Real>> {
+    pub fn axis_squared_euclidean_norms(
+        self,
+        name: impl Into<crate::domain::AxisSelector>,
+    ) -> Result<TensorState<Real>> {
         self.axis_metrics(name, true)
     }
-    fn axis_metrics(self, name: &str, squared: bool) -> Result<TensorState<Real>> {
-        let selected = self
-            .source
-            .axes()
-            .iter()
-            .position(|axis| axis.name() == name)
-            .ok_or_else(|| {
-                Error::new(
-                    ErrorKind::Indices,
-                    format!("unknown component axis {name:?}"),
-                )
-            })?;
+    fn axis_metrics(
+        self,
+        name: impl Into<crate::domain::AxisSelector>,
+        squared: bool,
+    ) -> Result<TensorState<Real>> {
+        let selected = name.into().resolve(self.source.axes())?;
         let axes = self
             .source
             .axes()
@@ -190,21 +183,13 @@ impl<D: NumericDomain> ResultWriter<&VectorState<D>, NewObject> {
         })
     }
     /// Computes antisymmetric exterior components with explicitly named output axes.
-    pub fn exterior_product(
-        self,
-        right: &VectorState<D>,
-        row_name: &str,
-        column_name: &str,
-    ) -> Result<MatrixState<D>> {
+    pub fn exterior_product(self, right: &VectorState<D>) -> Result<MatrixState<D>> {
         crate::domain::compatible_axes(self.source.axes(), right.axes())?;
         let component = self.source.component_axis();
         Ok(MatrixState {
             tensor: self.source.tensor.derived_with(
                 &right.tensor,
-                vec![
-                    component.renamed(row_name)?,
-                    component.renamed(column_name)?,
-                ],
+                vec![component.without_name(), component.without_name()],
                 VectorProduct::Exterior,
             )?,
         })

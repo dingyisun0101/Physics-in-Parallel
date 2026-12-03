@@ -11,8 +11,12 @@ use staged_math::{
 #[test]
 fn label_and_count_widths_are_independent_and_default_counts_are_minimal() {
     let context = ExecutionContext::cpu().unwrap();
-    let sites = Axis::with_length("site", 6).unwrap();
-    let categories = Axis::with_length("category", 3).unwrap();
+    let sites = Axis::with_length(6)
+        .and_then(|declared_axis| declared_axis.with_name("site"))
+        .unwrap();
+    let categories = Axis::with_length(3)
+        .and_then(|declared_axis| declared_axis.with_name("category"))
+        .unwrap();
     macro_rules! labels {($($native:ty),*)=>{$({
         let field=Tensor::from_initializer([sites.clone()],input::native_values(vec![1 as $native,3 as $native,2 as $native,3 as $native,1 as $native,3 as $native])).unwrap();
         let counts=(&field).write_result_to(NewObject).category_counts(categories.clone()).unwrap();
@@ -38,7 +42,9 @@ fn label_and_count_widths_are_independent_and_default_counts_are_minimal() {
         i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize
     );
     let large = Tensor::<Integer>::from_initializer(
-        [Axis::with_length("site", 256).unwrap()],
+        [Axis::with_length(256)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         initialization::constant(staged_math::integer!(1)),
     )
     .unwrap()
@@ -58,9 +64,13 @@ fn label_and_count_widths_are_independent_and_default_counts_are_minimal() {
 #[test]
 fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_explicit() {
     let context = ExecutionContext::cpu().unwrap();
-    let categories = Axis::with_index_progression("category", 2, -2, 3).unwrap();
+    let categories = Axis::with_index_progression(2, -2, 3)
+        .and_then(|declared_axis| declared_axis.with_name("category"))
+        .unwrap();
     let field = Tensor::from_initializer(
-        [Axis::with_integer_indices("site", -2..=1).unwrap()],
+        [Axis::with_integer_indices(-2..=1)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         input::native_values(vec![-2i16, 2, 0, -2]),
     )
     .unwrap()
@@ -80,7 +90,9 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
             .initialize(&context)
             .unwrap();
     let invalid = Tensor::from_initializer(
-        [Axis::with_integer_indices("site", -4..=-4).unwrap()],
+        [Axis::with_integer_indices(-4..=-4)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         input::native_values(vec![1i16]),
     )
     .unwrap()
@@ -110,7 +122,9 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
         [1]
     );
     let empty = Tensor::<Integer>::from_initializer(
-        [Axis::with_length("site", 0).unwrap()],
+        [Axis::with_length(0)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         initialization::zeros(),
     )
     .unwrap()
@@ -132,11 +146,17 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
     assert!(
         (&empty)
             .write_result_to(NewObject)
-            .category_counts(Axis::with_labels("category", ["a"]).unwrap())
+            .category_counts(
+                Axis::with_labels(["a"])
+                    .and_then(|declared_axis| declared_axis.with_name("category"))
+                    .unwrap()
+            )
             .is_err()
     );
     let overflow = Tensor::from_initializer(
-        [Axis::with_length("site", 1).unwrap()],
+        [Axis::with_length(1)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         input::native_values(vec![u128::MAX]),
     )
     .unwrap()
@@ -145,7 +165,11 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
     assert!(
         (&overflow)
             .write_result_to(NewObject)
-            .category_counts(Axis::with_length("category", 1).unwrap())
+            .category_counts(
+                Axis::with_length(1)
+                    .and_then(|declared_axis| declared_axis.with_name("category"))
+                    .unwrap()
+            )
             .is_err()
     );
     assert_eq!(
@@ -161,11 +185,15 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
 fn retained_histograms_replay_without_widening_or_converting_the_label_object() {
     let context = ExecutionContext::cpu().unwrap();
     let field = Tensor::from_initializer(
-        [Axis::with_length("site", 4).unwrap()],
+        [Axis::with_length(4)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         input::native_values(vec![1i16, 2, 2, 1]),
     )
     .unwrap();
-    let categories = Axis::with_length("category", 2).unwrap();
+    let categories = Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("category"))
+        .unwrap();
     let mut counts =
         Vector::<Integer>::from_initializer(categories.clone(), initialization::zeros())
             .unwrap()
@@ -178,7 +206,7 @@ fn retained_histograms_replay_without_widening_or_converting_the_label_object() 
     let prepared = ObjectCollection::new()
         .include(&field)
         .include(&counts)
-        .with_transition(UpdatePlan::ordered().include(update))
+        .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
     let mut state = prepared.initialize().unwrap();

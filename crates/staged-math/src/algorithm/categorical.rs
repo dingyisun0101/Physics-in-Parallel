@@ -2,5 +2,6 @@
 mod histogram;
 mod native;
 pub use native::{
-    CountedLabels, LabelChange, LabelError, label_counts, replace_label, validate_label_counts,
+    LabelChange, LabelError, NativeCountedLabels, label_counts, replace_label,
+    validate_label_counts,
 };

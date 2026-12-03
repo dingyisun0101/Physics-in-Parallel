@@ -21,11 +21,11 @@ use staged_math::tensor::{Axis, Tensor};
 
 let environment = ExecutionContext::cpu()?;
 let left = Tensor::<Real>::from_initializer(
-    [Axis::with_length("row", 2)?, Axis::with_labels("component", ["x", "y"])?],
+    [Axis::with_length(2).and_then(|declared_axis| declared_axis.with_name("row"))?, Axis::with_labels(["x", "y"]).and_then(|declared_axis| declared_axis.with_name("component"))?],
     input::native_values(vec![1_f64, 2., 3., 4.]),
 )?;
 let right = Tensor::<Real>::from_initializer(
-    [Axis::with_length("sample", 2)?, Axis::with_labels("direction", ["x", "y"])?],
+    [Axis::with_length(2).and_then(|declared_axis| declared_axis.with_name("sample"))?, Axis::with_labels(["x", "y"]).and_then(|declared_axis| declared_axis.with_name("direction"))?],
     input::native_values(vec![2_f64, 3., 4., 5.]),
 )?;
 let pairing = (&left).write_result_to(NewObject).bilinear_inner_product(&right)?;
@@ -78,7 +78,7 @@ use staged_math::tensor::{Axis, Vector};
 
 let environment = ExecutionContext::cpu()?;
 let velocity = Vector::<Real>::from_initializer(
-    Axis::with_labels("component", ["x", "y"] )?, input::native_values(vec![3_f32, 4.]),
+    Axis::with_labels(["x", "y"]).and_then(|declared_axis| declared_axis.with_name("component"))?, input::native_values(vec![3_f32, 4.]),
 )?.initialize(&environment)?;
 let mut squared_speed = Scalar::from_initializer(input::native_value(0_f32))?
     .initialize(&environment)?;

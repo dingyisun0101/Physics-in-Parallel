@@ -13,7 +13,9 @@ use staged_math::{
 fn serialized_raw_sources_preserve_exact_width_labels_bounds_and_signed_zero() {
     let context = ExecutionContext::cpu().unwrap();
     let source = Tensor::<Integer>::from_initializer(
-        [Axis::with_integer_indices("site", -1..=0).unwrap()],
+        [Axis::with_integer_indices(-1..=0)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         input::native_values(vec![u128::MAX - 1, u128::MAX]),
     )
     .unwrap()
@@ -83,7 +85,9 @@ fn serialized_raw_sources_preserve_exact_width_labels_bounds_and_signed_zero() {
 #[test]
 fn malformed_headers_fail_early_and_invalid_values_fail_at_initialization() {
     let context = ExecutionContext::cpu().unwrap();
-    let axes = [Axis::with_length("entry", 1).unwrap()];
+    let axes = [Axis::with_length(1)
+        .and_then(|declared_axis| declared_axis.with_name("entry"))
+        .unwrap()];
     let encoded = EncodedObject::from_parts(
         1,
         SourceRepresentation::F32,
@@ -119,7 +123,9 @@ fn malformed_headers_fail_early_and_invalid_values_fail_at_initialization() {
     duplicate_axes["axes"] = serde_json::json!([json["axes"][0], json["axes"][0]]);
     assert!(serde_json::from_value::<EncodedObject>(duplicate_axes).is_err());
     let labels = Tensor::<Real>::from_initializer(
-        [Axis::with_labels("component", ["x", "y"]).unwrap()],
+        [Axis::with_labels(["x", "y"])
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap()],
         input::native_values(vec![1_f32, 2.]),
     )
     .unwrap()
@@ -134,7 +140,9 @@ fn malformed_headers_fail_early_and_invalid_values_fail_at_initialization() {
         1,
         SourceRepresentation::Boolean,
         ByteOrder::LittleEndian,
-        [Axis::with_length("entry", 1).unwrap()],
+        [Axis::with_length(1)
+            .and_then(|declared_axis| declared_axis.with_name("entry"))
+            .unwrap()],
         None,
         vec![2_u8],
     )
@@ -259,7 +267,9 @@ fn pointer_width_sources_and_all_registered_representations_have_portable_explic
 fn full_width_integer_axis_origins_do_not_pass_through_json_numbers() {
     let context = ExecutionContext::cpu().unwrap();
     let values = Tensor::<Real>::from_initializer(
-        [Axis::with_integer_indices("site", i128::MAX..=i128::MAX).unwrap()],
+        [Axis::with_integer_indices(i128::MAX..=i128::MAX)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         input::native_values(vec![1_f32]),
     )
     .unwrap()

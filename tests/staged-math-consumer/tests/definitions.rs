@@ -8,8 +8,12 @@ use staged_math::{
 
 #[test]
 fn logical_labels_are_preserved_and_index_sets_must_match() {
-    let sites = Axis::with_integer_indices("site", -2..=2).unwrap();
-    let components = Axis::with_labels("component", ["x", "y", "z"]).unwrap();
+    let sites = Axis::with_integer_indices(-2..=2)
+        .and_then(|declared_axis| declared_axis.with_name("site"))
+        .unwrap();
+    let components = Axis::with_labels(["x", "y", "z"])
+        .and_then(|declared_axis| declared_axis.with_name("component"))
+        .unwrap();
     let field =
         Tensor::<Real>::from_initializer([sites, components], initialization::zeros()).unwrap();
     let selected = field
@@ -30,7 +34,9 @@ fn logical_labels_are_preserved_and_index_sets_must_match() {
         }
     );
     let rebased = Tensor::<Real>::from_initializer(
-        [Axis::with_length("site", 3).unwrap()],
+        [Axis::with_length(3)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         initialization::zeros(),
     )
     .unwrap();
@@ -47,7 +53,11 @@ fn logical_labels_are_preserved_and_index_sets_must_match() {
             .view(Selection::new().select_range("site", -3..=1).unwrap())
             .is_err()
     );
-    assert!(Axis::with_integer_indices("site", std::ops::RangeInclusive::new(1, 0)).is_err());
+    assert!(
+        Axis::with_integer_indices(std::ops::RangeInclusive::new(1, 0))
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .is_err()
+    );
 }
 
 #[test]
@@ -67,7 +77,9 @@ fn construction_does_not_fill_values_and_update_outlives_construction_borrow() {
         literal.literal_descriptor().unwrap().token(),
         "0.10000000000000000000000000000001"
     );
-    let axis = Axis::with_length("site", 3).unwrap();
+    let axis = Axis::with_length(3)
+        .and_then(|declared_axis| declared_axis.with_name("site"))
+        .unwrap();
     let mut target =
         Tensor::<Real>::from_initializer([axis.clone()], initialization::constant(literal))
             .unwrap();

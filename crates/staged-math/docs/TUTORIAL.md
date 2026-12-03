@@ -170,11 +170,11 @@ column axes. Recipes compose by building ordinary mathematical definitions.
 # #[cfg(all(feature="tensor",feature="cpu"))] {
 use staged_math::{domain::Real, initialization, real, tensor::{Axis, Matrix},
                   execution::ExecutionContext, NewObject, WriteResultTo};
-let row = Axis::with_integer_indices("site", -1..=1)?;
-let component = Axis::with_labels("component", ["x", "y"])?;
+let row = Axis::with_integer_indices(-1..=1).and_then(|declared_axis| declared_axis.with_name("site"))?;
+let component = Axis::with_labels(["x", "y"]).and_then(|declared_axis| declared_axis.with_name("component"))?;
 let coordinate = Matrix::<Real>::from_initializer(
     row, component,
-    initialization::arithmetic_progression(real!(0.25), real!(0.5)).along_axis("site"),
+    initialization::arithmetic_progression().first_term(real!(0.25)).common_difference(real!(0.5)).along_axis("site"),
 )?;
 let doubled_coordinate = (&coordinate).write_result_to(NewObject)
     .scalar_multiplication(&real!(2))?;
@@ -220,7 +220,7 @@ retains it in the requested/source order as specified in the
 # #[cfg(all(feature="tensor",feature="cpu"))] {
 use staged_math::{input, execution::ExecutionContext, tensor::{Axis, Selection, Tensor}};
 let positions = Tensor::from_initializer(
-    [Axis::with_integer_indices("site", -2..=2)?],
+    [Axis::with_integer_indices(-2..=2).and_then(|declared_axis| declared_axis.with_name("site"))?],
     input::native_values(vec![10_i16, 20, 30, 40, 50]),
 )?;
 let reversed_odd_sites = positions.view(
@@ -278,7 +278,7 @@ use staged_math::{execution::{CpuResources, ExecutionContext, ObjectCollection},
 let resources = CpuResources::process()?.with_memory_limit(16 * 1024 * 1024);
 let context = ExecutionContext::cpu_with_resources(resources, None)?;
 let pressure = Tensor::<Real>::from_initializer(
-    [Axis::with_length("site", 8)?], initialization::constant(real!(0.25)),
+    [Axis::with_length(8).and_then(|declared_axis| declared_axis.with_name("site"))?], initialization::constant(real!(0.25)),
 )?;
 let reference_pressure = real!(0.25).with_representation::<f64>()?;
 let prepared = ObjectCollection::new().include(&pressure).include(&reference_pressure)
@@ -390,7 +390,7 @@ vary fastest in logical observation and deterministic folds.
 | `negation`, `conjugation`, `absolute_value`, `square_root`, `squared_magnitude` | Entrywise admitted scalar operations; explicit codomains where needed |
 | `entrywise_mapping`, `binary_entrywise_mapping` | Explicit typed host functions; finite output and fixed representation checked |
 | `function_application`, `binary_function_application` | Corresponding typed Scalar host functions |
-| `broadcasting` | Explicit target axes; no changed source index set or implicit alignment |
+| `broadcasting(target_axes, target_arguments)` | One explicit target selector per source argument, in source order; ordered index sets must agree. Names never align arguments automatically. |
 | `summation`, `axis_summation` | Scalar total or a Tensor retaining free arguments; logical-order partial sums |
 | `tensor_product`, `contraction`, `batched_contraction` | Explicit paired contracted/batch arguments; free slots retain meaning |
 | `bilinear_inner_product`, `hermitian_inner_product` | Scalar pairing over all corresponding Tensor or Vector entries; Hermitian conjugates the left |
@@ -407,8 +407,8 @@ vary fastest in logical observation and deterministic folds.
 # #[cfg(all(feature="tensor",feature="cpu"))] {
 use staged_math::{input, NewObject, WriteResultTo, execution::ExecutionContext,
                   tensor::{Axis, Matrix, Vector}};
-let equation = Axis::with_integer_indices("equation", -1..=0)?;
-let component = Axis::with_labels("component", ["x", "y"])?;
+let equation = Axis::with_integer_indices(-1..=0).and_then(|declared_axis| declared_axis.with_name("equation"))?;
+let component = Axis::with_labels(["x", "y"]).and_then(|declared_axis| declared_axis.with_name("component"))?;
 let operator = Matrix::from_initializer(equation, component.clone(),
     input::native_values(vec![2_f32, 1., 0., 3.]))?;
 let displacement = Vector::from_initializer(component,
@@ -460,8 +460,8 @@ preserves mathematical labels; no nalgebra type appears in user code.
 # #[cfg(all(feature="algorithms",feature="cpu"))] {
 use staged_math::{input, NewObject, WriteResultTo, execution::ExecutionContext,
                   tensor::{Axis, Matrix, Vector}};
-let equation = Axis::with_length("equation", 2)?;
-let unknown = equation.renamed("unknown")?;
+let equation = Axis::with_length(2).and_then(|declared_axis| declared_axis.with_name("equation"))?;
+let unknown = equation.with_name("unknown")?;
 let stiffness = Matrix::from_initializer(equation.clone(), unknown,
     input::native_values(vec![4_f64, 1., 1., 3.]))?;
 let force = Vector::from_initializer(equation, input::native_values(vec![1_f64, 2.]))?;
@@ -558,7 +558,7 @@ dense schema 1, sparse schema 2 and compact matrix schema 3.
 use staged_math::{input::{self, ByteOrder}, execution::ExecutionContext,
                   tensor::{Axis, Vector}, domain::Real};
 let context = ExecutionContext::cpu()?;
-let velocity = Vector::from_initializer(Axis::with_labels("component",["x","y"])?,
+let velocity = Vector::from_initializer(Axis::with_labels(["x","y"]).and_then(|declared_axis| declared_axis.with_name("component"))?,
     input::native_values(vec![-0_f32, 1.5]))?.initialize(&context)?;
 let saved = velocity.encoded_object(ByteOrder::BigEndian)?;
 let restored_definition = saved.vector_definition::<Real>()?;
@@ -599,7 +599,7 @@ let mut population = real!(1);
 let increment = real!(0.5);
 let update = (&mut population).write_result_to(ThisObject).scalar_addition(&increment)?;
 let experiment = ObjectCollection::new().include(&population)
-    .with_transition(UpdatePlan::ordered().include(update));
+    .with_transition(UpdatePlan::ordered((update,)));
 let context = ExecutionContext::cpu()?;
 let prepared = experiment.prepare(&context)?;
 let mut state = prepared.initialize()?;
@@ -650,10 +650,8 @@ use staged_math::{real, algorithm::random::{domain, IndexedRng, IndexedNormal,
     execution::ExecutionContext, tensor::{Axis, Vector}};
 let random = IndexedRng::new(ResolvedRng::new(7182, RngMethod::IndexedSplitMix64))?;
 let velocity = Vector::<Real>::from_initializer(
-    Axis::with_labels("component", ["x", "y", "z"] )?,
-    IndexedNormal::new(random,
-        RandomCoordinates::new(0, domain("tutorial.initial_velocity.v1")),
-        real!(0), real!(0.25)),
+    Axis::with_labels(["x", "y", "z"]).and_then(|declared_axis| declared_axis.with_name("component"))?,
+    IndexedNormal::new(random, RandomCoordinates::new(0, domain("tutorial.initial_velocity.v1"))).mean(real!(0)).standard_deviation(real!(0.25)),
 )?;
 let prepared = velocity.prepare(&ExecutionContext::cpu()?)?;
 let first = prepared.initialize()?;
@@ -745,11 +743,11 @@ category set rejects every nonempty field.
 use staged_math::{NewObject, WriteResultTo, input, execution::ExecutionContext,
     tensor::{Axis, Tensor}};
 let categories = Tensor::from_initializer(
-    [Axis::with_integer_indices("site", -1..=2)?],
+    [Axis::with_integer_indices(-1..=2).and_then(|declared_axis| declared_axis.with_name("site"))?],
     input::native_values(vec![1_i16, 3, 1, 2]),
 )?;
 let counts = (&categories).write_result_to(NewObject)
-    .category_counts(Axis::with_length("category", 3)?)?
+    .category_counts(Axis::with_length(3).and_then(|declared_axis| declared_axis.with_name("category"))?)?
     .initialize(&ExecutionContext::cpu()?)?;
 assert_eq!(counts.representation_name(), "u8");
 assert_eq!(counts.observe()?.native_values::<u8>()?, [2, 1, 1]);
@@ -768,7 +766,7 @@ The native interoperability boundary uses zero-based category IDs:
 `label_counts<L,C>`, `validate_label_counts<L,C>` and `replace_label<L,C>` support
 all twelve native integer widths independently. `replace_label` validates the
 affected balances before changing either the label or counts. It assumes the
-caller established global histogram consistency once. `CountedLabels<L,C>`
+caller established global histogram consistency once. `NativeCountedLabels<L,C>`
 owns that invariant, exposes immutable `labels`/`counts`, checks `replace(site,
 label)`, and returns buffers with `into_parts`. `from_labels` fixes native types
 immediately; `new` is the usize interoperability convenience. Explicit
@@ -776,7 +774,7 @@ immediately; `new` is the usize interoperability convenience. Explicit
 and category domain, not only today's nonzero counts. Failure returns the owner.
 `LabelError` distinguishes category, site, overflow, underflow and mismatch.
 
-`DynamicWeightedIndex<C>` is an exact Fenwick order-statistic index. The type is
+`NativeWeightedIndex<C>` is an exact Fenwick order-statistic index. The type is
 selected once from native nonnegative counts; it never converts through Real.
 `select(order)` addresses zero-based cumulative mass, not an item label.
 `select_excluding(order, excluded)` removes an item's entire mass from that
@@ -808,7 +806,7 @@ identity, with no second numerical store:
 use staged_math::{real, domain::Real, formulation::Field, initialization,
     structure::CartesianLattice, tensor::Axis, execution::ExecutionContext};
 let lattice = CartesianLattice::periodic([
-    Axis::with_integer_indices("site", -2..=2)?,
+    Axis::with_integer_indices(-2..=2).and_then(|declared_axis| declared_axis.with_name("site"))?,
 ])?;
 let density = Field::<Real>::from_initializer(lattice,
     initialization::constant(real!(1.25)))?;
@@ -848,7 +846,7 @@ retained forms where the result role permits them:
   selected by a Boolean field.
 - `weighted_neighborhood_summation`: sum incident weight times the neighbor's
   numerical value, in supplied edge order.
-- `selected_neighborhood_mean`: divide the selected-weight sum by **total degree**,
+- `degree_normalized_selected_neighborhood_summation`: divide the selected-weight sum by **total degree**,
   including unselected neighbors. Isolates yield zero. This requires a field
   domain; Integer graphs require an explicit numerical conversion first.
 
@@ -892,27 +890,27 @@ no numeric representation. Axis names are local tensor argument roles. Ordered
 labels identify components; names alone do not establish physical frame identity,
 orientation, units or a metric. Applications own those scientific meanings.
 
-`CoordinateMap::new(source, target, coefficients)` declares a linear map:
+`LinearMap::new(source, target, coefficients)` declares a linear map:
 coefficient **rows are target**, columns are source. The ordered index sets must
 match those roles. An endomorphism may use the same space on both sides while
 its matrix uses distinct local row/column names. `source_space`, `target_space`
 and `coefficients` borrow metadata/ordinary matrices. Preparing and initializing
-use the existing Matrix compiler. `coordinate_transformation` accepts a compatible
+use the existing Matrix compiler. `linear_transformation` accepts a compatible
 Vector and returns target coordinates; the result writer makes borrowing,
 consumption or a supplied vector explicit.
 
 ```rust
 # #[cfg(all(feature="algorithms",feature="structures",feature="cpu"))] {
 use staged_math::{NewObject, WriteResultTo, domain::Real, initialization,
-    algorithm::coordinates::{CoordinateMap, Basis}, structure::CoordinateSpace,
+    algorithm::coordinates::{LinearMap, Basis}, structure::CoordinateSpace,
     tensor::{Axis, Matrix}, execution::ExecutionContext};
-let space = CoordinateSpace::new(Axis::with_labels("coordinate", ["x", "y"])?);
+let space = CoordinateSpace::new(Axis::with_labels(["x", "y"]).and_then(|declared_axis| declared_axis.with_name("coordinate"))?);
 let identity = Matrix::<Real>::from_initializer(
-    space.coordinate_axis().renamed("target")?,
-    space.coordinate_axis().renamed("source")?, initialization::identity_matrix())?;
-let map = CoordinateMap::new(space.clone(), space.clone(), &identity)?;
+    space.coordinate_axis().with_name("target")?,
+    space.coordinate_axis().with_name("source")?, initialization::identity_matrix())?;
+let map = LinearMap::new(space.clone(), space.clone(), &identity)?;
 let context = ExecutionContext::cpu()?;
-let basis = Basis::from_coordinate_map(&map)?.initialize(&context)?;
+let basis = Basis::from_linear_map(&map)?.initialize(&context)?;
 let ambient = space.vector::<Real>(initialization::ones())?
     .initialize(&context)?;
 let coordinates = (&basis).write_result_to(NewObject).coordinates_in_basis(&ambient)?;
@@ -952,13 +950,13 @@ labels do not imply timestep, physical origin or frequency units.
 use staged_math::{NewObject, WriteResultTo, domain::{Real, Complex}, input,
     algorithm::fourier::FourierNormalization, tensor::{Axis, Tensor},
     execution::ExecutionContext};
-let signal = Tensor::from_initializer([Axis::with_length("sample", 4)?],
+let signal = Tensor::from_initializer([Axis::with_length(4).and_then(|declared_axis| declared_axis.with_name("sample"))?],
     input::native_values(vec![1_f32, 2., 3., 4.]))?;
 let spectrum = (&signal).write_result_to(NewObject.codomain::<Complex>())
-    .discrete_fourier_transform("sample", Axis::with_length("frequency", 3)?,
+    .discrete_fourier_transform("sample", Axis::with_length(3).and_then(|declared_axis| declared_axis.with_name("frequency"))?,
         FourierNormalization::Inverse)?;
 let restored = (&spectrum).write_result_to(NewObject.codomain::<Real>())
-    .inverse_discrete_fourier_transform("frequency", Axis::with_length("sample", 4)?,
+    .inverse_discrete_fourier_transform("frequency", Axis::with_length(4).and_then(|declared_axis| declared_axis.with_name("sample"))?,
         FourierNormalization::Inverse)?
     .initialize(&ExecutionContext::cpu()?)?;
 assert_eq!(restored.observe()?.native_values::<f32>()?, [1., 2., 3., 4.]);

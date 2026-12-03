@@ -135,22 +135,30 @@ where
     }
     let tensor = prepare!(
         Tensor::<R::Domain>::from_initializer(
-            [Axis::with_length("sample", length).unwrap()],
+            [Axis::with_length(length)
+                .and_then(|declared_axis| declared_axis.with_name("sample"))
+                .unwrap()],
             initializer.clone()
         )
         .unwrap()
     );
     let vector = prepare!(
         Vector::<R::Domain>::from_initializer(
-            Axis::with_length("sample", length).unwrap(),
+            Axis::with_length(length)
+                .and_then(|declared_axis| declared_axis.with_name("sample"))
+                .unwrap(),
             initializer.clone()
         )
         .unwrap()
     );
     let matrix = prepare!(
         Matrix::<R::Domain>::from_initializer(
-            Axis::with_length("row", 1).unwrap(),
-            Axis::with_length("sample", length).unwrap(),
+            Axis::with_length(1)
+                .and_then(|declared_axis| declared_axis.with_name("row"))
+                .unwrap(),
+            Axis::with_length(length)
+                .and_then(|declared_axis| declared_axis.with_name("sample"))
+                .unwrap(),
             initializer
         )
         .unwrap()

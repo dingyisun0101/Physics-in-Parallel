@@ -68,13 +68,13 @@ impl<D: NumericDomain> ResultWriter<NeighborGraph<D>, NewObject> {
 
 impl<D: FieldDomain> ResultWriter<NeighborGraph<D>, NewObject> {
     /// Consumes the graph on success; errors return the unchanged graph owner.
-    pub fn selected_neighborhood_mean(
+    pub fn degree_normalized_selected_neighborhood_summation(
         self,
         values: &Tensor<Boolean>,
     ) -> std::result::Result<Tensor<D>, Box<crate::OperationFailure<NeighborGraph<D>>>> {
         (&self.source)
             .write_result_to(NewObject)
-            .selected_neighborhood_mean(values)
+            .degree_normalized_selected_neighborhood_summation(values)
             .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
@@ -119,14 +119,14 @@ impl<D: NumericDomain> ResultWriter<NeighborGraphState<D>, NewObject> {
 
 impl<D: FieldDomain> ResultWriter<NeighborGraphState<D>, NewObject> {
     /// Consumes the graph on success; errors return the unchanged graph owner.
-    pub fn selected_neighborhood_mean(
+    pub fn degree_normalized_selected_neighborhood_summation(
         self,
         values: &TensorState<Boolean>,
     ) -> std::result::Result<TensorState<D>, Box<crate::OperationFailure<NeighborGraphState<D>>>>
     {
         (&self.source)
             .write_result_to(NewObject)
-            .selected_neighborhood_mean(values)
+            .degree_normalized_selected_neighborhood_summation(values)
             .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }

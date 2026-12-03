@@ -18,7 +18,9 @@ fn restoration_skips_initializers_preserves_aliases_and_continues_the_transition
     let calls = Arc::new(AtomicUsize::new(0));
     let count = Arc::clone(&calls);
     let mut values = Tensor::<Real>::from_initializer(
-        [Axis::with_integer_indices("site", -1..=1).unwrap()],
+        [Axis::with_integer_indices(-1..=1)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         initialization::generated_native(move |_| {
             count.fetch_add(1, Ordering::SeqCst);
             ScalarValue::try_from_native(1_f32)
@@ -37,7 +39,7 @@ fn restoration_skips_initializers_preserves_aliases_and_continues_the_transition
     let prepared = ObjectCollection::new()
         .include(&selected)
         .include(&values)
-        .with_transition(UpdatePlan::ordered().include(update))
+        .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
@@ -137,7 +139,9 @@ fn restoration_skips_initializers_preserves_aliases_and_continues_the_transition
 fn an_included_alias_restores_its_hidden_owner_without_exposing_new_roots() {
     let context = ExecutionContext::cpu().unwrap();
     let owner = Tensor::from_initializer(
-        [Axis::with_integer_indices("site", -1..=1).unwrap()],
+        [Axis::with_integer_indices(-1..=1)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         input::native_values(vec![2_i16, 4, 6]),
     )
     .unwrap();
@@ -151,7 +155,7 @@ fn an_included_alias_restores_its_hidden_owner_without_exposing_new_roots() {
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&selected)
-        .with_transition(UpdatePlan::ordered().include(update))
+        .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
     let mut state = prepared.initialize().unwrap();
@@ -194,8 +198,12 @@ fn an_included_alias_restores_its_hidden_owner_without_exposing_new_roots() {
 fn compact_and_native_pointer_width_owners_restore_exactly_without_rebinding() {
     let context = ExecutionContext::cpu().unwrap();
     let axes = [
-        Axis::with_length("row", 2).unwrap(),
-        Axis::with_length("column", 2).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
     ];
     let mut matrix = Tensor::from_initializer(
         axes.clone(),
@@ -219,11 +227,7 @@ fn compact_and_native_pointer_width_owners_restore_exactly_without_rebinding() {
     let prepared = ObjectCollection::new()
         .include(&matrix)
         .include(&integer)
-        .with_transition(
-            UpdatePlan::simultaneous()
-                .include(integer_update)
-                .include(matrix_update),
-        )
+        .with_transition(UpdatePlan::simultaneous((integer_update, matrix_update)))
         .prepare(&context)
         .unwrap();
     let mut state = prepared.initialize().unwrap();
@@ -276,7 +280,7 @@ fn poisoned_states_and_transition_counter_overflow_cannot_produce_false_checkpoi
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&value)
-        .with_transition(UpdatePlan::ordered().include(update))
+        .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
     let mut state = prepared.initialize().unwrap();
@@ -320,7 +324,7 @@ fn serialized_checkpoint_headers_validate_before_numerical_restoration() {
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&value)
-        .with_transition(UpdatePlan::ordered().include(update))
+        .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
     let mut state = prepared.initialize().unwrap();

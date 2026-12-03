@@ -49,18 +49,18 @@ macro_rules! tensor_destinations {
     };
 }
 tensor_destinations!(crate::domain::Domain; independent_copy());
-tensor_destinations!(crate::domain::Domain; broadcasting(axes: impl IntoIterator<Item=crate::domain::Axis> => impl IntoIterator<Item=crate::domain::Axis>));
-tensor_destinations!(crate::domain::Domain; axis_permutation(names: impl IntoIterator<Item=impl AsRef<str>> => impl IntoIterator<Item=impl AsRef<str>>));
-tensor_destinations!(crate::domain::NumericDomain; axis_summation(names: impl IntoIterator<Item=impl AsRef<str>> => impl IntoIterator<Item=impl AsRef<str>>));
+tensor_destinations!(crate::domain::Domain; broadcasting(axes: impl IntoIterator<Item=crate::domain::Axis> => impl IntoIterator<Item=crate::domain::Axis>, target_arguments: impl IntoIterator<Item=impl Into<crate::domain::AxisSelector>> => impl IntoIterator<Item=impl Into<crate::domain::AxisSelector>>));
+tensor_destinations!(crate::domain::Domain; axis_permutation(names: impl IntoIterator<Item=impl Into<crate::domain::AxisSelector>> => impl IntoIterator<Item=impl Into<crate::domain::AxisSelector>>));
+tensor_destinations!(crate::domain::NumericDomain; axis_summation(names: impl IntoIterator<Item=impl Into<crate::domain::AxisSelector>> => impl IntoIterator<Item=impl Into<crate::domain::AxisSelector>>));
 tensor_destinations!(crate::domain::NumericDomain; tensor_product(right: &crate::tensor::Tensor<D> => &crate::tensor::TensorState<D>));
-tensor_destinations!(crate::domain::NumericDomain; contraction(right: &crate::tensor::Tensor<D> => &crate::tensor::TensorState<D>, pairs: impl IntoIterator<Item=(impl AsRef<str>,impl AsRef<str>)> => impl IntoIterator<Item=(impl AsRef<str>,impl AsRef<str>)>));
-tensor_destinations!(crate::domain::NumericDomain; batched_contraction(right: &crate::tensor::Tensor<D> => &crate::tensor::TensorState<D>, contracted: impl IntoIterator<Item=(impl AsRef<str>,impl AsRef<str>)> => impl IntoIterator<Item=(impl AsRef<str>,impl AsRef<str>)>, batches: impl IntoIterator<Item=(impl AsRef<str>,impl AsRef<str>)> => impl IntoIterator<Item=(impl AsRef<str>,impl AsRef<str>)>));
+tensor_destinations!(crate::domain::NumericDomain; contraction(right: &crate::tensor::Tensor<D> => &crate::tensor::TensorState<D>, pairs: impl IntoIterator<Item=(impl Into<crate::domain::AxisSelector>,impl Into<crate::domain::AxisSelector>)> => impl IntoIterator<Item=(impl Into<crate::domain::AxisSelector>,impl Into<crate::domain::AxisSelector>)>));
+tensor_destinations!(crate::domain::NumericDomain; batched_contraction(right: &crate::tensor::Tensor<D> => &crate::tensor::TensorState<D>, contracted: impl IntoIterator<Item=(impl Into<crate::domain::AxisSelector>,impl Into<crate::domain::AxisSelector>)> => impl IntoIterator<Item=(impl Into<crate::domain::AxisSelector>,impl Into<crate::domain::AxisSelector>)>, batches: impl IntoIterator<Item=(impl Into<crate::domain::AxisSelector>,impl Into<crate::domain::AxisSelector>)> => impl IntoIterator<Item=(impl Into<crate::domain::AxisSelector>,impl Into<crate::domain::AxisSelector>)>));
 tensor_destinations!(crate::domain::NumericDomain; scalar_addition(right: &crate::scalar::Scalar<D> => &crate::scalar::ScalarState<D>));
 tensor_destinations!(crate::domain::NumericDomain; scalar_multiplication(right: &crate::scalar::Scalar<D> => &crate::scalar::ScalarState<D>));
 tensor_destinations!(crate::domain::FieldDomain; scalar_division(right: &crate::scalar::Scalar<D> => &crate::scalar::ScalarState<D>));
 
 tensor_destinations!(crate::domain::FieldDomain; euclidean_normalization());
-tensor_destinations!(crate::domain::FieldDomain; axis_euclidean_normalization(name: &str => &str));
+tensor_destinations!(crate::domain::FieldDomain; axis_euclidean_normalization(name: impl Into<crate::domain::AxisSelector> => impl Into<crate::domain::AxisSelector>));
 
 tensor_destinations!(crate::domain::Domain;constant_assignment(value:&crate::scalar::Scalar<D> => &crate::scalar::ScalarState<D>));
-tensor_destinations!(crate::domain::NumericDomain;axis_scalar_multiplication(component_axis:&str => &str,scales:&crate::tensor::Tensor<D> => &crate::tensor::TensorState<D>));
+tensor_destinations!(crate::domain::NumericDomain;axis_scalar_multiplication(component_axis:impl Into<crate::domain::AxisSelector> => impl Into<crate::domain::AxisSelector>,scales:&crate::tensor::Tensor<D> => &crate::tensor::TensorState<D>));

@@ -12,5 +12,6 @@ pub use stream::{NativeDistribution, NativeRandomStream, RandomSample, RandomStr
 mod seeded;
 #[cfg(feature = "random-streams")]
 pub use seeded::{
-    SeededInitialization, seeded_bernoulli, seeded_normal, seeded_uniform, seeded_uniform_integer,
+    SeededBernoulli, SeededNormal, SeededUniform, SeededUniformInteger, seeded_bernoulli,
+    seeded_normal, seeded_uniform, seeded_uniform_integer,
 };

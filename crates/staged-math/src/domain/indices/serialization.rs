@@ -76,13 +76,13 @@ impl TryFrom<IndexSetWire> for IndexSet {
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct AxisWire {
-    name: String,
+    name: Option<String>,
     indices: IndexSet,
 }
 impl From<Axis> for AxisWire {
     fn from(axis: Axis) -> Self {
         Self {
-            name: axis.name().into(),
+            name: axis.name().map(str::to_owned),
             indices: axis.index_set().clone(),
         }
     }
@@ -90,6 +90,6 @@ impl From<Axis> for AxisWire {
 impl TryFrom<AxisWire> for Axis {
     type Error = crate::Error;
     fn try_from(wire: AxisWire) -> crate::Result<Self> {
-        Self::new(&wire.name, wire.indices)
+        Self::new(wire.name.as_deref(), wire.indices)
     }
 }

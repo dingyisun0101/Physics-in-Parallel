@@ -1,7 +1,7 @@
 //! Explicit constant assignment and per-vector scalar actions share the destination grammar.
 use super::{Tensor, TensorState};
 use crate::{
-    Error, ErrorKind, NewObject, Result, ResultWriter,
+    NewObject, Result, ResultWriter,
     domain::{Axis, Domain, NumericDomain},
     object::ObjectDefinition,
     preparation::{AxisScalarMultiplication, CapturedObject, ConstantAssignment},
@@ -39,16 +39,12 @@ impl<D: Domain> ResultWriter<&TensorState<D>, NewObject> {
     }
 }
 /// Scale indices correspond to all remaining arguments in their existing order.
-fn scaling_axis(axes: &[Axis], component_axis: &str, scales: &[Axis]) -> Result<usize> {
-    let selected = axes
-        .iter()
-        .position(|axis| axis.name() == component_axis)
-        .ok_or_else(|| {
-            Error::new(
-                ErrorKind::Indices,
-                format!("unknown component axis {component_axis:?}"),
-            )
-        })?;
+fn scaling_axis(
+    axes: &[Axis],
+    component_axis: impl Into<crate::domain::AxisSelector>,
+    scales: &[Axis],
+) -> Result<usize> {
+    let selected = component_axis.into().resolve(axes)?;
     let expected = axes
         .iter()
         .enumerate()
@@ -63,7 +59,7 @@ impl<D: NumericDomain> ResultWriter<&Tensor<D>, NewObject> {
     /// The scaling tensor has exactly the remaining ordered index sets; no broadcast array is created.
     pub fn axis_scalar_multiplication(
         self,
-        component_axis: &str,
+        component_axis: impl Into<crate::domain::AxisSelector>,
         scales: &Tensor<D>,
     ) -> Result<Tensor<D>> {
         let selected = scaling_axis(self.source.axes(), component_axis, scales.axes())?;
@@ -81,7 +77,7 @@ impl<D: NumericDomain> ResultWriter<&TensorState<D>, NewObject> {
     /// Executes per-vector scalar multiplication directly from both resident operands.
     pub fn axis_scalar_multiplication(
         self,
-        component_axis: &str,
+        component_axis: impl Into<crate::domain::AxisSelector>,
         scales: &TensorState<D>,
     ) -> Result<TensorState<D>> {
         let selected = scaling_axis(self.source.axes(), component_axis, scales.axes())?;

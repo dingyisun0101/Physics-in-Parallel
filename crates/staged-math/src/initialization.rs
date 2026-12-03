@@ -20,3 +20,6 @@ pub use recipe::identity_matrix;
 pub use recipe::{Initializer, constant, ones, zeros};
 pub(crate) use source::BoundSource;
 pub(crate) use source::NativeValues;
+mod builder;
+pub(crate) use builder::Declarable;
+pub use builder::ObjectBuilder;

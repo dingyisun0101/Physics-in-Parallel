@@ -6,12 +6,12 @@ use num_traits::PrimInt;
 /// Native item identifiers are storage ordinals; weights and orders retain their own type.
 /// Draw a native integer order with an explicit sampler, then call `select`.
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub struct DynamicWeightedIndex<C: PrimInt = usize> {
+pub struct NativeWeightedIndex<C: PrimInt = usize> {
     weights: Vec<C>,
     tree: Vec<C>,
     total: C,
 }
-impl<C: PrimInt> DynamicWeightedIndex<C> {
+impl<C: PrimInt> NativeWeightedIndex<C> {
     /// Builds in linear time; negative weights and overflowing totals fail before publication.
     pub fn new(weights: &[C]) -> Result<Self> {
         if weights.is_empty() {

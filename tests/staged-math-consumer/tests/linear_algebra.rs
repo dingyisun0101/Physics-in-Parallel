@@ -9,16 +9,24 @@ use staged_math::{
 };
 fn matrix(values: Vec<f64>, rows: usize, columns: usize) -> Matrix<Real> {
     Matrix::from_initializer(
-        Axis::with_length("row", rows).unwrap(),
-        Axis::with_length("column", columns).unwrap(),
+        Axis::with_length(rows)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(columns)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
         input::native_values(values),
     )
     .unwrap()
 }
 fn rhs(values: Vec<f64>, rows: usize, columns: usize) -> Matrix<Real> {
     Matrix::from_initializer(
-        Axis::with_length("row", rows).unwrap(),
-        Axis::with_length("right_hand_side", columns).unwrap(),
+        Axis::with_length(rows)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(columns)
+            .and_then(|declared_axis| declared_axis.with_name("right_hand_side"))
+            .unwrap(),
         input::native_values(values),
     )
     .unwrap()
@@ -346,8 +354,12 @@ fn complex_f32_hermitian_svd_and_solves_keep_the_component_precision() {
     let environment = ExecutionContext::cpu().unwrap();
     let c = ComplexValue::<f32>::new;
     let a = Matrix::<Complex>::from_initializer(
-        Axis::with_length("row", 2).unwrap(),
-        Axis::with_length("column", 2).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
         input::native_values(vec![c(4., 0.), c(0., 1.), c(0., -1.), c(3., 0.)]),
     )
     .unwrap();
@@ -372,8 +384,12 @@ fn complex_f32_hermitian_svd_and_solves_keep_the_component_precision() {
         .initialize(&environment)
         .unwrap();
     let rhs = Matrix::<Complex>::from_initializer(
-        Axis::with_length("row", 2).unwrap(),
-        Axis::with_length("rhs", 1).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(1)
+            .and_then(|declared_axis| declared_axis.with_name("rhs"))
+            .unwrap(),
         input::native_values(vec![c(1., 0.), c(2., 0.)]),
     )
     .unwrap()
@@ -585,14 +601,22 @@ fn empty_operators_have_exact_factors_solves_and_rectangular_minimum_norm_soluti
         .unwrap();
     assert_eq!(eig.diagnostics().unwrap().numerical_rank, Some(0));
     let a = Matrix::<Real>::from_initializer(
-        Axis::with_length("row", 2).unwrap(),
-        Axis::with_length("contracted", 0).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(0)
+            .and_then(|declared_axis| declared_axis.with_name("contracted"))
+            .unwrap(),
         input::native_values(Vec::<f64>::new()),
     )
     .unwrap();
     let b = Matrix::<Real>::from_initializer(
-        Axis::with_length("contracted", 0).unwrap(),
-        Axis::with_length("column", 3).unwrap(),
+        Axis::with_length(0)
+            .and_then(|declared_axis| declared_axis.with_name("contracted"))
+            .unwrap(),
+        Axis::with_length(3)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
         input::native_values(Vec::<f64>::new()),
     )
     .unwrap();

@@ -9,9 +9,7 @@ use serde::Deserialize;
 use staged_math::{
     ThisObject, WriteResultTo,
     domain::Real,
-    execution::{
-        ObjectCollection, StatefulObjectCollection, StatefulObjectCollectionState, UpdatePlan,
-    },
+    execution::{StatefulObjectCollectionState, UpdatePlan},
     initialization,
     scalar::Scalar,
     tensor::{Axis, Tensor},
@@ -30,7 +28,7 @@ struct Parameters {
 /// Independent numerical definition; Workflow owns stopping, recording and files.
 struct Experiment {
     values: Tensor<Real>,
-    computation: StatefulObjectCollection,
+    computation: UpdatePlan,
     precision: Precision,
 }
 #[scientific_workflow::simulation("staged-math-series")]
@@ -46,7 +44,7 @@ impl Simulation for Experiment {
     }
     fn define(parameters: Parameters) -> UnitResult<Self> {
         let mut values = Tensor::<Real>::from_initializer(
-            [Axis::with_length("entry", parameters.entries)?],
+            [Axis::with_length(parameters.entries)?.with_name("entry")?],
             initialization::constant(Scalar::<Real>::from_decimal(parameters.initial_value)?),
         )?;
         values = match parameters.precision {
@@ -60,9 +58,7 @@ impl Simulation for Experiment {
         let update = (&mut values)
             .write_result_to(ThisObject)
             .tensor_addition(&increment)?;
-        let computation = ObjectCollection::new()
-            .include(&values)
-            .with_transition(UpdatePlan::ordered().include(update));
+        let computation = UpdatePlan::ordered((update,));
         Ok(Self {
             values,
             computation,

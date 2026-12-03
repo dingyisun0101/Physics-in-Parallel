@@ -3,12 +3,12 @@
 use staged_math::{
     NewObject, WriteResultTo,
     algorithm::{
-        categorical::{CountedLabels, label_counts, replace_label, validate_label_counts},
+        categorical::{NativeCountedLabels, label_counts, replace_label, validate_label_counts},
         random::{
             IndexedBernoulli, IndexedNormal, IndexedRng, IndexedUniform, RandomCoordinates,
             ResolvedRng, RngMethod, domain,
         },
-        sampling::DynamicWeightedIndex,
+        sampling::NativeWeightedIndex,
     },
     domain::{Boolean, Integer, Real},
     execution::ExecutionContext,
@@ -22,13 +22,15 @@ fn rng() -> IndexedRng {
     IndexedRng::new(ResolvedRng::new(918273, RngMethod::IndexedSplitMix64)).unwrap()
 }
 fn axis(length: usize) -> Axis {
-    Axis::with_length("site", length).unwrap()
+    Axis::with_length(length)
+        .and_then(|declared_axis| declared_axis.with_name("site"))
+        .unwrap()
 }
 
 #[test]
 fn categorical_updates_cover_every_integer_width_and_preserve_counts() {
     macro_rules! check {($($native:ty),*)=>{$(
-        let mut state=CountedLabels::<$native,$native>::from_labels(vec![0,1,2,0,1,2],3).unwrap();
+        let mut state=NativeCountedLabels::<$native,$native>::from_labels(vec![0,1,2,0,1,2],3).unwrap();
         for (site,label) in [(0,2),(5,1),(1,0),(2,2)] {
             state.replace(site,label).unwrap();
             let observed=(0..3).map(|label|state.labels().iter().filter(|&&actual|actual==label).count() as $native).collect::<Vec<_>>();
@@ -51,7 +53,7 @@ fn categorical_updates_cover_every_integer_width_and_preserve_counts() {
     assert_eq!(label, 0);
     let mut invalid = [0i8, -1];
     assert!(replace_label(&mut label, 0, &mut invalid).is_err());
-    let state = CountedLabels::<u16, u16>::from_labels(vec![0; 256], 2).unwrap();
+    let state = NativeCountedLabels::<u16, u16>::from_labels(vec![0; 256], 2).unwrap();
     let failure = state.try_into_representation::<u8, u8>().unwrap_err();
     let original = failure.into_source();
     assert_eq!(original.labels().len(), 256);
@@ -60,7 +62,7 @@ fn categorical_updates_cover_every_integer_width_and_preserve_counts() {
 #[test]
 fn fenwick_orders_match_linear_scan_after_updates_and_exclusions() {
     macro_rules! check {($($native:ty),*)=>{$(
-        let mut index=DynamicWeightedIndex::<$native>::new(&[0,3,1,4,0,2]).unwrap();
+        let mut index=NativeWeightedIndex::<$native>::new(&[0,3,1,4,0,2]).unwrap();
         for round in 0..24 {
             let weights=index.weights().to_vec();
             for order in 0..index.total() {
@@ -77,15 +79,15 @@ fn fenwick_orders_match_linear_scan_after_updates_and_exclusions() {
             if index.weights()[from]>0 {index.transfer_weight(from,to,1).unwrap();}
             index.set_weight(round%6,(round%4) as $native).unwrap();
         }
-        let mut full=DynamicWeightedIndex::<$native>::new(&[<$native>::MAX,0]).unwrap();
+        let mut full=NativeWeightedIndex::<$native>::new(&[<$native>::MAX,0]).unwrap();
         full.transfer_weight(0,1,1).unwrap();assert_eq!(full.total(),<$native>::MAX);
         let before=full.clone();assert!(full.set_weight(1,2).is_err());assert_eq!(full,before);
     )*};}
     check!(
         i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize
     );
-    assert!(DynamicWeightedIndex::new(&[-1i8, 2]).is_err());
-    assert_eq!(DynamicWeightedIndex::new(&[2i8]).unwrap().select(-1), None);
+    assert!(NativeWeightedIndex::new(&[-1i8, 2]).is_err());
+    assert_eq!(NativeWeightedIndex::new(&[2i8]).unwrap().select(-1), None);
 }
 
 #[test]
@@ -179,7 +181,9 @@ fn homogeneous_graph_prefix_tables_preserve_ordered_sums_means_and_zero_bits() {
 #[test]
 fn deferred_graph_binding_cache_copies_and_sparse_destinations_agree() {
     let context = ExecutionContext::cpu().unwrap();
-    let nodes = Axis::with_integer_indices("node", -1..=2).unwrap();
+    let nodes = Axis::with_integer_indices(-1..=2)
+        .and_then(|declared_axis| declared_axis.with_name("node"))
+        .unwrap();
     let graph = NeighborGraph::<Integer>::from_initializer(
         nodes.clone(),
         [[-1, 1], [0, 1], [-1, 0]],
@@ -289,7 +293,9 @@ fn indexed_initializers_are_deferred_replayable_and_native_precision() {
         .unwrap();
     let definition = Tensor::<Real>::from_initializer(
         [axis(12)],
-        IndexedUniform::new(random, coordinates, real!(-2), real!(3)),
+        IndexedUniform::new(random, coordinates)
+            .minimum(real!(-2))
+            .maximum(real!(3)),
     )
     .unwrap();
     let prepared = definition.prepare(&context).unwrap();
@@ -334,7 +340,9 @@ fn indexed_initializers_are_deferred_replayable_and_native_precision() {
     );
     let normal = Tensor::<Real>::from_initializer(
         [axis(12)],
-        IndexedNormal::new(random, coordinates, real!(2), real!(0.5)),
+        IndexedNormal::new(random, coordinates)
+            .mean(real!(2))
+            .standard_deviation(real!(0.5)),
     )
     .unwrap();
     let expected = (0..12)
@@ -352,13 +360,17 @@ fn indexed_initializers_are_deferred_replayable_and_native_precision() {
     );
     let bad = Tensor::<Real>::from_initializer(
         [axis(0)],
-        IndexedNormal::new(random, coordinates, real!(0), real!(-1)),
+        IndexedNormal::new(random, coordinates)
+            .mean(real!(0))
+            .standard_deviation(real!(-1)),
     )
     .unwrap();
     assert!(bad.initialize(&context).is_err());
     let bad = Tensor::<Real>::from_initializer(
         [axis(0)],
-        IndexedUniform::new(random, coordinates, real!(2), real!(1)),
+        IndexedUniform::new(random, coordinates)
+            .minimum(real!(2))
+            .maximum(real!(1)),
     )
     .unwrap();
     assert!(bad.initialize(&context).is_err());
@@ -372,7 +384,7 @@ fn bernoulli_supports_every_numerical_width_and_boolean_without_casts() {
         .map(|item| rng().unit_f32(0, 124, item, 0, 0) < 0.25)
         .collect::<Vec<_>>();
     macro_rules! check {($($native:ty),*)=>{$(
-        let definition=Tensor::from_initializer([axis(20)],IndexedBernoulli::new(rng(),coordinates,real!(0.25))).unwrap().with_representation::<$native>().unwrap();
+        let definition=Tensor::from_initializer([axis(20)],IndexedBernoulli::new(rng(), coordinates).probability(real!(0.25))).unwrap().with_representation::<$native>().unwrap();
         let numeric_expected=expected.iter().map(|&v|if v {1 as $native}else{0 as $native}).collect::<Vec<_>>();
         assert_eq!(definition.initialize(&context).unwrap().observe().unwrap().native_values::<$native>().unwrap(),numeric_expected);
     )*};}
@@ -381,7 +393,7 @@ fn bernoulli_supports_every_numerical_width_and_boolean_without_casts() {
     );
     let definition = Tensor::<Boolean>::from_initializer(
         [axis(20)],
-        IndexedBernoulli::new(rng(), coordinates, real!(0.25)),
+        IndexedBernoulli::new(rng(), coordinates).probability(real!(0.25)),
     )
     .unwrap();
     assert_eq!(
@@ -397,7 +409,7 @@ fn bernoulli_supports_every_numerical_width_and_boolean_without_casts() {
     for probability in [real!(-0.1), real!(1.1)] {
         let bad = Tensor::<Boolean>::from_initializer(
             [axis(0)],
-            IndexedBernoulli::new(rng(), coordinates, probability),
+            IndexedBernoulli::new(rng(), coordinates).probability(probability),
         )
         .unwrap();
         assert!(bad.initialize(&context).is_err());
@@ -406,8 +418,12 @@ fn bernoulli_supports_every_numerical_width_and_boolean_without_casts() {
 
 #[test]
 fn cartesian_coordinates_translation_and_degenerate_topologies_are_explicit() {
-    let rows = Axis::with_integer_indices("row", -1..=1).unwrap();
-    let columns = Axis::with_integer_indices("column", 10..=11).unwrap();
+    let rows = Axis::with_integer_indices(-1..=1)
+        .and_then(|declared_axis| declared_axis.with_name("row"))
+        .unwrap();
+    let columns = Axis::with_integer_indices(10..=11)
+        .and_then(|declared_axis| declared_axis.with_name("column"))
+        .unwrap();
     let lattice = CartesianLattice::new([rows, columns], [false, true]).unwrap();
     for ordinal in 0..6 {
         let indices = lattice.mathematical_indices(ordinal).unwrap();
@@ -460,7 +476,9 @@ fn retained_random_coordinates_follow_authoritative_counters_and_checkpoint_rest
             Tensor::<Real>::from_initializer([axis(8)], initialization::zeros()).unwrap();
         let random_values = Tensor::<Real>::from_initializer(
             [axis(8)],
-            IndexedUniform::new(rng(), RandomCoordinates::new(0, 771), real!(0), real!(1))
+            IndexedUniform::new(rng(), RandomCoordinates::new(0, 771))
+                .minimum(real!(0))
+                .maximum(real!(1))
                 .with_iteration_counter(&counter),
         )
         .unwrap();
@@ -473,9 +491,9 @@ fn retained_random_coordinates_follow_authoritative_counters_and_checkpoint_rest
             .independent_copy()
             .unwrap();
         let updates = if ordered {
-            UpdatePlan::ordered()
+            UpdatePlan::ordered(())
         } else {
-            UpdatePlan::simultaneous()
+            UpdatePlan::simultaneous(())
         }
         .include(increment)
         .include(refresh);
@@ -584,7 +602,9 @@ fn graph_consuming_failure_and_independent_cache_copy_preserve_weights_and_topol
     use staged_math::domain::Boolean;
     let context = ExecutionContext::cpu().unwrap();
     let graph = NeighborGraph::<Real>::from_initializer(
-        Axis::with_length("node", 3).unwrap(),
+        Axis::with_length(3)
+            .and_then(|declared_axis| declared_axis.with_name("node"))
+            .unwrap(),
         [[1, 2], [2, 3]],
         initialization::ones(),
     )
@@ -600,7 +620,9 @@ fn graph_consuming_failure_and_independent_cache_copy_preserve_weights_and_topol
         .independent_copy()
         .unwrap();
     let invalid = Tensor::<Boolean>::from_initializer(
-        [Axis::with_length("node", 2).unwrap()],
+        [Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("node"))
+            .unwrap()],
         initialization::ones(),
     )
     .unwrap()
@@ -608,7 +630,7 @@ fn graph_consuming_failure_and_independent_cache_copy_preserve_weights_and_topol
     .unwrap();
     let failure = copy
         .write_result_to(NewObject)
-        .selected_neighborhood_mean(&invalid)
+        .degree_normalized_selected_neighborhood_summation(&invalid)
         .err()
         .unwrap();
     let restored = failure.into_source();
@@ -630,7 +652,7 @@ fn graph_consuming_failure_and_independent_cache_copy_preserve_weights_and_topol
 fn complex_component_precisions_support_bernoulli_and_checked_graph_field_operations() {
     macro_rules! check {($($native:ty),*)=>{$({
         let context=ExecutionContext::cpu().unwrap();let coordinates=RandomCoordinates::new(7,domain("test.complex.bernoulli.v1"));
-        let values=Tensor::<staged_math::domain::Complex>::from_initializer([Axis::with_length("entry",19).unwrap()],IndexedBernoulli::new(rng(),coordinates,real!(0.37))).unwrap().with_representation::<ComplexValue<$native>>().unwrap().initialize(&context).unwrap();
+        let values=Tensor::<staged_math::domain::Complex>::from_initializer([Axis::with_length(19).and_then(|declared_axis| declared_axis.with_name("entry")).unwrap()],IndexedBernoulli::new(rng(), coordinates).probability(real!(0.37))).unwrap().with_representation::<ComplexValue<$native>>().unwrap().initialize(&context).unwrap();
         let actual=values.observe().unwrap();let actual=actual.native_values::<ComplexValue<$native>>().unwrap();for (entry,&value) in actual.iter().enumerate() {let expected=if rng().unit_as::<$native>(7,coordinates.stream,entry as u64,0,0)<0.37 as $native {1 as $native}else{0 as $native};assert_eq!(value,ComplexValue::new(expected,0 as $native));}
         let weight=ComplexValue::new(2 as $native,-1 as $native);let graph=NativeNeighborGraph::new(3,[([0,1],weight),([1,2],weight)]).unwrap();let mut sums=vec![ComplexValue::new(0 as $native,0 as $native);3];graph.mean_selected_into(&[true,false,true],&mut sums,|&value|value).unwrap();assert_eq!(sums,[ComplexValue::new(0 as $native,0 as $native),weight,ComplexValue::new(0 as $native,0 as $native)]);
     })*};}

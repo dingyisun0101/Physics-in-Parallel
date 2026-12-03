@@ -43,8 +43,12 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
     macro_rules! check {
         ($kind:ty) => {{
             let initial = Matrix::<Real>::from_initializer(
-                Axis::with_length("row", 2).unwrap(),
-                Axis::with_length("column", 4_194_304).unwrap(),
+                Axis::with_length(2)
+                    .and_then(|declared_axis| declared_axis.with_name("row"))
+                    .unwrap(),
+                Axis::with_length(4_194_304)
+                    .and_then(|declared_axis| declared_axis.with_name("column"))
+                    .unwrap(),
                 initialization::constant(real!(0.25).with_representation::<$kind>().unwrap()),
             )
             .unwrap();
@@ -70,16 +74,19 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
                 .scalar_multiplication(&real!(3.0))
                 .unwrap();
             let progression = staged_math::tensor::Vector::<Real>::from_initializer(
-                Axis::with_labels("term", ["start", "middle", "end"]).unwrap(),
-                initialization::arithmetic_progression(
-                    real!(2).with_representation::<$kind>().unwrap(),
-                    real!(0.5),
-                ),
+                Axis::with_labels(["start", "middle", "end"])
+                    .and_then(|declared_axis| declared_axis.with_name("term"))
+                    .unwrap(),
+                initialization::arithmetic_progression()
+                    .first_term(real!(2).with_representation::<$kind>().unwrap())
+                    .common_difference(real!(0.5)),
             )
             .unwrap();
             #[cfg(feature = "sparse")]
             let sparse_temperature = staged_math::tensor::Tensor::from_initializer(
-                [Axis::with_length("site", 3).unwrap()],
+                [Axis::with_length(3)
+                    .and_then(|declared_axis| declared_axis.with_name("site"))
+                    .unwrap()],
                 staged_math::input::native_entries(vec![(vec![2.into()], 1.5 as $kind)]),
             )
             .unwrap();
@@ -244,8 +251,12 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
     macro_rules! check {
         ($native:ty) => {{
             let initial = Matrix::<Real>::from_initializer(
-                Axis::with_length("row", 2).unwrap(),
-                Axis::with_length("column", 4_194_304).unwrap(),
+                Axis::with_length(2)
+                    .and_then(|declared_axis| declared_axis.with_name("row"))
+                    .unwrap(),
+                Axis::with_length(4_194_304)
+                    .and_then(|declared_axis| declared_axis.with_name("column"))
+                    .unwrap(),
                 initialization::constant(real!(0.25).with_representation::<$native>().unwrap()),
             )
             .unwrap();

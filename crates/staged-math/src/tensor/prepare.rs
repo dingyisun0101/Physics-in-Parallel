@@ -33,4 +33,16 @@ impl<D: Domain> Tensor<D> {
     pub fn initialize(&self, context: &ExecutionContext) -> Result<TensorState<D>> {
         self.prepare(context)?.initialize()
     }
+    /// Supplies an input recipe at launch; declaration and numerical filling may be far apart.
+    pub fn initialize_from(
+        &self,
+        source: impl crate::initialization::InitializerRecipe<Self>,
+        context: &ExecutionContext,
+    ) -> Result<TensorState<D>> {
+        let source = Tensor::from_initializer(self.axes().to_vec(), source)?;
+        PreparedTensor {
+            prepared: self.definition.prepare_from(source.definition, context)?,
+        }
+        .initialize()
+    }
 }

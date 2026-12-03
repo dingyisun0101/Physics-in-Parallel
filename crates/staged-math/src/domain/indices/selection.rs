@@ -1,4 +1,4 @@
-use super::{Axis, Index, IndexSet, Positions};
+use super::{Axis, AxisSelector, Index, IndexSet, Positions};
 use crate::{Error, ErrorKind, Result};
 use std::{ops::RangeInclusive, sync::Arc};
 
@@ -6,7 +6,7 @@ use std::{ops::RangeInclusive, sync::Arc};
 #[derive(Clone, Debug, Default)]
 pub struct Selection {
     /// Each named axis is selected at most once within this composition step.
-    selectors: Vec<(String, Selector)>,
+    selectors: Vec<(AxisSelector, Selector)>,
 }
 
 /// One explicit restriction of a mathematical argument.
@@ -31,6 +31,8 @@ pub(crate) struct ResolvedSelection {
     pub(crate) axes: Arc<[Axis]>,
     /// Private ordinal mappings support exact overlap and containment proofs.
     pub(crate) positions: Vec<Positions>,
+    /// Explicit role mapping avoids deriving retained axes from optional names.
+    pub(crate) retained: Vec<bool>,
 }
 
 impl Selection {
@@ -43,7 +45,7 @@ impl Selection {
     /// Every nonempty selected label must belong to the source integer axis.
     pub fn select_progression(
         mut self,
-        axis: &str,
+        axis: impl Into<AxisSelector>,
         first: i128,
         step: i128,
         length: usize,
@@ -68,7 +70,7 @@ impl Selection {
     /// Both endpoints must occur on that integer axis; gaps retain its progression.
     pub fn select_range<T: Copy + TryInto<i128>>(
         mut self,
-        axis: &str,
+        axis: impl Into<AxisSelector>,
         range: RangeInclusive<T>,
     ) -> Result<Self> {
         let first = (*range.start()).try_into().map_err(|_| {
@@ -93,41 +95,55 @@ impl Selection {
         Ok(self)
     }
     /// Explicitly fixes one argument and removes that axis from the result.
-    pub fn fix_index(mut self, axis: &str, index: impl Into<Index>) -> Result<Self> {
+    pub fn fix_index(
+        mut self,
+        axis: impl Into<AxisSelector>,
+        index: impl Into<Index>,
+    ) -> Result<Self> {
         self.insert(axis, Selector::Fixed(index.into()))?;
         Ok(self)
     }
     /// Rejects repeated selectors rather than hiding an earlier axis restriction.
-    fn insert(&mut self, axis: &str, selection: Selector) -> Result<()> {
-        if self.selectors.iter().any(|(name, _)| name == axis) {
+    fn insert(&mut self, axis: impl Into<AxisSelector>, selection: Selector) -> Result<()> {
+        let axis = axis.into();
+        if matches!(&axis, AxisSelector::Position(position) if *position <= 0)
+            || matches!(&axis, AxisSelector::Name(name) if name.is_empty())
+        {
+            return Err(Error::new(
+                ErrorKind::Indices,
+                "argument names must be nonempty and argument positions begin at one",
+            ));
+        }
+        if self.selectors.iter().any(|(name, _)| name == &axis) {
             return Err(Error::new(
                 ErrorKind::Indices,
                 format!("axis {axis:?} selected more than once"),
             ));
         }
-        self.selectors.push((axis.into(), selection));
+        self.selectors.push((axis, selection));
         Ok(())
     }
     /// Resolves names and checked labels once, outside numerical element loops.
     pub(crate) fn resolve(&self, axes: &[Axis]) -> Result<ResolvedSelection> {
-        if self
-            .selectors
-            .iter()
-            .any(|(name, _)| !axes.iter().any(|axis| axis.name() == name))
-        {
-            return Err(Error::new(
-                ErrorKind::Indices,
-                "selection names an unknown axis",
-            ));
+        let mut resolved = vec![None; axes.len()];
+        for (argument, selector) in &self.selectors {
+            let position = argument.resolve(axes)?;
+            if resolved[position].replace(selector).is_some() {
+                return Err(Error::new(
+                    ErrorKind::Indices,
+                    format!(
+                        "argument {} selected more than once through a name or position",
+                        position + 1
+                    ),
+                ));
+            }
         }
         let mut selected_axes = Vec::new();
         let mut positions = Vec::new();
-        for axis in axes {
-            let selector = self
-                .selectors
-                .iter()
-                .find(|(name, _)| name == axis.name())
-                .map(|(_, selector)| selector);
+        let mut retained = Vec::with_capacity(axes.len());
+        for (argument, axis) in axes.iter().enumerate() {
+            let selector = resolved[argument];
+            retained.push(!matches!(selector, Some(Selector::Fixed(_))));
             match selector {
                 None => {
                     selected_axes.push(axis.clone());
@@ -146,12 +162,11 @@ impl Selection {
                         unreachable!("integer range endpoints require an integer axis")
                     };
                     let step = integer_step(axis)?;
-                    selected_axes.push(Axis::with_index_progression(
-                        axis.name(),
-                        label,
-                        step,
-                        end - start + 1,
-                    )?);
+                    selected_axes.push(
+                        Axis::with_index_progression(label, step, end - start + 1).and_then(
+                            |declared_axis| declared_axis.with_optional_name(axis.name()),
+                        )?,
+                    );
                     positions.push(Positions::between(start, end, end - start + 1));
                 }
                 Some(Selector::Progression {
@@ -160,12 +175,11 @@ impl Selection {
                     length,
                 }) => {
                     let source_step = integer_step(axis)?;
-                    selected_axes.push(Axis::with_index_progression(
-                        axis.name(),
-                        *first,
-                        *step,
-                        *length,
-                    )?);
+                    selected_axes.push(
+                        Axis::with_index_progression(*first, *step, *length).and_then(
+                            |declared_axis| declared_axis.with_optional_name(axis.name()),
+                        )?,
+                    );
                     if *length == 0 {
                         positions.push(Positions::full(0));
                         continue;
@@ -191,6 +205,7 @@ impl Selection {
         Ok(ResolvedSelection {
             axes: selected_axes.into(),
             positions,
+            retained,
         })
     }
 }

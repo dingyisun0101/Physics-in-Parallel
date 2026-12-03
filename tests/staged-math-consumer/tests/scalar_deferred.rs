@@ -121,7 +121,7 @@ fn custom_scalar_callbacks_and_retained_steps_do_not_require_the_tensor_feature(
         .unwrap();
     let mut state = ObjectCollection::new()
         .include(&scalar)
-        .with_transition(UpdatePlan::ordered().include(update))
+        .with_transition(UpdatePlan::ordered((update,)))
         .initialize(&context)
         .unwrap();
     state.execute().unwrap();

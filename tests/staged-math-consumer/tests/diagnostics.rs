@@ -85,8 +85,12 @@ fn deferred_tensor_failures_identify_original_logical_labels_and_partial_sum() {
     };
     let context = ExecutionContext::cpu().unwrap();
     let axes = [
-        Axis::with_integer_indices("site", -2..=0).unwrap(),
-        Axis::with_labels("component", ["x", "y"]).unwrap(),
+        Axis::with_integer_indices(-2..=0)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap(),
+        Axis::with_labels(["x", "y"])
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
     ];
     let values = Tensor::from_initializer(
         axes,
@@ -109,7 +113,9 @@ fn deferred_tensor_failures_identify_original_logical_labels_and_partial_sum() {
     assert_eq!(error.kind(), ErrorKind::Overflow);
     assert!(error.to_string().contains("site=-1, component=\"y\""));
     let invalid = Tensor::from_initializer(
-        [Axis::with_integer_indices("site", -5..=-3).unwrap()],
+        [Axis::with_integer_indices(-5..=-3)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         input::native_values(vec![0_i16, 101, 0]),
     )
     .unwrap()
@@ -132,7 +138,9 @@ fn impossible_payload_capacity_returns_an_error_without_publishing_state() {
     };
     let context = ExecutionContext::cpu().unwrap();
     let impossible = Tensor::<Boolean>::from_initializer(
-        [Axis::with_length("site", usize::MAX).unwrap()],
+        [Axis::with_length(usize::MAX)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         initialization::zeros(),
     )
     .unwrap();
@@ -151,7 +159,9 @@ fn general_collection_errors_use_the_report_object_instead_of_a_kernel_local_zer
     };
     let context = ExecutionContext::cpu().unwrap();
     let independent = real!(0.25);
-    let axes = [Axis::with_integer_indices("site", -4..=-3).unwrap()];
+    let axes = [Axis::with_integer_indices(-4..=-3)
+        .and_then(|declared_axis| declared_axis.with_name("site"))
+        .unwrap()];
     let populations =
         Tensor::from_initializer(axes.clone(), input::native_values(vec![0_u8, 2])).unwrap();
     let removals = Tensor::from_initializer(axes, input::native_values(vec![1_u8, 0])).unwrap();
@@ -192,7 +202,9 @@ fn general_builtin_sums_and_lifetime_checks_keep_original_coordinates() {
     let context = ExecutionContext::cpu().unwrap();
     let independent = real!(0.25);
     let source = Tensor::from_initializer(
-        [Axis::with_index_progression("site", 9, -2, 3).unwrap()],
+        [Axis::with_index_progression(9, -2, 3)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         input::native_values(vec![f32::MAX, f32::MAX, -f32::MAX]),
     )
     .unwrap();
@@ -218,7 +230,9 @@ fn general_builtin_sums_and_lifetime_checks_keep_original_coordinates() {
     );
 
     let source = Tensor::from_initializer(
-        [Axis::with_integer_indices("site", -4..=-3).unwrap()],
+        [Axis::with_integer_indices(-4..=-3)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         input::native_values(vec![0_i16, 5]),
     )
     .unwrap();
@@ -255,7 +269,9 @@ fn retained_error_identifies_the_failing_future_operation_and_poisons_once() {
     };
     let context = ExecutionContext::cpu().unwrap();
     let independent = real!(0.25);
-    let axis = Axis::with_integer_indices("site", -2..=-2).unwrap();
+    let axis = Axis::with_integer_indices(-2..=-2)
+        .and_then(|declared_axis| declared_axis.with_name("site"))
+        .unwrap();
     let mut population =
         Tensor::from_initializer([axis.clone()], input::native_values(vec![120_i8])).unwrap();
     let negative_increment =
@@ -267,7 +283,7 @@ fn retained_error_identifies_the_failing_future_operation_and_poisons_once() {
     let experiment = ObjectCollection::new()
         .include(&independent)
         .include(&population)
-        .with_transition(UpdatePlan::ordered().include(update));
+        .with_transition(UpdatePlan::ordered((update,)));
     let prepared = experiment.prepare(&context).unwrap();
     let expected = prepared.binding_report().objects.last().unwrap().object;
     let mut state = prepared.initialize().unwrap();
@@ -298,14 +314,22 @@ fn dense_native_product_and_triangular_errors_retain_the_graph_report_identity()
     let context = ExecutionContext::cpu().unwrap();
     let independent = real!(0.25);
     let operator = Matrix::from_initializer(
-        Axis::with_integer_indices("equation", -1..=-1).unwrap(),
-        Axis::with_labels("component", ["x"]).unwrap(),
+        Axis::with_integer_indices(-1..=-1)
+            .and_then(|declared_axis| declared_axis.with_name("equation"))
+            .unwrap(),
+        Axis::with_labels(["x"])
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
         input::native_values(vec![f32::MAX]),
     )
     .unwrap();
     let right = Matrix::from_initializer(
-        Axis::with_labels("input", ["x"]).unwrap(),
-        Axis::with_labels("response", ["stress"]).unwrap(),
+        Axis::with_labels(["x"])
+            .and_then(|declared_axis| declared_axis.with_name("input"))
+            .unwrap(),
+        Axis::with_labels(["stress"])
+            .and_then(|declared_axis| declared_axis.with_name("response"))
+            .unwrap(),
         input::native_values(vec![2_f32]),
     )
     .unwrap();
@@ -332,10 +356,12 @@ fn dense_native_product_and_triangular_errors_retain_the_graph_report_identity()
     }
     assert!(!message.contains("object 0"), "{message}");
 
-    let equation = Axis::with_integer_indices("equation", -1..=0).unwrap();
+    let equation = Axis::with_integer_indices(-1..=0)
+        .and_then(|declared_axis| declared_axis.with_name("equation"))
+        .unwrap();
     let operator = Matrix::from_initializer(
         equation.clone(),
-        equation.renamed("unknown").unwrap(),
+        equation.with_name("unknown").unwrap(),
         input::native_values(vec![1_f64, 0., 1., 1.]),
     )
     .unwrap();

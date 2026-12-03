@@ -40,8 +40,12 @@ fn native_cells_preserve_pip_candidate_order_and_cover_every_near_pair() {
 
 fn axes(count: usize) -> [Axis; 2] {
     [
-        Axis::with_integer_indices("point", -1..=(count as i128 - 2)).unwrap(),
-        Axis::with_labels("component", ["x", "y"]).unwrap(),
+        Axis::with_integer_indices(-1..=(count as i128 - 2))
+            .and_then(|declared_axis| declared_axis.with_name("point"))
+            .unwrap(),
+        Axis::with_labels(["x", "y"])
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
     ]
 }
 
@@ -137,7 +141,12 @@ fn precision_conflicts_invalid_geometry_empty_points_and_admission_are_explicit(
             .is_err()
     );
     assert_eq!(context.resident_bytes(), 0);
-    let empty_axes = [Axis::with_length("point", 0).unwrap(), axes[1].clone()];
+    let empty_axes = [
+        Axis::with_length(0)
+            .and_then(|declared_axis| declared_axis.with_name("point"))
+            .unwrap(),
+        axes[1].clone(),
+    ];
     let empty = Tensor::<Real>::from_initializer(empty_axes, initialization::zeros()).unwrap();
     let empty = SpatialIndex::new(&empty, &minimum, &maximum, &real!(1))
         .unwrap()

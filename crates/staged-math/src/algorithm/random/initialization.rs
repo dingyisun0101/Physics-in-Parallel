@@ -72,25 +72,30 @@ impl RandomCoordinates {
 pub struct IndexedUniform {
     random: IndexedRng,
     coordinates: RandomCoordinates,
-    minimum: Scalar<Real>,
-    maximum: Scalar<Real>,
+    minimum: Option<Scalar<Real>>,
+    maximum: Option<Scalar<Real>>,
     counter: Option<Scalar<Integer>>,
 }
 impl IndexedUniform {
     /// Describes uniform values without parsing endpoints or filling a buffer.
-    pub fn new(
-        random: IndexedRng,
-        coordinates: RandomCoordinates,
-        minimum: Scalar<Real>,
-        maximum: Scalar<Real>,
-    ) -> Self {
+    pub fn new(random: IndexedRng, coordinates: RandomCoordinates) -> Self {
         Self {
             random,
             coordinates,
-            minimum,
-            maximum,
+            minimum: None,
+            maximum: None,
             counter: None,
         }
+    }
+    /// Supplies the deferred lower endpoint of the uniform interval.
+    pub fn minimum(mut self, minimum: Scalar<Real>) -> Self {
+        self.minimum = Some(minimum);
+        self
+    }
+    /// Supplies the deferred upper endpoint; floating rounding follows the documented affine formula.
+    pub fn maximum(mut self, maximum: Scalar<Real>) -> Self {
+        self.maximum = Some(maximum);
+        self
     }
 }
 /// Native-precision Box–Muller normal initialization with explicit mean and standard deviation.
@@ -98,25 +103,30 @@ impl IndexedUniform {
 pub struct IndexedNormal {
     random: IndexedRng,
     coordinates: RandomCoordinates,
-    mean: Scalar<Real>,
-    standard_deviation: Scalar<Real>,
+    mean: Option<Scalar<Real>>,
+    standard_deviation: Option<Scalar<Real>>,
     counter: Option<Scalar<Integer>>,
 }
 impl IndexedNormal {
     /// Describes independent normal values; finite/domain checks occur at manifestation.
-    pub fn new(
-        random: IndexedRng,
-        coordinates: RandomCoordinates,
-        mean: Scalar<Real>,
-        standard_deviation: Scalar<Real>,
-    ) -> Self {
+    pub fn new(random: IndexedRng, coordinates: RandomCoordinates) -> Self {
         Self {
             random,
             coordinates,
-            mean,
-            standard_deviation,
+            mean: None,
+            standard_deviation: None,
             counter: None,
         }
+    }
+    /// Supplies the deferred expectation of the normal distribution.
+    pub fn mean(mut self, mean: Scalar<Real>) -> Self {
+        self.mean = Some(mean);
+        self
+    }
+    /// Supplies the deferred standard deviation, checked at the manifested precision.
+    pub fn standard_deviation(mut self, standard_deviation: Scalar<Real>) -> Self {
+        self.standard_deviation = Some(standard_deviation);
+        self
     }
 }
 /// Bernoulli initialization into Boolean or a numerical domain; probability remains Real.
@@ -124,22 +134,23 @@ impl IndexedNormal {
 pub struct IndexedBernoulli {
     random: IndexedRng,
     coordinates: RandomCoordinates,
-    probability: Scalar<Real>,
+    probability: Option<Scalar<Real>>,
     counter: Option<Scalar<Integer>>,
 }
 impl IndexedBernoulli {
     /// Describes zero/one outcomes without silently choosing probability precision.
-    pub fn new(
-        random: IndexedRng,
-        coordinates: RandomCoordinates,
-        probability: Scalar<Real>,
-    ) -> Self {
+    pub fn new(random: IndexedRng, coordinates: RandomCoordinates) -> Self {
         Self {
             random,
             coordinates,
-            probability,
+            probability: None,
             counter: None,
         }
+    }
+    /// Supplies a deferred Real success probability independently of the outcome domain.
+    pub fn probability(mut self, probability: Scalar<Real>) -> Self {
+        self.probability = Some(probability);
+        self
     }
 }
 macro_rules! counter {($($recipe:ident),*)=>{$(impl $recipe {
@@ -286,9 +297,17 @@ fn definition<D: Domain>(
         },
     )?))
 }
+fn required_parameter<T>(value: Option<T>, name: &str) -> Result<T> {
+    value.ok_or_else(|| {
+        Error::new(
+            ErrorKind::Domain,
+            format!("indexed initialization requires {}", name.replace('_', " ")),
+        )
+    })
+}
 macro_rules! recipe {($name:ident,$kind:ident,[$($field:ident),*],$domain:ident,$bound:path)=>{
     impl<$domain:$bound> InitializerRecipe<Tensor<$domain>> for $name {
-        fn define(self,axes:&[Axis])->Result<Tensor<$domain>> {definition(axes,self.random,self.coordinates,Distribution::$kind,vec![$(self.$field),*],self.counter)}
+        fn define(self,axes:&[Axis])->Result<Tensor<$domain>> {definition(axes,self.random,self.coordinates,Distribution::$kind,vec![$(required_parameter(self.$field,stringify!($field))?),*],self.counter)}
     }
     impl<$domain:$bound> InitializerRecipe<Scalar<$domain>> for $name {
         fn define(self,axes:&[Axis])->Result<Scalar<$domain>> {let tensor:Tensor<$domain>=InitializerRecipe::define(self,axes)?;Ok(Scalar::from_definition(tensor.definition))}
@@ -296,7 +315,7 @@ macro_rules! recipe {($name:ident,$kind:ident,[$($field:ident),*],$domain:ident,
 };}
 // Uniform/normal recipes require Real, not every mathematical domain.
 macro_rules! real_recipe {($name:ident,$kind:ident,[$($field:ident),*])=>{
-    impl InitializerRecipe<Tensor<Real>> for $name {fn define(self,axes:&[Axis])->Result<Tensor<Real>> {definition(axes,self.random,self.coordinates,Distribution::$kind,vec![$(self.$field),*],self.counter)}}
+    impl InitializerRecipe<Tensor<Real>> for $name {fn define(self,axes:&[Axis])->Result<Tensor<Real>> {definition(axes,self.random,self.coordinates,Distribution::$kind,vec![$(required_parameter(self.$field,stringify!($field))?),*],self.counter)}}
     impl InitializerRecipe<Scalar<Real>> for $name {fn define(self,axes:&[Axis])->Result<Scalar<Real>> {let tensor:Tensor<Real>=InitializerRecipe::define(self,axes)?;Ok(Scalar::from_definition(tensor.definition))}}
 };}
 real_recipe!(IndexedUniform, Uniform, [minimum, maximum]);

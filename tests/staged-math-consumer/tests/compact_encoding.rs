@@ -9,8 +9,12 @@ use staged_math::{
 #[test]
 fn compact_sources_validate_metadata_before_launch_and_numerical_values_at_launch() {
     let axes = [
-        Axis::with_integer_indices("row", -1..=0).unwrap(),
-        Axis::with_integer_indices("column", -1..=0).unwrap(),
+        Axis::with_integer_indices(-1..=0)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_integer_indices(-1..=0)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
     ];
     assert!(
         EncodedObject::from_compact_parts(

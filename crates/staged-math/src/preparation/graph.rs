@@ -48,6 +48,13 @@ pub(super) fn bind_with_equalities(
         ));
     }
     let mut collector = Collector::default();
+    for root in roots {
+        root.install_sources(&mut collector)?;
+    }
+    for (destination, values) in equalities {
+        destination.install_sources(&mut collector)?;
+        values.install_sources(&mut collector)?;
+    }
     let mut outputs = Vec::new();
     let mut requested = HashSet::new();
     for root in roots {
@@ -67,7 +74,6 @@ pub(super) fn bind_with_equalities(
         .collect::<Result<Vec<_>>>()?;
     let instructions = &mut collector.instructions;
     super::storage::resolve(instructions)?;
-    derive_integer_bounds(instructions);
     let mut parents: Vec<_> = (0..instructions.len()).collect();
     for (index, instruction) in instructions.iter().enumerate() {
         for dependency in instruction
@@ -103,6 +109,37 @@ pub(super) fn bind_with_equalities(
         components[group].push(index);
         *assigned_component = group;
     }
+    // Solve mathematical admissibility before selecting a machine representation.
+    // Facts from native inputs and explicit requirements cannot become silent casts.
+    for (component, members) in components.iter().enumerate() {
+        let mut domains = crate::domain::DomainSet::ALL;
+        for &global in members {
+            let instruction = &instructions[global];
+            domains = domains
+                .intersection(instruction.domains)
+                .and_then(|domains| domains.intersection(instruction.domain.admissible()))
+                .and_then(|domains| {
+                    if let Some(required) = instruction.required {
+                        domains.intersection(
+                            super::resolve::representation_domain(required)?.admissible(),
+                        )
+                    } else {
+                        Ok(domains)
+                    }
+                })
+                .map_err(|error| {
+                    Error::new(
+                        error.kind(),
+                        format!("component {component}, object {global}: {error}"),
+                    )
+                })?;
+        }
+        let domain = domains.resolve();
+        for &global in members {
+            instructions[global].domain = domain;
+        }
+    }
+    derive_integer_bounds(instructions);
     let mut local = vec![0; instructions.len()];
     let mut requested_by_component = vec![Vec::new(); components.len()];
     for members in &components {

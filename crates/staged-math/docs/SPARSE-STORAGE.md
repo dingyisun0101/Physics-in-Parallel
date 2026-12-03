@@ -18,7 +18,7 @@ use staged_math::tensor::{Axis, Storage, Tensor};
 
 let environment = ExecutionContext::cpu()?;
 let displacement = Tensor::from_initializer(
-    [Axis::with_integer_indices("site", -2..=2)?],
+    [Axis::with_integer_indices(-2..=2).and_then(|declared_axis| declared_axis.with_name("site"))?],
     input::native_entries(vec![(vec![(-1).into()], 3_f32), (vec![2.into()], -0_f32)]),
 )?;
 let mut displacement_state = displacement.initialize(&environment)?;
@@ -95,7 +95,7 @@ use staged_math::tensor::{Axis, Storage, Tensor};
 
 let environment = ExecutionContext::cpu()?;
 let temperature = Tensor::from_initializer(
-    [Axis::with_length("site", 1_000_000)?],
+    [Axis::with_length(1_000_000).and_then(|declared_axis| declared_axis.with_name("site"))?],
     input::native_entries(vec![(vec![750_000.into()], 2_f32)]),
 )?;
 let state = temperature.initialize(&environment)?;
@@ -137,7 +137,7 @@ use staged_math::{execution::ExecutionContext, input, tensor::{Axis, Index, Tens
 
 let context = ExecutionContext::cpu()?;
 let charge = Tensor::from_initializer(
-    [Axis::with_length("site", 1_000_000_000)?],
+    [Axis::with_length(1_000_000_000).and_then(|declared_axis| declared_axis.with_name("site"))?],
     input::native_entries(vec![(vec![999_999_999.into()], 4_f32)]),
 )?.initialize(&context)?;
 let observed_charge = charge.observe()?;

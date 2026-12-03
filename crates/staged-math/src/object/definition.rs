@@ -2,7 +2,7 @@
 use crate::domain::{ResolvedSelection, Selection};
 use crate::{
     Error, ErrorKind, Result,
-    domain::{Axis, Domain, compatible_axes, validate_axes},
+    domain::{Axis, Domain, DomainKind, DomainSet, Inferred, compatible_axes, validate_axes},
     initialization::NativeValues,
     scalar::{IntegerBounds, Representation},
 };
@@ -12,7 +12,10 @@ use std::{marker::PhantomData, sync::Arc};
 #[derive(Clone, Debug)]
 pub(crate) struct ObjectDefinition<D: Domain> {
     /// Shared definition identity is distinct from an independently initialized owner.
-    pub(crate) node: Arc<ObjectNode<D>>,
+    pub(crate) node: Arc<ObjectNode>,
+    /// Per-handle requirements intersect when aliases are collected.
+    pub(crate) domains: DomainSet,
+    marker: PhantomData<D>,
     /// Hard first binding never casts an existing input.
     pub(crate) representation: Option<&'static str>,
     /// Physical format requirement is distinct from numerical representation equality.
@@ -23,18 +26,20 @@ pub(crate) struct ObjectDefinition<D: Domain> {
 
 /// Mathematical shape and meaning used by scalar and container frontends.
 #[derive(Debug)]
-pub(crate) struct ObjectNode<D: Domain> {
+pub(crate) struct ObjectNode {
     /// Order-zero scalars have no axes and exactly one element.
     pub(crate) axes: Arc<[Axis]>,
     /// Numerical meaning, with no execution controller or backend handle.
-    pub(crate) expression: ObjectExpression<D>,
-    /// Domain identity is statically established by the public frontend.
-    domain: PhantomData<D>,
+    pub(crate) expression: ObjectExpression,
+    /// Literal/native facts survive every erased descriptor and alias.
+    pub(crate) domain: DomainKind,
 }
 
 /// Definition dependencies retain owned identities rather than construction borrows.
 #[derive(Debug)]
-pub(crate) enum ObjectExpression<D: Domain> {
+pub(crate) enum ObjectExpression {
+    /// A declared input whose source must be bound before preparation can succeed.
+    Input,
     /// Exact literal is interpreted directly in the eventual representation.
     Literal(Arc<str>),
     /// Typed immutable input cannot be silently converted.
@@ -42,18 +47,51 @@ pub(crate) enum ObjectExpression<D: Domain> {
     /// A lowered mathematical operation may connect distinct domains explicitly.
     Primitive(super::PrimitiveNode),
     /// Entrywise addition ties operand and result representations.
-    Addition(ObjectDefinition<D>, ObjectDefinition<D>),
+    Addition(ObjectDefinition<Inferred>, ObjectDefinition<Inferred>),
     /// A scalar initializer fills an independent destination when executed.
-    Broadcast(ObjectDefinition<D>),
+    Broadcast(ObjectDefinition<Inferred>),
     /// A metadata-only alias; this is not an independent numerical copy.
     #[cfg(feature = "tensor")]
-    View(ObjectDefinition<D>, ResolvedSelection),
+    View(ObjectDefinition<Inferred>, ResolvedSelection),
     /// Reduces every entry in logical order into an order-zero scalar.
     #[cfg(feature = "tensor")]
-    Sum(ObjectDefinition<D>),
+    Sum(ObjectDefinition<Inferred>),
 }
 
 impl<D: Domain> ObjectDefinition<D> {
+    /// Erases only frontend metadata; the numerical graph and its identity stay shared.
+    pub(crate) fn inferred(&self) -> ObjectDefinition<Inferred> {
+        ObjectDefinition {
+            node: Arc::clone(&self.node),
+            domains: self.domains,
+            marker: PhantomData,
+            representation: self.representation,
+            storage: self.storage,
+            integer_bounds: self.integer_bounds,
+        }
+    }
+    /// Narrows admissibility without changing source facts or numerical values.
+    pub(crate) fn in_domain<E: Domain>(&self) -> Result<ObjectDefinition<E>> {
+        Ok(ObjectDefinition {
+            node: Arc::clone(&self.node),
+            domains: self
+                .domains
+                .intersection(DomainKind::of::<E>()?.admissible())?,
+            marker: PhantomData,
+            representation: self.representation,
+            storage: self.storage,
+            integer_bounds: self.integer_bounds,
+        })
+    }
+    /// Adds an operation constraint at the object boundary, never per element.
+    pub(crate) fn with_domains(mut self, domains: DomainSet) -> Result<Self> {
+        self.domains = self.domains.intersection(domains)?;
+        Ok(self)
+    }
+    /// Declares the required mathematical signature without allocating or inventing values.
+    pub(crate) fn input(axes: Arc<[Axis]>) -> Result<Self> {
+        Self::new(axes, ObjectExpression::Input)
+    }
     /// Describes a mathematical primitive without running its numerical lowering.
     pub(crate) fn primitive(
         axes: Arc<[Axis]>,
@@ -95,7 +133,8 @@ impl<D: Domain> ObjectDefinition<D> {
                 operation,
                 scalar_right,
             },
-        )
+        )?
+        .with_domains(operation.domains())
     }
     /// Describes checked unary arithmetic without materializing values.
     pub(crate) fn unary(&self, operation: super::UnaryArithmetic) -> Result<Self> {
@@ -103,7 +142,8 @@ impl<D: Domain> ObjectDefinition<D> {
             Arc::clone(&self.node.axes),
             vec![crate::preparation::CapturedObject::new(self.clone())],
             crate::preparation::UnaryPrimitive(operation),
-        )
+        )?
+        .with_domains(operation.domains())
     }
     /// Copies numerical values rather than sharing a mutable owner.
     pub(crate) fn independent_copy(&self) -> Result<Self> {
@@ -126,14 +166,16 @@ impl<D: Domain> ObjectDefinition<D> {
         .with_representation::<T>()
     }
     /// Constructs a well-shaped definition, without allocating numerical payload.
-    pub(crate) fn new(axes: Arc<[Axis]>, expression: ObjectExpression<D>) -> Result<Self> {
+    pub(crate) fn new(axes: Arc<[Axis]>, expression: ObjectExpression) -> Result<Self> {
         validate_axes(&axes)?;
         Ok(Self {
             node: Arc::new(ObjectNode {
                 axes,
                 expression,
-                domain: PhantomData,
+                domain: DomainKind::of::<D>()?,
             }),
+            domains: DomainSet::ALL,
+            marker: PhantomData,
             representation: None,
             storage: None,
             integer_bounds: None,
@@ -153,8 +195,9 @@ impl<D: Domain> ObjectDefinition<D> {
         compatible_axes(self.axes(), right.axes())?;
         Self::new(
             Arc::clone(&self.node.axes),
-            ObjectExpression::Addition(self.clone(), right.clone()),
-        )
+            ObjectExpression::Addition(self.inferred(), right.inferred()),
+        )?
+        .with_domains(DomainSet::NUMERIC)
     }
     /// Resolves a view while retaining the source's actual index labels.
     #[cfg(feature = "tensor")]
@@ -164,17 +207,19 @@ impl<D: Domain> ObjectDefinition<D> {
         // declaration separate so it can state a stricter regional requirement.
         Self::new(
             Arc::clone(&selection.axes),
-            ObjectExpression::View(self.clone(), selection),
+            ObjectExpression::View(self.inferred(), selection),
         )
     }
     /// Declares a same-representation sum into a mathematical scalar.
     #[cfg(feature = "tensor")]
     pub(crate) fn sum(&self) -> Self {
-        Self::new(Arc::from([]), ObjectExpression::Sum(self.clone()))
-            .expect("empty scalar signature is valid")
+        let mut result = Self::new(Arc::from([]), ObjectExpression::Sum(self.inferred()))
+            .expect("empty scalar signature is valid");
+        result.domains = DomainSet::NUMERIC;
+        result
     }
     /// Adds a hard constraint without changing already represented source values.
-    pub(crate) fn with_representation<R: Representation<Domain = D>>(mut self) -> Result<Self> {
+    pub(crate) fn with_representation<R: Representation>(mut self) -> Result<Self> {
         let name = std::any::type_name::<R>();
         if self.representation.is_some_and(|existing| existing != name) {
             return Err(Error::new(

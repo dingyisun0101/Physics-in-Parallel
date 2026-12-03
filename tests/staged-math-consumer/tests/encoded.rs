@@ -48,7 +48,9 @@ fn decoding_is_deferred_and_never_hides_a_source_type_conversion() {
 fn encoded_wide_integers_complex_components_and_independent_launches_are_preserved() {
     let context = ExecutionContext::cpu().unwrap();
     let definition = Tensor::<Integer>::from_initializer(
-        [Axis::with_integer_indices("site", -1..=0).unwrap()],
+        [Axis::with_integer_indices(-1..=0)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         input::encoded_values::<u128>(
             [u128::MAX.to_le_bytes(), (u128::MAX - 1).to_le_bytes()].concat(),
             ByteOrder::LittleEndian,

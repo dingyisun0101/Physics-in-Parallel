@@ -40,3 +40,6 @@ pub use prepare::{BindingReport, ObjectBinding, PreparedTensor};
 pub use state::{ReadyTensorView, ReadyTensorViewMut, TensorObservation, TensorState};
 pub use stored_entries::StoredEntry;
 pub use vector::{PreparedVector, Vector, VectorObservation, VectorState, VectorUpdate};
+crate::object::assignments!(Tensor, TensorState, TensorUpdate);
+crate::object::assignments!(Vector, VectorState, VectorUpdate);
+crate::object::assignments!(Matrix, MatrixState, MatrixUpdate);

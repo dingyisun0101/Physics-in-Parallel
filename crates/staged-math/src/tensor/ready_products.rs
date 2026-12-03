@@ -10,7 +10,12 @@ impl<D: NumericDomain> ResultWriter<&TensorState<D>, NewObject> {
     pub fn contraction(
         self,
         right: &TensorState<D>,
-        pairs: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
+        pairs: impl IntoIterator<
+            Item = (
+                impl Into<crate::domain::AxisSelector>,
+                impl Into<crate::domain::AxisSelector>,
+            ),
+        >,
     ) -> Result<TensorState<D>> {
         self.batched_contraction(right, pairs, [] as [(&str, &str); 0])
     }
@@ -22,8 +27,18 @@ impl<D: NumericDomain> ResultWriter<&TensorState<D>, NewObject> {
     pub fn batched_contraction(
         self,
         right: &TensorState<D>,
-        contracted: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
-        batches: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
+        contracted: impl IntoIterator<
+            Item = (
+                impl Into<crate::domain::AxisSelector>,
+                impl Into<crate::domain::AxisSelector>,
+            ),
+        >,
+        batches: impl IntoIterator<
+            Item = (
+                impl Into<crate::domain::AxisSelector>,
+                impl Into<crate::domain::AxisSelector>,
+            ),
+        >,
     ) -> Result<TensorState<D>> {
         let (axes, operation) = super::algebra::contraction_signature(
             self.source.axes(),
@@ -37,11 +52,11 @@ impl<D: NumericDomain> ResultWriter<&TensorState<D>, NewObject> {
     /// Sums named axes in declared logical order, retaining every unmentioned argument.
     pub fn axis_summation(
         self,
-        names: impl IntoIterator<Item = impl AsRef<str>>,
+        names: impl IntoIterator<Item = impl Into<crate::domain::AxisSelector>>,
     ) -> Result<TensorState<D>> {
         let mut reduced = Vec::new();
         for name in names {
-            let selected = axis(self.source.axes(), name.as_ref())?;
+            let selected = axis(self.source.axes(), name)?;
             if reduced.contains(&selected) {
                 return Err(crate::Error::new(
                     crate::ErrorKind::Indices,
@@ -66,7 +81,7 @@ impl<D: NumericDomain> ResultWriter<&TensorState<D>, NewObject> {
     }
     /// Sums every entry into an order-zero scalar, preserving accumulation precision.
     pub fn summation(self) -> Result<crate::scalar::ScalarState<D>> {
-        let names = self.source.axes().iter().map(Axis::name);
+        let names = 1..=self.source.axes().len();
         self.axis_summation(names)?.into_scalar()
     }
 }
@@ -78,11 +93,11 @@ impl<D: Domain> ResultWriter<&TensorState<D>, NewObject> {
     /// Copies an explicit axis permutation; labels are preserved without rebasing.
     pub fn axis_permutation(
         self,
-        names: impl IntoIterator<Item = impl AsRef<str>>,
+        names: impl IntoIterator<Item = impl Into<crate::domain::AxisSelector>>,
     ) -> Result<TensorState<D>> {
         let mut order = Vec::new();
         for name in names {
-            let selected = axis(self.source.axes(), name.as_ref())?;
+            let selected = axis(self.source.axes(), name)?;
             if order.contains(&selected) {
                 return Err(crate::Error::new(
                     crate::ErrorKind::Indices,
@@ -108,21 +123,15 @@ impl<D: Domain> ResultWriter<&TensorState<D>, NewObject> {
         )?;
         alias.try_clone()
     }
-    /// Broadcasts by explicit axis names and equal source index sets, without implicit alignment.
-    pub fn broadcasting(self, axes: impl IntoIterator<Item = Axis>) -> Result<TensorState<D>> {
+    /// Broadcasts using one explicit target selector per source argument; names never imply alignment.
+    pub fn broadcasting(
+        self,
+        axes: impl IntoIterator<Item = Axis>,
+        target_arguments: impl IntoIterator<Item = impl Into<crate::domain::AxisSelector>>,
+    ) -> Result<TensorState<D>> {
         let axes = axes.into_iter().collect::<Vec<_>>();
-        crate::domain::validate_axes(&axes)?;
-        let mut slots = Vec::new();
-        for source in self.source.axes() {
-            let selected = axis(&axes, source.name())?;
-            if source.index_set() != axes[selected].index_set() {
-                return Err(crate::Error::new(
-                    crate::ErrorKind::Indices,
-                    "broadcasting cannot alter a source index set",
-                ));
-            }
-            slots.push(selected);
-        }
+        let slots =
+            super::algebra::broadcasting_slots(self.source.axes(), &axes, target_arguments)?;
         self.source.derived(
             axes,
             self.source.representation_name(),
@@ -131,12 +140,8 @@ impl<D: Domain> ResultWriter<&TensorState<D>, NewObject> {
     }
 }
 /// Resolves a mathematical argument name outside all entry loops.
-fn axis(axes: &[Axis], name: &str) -> Result<usize> {
-    axes.iter()
-        .position(|axis| axis.name() == name)
-        .ok_or_else(|| {
-            crate::Error::new(crate::ErrorKind::Indices, format!("unknown axis {name:?}"))
-        })
+fn axis(axes: &[Axis], selector: impl Into<crate::domain::AxisSelector>) -> Result<usize> {
+    selector.into().resolve(axes)
 }
 
 impl<D: Domain> ResultWriter<&MatrixState<D>, NewObject> {
@@ -147,10 +152,7 @@ impl<D: Domain> ResultWriter<&MatrixState<D>, NewObject> {
                 source: &self.source.tensor,
                 destination: NewObject,
             }
-            .axis_permutation([
-                self.source.column_axis().name(),
-                self.source.row_axis().name(),
-            ])?,
+            .axis_permutation([2_usize, 1_usize])?,
         })
     }
 }
@@ -173,13 +175,7 @@ impl<D: NumericDomain> ResultWriter<&MatrixState<D>, NewObject> {
                 source: &self.source.tensor,
                 destination: NewObject,
             }
-            .contraction(
-                &right.tensor,
-                [(
-                    self.source.column_axis().name(),
-                    right.component_axis().name(),
-                )],
-            )?,
+            .contraction(&right.tensor, [(2_usize, 1_usize)])?,
         })
     }
 }

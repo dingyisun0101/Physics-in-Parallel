@@ -15,11 +15,11 @@ use crate::{
 #[derive(Clone, Debug)]
 pub struct ArithmeticProgression<D: NumericDomain> {
     /// Scalar dependencies remain ordinary mathematical definitions.
-    first: Scalar<D>,
+    first: Option<Scalar<D>>,
     /// Shares the result's representation through normal first-binding constraints.
-    difference: Scalar<D>,
+    difference: Option<Scalar<D>>,
     /// A single-axis signature is unambiguous; higher order requires an explicit name.
-    axis_name: Option<String>,
+    axis_name: Option<crate::domain::AxisSelector>,
 }
 
 /// Describes first term `a` and recurrence `a_next = a_current + difference`.
@@ -27,38 +27,49 @@ pub struct ArithmeticProgression<D: NumericDomain> {
 /// A one-axis object uses that axis. Call `along_axis` when initializing a
 /// higher-order object. Terms follow declared index order, including reversed
 /// integer labels or component names; label magnitudes do not change the terms.
-pub fn arithmetic_progression<D: NumericDomain>(
-    first: Scalar<D>,
-    difference: Scalar<D>,
-) -> ArithmeticProgression<D> {
+pub fn arithmetic_progression<D: NumericDomain>() -> ArithmeticProgression<D> {
     ArithmeticProgression {
-        first,
-        difference,
+        first: None,
+        difference: None,
         axis_name: None,
     }
 }
 
 impl<D: NumericDomain> ArithmeticProgression<D> {
+    /// Declares the first mathematical term without filling a numerical object.
+    pub fn first_term(mut self, first: Scalar<D>) -> Self {
+        self.first = Some(first);
+        self
+    }
+    /// Declares the difference added once between successive terms.
+    pub fn common_difference(mut self, difference: Scalar<D>) -> Self {
+        self.difference = Some(difference);
+        self
+    }
     /// Selects the progression axis explicitly; all other index arguments repeat it.
     /// Unknown names and ambiguous omitted axes error when the recipe is defined.
-    pub fn along_axis(mut self, name: impl Into<String>) -> Self {
+    pub fn along_axis(mut self, name: impl Into<crate::domain::AxisSelector>) -> Self {
         self.axis_name = Some(name.into());
         self
     }
 
     /// Builds only shared graph machinery; higher layers own their object adapters.
     pub(crate) fn definition(self, axes: &[Axis]) -> Result<ObjectDefinition<D>> {
+        let first = self.first.ok_or_else(|| {
+            Error::new(
+                ErrorKind::Domain,
+                "arithmetic progression requires first_term",
+            )
+        })?;
+        let difference = self.difference.ok_or_else(|| {
+            Error::new(
+                ErrorKind::Domain,
+                "arithmetic progression requires common_difference",
+            )
+        })?;
         let length = crate::domain::validate_axes(axes)?;
         let selected = match self.axis_name {
-            Some(name) => axes
-                .iter()
-                .position(|axis| axis.name() == name)
-                .ok_or_else(|| {
-                    Error::new(
-                        ErrorKind::Indices,
-                        format!("unknown arithmetic progression axis {name:?}"),
-                    )
-                })?,
+            Some(name) => name.resolve(axes)?,
             None if axes.len() == 1 => 0,
             None => {
                 return Err(Error::new(
@@ -73,8 +84,8 @@ impl<D: NumericDomain> ArithmeticProgression<D> {
         ObjectDefinition::primitive(
             axes.to_vec().into(),
             vec![
-                CapturedObject::new(self.first.definition),
-                CapturedObject::new(self.difference.definition),
+                CapturedObject::new(first.definition),
+                CapturedObject::new(difference.definition),
             ],
             ProgressionPrimitive {
                 axis: selected,

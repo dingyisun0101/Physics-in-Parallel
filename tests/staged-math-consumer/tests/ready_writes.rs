@@ -12,7 +12,9 @@ use staged_math::{
 fn object_conversions_preserve_full_width_values_and_failed_consuming_ownership() {
     let context = ExecutionContext::cpu().unwrap();
     let source = Tensor::<Integer>::from_initializer(
-        [Axis::with_length("entry", 2).unwrap()],
+        [Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("entry"))
+            .unwrap()],
         input::native_values(vec![u128::MAX - 1, u128::MAX]),
     )
     .unwrap()
@@ -33,7 +35,9 @@ fn object_conversions_preserve_full_width_values_and_failed_consuming_ownership(
         ErrorKind::Inexact
     );
     let original = Tensor::<Real>::from_initializer(
-        [Axis::with_length("entry", 2).unwrap()],
+        [Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("entry"))
+            .unwrap()],
         input::native_values(vec![0.25_f64, -0.0]),
     )
     .unwrap()
@@ -68,8 +72,12 @@ fn selected_writes_preserve_unselected_values_labels_and_independent_snapshots()
     let context = ExecutionContext::cpu().unwrap();
     let source = Tensor::<Integer>::from_initializer(
         [
-            Axis::with_integer_indices("site", -1..=0).unwrap(),
-            Axis::with_labels("component", ["x", "y", "z"]).unwrap(),
+            Axis::with_integer_indices(-1..=0)
+                .and_then(|declared_axis| declared_axis.with_name("site"))
+                .unwrap(),
+            Axis::with_labels(["x", "y", "z"])
+                .and_then(|declared_axis| declared_axis.with_name("component"))
+                .unwrap(),
         ],
         input::native_values(vec![1_i16, 2, 3, 4, 5, 6]),
     )
@@ -138,7 +146,9 @@ fn nonfinite_and_resource_failures_do_not_publish_partial_host_writes() {
         .build()
         .unwrap();
     let source = Tensor::<Real>::from_initializer(
-        [Axis::with_length("entry", 2).unwrap()],
+        [Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("entry"))
+            .unwrap()],
         input::native_values(vec![1_f32, 1.]),
     )
     .unwrap();
@@ -194,7 +204,9 @@ fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
     use staged_math::{NewObject, ThisObject, WriteResultTo};
     let context = ExecutionContext::cpu().unwrap();
     let definition = Tensor::<Real>::from_initializer(
-        [Axis::with_length("entry", 2).unwrap()],
+        [Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("entry"))
+            .unwrap()],
         input::native_values(vec![1f32, 2.]),
     )
     .unwrap();
@@ -273,14 +285,18 @@ fn consuming_operations_preserve_an_owner_on_failure_and_move_on_success() {
     use staged_math::{NewObject, WriteResultTo, scalar::ScalarValue};
     let context = ExecutionContext::cpu().unwrap();
     let source = Tensor::<Integer>::from_initializer(
-        [Axis::with_length("entry", 2).unwrap()],
+        [Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("entry"))
+            .unwrap()],
         input::native_values(vec![i8::MAX, 1]),
     )
     .unwrap()
     .initialize(&context)
     .unwrap();
     let increments = Tensor::<Integer>::from_initializer(
-        [Axis::with_length("entry", 2).unwrap()],
+        [Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("entry"))
+            .unwrap()],
         input::native_values(vec![1i8, 2]),
     )
     .unwrap()
@@ -322,7 +338,9 @@ fn shared_ready_operands_allow_reversed_concurrent_reads() {
     use std::sync::Barrier;
     let context = ExecutionContext::cpu().unwrap();
     let definition = Tensor::<Real>::from_initializer(
-        [Axis::with_length("entry", 2).unwrap()],
+        [Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("entry"))
+            .unwrap()],
         input::native_values(vec![1_f32, 2.]),
     )
     .unwrap();

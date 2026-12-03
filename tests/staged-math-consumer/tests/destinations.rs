@@ -13,16 +13,24 @@ fn ready_products_reductions_and_supplied_destinations_preserve_index_contracts(
     let context = ExecutionContext::cpu().unwrap();
     let left = Tensor::<Real>::from_initializer(
         [
-            Axis::with_length("row", 2).unwrap(),
-            Axis::with_length("inner", 3).unwrap(),
+            Axis::with_length(2)
+                .and_then(|declared_axis| declared_axis.with_name("row"))
+                .unwrap(),
+            Axis::with_length(3)
+                .and_then(|declared_axis| declared_axis.with_name("inner"))
+                .unwrap(),
         ],
         input::native_values(vec![1_f32, 2., 3., 4., 5., 6.]),
     )
     .unwrap();
     let right = Tensor::<Real>::from_initializer(
         [
-            Axis::with_length("inner", 3).unwrap(),
-            Axis::with_length("column", 2).unwrap(),
+            Axis::with_length(3)
+                .and_then(|declared_axis| declared_axis.with_name("inner"))
+                .unwrap(),
+            Axis::with_length(2)
+                .and_then(|declared_axis| declared_axis.with_name("column"))
+                .unwrap(),
         ],
         input::native_values(vec![1_f32, 2., 3., 4., 5., 6.]),
     )
@@ -93,7 +101,15 @@ fn ready_products_reductions_and_supplied_destinations_preserve_index_contracts(
     );
     let broadcast = (&sum)
         .write_result_to(NewObject)
-        .broadcasting([Axis::with_length("copy", 2).unwrap(), sum.axes()[0].clone()])
+        .broadcasting(
+            [
+                Axis::with_length(2)
+                    .and_then(|declared_axis| declared_axis.with_name("copy"))
+                    .unwrap(),
+                sum.axes()[0].clone(),
+            ],
+            [2],
+        )
         .unwrap();
     assert_eq!(
         broadcast.observe().unwrap().native_values::<f32>().unwrap(),
@@ -126,8 +142,12 @@ fn ready_products_reductions_and_supplied_destinations_preserve_index_contracts(
 fn ranked_ownership_scalar_actions_and_specialized_domains_are_uniform() {
     let context = ExecutionContext::cpu().unwrap();
     let definition = Matrix::<Real>::from_initializer(
-        Axis::with_length("row", 2).unwrap(),
-        Axis::with_length("column", 2).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
         input::native_values(vec![1_f32, 2., 3., 4.]),
     )
     .unwrap();
@@ -161,7 +181,9 @@ fn ranked_ownership_scalar_actions_and_specialized_domains_are_uniform() {
         &[1., 3., 2., 4.]
     );
     let mut vector = Vector::<Integer>::from_initializer(
-        Axis::with_length("component", 2).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
         input::native_values(vec![i16::MAX, 1]),
     )
     .unwrap()
@@ -198,7 +220,9 @@ fn ranked_ownership_scalar_actions_and_specialized_domains_are_uniform() {
         &[2, -3]
     );
     let boolean = Vector::<Boolean>::from_initializer(
-        Axis::with_labels("component", ["x", "y"]).unwrap(),
+        Axis::with_labels(["x", "y"])
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
         input::native_values(vec![true, false]),
     )
     .unwrap()
@@ -222,7 +246,9 @@ fn ranked_ownership_scalar_actions_and_specialized_domains_are_uniform() {
 fn ranked_scalar_actions_and_normalization_attach_to_a_retained_transition() {
     let context = ExecutionContext::cpu().unwrap();
     let mut vector = Vector::<Real>::from_initializer(
-        Axis::with_labels("component", ["x", "y"]).unwrap(),
+        Axis::with_labels(["x", "y"])
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
         input::native_values(vec![3_f32, 4.]),
     )
     .unwrap();
@@ -237,11 +263,7 @@ fn ranked_scalar_actions_and_normalization_attach_to_a_retained_transition() {
         .unwrap();
     let mut state = ObjectCollection::new()
         .include(&vector)
-        .with_transition(
-            UpdatePlan::ordered()
-                .include(scaling)
-                .include(normalization),
-        )
+        .with_transition(UpdatePlan::ordered((scaling, normalization)))
         .initialize(&context)
         .unwrap();
     state.execute().unwrap();
@@ -262,8 +284,12 @@ fn selected_ready_arithmetic_keeps_the_owner_and_lifetime_bounds() {
     let context = ExecutionContext::cpu().unwrap();
     let mut owner = Tensor::<Real>::from_initializer(
         [
-            Axis::with_length("row", 2).unwrap(),
-            Axis::with_labels("component", ["x", "y"]).unwrap(),
+            Axis::with_length(2)
+                .and_then(|declared_axis| declared_axis.with_name("row"))
+                .unwrap(),
+            Axis::with_labels(["x", "y"])
+                .and_then(|declared_axis| declared_axis.with_name("component"))
+                .unwrap(),
         ],
         input::native_values(vec![1_f32, 2., 3., 4.]),
     )

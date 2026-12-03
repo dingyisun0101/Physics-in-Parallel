@@ -15,10 +15,12 @@ fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
         .with_integer_bounds(IntegerBounds::inclusive(0..=7).unwrap())
         .unwrap();
     for length in [0, 5_000] {
-        let axis = Axis::with_length("row", length).unwrap();
+        let axis = Axis::with_length(length)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap();
         let diagonal = Matrix::<Integer>::from_initializer(
             axis.clone(),
-            axis.renamed("column").unwrap(),
+            axis.with_name("column").unwrap(),
             initialization::canonical_entries(
                 Storage::Diagonal,
                 initialization::constant(coefficient.clone()),
@@ -85,10 +87,12 @@ fn diagonal_width_proofs_distinguish_right_operand_from_complete_pairing() {
     let coefficient = staged_math::integer!(7)
         .with_integer_bounds(IntegerBounds::inclusive(0..=7).unwrap())
         .unwrap();
-    let axis = Axis::with_length("row", 6).unwrap();
+    let axis = Axis::with_length(6)
+        .and_then(|declared_axis| declared_axis.with_name("row"))
+        .unwrap();
     let diagonal = Matrix::<Integer>::from_initializer(
         axis.clone(),
-        axis.renamed("column").unwrap(),
+        axis.with_name("column").unwrap(),
         initialization::canonical_entries(
             Storage::Diagonal,
             initialization::constant(coefficient.clone()),
@@ -97,7 +101,7 @@ fn diagonal_width_proofs_distinguish_right_operand_from_complete_pairing() {
     .unwrap();
     let dense = Matrix::<Integer>::from_initializer(
         axis.clone(),
-        axis.renamed("column").unwrap(),
+        axis.with_name("column").unwrap(),
         initialization::constant(coefficient),
     )
     .unwrap();
@@ -152,16 +156,17 @@ fn compact_products_match_independent_logical_references_and_vector_actions() {
         Storage::LowerTriangular,
         Storage::StrictLowerTriangular,
     ] {
-        let axis = Axis::with_integer_indices("row", -1..=2).unwrap();
+        let axis = Axis::with_integer_indices(-1..=2)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap();
         let definition = Matrix::<Real>::from_initializer(
             axis.clone(),
-            axis.renamed("column").unwrap(),
+            axis.with_name("column").unwrap(),
             initialization::canonical_entries(
                 storage,
-                initialization::arithmetic_progression(
-                    staged_math::real!(1),
-                    staged_math::real!(1),
-                ),
+                initialization::arithmetic_progression()
+                    .first_term(staged_math::real!(1))
+                    .common_difference(staged_math::real!(1)),
             ),
         )
         .unwrap()
@@ -192,7 +197,7 @@ fn compact_products_match_independent_logical_references_and_vector_actions() {
         );
         assert_eq!(product.storage(), storage);
         let vector = Vector::from_initializer(
-            axis.renamed("component").unwrap(),
+            axis.with_name("component").unwrap(),
             input::native_values(vec![1_f64, 2., 3., 4.]),
         )
         .unwrap()
@@ -215,10 +220,12 @@ fn compact_products_match_independent_logical_references_and_vector_actions() {
 #[test]
 fn million_entry_diagonal_products_and_substitution_do_not_expand_the_operator() {
     let context = ExecutionContext::cpu().unwrap();
-    let axis = Axis::with_length("row", 1_000_000).unwrap();
+    let axis = Axis::with_length(1_000_000)
+        .and_then(|declared_axis| declared_axis.with_name("row"))
+        .unwrap();
     let definition = Matrix::<Real>::from_initializer(
         axis.clone(),
-        axis.renamed("column").unwrap(),
+        axis.with_name("column").unwrap(),
         initialization::canonical_entries(
             Storage::Diagonal,
             initialization::constant(staged_math::real!(2)),
@@ -262,7 +269,9 @@ fn triangular_solves_cover_compact_rhs_precisions_and_structural_failures() {
         ($native:ty,$value:expr,$norm:expr,$tolerance:expr) => {{
             let value = $value;
             for upper in [false, true] {
-                let axis = Axis::with_integer_indices("equation", -1..=1).unwrap();
+                let axis = Axis::with_integer_indices(-1..=1)
+                    .and_then(|declared_axis| declared_axis.with_name("equation"))
+                    .unwrap();
                 let entries = if upper {
                     vec![
                         value(2.),
@@ -284,7 +293,7 @@ fn triangular_solves_cover_compact_rhs_precisions_and_structural_failures() {
                 };
                 let operator = Matrix::from_initializer(
                     axis.clone(),
-                    axis.renamed("unknown").unwrap(),
+                    axis.with_name("unknown").unwrap(),
                     initialization::canonical_entries(
                         if upper {
                             Storage::UpperTriangular
@@ -351,10 +360,12 @@ fn triangular_solves_cover_compact_rhs_precisions_and_structural_failures() {
         |value: staged_math::scalar::ComplexValue<f64>| value.norm(),
         1e-12
     );
-    let axis = Axis::with_length("row", 2).unwrap();
+    let axis = Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("row"))
+        .unwrap();
     let singular = Matrix::<Real>::from_initializer(
         axis.clone(),
-        axis.renamed("column").unwrap(),
+        axis.with_name("column").unwrap(),
         initialization::zeros(),
     )
     .unwrap()
@@ -377,10 +388,12 @@ fn direct_canonical_products_validate_overflow_and_preserve_ordered_zero_bits() 
     let context = ExecutionContext::cpu().unwrap();
     macro_rules! overflow {
         ($native:ty,$maximum:expr) => {{
-            let row = Axis::with_length("row", 1).unwrap();
+            let row = Axis::with_length(1)
+                .and_then(|declared_axis| declared_axis.with_name("row"))
+                .unwrap();
             let operator = Matrix::from_initializer(
                 row.clone(),
-                row.renamed("column").unwrap(),
+                row.with_name("column").unwrap(),
                 initialization::canonical_entries(
                     Storage::Diagonal,
                     input::native_values(vec![$maximum]),
@@ -422,10 +435,12 @@ fn direct_canonical_products_validate_overflow_and_preserve_ordered_zero_bits() 
     overflow!(f64, f64::MAX);
     overflow!(i8, i8::MAX);
     overflow!(u128, u128::MAX);
-    let row = Axis::with_length("row", 1).unwrap();
+    let row = Axis::with_length(1)
+        .and_then(|declared_axis| declared_axis.with_name("row"))
+        .unwrap();
     let operator = Matrix::from_initializer(
         row.clone(),
-        row.renamed("column").unwrap(),
+        row.with_name("column").unwrap(),
         initialization::canonical_entries(Storage::Diagonal, input::native_values(vec![-0_f64])),
     )
     .unwrap()

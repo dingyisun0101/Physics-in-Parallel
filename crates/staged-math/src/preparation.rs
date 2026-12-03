@@ -80,6 +80,8 @@ pub(crate) use host::{BinaryMapping, GeneratedNative, UnaryMapping};
 #[cfg(feature = "sparse")]
 pub(crate) use indexed::{IndexedEncoded, IndexedNative};
 mod graph;
+#[cfg(test)]
+mod inference_tests;
 mod instruction;
 mod layout;
 mod plan;

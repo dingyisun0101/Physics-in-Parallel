@@ -30,8 +30,10 @@ fn vector_systems_preserve_role_indices_and_all_four_field_precisions() {
         ($native:ty,$value:expr,$magnitude:expr,$tolerance:expr) => {{
             let value = $value;
             let magnitude = $magnitude;
-            let row = Axis::with_integer_indices("equation", -1..=0).unwrap();
-            let column = row.renamed("unknown").unwrap();
+            let row = Axis::with_integer_indices(-1..=0)
+                .and_then(|declared_axis| declared_axis.with_name("equation"))
+                .unwrap();
+            let column = row.with_name("unknown").unwrap();
             let operator = Matrix::from_initializer(
                 row.clone(),
                 column.clone(),
@@ -162,8 +164,10 @@ fn vector_systems_preserve_role_indices_and_all_four_field_precisions() {
 #[test]
 fn vector_triangular_and_least_squares_paths_use_the_same_checked_algorithms() {
     let context = ExecutionContext::cpu().unwrap();
-    let row = Axis::with_length("equation", 2).unwrap();
-    let column = row.renamed("unknown").unwrap();
+    let row = Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("equation"))
+        .unwrap();
+    let column = row.with_name("unknown").unwrap();
     let lower = Matrix::from_initializer(
         row.clone(),
         column.clone(),
@@ -205,8 +209,12 @@ fn vector_triangular_and_least_squares_paths_use_the_same_checked_algorithms() {
             .unwrap(),
         &[1., 2.]
     );
-    let row = Axis::with_integer_indices("equation", -1..=1).unwrap();
-    let column = Axis::with_labels("unknown", ["x", "y"]).unwrap();
+    let row = Axis::with_integer_indices(-1..=1)
+        .and_then(|declared_axis| declared_axis.with_name("equation"))
+        .unwrap();
+    let column = Axis::with_labels(["x", "y"])
+        .and_then(|declared_axis| declared_axis.with_name("unknown"))
+        .unwrap();
     let operator = Matrix::from_initializer(
         row.clone(),
         column,
@@ -271,10 +279,14 @@ fn vector_triangular_and_least_squares_paths_use_the_same_checked_algorithms() {
 #[test]
 fn empty_and_singular_vector_systems_report_precise_dispositions() {
     let context = ExecutionContext::cpu().unwrap();
-    let row = Axis::with_length("equation", 0).unwrap();
+    let row = Axis::with_length(0)
+        .and_then(|declared_axis| declared_axis.with_name("equation"))
+        .unwrap();
     let operator = Matrix::from_initializer(
         row.clone(),
-        Axis::with_length("unknown", 3).unwrap(),
+        Axis::with_length(3)
+            .and_then(|declared_axis| declared_axis.with_name("unknown"))
+            .unwrap(),
         input::native_values(Vec::<f64>::new()),
     )
     .unwrap();
@@ -289,10 +301,12 @@ fn empty_and_singular_vector_systems_report_precise_dispositions() {
         solution.observe().unwrap().native_values::<f64>().unwrap(),
         &[0.; 3]
     );
-    let row = Axis::with_length("equation", 2).unwrap();
+    let row = Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("equation"))
+        .unwrap();
     let operator = Matrix::from_initializer(
         row.clone(),
-        row.renamed("unknown").unwrap(),
+        row.with_name("unknown").unwrap(),
         input::native_values(vec![1_f64, 2., 2., 4.]),
     )
     .unwrap()

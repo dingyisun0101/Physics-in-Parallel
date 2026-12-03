@@ -38,8 +38,12 @@ fn custom_recipes_compose_definitions_and_bind_precision_only_at_preparation() {
         shift: real!(0.5),
     };
     let values = Matrix::<Real>::from_initializer(
-        Axis::with_length("row", 2).unwrap(),
-        Axis::with_length("column", 3).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(3)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
         &profile,
     )
     .unwrap()
@@ -78,16 +82,22 @@ fn initializer_contract_checks_the_exact_requested_signature() {
     impl InitializerRecipe<Tensor<Real>> for WrongAxes {
         fn define(self, _: &[Axis]) -> Result<Tensor<Real>> {
             Tensor::from_initializer(
-                [Axis::with_length("wrong_name", 2)?],
+                [Axis::with_length(2)
+                    .and_then(|declared_axis| declared_axis.with_name("wrong_name"))?],
                 initialization::zeros(),
             )
         }
     }
     assert_eq!(
-        Tensor::<Real>::from_initializer([Axis::with_length("component", 2).unwrap()], WrongAxes)
-            .err()
-            .unwrap()
-            .kind(),
+        Tensor::<Real>::from_initializer(
+            [Axis::with_length(2)
+                .and_then(|declared_axis| declared_axis.with_name("component"))
+                .unwrap()],
+            WrongAxes
+        )
+        .err()
+        .unwrap()
+        .kind(),
         ErrorKind::Indices
     );
 }
@@ -95,8 +105,10 @@ fn initializer_contract_checks_the_exact_requested_signature() {
 #[test]
 fn identity_initialization_preserves_logical_labels_and_source_width() {
     let environment = ExecutionContext::cpu().unwrap();
-    let row = Axis::with_labels("row", ["x", "y", "z"]).unwrap();
-    let column = row.renamed("column").unwrap();
+    let row = Axis::with_labels(["x", "y", "z"])
+        .and_then(|declared_axis| declared_axis.with_name("row"))
+        .unwrap();
+    let column = row.with_name("column").unwrap();
     let identity = Matrix::<Real>::from_initializer(row, column, initialization::identity_matrix())
         .unwrap()
         .with_representation::<f64>()
@@ -112,8 +124,12 @@ fn identity_initialization_preserves_logical_labels_and_source_width() {
         &[1., 0., 0., 0., 1., 0., 0., 0., 1.]
     );
     let wrong = Matrix::<Real>::from_initializer(
-        Axis::with_integer_indices("row", -1..=1).unwrap(),
-        Axis::with_length("column", 3).unwrap(),
+        Axis::with_integer_indices(-1..=1)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(3)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
         initialization::identity_matrix(),
     );
     assert_eq!(wrong.err().unwrap().kind(), ErrorKind::Indices);

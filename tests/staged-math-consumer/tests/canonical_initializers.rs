@@ -15,7 +15,9 @@ impl InitializerRecipe<Tensor<Real>> for SquaredEntries {
     fn define(self, axes: &[Axis]) -> Result<Tensor<Real>> {
         let entries = Tensor::from_initializer(
             axes.to_vec(),
-            initialization::arithmetic_progression(real!(1), real!(1)),
+            initialization::arithmetic_progression()
+                .first_term(real!(1))
+                .common_difference(real!(1)),
         )?;
         (&entries)
             .write_result_to(NewObject)
@@ -33,10 +35,12 @@ fn canonical_recipes_compose_and_precision_is_selected_only_at_preparation() {
         Storage::LowerTriangular,
         Storage::StrictLowerTriangular,
     ] {
-        let axis = Axis::with_integer_indices("row", -1..=1).unwrap();
+        let axis = Axis::with_integer_indices(-1..=1)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap();
         let definition = Matrix::<Real>::from_initializer(
             axis.clone(),
-            axis.renamed("column").unwrap(),
+            axis.with_name("column").unwrap(),
             initialization::canonical_entries(storage, SquaredEntries),
         )
         .unwrap();
@@ -90,10 +94,12 @@ fn canonical_recipes_compose_and_precision_is_selected_only_at_preparation() {
 #[test]
 fn million_entry_diagonal_uses_compact_work_and_native_input_is_not_cast() {
     let context = ExecutionContext::cpu().unwrap();
-    let axis = Axis::with_length("row", 1_000_000).unwrap();
+    let axis = Axis::with_length(1_000_000)
+        .and_then(|declared_axis| declared_axis.with_name("row"))
+        .unwrap();
     let definition = Matrix::<Integer>::from_initializer(
         axis.clone(),
-        axis.renamed("column").unwrap(),
+        axis.with_name("column").unwrap(),
         initialization::canonical_entries(Storage::Diagonal, initialization::zeros()),
     )
     .unwrap()
@@ -104,10 +110,12 @@ fn million_entry_diagonal_uses_compact_work_and_native_input_is_not_cast() {
     assert_eq!(context.resident_bytes(), 1_000_000);
     assert_eq!(matrix.observe().unwrap().stored_entry_count(), 1_000_000);
     drop(matrix);
-    let axis = Axis::with_length("row", 2).unwrap();
+    let axis = Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("row"))
+        .unwrap();
     let definition = Matrix::from_initializer(
         axis.clone(),
-        axis.renamed("column").unwrap(),
+        axis.with_name("column").unwrap(),
         initialization::canonical_entries(Storage::Diagonal, input::native_values(vec![2_i16, 7])),
     )
     .unwrap();
@@ -130,8 +138,12 @@ fn million_entry_diagonal_uses_compact_work_and_native_input_is_not_cast() {
 fn canonical_recipe_validates_shape_cardinality_and_empty_support() {
     let context = ExecutionContext::cpu().unwrap();
     let axes = [
-        Axis::with_length("row", 2).unwrap(),
-        Axis::with_length("column", 3).unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(3)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
     ];
     assert!(
         Tensor::<Real>::from_initializer(
@@ -173,8 +185,12 @@ fn canonical_recipe_validates_shape_cardinality_and_empty_support() {
     );
     let empty = Tensor::<Real>::from_initializer(
         [
-            Axis::with_length("row", 0).unwrap(),
-            Axis::with_length("column", 4).unwrap(),
+            Axis::with_length(0)
+                .and_then(|declared_axis| declared_axis.with_name("row"))
+                .unwrap(),
+            Axis::with_length(4)
+                .and_then(|declared_axis| declared_axis.with_name("column"))
+                .unwrap(),
         ],
         initialization::canonical_entries(Storage::LowerTriangular, initialization::ones()),
     )

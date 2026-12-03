@@ -50,7 +50,9 @@ impl<D: Domain> Initializer<D> {
 
             InitializerKind::Zero(_) => ObjectExpression::Literal(std::sync::Arc::from("0")),
             InitializerKind::One(_) => ObjectExpression::Literal(std::sync::Arc::from("1")),
-            InitializerKind::Constant(scalar) => ObjectExpression::Broadcast(scalar.definition),
+            InitializerKind::Constant(scalar) => {
+                ObjectExpression::Broadcast(scalar.definition.inferred())
+            }
             InitializerKind::Native(values) => ObjectExpression::Native(values),
         };
         ObjectDefinition::new(axes, expression)

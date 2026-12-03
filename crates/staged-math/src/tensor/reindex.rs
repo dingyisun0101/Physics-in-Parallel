@@ -7,37 +7,20 @@ use crate::{
 /// Resolves simultaneous local renames, permitting a swap without intermediate collisions.
 fn renamed_axes(
     axes: &[Axis],
-    renamings: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
+    renamings: impl IntoIterator<Item = (impl Into<crate::domain::AxisSelector>, impl AsRef<str>)>,
 ) -> Result<Vec<Axis>> {
-    let renamings = renamings
-        .into_iter()
-        .map(|(source, destination)| (source.as_ref().to_owned(), destination.as_ref().to_owned()))
-        .collect::<Vec<_>>();
+    let mut result = axes.to_vec();
     let mut seen = std::collections::HashSet::new();
-    for (source, _) in &renamings {
-        if !seen.insert(source) {
+    for (source, destination) in renamings {
+        let position = source.into().resolve(axes)?;
+        if !seen.insert(position) {
             return Err(Error::new(
                 ErrorKind::Indices,
-                format!("axis {source:?} renamed more than once"),
+                format!("argument {} renamed more than once", position + 1),
             ));
         }
-        if !axes.iter().any(|axis| axis.name() == source) {
-            return Err(Error::new(
-                ErrorKind::Indices,
-                format!("unknown renamed axis {source:?}"),
-            ));
-        }
+        result[position] = axes[position].with_name(destination.as_ref())?;
     }
-    let result = axes
-        .iter()
-        .map(|axis| {
-            let name = renamings
-                .iter()
-                .find(|(source, _)| source == axis.name())
-                .map_or(axis.name(), |(_, destination)| destination.as_str());
-            axis.renamed(name)
-        })
-        .collect::<Result<Vec<_>>>()?;
     crate::domain::validate_axes(&result)?;
     Ok(result)
 }
@@ -77,7 +60,7 @@ impl<D: Domain> Tensor<D> {
     /// Defines an alias with simultaneous local-name changes and unchanged ordered labels.
     pub fn renamed_view(
         &self,
-        renamings: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
+        renamings: impl IntoIterator<Item = (impl Into<crate::domain::AxisSelector>, impl AsRef<str>)>,
     ) -> Result<Self> {
         self.reindexed_view(renamed_axes(self.axes(), renamings)?)
     }
@@ -95,7 +78,7 @@ impl<D: Domain> ResultWriter<&Tensor<D>, NewObject> {
     /// Defines an independent result with new local axis names and unchanged values/labels.
     pub fn axis_renaming(
         self,
-        renamings: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
+        renamings: impl IntoIterator<Item = (impl Into<crate::domain::AxisSelector>, impl AsRef<str>)>,
     ) -> Result<Tensor<D>> {
         let axes = renamed_axes(self.source.axes(), renamings)?;
         self.axis_reindexing(axes)
@@ -113,7 +96,7 @@ impl<D: Domain> ResultWriter<&TensorState<D>, NewObject> {
     /// Copies into a new owner with simultaneous local-name changes.
     pub fn axis_renaming(
         self,
-        renamings: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
+        renamings: impl IntoIterator<Item = (impl Into<crate::domain::AxisSelector>, impl AsRef<str>)>,
     ) -> Result<TensorState<D>> {
         let axes = renamed_axes(self.source.axes(), renamings)?;
         self.axis_reindexing(axes)
@@ -139,7 +122,9 @@ macro_rules! consuming {
             /// Consumes on success; a failed local rename returns the original source.
             pub fn axis_renaming(
                 self,
-                renamings: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
+                renamings: impl IntoIterator<
+                    Item = (impl Into<crate::domain::AxisSelector>, impl AsRef<str>),
+                >,
             ) -> std::result::Result<$object<D>, Box<crate::OperationFailure<$object<D>>>> {
                 ResultWriter {
                     source: &self.source,
@@ -161,7 +146,9 @@ macro_rules! ranked {
             /// Defines a ranked alias with simultaneous local-name changes.
             pub fn renamed_view(
                 &self,
-                renamings: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
+                renamings: impl IntoIterator<
+                    Item = (impl Into<crate::domain::AxisSelector>, impl AsRef<str>),
+                >,
             ) -> Result<Self> {
                 Ok(Self {
                     tensor: self.tensor.renamed_view(renamings)?,
@@ -198,7 +185,9 @@ macro_rules! ranked_writer {
             /// Creates an independent ranked result with different local names.
             pub fn axis_renaming(
                 self,
-                renamings: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
+                renamings: impl IntoIterator<
+                    Item = (impl Into<crate::domain::AxisSelector>, impl AsRef<str>),
+                >,
             ) -> Result<super::$object<D>> {
                 Ok(super::$object {
                     tensor: ResultWriter {
@@ -228,7 +217,9 @@ macro_rules! ranked_writer {
             /// Consumes on success; a failed rename returns the complete ranked source.
             pub fn axis_renaming(
                 self,
-                renamings: impl IntoIterator<Item = (impl AsRef<str>, impl AsRef<str>)>,
+                renamings: impl IntoIterator<
+                    Item = (impl Into<crate::domain::AxisSelector>, impl AsRef<str>),
+                >,
             ) -> std::result::Result<
                 super::$object<D>,
                 Box<crate::OperationFailure<super::$object<D>>>,

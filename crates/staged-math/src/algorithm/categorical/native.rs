@@ -137,17 +137,17 @@ pub fn validate_label_counts<L: PrimInt, C: PrimInt>(
 /// Labels and counts have independent integer representations. Negative category IDs or counts are invalid. Immutable access
 /// preserves their consistency; changes use `replace`. No model is required.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct CountedLabels<L = usize, C = usize> {
+pub struct NativeCountedLabels<L = usize, C = usize> {
     labels: Vec<L>,
     counts: Vec<C>,
 }
-impl CountedLabels {
+impl NativeCountedLabels {
     /// Creates a counted field using the default site-label and count representation.
     pub fn new(labels: Vec<usize>, categories: usize) -> std::result::Result<Self, LabelError> {
         Self::from_labels(labels, categories)
     }
 }
-impl<L: PrimInt, C: PrimInt> CountedLabels<L, C> {
+impl<L: PrimInt, C: PrimInt> NativeCountedLabels<L, C> {
     /// Creates a counted field from labels already in an explicit representation.
     pub fn from_labels(labels: Vec<L>, categories: usize) -> std::result::Result<Self, LabelError> {
         if C::from(labels.len()).is_none() {
@@ -170,12 +170,12 @@ impl<L: PrimInt, C: PrimInt> CountedLabels<L, C> {
     /// Consumes into explicitly chosen label/count representations, checking lifetime bounds.
     pub fn try_into_representation<M: PrimInt, N: PrimInt>(
         self,
-    ) -> std::result::Result<CountedLabels<M, N>, Box<crate::OperationFailure<Self>>> {
+    ) -> std::result::Result<NativeCountedLabels<M, N>, Box<crate::OperationFailure<Self>>> {
         self.try_clone_as()
             .map_err(|error| Box::new(crate::OperationFailure::new(error, self)))
     }
     /// Clones into new representations without altering this object's binding.
-    pub fn try_clone_as<M: PrimInt, N: PrimInt>(&self) -> Result<CountedLabels<M, N>> {
+    pub fn try_clone_as<M: PrimInt, N: PrimInt>(&self) -> Result<NativeCountedLabels<M, N>> {
         let population = self.labels.len();
         if N::from(population).is_none() || M::from(self.counts.len().saturating_sub(1)).is_none() {
             return Err(Error::new(
@@ -199,7 +199,7 @@ impl<L: PrimInt, C: PrimInt> CountedLabels<L, C> {
             .iter()
             .map(|&value| N::from(value).ok_or_else(convert))
             .collect::<Result<Vec<_>>>()?;
-        Ok(CountedLabels { labels, counts })
+        Ok(NativeCountedLabels { labels, counts })
     }
     /// Replaces one site atomically, returning None if the label is unchanged.
     #[inline]

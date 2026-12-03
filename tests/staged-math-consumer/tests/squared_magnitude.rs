@@ -41,8 +41,12 @@ fn unbound_integer_width_accounts_for_squared_and_absolute_value_ranges() {
 fn ranked_and_retained_squared_results_preserve_checked_destination_contracts() {
     let context = ExecutionContext::cpu().unwrap();
     let definition = Matrix::from_initializer(
-        Axis::with_length("row", 1).unwrap(),
-        Axis::with_length("column", 2).unwrap(),
+        Axis::with_length(1)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("column"))
+            .unwrap(),
         input::native_values(vec![-3_f64, 4.]),
     )
     .unwrap();
@@ -56,7 +60,9 @@ fn ranked_and_retained_squared_results_preserve_checked_destination_contracts() 
         &[9., 16.]
     );
     let mut destination = Tensor::<Integer>::from_initializer(
-        [Axis::with_length("site", 2).unwrap()],
+        [Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
         initialization::zeros(),
     )
     .unwrap()
@@ -74,7 +80,7 @@ fn ranked_and_retained_squared_results_preserve_checked_destination_contracts() 
     let mut state = ObjectCollection::new()
         .include(&source)
         .include(&destination)
-        .with_transition(UpdatePlan::ordered().include(update))
+        .with_transition(UpdatePlan::ordered((update,)))
         .initialize(&context)
         .unwrap();
     state.execute().unwrap();

@@ -1,0 +1,124 @@
+# Refactor and qualification execution record
+
+The user authorized this procedure after completing the API review:
+
+1. Refactor to the accepted contracts in [API-REVIEW.md](API-REVIEW.md).
+2. Perform three ergonomics rounds using actual downstream code.
+3. Perform three performance rounds in CPU mode and three in mixed mode.
+
+Current status: phase 1 is active. No ergonomics or performance round is counted
+as completed yet. The review-document checkpoint is commit `9237a46` on
+`codex/scalar-preparation-test`; the user explicitly authorized pushing it.
+
+## Limits and evidence
+
+The latest user-authorized CPU/RAM ceiling is 30%. Run one admitted build/test or
+benchmark job at a time, with verified kernel-enforced limits. Retain limit and
+placement records. Mixed-mode evidence must report actual CPU/GPU placement;
+CPU fallback alone does not qualify GPU execution. Detect hardware capabilities
+before choosing GPU cases and disclose unavailable coverage. Read-only discovery
+outside the restricted sandbox confirmed an NVIDIA GeForce RTX 4090 (24,564 MiB)
+with driver 580.178.04; the initial sandbox-only discovery failure was not a host
+driver failure.
+
+Reuse the frozen baseline assets and their provenance; do not regenerate the
+old baseline to compare a new candidate. Preserve the existing readiness,
+downstream and scientific-tool receipts as historical evidence. Remove disposable
+build artifacts periodically while retaining source and measurement receipts.
+
+## Phase 1: refactor
+
+- [x] Optional names, mathematical indices and uniform axis selectors.
+- [ ] Non-generic mathematical handles with checked domain inference.
+- [x] Consistent base object builders and named initializer parameters.
+- [ ] Uninitialized declarations, late sources and model batch initialization.
+- [x] Direct update/program lifecycle with automatic dependency capture.
+- [ ] Canonical persistence without public byte-order choices.
+- [ ] Shared deferred factor/basis identity and general LinearMap naming.
+- [ ] Mathematical weighted sampling and clear native boundaries.
+- [ ] Field forwarding and shared tensor identity.
+- [ ] Dense/sparse linear-algebra coverage and explicit workspace requirements.
+- [ ] Consolidated tutorial, independent feature layers and correctness gate.
+
+Cross-cutting constraints: no silent casts/storage changes, one fixed binding per
+ready owner, homogeneous native buffers, no numerical per-element dynamic
+wrappers, and contextual errors for inadmissible work. Complete the terminology
+audit without committing to performance policies before measurement.
+
+## Phase 2: three ergonomics rounds
+
+Each round must inspect and exercise actual OmniFluid, DSES-simulator and fandong
+usage, fix discovered grammar/logic problems, then rerun affected checks. Record
+before/after call sites and remaining findings rather than counting three
+identical inspections as three rounds.
+
+| Round | Focus | Status |
+| --- | --- | --- |
+| 1 | Declaration, input loading and initialization | Pending |
+| 2 | Core model/update code, views and reusable algorithms | Pending |
+| 3 | End-to-end composition, persistence, errors and tutorial examples | Pending |
+
+## Phase 3: three rounds for each execution mode
+
+Inventory every public operation and map it to measured workloads, references
+and numerical checks. Include realistic small/large shapes, representative
+storage/dtypes, allocation/initialization cost, retained execution and peak
+memory. Use prior comparable gates where applicable; document any operation
+without a meaningful matching reference. Algorithm experiments must retain
+numerical validation and reproducibility provenance.
+
+| Mode | Round 1: measure and identify | Round 2: optimize and compare | Round 3: regressions and final gate |
+| --- | --- | --- | --- |
+| CPU | Pending | Pending | Pending |
+| Mixed | Pending | Pending | Pending |
+
+Record operation coverage and the actual placement in mixed mode, including
+fallback, transfers and plan/cache reuse. A broad throughput average cannot hide
+a materially inefficient individual operation. Do not claim universal parity or
+mark this phase complete on compile-only checks or unmeasured cases.
+
+## Phase 1 milestones
+
+- Optional axis names and one-based selectors: the focused argument-selection
+  suite passed all five tests (unnamed views/writes, matrix algebra/permutation,
+  invalid selectors and alias duplication, Fourier bins, unnamed persistence).
+  This is a focused checkpoint, not completion of phase 1 or an ergonomics round.
+- Resource wrapper verified 9 CPU equivalents and 8 GiB RAM under the 30% ceiling.
+  Existing consumer migration and wider correctness checks are in progress.
+- The shared graph now retains domain facts independently of frontend generic
+  descriptors. Nine focused inference/ownership tests passed, including native
+  integer execution, domain conflicts before decoding, fixed-dtype lookup, and
+  distinct mutable declarations initialized from one shared immutable source.
+  The public non-generic handle migration remains pending.
+- Direct scalar/tensor/ranked updates and heterogeneous ordered/simultaneous
+  tuples use the retained engine without manual collection construction. The
+  focused direct-update, retained, checkpoint and scientific-tool run passed
+  all 30 tests. View and permutation updates capture their actual owners.
+- Direct field arithmetic forwards to Tensor after checking full lattice
+  arguments and periodicity. Five focused field-operation tests passed;
+  coordinate and field regression suites passed as well.
+- Broadcasting now requires explicit target argument selectors and never uses
+  names for implicit alignment. The seven argument-selection tests, seven
+  algebra tests and four destination tests passed. Matrix/view scaling accepts
+  positional selectors throughout.
+- Seeded and indexed random recipes now use named parameters. Existing indexed
+  replay/scientific-tool checks passed; the wider run includes the stateful
+  comparison tests with their required `performance` feature and new missing-
+  parameter tests. No random algorithm or stream-coordinate rule changed.
+- Intermediate consumer clippy, layer-boundary and frozen-baseline verification
+  passed. Independent-layer checks found two feature-gating warnings, now fixed;
+  the corrected serial checkpoint passed 299 tests across 72 commands. Its
+  [receipt](qualification/refactor-foundation/20261203T053317145397Z/report.json)
+  records unchanged source during the run, unchanged baseline manifest and full
+  completed resource accounting. No full-phase completion is claimed.
+- Disposable debug symbols and test incrementals were cleaned with loaded-code,
+  loaded-data and test-discovery verification, reclaiming 5.42 GiB. Baseline
+  assets and historical qualification records were preserved.
+- After that snapshot, the Workflow adapter adopted direct plan preparation and
+  the current Axis builder. Its `math-workflow` clippy check passed, followed by
+  the exact `mathematical_definitions_run_in_workflow_with_fixed_precision_and_no_host_state_mirror`
+  integration test (one passed; 78.08 seconds). This is additional integration
+  evidence, not an ergonomics or performance round.
+- Package-scoped `cargo clean -p staged-math --profile dev` removed 7.4 GiB of
+  disposable development artifacts. Release outputs, upstream dependency caches,
+  qualification sources and frozen references were retained.
