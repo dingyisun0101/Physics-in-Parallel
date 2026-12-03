@@ -120,10 +120,10 @@ impl StatefulObjectCollectionState {
         let slot = self
             .bindings
             .slot(object.object_key(), object.object_requirements())?;
-        Ok(O::from_observation(
+        object.observation_from(
             self.instance
                 .observe_with(crate::preparation::RootObservation(slot))
                 .map_err(crate::preparation::execution_error)?,
-        ))
+        )
     }
 }

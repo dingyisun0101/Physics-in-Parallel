@@ -875,8 +875,18 @@ sampling domain. Both return `None` for an invalid order. `len`, `is_empty`,
 `total`, `weights` and `weight` inspect state; `set_weight` and `transfer_weight`
 validate all affected counts before publication. Transfers avoid transient
 shared-ancestor overflow, including a valid total at the representation maximum.
-The application supplies randomness explicitly, commonly `IndexedRng::uniform_index`;
-this structure does not own a stream, model or worker pool.
+For an indexed draw, `weighted_sampling(&indexed_random, sampling_coordinates)`
+combines range generation and lookup. `weighted_sampling_excluding` also takes
+the excluded native ordinal. `SamplingCoordinates` names iteration, stream,
+item and component; identical requests replay. Both methods return an error
+for zero available mass, and exclusion leaves the owner unchanged. All twelve
+native Integer widths are supported, including exact mass totals through
+`u128::MAX`; 64-bit bounds preserve the existing `uniform_index` mapping.
+The caller can also supply a mass order explicitly, commonly from
+`IndexedRng::uniform_index`. This structure owns no stream, model or worker pool.
+See [exact Integer sampling](EXACT-SAMPLING.md) for a complete native example and
+the range-reduction contract. The non-generic deferred distribution facade is
+still pending its snapshot-versus-live ownership decision.
 
 ## 13. Topologies, fields and neighborhood structures
 

@@ -965,8 +965,47 @@
         "method.weight": [
           "impl<C: PrimInt> NativeWeightedIndex<C> :: pub fn weight(&self, ordinal: usize) -> Option<C>"
         ],
+        "method.weighted_sampling": [
+          "impl<C: PrimInt> NativeWeightedIndex<C> :: pub fn weighted_sampling( &self, random: &IndexedRng, coordinates: SamplingCoordinates, ) -> Result<usize>"
+        ],
+        "method.weighted_sampling_excluding": [
+          "impl<C: PrimInt> NativeWeightedIndex<C> :: pub fn weighted_sampling_excluding( &self, random: &IndexedRng, coordinates: SamplingCoordinates, excluded: usize, ) -> Result<usize>"
+        ],
         "method.weights": [
           "impl<C: PrimInt> NativeWeightedIndex<C> :: pub fn weights(&self) -> &[C]"
+        ]
+      }
+    },
+    "algorithm/sampling/struct.SamplingCoordinates.html": {
+      "chapter": "12. Categorical state and exact weighted selection",
+      "declaration": "pub struct SamplingCoordinates { pub iteration: u64, pub stream: u64, pub item: u64, pub component: u64, }",
+      "fields_and_variants": [
+        "structfield.component",
+        "structfield.item",
+        "structfield.iteration",
+        "structfield.stream"
+      ],
+      "methods": {
+        "method.clone": [
+          "impl Clone for SamplingCoordinates :: fn clone(&self) -> SamplingCoordinates"
+        ],
+        "method.deserialize": [
+          "impl<'de> Deserialize<'de> for SamplingCoordinates :: fn deserialize<__D>(__deserializer: __D) -> Result<Self, __D::Error>where __D: Deserializer<'de>,"
+        ],
+        "method.eq": [
+          "impl PartialEq for SamplingCoordinates :: fn eq(&self, other: &SamplingCoordinates) -> bool"
+        ],
+        "method.fmt": [
+          "impl Debug for SamplingCoordinates :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.hash": [
+          "impl Hash for SamplingCoordinates :: fn hash<__H: Hasher>(&self, state: &mut __H)"
+        ],
+        "method.initializers_for": [
+          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
+        ],
+        "method.serialize": [
+          "impl Serialize for SamplingCoordinates :: fn serialize<__S>(&self, __serializer: __S) -> Result<__S::Ok, __S::Error>where __S: Serializer,"
         ]
       }
     },

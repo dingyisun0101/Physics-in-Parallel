@@ -1,0 +1,49 @@
+//! Closed graph identity and role-specific observations have distinct numerical adapters.
+use crate::preparation::{CapturedObject, ObjectRequirements};
+
+/// Private implementation contract; consumers cannot invent graph identities.
+pub(crate) trait Sealed {
+    /// Reconstructs this definition's mathematical observation, including nonnumerical role context.
+    /// Scalar/container adapters ignore `self`; structural results can use retained indices or topology.
+    fn observation_from(
+        &self,
+        observation: crate::preparation::value::NativeObservation,
+    ) -> crate::Result<<Self as MathematicalObject>::Observation>
+    where
+        Self: MathematicalObject;
+
+    /// Captures a reusable definition, not initialized numbers.
+    fn capture(&self) -> CapturedObject;
+    /// Reads identity without allocation or numerical observation.
+    fn object_key(&self) -> usize;
+    /// Reads only explicitly requested first-binding requirements.
+    fn object_requirements(&self) -> ObjectRequirements;
+}
+
+/// Numeric roles reconstruct their observation from numerical metadata alone.
+/// A single-update run stores this static adapter without allocating a role-context closure.
+/// Structural results implement the contextual `Sealed` observation contract instead.
+pub(crate) trait NumericalObservation: Sealed {
+    /// Wraps an already validated numerical snapshot without retaining its definition or adding role state.
+    fn from_observation(
+        observation: crate::preparation::value::NativeObservation,
+    ) -> <Self as MathematicalObject>::Observation
+    where
+        Self: MathematicalObject;
+}
+
+/// A library mathematical definition that can participate in joint preparation.
+///
+/// Implemented by library definitions. Observations retain each mathematical role;
+/// they need not be numerical arrays. Ready owners are not definitions and cannot
+/// be included through this contract.
+// The private bound deliberately closes graph identity and observation construction.
+// Keeping it crate-visible prevents internal compiler types becoming a public protocol.
+#[allow(
+    private_bounds,
+    reason = "mathematical definitions expose typed observations; graph access stays crate-private"
+)]
+pub trait MathematicalObject: Sealed {
+    /// Independent observation retaining the frontend's scalar/vector/matrix role.
+    type Observation;
+}

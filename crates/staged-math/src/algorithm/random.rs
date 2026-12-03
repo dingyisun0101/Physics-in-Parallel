@@ -1,5 +1,6 @@
 //! Explicit random identities, indexed coordinates and deferred initialization.
 mod identity;
+mod range;
 pub use identity::{IndexedRng, RandomReal, ResolvedRng, RngError, RngMethod, domain};
 
 #[cfg(all(test, feature = "cpu"))]

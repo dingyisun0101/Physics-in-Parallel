@@ -133,6 +133,6 @@ impl ObjectCollectionState {
         let slot = self
             .bindings
             .slot(object.object_key(), object.object_requirements())?;
-        Ok(O::from_observation(observe_root(&self.instance, slot)?))
+        object.observation_from(observe_root(&self.instance, slot)?)
     }
 }

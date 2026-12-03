@@ -191,6 +191,12 @@ impl ResultWriter<&Field, NewObject> {
     }
 }
 impl crate::execution::object::Sealed for Field {
+    fn observation_from(
+        &self,
+        observed: crate::preparation::value::NativeObservation,
+    ) -> Result<TensorObservation> {
+        crate::execution::object::Sealed::observation_from(&self.values, observed)
+    }
     fn capture(&self) -> crate::preparation::CapturedObject {
         crate::execution::object::Sealed::capture(&self.values)
     }
@@ -200,10 +206,12 @@ impl crate::execution::object::Sealed for Field {
     fn object_requirements(&self) -> crate::preparation::ObjectRequirements {
         crate::execution::object::Sealed::object_requirements(&self.values)
     }
+}
+impl crate::execution::object::NumericalObservation for Field {
     fn from_observation(
         observation: crate::preparation::value::NativeObservation,
     ) -> <Self as MathematicalObject>::Observation {
-        <Tensor as crate::execution::object::Sealed>::from_observation(observation)
+        <Tensor as crate::execution::object::NumericalObservation>::from_observation(observation)
     }
 }
 impl MathematicalObject for Field {

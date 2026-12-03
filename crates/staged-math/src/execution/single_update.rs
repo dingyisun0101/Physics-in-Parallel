@@ -73,7 +73,9 @@ impl<Observation> UpdateState<Observation> {
     }
 }
 
-pub(crate) fn prepare_single_update<O: MathematicalObject + ?Sized>(
+pub(crate) fn prepare_single_update<
+    O: MathematicalObject + super::object::NumericalObservation + ?Sized,
+>(
     destination: &O,
     update: Update,
     context: &ExecutionContext,

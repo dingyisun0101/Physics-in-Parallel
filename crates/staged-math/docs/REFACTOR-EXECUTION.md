@@ -11,6 +11,9 @@ as completed yet. The review-document checkpoint is commit `9237a46` on
 `codex/scalar-preparation-test`; the user explicitly authorized pushing it.
 On December 3 the user additionally approved the ten implementation commits
 `6ee33b8` through `c0afb09`; those are pushed, with their remote branch verified.
+The user subsequently approved all repository commits and pushes within the
+authorized work. Commit `42598bd` is now pushed and synchronized; routine scoped
+checkpoints on the existing test branch do not require repeated push approval.
 
 ## Limits and evidence
 
@@ -80,6 +83,42 @@ a materially inefficient individual operation. Do not claim universal parity or
 mark this phase complete on compile-only checks or unmeasured cases.
 
 ## Phase 1 milestones
+
+- Exact native weighted draws now share one bounded-Integer generator with
+  indexed random selection. All twelve native Integer widths are covered;
+  totals through `u128::MAX` avoid floating normalization and pointer-width
+  narrowing. Bounds through `u64::MAX` retain the existing PiP draw mapping.
+  Exclusion leaves the Fenwick cache unchanged, and failures preserve weights.
+  [Exact sampling](EXACT-SAMPLING.md) documents coordinates, native ordinals,
+  rejection arithmetic and the finite-generator qualification.
+
+  The private mathematical observation contract now accepts definition context,
+  allowing structural results to return categorical or signed mathematical
+  indices. Numeric objects retain static adapters and the single-update function
+  pointer; ordinary buffers gain no field or context closure. Private proofs
+  exercise both joint collections and retained updates without publishing a
+  partial deferred sampling facade.
+
+  The [CPU checkpoint](qualification/refactor-foundation/20261203T202454860789Z/report.json)
+  passed 109 tests across 27 serial commands, including exact old-PiP sequence
+  comparisons, all Integer widths, wide mass, failure preservation, canonical
+  I/O and retained owners. The [follow-up](qualification/handle-follow-up/20261203T202709712584Z/report.json)
+  passed 174 documentation executions, five scalar-only model cases and the
+  existing Workflow case in both precisions, plus strict linting, independent
+  features, CUDA compilation and frozen-reference verification. The
+  [public documentation gate](qualification/exact-sampling/20261203T203025283262Z/report.json)
+  passed formatting, structures plus Serde without CPU dependencies, strict
+  all-feature rustdoc and the API inventory (210 exports, 4,449 own signatures).
+  Completed resource records verify the 30% CPU/RAM ceiling; frozen assets and
+  runtime/tutorial hashes remained unchanged during their checks. Cleanup
+  removed two completed debug test executables (0.50 GiB), preserving sources,
+  frozen references, dependency libraries and release artifacts.
+
+  The deferred distribution's weight ownership decision remains open; neither
+  independent snapshots nor synchronization with later source writes is selected
+  implicitly. Its facade and persistence, dense/sparse working-storage coverage
+  and final readiness consolidation remain pending. No GPU kernel, ergonomics
+  round or performance round ran, and phase 1 remains active.
 
 - NeighborGraph and SpatialIndex now have the shared canonical deferred I/O
   methods. Graph snapshots preserve mathematical node labels, supplied edge

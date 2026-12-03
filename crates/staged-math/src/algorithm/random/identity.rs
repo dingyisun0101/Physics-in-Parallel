@@ -264,20 +264,24 @@ impl IndexedRng {
         component: u64,
         upper: usize,
     ) -> Option<usize> {
-        if upper == 0 {
-            return None;
-        }
-        let bound = upper as u64;
-        let threshold = bound.wrapping_neg() % bound;
-        let mut draw = 0;
-        loop {
-            let word = self.indexed_word(step, domain, item, component, draw);
-            let product = u128::from(word) * u128::from(bound);
-            if (product as u64) >= threshold {
-                return Some((product >> 64) as usize);
-            }
-            draw = draw.wrapping_add(1);
-        }
+        self.integer_below(step, domain, item, component, upper as u128)
+            .ok()
+            .and_then(|ordinal| usize::try_from(ordinal).ok())
+    }
+
+    /// Exact nonnegative Integer mass uses the same indexed word mapping without narrowing to pointer width.
+    /// Sampling algorithms share this implementation; it creates no advancing stream or worker pool.
+    pub(in crate::algorithm) fn integer_below(
+        self,
+        iteration: u64,
+        stream: u64,
+        item: u64,
+        component: u64,
+        upper: u128,
+    ) -> crate::Result<u128> {
+        super::range::below(upper, 0, |draw| {
+            self.indexed_word(iteration, stream, item, component, draw)
+        })
     }
 
     /// Returns one deterministic standard-normal sample via Box-Muller.

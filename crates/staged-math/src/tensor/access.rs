@@ -58,7 +58,7 @@ impl TensorState {
         let (selection, _) = element_selection(self.axes(), indices)?;
         let selected = self.view(selection)?.observe()?;
         Ok(
-            <Scalar as crate::execution::object::Sealed>::from_observation(
+            <Scalar as crate::execution::object::NumericalObservation>::from_observation(
                 crate::preparation::value::NativeObservation {
                     metadata: selected.metadata,
                     values: selected.values,

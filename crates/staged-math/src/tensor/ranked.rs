@@ -150,12 +150,16 @@ macro_rules! ranked_container {
             }
         }
         impl crate::execution::object::Sealed for $definition {
+            fn observation_from(&self, observed: crate::preparation::value::NativeObservation) -> crate::Result<<Self as crate::execution::MathematicalObject>::Observation> {
+                Ok(<Self as crate::execution::object::NumericalObservation>::from_observation(observed))
+            }
             fn capture(&self) -> crate::preparation::CapturedObject { crate::execution::object::Sealed::capture(&self.tensor) }
             fn object_key(&self) -> usize { crate::execution::object::Sealed::object_key(&self.tensor) }
             fn object_requirements(&self) -> crate::preparation::ObjectRequirements { crate::execution::object::Sealed::object_requirements(&self.tensor) }
-
+        }
+        impl crate::execution::object::NumericalObservation for $definition {
             fn from_observation(observed: crate::preparation::value::NativeObservation) -> <Self as crate::execution::MathematicalObject>::Observation {
-                $observation { tensor: <crate::tensor::Tensor as crate::execution::object::Sealed>::from_observation(observed) }
+                $observation { tensor: <crate::tensor::Tensor as crate::execution::object::NumericalObservation>::from_observation(observed) }
             }
 }
         impl crate::execution::InitializableObject for $definition {

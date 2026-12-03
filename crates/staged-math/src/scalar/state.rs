@@ -133,6 +133,9 @@ impl Scalar {
 }
 
 impl crate::execution::object::Sealed for Scalar {
+    fn observation_from(&self, observed: NativeObservation) -> Result<ScalarObservation> {
+        Ok(<Self as crate::execution::object::NumericalObservation>::from_observation(observed))
+    }
     fn capture(&self) -> crate::preparation::CapturedObject {
         crate::preparation::CapturedObject::new(self.definition.clone())
     }
@@ -142,6 +145,8 @@ impl crate::execution::object::Sealed for Scalar {
     fn object_requirements(&self) -> crate::preparation::ObjectRequirements {
         crate::preparation::ObjectRequirements::of(&self.definition)
     }
+}
+impl crate::execution::object::NumericalObservation for Scalar {
     fn from_observation(
         observed: NativeObservation,
     ) -> <Self as crate::execution::MathematicalObject>::Observation {

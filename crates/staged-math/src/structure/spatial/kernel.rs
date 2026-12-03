@@ -242,7 +242,7 @@ pub(super) fn observe_positions(
     slot: usize,
 ) -> Result<TensorObservation> {
     Ok(
-        <Tensor as crate::execution::object::Sealed>::from_observation(
+        <Tensor as crate::execution::object::NumericalObservation>::from_observation(
             crate::preparation::observe_root(source, slot)?,
         ),
     )

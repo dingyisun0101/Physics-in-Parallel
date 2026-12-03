@@ -164,6 +164,12 @@ impl TensorState {
 }
 
 impl crate::execution::object::Sealed for crate::tensor::Tensor {
+    fn observation_from(
+        &self,
+        observed: crate::preparation::value::NativeObservation,
+    ) -> Result<TensorObservation> {
+        Ok(<Self as crate::execution::object::NumericalObservation>::from_observation(observed))
+    }
     fn capture(&self) -> crate::preparation::CapturedObject {
         crate::preparation::CapturedObject::new(self.definition.clone())
     }
@@ -173,6 +179,8 @@ impl crate::execution::object::Sealed for crate::tensor::Tensor {
     fn object_requirements(&self) -> crate::preparation::ObjectRequirements {
         crate::preparation::ObjectRequirements::of(&self.definition)
     }
+}
+impl crate::execution::object::NumericalObservation for crate::tensor::Tensor {
     fn from_observation(
         observed: crate::preparation::value::NativeObservation,
     ) -> <Self as crate::execution::MathematicalObject>::Observation {
