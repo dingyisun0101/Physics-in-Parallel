@@ -20,11 +20,11 @@ use staged_math::execution::ExecutionContext;
 use staged_math::tensor::{Axis, Tensor};
 
 let environment = ExecutionContext::cpu()?;
-let left = Tensor::<Real>::from_initializer(
+let left = Tensor::from_initializer(
     [Axis::with_length(2).and_then(|declared_axis| declared_axis.with_name("row"))?, Axis::with_labels(["x", "y"]).and_then(|declared_axis| declared_axis.with_name("component"))?],
     input::native_values(vec![1_f64, 2., 3., 4.]),
 )?;
-let right = Tensor::<Real>::from_initializer(
+let right = Tensor::from_initializer(
     [Axis::with_length(2).and_then(|declared_axis| declared_axis.with_name("sample"))?, Axis::with_labels(["x", "y"]).and_then(|declared_axis| declared_axis.with_name("direction"))?],
     input::native_values(vec![2_f64, 3., 4., 5.]),
 )?;
@@ -77,7 +77,7 @@ use staged_math::scalar::Scalar;
 use staged_math::tensor::{Axis, Vector};
 
 let environment = ExecutionContext::cpu()?;
-let velocity = Vector::<Real>::from_initializer(
+let velocity = Vector::from_initializer(
     Axis::with_labels(["x", "y"]).and_then(|declared_axis| declared_axis.with_name("component"))?, input::native_values(vec![3_f32, 4.]),
 )?.initialize(&environment)?;
 let mut squared_speed = Scalar::from_initializer(input::native_value(0_f32))?

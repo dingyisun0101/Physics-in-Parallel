@@ -2,7 +2,7 @@
 use super::{GraphWeight, NativeNeighborGraph};
 use crate::{
     Error, ErrorKind, Result,
-    domain::{Axis, Domain},
+    domain::Axis,
     object::{BindingRelation, PreparedPrimitive, Primitive},
     preparation::{
         KernelElement as Element, execution_error, kernel_failure as failure,
@@ -175,8 +175,8 @@ fn build<R: Element + GraphWeight>(
         payload: Box::new(Native::<R> { owner }),
     })
 }
-pub(super) fn compile<D: crate::domain::NumericDomain>(
-    source: &TensorState<D>,
+pub(super) fn compile(
+    source: &TensorState,
     nodes: Axis,
     edges: Arc<[[usize; 2]]>,
 ) -> Result<Instance<GraphValue>> {
@@ -307,11 +307,11 @@ impl<R: Element + GraphWeight> GraphPayload for Native<R> {
         })
     }
 }
-pub(super) fn apply<D: crate::domain::NumericDomain, S: Domain>(
+pub(super) fn apply(
     graph: &Instance<GraphValue>,
-    source: &TensorState<S>,
+    source: &TensorState,
     operation: Operation,
-) -> Result<TensorState<D>> {
+) -> Result<TensorState> {
     let metadata = graph.metadata();
     if matches!(operation, Operation::WeightedSum)
         && metadata.weights.representation != source.representation_name()
@@ -488,9 +488,7 @@ impl Primitive for GraphPrimitive {
 }
 
 /// A graph's immutable weights can be copied or converted without exposing its cache.
-pub(super) fn weight_tensor<D: crate::domain::NumericDomain>(
-    graph: &Instance<GraphValue>,
-) -> Result<TensorState<D>> {
+pub(super) fn weight_tensor(graph: &Instance<GraphValue>) -> Result<TensorState> {
     let metadata = graph.metadata().weights;
     let expected = metadata.clone();
     graph

@@ -1,36 +1,35 @@
-use crate::{domain::Domain, scalar::Scalar};
-use std::marker::PhantomData;
+use crate::scalar::Scalar;
 
 /// Mathematical recipe for the initial values of an independent object.
 #[derive(Clone, Debug)]
-pub struct Initializer<D: Domain> {
+pub struct Initializer {
     /// Numerical meaning, with no machine representation or filled array.
-    pub(crate) kind: InitializerKind<D>,
+    pub(crate) kind: InitializerKind,
 }
 
 /// Built-in initialization meanings lowered after representation binding.
 #[derive(Clone, Debug)]
-pub(crate) enum InitializerKind<D: Domain> {
+pub(crate) enum InitializerKind {
     /// Mathematical identity on two equal logical index sets.
     #[cfg(feature = "tensor")]
     IdentityMatrix,
     /// Additive identity of the selected mathematical domain.
-    Zero(PhantomData<D>),
+    Zero,
     /// Multiplicative identity of the selected mathematical domain.
-    One(PhantomData<D>),
+    One,
     /// One shared scalar definition supplies every entry.
-    Constant(Scalar<D>),
+    Constant(Scalar),
     /// Already represented input; binding retains its exact dtype.
     Native(super::source::NativeValues),
 }
 
-impl<D: Domain> Initializer<D> {
+impl Initializer {
     /// Converts recipe meaning into the shared object graph, without filling data.
     pub(crate) fn into_definition(
         self,
         axes: std::sync::Arc<[crate::domain::Axis]>,
-    ) -> crate::Result<crate::object::ObjectDefinition<D>> {
-        use crate::object::{ObjectDefinition, ObjectExpression};
+    ) -> crate::Result<crate::object::InferredDefinition> {
+        use crate::object::{InferredDefinition, ObjectExpression};
         self.validate_length(crate::domain::validate_axes(&axes)?)?;
         let expression = match self.kind {
             #[cfg(feature = "tensor")]
@@ -41,21 +40,21 @@ impl<D: Domain> Initializer<D> {
                         "identity matrix requires identical row and column index sets",
                     ));
                 }
-                return ObjectDefinition::primitive(
+                return InferredDefinition::primitive(
                     axes,
                     Vec::new(),
                     crate::preparation::IdentityMatrix,
                 );
             }
 
-            InitializerKind::Zero(_) => ObjectExpression::Literal(std::sync::Arc::from("0")),
-            InitializerKind::One(_) => ObjectExpression::Literal(std::sync::Arc::from("1")),
+            InitializerKind::Zero => ObjectExpression::Literal(std::sync::Arc::from("0")),
+            InitializerKind::One => ObjectExpression::Literal(std::sync::Arc::from("1")),
             InitializerKind::Constant(scalar) => {
                 ObjectExpression::Broadcast(scalar.definition.inferred())
             }
             InitializerKind::Native(values) => ObjectExpression::Native(values),
         };
-        ObjectDefinition::new(axes, expression)
+        InferredDefinition::new(axes, expression)
     }
     /// Checks known input cardinality without decoding or creating ready state.
     pub(crate) fn validate_length(&self, expected: usize) -> crate::Result<()> {
@@ -74,19 +73,19 @@ impl<D: Domain> Initializer<D> {
 }
 
 /// Describes filling with the additive identity; no elements are filled now.
-pub fn zeros<D: Domain>() -> Initializer<D> {
+pub fn zeros() -> Initializer {
     Initializer {
-        kind: InitializerKind::Zero(PhantomData),
+        kind: InitializerKind::Zero,
     }
 }
 /// Describes filling with the multiplicative identity; no elements are filled now.
-pub fn ones<D: Domain>() -> Initializer<D> {
+pub fn ones() -> Initializer {
     Initializer {
-        kind: InitializerKind::One(PhantomData),
+        kind: InitializerKind::One,
     }
 }
 /// Describes a constant initializer without binding or copying numerical values.
-pub fn constant<D: Domain>(value: Scalar<D>) -> Initializer<D> {
+pub fn constant(value: Scalar) -> Initializer {
     Initializer {
         kind: InitializerKind::Constant(value),
     }
@@ -94,7 +93,7 @@ pub fn constant<D: Domain>(value: Scalar<D>) -> Initializer<D> {
 
 /// Describes the identity operator on equal row/column index sets; no values are filled now.
 #[cfg(feature = "tensor")]
-pub fn identity_matrix<D: crate::domain::NumericDomain>() -> Initializer<D> {
+pub fn identity_matrix() -> Initializer {
     Initializer {
         kind: InitializerKind::IdentityMatrix,
     }

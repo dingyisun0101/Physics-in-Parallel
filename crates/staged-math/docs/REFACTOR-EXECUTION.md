@@ -29,7 +29,7 @@ build artifacts periodically while retaining source and measurement receipts.
 ## Phase 1: refactor
 
 - [x] Optional names, mathematical indices and uniform axis selectors.
-- [ ] Non-generic mathematical handles with checked domain inference.
+- [x] Non-generic mathematical handles with checked domain inference.
 - [x] Consistent base object builders and named initializer parameters.
 - [ ] Uninitialized declarations, late sources and model batch initialization.
 - [x] Direct update/program lifecycle with automatic dependency capture.
@@ -78,6 +78,25 @@ a materially inefficient individual operation. Do not claim universal parity or
 mark this phase complete on compile-only checks or unmeasured cases.
 
 ## Phase 1 milestones
+
+- The [handle follow-up](qualification/handle-follow-up/20261203T072049936047Z/report.json)
+  passed 33 native-only, 51 scalar/CPU and 78 full-math documentation tests,
+  independent default/deferred checks, full consumer and Workflow linting, and
+  the exact Workflow integration case. Preparation-time domain diagnostics
+  replace obsolete compile-time examples; ownership/view proofs remain compile
+  failures. The common math error now accepts compute environment failures, so
+  helpers returning the math `Result` can use `?` consistently. Baseline assets
+  and layer boundaries remained unchanged.
+
+- Non-generic public handles passed 310 tests across 73 serial CPU commands,
+  including all independent feature layers, strict consumer linting, and both
+  frozen-baseline checks. The [receipt](qualification/refactor-foundation/20261203T071505642794Z/report.json)
+  records unchanged source during the run and completed 30% resource accounting.
+  Supplied magnitudes preserve Integer semantics or an explicit Real destination,
+  including direct Integer-to-f64 results without an f32 intermediate. One
+  declaration can initialize independent Integer, Real, Complex and Boolean runs.
+  Documentation examples are being updated separately. This is an intermediate
+  CPU checkpoint; no whole phase or ergonomics/performance round is complete.
 
 - Optional axis names and one-based selectors: the focused argument-selection
   suite passed all five tests (unnamed views/writes, matrix algebra/permutation,

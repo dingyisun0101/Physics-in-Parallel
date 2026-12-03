@@ -1,7 +1,6 @@
 #![cfg(feature = "algorithms")]
 use staged_math::{
     ErrorKind, NewObject, WriteResultTo,
-    domain::Real,
     execution::ExecutionContext,
     initialization, input,
     tensor::{Axis, Matrix, Storage, Vector},
@@ -9,7 +8,7 @@ use staged_math::{
 
 #[test]
 fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
-    use staged_math::{domain::Integer, scalar::IntegerBounds};
+    use staged_math::scalar::IntegerBounds;
     let context = ExecutionContext::cpu().unwrap();
     let coefficient = staged_math::integer!(7)
         .with_integer_bounds(IntegerBounds::inclusive(0..=7).unwrap())
@@ -18,7 +17,7 @@ fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
         let axis = Axis::with_length(length)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap();
-        let diagonal = Matrix::<Integer>::from_initializer(
+        let diagonal = Matrix::from_initializer(
             axis.clone(),
             axis.with_name("column").unwrap(),
             initialization::canonical_entries(
@@ -55,11 +54,8 @@ fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
             .matrix_multiplication(&values)
             .unwrap();
         assert_eq!(square.representation_name(), "u8");
-        let vector = Vector::<Integer>::from_initializer(
-            axis,
-            initialization::constant(coefficient.clone()),
-        )
-        .unwrap();
+        let vector =
+            Vector::from_initializer(axis, initialization::constant(coefficient.clone())).unwrap();
         let action = (&diagonal)
             .write_result_to(NewObject)
             .matrix_vector_multiplication(&vector)
@@ -82,7 +78,7 @@ fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
 
 #[test]
 fn diagonal_width_proofs_distinguish_right_operand_from_complete_pairing() {
-    use staged_math::{domain::Integer, scalar::IntegerBounds};
+    use staged_math::scalar::IntegerBounds;
     let context = ExecutionContext::cpu().unwrap();
     let coefficient = staged_math::integer!(7)
         .with_integer_bounds(IntegerBounds::inclusive(0..=7).unwrap())
@@ -90,7 +86,7 @@ fn diagonal_width_proofs_distinguish_right_operand_from_complete_pairing() {
     let axis = Axis::with_length(6)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let diagonal = Matrix::<Integer>::from_initializer(
+    let diagonal = Matrix::from_initializer(
         axis.clone(),
         axis.with_name("column").unwrap(),
         initialization::canonical_entries(
@@ -99,7 +95,7 @@ fn diagonal_width_proofs_distinguish_right_operand_from_complete_pairing() {
         ),
     )
     .unwrap();
-    let dense = Matrix::<Integer>::from_initializer(
+    let dense = Matrix::from_initializer(
         axis.clone(),
         axis.with_name("column").unwrap(),
         initialization::constant(coefficient),
@@ -159,7 +155,7 @@ fn compact_products_match_independent_logical_references_and_vector_actions() {
         let axis = Axis::with_integer_indices(-1..=2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap();
-        let definition = Matrix::<Real>::from_initializer(
+        let definition = Matrix::from_initializer(
             axis.clone(),
             axis.with_name("column").unwrap(),
             initialization::canonical_entries(
@@ -223,7 +219,7 @@ fn million_entry_diagonal_products_and_substitution_do_not_expand_the_operator()
     let axis = Axis::with_length(1_000_000)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let definition = Matrix::<Real>::from_initializer(
+    let definition = Matrix::from_initializer(
         axis.clone(),
         axis.with_name("column").unwrap(),
         initialization::canonical_entries(
@@ -239,7 +235,7 @@ fn million_entry_diagonal_products_and_substitution_do_not_expand_the_operator()
         .unwrap();
     assert_eq!(product.storage(), Storage::Diagonal);
     assert_eq!(context.resident_bytes(), 8_000_000);
-    let right = Vector::<Real>::from_initializer(axis, initialization::ones())
+    let right = Vector::from_initializer(axis, initialization::ones())
         .unwrap()
         .initialize(&context)
         .unwrap();
@@ -363,7 +359,7 @@ fn triangular_solves_cover_compact_rhs_precisions_and_structural_failures() {
     let axis = Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let singular = Matrix::<Real>::from_initializer(
+    let singular = Matrix::from_initializer(
         axis.clone(),
         axis.with_name("column").unwrap(),
         initialization::zeros(),

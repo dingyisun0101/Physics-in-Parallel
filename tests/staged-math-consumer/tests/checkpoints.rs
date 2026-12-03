@@ -1,7 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, ThisObject, WriteResultTo,
-    domain::{Integer, Real},
     execution::{ExecutionContext, ObjectCollection, StateCheckpoint, UpdatePlan},
     initialization, input,
     scalar::{Scalar, ScalarValue},
@@ -17,7 +16,7 @@ fn restoration_skips_initializers_preserves_aliases_and_continues_the_transition
     let context = ExecutionContext::cpu().unwrap();
     let calls = Arc::new(AtomicUsize::new(0));
     let count = Arc::clone(&calls);
-    let mut values = Tensor::<Real>::from_initializer(
+    let mut values = Tensor::from_initializer(
         [Axis::with_integer_indices(-1..=1)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
@@ -213,7 +212,7 @@ fn compact_and_native_pointer_width_owners_restore_exactly_without_rebinding() {
         ),
     )
     .unwrap();
-    let mut integer = Scalar::<Integer>::from_initializer(input::native_value(4_isize)).unwrap();
+    let mut integer = Scalar::from_initializer(input::native_value(4_isize)).unwrap();
     let one = Scalar::from_initializer(input::native_value(1_isize)).unwrap();
     let integer_update = (&mut integer)
         .write_result_to(ThisObject)

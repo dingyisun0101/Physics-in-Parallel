@@ -1,7 +1,7 @@
 use super::{Tensor, TensorObservation, TensorState};
 use crate::{
     Error, ErrorKind, Result,
-    domain::{Axis, AxisSelector, Domain, Index, Selection},
+    domain::{Axis, AxisSelector, Index, Selection},
     scalar::{Representation, Scalar, ScalarObservation},
 };
 
@@ -39,17 +39,17 @@ impl TensorObservation {
         self.values.native_value_at::<R>(ordinal)
     }
 }
-impl<D: Domain> Tensor<D> {
+impl Tensor {
     /// Defines a scalar alias at one complete mathematical coordinate; no values are filled.
     pub fn element_view(
         &self,
         indices: impl IntoIterator<Item = (impl Into<AxisSelector>, Index)>,
-    ) -> Result<Scalar<D>> {
+    ) -> Result<Scalar> {
         let (selection, _) = element_selection(self.axes(), indices)?;
         Ok(Scalar::from_definition(self.view(selection)?.definition))
     }
 }
-impl<D: Domain> TensorState<D> {
+impl TensorState {
     /// Observes only one selected entry coherently; backend packing/readback remains internal.
     pub fn observe_element(
         &self,
@@ -58,7 +58,7 @@ impl<D: Domain> TensorState<D> {
         let (selection, _) = element_selection(self.axes(), indices)?;
         let selected = self.view(selection)?.observe()?;
         Ok(
-            <Scalar<D> as crate::execution::object::Sealed>::from_observation(
+            <Scalar as crate::execution::object::Sealed>::from_observation(
                 crate::preparation::value::NativeObservation {
                     metadata: selected.metadata,
                     values: selected.values,
@@ -67,7 +67,7 @@ impl<D: Domain> TensorState<D> {
         )
     }
     /// Writes one native entry after checking its fixed representation and lifetime bounds.
-    pub fn write_native_element<R: Representation<Domain = D>>(
+    pub fn write_native_element<R: Representation>(
         &mut self,
         indices: impl IntoIterator<Item = (impl Into<AxisSelector>, Index)>,
         value: R,
@@ -77,13 +77,9 @@ impl<D: Domain> TensorState<D> {
     }
 }
 
-impl<D: Domain> super::Matrix<D> {
+impl super::Matrix {
     /// Defines a scalar alias at the given mathematical row and column labels.
-    pub fn element_view(
-        &self,
-        row: impl Into<Index>,
-        column: impl Into<Index>,
-    ) -> Result<Scalar<D>> {
+    pub fn element_view(&self, row: impl Into<Index>, column: impl Into<Index>) -> Result<Scalar> {
         self.tensor
             .element_view([(1_usize, row.into()), (2_usize, column.into())])
     }
@@ -99,7 +95,7 @@ impl super::MatrixObservation {
             .native_value_at([(1_usize, row.into()), (2_usize, column.into())])
     }
 }
-impl<D: Domain> super::MatrixState<D> {
+impl super::MatrixState {
     /// Observes one coherent matrix entry by mathematical row/column labels.
     pub fn observe_element(
         &self,
@@ -110,7 +106,7 @@ impl<D: Domain> super::MatrixState<D> {
             .observe_element([(1_usize, row.into()), (2_usize, column.into())])
     }
     /// Writes one entry with the matrix's unchanged representation and index signature.
-    pub fn write_native_element<R: Representation<Domain = D>>(
+    pub fn write_native_element<R: Representation>(
         &mut self,
         row: impl Into<Index>,
         column: impl Into<Index>,
@@ -121,9 +117,9 @@ impl<D: Domain> super::MatrixState<D> {
     }
 }
 
-impl<D: Domain> super::Vector<D> {
+impl super::Vector {
     /// Defines a scalar alias at one mathematical component label.
-    pub fn element_view(&self, component: impl Into<Index>) -> Result<Scalar<D>> {
+    pub fn element_view(&self, component: impl Into<Index>) -> Result<Scalar> {
         self.tensor.element_view([(1_usize, component.into())])
     }
 }
@@ -133,13 +129,13 @@ impl super::VectorObservation {
         self.tensor.native_value_at([(1_usize, component.into())])
     }
 }
-impl<D: Domain> super::VectorState<D> {
+impl super::VectorState {
     /// Observes only the requested component, retaining its exact bound precision.
     pub fn observe_element(&self, component: impl Into<Index>) -> Result<ScalarObservation> {
         self.tensor.observe_element([(1_usize, component.into())])
     }
     /// Writes one native component after checking the owner's fixed binding.
-    pub fn write_native_element<R: Representation<Domain = D>>(
+    pub fn write_native_element<R: Representation>(
         &mut self,
         component: impl Into<Index>,
         value: R,

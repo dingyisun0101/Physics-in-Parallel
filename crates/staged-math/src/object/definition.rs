@@ -59,6 +59,17 @@ pub(crate) enum ObjectExpression {
 }
 
 impl<D: Domain> ObjectDefinition<D> {
+    /// Moves only descriptor metadata; numerical payload and graph identity are unchanged.
+    pub(crate) fn into_inferred(self) -> ObjectDefinition<Inferred> {
+        ObjectDefinition {
+            node: self.node,
+            domains: self.domains,
+            marker: PhantomData,
+            representation: self.representation,
+            storage: self.storage,
+            integer_bounds: self.integer_bounds,
+        }
+    }
     /// Erases only frontend metadata; the numerical graph and its identity stay shared.
     pub(crate) fn inferred(&self) -> ObjectDefinition<Inferred> {
         ObjectDefinition {
@@ -144,6 +155,14 @@ impl<D: Domain> ObjectDefinition<D> {
             crate::preparation::UnaryPrimitive(operation),
         )?
         .with_domains(operation.domains())
+    }
+    /// A supplied destination can explicitly select the Real codomain of a magnitude.
+    pub(crate) fn unary_for_destination(&self, operation: super::UnaryArithmetic) -> Result<Self> {
+        Self::primitive(
+            Arc::clone(&self.node.axes),
+            vec![crate::preparation::CapturedObject::new(self.clone())],
+            crate::preparation::DestinationUnary(operation),
+        )
     }
     /// Copies numerical values rather than sharing a mutable owner.
     pub(crate) fn independent_copy(&self) -> Result<Self> {

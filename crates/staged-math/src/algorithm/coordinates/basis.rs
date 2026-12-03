@@ -12,23 +12,23 @@ use crate::{
 /// Deferred candidate basis: columns of its map are the proposed ambient vectors.
 /// Independence is established at initialization, never inferred from shape alone.
 #[derive(Clone, Debug)]
-pub struct Basis<D: FieldDomain> {
-    map: LinearMap<D>,
+pub struct Basis {
+    map: LinearMap,
 }
 /// First-bound candidate basis without filled vectors or computed factors.
-pub struct PreparedBasis<D: FieldDomain> {
-    map: PreparedLinearMap<D>,
+pub struct PreparedBasis {
+    map: PreparedLinearMap,
 }
 /// Numerically full-rank basis with immutable vectors and a reusable pivoted-QR solver.
-pub struct BasisState<D: FieldDomain> {
-    map: LinearMapState<D>,
-    factors: FactorizationState<D, HouseholderQr>,
+pub struct BasisState {
+    map: LinearMapState,
+    factors: FactorizationState<HouseholderQr>,
 }
-impl<D: FieldDomain> Basis<D> {
+impl Basis {
     /// Declares a square coordinate basis; the two frames may use different component labels.
     /// Ordered component labels identify coordinates; local axis names are argument roles.
     /// Rank is checked after manifestation.
-    pub fn from_linear_map(map: &LinearMap<D>) -> Result<Self> {
+    pub fn from_linear_map(map: &LinearMap) -> Result<Self> {
         if map.source_space().dimension() != map.target_space().dimension() {
             return Err(Error::new(
                 ErrorKind::Indices,
@@ -38,37 +38,37 @@ impl<D: FieldDomain> Basis<D> {
         Ok(Self { map: map.clone() })
     }
     /// Borrows the candidate generating map; it does not certify independence before initialization.
-    pub fn generating_map(&self) -> &LinearMap<D> {
+    pub fn generating_map(&self) -> &LinearMap {
         &self.map
     }
     /// Adds one first-binding precision requirement without filling vectors.
-    pub fn with_representation<R: Representation<Domain = D>>(mut self) -> Result<Self> {
+    pub fn with_representation<R: Representation>(mut self) -> Result<Self> {
         self.map = self.map.with_representation::<R>()?;
         Ok(self)
     }
     /// Resolves coefficients; no numerical rank assumption is made at this stage.
-    pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedBasis<D>> {
+    pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedBasis> {
         Ok(PreparedBasis {
             map: self.map.prepare(context)?,
         })
     }
     /// Manifests vectors and rejects numerical rank deficiency before returning a basis owner.
-    pub fn initialize(&self, context: &ExecutionContext) -> Result<BasisState<D>> {
+    pub fn initialize(&self, context: &ExecutionContext) -> Result<BasisState> {
         self.prepare(context)?.initialize()
     }
 }
-impl<D: FieldDomain> PreparedBasis<D> {
+impl PreparedBasis {
     /// Reports selected precision/placement without computing factors.
     pub fn binding_report(&self) -> &crate::execution::BindingReport {
         self.map.binding_report()
     }
     /// Initializes independently, checks rank, and retains the factorization for later coordinates.
-    pub fn initialize(&self) -> Result<BasisState<D>> {
+    pub fn initialize(&self) -> Result<BasisState> {
         BasisState::from_map(self.map.initialize()?)
     }
 }
-impl<D: FieldDomain> BasisState<D> {
-    fn from_map(map: LinearMapState<D>) -> Result<Self> {
+impl BasisState {
+    fn from_map(map: LinearMapState) -> Result<Self> {
         let factors = map
             .coefficients()
             .write_result_to(NewObject)
@@ -83,7 +83,7 @@ impl<D: FieldDomain> BasisState<D> {
         Ok(Self { map, factors })
     }
     /// Borrows the immutable generating map of the validated basis.
-    pub fn generating_map(&self) -> &LinearMapState<D> {
+    pub fn generating_map(&self) -> &LinearMapState {
         &self.map
     }
     /// Reports the rank estimate, algorithm and native precision used to validate this basis.
@@ -91,7 +91,7 @@ impl<D: FieldDomain> BasisState<D> {
         self.factors.diagnostics()
     }
     /// Explicitly clones vectors into another precision and revalidates independence there.
-    pub fn try_clone_as<R: Representation>(&self) -> Result<BasisState<R::Domain>>
+    pub fn try_clone_as<R: Representation>(&self) -> Result<BasisState>
     where
         R::Domain: FieldDomain,
     {
@@ -100,7 +100,7 @@ impl<D: FieldDomain> BasisState<D> {
     /// Consumes on success; failed conversion/rank validation retains the original basis.
     pub fn try_into_representation<R: Representation>(
         self,
-    ) -> std::result::Result<BasisState<R::Domain>, Box<crate::OperationFailure<Self>>>
+    ) -> std::result::Result<BasisState, Box<crate::OperationFailure<Self>>>
     where
         R::Domain: FieldDomain,
     {
@@ -108,9 +108,9 @@ impl<D: FieldDomain> BasisState<D> {
             .map_err(|error| Box::new(crate::OperationFailure::new(error, self)))
     }
 }
-impl<D: FieldDomain> ResultWriter<&BasisState<D>, NewObject> {
+impl ResultWriter<&BasisState, NewObject> {
     /// Computes coordinates of an ambient vector with the retained qualified linear solver.
-    pub fn coordinates_in_basis(self, vector: &VectorState<D>) -> Result<VectorState<D>> {
+    pub fn coordinates_in_basis(self, vector: &VectorState) -> Result<VectorState> {
         super::map::check_coordinate_indices(
             self.source.map.target_space(),
             vector.component_axis(),
@@ -120,15 +120,15 @@ impl<D: FieldDomain> ResultWriter<&BasisState<D>, NewObject> {
             .least_squares(vector)
     }
     /// Forms the ambient vector corresponding to explicit coefficients in this validated basis.
-    pub fn linear_combination(self, coefficients: &VectorState<D>) -> Result<VectorState<D>> {
+    pub fn linear_combination(self, coefficients: &VectorState) -> Result<VectorState> {
         (&self.source.map)
             .write_result_to(NewObject)
             .linear_transformation(coefficients)
     }
 }
-impl<D: FieldDomain> ResultWriter<&BasisState<D>, &mut VectorState<D>> {
+impl ResultWriter<&BasisState, &mut VectorState> {
     /// Publishes a checked coordinate solution into an existing vector binding.
-    pub fn coordinates_in_basis(self, vector: &VectorState<D>) -> Result<()> {
+    pub fn coordinates_in_basis(self, vector: &VectorState) -> Result<()> {
         super::map::check_coordinate_indices(
             self.source.map.target_space(),
             vector.component_axis(),
@@ -145,15 +145,15 @@ impl<D: FieldDomain> ResultWriter<&BasisState<D>, &mut VectorState<D>> {
             .independent_copy()
     }
     /// Publishes a checked ambient linear combination into the supplied vector.
-    pub fn linear_combination(self, coefficients: &VectorState<D>) -> Result<()> {
+    pub fn linear_combination(self, coefficients: &VectorState) -> Result<()> {
         (&self.source.map)
             .write_result_to(self.destination)
             .linear_transformation(coefficients)
     }
 }
-impl<D: FieldDomain> ResultWriter<&Basis<D>, NewObject> {
+impl ResultWriter<&Basis, NewObject> {
     /// Defines unique coordinates; precision and numerical rank are resolved before publication.
-    pub fn coordinates_in_basis(self, vector: &Vector<D>) -> Result<Vector<D>> {
+    pub fn coordinates_in_basis(self, vector: &Vector) -> Result<Vector> {
         super::map::check_coordinate_indices(
             self.source.map.target_space(),
             vector.component_axis(),
@@ -169,7 +169,7 @@ impl<D: FieldDomain> ResultWriter<&Basis<D>, NewObject> {
         }
     }
     /// Defines a linear combination and a deferred full-rank validation of the generating family.
-    pub fn linear_combination(self, coefficients: &Vector<D>) -> Result<Vector<D>> {
+    pub fn linear_combination(self, coefficients: &Vector) -> Result<Vector> {
         let result = (&self.source.map)
             .write_result_to(NewObject)
             .linear_transformation(coefficients)?;
@@ -177,7 +177,7 @@ impl<D: FieldDomain> ResultWriter<&Basis<D>, NewObject> {
             .source
             .map
             .target_space()
-            .vector::<D>(crate::initialization::zeros())?;
+            .vector(crate::initialization::zeros())?;
         let validation = self
             .source
             .map
@@ -190,9 +190,9 @@ impl<D: FieldDomain> ResultWriter<&Basis<D>, NewObject> {
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&Basis<D>, NewObject> {
+impl ResultWriter<&Basis, NewObject> {
     /// Copies the candidate vectors into an independent basis definition.
-    pub fn independent_copy(self) -> Result<Basis<D>> {
+    pub fn independent_copy(self) -> Result<Basis> {
         Ok(Basis {
             map: (&self.source.map)
                 .write_result_to(NewObject)
@@ -200,9 +200,9 @@ impl<D: FieldDomain> ResultWriter<&Basis<D>, NewObject> {
         })
     }
 }
-impl<D: FieldDomain> ResultWriter<&BasisState<D>, NewObject> {
+impl ResultWriter<&BasisState, NewObject> {
     /// Copies vectors and independently validates and factors the new basis owner.
-    pub fn independent_copy(self) -> Result<BasisState<D>> {
+    pub fn independent_copy(self) -> Result<BasisState> {
         BasisState::from_map(
             (&self.source.map)
                 .write_result_to(NewObject)
@@ -211,7 +211,7 @@ impl<D: FieldDomain> ResultWriter<&BasisState<D>, NewObject> {
     }
 }
 
-impl<D: FieldDomain, Destination> WriteResultTo<Destination> for Basis<D> {
+impl<Destination> WriteResultTo<Destination> for Basis {
     type Writer = ResultWriter<Self, Destination>;
     fn write_result_to(self, destination: Destination) -> Self::Writer {
         ResultWriter {
@@ -221,12 +221,12 @@ impl<D: FieldDomain, Destination> WriteResultTo<Destination> for Basis<D> {
     }
 }
 
-impl<D: FieldDomain> ResultWriter<Basis<D>, NewObject> {
+impl ResultWriter<Basis, NewObject> {
     /// Consumes on success; validation failure returns the unchanged basis owner.
     pub fn coordinates_in_basis(
         self,
-        coordinates: &Vector<D>,
-    ) -> std::result::Result<Vector<D>, Box<crate::OperationFailure<Basis<D>>>> {
+        coordinates: &Vector,
+    ) -> std::result::Result<Vector, Box<crate::OperationFailure<Basis>>> {
         (&self.source)
             .write_result_to(NewObject)
             .coordinates_in_basis(coordinates)
@@ -234,12 +234,12 @@ impl<D: FieldDomain> ResultWriter<Basis<D>, NewObject> {
     }
 }
 
-impl<D: FieldDomain> ResultWriter<Basis<D>, NewObject> {
+impl ResultWriter<Basis, NewObject> {
     /// Consumes on success; validation failure returns the unchanged basis owner.
     pub fn linear_combination(
         self,
-        coordinates: &Vector<D>,
-    ) -> std::result::Result<Vector<D>, Box<crate::OperationFailure<Basis<D>>>> {
+        coordinates: &Vector,
+    ) -> std::result::Result<Vector, Box<crate::OperationFailure<Basis>>> {
         (&self.source)
             .write_result_to(NewObject)
             .linear_combination(coordinates)
@@ -247,12 +247,9 @@ impl<D: FieldDomain> ResultWriter<Basis<D>, NewObject> {
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&Basis<D>, &mut Vector<D>> {
+impl ResultWriter<&Basis, &mut Vector> {
     /// Defines a transactional retained assignment into the supplied coordinate vector.
-    pub fn coordinates_in_basis(
-        self,
-        coordinates: &Vector<D>,
-    ) -> Result<crate::tensor::VectorUpdate<D>> {
+    pub fn coordinates_in_basis(self, coordinates: &Vector) -> Result<crate::tensor::VectorUpdate> {
         super::map::check_coordinate_indices(
             self.source.map.source_space(),
             self.destination.component_axis(),
@@ -266,12 +263,9 @@ impl<D: FieldDomain> ResultWriter<&Basis<D>, &mut Vector<D>> {
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&Basis<D>, &mut Vector<D>> {
+impl ResultWriter<&Basis, &mut Vector> {
     /// Defines a transactional retained assignment into the supplied coordinate vector.
-    pub fn linear_combination(
-        self,
-        coordinates: &Vector<D>,
-    ) -> Result<crate::tensor::VectorUpdate<D>> {
+    pub fn linear_combination(self, coordinates: &Vector) -> Result<crate::tensor::VectorUpdate> {
         super::map::check_coordinate_indices(
             self.source.map.target_space(),
             self.destination.component_axis(),
@@ -285,7 +279,7 @@ impl<D: FieldDomain> ResultWriter<&Basis<D>, &mut Vector<D>> {
     }
 }
 
-impl<D: FieldDomain, Destination> WriteResultTo<Destination> for BasisState<D> {
+impl<Destination> WriteResultTo<Destination> for BasisState {
     type Writer = ResultWriter<Self, Destination>;
     fn write_result_to(self, destination: Destination) -> Self::Writer {
         ResultWriter {
@@ -295,12 +289,12 @@ impl<D: FieldDomain, Destination> WriteResultTo<Destination> for BasisState<D> {
     }
 }
 
-impl<D: FieldDomain> ResultWriter<BasisState<D>, NewObject> {
+impl ResultWriter<BasisState, NewObject> {
     /// Consumes on success; validation failure returns the unchanged basis owner.
     pub fn coordinates_in_basis(
         self,
-        coordinates: &VectorState<D>,
-    ) -> std::result::Result<VectorState<D>, Box<crate::OperationFailure<BasisState<D>>>> {
+        coordinates: &VectorState,
+    ) -> std::result::Result<VectorState, Box<crate::OperationFailure<BasisState>>> {
         (&self.source)
             .write_result_to(NewObject)
             .coordinates_in_basis(coordinates)
@@ -308,12 +302,12 @@ impl<D: FieldDomain> ResultWriter<BasisState<D>, NewObject> {
     }
 }
 
-impl<D: FieldDomain> ResultWriter<BasisState<D>, NewObject> {
+impl ResultWriter<BasisState, NewObject> {
     /// Consumes on success; validation failure returns the unchanged basis owner.
     pub fn linear_combination(
         self,
-        coordinates: &VectorState<D>,
-    ) -> std::result::Result<VectorState<D>, Box<crate::OperationFailure<BasisState<D>>>> {
+        coordinates: &VectorState,
+    ) -> std::result::Result<VectorState, Box<crate::OperationFailure<BasisState>>> {
         (&self.source)
             .write_result_to(NewObject)
             .linear_combination(coordinates)

@@ -2,41 +2,40 @@
 use super::{GraphWeight, NativeNeighborGraph, kernel};
 use crate::{
     NewObject, Result, ResultWriter,
-    domain::{Axis, Boolean, FieldDomain, Index, NumericDomain},
+    domain::{Axis, Index, NumericDomain},
     initialization::InitializerRecipe,
-    object::ObjectDefinition,
+    object::InferredDefinition,
     preparation::CapturedObject,
     scalar::Representation,
     tensor::{PreparedTensor, Tensor, TensorState},
 };
-use std::{marker::PhantomData, sync::Arc};
+use std::sync::Arc;
 
 /// Simple undirected mathematical topology with precision-unresolved edge weights.
 #[derive(Clone, Debug)]
-pub struct NeighborGraph<D: NumericDomain = crate::domain::Real> {
+pub struct NeighborGraph {
     pub(super) nodes: Axis,
     pub(super) edges: Arc<[[usize; 2]]>,
-    pub(super) weights: Tensor<D>,
+    pub(super) weights: Tensor,
 }
 /// Metadata and first-binding choices; preparing does not fill weights or build numerical caches.
-pub struct PreparedNeighborGraph<D: NumericDomain> {
-    source: PreparedTensor<D>,
+pub struct PreparedNeighborGraph {
+    source: PreparedTensor,
     nodes: Axis,
     edges: Arc<[[usize; 2]]>,
 }
 /// Compute-admitted immutable graph cache in one fixed edge-weight representation.
-pub struct NeighborGraphState<D: NumericDomain> {
+pub struct NeighborGraphState {
     pub(super) instance: staged_compute::Instance<kernel::GraphValue>,
     pub(super) nodes: Axis,
-    pub(super) domain: PhantomData<D>,
 }
-impl<D: NumericDomain> NeighborGraph<D> {
+impl NeighborGraph {
     /// Declares edges using the node axis's mathematical labels, preserving supplied edge order.
     /// The initializer receives a one-based `edge` axis. No weights are filled here.
     pub fn from_initializer<I: Into<Index>>(
         nodes: Axis,
         edges: impl IntoIterator<Item = [I; 2]>,
-        initializer: impl InitializerRecipe<Tensor<D>>,
+        initializer: impl InitializerRecipe<Tensor>,
     ) -> Result<Self> {
         let edges = edges
             .into_iter()
@@ -53,7 +52,7 @@ impl<D: NumericDomain> NeighborGraph<D> {
     pub fn from_ordinal_initializer(
         nodes: Axis,
         edges: impl IntoIterator<Item = [usize; 2]>,
-        initializer: impl InitializerRecipe<Tensor<D>>,
+        initializer: impl InitializerRecipe<Tensor>,
     ) -> Result<Self> {
         let edges = edges.into_iter().collect::<Vec<_>>();
         kernel::validate_topology(nodes.len(), &edges)?;
@@ -77,7 +76,7 @@ impl<D: NumericDomain> NeighborGraph<D> {
         self.edges.len()
     }
     /// Adds one first-binding edge-weight requirement; never converts an existing native source.
-    pub fn with_representation<R: Representation<Domain = D>>(mut self) -> Result<Self> {
+    pub fn with_representation<R: Representation>(mut self) -> Result<Self> {
         self.weights = self.weights.with_representation::<R>()?;
         Ok(self)
     }
@@ -85,7 +84,7 @@ impl<D: NumericDomain> NeighborGraph<D> {
     pub fn prepare(
         &self,
         context: &crate::execution::ExecutionContext,
-    ) -> Result<PreparedNeighborGraph<D>> {
+    ) -> Result<PreparedNeighborGraph> {
         Ok(PreparedNeighborGraph {
             source: self.weights.prepare(context)?,
             nodes: self.nodes.clone(),
@@ -96,16 +95,12 @@ impl<D: NumericDomain> NeighborGraph<D> {
     pub fn initialize(
         &self,
         context: &crate::execution::ExecutionContext,
-    ) -> Result<NeighborGraphState<D>> {
+    ) -> Result<NeighborGraphState> {
         self.prepare(context)?.initialize()
     }
-    fn operation<S: crate::domain::Domain>(
-        &self,
-        source: &Tensor<S>,
-        operation: kernel::Operation,
-    ) -> Result<Tensor<D>> {
+    fn operation(&self, source: &Tensor, operation: kernel::Operation) -> Result<Tensor> {
         crate::domain::compatible_axes(std::slice::from_ref(&self.nodes), source.axes())?;
-        Ok(Tensor::from_definition(ObjectDefinition::primitive(
+        Ok(Tensor::from_definition(InferredDefinition::primitive(
             Arc::from([self.nodes.clone()]),
             vec![
                 CapturedObject::new(self.weights.definition.clone()),
@@ -115,22 +110,21 @@ impl<D: NumericDomain> NeighborGraph<D> {
         )?))
     }
 }
-impl<D: NumericDomain> PreparedNeighborGraph<D> {
+impl PreparedNeighborGraph {
     /// Borrows the weights' actual binding report; graph cache execution is CPU.
     pub fn binding_report(&self) -> &crate::tensor::BindingReport {
         self.source.binding_report()
     }
     /// Fills weights once, compiles the cache, and drops the temporary source owner.
-    pub fn initialize(&self) -> Result<NeighborGraphState<D>> {
+    pub fn initialize(&self) -> Result<NeighborGraphState> {
         let weights = self.source.initialize()?;
         Ok(NeighborGraphState {
             instance: kernel::compile(&weights, self.nodes.clone(), Arc::clone(&self.edges))?,
             nodes: self.nodes.clone(),
-            domain: PhantomData,
         })
     }
 }
-impl<D: NumericDomain> NeighborGraphState<D> {
+impl NeighborGraphState {
     /// Borrows mathematical node labels without observing numerical weights.
     pub fn node_axis(&self) -> &Axis {
         &self.nodes
@@ -144,73 +138,63 @@ impl<D: NumericDomain> NeighborGraphState<D> {
         self.instance.metadata().edges.len()
     }
     /// Creates an independent, explicitly represented native graph for interoperability.
-    pub fn try_clone_native<R: GraphWeight + Representation<Domain = D>>(
+    pub fn try_clone_native<R: GraphWeight + Representation>(
         &self,
     ) -> Result<NativeNeighborGraph<R>> {
         kernel::clone_native(&self.instance)
     }
-    fn operation<S: crate::domain::Domain>(
-        &self,
-        source: &TensorState<S>,
-        operation: kernel::Operation,
-    ) -> Result<TensorState<D>> {
+    fn operation(&self, source: &TensorState, operation: kernel::Operation) -> Result<TensorState> {
         crate::domain::compatible_axes(std::slice::from_ref(&self.nodes), source.axes())?;
         kernel::apply(&self.instance, source, operation)
     }
 }
-impl<D: NumericDomain> ResultWriter<&NeighborGraph<D>, NewObject> {
+impl ResultWriter<&NeighborGraph, NewObject> {
     /// Sums incident weights for neighbors selected by a Boolean field; isolates yield zero.
-    pub fn selected_neighborhood_summation(self, selected: &Tensor<Boolean>) -> Result<Tensor<D>> {
+    pub fn selected_neighborhood_summation(self, selected: &Tensor) -> Result<Tensor> {
         self.source
             .operation(selected, kernel::Operation::SelectedSum)
     }
     /// Computes ordered weighted neighborhood sums of a matching numerical field.
-    pub fn weighted_neighborhood_summation(self, values: &Tensor<D>) -> Result<Tensor<D>> {
+    pub fn weighted_neighborhood_summation(self, values: &Tensor) -> Result<Tensor> {
         self.source
             .operation(values, kernel::Operation::WeightedSum)
     }
 }
-impl<D: FieldDomain> ResultWriter<&NeighborGraph<D>, NewObject> {
+impl ResultWriter<&NeighborGraph, NewObject> {
     /// Divides selected-weight sums by total degree, including unselected neighbors.
     pub fn degree_normalized_selected_neighborhood_summation(
         self,
-        selected: &Tensor<Boolean>,
-    ) -> Result<Tensor<D>> {
+        selected: &Tensor,
+    ) -> Result<Tensor> {
         self.source
             .operation(selected, kernel::Operation::SelectedMean)
     }
 }
-impl<D: NumericDomain> ResultWriter<&NeighborGraphState<D>, NewObject> {
+impl ResultWriter<&NeighborGraphState, NewObject> {
     /// Sums selected weights using the immutable, admitted graph cache.
-    pub fn selected_neighborhood_summation(
-        self,
-        selected: &TensorState<Boolean>,
-    ) -> Result<TensorState<D>> {
+    pub fn selected_neighborhood_summation(self, selected: &TensorState) -> Result<TensorState> {
         self.source
             .operation(selected, kernel::Operation::SelectedSum)
     }
     /// Reuses the graph cache for weighted field sums, preserving the field's representation.
-    pub fn weighted_neighborhood_summation(
-        self,
-        values: &TensorState<D>,
-    ) -> Result<TensorState<D>> {
+    pub fn weighted_neighborhood_summation(self, values: &TensorState) -> Result<TensorState> {
         self.source
             .operation(values, kernel::Operation::WeightedSum)
     }
 }
-impl<D: FieldDomain> ResultWriter<&NeighborGraphState<D>, NewObject> {
+impl ResultWriter<&NeighborGraphState, NewObject> {
     /// Computes degree-normalized selected weights; isolated nodes yield zero.
     pub fn degree_normalized_selected_neighborhood_summation(
         self,
-        selected: &TensorState<Boolean>,
-    ) -> Result<TensorState<D>> {
+        selected: &TensorState,
+    ) -> Result<TensorState> {
         self.source
             .operation(selected, kernel::Operation::SelectedMean)
     }
 }
-impl<D: NumericDomain> ResultWriter<&NeighborGraphState<D>, &mut TensorState<D>> {
+impl ResultWriter<&NeighborGraphState, &mut TensorState> {
     /// Publishes a complete checked selected sum into the destination's existing binding.
-    pub fn selected_neighborhood_summation(self, selected: &TensorState<Boolean>) -> Result<()> {
+    pub fn selected_neighborhood_summation(self, selected: &TensorState) -> Result<()> {
         crate::domain::compatible_axes(
             self.destination.axes(),
             std::slice::from_ref(self.source.node_axis()),
@@ -227,18 +211,18 @@ impl<D: NumericDomain> ResultWriter<&NeighborGraphState<D>, &mut TensorState<D>>
         self.destination.assign_result(&result)
     }
     /// Computes and publishes a checked weighted sum into the existing destination binding.
-    pub fn weighted_neighborhood_summation(self, values: &TensorState<D>) -> Result<()> {
+    pub fn weighted_neighborhood_summation(self, values: &TensorState) -> Result<()> {
         let result = self
             .source
             .operation(values, kernel::Operation::WeightedSum)?;
         self.destination.assign_result(&result)
     }
 }
-impl<D: FieldDomain> ResultWriter<&NeighborGraphState<D>, &mut TensorState<D>> {
+impl ResultWriter<&NeighborGraphState, &mut TensorState> {
     /// Publishes degree-normalized weights only after every neighborhood has succeeded.
     pub fn degree_normalized_selected_neighborhood_summation(
         self,
-        selected: &TensorState<Boolean>,
+        selected: &TensorState,
     ) -> Result<()> {
         let result = self
             .source
@@ -248,9 +232,9 @@ impl<D: FieldDomain> ResultWriter<&NeighborGraphState<D>, &mut TensorState<D>> {
 }
 macro_rules! supplied {
     ($bound:path,$name:ident,$source:ty,$operation:ident) => {
-        impl<D: $bound> ResultWriter<&NeighborGraph<D>, &mut Tensor<D>> {
+        impl ResultWriter<&NeighborGraph, &mut Tensor> {
             /// Defines a transactional retained graph assignment through the tensor destination boundary.
-            pub fn $name(self, source: &$source) -> Result<crate::tensor::TensorUpdate<D>> {
+            pub fn $name(self, source: &$source) -> Result<crate::tensor::TensorUpdate> {
                 crate::tensor::TensorUpdate::from_assignment(
                     self.destination,
                     self.source
@@ -263,29 +247,29 @@ macro_rules! supplied {
 supplied!(
     NumericDomain,
     selected_neighborhood_summation,
-    Tensor<Boolean>,
+    Tensor,
     SelectedSum
 );
 supplied!(
     NumericDomain,
     weighted_neighborhood_summation,
-    Tensor<D>,
+    Tensor,
     WeightedSum
 );
 supplied!(
     FieldDomain,
     degree_normalized_selected_neighborhood_summation,
-    Tensor<Boolean>,
+    Tensor,
     SelectedMean
 );
 
-impl<D: NumericDomain> NeighborGraphState<D> {
+impl NeighborGraphState {
     /// Makes an independent Tensor copy of the immutable weights in their fixed representation.
-    pub fn weight_values(&self) -> Result<TensorState<D>> {
+    pub fn weight_values(&self) -> Result<TensorState> {
         kernel::weight_tensor(&self.instance)
     }
     /// Explicitly clones into a new edge-weight representation; topology and indices are retained.
-    pub fn try_clone_as<R: Representation>(&self) -> Result<NeighborGraphState<R::Domain>>
+    pub fn try_clone_as<R: Representation>(&self) -> Result<NeighborGraphState>
     where
         R::Domain: NumericDomain,
     {
@@ -294,13 +278,12 @@ impl<D: NumericDomain> NeighborGraphState<D> {
         Ok(NeighborGraphState {
             instance: kernel::compile(&weights, self.nodes.clone(), metadata.edges)?,
             nodes: self.nodes.clone(),
-            domain: PhantomData,
         })
     }
     /// Consumes on success; a failed conversion returns the unchanged graph owner.
     pub fn try_into_representation<R: Representation>(
         self,
-    ) -> std::result::Result<NeighborGraphState<R::Domain>, Box<crate::OperationFailure<Self>>>
+    ) -> std::result::Result<NeighborGraphState, Box<crate::OperationFailure<Self>>>
     where
         R::Domain: NumericDomain,
     {

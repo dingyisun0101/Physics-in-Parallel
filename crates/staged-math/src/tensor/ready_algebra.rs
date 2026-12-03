@@ -2,7 +2,7 @@
 use super::{MatrixState, TensorState, VectorState};
 use crate::{
     Error, ErrorKind, NewObject, Result, ResultWriter,
-    domain::{FieldDomain, NumericDomain, Real},
+    domain::Real,
     preparation::{AxisMetric, MetricPrimitive, Normalization, TracePrimitive, VectorProduct},
 };
 fn real_component(representation: &'static str) -> &'static str {
@@ -14,9 +14,9 @@ fn real_component(representation: &'static str) -> &'static str {
         "f32"
     }
 }
-impl<D: FieldDomain> ResultWriter<&TensorState<D>, NewObject> {
+impl ResultWriter<&TensorState, NewObject> {
     /// Executes stable same-domain normalization; a zero norm reports a domain error.
-    pub fn euclidean_normalization(self) -> Result<TensorState<D>> {
+    pub fn euclidean_normalization(self) -> Result<TensorState> {
         self.source.derived(
             self.source.axes().to_vec(),
             self.source.representation_name(),
@@ -27,7 +27,7 @@ impl<D: FieldDomain> ResultWriter<&TensorState<D>, NewObject> {
     pub fn axis_euclidean_normalization(
         self,
         name: impl Into<crate::domain::AxisSelector>,
-    ) -> Result<TensorState<D>> {
+    ) -> Result<TensorState> {
         let selected = name.into().resolve(self.source.axes())?;
         self.source.derived(
             self.source.axes().to_vec(),
@@ -36,13 +36,11 @@ impl<D: FieldDomain> ResultWriter<&TensorState<D>, NewObject> {
         )
     }
 }
-impl<D: FieldDomain>
-    ResultWriter<&TensorState<D>, crate::destination::CodomainDestination<NewObject, Real>>
-{
+impl ResultWriter<&TensorState, crate::destination::CodomainDestination<NewObject, Real>> {
     /// Computes a stable Euclidean norm in the source's real component precision.
-    pub fn euclidean_norm(self) -> Result<crate::scalar::ScalarState<Real>> {
+    pub fn euclidean_norm(self) -> Result<crate::scalar::ScalarState> {
         self.source
-            .derived::<Real>(
+            .derived(
                 Vec::new(),
                 real_component(self.source.representation_name()),
                 MetricPrimitive {
@@ -54,9 +52,9 @@ impl<D: FieldDomain>
             .into_scalar()
     }
     /// Computes the squared Euclidean norm, reporting unrepresentable results.
-    pub fn squared_euclidean_norm(self) -> Result<crate::scalar::ScalarState<Real>> {
+    pub fn squared_euclidean_norm(self) -> Result<crate::scalar::ScalarState> {
         self.source
-            .derived::<Real>(
+            .derived(
                 Vec::new(),
                 real_component(self.source.representation_name()),
                 MetricPrimitive {
@@ -68,9 +66,9 @@ impl<D: FieldDomain>
             .into_scalar()
     }
     /// Computes the maximum entry magnitude; an empty object reports a domain error.
-    pub fn maximum_absolute_magnitude(self) -> Result<crate::scalar::ScalarState<Real>> {
+    pub fn maximum_absolute_magnitude(self) -> Result<crate::scalar::ScalarState> {
         self.source
-            .derived::<Real>(
+            .derived(
                 Vec::new(),
                 real_component(self.source.representation_name()),
                 MetricPrimitive {
@@ -85,21 +83,21 @@ impl<D: FieldDomain>
     pub fn axis_euclidean_norms(
         self,
         name: impl Into<crate::domain::AxisSelector>,
-    ) -> Result<TensorState<Real>> {
+    ) -> Result<TensorState> {
         self.axis_metrics(name, false)
     }
     /// Computes squared norms along one named component axis.
     pub fn axis_squared_euclidean_norms(
         self,
         name: impl Into<crate::domain::AxisSelector>,
-    ) -> Result<TensorState<Real>> {
+    ) -> Result<TensorState> {
         self.axis_metrics(name, true)
     }
     fn axis_metrics(
         self,
         name: impl Into<crate::domain::AxisSelector>,
         squared: bool,
-    ) -> Result<TensorState<Real>> {
+    ) -> Result<TensorState> {
         let selected = name.into().resolve(self.source.axes())?;
         let axes = self
             .source
@@ -109,7 +107,7 @@ impl<D: FieldDomain>
             .filter(|(position, _)| *position != selected)
             .map(|(_, axis)| axis.clone())
             .collect();
-        self.source.derived::<Real>(
+        self.source.derived(
             axes,
             real_component(self.source.representation_name()),
             AxisMetric {
@@ -119,7 +117,7 @@ impl<D: FieldDomain>
         )
     }
     /// Computes independent real entry magnitudes without changing component precision.
-    pub fn absolute_value(self) -> Result<TensorState<Real>> {
+    pub fn absolute_value(self) -> Result<TensorState> {
         self.source.derived(
             self.source.axes().to_vec(),
             real_component(self.source.representation_name()),
@@ -131,7 +129,7 @@ impl<D: FieldDomain>
         )
     }
     /// Computes independent squared magnitudes in the source's real component precision.
-    pub fn squared_magnitude(self) -> Result<TensorState<Real>> {
+    pub fn squared_magnitude(self) -> Result<TensorState> {
         self.source.derived(
             self.source.axes().to_vec(),
             real_component(self.source.representation_name()),
@@ -143,30 +141,27 @@ impl<D: FieldDomain>
         )
     }
 }
-impl<D: NumericDomain> ResultWriter<&VectorState<D>, NewObject> {
+impl ResultWriter<&VectorState, NewObject> {
     /// Contracts components bilinearly in declared order without conjugation.
-    pub fn bilinear_inner_product(
-        self,
-        right: &VectorState<D>,
-    ) -> Result<crate::scalar::ScalarState<D>> {
+    pub fn bilinear_inner_product(self, right: &VectorState) -> Result<crate::scalar::ScalarState> {
         self.inner_product(right, false)
     }
     /// Contracts conjugated left components against right components.
     pub fn hermitian_inner_product(
         self,
-        right: &VectorState<D>,
-    ) -> Result<crate::scalar::ScalarState<D>> {
+        right: &VectorState,
+    ) -> Result<crate::scalar::ScalarState> {
         self.inner_product(right, true)
     }
     fn inner_product(
         self,
-        right: &VectorState<D>,
+        right: &VectorState,
         conjugate_left: bool,
-    ) -> Result<crate::scalar::ScalarState<D>> {
+    ) -> Result<crate::scalar::ScalarState> {
         super::inner_product::initialized(&self.source.tensor, &right.tensor, conjugate_left)
     }
     /// Computes the oriented three-component cross product in the unchanged domain.
-    pub fn cross_product(self, right: &VectorState<D>) -> Result<VectorState<D>> {
+    pub fn cross_product(self, right: &VectorState) -> Result<VectorState> {
         crate::domain::compatible_axes(self.source.axes(), right.axes())?;
         if self.source.component_axis().len() != 3 {
             return Err(Error::new(
@@ -183,7 +178,7 @@ impl<D: NumericDomain> ResultWriter<&VectorState<D>, NewObject> {
         })
     }
     /// Computes antisymmetric exterior components with explicitly named output axes.
-    pub fn exterior_product(self, right: &VectorState<D>) -> Result<MatrixState<D>> {
+    pub fn exterior_product(self, right: &VectorState) -> Result<MatrixState> {
         crate::domain::compatible_axes(self.source.axes(), right.axes())?;
         let component = self.source.component_axis();
         Ok(MatrixState {
@@ -195,9 +190,9 @@ impl<D: NumericDomain> ResultWriter<&VectorState<D>, NewObject> {
         })
     }
 }
-impl<D: NumericDomain> ResultWriter<&MatrixState<D>, NewObject> {
+impl ResultWriter<&MatrixState, NewObject> {
     /// Sums a square operator's diagonal in declared index order.
-    pub fn trace(self) -> Result<crate::scalar::ScalarState<D>> {
+    pub fn trace(self) -> Result<crate::scalar::ScalarState> {
         if self.source.row_axis().index_set() != self.source.column_axis().index_set() {
             return Err(Error::new(
                 ErrorKind::Indices,
@@ -206,7 +201,7 @@ impl<D: NumericDomain> ResultWriter<&MatrixState<D>, NewObject> {
         }
         self.source
             .tensor
-            .derived::<D>(
+            .derived(
                 Vec::new(),
                 self.source.representation_name(),
                 TracePrimitive(self.source.row_axis().len()),
@@ -214,11 +209,9 @@ impl<D: NumericDomain> ResultWriter<&MatrixState<D>, NewObject> {
             .into_scalar()
     }
 }
-impl<D: FieldDomain>
-    ResultWriter<&VectorState<D>, crate::destination::CodomainDestination<NewObject, Real>>
-{
+impl ResultWriter<&VectorState, crate::destination::CodomainDestination<NewObject, Real>> {
     /// Computes the stable Euclidean norm of a ready vector.
-    pub fn euclidean_norm(self) -> Result<crate::scalar::ScalarState<Real>> {
+    pub fn euclidean_norm(self) -> Result<crate::scalar::ScalarState> {
         ResultWriter {
             source: &self.source.tensor,
             destination: NewObject.codomain::<Real>(),
@@ -226,7 +219,7 @@ impl<D: FieldDomain>
         .euclidean_norm()
     }
     /// Computes the squared norm in the source's real component precision.
-    pub fn squared_euclidean_norm(self) -> Result<crate::scalar::ScalarState<Real>> {
+    pub fn squared_euclidean_norm(self) -> Result<crate::scalar::ScalarState> {
         ResultWriter {
             source: &self.source.tensor,
             destination: NewObject.codomain::<Real>(),

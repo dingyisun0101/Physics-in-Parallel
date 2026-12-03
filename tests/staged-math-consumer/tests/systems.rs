@@ -1,7 +1,6 @@
 #![cfg(feature = "algorithms")]
 use staged_math::{
     ErrorKind, NewObject, WriteResultTo,
-    domain::{Complex, Real},
     execution::ExecutionContext,
     input,
     scalar::ComplexValue,
@@ -14,7 +13,7 @@ fn triangular_and_direct_solves_cover_real_and_complex_component_precisions() {
     let context = ExecutionContext::cpu().unwrap();
     macro_rules! real_case {
         ($kind:ty) => {{
-            let operator = Matrix::<Real>::from_initializer(
+            let operator = Matrix::from_initializer(
                 Axis::with_integer_indices(-1..=0)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
                     .unwrap(),
@@ -24,7 +23,7 @@ fn triangular_and_direct_solves_cover_real_and_complex_component_precisions() {
                 input::native_values(vec![2 as $kind, 0 as $kind, 1 as $kind, 2 as $kind]),
             )
             .unwrap();
-            let right = Matrix::<Real>::from_initializer(
+            let right = Matrix::from_initializer(
                 Axis::with_integer_indices(-1..=0)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
                     .unwrap(),
@@ -67,7 +66,7 @@ fn triangular_and_direct_solves_cover_real_and_complex_component_precisions() {
                 &[1 as $kind, 2 as $kind, 2 as $kind, 4 as $kind]
             );
             let upper = (&operator).write_result_to(NewObject).transpose().unwrap();
-            let upper_right = Matrix::<Real>::from_initializer(
+            let upper_right = Matrix::from_initializer(
                 Axis::with_integer_indices(-1..=0)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
                     .unwrap(),
@@ -94,7 +93,7 @@ fn triangular_and_direct_solves_cover_real_and_complex_component_precisions() {
     macro_rules! complex_case {
         ($kind:ty) => {{
             let c = ComplexValue::<$kind>::new;
-            let operator = Matrix::<Complex>::from_initializer(
+            let operator = Matrix::from_initializer(
                 Axis::with_length(2)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
                     .unwrap(),
@@ -106,7 +105,7 @@ fn triangular_and_direct_solves_cover_real_and_complex_component_precisions() {
             .unwrap()
             .initialize(&context)
             .unwrap();
-            let right = Matrix::<Complex>::from_initializer(
+            let right = Matrix::from_initializer(
                 Axis::with_length(2)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
                     .unwrap(),
@@ -141,7 +140,7 @@ fn triangular_and_direct_solves_cover_real_and_complex_component_precisions() {
 fn structural_errors_and_failed_consuming_solves_remain_specific() {
     let context = ExecutionContext::cpu().unwrap();
     let matrix = |values| {
-        Matrix::<Real>::from_initializer(
+        Matrix::from_initializer(
             Axis::with_integer_indices(-1..=0)
                 .and_then(|declared_axis| declared_axis.with_name("row"))
                 .unwrap(),
@@ -152,7 +151,7 @@ fn structural_errors_and_failed_consuming_solves_remain_specific() {
         )
         .unwrap()
     };
-    let right = Matrix::<Real>::from_initializer(
+    let right = Matrix::from_initializer(
         Axis::with_integer_indices(-1..=0)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
@@ -219,7 +218,7 @@ fn structural_errors_and_failed_consuming_solves_remain_specific() {
 #[test]
 fn direct_minimum_norm_and_positive_definite_solves_share_the_factor_contracts() {
     let context = ExecutionContext::cpu().unwrap();
-    let wide = Matrix::<Real>::from_initializer(
+    let wide = Matrix::from_initializer(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
@@ -229,7 +228,7 @@ fn direct_minimum_norm_and_positive_definite_solves_share_the_factor_contracts()
         input::native_values(vec![1_f64, 0., 0., 0., 1., 0.]),
     )
     .unwrap();
-    let right = Matrix::<Real>::from_initializer(
+    let right = Matrix::from_initializer(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
@@ -249,7 +248,7 @@ fn direct_minimum_norm_and_positive_definite_solves_share_the_factor_contracts()
         solved.observe().unwrap().native_values::<f64>().unwrap(),
         &[2., 3., 0.]
     );
-    let positive = Matrix::<Real>::from_initializer(
+    let positive = Matrix::from_initializer(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),

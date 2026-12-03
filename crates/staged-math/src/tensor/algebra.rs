@@ -2,8 +2,8 @@
 use super::Tensor;
 use crate::{
     Error, ErrorKind, NewObject, Result, ResultWriter,
-    domain::{Axis, Domain, FieldDomain, NumericDomain, Real},
-    object::ObjectDefinition,
+    domain::{Axis, Real},
+    object::InferredDefinition,
     preparation::{BroadcastPrimitive, CapturedObject, ProductPrimitive, ReductionPrimitive},
     scalar::Scalar,
 };
@@ -11,17 +11,17 @@ use crate::{
 fn axis(axes: &[Axis], selector: impl Into<crate::domain::AxisSelector>) -> Result<usize> {
     selector.into().resolve(axes)
 }
-impl<D: Domain> ResultWriter<&Tensor<D>, NewObject> {
+impl ResultWriter<&Tensor, NewObject> {
     /// Broadcasts into explicit target axes, naming one target argument per source argument in source order.
     /// Names never align arguments automatically; the mapped ordered index sets must agree.
     pub fn broadcasting(
         self,
         axes: impl IntoIterator<Item = Axis>,
         target_arguments: impl IntoIterator<Item = impl Into<crate::domain::AxisSelector>>,
-    ) -> Result<Tensor<D>> {
+    ) -> Result<Tensor> {
         let axes = axes.into_iter().collect::<Vec<_>>();
         let slots = broadcasting_slots(self.source.axes(), &axes, target_arguments)?;
-        Ok(Tensor::from_definition(ObjectDefinition::primitive(
+        Ok(Tensor::from_definition(InferredDefinition::primitive(
             axes.into(),
             vec![CapturedObject::new(self.source.definition.clone())],
             BroadcastPrimitive(slots),
@@ -66,22 +66,22 @@ pub(super) fn broadcasting_slots(
     }
     Ok(slots)
 }
-impl<D: NumericDomain> ResultWriter<&Tensor<D>, NewObject> {
+impl ResultWriter<&Tensor, NewObject> {
     /// Multiplies tensors and sums the explicitly paired axes in left-to-right logical order.
     pub fn contraction(
         self,
-        right: &Tensor<D>,
+        right: &Tensor,
         pairs: impl IntoIterator<
             Item = (
                 impl Into<crate::domain::AxisSelector>,
                 impl Into<crate::domain::AxisSelector>,
             ),
         >,
-    ) -> Result<Tensor<D>> {
+    ) -> Result<Tensor> {
         contraction(self.source, right, pairs, false, [] as [(&str, &str); 0])
     }
     /// Forms a tensor product, preserving left free axes followed by right free axes.
-    pub fn tensor_product(self, right: &Tensor<D>) -> Result<Tensor<D>> {
+    pub fn tensor_product(self, right: &Tensor) -> Result<Tensor> {
         contraction(
             self.source,
             right,
@@ -93,7 +93,7 @@ impl<D: NumericDomain> ResultWriter<&Tensor<D>, NewObject> {
     /// Contracts axes while matching explicit batch axes without summing them.
     pub fn batched_contraction(
         self,
-        right: &Tensor<D>,
+        right: &Tensor,
         contracted: impl IntoIterator<
             Item = (
                 impl Into<crate::domain::AxisSelector>,
@@ -106,14 +106,14 @@ impl<D: NumericDomain> ResultWriter<&Tensor<D>, NewObject> {
                 impl Into<crate::domain::AxisSelector>,
             ),
         >,
-    ) -> Result<Tensor<D>> {
+    ) -> Result<Tensor> {
         contraction(self.source, right, contracted, false, batches)
     }
     /// Sums named axes; reduced axes accumulate in their declared mathematical order.
     pub fn axis_summation(
         self,
         names: impl IntoIterator<Item = impl Into<crate::domain::AxisSelector>>,
-    ) -> Result<Tensor<D>> {
+    ) -> Result<Tensor> {
         let mut reduced = Vec::new();
         for name in names {
             let position = axis(self.source.axes(), name)?;
@@ -133,14 +133,14 @@ impl<D: NumericDomain> ResultWriter<&Tensor<D>, NewObject> {
             .iter()
             .map(|a| self.source.axes()[*a].clone())
             .collect::<Vec<_>>();
-        Ok(Tensor::from_definition(ObjectDefinition::primitive(
+        Ok(Tensor::from_definition(InferredDefinition::primitive(
             axes.into(),
             vec![CapturedObject::new(self.source.definition.clone())],
             ReductionPrimitive::new(self.source.axes(), retained, reduced)?,
         )?))
     }
     /// Applies multiplication by a mathematical scalar, without changing representation.
-    pub fn scalar_multiplication(self, right: &Scalar<D>) -> Result<Tensor<D>> {
+    pub fn scalar_multiplication(self, right: &Scalar) -> Result<Tensor> {
         Ok(Tensor::from_definition(self.source.definition.binary(
             &right.definition,
             crate::object::BinaryArithmetic::Multiplication,
@@ -148,7 +148,7 @@ impl<D: NumericDomain> ResultWriter<&Tensor<D>, NewObject> {
         )?))
     }
     /// Applies addition by a mathematical scalar with checked arithmetic.
-    pub fn scalar_addition(self, right: &Scalar<D>) -> Result<Tensor<D>> {
+    pub fn scalar_addition(self, right: &Scalar) -> Result<Tensor> {
         let scalar = Tensor::from_initializer(
             self.source.axes().to_vec(),
             crate::initialization::constant(right.clone()),
@@ -158,9 +158,9 @@ impl<D: NumericDomain> ResultWriter<&Tensor<D>, NewObject> {
         ))
     }
 }
-impl<D: FieldDomain> ResultWriter<&Tensor<D>, NewObject> {
+impl ResultWriter<&Tensor, NewObject> {
     /// Divides by a nonzero mathematical scalar in the unchanged field domain.
-    pub fn scalar_division(self, right: &Scalar<D>) -> Result<Tensor<D>> {
+    pub fn scalar_division(self, right: &Scalar) -> Result<Tensor> {
         Ok(Tensor::from_definition(self.source.definition.binary(
             &right.definition,
             crate::object::BinaryArithmetic::Division,
@@ -169,9 +169,9 @@ impl<D: FieldDomain> ResultWriter<&Tensor<D>, NewObject> {
     }
 }
 /// Constructs unambiguous free and contracted axis addresses before binding.
-pub(super) fn contraction<D: NumericDomain>(
-    left: &Tensor<D>,
-    right: &Tensor<D>,
+pub(super) fn contraction(
+    left: &Tensor,
+    right: &Tensor,
     pairs: impl IntoIterator<
         Item = (
             impl Into<crate::domain::AxisSelector>,
@@ -185,10 +185,10 @@ pub(super) fn contraction<D: NumericDomain>(
             impl Into<crate::domain::AxisSelector>,
         ),
     >,
-) -> Result<Tensor<D>> {
+) -> Result<Tensor> {
     let (axes, operation) =
         contraction_signature(left.axes(), right.axes(), pairs, conjugate_left, batches)?;
-    Ok(Tensor::from_definition(ObjectDefinition::primitive(
+    Ok(Tensor::from_definition(InferredDefinition::primitive(
         axes.into(),
         vec![
             CapturedObject::new(left.definition.clone()),
@@ -278,16 +278,16 @@ pub(super) fn contraction_signature(
     ))
 }
 
-impl<D: crate::domain::FieldDomain>
+impl
     crate::ResultWriter<
-        &Tensor<D>,
+        &Tensor,
         crate::destination::CodomainDestination<crate::NewObject, crate::domain::Real>,
     >
 {
     /// Takes entrywise magnitude with the unchanged real component precision.
-    pub fn absolute_value(self) -> crate::Result<Tensor<crate::domain::Real>> {
+    pub fn absolute_value(self) -> crate::Result<Tensor> {
         Ok(Tensor::from_definition(
-            crate::object::ObjectDefinition::primitive(
+            crate::object::InferredDefinition::primitive(
                 self.source.definition.node.axes.clone(),
                 vec![crate::preparation::CapturedObject::new(
                     self.source.definition.clone(),
@@ -301,9 +301,9 @@ impl<D: crate::domain::FieldDomain>
         ))
     }
     /// Takes entrywise squared magnitude in the source's real component precision.
-    pub fn squared_magnitude(self) -> crate::Result<Tensor<crate::domain::Real>> {
+    pub fn squared_magnitude(self) -> crate::Result<Tensor> {
         Ok(Tensor::from_definition(
-            crate::object::ObjectDefinition::primitive(
+            crate::object::InferredDefinition::primitive(
                 self.source.definition.node.axes.clone(),
                 vec![crate::preparation::CapturedObject::new(
                     self.source.definition.clone(),
@@ -318,16 +318,16 @@ impl<D: crate::domain::FieldDomain>
     }
 }
 
-impl<D: crate::domain::FieldDomain>
+impl
     crate::ResultWriter<
-        &Tensor<D>,
+        &Tensor,
         crate::destination::CodomainDestination<crate::NewObject, crate::domain::Real>,
     >
 {
     /// Computes the Euclidean norm in the unchanged real component precision; an empty tensor has norm zero.
-    pub fn euclidean_norm(self) -> crate::Result<crate::scalar::Scalar<crate::domain::Real>> {
+    pub fn euclidean_norm(self) -> crate::Result<crate::scalar::Scalar> {
         Ok(crate::scalar::Scalar::from_definition(
-            crate::object::ObjectDefinition::primitive(
+            crate::object::InferredDefinition::primitive(
                 std::sync::Arc::from([]),
                 vec![crate::preparation::CapturedObject::new(
                     self.source.definition.clone(),
@@ -342,18 +342,16 @@ impl<D: crate::domain::FieldDomain>
     }
 }
 
-impl<D: crate::domain::FieldDomain>
+impl
     crate::ResultWriter<
-        &Tensor<D>,
+        &Tensor,
         crate::destination::CodomainDestination<crate::NewObject, crate::domain::Real>,
     >
 {
     /// Computes the squared Euclidean norm; overflow is an error and an empty tensor returns zero.
-    pub fn squared_euclidean_norm(
-        self,
-    ) -> crate::Result<crate::scalar::Scalar<crate::domain::Real>> {
+    pub fn squared_euclidean_norm(self) -> crate::Result<crate::scalar::Scalar> {
         Ok(crate::scalar::Scalar::from_definition(
-            crate::object::ObjectDefinition::primitive(
+            crate::object::InferredDefinition::primitive(
                 std::sync::Arc::from([]),
                 vec![crate::preparation::CapturedObject::new(
                     self.source.definition.clone(),
@@ -368,18 +366,16 @@ impl<D: crate::domain::FieldDomain>
     }
 }
 
-impl<D: crate::domain::FieldDomain>
+impl
     crate::ResultWriter<
-        &Tensor<D>,
+        &Tensor,
         crate::destination::CodomainDestination<crate::NewObject, crate::domain::Real>,
     >
 {
     /// Computes the largest entry magnitude in the real component domain; an empty tensor reports a domain error.
-    pub fn maximum_absolute_magnitude(
-        self,
-    ) -> crate::Result<crate::scalar::Scalar<crate::domain::Real>> {
+    pub fn maximum_absolute_magnitude(self) -> crate::Result<crate::scalar::Scalar> {
         Ok(crate::scalar::Scalar::from_definition(
-            crate::object::ObjectDefinition::primitive(
+            crate::object::InferredDefinition::primitive(
                 std::sync::Arc::from([]),
                 vec![crate::preparation::CapturedObject::new(
                     self.source.definition.clone(),
@@ -394,10 +390,10 @@ impl<D: crate::domain::FieldDomain>
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&Tensor<D>, NewObject> {
+impl ResultWriter<&Tensor, NewObject> {
     /// Normalizes the tensor's complete component collection; zero norm is an error.
-    pub fn euclidean_normalization(self) -> Result<Tensor<D>> {
-        Ok(Tensor::from_definition(ObjectDefinition::primitive(
+    pub fn euclidean_normalization(self) -> Result<Tensor> {
+        Ok(Tensor::from_definition(InferredDefinition::primitive(
             self.source.axes().to_vec().into(),
             vec![CapturedObject::new(self.source.definition.clone())],
             crate::preparation::Normalization(None),
@@ -407,37 +403,35 @@ impl<D: FieldDomain> ResultWriter<&Tensor<D>, NewObject> {
     pub fn axis_euclidean_normalization(
         self,
         name: impl Into<crate::domain::AxisSelector>,
-    ) -> Result<Tensor<D>> {
+    ) -> Result<Tensor> {
         let selected = axis(self.source.axes(), name)?;
-        Ok(Tensor::from_definition(ObjectDefinition::primitive(
+        Ok(Tensor::from_definition(InferredDefinition::primitive(
             self.source.axes().to_vec().into(),
             vec![CapturedObject::new(self.source.definition.clone())],
             crate::preparation::Normalization(Some(selected)),
         )?))
     }
 }
-impl<D: FieldDomain>
-    ResultWriter<&Tensor<D>, crate::destination::CodomainDestination<NewObject, Real>>
-{
+impl ResultWriter<&Tensor, crate::destination::CodomainDestination<NewObject, Real>> {
     /// Computes independent Euclidean norms along one explicitly named component axis.
     pub fn axis_euclidean_norms(
         self,
         name: impl Into<crate::domain::AxisSelector>,
-    ) -> Result<Tensor<Real>> {
+    ) -> Result<Tensor> {
         self.axis_metrics(name, false)
     }
     /// Computes independent squared norms in the unchanged real component precision.
     pub fn axis_squared_euclidean_norms(
         self,
         name: impl Into<crate::domain::AxisSelector>,
-    ) -> Result<Tensor<Real>> {
+    ) -> Result<Tensor> {
         self.axis_metrics(name, true)
     }
     fn axis_metrics(
         self,
         name: impl Into<crate::domain::AxisSelector>,
         squared: bool,
-    ) -> Result<Tensor<Real>> {
+    ) -> Result<Tensor> {
         let selected = axis(self.source.axes(), name)?;
         let axes = self
             .source
@@ -447,7 +441,7 @@ impl<D: FieldDomain>
             .filter(|(position, _)| *position != selected)
             .map(|(_, axis)| axis.clone())
             .collect::<Vec<_>>();
-        Ok(Tensor::from_definition(ObjectDefinition::primitive(
+        Ok(Tensor::from_definition(InferredDefinition::primitive(
             axes.into(),
             vec![CapturedObject::new(self.source.definition.clone())],
             crate::preparation::AxisMetric {

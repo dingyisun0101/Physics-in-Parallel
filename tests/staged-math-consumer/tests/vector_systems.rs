@@ -2,21 +2,20 @@
 use staged_math::{
     ErrorKind, NewObject, WriteResultTo,
     algorithm::{InitializedLinearSystemRightHandSide, LinearSystemRightHandSide},
-    domain::FieldDomain,
     execution::ExecutionContext,
     input,
     tensor::{Axis, Matrix, MatrixState, Vector},
 };
 
 /// Public role bounds suffice for a generic consumer; no backend or private trait is named.
-fn define_solve<D: FieldDomain, R: LinearSystemRightHandSide<D>>(
-    operator: &Matrix<D>,
+fn define_solve<R: LinearSystemRightHandSide>(
+    operator: &Matrix,
     right: &R,
 ) -> staged_math::Result<R> {
     operator.write_result_to(NewObject).linear_solve(right)
 }
-fn solve<D: FieldDomain, R: InitializedLinearSystemRightHandSide<D>>(
-    operator: &MatrixState<D>,
+fn solve<R: InitializedLinearSystemRightHandSide>(
+    operator: &MatrixState,
     right: &R,
 ) -> staged_math::Result<R> {
     operator.write_result_to(NewObject).linear_solve(right)

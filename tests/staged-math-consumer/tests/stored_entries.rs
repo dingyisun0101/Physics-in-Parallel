@@ -1,7 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     Error, ErrorKind,
-    domain::Real,
     execution::ExecutionContext,
     initialization, input,
     scalar::ComplexValue,
@@ -128,7 +127,7 @@ fn wrong_representation_precedes_callbacks_and_callback_failure_stops_at_exact_p
 #[test]
 fn empty_and_order_zero_observations_have_exact_traversal_cardinality() {
     let context = ExecutionContext::cpu().unwrap();
-    let empty = Tensor::<Real>::from_initializer(
+    let empty = Tensor::from_initializer(
         [Axis::with_length(0)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],

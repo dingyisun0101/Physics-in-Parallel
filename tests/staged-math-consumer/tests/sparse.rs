@@ -54,7 +54,7 @@ fn every_native_representation_keeps_sparse_binding_and_independent_owners() {
                     8 + std::mem::size_of::<$kind>()
                 );
                 let restored = encoded
-                    .tensor_definition::<<$kind as staged_math::scalar::Representation>::Domain>()
+                    .tensor_definition()
                     .unwrap()
                     .initialize(&context)
                     .unwrap();
@@ -115,7 +115,7 @@ fn every_native_representation_keeps_sparse_binding_and_independent_owners() {
 #[test]
 fn sparse_zero_initialization_charges_entries_instead_of_logical_cardinality() {
     let context = ExecutionContext::cpu().unwrap();
-    let definition = Tensor::<Real>::from_initializer(
+    let definition = Tensor::from_initializer(
         [Axis::with_length(1_000_000)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
@@ -599,7 +599,7 @@ fn compressed_views_restore_without_dense_observation_and_preserve_negative_zero
     assert_eq!(observation.byte_len(), sparse_bytes);
     assert_eq!(encoded.encoded_bytes().len(), 32);
     let restored = encoded
-        .tensor_definition::<Real>()
+        .tensor_definition()
         .unwrap()
         .initialize(&context)
         .unwrap();
@@ -667,7 +667,7 @@ fn compressed_header_rejects_duplicates_and_defers_value_validation_until_launch
             record(1, value),
         )
         .unwrap()
-        .tensor_definition::<Real>()
+        .tensor_definition()
         .unwrap();
         let prepared = definition.prepare(&context).unwrap();
         assert_eq!(context.resident_bytes(), 0);
@@ -686,7 +686,7 @@ fn sparse_memory_admission_failure_preserves_existing_entries_and_releases_tempo
         )
         .build()
         .unwrap();
-    let mut state = Tensor::<Real>::from_initializer(
+    let mut state = Tensor::from_initializer(
         [Axis::with_length(8)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
@@ -757,7 +757,7 @@ fn sparse_norms_normalization_and_empty_cases_obey_the_dense_mathematical_contra
             .unwrap(),
         &[0.6, 0., 0.8, 0., -1., 0.]
     );
-    let empty = Tensor::<Real>::from_initializer(
+    let empty = Tensor::from_initializer(
         [Axis::with_length(0)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
@@ -815,7 +815,7 @@ fn implicit_sparse_zeros_cannot_evade_integer_lifetime_requirements() {
 #[test]
 fn dense_factorizations_require_conversion_but_sparse_triangular_solves_read_directly() {
     let context = ExecutionContext::cpu().unwrap();
-    let matrix = Matrix::<Real>::from_initializer(
+    let matrix = Matrix::from_initializer(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),

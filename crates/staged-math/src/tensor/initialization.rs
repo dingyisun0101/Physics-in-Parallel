@@ -2,20 +2,20 @@
 use super::Tensor;
 use crate::{
     Result,
-    domain::{Axis, NumericDomain},
+    domain::Axis,
     initialization::{ArithmeticProgression, InitializerRecipe},
 };
 
-impl<D: NumericDomain> InitializerRecipe<Tensor<D>> for ArithmeticProgression<D> {
-    fn define(self, axes: &[Axis]) -> Result<Tensor<D>> {
+impl InitializerRecipe<Tensor> for ArithmeticProgression {
+    fn define(self, axes: &[Axis]) -> Result<Tensor> {
         Ok(Tensor::from_definition(self.definition(axes)?))
     }
 }
 
-impl<D: crate::domain::Domain, Recipe: InitializerRecipe<Tensor<D>>> InitializerRecipe<Tensor<D>>
+impl<Recipe: InitializerRecipe<Tensor>> InitializerRecipe<Tensor>
     for crate::initialization::CanonicalEntries<Recipe>
 {
-    fn define(self, axes: &[Axis]) -> Result<Tensor<D>> {
+    fn define(self, axes: &[Axis]) -> Result<Tensor> {
         Ok(Tensor::from_definition(
             self.definition(axes, |recipe, entries| {
                 Ok(Tensor::from_initializer(entries.to_vec(), recipe)?.definition)

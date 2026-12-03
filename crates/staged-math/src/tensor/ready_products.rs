@@ -1,32 +1,29 @@
 //! Ready products and structural operations share definition-time index contracts.
 use super::{MatrixState, TensorState, VectorState};
-use crate::{
-    NewObject, Result, ResultWriter,
-    domain::{Axis, Domain, NumericDomain},
-};
+use crate::{NewObject, Result, ResultWriter, domain::Axis};
 
-impl<D: NumericDomain> ResultWriter<&TensorState<D>, NewObject> {
+impl ResultWriter<&TensorState, NewObject> {
     /// Contracts explicitly paired axes, preserving free-index order.
     pub fn contraction(
         self,
-        right: &TensorState<D>,
+        right: &TensorState,
         pairs: impl IntoIterator<
             Item = (
                 impl Into<crate::domain::AxisSelector>,
                 impl Into<crate::domain::AxisSelector>,
             ),
         >,
-    ) -> Result<TensorState<D>> {
+    ) -> Result<TensorState> {
         self.batched_contraction(right, pairs, [] as [(&str, &str); 0])
     }
     /// Forms the tensor product with all left axes followed by all right axes.
-    pub fn tensor_product(self, right: &TensorState<D>) -> Result<TensorState<D>> {
+    pub fn tensor_product(self, right: &TensorState) -> Result<TensorState> {
         self.contraction(right, [] as [(&str, &str); 0])
     }
     /// Matches batch indices without summing them, and sums only explicit contracted pairs.
     pub fn batched_contraction(
         self,
-        right: &TensorState<D>,
+        right: &TensorState,
         contracted: impl IntoIterator<
             Item = (
                 impl Into<crate::domain::AxisSelector>,
@@ -39,7 +36,7 @@ impl<D: NumericDomain> ResultWriter<&TensorState<D>, NewObject> {
                 impl Into<crate::domain::AxisSelector>,
             ),
         >,
-    ) -> Result<TensorState<D>> {
+    ) -> Result<TensorState> {
         let (axes, operation) = super::algebra::contraction_signature(
             self.source.axes(),
             right.axes(),
@@ -53,7 +50,7 @@ impl<D: NumericDomain> ResultWriter<&TensorState<D>, NewObject> {
     pub fn axis_summation(
         self,
         names: impl IntoIterator<Item = impl Into<crate::domain::AxisSelector>>,
-    ) -> Result<TensorState<D>> {
+    ) -> Result<TensorState> {
         let mut reduced = Vec::new();
         for name in names {
             let selected = axis(self.source.axes(), name)?;
@@ -80,21 +77,21 @@ impl<D: NumericDomain> ResultWriter<&TensorState<D>, NewObject> {
         )
     }
     /// Sums every entry into an order-zero scalar, preserving accumulation precision.
-    pub fn summation(self) -> Result<crate::scalar::ScalarState<D>> {
+    pub fn summation(self) -> Result<crate::scalar::ScalarState> {
         let names = 1..=self.source.axes().len();
         self.axis_summation(names)?.into_scalar()
     }
 }
-impl<D: Domain> ResultWriter<&TensorState<D>, NewObject> {
+impl ResultWriter<&TensorState, NewObject> {
     /// Makes an independent numerical copy with unchanged logical indices and binding.
-    pub fn independent_copy(self) -> Result<TensorState<D>> {
+    pub fn independent_copy(self) -> Result<TensorState> {
         self.source.try_clone()
     }
     /// Copies an explicit axis permutation; labels are preserved without rebasing.
     pub fn axis_permutation(
         self,
         names: impl IntoIterator<Item = impl Into<crate::domain::AxisSelector>>,
-    ) -> Result<TensorState<D>> {
+    ) -> Result<TensorState> {
         let mut order = Vec::new();
         for name in names {
             let selected = axis(self.source.axes(), name)?;
@@ -116,7 +113,7 @@ impl<D: Domain> ResultWriter<&TensorState<D>, NewObject> {
             .iter()
             .map(|axis| self.source.axes()[*axis].clone())
             .collect();
-        let alias = self.source.derived::<D>(
+        let alias = self.source.derived(
             axes,
             self.source.representation_name(),
             crate::preparation::PermutationPrimitive(order),
@@ -128,7 +125,7 @@ impl<D: Domain> ResultWriter<&TensorState<D>, NewObject> {
         self,
         axes: impl IntoIterator<Item = Axis>,
         target_arguments: impl IntoIterator<Item = impl Into<crate::domain::AxisSelector>>,
-    ) -> Result<TensorState<D>> {
+    ) -> Result<TensorState> {
         let axes = axes.into_iter().collect::<Vec<_>>();
         let slots =
             super::algebra::broadcasting_slots(self.source.axes(), &axes, target_arguments)?;
@@ -144,9 +141,9 @@ fn axis(axes: &[Axis], selector: impl Into<crate::domain::AxisSelector>) -> Resu
     selector.into().resolve(axes)
 }
 
-impl<D: Domain> ResultWriter<&MatrixState<D>, NewObject> {
+impl ResultWriter<&MatrixState, NewObject> {
     /// Copies the transpose with the original row and column labels exchanged.
-    pub fn transpose(self) -> Result<MatrixState<D>> {
+    pub fn transpose(self) -> Result<MatrixState> {
         Ok(MatrixState {
             tensor: ResultWriter {
                 source: &self.source.tensor,
@@ -156,9 +153,9 @@ impl<D: Domain> ResultWriter<&MatrixState<D>, NewObject> {
         })
     }
 }
-impl<D: NumericDomain> ResultWriter<&MatrixState<D>, NewObject> {
+impl ResultWriter<&MatrixState, NewObject> {
     /// Conjugates and transposes into an independent matrix.
-    pub fn hermitian_transpose(self) -> Result<MatrixState<D>> {
+    pub fn hermitian_transpose(self) -> Result<MatrixState> {
         let transposed = self.transpose()?;
         Ok(MatrixState {
             tensor: ResultWriter {
@@ -169,7 +166,7 @@ impl<D: NumericDomain> ResultWriter<&MatrixState<D>, NewObject> {
         })
     }
     /// Applies a ready matrix to matching vector component indices.
-    pub fn matrix_vector_multiplication(self, right: &VectorState<D>) -> Result<VectorState<D>> {
+    pub fn matrix_vector_multiplication(self, right: &VectorState) -> Result<VectorState> {
         Ok(VectorState {
             tensor: ResultWriter {
                 source: &self.source.tensor,
@@ -180,33 +177,30 @@ impl<D: NumericDomain> ResultWriter<&MatrixState<D>, NewObject> {
     }
 }
 
-impl<D: crate::domain::NumericDomain> ResultWriter<&TensorState<D>, NewObject> {
+impl ResultWriter<&TensorState, NewObject> {
     /// Adds one scalar to each entry in the unchanged representation.
-    pub fn scalar_addition(self, right: &crate::scalar::ScalarState<D>) -> Result<TensorState<D>> {
+    pub fn scalar_addition(self, right: &crate::scalar::ScalarState) -> Result<TensorState> {
         self.source
             .scalar_action(right, crate::object::BinaryArithmetic::Addition)
     }
     /// Multiplies each entry by a scalar in the same admitted environment.
-    pub fn scalar_multiplication(
-        self,
-        right: &crate::scalar::ScalarState<D>,
-    ) -> Result<TensorState<D>> {
+    pub fn scalar_multiplication(self, right: &crate::scalar::ScalarState) -> Result<TensorState> {
         self.source
             .scalar_action(right, crate::object::BinaryArithmetic::Multiplication)
     }
 }
-impl<D: crate::domain::FieldDomain> ResultWriter<&TensorState<D>, NewObject> {
+impl ResultWriter<&TensorState, NewObject> {
     /// Divides each entry by a nonzero same-representation scalar.
-    pub fn scalar_division(self, right: &crate::scalar::ScalarState<D>) -> Result<TensorState<D>> {
+    pub fn scalar_division(self, right: &crate::scalar::ScalarState) -> Result<TensorState> {
         self.source
             .scalar_action(right, crate::object::BinaryArithmetic::Division)
     }
 }
-impl<D: Domain> TensorState<D> {
+impl TensorState {
     /// Reuses the object-boundary scalar kernel without materializing a broadcast array.
     fn scalar_action(
         &self,
-        right: &crate::scalar::ScalarState<D>,
+        right: &crate::scalar::ScalarState,
         operation: crate::object::BinaryArithmetic,
     ) -> Result<Self> {
         let source = self.instance()?;

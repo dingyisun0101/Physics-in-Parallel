@@ -2,18 +2,14 @@
 use super::{Field, FieldState};
 use crate::{
     CodomainDestination, NewObject, OperationFailure, Result, ResultWriter, WriteResultTo,
-    domain::{EmbedsInto, FieldDomain, NumericDomain, Real},
+    domain::{FieldDomain, NumericDomain, Real},
 };
 
 macro_rules! field_embeddings {
     ($object:ident) => {
-        impl<D: NumericDomain, E: NumericDomain>
-            ResultWriter<&$object<D>, CodomainDestination<NewObject, E>>
-        where
-            D: EmbedsInto<E>,
-        {
+        impl<E: NumericDomain> ResultWriter<&$object, CodomainDestination<NewObject, E>> {
             /// Embeds field values into the explicit codomain and retains their lattice.
-            pub fn domain_embedding(self) -> Result<$object<E>> {
+            pub fn domain_embedding(self) -> Result<$object> {
                 Ok($object {
                     topology: self.source.topology.clone(),
                     values: (&self.source.values)
@@ -22,7 +18,7 @@ macro_rules! field_embeddings {
                 })
             }
             /// Computes a pointwise principal square root in the explicit codomain.
-            pub fn square_root(self) -> Result<$object<E>>
+            pub fn square_root(self) -> Result<$object>
             where
                 E: FieldDomain,
             {
@@ -34,24 +30,18 @@ macro_rules! field_embeddings {
                 })
             }
         }
-        impl<D: NumericDomain, E: NumericDomain>
-            ResultWriter<$object<D>, CodomainDestination<NewObject, E>>
-        where
-            D: EmbedsInto<E>,
-        {
+        impl<E: NumericDomain> ResultWriter<$object, CodomainDestination<NewObject, E>> {
             /// Consumes the field for embedding; failure returns the unchanged source.
             pub fn domain_embedding(
                 self,
-            ) -> std::result::Result<$object<E>, Box<OperationFailure<$object<D>>>> {
+            ) -> std::result::Result<$object, Box<OperationFailure<$object>>> {
                 (&self.source)
                     .write_result_to(self.destination)
                     .domain_embedding()
                     .map_err(|error| Box::new(OperationFailure::new(error, self.source)))
             }
             /// Consumes the field for a square root; failure returns the unchanged source.
-            pub fn square_root(
-                self,
-            ) -> std::result::Result<$object<E>, Box<OperationFailure<$object<D>>>>
+            pub fn square_root(self) -> std::result::Result<$object, Box<OperationFailure<$object>>>
             where
                 E: FieldDomain,
             {
@@ -68,18 +58,18 @@ field_embeddings!(FieldState);
 
 macro_rules! field_metric {
     ($object:ident; $($method:ident),*) => {$ (
-        impl<D: FieldDomain> ResultWriter<&$object<D>, CodomainDestination<NewObject, Real>> {
+        impl ResultWriter<&$object, CodomainDestination<NewObject, Real>> {
             #[doc = concat!("Computes pointwise ", stringify!($method), " in Real with unchanged component precision and lattice.")]
-            pub fn $method(self) -> Result<$object<Real>> {
+            pub fn $method(self) -> Result<$object> {
                 Ok($object {
                     topology: self.source.topology.clone(),
                     values: (&self.source.values).write_result_to(self.destination).$method()?,
                 })
             }
         }
-        impl<D: FieldDomain> ResultWriter<$object<D>, CodomainDestination<NewObject, Real>> {
+        impl ResultWriter<$object, CodomainDestination<NewObject, Real>> {
             #[doc = concat!("Consumes the field for ", stringify!($method), "; failure returns the unchanged source.")]
-            pub fn $method(self) -> std::result::Result<$object<Real>, Box<OperationFailure<$object<D>>>> {
+            pub fn $method(self) -> std::result::Result<$object, Box<OperationFailure<$object>>> {
                 (&self.source).write_result_to(self.destination).$method()
                     .map_err(|error| Box::new(OperationFailure::new(error, self.source)))
             }

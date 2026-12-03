@@ -41,7 +41,7 @@ impl Primitive for MetricPrimitive {
         crate::domain::DomainKind::Real.admissible()
     }
     fn operand_domains(&self, _: usize) -> crate::domain::DomainSet {
-        crate::domain::DomainSet::FIELD
+        crate::domain::DomainSet::NUMERIC
     }
 
     fn storage(&self) -> crate::object::StorageRule {
@@ -55,7 +55,7 @@ impl Primitive for MetricPrimitive {
         "real-valued magnitude"
     }
     fn binding(&self) -> BindingRelation {
-        BindingRelation::ComponentWidth(0)
+        BindingRelation::FieldOperandComponentWidth(0)
     }
     fn lower(
         &self,
@@ -70,10 +70,18 @@ impl Primitive for MetricPrimitive {
         }
         macro_rules! select{($($r:ty),*)=>{$(if inputs[0].representation==std::any::type_name::<$r>(){return metric::<$r>(output,self);})*};}
         select!(f32, f64, ComplexValue<f32>, ComplexValue<f64>);
-        Err(Error::new(
-            ErrorKind::Domain,
-            "real-valued metrics require Real or Complex; convert Integer explicitly",
-        ))
+        let operation = MetricPrimitive {
+            reduction: self.reduction,
+            squared: self.squared,
+            maximum: self.maximum,
+        };
+        converted_integer_metric(output, &inputs[0], move |temporary| {
+            if temporary.representation == "f64" {
+                metric::<f64>(output, &operation)
+            } else {
+                metric::<f32>(output, &operation)
+            }
+        })
     }
 }
 fn metric<R: Metric>(
@@ -150,6 +158,44 @@ fn metric<R: Metric>(
     }))
 }
 
+/// Composes the existing explicit Integer inclusion and typed metric controllers.
+/// Conversion is selected once, with one homogeneous temporary under compute admission.
+fn converted_integer_metric(
+    output: &ObjectMetadata,
+    input: &ObjectMetadata,
+    lower_metric: impl FnOnce(&ObjectMetadata) -> Result<PreparedPrimitive>,
+) -> Result<PreparedPrimitive> {
+    if super::resolve::representation_domain(input.representation)?
+        != crate::domain::DomainKind::Integer
+    {
+        return Err(Error::new(
+            ErrorKind::Domain,
+            "real-valued metrics require a numeric source",
+        ));
+    }
+    let mut temporary = input.clone();
+    temporary.representation = output.representation;
+    temporary.integer_bounds = None;
+    let conversion = match output.representation {
+        "f32" => super::operations::cast::<f32>(&temporary, input, false)?,
+        "f64" => super::operations::cast::<f64>(&temporary, input, false)?,
+        _ => {
+            return Err(Error::new(
+                ErrorKind::Domain,
+                "a real-valued metric requires a Real destination",
+            ));
+        }
+    };
+    let metric = lower_metric(&temporary)?;
+    Ok(Box::new(move |context, inputs| {
+        let converted = super::value::ResidentValue {
+            metadata: temporary.clone(),
+            storage: conversion(context, inputs)?,
+        };
+        metric(context, &[&converted])
+    }))
+}
+
 /// One selected component axis partitions a tensor into independent vectors.
 #[cfg(feature = "tensor")]
 #[derive(Debug)]
@@ -163,7 +209,7 @@ impl Primitive for AxisMetric {
         crate::domain::DomainKind::Real.admissible()
     }
     fn operand_domains(&self, _: usize) -> crate::domain::DomainSet {
-        crate::domain::DomainSet::FIELD
+        crate::domain::DomainSet::NUMERIC
     }
 
     fn storage(&self) -> crate::object::StorageRule {
@@ -173,7 +219,7 @@ impl Primitive for AxisMetric {
         "per-axis Euclidean norms"
     }
     fn binding(&self) -> BindingRelation {
-        BindingRelation::ComponentWidth(0)
+        BindingRelation::FieldOperandComponentWidth(0)
     }
     fn lower(
         &self,
@@ -182,10 +228,13 @@ impl Primitive for AxisMetric {
     ) -> Result<PreparedPrimitive> {
         macro_rules! select{($($r:ty),*)=>{$(if inputs[0].representation==std::any::type_name::<$r>(){return axis_metric::<$r>(output,&inputs[0],self.axis,self.squared);})*};}
         select!(f32, f64, ComplexValue<f32>, ComplexValue<f64>);
-        Err(Error::new(
-            ErrorKind::Domain,
-            "Euclidean norms require a field domain",
-        ))
+        converted_integer_metric(output, &inputs[0], |temporary| {
+            if temporary.representation == "f64" {
+                axis_metric::<f64>(output, temporary, self.axis, self.squared)
+            } else {
+                axis_metric::<f32>(output, temporary, self.axis, self.squared)
+            }
+        })
     }
 }
 #[cfg(feature = "tensor")]

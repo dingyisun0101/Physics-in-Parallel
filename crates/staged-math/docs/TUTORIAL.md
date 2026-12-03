@@ -1,5 +1,13 @@
 # staged-math tutorial
 
+The accepted API refactor is in progress. This guide documents the implemented
+surface; [the execution record](REFACTOR-EXECUTION.md) lists unfinished review
+requirements. Earlier readiness and performance receipts describe their recorded
+source snapshots, rather than qualification of the complete refactor.
+
+See [mathematical handles and numerical binding](HANDLE-INFERENCE.md) for plain
+object signatures, domain inference, distant initialization and fixed ready types.
+
 This guide teaches the exported API on the test branch. The [readiness record](READINESS.md)
 links the qualified scope and limits. Start with the scalar lesson;
 add only the layers your program needs. The [coverage ledger](COVERAGE.md) and
@@ -18,8 +26,10 @@ says whether an operation creates an owner or modifies an existing one.
 
 Follow these rules:
 
-1. Declare mathematical domains and index sets first. Prefer an unresolved
-   definition when the representation is not yet part of the requirement.
+1. Declare mathematical objects and index sets first. Scalar definitions, native
+   inputs and saved metadata supply domain evidence. Use an explicit domain
+   constraint only when the mathematical model requires one. Axis names and
+   other labels are optional; use meaningful labels whenever possible.
 2. Apply requirements before preparation. A ready owner has one fixed
    representation and storage format. Aliases share that binding; independent
    objects may choose different bindings in the same execution.
@@ -127,11 +137,12 @@ numerical contract.
 
 ## 3. Definitions, initializers and source data
 
-`Scalar<D>` describes a future scalar. `real!` and `integer!` preserve their exact
-tokens rather than evaluating an intermediate f64. `Scalar::from_decimal` accepts
-text at runtime. `literal_descriptor()` returns `Some(Literal)` for a literal,
+`Scalar` describes a future scalar. `real!` and `integer!` preserve their exact
+tokens rather than evaluating an intermediate f64. `Scalar::from_real_decimal`
+and `Scalar::from_integer_decimal` accept the corresponding mathematical intent
+as text at runtime. `literal_descriptor()` returns `Some(Literal)` for a literal,
 whose `token()` exposes the retained source text; a computed Scalar has no literal.
-`Scalar::<Complex>::from_cartesian` composes Real definitions of equal component
+`Scalar::from_cartesian` composes Real definitions of equal component
 width, and `imaginary_unit` leaves that width unresolved.
 
 ```rust
@@ -172,7 +183,7 @@ use staged_math::{domain::Real, initialization, real, tensor::{Axis, Matrix},
                   execution::ExecutionContext, NewObject, WriteResultTo};
 let row = Axis::with_integer_indices(-1..=1).and_then(|declared_axis| declared_axis.with_name("site"))?;
 let component = Axis::with_labels(["x", "y"]).and_then(|declared_axis| declared_axis.with_name("component"))?;
-let coordinate = Matrix::<Real>::from_initializer(
+let coordinate = Matrix::from_initializer(
     row, component,
     initialization::arithmetic_progression().first_term(real!(0.25)).common_difference(real!(0.5)).along_axis("site"),
 )?;
@@ -277,7 +288,7 @@ use staged_math::{execution::{CpuResources, ExecutionContext, ObjectCollection},
 // This grant limits compute participation/payload, not total process RAM or CPU time.
 let resources = CpuResources::process()?.with_memory_limit(16 * 1024 * 1024);
 let context = ExecutionContext::cpu_with_resources(resources, None)?;
-let pressure = Tensor::<Real>::from_initializer(
+let pressure = Tensor::from_initializer(
     [Axis::with_length(8).and_then(|declared_axis| declared_axis.with_name("site"))?], initialization::constant(real!(0.25)),
 )?;
 let reference_pressure = real!(0.25).with_representation::<f64>()?;
@@ -497,7 +508,7 @@ input equation slot. `LinearSystemRightHandSide` and
 | `schur_decomposition` / `SchurDecomposition` | `schur_vectors` and `schur_form`; real quasi-triangular or complex triangular form |
 | `eigendecomposition` / `GeneralEigendecomposition` | General Complex eigenvalues/eigenvectors; explicitly embed Real inputs in Complex |
 
-`Factorization<D, A>` is a definition, `PreparedFactorization` fixes preparation,
+`Factorization<A>` is a definition, `PreparedFactorization` fixes preparation,
 and `FactorizationState` retains reusable admitted factors. Definition
 `with_representation` sets the first binding; `with_maximum_iterations` requires
 a positive convergence limit. `initialize`/`prepare`/`binding_report` follow the
@@ -561,7 +572,7 @@ let context = ExecutionContext::cpu()?;
 let velocity = Vector::from_initializer(Axis::with_labels(["x","y"]).and_then(|declared_axis| declared_axis.with_name("component"))?,
     input::native_values(vec![-0_f32, 1.5]))?.initialize(&context)?;
 let saved = velocity.encoded_object(ByteOrder::BigEndian)?;
-let restored_definition = saved.vector_definition::<Real>()?;
+let restored_definition = saved.vector_definition()?;
 // Values stay encoded until initialization.
 let restored = restored_definition.initialize(&context)?.observe()?;
 assert_eq!(restored.native_values::<f32>()?[0].to_bits(), (-0_f32).to_bits());
@@ -649,7 +660,7 @@ use staged_math::{real, algorithm::random::{domain, IndexedRng, IndexedNormal,
     RandomCoordinates, ResolvedRng, RngMethod}, domain::Real,
     execution::ExecutionContext, tensor::{Axis, Vector}};
 let random = IndexedRng::new(ResolvedRng::new(7182, RngMethod::IndexedSplitMix64))?;
-let velocity = Vector::<Real>::from_initializer(
+let velocity = Vector::from_initializer(
     Axis::with_labels(["x", "y", "z"]).and_then(|declared_axis| declared_axis.with_name("component"))?,
     IndexedNormal::new(random, RandomCoordinates::new(0, domain("tutorial.initial_velocity.v1"))).mean(real!(0)).standard_deviation(real!(0.25)),
 )?;
@@ -677,7 +688,7 @@ Flattened ordinal `j` selects item `first_item + j/components` and component
 `j%components`; this is explicit native stream metadata, distinct from mathematical
 axis labels. Preserve all coordinates, not only the seed. `with_components`
 rejects zero and item-coordinate overflow is checked. `with_iteration_counter`
-uses an ordinary authoritative `Scalar<Integer>` as the iteration coordinate.
+uses an ordinary authoritative `Scalar` as the iteration coordinate.
 Include that counter in the retained collection and advance it explicitly;
 checkpoint restoration then resumes randomness without a hidden host mirror.
 Each supplied counter replaces the fixed `iteration` coordinate and must fit u64
@@ -808,7 +819,7 @@ use staged_math::{real, domain::Real, formulation::Field, initialization,
 let lattice = CartesianLattice::periodic([
     Axis::with_integer_indices(-2..=2).and_then(|declared_axis| declared_axis.with_name("site"))?,
 ])?;
-let density = Field::<Real>::from_initializer(lattice,
+let density = Field::from_initializer(lattice,
     initialization::constant(real!(1.25)))?;
 let prepared = density.prepare(&ExecutionContext::cpu()?)?;
 let state = prepared.initialize()?;
@@ -829,7 +840,7 @@ creates a separate definition/owner. Ready `try_clone_as` and consuming
 `try_into_representation` retain topology and return the original owner on error.
 No field constructor chooses an evolution equation or scheduling policy.
 
-`NeighborGraph<D>` describes a simple undirected topology, ordered edges and
+`NeighborGraph` describes a simple undirected topology, ordered edges and
 late-bound edge weights. `from_initializer` accepts the node axis's mathematical
 labels. `from_ordinal_initializer` explicitly accepts native ordinals. The weight
 recipe uses a one-based `edge` axis; loops, duplicates and invalid endpoints error.
@@ -862,7 +873,7 @@ creates no worker pool; failures preserve numerical output buffers.
 
 `SpatialIndex` binds positions, minimum/maximum component vectors and cell width
 jointly. Positions have axes `[point, component]`; bounds have the matching
-ordered component index set and width is a Scalar<Real>. Preparing fills nothing;
+ordered component index set and width is a Scalar. Preparing fills nothing;
 initialization evaluates each input once, builds a CPU cache under admission,
 and retains one authoritative input collection. `point_axis`, `component_axis`,
 `representation_name`, `observe_positions` and `observe_candidate_pairs` expose
@@ -905,13 +916,13 @@ use staged_math::{NewObject, WriteResultTo, domain::Real, initialization,
     algorithm::coordinates::{LinearMap, Basis}, structure::CoordinateSpace,
     tensor::{Axis, Matrix}, execution::ExecutionContext};
 let space = CoordinateSpace::new(Axis::with_labels(["x", "y"]).and_then(|declared_axis| declared_axis.with_name("coordinate"))?);
-let identity = Matrix::<Real>::from_initializer(
+let identity = Matrix::from_initializer(
     space.coordinate_axis().with_name("target")?,
     space.coordinate_axis().with_name("source")?, initialization::identity_matrix())?;
 let map = LinearMap::new(space.clone(), space.clone(), &identity)?;
 let context = ExecutionContext::cpu()?;
 let basis = Basis::from_linear_map(&map)?.initialize(&context)?;
-let ambient = space.vector::<Real>(initialization::ones())?
+let ambient = space.vector(initialization::ones())?
     .initialize(&context)?;
 let coordinates = (&basis).write_result_to(NewObject).coordinates_in_basis(&ambient)?;
 assert_eq!(coordinates.observe()?.native_values::<f32>()?, [1., 1.]);

@@ -42,7 +42,7 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
         .unwrap();
     macro_rules! check {
         ($kind:ty) => {{
-            let initial = Matrix::<Real>::from_initializer(
+            let initial = Matrix::from_initializer(
                 Axis::with_length(2)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
                     .unwrap(),
@@ -73,7 +73,7 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
                 .write_result_to(NewObject)
                 .scalar_multiplication(&real!(3.0))
                 .unwrap();
-            let progression = staged_math::tensor::Vector::<Real>::from_initializer(
+            let progression = staged_math::tensor::Vector::from_initializer(
                 Axis::with_labels(["start", "middle", "end"])
                     .and_then(|declared_axis| declared_axis.with_name("term"))
                     .unwrap(),
@@ -250,7 +250,7 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
         .unwrap();
     macro_rules! check {
         ($native:ty) => {{
-            let initial = Matrix::<Real>::from_initializer(
+            let initial = Matrix::from_initializer(
                 Axis::with_length(2)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
                     .unwrap(),
@@ -367,7 +367,7 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                 .encoded_object(staged_math::input::ByteOrder::BigEndian)
                 .unwrap();
             let restored = encoded
-                .tensor_definition::<Real>()
+                .tensor_definition()
                 .unwrap()
                 .initialize(&context)
                 .unwrap();
@@ -408,7 +408,7 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                 .encoded_object(staged_math::input::ByteOrder::LittleEndian)
                 .unwrap();
             let restored_strided = encoded_strided
-                .tensor_definition::<Real>()
+                .tensor_definition()
                 .unwrap()
                 .initialize(&context)
                 .unwrap();

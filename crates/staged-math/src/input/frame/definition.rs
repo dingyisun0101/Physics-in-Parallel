@@ -231,33 +231,26 @@ impl EncodedObject {
         &self.bytes
     }
     /// Binds an order-zero source to a scalar definition; values decode only on launch.
-    pub fn scalar_definition<D: Domain>(&self) -> Result<crate::scalar::Scalar<D>> {
+    pub fn scalar_definition(&self) -> Result<crate::scalar::Scalar> {
         if !self.axes.is_empty() {
             return Err(Error::new(
                 ErrorKind::Indices,
                 "encoded scalar must have no axes",
             ));
         }
-        Ok(crate::scalar::Scalar::from_definition(
-            self.definition::<D>()?,
-        ))
+        Ok(crate::scalar::Scalar::from_definition(self.definition()?))
     }
     /// Explicitly converts encoded source values when initializing a new scalar owner.
-    pub fn converted_scalar_definition<T: Representation>(
-        &self,
-    ) -> Result<crate::scalar::Scalar<T::Domain>> {
+    pub fn converted_scalar_definition<T: Representation>(&self) -> Result<crate::scalar::Scalar> {
         self.converted_scalar::<T>(false)
     }
     /// Rejects a scalar conversion unless every value survives an exact native round trip.
     pub fn exactly_converted_scalar_definition<T: Representation>(
         &self,
-    ) -> Result<crate::scalar::Scalar<T::Domain>> {
+    ) -> Result<crate::scalar::Scalar> {
         self.converted_scalar::<T>(true)
     }
-    fn converted_scalar<T: Representation>(
-        &self,
-        exact: bool,
-    ) -> Result<crate::scalar::Scalar<T::Domain>> {
+    fn converted_scalar<T: Representation>(&self, exact: bool) -> Result<crate::scalar::Scalar> {
         if !self.axes.is_empty() {
             return Err(Error::new(
                 ErrorKind::Indices,
@@ -269,22 +262,16 @@ impl EncodedObject {
         ))
     }
     /// Constructs a native source of the recorded domain, still retaining immutable raw bytes.
-    pub(crate) fn definition<D: Domain>(&self) -> Result<crate::object::ObjectDefinition<D>> {
-        if D::NAME != self.source_representation.domain_name() {
-            return Err(Error::new(
-                ErrorKind::Domain,
-                "requested mathematical domain differs from the encoded source; convert explicitly",
-            ));
-        }
+    pub(crate) fn definition(&self) -> Result<crate::object::InferredDefinition> {
         self.native_definition(false)
     }
-    fn native_definition<D: Domain>(
+    fn native_definition(
         &self,
         portable_conversion: bool,
-    ) -> Result<crate::object::ObjectDefinition<D>> {
+    ) -> Result<crate::object::InferredDefinition> {
         #[cfg(feature = "sparse")]
         if self.format.sparse {
-            let mut definition = self.source_representation.sparse_definition::<D>(
+            let mut definition = self.source_representation.sparse_definition(
                 Arc::clone(&self.bytes),
                 self.byte_order,
                 Arc::clone(&self.axes),
@@ -297,12 +284,12 @@ impl EncodedObject {
         if let Some(name) = &self.format.compact {
             let storage = compact::storage(name)?;
             let support = crate::object::PackedLayout::new(storage, &self.axes)?;
-            let entries = crate::object::ObjectDefinition::<D>::new(
+            let entries = crate::object::InferredDefinition::new(
                 Arc::from([Axis::with_length(support.stored_len())
                     .and_then(|declared_axis| declared_axis.with_name("entry"))?]),
                 crate::object::ObjectExpression::Native(self.native_source(portable_conversion)?),
             )?;
-            let mut definition = crate::object::ObjectDefinition::primitive(
+            let mut definition = crate::object::InferredDefinition::primitive(
                 Arc::clone(&self.axes),
                 vec![crate::preparation::CapturedObject::new(entries)],
                 crate::preparation::CanonicalEntries(storage),
@@ -310,7 +297,7 @@ impl EncodedObject {
             definition.integer_bounds = self.integer_bounds;
             return Ok(definition);
         }
-        let mut definition = crate::object::ObjectDefinition::new(
+        let mut definition = crate::object::InferredDefinition::new(
             Arc::clone(&self.axes),
             crate::object::ObjectExpression::Native(self.native_source(portable_conversion)?),
         )?;
@@ -329,15 +316,15 @@ impl EncodedObject {
         &self,
         portable_conversion: bool,
     ) -> Result<crate::preparation::CapturedObject> {
-        macro_rules! domain {($($domain:ident),*) => {$(if self.source_representation.domain_name()==stringify!($domain) {return Ok(crate::preparation::CapturedObject::new(self.native_definition::<crate::domain::$domain>(portable_conversion)?));})*};}
-        domain!(Integer, Real, Complex, Boolean);
-        unreachable!("closed encoded domain registry")
+        Ok(crate::preparation::CapturedObject::new(
+            self.native_definition(portable_conversion)?,
+        ))
     }
     pub(crate) fn converted<T: Representation>(
         &self,
         exact: bool,
-    ) -> Result<crate::object::ObjectDefinition<T::Domain>> {
-        crate::object::ObjectDefinition::primitive(
+    ) -> Result<crate::object::InferredDefinition> {
+        crate::object::InferredDefinition::primitive(
             Arc::clone(&self.axes),
             vec![self.captured()?],
             crate::preparation::CastPrimitive::new::<T>(exact),

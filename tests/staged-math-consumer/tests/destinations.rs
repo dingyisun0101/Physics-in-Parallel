@@ -1,7 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, NewObject, ThisObject, WriteResultTo,
-    domain::{Boolean, Integer, Real},
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization, input, real,
     tensor::{Axis, Matrix, Tensor, Vector},
@@ -11,7 +10,7 @@ use staged_math::{
 #[test]
 fn ready_products_reductions_and_supplied_destinations_preserve_index_contracts() {
     let context = ExecutionContext::cpu().unwrap();
-    let left = Tensor::<Real>::from_initializer(
+    let left = Tensor::from_initializer(
         [
             Axis::with_length(2)
                 .and_then(|declared_axis| declared_axis.with_name("row"))
@@ -23,7 +22,7 @@ fn ready_products_reductions_and_supplied_destinations_preserve_index_contracts(
         input::native_values(vec![1_f32, 2., 3., 4., 5., 6.]),
     )
     .unwrap();
-    let right = Tensor::<Real>::from_initializer(
+    let right = Tensor::from_initializer(
         [
             Axis::with_length(3)
                 .and_then(|declared_axis| declared_axis.with_name("inner"))
@@ -141,7 +140,7 @@ fn ready_products_reductions_and_supplied_destinations_preserve_index_contracts(
 #[test]
 fn ranked_ownership_scalar_actions_and_specialized_domains_are_uniform() {
     let context = ExecutionContext::cpu().unwrap();
-    let definition = Matrix::<Real>::from_initializer(
+    let definition = Matrix::from_initializer(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
@@ -180,7 +179,7 @@ fn ranked_ownership_scalar_actions_and_specialized_domains_are_uniform() {
             .unwrap(),
         &[1., 3., 2., 4.]
     );
-    let mut vector = Vector::<Integer>::from_initializer(
+    let mut vector = Vector::from_initializer(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
@@ -219,7 +218,7 @@ fn ranked_ownership_scalar_actions_and_specialized_domains_are_uniform() {
         quotient.observe().unwrap().native_values::<i16>().unwrap(),
         &[2, -3]
     );
-    let boolean = Vector::<Boolean>::from_initializer(
+    let boolean = Vector::from_initializer(
         Axis::with_labels(["x", "y"])
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
@@ -245,7 +244,7 @@ fn ranked_ownership_scalar_actions_and_specialized_domains_are_uniform() {
 #[test]
 fn ranked_scalar_actions_and_normalization_attach_to_a_retained_transition() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut vector = Vector::<Real>::from_initializer(
+    let mut vector = Vector::from_initializer(
         Axis::with_labels(["x", "y"])
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
@@ -282,7 +281,7 @@ fn ranked_scalar_actions_and_normalization_attach_to_a_retained_transition() {
 fn selected_ready_arithmetic_keeps_the_owner_and_lifetime_bounds() {
     use staged_math::tensor::Selection;
     let context = ExecutionContext::cpu().unwrap();
-    let mut owner = Tensor::<Real>::from_initializer(
+    let mut owner = Tensor::from_initializer(
         [
             Axis::with_length(2)
                 .and_then(|declared_axis| declared_axis.with_name("row"))

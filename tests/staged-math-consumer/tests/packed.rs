@@ -1,7 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, NewObject, ThisObject, WriteResultTo,
-    domain::Real,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization, input,
     scalar::ComplexValue,
@@ -87,7 +86,7 @@ fn compact_owners_cover_every_native_width_without_casts_or_sparse_dependency() 
                         count * std::mem::size_of::<$r>()
                     );
                     let restored = saved
-                        .tensor_definition::<<$r as staged_math::scalar::Representation>::Domain>()
+                        .tensor_definition()
                         .unwrap()
                         .initialize(&context)
                         .unwrap();
@@ -198,7 +197,7 @@ fn rectangular_empty_and_singleton_support_matches_independent_coordinates() {
     }
     for format in FORMATS {
         assert_eq!(
-            Tensor::<Real>::from_initializer(
+            Tensor::from_initializer(
                 [Axis::with_length(3)
                     .and_then(|declared_axis| declared_axis.with_name("entry"))
                     .unwrap()],
@@ -214,7 +213,7 @@ fn rectangular_empty_and_singleton_support_matches_independent_coordinates() {
             ErrorKind::Indices
         );
     }
-    let wrong_diagonal = Tensor::<Real>::from_initializer(axes(2, 3), initialization::zeros())
+    let wrong_diagonal = Tensor::from_initializer(axes(2, 3), initialization::zeros())
         .unwrap()
         .with_storage(Storage::Diagonal)
         .unwrap();
@@ -343,13 +342,12 @@ fn views_permutations_and_retained_writes_keep_the_original_owner_support() {
 #[test]
 fn a_million_diagonal_entries_do_not_allocate_or_observe_a_trillion_zeros() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut ready =
-        Tensor::<Real>::from_initializer(axes(1_000_000, 1_000_000), initialization::zeros())
-            .unwrap()
-            .with_storage(Storage::Diagonal)
-            .unwrap()
-            .initialize(&context)
-            .unwrap();
+    let mut ready = Tensor::from_initializer(axes(1_000_000, 1_000_000), initialization::zeros())
+        .unwrap()
+        .with_storage(Storage::Diagonal)
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
     assert_eq!(context.resident_bytes(), 4_000_000);
     ready
         .write_native_element(
@@ -514,7 +512,7 @@ fn explicit_zero_support_does_not_erase_signed_zeros_or_silently_change_persiste
         .encoded_object(input::ByteOrder::LittleEndian)
         .unwrap();
     let restored = saved
-        .tensor_definition::<Real>()
+        .tensor_definition()
         .unwrap()
         .initialize(&context)
         .unwrap();
@@ -530,7 +528,7 @@ fn explicit_zero_support_does_not_erase_signed_zeros_or_silently_change_persiste
         .encoded_object(input::ByteOrder::LittleEndian)
         .unwrap();
     let restored = encoded
-        .tensor_definition::<Real>()
+        .tensor_definition()
         .unwrap()
         .with_storage(Storage::Diagonal)
         .unwrap()
@@ -544,15 +542,14 @@ fn explicit_zero_support_does_not_erase_signed_zeros_or_silently_change_persiste
 
 #[test]
 fn minimal_integer_binding_checks_canonical_values_and_one_background_witness() {
-    use staged_math::{domain::Integer, scalar::IntegerBounds};
+    use staged_math::scalar::IntegerBounds;
     let context = ExecutionContext::cpu().unwrap();
-    let definition =
-        Tensor::<Integer>::from_initializer(axes(1_000_000, 1_000_000), initialization::zeros())
-            .unwrap()
-            .with_integer_bounds(IntegerBounds::inclusive(0..=7).unwrap())
-            .unwrap()
-            .with_storage(Storage::Diagonal)
-            .unwrap();
+    let definition = Tensor::from_initializer(axes(1_000_000, 1_000_000), initialization::zeros())
+        .unwrap()
+        .with_integer_bounds(IntegerBounds::inclusive(0..=7).unwrap())
+        .unwrap()
+        .with_storage(Storage::Diagonal)
+        .unwrap();
     let ready = definition.initialize(&context).unwrap();
     assert_eq!(ready.representation_name(), "u8");
     assert_eq!(context.resident_bytes(), 1_000_000);

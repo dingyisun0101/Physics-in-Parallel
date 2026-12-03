@@ -1,7 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     NewObject, ThisObject, WriteResultTo,
-    domain::Integer,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization, input,
     scalar::IntegerBounds,
@@ -59,7 +58,7 @@ fn ranked_and_retained_squared_results_preserve_checked_destination_contracts() 
         state.observe().unwrap().native_values::<f64>().unwrap(),
         &[9., 16.]
     );
-    let mut destination = Tensor::<Integer>::from_initializer(
+    let mut destination = Tensor::from_initializer(
         [Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],

@@ -1,6 +1,5 @@
 #![cfg(all(feature = "cpu", feature = "serde"))]
 use staged_math::{
-    domain::{Boolean, Real},
     execution::ExecutionContext,
     input::{ByteOrder, EncodedObject, SourceRepresentation},
     tensor::{Axis, Storage},
@@ -49,7 +48,7 @@ fn compact_sources_validate_metadata_before_launch_and_numerical_values_at_launc
     .unwrap();
     let context = ExecutionContext::cpu().unwrap();
     let prepared = malformed
-        .tensor_definition::<Boolean>()
+        .tensor_definition()
         .unwrap()
         .prepare(&context)
         .unwrap();
@@ -75,7 +74,7 @@ fn compact_sources_validate_metadata_before_launch_and_numerical_values_at_launc
     assert_eq!(decoded.encoded_bytes(), bytes);
     assert_eq!(decoded.axes(), axes);
     let prepared = decoded
-        .tensor_definition::<Real>()
+        .tensor_definition()
         .unwrap()
         .prepare(&context)
         .unwrap();

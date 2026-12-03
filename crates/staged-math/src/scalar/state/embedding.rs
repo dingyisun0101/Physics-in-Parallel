@@ -1,25 +1,18 @@
 use super::ScalarState;
-use crate::{
-    Result,
-    domain::{EmbedsInto, NumericDomain},
-    preparation::DomainEmbedding,
-};
-impl<D: NumericDomain> ScalarState<D> {
+use crate::{Result, domain::NumericDomain, preparation::DomainInclusion};
+impl ScalarState {
     /// Creates a new owner; representation compatibility is checked by the embedding primitive.
     pub(crate) fn embedded_as<E: NumericDomain>(
         &self,
         representation: &'static str,
-    ) -> Result<ScalarState<E>>
-    where
-        D: EmbedsInto<E>,
-    {
+    ) -> Result<ScalarState> {
         let mut output = self.metadata.clone();
         output.representation = representation;
         Ok(ScalarState::from_instance(crate::preparation::ready_unary(
             &self.instance,
             &self.metadata,
             output,
-            DomainEmbedding::<D, E>::new(),
+            DomainInclusion::new::<E>()?,
         )?))
     }
 }

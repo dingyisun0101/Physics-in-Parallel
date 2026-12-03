@@ -35,8 +35,8 @@ macro_rules! profile {($native:ty,$entries:expr,$ledger:ident,$results:ident)=>{
     let right_values=vec![3 as $native;entries];
     let expected=(6*entries) as $native;
     let start=Instant::now();
-    let left=Tensor::<Real>::from_initializer([Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("entry")).unwrap()],input::native_values(left_values.clone())).unwrap();
-    let right=Tensor::<Real>::from_initializer(left.axes().to_vec(),input::native_values(right_values.clone())).unwrap();
+    let left=Tensor::from_initializer([Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("entry")).unwrap()],input::native_values(left_values.clone())).unwrap();
+    let right=Tensor::from_initializer(left.axes().to_vec(),input::native_values(right_values.clone())).unwrap();
     let definition=(&left).write_result_to(NewObject).bilinear_inner_product(&right).unwrap();
     let construction=start.elapsed().as_nanos();
     let start=Instant::now();let prepared=definition.prepare(&context).unwrap();let preparation=start.elapsed().as_nanos();

@@ -96,43 +96,15 @@ pub(super) fn bind_with_equalities(
         let right = representative(&mut parents, values);
         parents[left.max(right)] = left.min(right);
     }
-    let (domain_components, _) = partition(&mut parents);
-    // Solve mathematical admissibility before selecting a machine representation.
-    // Facts from native inputs and explicit requirements cannot become silent casts.
-    for (component, members) in domain_components.iter().enumerate() {
-        let mut domains = crate::domain::DomainSet::ALL;
-        for &global in members {
-            let instruction = &instructions[global];
-            domains = domains
-                .intersection(instruction.domains)
-                .and_then(|domains| domains.intersection(instruction.domain.admissible()))
-                .and_then(|domains| {
-                    if let Some(required) = instruction.required {
-                        domains.intersection(
-                            super::resolve::representation_domain(required)?.admissible(),
-                        )
-                    } else {
-                        Ok(domains)
-                    }
-                })
-                .map_err(|error| {
-                    Error::new(
-                        error.kind(),
-                        format!("component {component}, object {global}: {error}"),
-                    )
-                })?;
-        }
-        let domain = domains.resolve();
-        for &global in members {
-            instructions[global].domain = domain;
-        }
-    }
+    let (domain_components, domain_component_for) = partition(&mut parents);
+    super::domain_resolution::solve(instructions, &domain_components, &domain_component_for)?;
     // Canonical inclusion cannot cast an already bound same-domain object. Only
     // after domains resolve can we distinguish equal dtype from component-width
     // preservation or a newly introduced field representation.
     for (index, instruction) in instructions.iter().enumerate() {
         if let InstructionKind::Primitive(operation, inputs) = &instruction.kind
-            && let crate::object::BindingRelation::DomainInclusion(operand) = operation.binding()
+            && let crate::object::BindingRelation::DomainInclusion(operand)
+            | crate::object::BindingRelation::Magnitude(operand) = operation.binding()
         {
             let source = *inputs.get(operand).ok_or_else(|| {
                 Error::new(
@@ -217,13 +189,16 @@ pub(super) fn bind_with_equalities(
                 {
                     std::slice::from_ref(&inputs[operand])
                 }
-                crate::object::BindingRelation::ComponentWidth(operand) => {
-                    std::slice::from_ref(inputs.get(operand).ok_or_else(|| {
-                        Error::new(
-                            ErrorKind::Domain,
-                            "component-width relationship names a missing operand",
+                crate::object::BindingRelation::FieldOperandComponentWidth(operand)
+                | crate::object::BindingRelation::Magnitude(operand)
+                    if inputs.get(operand).is_some_and(|source| {
+                        matches!(
+                            instructions[*source].domain,
+                            crate::domain::DomainKind::Real | crate::domain::DomainKind::Complex
                         )
-                    })?)
+                    }) =>
+                {
+                    std::slice::from_ref(&inputs[operand])
                 }
                 crate::object::BindingRelation::ComponentWidths => inputs.as_slice(),
                 #[cfg(feature = "algorithms")]

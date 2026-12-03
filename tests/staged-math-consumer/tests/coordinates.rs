@@ -3,7 +3,6 @@
 use staged_math::{
     NewObject, WriteResultTo,
     algorithm::coordinates::{Basis, LinearMap},
-    domain::Real,
     execution::ExecutionContext,
     input,
     scalar::ComplexValue,
@@ -69,7 +68,7 @@ fn complex_bases_use_field_arithmetic_and_preserve_ambient_component_names() {
 fn singular_bases_wrong_coordinate_sets_and_fixed_precision_conflicts_report_errors() {
     let context = ExecutionContext::cpu().unwrap();
     let (source, target) = frames();
-    let matrix = Matrix::<Real>::from_initializer(
+    let matrix = Matrix::from_initializer(
         target.coordinate_axis().clone(),
         source.coordinate_axis().clone(),
         input::native_values(vec![1f64, 2., 2., 4.]),

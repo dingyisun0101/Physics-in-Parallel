@@ -1,4 +1,4 @@
-use crate::{domain::Domain, execution::object::Sealed, preparation::CapturedObject};
+use crate::{execution::object::Sealed, preparation::CapturedObject};
 
 /// One owned assignment recipe; construction and dropping never mutate numbers.
 #[must_use = "initialize this update or include it in an UpdatePlan"]
@@ -9,8 +9,8 @@ pub struct Update {
     /// Deferred values evaluated against the transition's declared read state.
     pub(crate) values: CapturedObject,
 }
-impl<D: Domain> From<crate::scalar::ScalarUpdate<D>> for Update {
-    fn from(update: crate::scalar::ScalarUpdate<D>) -> Self {
+impl From<crate::scalar::ScalarUpdate> for Update {
+    fn from(update: crate::scalar::ScalarUpdate) -> Self {
         Self {
             destination: update.destination().capture(),
             values: update.values().capture(),

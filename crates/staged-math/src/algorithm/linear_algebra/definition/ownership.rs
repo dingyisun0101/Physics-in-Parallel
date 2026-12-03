@@ -5,9 +5,7 @@ use crate::{
     tensor::{MatrixUpdate, Vector, VectorUpdate},
 };
 
-impl<D: FieldDomain, A: FactorizationAlgorithm, Destination> WriteResultTo<Destination>
-    for Factorization<D, A>
-{
+impl<A: FactorizationAlgorithm, Destination> WriteResultTo<Destination> for Factorization<A> {
     type Writer = ResultWriter<Self, Destination>;
     fn write_result_to(self, destination: Destination) -> Self::Writer {
         ResultWriter {
@@ -16,9 +14,7 @@ impl<D: FieldDomain, A: FactorizationAlgorithm, Destination> WriteResultTo<Desti
         }
     }
 }
-impl<D: FieldDomain, A: FactorizationAlgorithm, Destination> WriteResultTo<Destination>
-    for FactorizationState<D, A>
-{
+impl<A: FactorizationAlgorithm, Destination> WriteResultTo<Destination> for FactorizationState<A> {
     type Writer = ResultWriter<Self, Destination>;
     fn write_result_to(self, destination: Destination) -> Self::Writer {
         ResultWriter {
@@ -31,13 +27,13 @@ impl<D: FieldDomain, A: FactorizationAlgorithm, Destination> WriteResultTo<Desti
 /// Consuming construction preserves source ownership if any mathematical check fails.
 macro_rules! factorization {
     ($method:ident,$algorithm:ident) => {
-        impl<D: FieldDomain> ResultWriter<Matrix<D>, NewObject> {
+        impl ResultWriter<Matrix, NewObject> {
             /// Consumes the matrix definition on success; failure returns the unchanged source.
             pub fn $method(
                 self,
             ) -> std::result::Result<
-                Factorization<D, $algorithm>,
-                Box<crate::OperationFailure<Matrix<D>>>,
+                Factorization<$algorithm>,
+                Box<crate::OperationFailure<Matrix>>,
             > {
                 ResultWriter {
                     source: &self.source,
@@ -47,13 +43,13 @@ macro_rules! factorization {
                 .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
             }
         }
-        impl<D: FieldDomain> ResultWriter<MatrixState<D>, NewObject> {
+        impl ResultWriter<MatrixState, NewObject> {
             /// Consumes on success; failed factorization returns the original numerical owner.
             pub fn $method(
                 self,
             ) -> std::result::Result<
-                FactorizationState<D, $algorithm>,
-                Box<crate::OperationFailure<MatrixState<D>>>,
+                FactorizationState<$algorithm>,
+                Box<crate::OperationFailure<MatrixState>>,
             > {
                 ResultWriter {
                     source: &self.source,
@@ -75,52 +71,49 @@ factorization!(schur_decomposition, SchurDecomposition);
 /// Vector and matrix supplied results retain their checked public roles.
 macro_rules! solutions {
     ($bound:ident,$method:ident,$least:literal) => {
-        impl<D: FieldDomain, A: $bound> ResultWriter<Factorization<D, A>, NewObject> {
+        impl<A: $bound> ResultWriter<Factorization<A>, NewObject> {
             /// Consumes the definition on success; failure returns the original factorization recipe.
-            pub fn $method<R: LinearSystemRightHandSide<D>>(
+            pub fn $method<R: LinearSystemRightHandSide>(
                 self,
                 right: &R,
-            ) -> std::result::Result<R, Box<crate::OperationFailure<Factorization<D, A>>>> {
+            ) -> std::result::Result<R, Box<crate::OperationFailure<Factorization<A>>>> {
                 self.source
                     .solution_definition(right, $least)
                     .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
             }
         }
-        impl<D: FieldDomain, A: $bound> ResultWriter<FactorizationState<D, A>, NewObject> {
+        impl<A: $bound> ResultWriter<FactorizationState<A>, NewObject> {
             /// Consumes retained factors on success; failed solving retains the original factors.
-            pub fn $method<R: InitializedLinearSystemRightHandSide<D>>(
+            pub fn $method<R: InitializedLinearSystemRightHandSide>(
                 self,
                 right: &R,
-            ) -> std::result::Result<R, Box<crate::OperationFailure<FactorizationState<D, A>>>>
-            {
+            ) -> std::result::Result<R, Box<crate::OperationFailure<FactorizationState<A>>>> {
                 self.source
                     .solve(right, $least)
                     .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
             }
         }
-        impl<D: FieldDomain, A: $bound> ResultWriter<&Factorization<D, A>, &mut Matrix<D>> {
+        impl<A: $bound> ResultWriter<&Factorization<A>, &mut Matrix> {
             /// Defines a checked solve update into a supplied matrix definition.
-            pub fn $method(self, right: &Matrix<D>) -> Result<MatrixUpdate<D>> {
+            pub fn $method(self, right: &Matrix) -> Result<MatrixUpdate> {
                 MatrixUpdate::from_assignment(
                     self.destination,
                     self.source.solution_definition(right, $least)?,
                 )
             }
         }
-        impl<D: FieldDomain, A: $bound> ResultWriter<&Factorization<D, A>, &mut Vector<D>> {
+        impl<A: $bound> ResultWriter<&Factorization<A>, &mut Vector> {
             /// Defines a checked solve update into a supplied vector definition.
-            pub fn $method(self, right: &Vector<D>) -> Result<VectorUpdate<D>> {
+            pub fn $method(self, right: &Vector) -> Result<VectorUpdate> {
                 VectorUpdate::from_assignment(
                     self.destination,
                     self.source.solution_definition(right, $least)?,
                 )
             }
         }
-        impl<D: FieldDomain, A: $bound>
-            ResultWriter<&FactorizationState<D, A>, &mut VectorState<D>>
-        {
+        impl<A: $bound> ResultWriter<&FactorizationState<A>, &mut VectorState> {
             /// Reuses retained factors and writes a verified solution into a fixed vector owner.
-            pub fn $method(self, right: &VectorState<D>) -> Result<()> {
+            pub fn $method(self, right: &VectorState) -> Result<()> {
                 self.destination
                     .assign_result(&self.source.solve(right, $least)?)
             }
@@ -132,13 +125,13 @@ solutions!(LeastSquaresSolver, least_squares, true);
 
 /// Factor extraction is independent and may consume or use already supplied storage.
 macro_rules! matrix_components {($algorithm:ident;$($method:ident),*)=>{$(
-    impl<D:FieldDomain> ResultWriter<FactorizationState<D,$algorithm>,NewObject> {
+    impl ResultWriter<FactorizationState<$algorithm>,NewObject> {
         /// Consumes on success; extraction failure returns the complete factor owner.
-        pub fn $method(self)->std::result::Result<MatrixState<D>,Box<crate::OperationFailure<FactorizationState<D,$algorithm>>>> {
+        pub fn $method(self)->std::result::Result<MatrixState,Box<crate::OperationFailure<FactorizationState<$algorithm>>>> {
             ResultWriter{source:&self.source,destination:NewObject}.$method().map_err(|error|Box::new(crate::OperationFailure::new(error,self.source)))
         }
     }
-    impl<D:FieldDomain> ResultWriter<&FactorizationState<D,$algorithm>,&mut MatrixState<D>> {
+    impl ResultWriter<&FactorizationState<$algorithm>,&mut MatrixState> {
         /// Writes an independently checked factor into compatible fixed storage.
         pub fn $method(self)->Result<()> {
             let result=ResultWriter{source:self.source,destination:NewObject}.$method()?;
@@ -156,15 +149,13 @@ matrix_components!(SchurDecomposition;schur_vectors,schur_form);
 /// Real spectral results retain the source component width and require a Real result destination.
 macro_rules! spectrum {
     ($algorithm:ident,$method:ident) => {
-        impl<D: FieldDomain>
-            ResultWriter<FactorizationState<D, $algorithm>, CodomainDestination<NewObject, Real>>
-        {
+        impl ResultWriter<FactorizationState<$algorithm>, CodomainDestination<NewObject, Real>> {
             /// Consumes on success; failed spectral extraction returns the original factors.
             pub fn $method(
                 self,
             ) -> std::result::Result<
-                VectorState<Real>,
-                Box<crate::OperationFailure<FactorizationState<D, $algorithm>>>,
+                VectorState,
+                Box<crate::OperationFailure<FactorizationState<$algorithm>>>,
             > {
                 ResultWriter {
                     source: &self.source,
@@ -174,9 +165,7 @@ macro_rules! spectrum {
                 .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
             }
         }
-        impl<D: FieldDomain>
-            ResultWriter<&FactorizationState<D, $algorithm>, &mut VectorState<Real>>
-        {
+        impl ResultWriter<&FactorizationState<$algorithm>, &mut VectorState> {
             /// Writes real spectral values only when supplied component width and index sets agree.
             pub fn $method(self) -> Result<()> {
                 let result = ResultWriter {
@@ -192,15 +181,13 @@ macro_rules! spectrum {
 spectrum!(SingularValueDecomposition, singular_values);
 spectrum!(HermitianEigendecomposition, eigenvalues);
 
-impl<D: FieldDomain>
-    ResultWriter<Matrix<D>, CodomainDestination<NewObject, crate::domain::Complex>>
-{
+impl ResultWriter<Matrix, CodomainDestination<NewObject, crate::domain::Complex>> {
     /// Consumes on success; a failed explicit Complex eigenproblem returns the original definition.
     pub fn eigendecomposition(
         self,
     ) -> std::result::Result<
-        Factorization<crate::domain::Complex, GeneralEigendecomposition>,
-        Box<crate::OperationFailure<Matrix<D>>>,
+        Factorization<GeneralEigendecomposition>,
+        Box<crate::OperationFailure<Matrix>>,
     > {
         ResultWriter {
             source: &self.source,
@@ -210,15 +197,13 @@ impl<D: FieldDomain>
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
-impl<D: FieldDomain>
-    ResultWriter<MatrixState<D>, CodomainDestination<NewObject, crate::domain::Complex>>
-{
+impl ResultWriter<MatrixState, CodomainDestination<NewObject, crate::domain::Complex>> {
     /// Consumes on success; a failed explicit Complex eigenproblem returns the original matrix.
     pub fn eigendecomposition(
         self,
     ) -> std::result::Result<
-        FactorizationState<crate::domain::Complex, GeneralEigendecomposition>,
-        Box<crate::OperationFailure<MatrixState<D>>>,
+        FactorizationState<GeneralEigendecomposition>,
+        Box<crate::OperationFailure<MatrixState>>,
     > {
         ResultWriter {
             source: &self.source,
@@ -231,22 +216,13 @@ impl<D: FieldDomain>
 /// General spectral values remain Complex; extraction does not project them into Real.
 macro_rules! general_component {
     ($method:ident,$output:ident) => {
-        impl
-            ResultWriter<
-                FactorizationState<crate::domain::Complex, GeneralEigendecomposition>,
-                NewObject,
-            >
-        {
+        impl ResultWriter<FactorizationState<GeneralEigendecomposition>, NewObject> {
             /// Consumes on success; failed general spectral extraction retains the original factors.
             pub fn $method(
                 self,
             ) -> std::result::Result<
-                $output<crate::domain::Complex>,
-                Box<
-                    crate::OperationFailure<
-                        FactorizationState<crate::domain::Complex, GeneralEigendecomposition>,
-                    >,
-                >,
+                $output,
+                Box<crate::OperationFailure<FactorizationState<GeneralEigendecomposition>>>,
             > {
                 ResultWriter {
                     source: &self.source,
@@ -256,12 +232,7 @@ macro_rules! general_component {
                 .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
             }
         }
-        impl
-            ResultWriter<
-                &FactorizationState<crate::domain::Complex, GeneralEigendecomposition>,
-                &mut $output<crate::domain::Complex>,
-            >
-        {
+        impl ResultWriter<&FactorizationState<GeneralEigendecomposition>, &mut $output> {
             /// Writes a checked general spectral component into compatible fixed storage.
             pub fn $method(self) -> Result<()> {
                 let result = ResultWriter {

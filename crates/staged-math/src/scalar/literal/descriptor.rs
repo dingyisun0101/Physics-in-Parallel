@@ -17,30 +17,33 @@ impl Literal {
 
 /// Immutable mathematical scalar definition, distinct from a bound native value.
 #[derive(Clone, Debug)]
-pub struct Scalar<D: Domain> {
+pub struct Scalar {
     /// Shared numerical identity; the scalar has an order-zero signature.
-    pub(crate) definition: crate::object::ObjectDefinition<D>,
+    pub(crate) definition: crate::object::InferredDefinition,
     /// Original token exists only for a literal, not a computed expression.
     literal: Option<Literal>,
 }
-impl<D: Domain> Scalar<D> {
+impl Scalar {
     /// Declares a scalar input without selecting precision or inventing an initial value.
     pub fn declare() -> crate::Result<Self> {
         crate::initialization::ObjectBuilder::new([]).declare()
     }
     /// Retains exact source text without selecting a machine representation.
-    pub(crate) fn token(text: &str) -> Self {
+    pub(crate) fn token<SourceDomain: Domain>(text: &str) -> Self {
         let text: Arc<str> = Arc::from(text);
         Self {
-            definition: crate::object::ObjectDefinition::literal(Arc::clone(&text)),
+            definition: crate::object::ObjectDefinition::<SourceDomain>::literal(Arc::clone(&text))
+                .into_inferred(),
             literal: Some(Literal { text }),
         }
     }
     /// Wraps a scalar result produced by a higher mathematical layer.
-    pub(crate) fn from_definition(definition: crate::object::ObjectDefinition<D>) -> Self {
+    pub(crate) fn from_definition<SourceDomain: Domain>(
+        definition: crate::object::ObjectDefinition<SourceDomain>,
+    ) -> Self {
         debug_assert!(definition.axes().is_empty());
         Self {
-            definition,
+            definition: definition.into_inferred(),
             literal: None,
         }
     }
@@ -55,16 +58,24 @@ impl<D: Domain> Scalar<D> {
         self.literal.as_ref()
     }
     /// Adds a hard first-binding requirement, never an implicit cast.
-    pub fn with_representation<R: crate::scalar::Representation<Domain = D>>(
-        self,
-    ) -> crate::Result<Self> {
+    pub fn with_representation<R: crate::scalar::Representation>(self) -> crate::Result<Self> {
         Ok(Self {
             definition: self.definition.with_representation::<R>()?,
             literal: self.literal,
         })
     }
+    /// Constrains the mathematical domain without converting values or selecting precision.
+    pub fn with_domain<RequestedDomain: Domain>(self) -> crate::Result<Self> {
+        Ok(Self {
+            definition: self
+                .definition
+                .in_domain::<RequestedDomain>()?
+                .into_inferred(),
+            literal: self.literal,
+        })
+    }
 }
-impl<D: Domain> crate::initialization::Declarable for Scalar<D> {
+impl crate::initialization::Declarable for Scalar {
     fn signature(&self) -> &[crate::domain::Axis] {
         self.definition.axes()
     }
@@ -76,11 +87,11 @@ impl<D: Domain> crate::initialization::Declarable for Scalar<D> {
             ));
         }
         Ok(Self::from_definition(
-            crate::object::ObjectDefinition::input(axes.into())?,
+            crate::object::InferredDefinition::input(axes.into())?,
         ))
     }
 }
-impl Scalar<Integer> {
+impl Scalar {
     /// Supplies checked lifetime requirements for minimal integer representation.
     pub fn with_integer_bounds(self, bounds: crate::scalar::IntegerBounds) -> crate::Result<Self> {
         Ok(Self {
@@ -139,10 +150,10 @@ pub const fn valid_token(text: &str, real: bool) -> bool {
     digits > 0 && (!exponent || exponent_digits > 0)
 }
 
-impl Scalar<Real> {
+impl Scalar {
     /// Retains a validated decimal/scientific token from configuration without parsing through f64.
     /// Numerical representability is checked when preparation selects the first binding.
-    pub fn from_decimal(text: impl AsRef<str>) -> crate::Result<Self> {
+    pub fn from_real_decimal(text: impl AsRef<str>) -> crate::Result<Self> {
         let text = text.as_ref();
         if !valid_token(text, true) {
             return Err(crate::Error::new(
@@ -150,18 +161,18 @@ impl Scalar<Real> {
                 "real decimal source requires an unsuffixed finite decimal or scientific token",
             ));
         }
-        Ok(Self::token(text))
+        Ok(Self::token::<Real>(text))
     }
     /// Creates a descriptor from validated macro tokens, with no intermediate f64.
     #[doc(hidden)]
     pub fn from_real_token(token: &'static str) -> Self {
-        Self::token(token)
+        Self::token::<Real>(token)
     }
 }
-impl Scalar<Integer> {
+impl Scalar {
     /// Retains an exact decimal integer from configuration without selecting a machine width.
     /// Supply lifetime bounds or an explicit representation before standalone initialization.
-    pub fn from_decimal(text: impl AsRef<str>) -> crate::Result<Self> {
+    pub fn from_integer_decimal(text: impl AsRef<str>) -> crate::Result<Self> {
         let text = text.as_ref();
         if !valid_token(text, false) {
             return Err(crate::Error::new(
@@ -169,12 +180,12 @@ impl Scalar<Integer> {
                 "integer decimal source requires an unsuffixed decimal integer token",
             ));
         }
-        Ok(Self::token(text))
+        Ok(Self::token::<Integer>(text))
     }
     /// Creates an exact integer descriptor from validated macro tokens.
     #[doc(hidden)]
     pub fn from_integer_token(token: &'static str) -> Self {
-        Self::token(token)
+        Self::token::<Integer>(token)
     }
 }
 
@@ -186,7 +197,7 @@ macro_rules! real {
             $crate::scalar::valid_literal_token(stringify!($value), true),
             "real! requires an unsuffixed decimal literal"
         );
-        $crate::scalar::Scalar::<$crate::domain::Real>::from_real_token(stringify!($value))
+        $crate::scalar::Scalar::from_real_token(stringify!($value))
     }};
 }
 
@@ -198,11 +209,11 @@ macro_rules! integer {
             $crate::scalar::valid_literal_token(stringify!($value), false),
             "integer! requires an unsuffixed decimal integer literal"
         );
-        $crate::scalar::Scalar::<$crate::domain::Integer>::from_integer_token(stringify!($value))
+        $crate::scalar::Scalar::from_integer_token(stringify!($value))
     }};
 }
 
-impl<D: crate::domain::Domain, Destination> crate::WriteResultTo<Destination> for Scalar<D> {
+impl<Destination> crate::WriteResultTo<Destination> for Scalar {
     type Writer = crate::ResultWriter<Self, Destination>;
     fn write_result_to(self, destination: Destination) -> Self::Writer {
         crate::ResultWriter {
@@ -212,10 +223,10 @@ impl<D: crate::domain::Domain, Destination> crate::WriteResultTo<Destination> fo
     }
 }
 
-impl<D: Domain, Source: Into<crate::initialization::Initializer<D>>>
-    crate::initialization::InitializerRecipe<Scalar<D>> for Source
+impl<Source: Into<crate::initialization::Initializer>>
+    crate::initialization::InitializerRecipe<Scalar> for Source
 {
-    fn define(self, axes: &[crate::domain::Axis]) -> crate::Result<Scalar<D>> {
+    fn define(self, axes: &[crate::domain::Axis]) -> crate::Result<Scalar> {
         if !axes.is_empty() {
             return Err(crate::Error::new(
                 crate::ErrorKind::Indices,

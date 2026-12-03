@@ -1,11 +1,11 @@
 //! Consuming operations retain the source owner when an operation fails.
 use super::TensorState;
-impl<D: crate::domain::NumericDomain> crate::ResultWriter<TensorState<D>, crate::NewObject> {
+impl crate::ResultWriter<TensorState, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn tensor_addition(
         self,
-        right: &TensorState<D>,
-    ) -> std::result::Result<TensorState<D>, Box<crate::OperationFailure<TensorState<D>>>> {
+        right: &TensorState,
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<TensorState>>> {
         crate::ResultWriter {
             source: &self.source,
             destination: crate::NewObject,
@@ -14,12 +14,12 @@ impl<D: crate::domain::NumericDomain> crate::ResultWriter<TensorState<D>, crate:
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
-impl<D: crate::domain::NumericDomain> crate::ResultWriter<TensorState<D>, crate::NewObject> {
+impl crate::ResultWriter<TensorState, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn tensor_subtraction(
         self,
-        right: &TensorState<D>,
-    ) -> std::result::Result<TensorState<D>, Box<crate::OperationFailure<TensorState<D>>>> {
+        right: &TensorState,
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<TensorState>>> {
         crate::ResultWriter {
             source: &self.source,
             destination: crate::NewObject,
@@ -28,12 +28,12 @@ impl<D: crate::domain::NumericDomain> crate::ResultWriter<TensorState<D>, crate:
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
-impl<D: crate::domain::NumericDomain> crate::ResultWriter<TensorState<D>, crate::NewObject> {
+impl crate::ResultWriter<TensorState, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn hadamard_product(
         self,
-        right: &TensorState<D>,
-    ) -> std::result::Result<TensorState<D>, Box<crate::OperationFailure<TensorState<D>>>> {
+        right: &TensorState,
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<TensorState>>> {
         crate::ResultWriter {
             source: &self.source,
             destination: crate::NewObject,
@@ -42,12 +42,12 @@ impl<D: crate::domain::NumericDomain> crate::ResultWriter<TensorState<D>, crate:
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
-impl<D: crate::domain::FieldDomain> crate::ResultWriter<TensorState<D>, crate::NewObject> {
+impl crate::ResultWriter<TensorState, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn entrywise_division(
         self,
-        right: &TensorState<D>,
-    ) -> std::result::Result<TensorState<D>, Box<crate::OperationFailure<TensorState<D>>>> {
+        right: &TensorState,
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<TensorState>>> {
         crate::ResultWriter {
             source: &self.source,
             destination: crate::NewObject,
@@ -56,15 +56,12 @@ impl<D: crate::domain::FieldDomain> crate::ResultWriter<TensorState<D>, crate::N
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
-impl crate::ResultWriter<TensorState<crate::domain::Integer>, crate::NewObject> {
+impl crate::ResultWriter<TensorState, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn floor_division(
         self,
-        right: &TensorState<crate::domain::Integer>,
-    ) -> std::result::Result<
-        TensorState<crate::domain::Integer>,
-        Box<crate::OperationFailure<TensorState<crate::domain::Integer>>>,
-    > {
+        right: &TensorState,
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<TensorState>>> {
         crate::ResultWriter {
             source: &self.source,
             destination: crate::NewObject,
@@ -73,15 +70,12 @@ impl crate::ResultWriter<TensorState<crate::domain::Integer>, crate::NewObject> 
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
-impl crate::ResultWriter<TensorState<crate::domain::Integer>, crate::NewObject> {
+impl crate::ResultWriter<TensorState, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn euclidean_division(
         self,
-        right: &TensorState<crate::domain::Integer>,
-    ) -> std::result::Result<
-        TensorState<crate::domain::Integer>,
-        Box<crate::OperationFailure<TensorState<crate::domain::Integer>>>,
-    > {
+        right: &TensorState,
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<TensorState>>> {
         crate::ResultWriter {
             source: &self.source,
             destination: crate::NewObject,
@@ -90,15 +84,12 @@ impl crate::ResultWriter<TensorState<crate::domain::Integer>, crate::NewObject> 
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
-impl crate::ResultWriter<TensorState<crate::domain::Integer>, crate::NewObject> {
+impl crate::ResultWriter<TensorState, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn euclidean_remainder(
         self,
-        right: &TensorState<crate::domain::Integer>,
-    ) -> std::result::Result<
-        TensorState<crate::domain::Integer>,
-        Box<crate::OperationFailure<TensorState<crate::domain::Integer>>>,
-    > {
+        right: &TensorState,
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<TensorState>>> {
         crate::ResultWriter {
             source: &self.source,
             destination: crate::NewObject,
@@ -107,15 +98,12 @@ impl crate::ResultWriter<TensorState<crate::domain::Integer>, crate::NewObject> 
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
-impl crate::ResultWriter<TensorState<crate::domain::Boolean>, crate::NewObject> {
+impl crate::ResultWriter<TensorState, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn logical_conjunction(
         self,
-        right: &TensorState<crate::domain::Boolean>,
-    ) -> std::result::Result<
-        TensorState<crate::domain::Boolean>,
-        Box<crate::OperationFailure<TensorState<crate::domain::Boolean>>>,
-    > {
+        right: &TensorState,
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<TensorState>>> {
         crate::ResultWriter {
             source: &self.source,
             destination: crate::NewObject,
@@ -124,15 +112,12 @@ impl crate::ResultWriter<TensorState<crate::domain::Boolean>, crate::NewObject> 
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
-impl crate::ResultWriter<TensorState<crate::domain::Boolean>, crate::NewObject> {
+impl crate::ResultWriter<TensorState, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn logical_disjunction(
         self,
-        right: &TensorState<crate::domain::Boolean>,
-    ) -> std::result::Result<
-        TensorState<crate::domain::Boolean>,
-        Box<crate::OperationFailure<TensorState<crate::domain::Boolean>>>,
-    > {
+        right: &TensorState,
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<TensorState>>> {
         crate::ResultWriter {
             source: &self.source,
             destination: crate::NewObject,
@@ -141,11 +126,11 @@ impl crate::ResultWriter<TensorState<crate::domain::Boolean>, crate::NewObject> 
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
-impl<D: crate::domain::NumericDomain> crate::ResultWriter<TensorState<D>, crate::NewObject> {
+impl crate::ResultWriter<TensorState, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn negation(
         self,
-    ) -> std::result::Result<TensorState<D>, Box<crate::OperationFailure<TensorState<D>>>> {
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<TensorState>>> {
         crate::ResultWriter {
             source: &self.source,
             destination: crate::NewObject,
@@ -154,11 +139,11 @@ impl<D: crate::domain::NumericDomain> crate::ResultWriter<TensorState<D>, crate:
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
-impl<D: crate::domain::NumericDomain> crate::ResultWriter<TensorState<D>, crate::NewObject> {
+impl crate::ResultWriter<TensorState, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn conjugation(
         self,
-    ) -> std::result::Result<TensorState<D>, Box<crate::OperationFailure<TensorState<D>>>> {
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<TensorState>>> {
         crate::ResultWriter {
             source: &self.source,
             destination: crate::NewObject,
@@ -167,11 +152,11 @@ impl<D: crate::domain::NumericDomain> crate::ResultWriter<TensorState<D>, crate:
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
-impl<D: crate::domain::OrderedNumericDomain> crate::ResultWriter<TensorState<D>, crate::NewObject> {
+impl crate::ResultWriter<TensorState, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn absolute_value(
         self,
-    ) -> std::result::Result<TensorState<D>, Box<crate::OperationFailure<TensorState<D>>>> {
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<TensorState>>> {
         crate::ResultWriter {
             source: &self.source,
             destination: crate::NewObject,
@@ -180,11 +165,11 @@ impl<D: crate::domain::OrderedNumericDomain> crate::ResultWriter<TensorState<D>,
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
-impl<D: crate::domain::FieldDomain> crate::ResultWriter<TensorState<D>, crate::NewObject> {
+impl crate::ResultWriter<TensorState, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn square_root(
         self,
-    ) -> std::result::Result<TensorState<D>, Box<crate::OperationFailure<TensorState<D>>>> {
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<TensorState>>> {
         crate::ResultWriter {
             source: &self.source,
             destination: crate::NewObject,
@@ -193,14 +178,11 @@ impl<D: crate::domain::FieldDomain> crate::ResultWriter<TensorState<D>, crate::N
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
-impl crate::ResultWriter<TensorState<crate::domain::Real>, crate::NewObject> {
+impl crate::ResultWriter<TensorState, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn floor(
         self,
-    ) -> std::result::Result<
-        TensorState<crate::domain::Real>,
-        Box<crate::OperationFailure<TensorState<crate::domain::Real>>>,
-    > {
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<TensorState>>> {
         crate::ResultWriter {
             source: &self.source,
             destination: crate::NewObject,
@@ -209,14 +191,11 @@ impl crate::ResultWriter<TensorState<crate::domain::Real>, crate::NewObject> {
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
-impl crate::ResultWriter<TensorState<crate::domain::Real>, crate::NewObject> {
+impl crate::ResultWriter<TensorState, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn ceiling(
         self,
-    ) -> std::result::Result<
-        TensorState<crate::domain::Real>,
-        Box<crate::OperationFailure<TensorState<crate::domain::Real>>>,
-    > {
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<TensorState>>> {
         crate::ResultWriter {
             source: &self.source,
             destination: crate::NewObject,
@@ -225,14 +204,11 @@ impl crate::ResultWriter<TensorState<crate::domain::Real>, crate::NewObject> {
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
-impl crate::ResultWriter<TensorState<crate::domain::Real>, crate::NewObject> {
+impl crate::ResultWriter<TensorState, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn truncation(
         self,
-    ) -> std::result::Result<
-        TensorState<crate::domain::Real>,
-        Box<crate::OperationFailure<TensorState<crate::domain::Real>>>,
-    > {
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<TensorState>>> {
         crate::ResultWriter {
             source: &self.source,
             destination: crate::NewObject,
@@ -241,14 +217,11 @@ impl crate::ResultWriter<TensorState<crate::domain::Real>, crate::NewObject> {
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
-impl crate::ResultWriter<TensorState<crate::domain::Real>, crate::NewObject> {
+impl crate::ResultWriter<TensorState, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn nearest_integer(
         self,
-    ) -> std::result::Result<
-        TensorState<crate::domain::Real>,
-        Box<crate::OperationFailure<TensorState<crate::domain::Real>>>,
-    > {
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<TensorState>>> {
         crate::ResultWriter {
             source: &self.source,
             destination: crate::NewObject,
@@ -257,14 +230,11 @@ impl crate::ResultWriter<TensorState<crate::domain::Real>, crate::NewObject> {
         .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
     }
 }
-impl crate::ResultWriter<TensorState<crate::domain::Boolean>, crate::NewObject> {
+impl crate::ResultWriter<TensorState, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn logical_negation(
         self,
-    ) -> std::result::Result<
-        TensorState<crate::domain::Boolean>,
-        Box<crate::OperationFailure<TensorState<crate::domain::Boolean>>>,
-    > {
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<TensorState>>> {
         crate::ResultWriter {
             source: &self.source,
             destination: crate::NewObject,

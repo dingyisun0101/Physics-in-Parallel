@@ -4,6 +4,7 @@
 //! Deferred and tensor APIs are being implemented in qualified phases.
 #![doc = include_str!("../docs/NATIVE-PROOFS.md")]
 #![doc = include_str!("../docs/TUTORIAL.md")]
+#![doc = include_str!("../docs/HANDLE-INFERENCE.md")]
 
 mod destination;
 pub mod domain;

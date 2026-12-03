@@ -15,8 +15,13 @@ pub(crate) fn unary(
     output.storage = operation
         .storage()
         .resolve(&[input.storage], output.axes.len())?;
-    output.integer_bounds =
-        operation.integer_bounds_with_storage(&[input.integer_bounds], &[input.storage]);
+    output.integer_bounds = if super::resolve::representation_domain(output.representation)?
+        == crate::domain::DomainKind::Integer
+    {
+        operation.integer_bounds_with_storage(&[input.integer_bounds], &[input.storage])
+    } else {
+        None
+    };
     #[cfg(feature = "tensor")]
     if output.storage.is_packed() {
         crate::object::PackedLayout::new(output.storage, &output.axes)?;
@@ -60,10 +65,16 @@ pub(crate) fn binary(
         &[left_metadata.storage, right_metadata.storage],
         output.axes.len(),
     )?;
-    output.integer_bounds = operation.integer_bounds_with_storage(
-        &[left_metadata.integer_bounds, right_metadata.integer_bounds],
-        &[left_metadata.storage, right_metadata.storage],
-    );
+    output.integer_bounds = if super::resolve::representation_domain(output.representation)?
+        == crate::domain::DomainKind::Integer
+    {
+        operation.integer_bounds_with_storage(
+            &[left_metadata.integer_bounds, right_metadata.integer_bounds],
+            &[left_metadata.storage, right_metadata.storage],
+        )
+    } else {
+        None
+    };
     #[cfg(feature = "tensor")]
     if output.storage.is_packed() {
         crate::object::PackedLayout::new(output.storage, &output.axes)?;

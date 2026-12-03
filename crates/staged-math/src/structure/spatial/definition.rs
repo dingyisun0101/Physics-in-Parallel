@@ -2,9 +2,9 @@
 use super::{SpatialReal, kernel};
 use crate::{
     Error, ErrorKind, Result,
-    domain::{Axis, Index, Real},
+    domain::{Axis, Index},
     execution::{ExecutionContext, ObjectCollection, PreparedObjectCollection, object::Sealed},
-    object::ObjectDefinition,
+    object::InferredDefinition,
     preparation::{CapturedObject, ResidentObjects},
     scalar::Scalar,
     tensor::{Tensor, TensorObservation, Vector},
@@ -15,10 +15,10 @@ use std::sync::Arc;
 /// Cell candidates are not distance-filtered and do not implement a physical boundary law.
 #[derive(Clone)]
 pub struct SpatialIndex {
-    positions: Tensor<Real>,
-    minimum: Vector<Real>,
-    maximum: Vector<Real>,
-    cell_width: Scalar<Real>,
+    positions: Tensor,
+    minimum: Vector,
+    maximum: Vector,
+    cell_width: Scalar,
 }
 /// Resolved joint input binding; points and geometry remain unfilled.
 pub struct PreparedSpatialIndex {
@@ -36,10 +36,10 @@ pub struct SpatialIndexState {
 impl SpatialIndex {
     /// Declares points and finite rectangular bounds; no precision or cell memberships are chosen.
     pub fn new(
-        positions: &Tensor<Real>,
-        minimum: &Vector<Real>,
-        maximum: &Vector<Real>,
-        cell_width: &Scalar<Real>,
+        positions: &Tensor,
+        minimum: &Vector,
+        maximum: &Vector,
+        cell_width: &Scalar,
     ) -> Result<Self> {
         if positions.axes().len() != 2 || positions.axes()[1].is_empty() {
             return Err(Error::new(
@@ -55,7 +55,7 @@ impl SpatialIndex {
             CapturedObject::new(maximum.as_tensor().definition.clone()),
             CapturedObject::new(cell_width.definition.clone()),
         ];
-        let positions = Tensor::from_definition(ObjectDefinition::primitive(
+        let positions = Tensor::from_definition(InferredDefinition::primitive(
             positions.axes().to_vec().into(),
             inputs,
             crate::preparation::CompositeBinding,

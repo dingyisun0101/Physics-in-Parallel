@@ -136,7 +136,6 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
         algorithm::random::{
             seeded_bernoulli, seeded_normal, seeded_uniform, seeded_uniform_integer,
         },
-        domain::{Boolean, Integer, Real},
         execution::ExecutionContext,
         integer, real,
         tensor::{Axis, Tensor},
@@ -146,7 +145,7 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap();
     let identity = ResolvedRng::new(78123, RngMethod::ChaCha12);
-    let definition = Tensor::<Real>::from_initializer(
+    let definition = Tensor::from_initializer(
         [axis.clone()],
         seeded_uniform(identity)
             .minimum(real!(-2))
@@ -184,7 +183,7 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
         .initialize(&context)
         .unwrap();
     assert_eq!(double.representation_name(), "f64");
-    let normal = Tensor::<Real>::from_initializer(
+    let normal = Tensor::from_initializer(
         [axis.clone()],
         seeded_normal(identity)
             .mean(real!(2))
@@ -211,7 +210,7 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
             .unwrap(),
         expected
     );
-    let integers = Tensor::<Integer>::from_initializer(
+    let integers = Tensor::from_initializer(
         [axis.clone()],
         seeded_uniform_integer(identity)
             .minimum(integer!(0))
@@ -223,7 +222,7 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
     .initialize(&context)
     .unwrap();
     assert_eq!(integers.representation_name(), "u16");
-    let wide = Tensor::<Integer>::from_initializer(
+    let wide = Tensor::from_initializer(
         [axis.clone()],
         seeded_uniform_integer(identity)
             .minimum(integer!(0))
@@ -235,10 +234,12 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
     .initialize(&context)
     .unwrap();
     assert_eq!(wide.representation_name(), "u128");
-    let bools = Tensor::<Boolean>::from_initializer(
+    let bools = Tensor::from_initializer(
         [axis.clone()],
         seeded_bernoulli(identity).probability(real!(1)),
     )
+    .unwrap()
+    .with_domain::<staged_math::domain::Boolean>()
     .unwrap()
     .initialize(&context)
     .unwrap();
@@ -254,7 +255,7 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
     let empty = Axis::with_length(0)
         .and_then(|declared_axis| declared_axis.with_name("empty"))
         .unwrap();
-    let invalid = Tensor::<Real>::from_initializer(
+    let invalid = Tensor::from_initializer(
         [empty],
         seeded_uniform(identity).minimum(real!(2)).maximum(real!(1)),
     )

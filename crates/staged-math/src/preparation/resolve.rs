@@ -3,7 +3,7 @@ use super::instruction::{Instruction, InstructionKind};
 use crate::domain::Axis;
 pub(super) use crate::domain::DomainKind;
 /// Native representation facts belong to binding, independently of abstract domains.
-pub(super) fn representation_domain(name: &str) -> Result<DomainKind> {
+pub(crate) fn representation_domain(name: &str) -> Result<DomainKind> {
     match name {
         "i8" | "i16" | "i32" | "i64" | "i128" | "isize" | "u8" | "u16" | "u32" | "u64" | "u128"
         | "usize" => Ok(DomainKind::Integer),

@@ -2,12 +2,11 @@
 use super::{NeighborGraph, NeighborGraphState};
 use crate::{
     NewObject, Result, ResultWriter, WriteResultTo,
-    domain::{Boolean, FieldDomain, NumericDomain},
     tensor::{Tensor, TensorState},
 };
-impl<D: NumericDomain> ResultWriter<&NeighborGraph<D>, NewObject> {
+impl ResultWriter<&NeighborGraph, NewObject> {
     /// Copies edge-weight initialization into an independent definition with identical topology.
-    pub fn independent_copy(self) -> Result<NeighborGraph<D>> {
+    pub fn independent_copy(self) -> Result<NeighborGraph> {
         Ok(NeighborGraph {
             nodes: self.source.nodes.clone(),
             edges: self.source.edges.clone(),
@@ -17,20 +16,19 @@ impl<D: NumericDomain> ResultWriter<&NeighborGraph<D>, NewObject> {
         })
     }
 }
-impl<D: NumericDomain> ResultWriter<&NeighborGraphState<D>, NewObject> {
+impl ResultWriter<&NeighborGraphState, NewObject> {
     /// Copies fixed native weights and independently rebuilds the immutable graph cache.
-    pub fn independent_copy(self) -> Result<NeighborGraphState<D>> {
+    pub fn independent_copy(self) -> Result<NeighborGraphState> {
         let weights = self.source.weight_values()?;
         let metadata = self.source.instance.metadata();
         Ok(NeighborGraphState {
             nodes: self.source.nodes.clone(),
-            domain: std::marker::PhantomData,
             instance: super::kernel::compile(&weights, self.source.nodes.clone(), metadata.edges)?,
         })
     }
 }
 
-impl<D: NumericDomain, Destination> WriteResultTo<Destination> for NeighborGraph<D> {
+impl<Destination> WriteResultTo<Destination> for NeighborGraph {
     type Writer = ResultWriter<Self, Destination>;
     fn write_result_to(self, destination: Destination) -> Self::Writer {
         ResultWriter {
@@ -40,12 +38,12 @@ impl<D: NumericDomain, Destination> WriteResultTo<Destination> for NeighborGraph
     }
 }
 
-impl<D: NumericDomain> ResultWriter<NeighborGraph<D>, NewObject> {
+impl ResultWriter<NeighborGraph, NewObject> {
     /// Consumes the graph on success; errors return the unchanged graph owner.
     pub fn selected_neighborhood_summation(
         self,
-        values: &Tensor<Boolean>,
-    ) -> std::result::Result<Tensor<D>, Box<crate::OperationFailure<NeighborGraph<D>>>> {
+        values: &Tensor,
+    ) -> std::result::Result<Tensor, Box<crate::OperationFailure<NeighborGraph>>> {
         (&self.source)
             .write_result_to(NewObject)
             .selected_neighborhood_summation(values)
@@ -53,12 +51,12 @@ impl<D: NumericDomain> ResultWriter<NeighborGraph<D>, NewObject> {
     }
 }
 
-impl<D: NumericDomain> ResultWriter<NeighborGraph<D>, NewObject> {
+impl ResultWriter<NeighborGraph, NewObject> {
     /// Consumes the graph on success; errors return the unchanged graph owner.
     pub fn weighted_neighborhood_summation(
         self,
-        values: &Tensor<D>,
-    ) -> std::result::Result<Tensor<D>, Box<crate::OperationFailure<NeighborGraph<D>>>> {
+        values: &Tensor,
+    ) -> std::result::Result<Tensor, Box<crate::OperationFailure<NeighborGraph>>> {
         (&self.source)
             .write_result_to(NewObject)
             .weighted_neighborhood_summation(values)
@@ -66,12 +64,12 @@ impl<D: NumericDomain> ResultWriter<NeighborGraph<D>, NewObject> {
     }
 }
 
-impl<D: FieldDomain> ResultWriter<NeighborGraph<D>, NewObject> {
+impl ResultWriter<NeighborGraph, NewObject> {
     /// Consumes the graph on success; errors return the unchanged graph owner.
     pub fn degree_normalized_selected_neighborhood_summation(
         self,
-        values: &Tensor<Boolean>,
-    ) -> std::result::Result<Tensor<D>, Box<crate::OperationFailure<NeighborGraph<D>>>> {
+        values: &Tensor,
+    ) -> std::result::Result<Tensor, Box<crate::OperationFailure<NeighborGraph>>> {
         (&self.source)
             .write_result_to(NewObject)
             .degree_normalized_selected_neighborhood_summation(values)
@@ -79,7 +77,7 @@ impl<D: FieldDomain> ResultWriter<NeighborGraph<D>, NewObject> {
     }
 }
 
-impl<D: NumericDomain, Destination> WriteResultTo<Destination> for NeighborGraphState<D> {
+impl<Destination> WriteResultTo<Destination> for NeighborGraphState {
     type Writer = ResultWriter<Self, Destination>;
     fn write_result_to(self, destination: Destination) -> Self::Writer {
         ResultWriter {
@@ -89,13 +87,12 @@ impl<D: NumericDomain, Destination> WriteResultTo<Destination> for NeighborGraph
     }
 }
 
-impl<D: NumericDomain> ResultWriter<NeighborGraphState<D>, NewObject> {
+impl ResultWriter<NeighborGraphState, NewObject> {
     /// Consumes the graph on success; errors return the unchanged graph owner.
     pub fn selected_neighborhood_summation(
         self,
-        values: &TensorState<Boolean>,
-    ) -> std::result::Result<TensorState<D>, Box<crate::OperationFailure<NeighborGraphState<D>>>>
-    {
+        values: &TensorState,
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<NeighborGraphState>>> {
         (&self.source)
             .write_result_to(NewObject)
             .selected_neighborhood_summation(values)
@@ -103,13 +100,12 @@ impl<D: NumericDomain> ResultWriter<NeighborGraphState<D>, NewObject> {
     }
 }
 
-impl<D: NumericDomain> ResultWriter<NeighborGraphState<D>, NewObject> {
+impl ResultWriter<NeighborGraphState, NewObject> {
     /// Consumes the graph on success; errors return the unchanged graph owner.
     pub fn weighted_neighborhood_summation(
         self,
-        values: &TensorState<D>,
-    ) -> std::result::Result<TensorState<D>, Box<crate::OperationFailure<NeighborGraphState<D>>>>
-    {
+        values: &TensorState,
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<NeighborGraphState>>> {
         (&self.source)
             .write_result_to(NewObject)
             .weighted_neighborhood_summation(values)
@@ -117,13 +113,12 @@ impl<D: NumericDomain> ResultWriter<NeighborGraphState<D>, NewObject> {
     }
 }
 
-impl<D: FieldDomain> ResultWriter<NeighborGraphState<D>, NewObject> {
+impl ResultWriter<NeighborGraphState, NewObject> {
     /// Consumes the graph on success; errors return the unchanged graph owner.
     pub fn degree_normalized_selected_neighborhood_summation(
         self,
-        values: &TensorState<Boolean>,
-    ) -> std::result::Result<TensorState<D>, Box<crate::OperationFailure<NeighborGraphState<D>>>>
-    {
+        values: &TensorState,
+    ) -> std::result::Result<TensorState, Box<crate::OperationFailure<NeighborGraphState>>> {
         (&self.source)
             .write_result_to(NewObject)
             .degree_normalized_selected_neighborhood_summation(values)

@@ -2,7 +2,6 @@
 use super::{NativeSpatialIndex, SpatialIndexError, SpatialReal};
 use crate::{
     Error, ErrorKind, Result,
-    domain::Real,
     domain::{Axis, Index},
     preparation::{
         KernelElement, ResidentObjects, execution_error, kernel_failure as failure,
@@ -243,7 +242,7 @@ pub(super) fn observe_positions(
     slot: usize,
 ) -> Result<TensorObservation> {
     Ok(
-        <Tensor<Real> as crate::execution::object::Sealed>::from_observation(
+        <Tensor as crate::execution::object::Sealed>::from_observation(
             crate::preparation::observe_root(source, slot)?,
         ),
     )

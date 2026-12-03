@@ -29,11 +29,8 @@ impl<R: Representation, F> GeneratedNative<R, F>
 where
     F: Fn(&[crate::domain::Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static,
 {
-    pub(crate) fn definition(
-        self,
-        axes: &[Axis],
-    ) -> Result<crate::object::ObjectDefinition<R::Domain>> {
-        crate::object::ObjectDefinition::primitive(
+    pub(crate) fn definition(self, axes: &[Axis]) -> Result<crate::object::InferredDefinition> {
+        crate::object::InferredDefinition::primitive(
             axes.to_vec().into(),
             Vec::new(),
             crate::preparation::GeneratedNative {
@@ -44,12 +41,11 @@ where
         .with_representation::<R>()
     }
 }
-impl<R: Representation, F> super::InitializerRecipe<crate::scalar::Scalar<R::Domain>>
-    for GeneratedNative<R, F>
+impl<R: Representation, F> super::InitializerRecipe<crate::scalar::Scalar> for GeneratedNative<R, F>
 where
     F: Fn(&[crate::domain::Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static,
 {
-    fn define(self, axes: &[Axis]) -> Result<crate::scalar::Scalar<R::Domain>> {
+    fn define(self, axes: &[Axis]) -> Result<crate::scalar::Scalar> {
         if !axes.is_empty() {
             return Err(crate::Error::new(
                 crate::ErrorKind::Indices,

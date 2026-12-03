@@ -1,17 +1,13 @@
 //! A dependency guard preserves the computed result's exact bits after a rank-checking solve.
 use crate::{
     Error, ErrorKind, Result,
-    domain::FieldDomain,
-    object::{BindingRelation, ObjectDefinition, PreparedPrimitive, Primitive, StorageRule},
+    object::{BindingRelation, InferredDefinition, PreparedPrimitive, Primitive, StorageRule},
     preparation::{CapturedObject, KernelElement, value::ObjectMetadata},
     scalar::ComplexValue,
     tensor::{Tensor, Vector},
 };
-pub(super) fn after_validation<D: FieldDomain>(
-    result: Vector<D>,
-    validation: Vector<D>,
-) -> Result<Vector<D>> {
-    let tensor = Tensor::<D>::from_definition(ObjectDefinition::primitive(
+pub(super) fn after_validation(result: Vector, validation: Vector) -> Result<Vector> {
+    let tensor = Tensor::from_definition(InferredDefinition::primitive(
         result.axes().to_vec().into(),
         vec![
             CapturedObject::new(result.as_tensor().definition.clone()),

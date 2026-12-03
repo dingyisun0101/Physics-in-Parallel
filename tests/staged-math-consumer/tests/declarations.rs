@@ -2,7 +2,7 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     Result,
-    domain::{Axis, Real},
+    domain::Axis,
     execution::ExecutionContext,
     initialization::{self, InitializerRecipe},
     input, real,
@@ -12,7 +12,7 @@ use staged_math::{
 #[test]
 fn late_initialization_preserves_definition_and_creates_independent_runs() {
     let context = ExecutionContext::cpu().unwrap();
-    let positions = Vector::<Real>::on_axis(Axis::with_length(3).unwrap())
+    let positions = Vector::on_axis(Axis::with_length(3).unwrap())
         .declare()
         .unwrap();
     assert!(positions.prepare(&context).is_err());
@@ -37,14 +37,14 @@ fn late_initialization_preserves_definition_and_creates_independent_runs() {
 
 #[test]
 fn input_cycles_and_initializer_overrides_error_before_numerical_allocation() {
-    struct SelfSource(Vector<Real>);
-    impl InitializerRecipe<Vector<Real>> for SelfSource {
-        fn define(self, _: &[Axis]) -> Result<Vector<Real>> {
+    struct SelfSource(Vector);
+    impl InitializerRecipe<Vector> for SelfSource {
+        fn define(self, _: &[Axis]) -> Result<Vector> {
             Ok(self.0)
         }
     }
     let context = ExecutionContext::cpu().unwrap();
-    let positions = Vector::<Real>::on_axis(Axis::with_length(2).unwrap())
+    let positions = Vector::on_axis(Axis::with_length(2).unwrap())
         .declare()
         .unwrap();
     let error = positions
@@ -67,7 +67,7 @@ fn input_cycles_and_initializer_overrides_error_before_numerical_allocation() {
 #[test]
 fn native_sources_do_not_silently_change_declared_precision() {
     let context = ExecutionContext::cpu().unwrap();
-    let positions = Vector::<Real>::on_axis(Axis::with_length(2).unwrap())
+    let positions = Vector::on_axis(Axis::with_length(2).unwrap())
         .declare()
         .unwrap()
         .with_representation::<f32>()
@@ -114,7 +114,7 @@ fn fields_use_the_same_late_source_and_trailing_component_signature() {
     use staged_math::{formulation::Field, structure::CartesianLattice};
     let context = ExecutionContext::cpu().unwrap();
     let lattice = CartesianLattice::periodic([Axis::with_length(2).unwrap()]).unwrap();
-    let velocity = Field::<Real>::on_lattice(lattice)
+    let velocity = Field::on_lattice(lattice)
         .with_component_axes([Axis::with_length(3).unwrap()])
         .declare()
         .unwrap();

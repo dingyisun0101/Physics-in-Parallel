@@ -2,7 +2,6 @@
 use super::{Field, FieldState};
 use crate::{
     NewObject, OperationFailure, Result, ResultWriter, ThisObject, WriteResultTo,
-    domain::{Domain, FieldDomain, NumericDomain, OrderedNumericDomain},
     scalar::{Scalar, ScalarState},
     structure::CartesianLattice,
     tensor::TensorUpdate,
@@ -21,7 +20,7 @@ fn compatible_lattices(left: &CartesianLattice, right: &CartesianLattice) -> Res
 
 macro_rules! field_ownership {
     ($object:ident) => {
-        impl<D: Domain, Destination> WriteResultTo<Destination> for $object<D> {
+        impl<Destination> WriteResultTo<Destination> for $object {
             type Writer = ResultWriter<Self, Destination>;
             fn write_result_to(self, destination: Destination) -> Self::Writer {
                 ResultWriter {
@@ -37,29 +36,29 @@ field_ownership!(FieldState);
 
 macro_rules! unary_operations {
     ($object:ident, $mutation:ty; $($method:ident: $bound:ident),* $(,)?) => {$ (
-        impl<D: $bound> ResultWriter<&$object<D>, NewObject> {
+        impl ResultWriter<&$object, NewObject> {
             #[doc = concat!("Applies ", stringify!($method), " pointwise and preserves the lattice.")]
-            pub fn $method(self) -> Result<$object<D>> {
+            pub fn $method(self) -> Result<$object> {
                 Ok($object {
                     topology: self.source.topology.clone(),
                     values: (&self.source.values).write_result_to(NewObject).$method()?,
                 })
             }
         }
-        impl<D: $bound> ResultWriter<$object<D>, NewObject> {
+        impl ResultWriter<$object, NewObject> {
             #[doc = concat!("Consumes the field for ", stringify!($method), "; failure returns the unchanged source.")]
-            pub fn $method(self) -> std::result::Result<$object<D>, Box<OperationFailure<$object<D>>>> {
+            pub fn $method(self) -> std::result::Result<$object, Box<OperationFailure<$object>>> {
                 (&self.source).write_result_to(NewObject).$method()
                     .map_err(|error| Box::new(OperationFailure::new(error, self.source)))
             }
         }
-        impl<D: $bound> ResultWriter<&mut $object<D>, ThisObject> {
+        impl ResultWriter<&mut $object, ThisObject> {
             #[doc = concat!("Applies ", stringify!($method), " to the existing field without rebinding it.")]
             pub fn $method(self) -> Result<$mutation> {
                 (&mut self.source.values).write_result_to(ThisObject).$method()
             }
         }
-        impl<D: $bound> ResultWriter<&$object<D>, &mut $object<D>> {
+        impl ResultWriter<&$object, &mut $object> {
             #[doc = concat!("Writes pointwise ", stringify!($method), " into a field with the same lattice.")]
             pub fn $method(self) -> Result<$mutation> {
                 compatible_lattices(&self.source.topology, &self.destination.topology)?;
@@ -68,7 +67,7 @@ macro_rules! unary_operations {
         }
     )*};
 }
-unary_operations!(Field, TensorUpdate<D>;
+unary_operations!(Field, TensorUpdate;
     negation: NumericDomain, conjugation: NumericDomain,
     absolute_value: OrderedNumericDomain, squared_magnitude: OrderedNumericDomain,
     square_root: FieldDomain,
@@ -81,9 +80,9 @@ unary_operations!(FieldState, ();
 
 macro_rules! binary_operations {
     ($object:ident, $mutation:ty; $($method:ident => $tensor_method:ident: $bound:ident),* $(,)?) => {$ (
-        impl<D: $bound> ResultWriter<&$object<D>, NewObject> {
+        impl ResultWriter<&$object, NewObject> {
             #[doc = concat!("Computes pointwise ", stringify!($method), " on fields with the same lattice.")]
-            pub fn $method(self, right: &$object<D>) -> Result<$object<D>> {
+            pub fn $method(self, right: &$object) -> Result<$object> {
                 compatible_lattices(&self.source.topology, &right.topology)?;
                 Ok($object {
                     topology: self.source.topology.clone(),
@@ -91,23 +90,23 @@ macro_rules! binary_operations {
                 })
             }
         }
-        impl<D: $bound> ResultWriter<$object<D>, NewObject> {
+        impl ResultWriter<$object, NewObject> {
             #[doc = concat!("Consumes the field for ", stringify!($method), "; failure returns the unchanged source.")]
-            pub fn $method(self, right: &$object<D>) -> std::result::Result<$object<D>, Box<OperationFailure<$object<D>>>> {
+            pub fn $method(self, right: &$object) -> std::result::Result<$object, Box<OperationFailure<$object>>> {
                 (&self.source).write_result_to(NewObject).$method(right)
                     .map_err(|error| Box::new(OperationFailure::new(error, self.source)))
             }
         }
-        impl<D: $bound> ResultWriter<&mut $object<D>, ThisObject> {
+        impl ResultWriter<&mut $object, ThisObject> {
             #[doc = concat!("Applies pointwise ", stringify!($method), " to this field with unchanged lattice and binding.")]
-            pub fn $method(self, right: &$object<D>) -> Result<$mutation> {
+            pub fn $method(self, right: &$object) -> Result<$mutation> {
                 compatible_lattices(&self.source.topology, &right.topology)?;
                 (&mut self.source.values).write_result_to(ThisObject).$tensor_method(&right.values)
             }
         }
-        impl<D: $bound> ResultWriter<&$object<D>, &mut $object<D>> {
+        impl ResultWriter<&$object, &mut $object> {
             #[doc = concat!("Writes pointwise ", stringify!($method), " into a compatible existing field.")]
-            pub fn $method(self, right: &$object<D>) -> Result<$mutation> {
+            pub fn $method(self, right: &$object) -> Result<$mutation> {
                 compatible_lattices(&self.source.topology, &right.topology)?;
                 compatible_lattices(&self.source.topology, &self.destination.topology)?;
                 (&self.source.values).write_result_to(&mut self.destination.values).$tensor_method(&right.values)
@@ -115,7 +114,7 @@ macro_rules! binary_operations {
         }
     )*};
 }
-binary_operations!(Field, TensorUpdate<D>;
+binary_operations!(Field, TensorUpdate;
     field_addition => tensor_addition: NumericDomain,
     field_subtraction => tensor_subtraction: NumericDomain,
     hadamard_product => hadamard_product: NumericDomain,
@@ -130,38 +129,38 @@ binary_operations!(FieldState, ();
 
 macro_rules! scalar_operations {
     ($object:ident, $scalar:ident, $mutation:ty; $($method:ident: $bound:ident),* $(,)?) => {$ (
-        impl<D: $bound> ResultWriter<&$object<D>, NewObject> {
+        impl ResultWriter<&$object, NewObject> {
             #[doc = concat!("Applies ", stringify!($method), " to every value while preserving the lattice.")]
-            pub fn $method(self, scalar: &$scalar<D>) -> Result<$object<D>> {
+            pub fn $method(self, scalar: &$scalar) -> Result<$object> {
                 Ok($object {
                     topology: self.source.topology.clone(),
                     values: (&self.source.values).write_result_to(NewObject).$method(scalar)?,
                 })
             }
         }
-        impl<D: $bound> ResultWriter<$object<D>, NewObject> {
+        impl ResultWriter<$object, NewObject> {
             #[doc = concat!("Consumes the field for ", stringify!($method), "; failure returns the unchanged source.")]
-            pub fn $method(self, scalar: &$scalar<D>) -> std::result::Result<$object<D>, Box<OperationFailure<$object<D>>>> {
+            pub fn $method(self, scalar: &$scalar) -> std::result::Result<$object, Box<OperationFailure<$object>>> {
                 (&self.source).write_result_to(NewObject).$method(scalar)
                     .map_err(|error| Box::new(OperationFailure::new(error, self.source)))
             }
         }
-        impl<D: $bound> ResultWriter<&mut $object<D>, ThisObject> {
+        impl ResultWriter<&mut $object, ThisObject> {
             #[doc = concat!("Applies ", stringify!($method), " to this field without changing its binding.")]
-            pub fn $method(self, scalar: &$scalar<D>) -> Result<$mutation> {
+            pub fn $method(self, scalar: &$scalar) -> Result<$mutation> {
                 (&mut self.source.values).write_result_to(ThisObject).$method(scalar)
             }
         }
-        impl<D: $bound> ResultWriter<&$object<D>, &mut $object<D>> {
+        impl ResultWriter<&$object, &mut $object> {
             #[doc = concat!("Writes ", stringify!($method), " into a field with the same lattice.")]
-            pub fn $method(self, scalar: &$scalar<D>) -> Result<$mutation> {
+            pub fn $method(self, scalar: &$scalar) -> Result<$mutation> {
                 compatible_lattices(&self.source.topology, &self.destination.topology)?;
                 (&self.source.values).write_result_to(&mut self.destination.values).$method(scalar)
             }
         }
     )*};
 }
-scalar_operations!(Field, Scalar, TensorUpdate<D>;
+scalar_operations!(Field, Scalar, TensorUpdate;
     scalar_addition: NumericDomain, scalar_multiplication: NumericDomain, scalar_division: FieldDomain,
 );
 scalar_operations!(FieldState, ScalarState, ();

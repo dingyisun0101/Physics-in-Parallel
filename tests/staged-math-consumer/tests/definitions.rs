@@ -1,8 +1,6 @@
 #![cfg(feature = "tensor")]
 use staged_math::{
-    ErrorKind, NewObject, ThisObject, WriteResultTo,
-    domain::Real,
-    initialization, real,
+    ErrorKind, NewObject, ThisObject, WriteResultTo, initialization, real,
     tensor::{Axis, IndexSet, Selection, Tensor},
 };
 
@@ -14,8 +12,7 @@ fn logical_labels_are_preserved_and_index_sets_must_match() {
     let components = Axis::with_labels(["x", "y", "z"])
         .and_then(|declared_axis| declared_axis.with_name("component"))
         .unwrap();
-    let field =
-        Tensor::<Real>::from_initializer([sites, components], initialization::zeros()).unwrap();
+    let field = Tensor::from_initializer([sites, components], initialization::zeros()).unwrap();
     let selected = field
         .view(
             Selection::new()
@@ -33,7 +30,7 @@ fn logical_labels_are_preserved_and_index_sets_must_match() {
             length: 3
         }
     );
-    let rebased = Tensor::<Real>::from_initializer(
+    let rebased = Tensor::from_initializer(
         [Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
@@ -81,9 +78,8 @@ fn construction_does_not_fill_values_and_update_outlives_construction_borrow() {
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap();
     let mut target =
-        Tensor::<Real>::from_initializer([axis.clone()], initialization::constant(literal))
-            .unwrap();
-    let increment = Tensor::<Real>::from_initializer([axis], initialization::ones()).unwrap();
+        Tensor::from_initializer([axis.clone()], initialization::constant(literal)).unwrap();
+    let increment = Tensor::from_initializer([axis], initialization::ones()).unwrap();
     let update = {
         let mut selected = target.view_mut(Selection::new()).unwrap();
         (&mut selected)

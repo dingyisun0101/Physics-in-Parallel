@@ -2,7 +2,6 @@
 use physics_in_parallel::advanced::DiagonalMatrix as PipDiagonal;
 use serde_json::{Value, json};
 use staged_math::{
-    domain::Real,
     execution::ExecutionContext,
     initialization,
     tensor::{Axis, Index, Storage, Tensor},
@@ -29,7 +28,7 @@ macro_rules! profile { ($r:ty,$entries:expr,$fixture:expr,$ledger:ident,$profile
     let entries=$entries;
     let context=ExecutionContext::cpu().unwrap();
     let start=Instant::now();
-    let definition=Tensor::<Real>::from_initializer([Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("row")).unwrap(),Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("column")).unwrap()],initialization::zeros()).unwrap().with_storage(Storage::Diagonal).unwrap().with_representation::<$r>().unwrap();
+    let definition=Tensor::from_initializer([Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("row")).unwrap(),Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("column")).unwrap()],initialization::zeros()).unwrap().with_storage(Storage::Diagonal).unwrap().with_representation::<$r>().unwrap();
     let construction=start.elapsed().as_nanos();
     let start=Instant::now();let prepared=definition.prepare(&context).unwrap();let preparation=start.elapsed().as_nanos();
     assert_eq!(context.resident_bytes(),0);
@@ -39,7 +38,7 @@ macro_rules! profile { ($r:ty,$entries:expr,$fixture:expr,$ledger:ident,$profile
     let expected=match $fixture { "positive_zero"=>0 as $r,"one"=>1 as $r,_=>panic!("unregistered fixture") };
     let ready=if $fixture=="one" {
         drop(ready);
-        Tensor::<Real>::from_initializer(definition.axes().to_vec(),initialization::identity_matrix()).unwrap().with_storage(Storage::Diagonal).unwrap().with_representation::<$r>().unwrap().initialize(&context).unwrap()
+        Tensor::from_initializer(definition.axes().to_vec(),initialization::identity_matrix()).unwrap().with_storage(Storage::Diagonal).unwrap().with_representation::<$r>().unwrap().initialize(&context).unwrap()
     } else {ready};
     let native=vec![expected;entries];
     let mut pip=PipDiagonal::<$r>::empty(entries,entries);

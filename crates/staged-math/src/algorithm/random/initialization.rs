@@ -2,9 +2,9 @@
 use super::{IndexedRng, RandomReal};
 use crate::{
     Error, ErrorKind, Result,
-    domain::{Axis, Domain, Integer, Real},
+    domain::Axis,
     initialization::InitializerRecipe,
-    object::{BindingRelation, ObjectDefinition, PreparedPrimitive, Primitive},
+    object::{BindingRelation, InferredDefinition, PreparedPrimitive, Primitive},
     preparation::{
         CapturedObject, KernelElement as Element, kernel_failure as failure, value::ObjectMetadata,
     },
@@ -72,9 +72,9 @@ impl RandomCoordinates {
 pub struct IndexedUniform {
     random: IndexedRng,
     coordinates: RandomCoordinates,
-    minimum: Option<Scalar<Real>>,
-    maximum: Option<Scalar<Real>>,
-    counter: Option<Scalar<Integer>>,
+    minimum: Option<Scalar>,
+    maximum: Option<Scalar>,
+    counter: Option<Scalar>,
 }
 impl IndexedUniform {
     /// Describes uniform values without parsing endpoints or filling a buffer.
@@ -88,12 +88,12 @@ impl IndexedUniform {
         }
     }
     /// Supplies the deferred lower endpoint of the uniform interval.
-    pub fn minimum(mut self, minimum: Scalar<Real>) -> Self {
+    pub fn minimum(mut self, minimum: Scalar) -> Self {
         self.minimum = Some(minimum);
         self
     }
     /// Supplies the deferred upper endpoint; floating rounding follows the documented affine formula.
-    pub fn maximum(mut self, maximum: Scalar<Real>) -> Self {
+    pub fn maximum(mut self, maximum: Scalar) -> Self {
         self.maximum = Some(maximum);
         self
     }
@@ -103,9 +103,9 @@ impl IndexedUniform {
 pub struct IndexedNormal {
     random: IndexedRng,
     coordinates: RandomCoordinates,
-    mean: Option<Scalar<Real>>,
-    standard_deviation: Option<Scalar<Real>>,
-    counter: Option<Scalar<Integer>>,
+    mean: Option<Scalar>,
+    standard_deviation: Option<Scalar>,
+    counter: Option<Scalar>,
 }
 impl IndexedNormal {
     /// Describes independent normal values; finite/domain checks occur at manifestation.
@@ -119,12 +119,12 @@ impl IndexedNormal {
         }
     }
     /// Supplies the deferred expectation of the normal distribution.
-    pub fn mean(mut self, mean: Scalar<Real>) -> Self {
+    pub fn mean(mut self, mean: Scalar) -> Self {
         self.mean = Some(mean);
         self
     }
     /// Supplies the deferred standard deviation, checked at the manifested precision.
-    pub fn standard_deviation(mut self, standard_deviation: Scalar<Real>) -> Self {
+    pub fn standard_deviation(mut self, standard_deviation: Scalar) -> Self {
         self.standard_deviation = Some(standard_deviation);
         self
     }
@@ -134,8 +134,8 @@ impl IndexedNormal {
 pub struct IndexedBernoulli {
     random: IndexedRng,
     coordinates: RandomCoordinates,
-    probability: Option<Scalar<Real>>,
-    counter: Option<Scalar<Integer>>,
+    probability: Option<Scalar>,
+    counter: Option<Scalar>,
 }
 impl IndexedBernoulli {
     /// Describes zero/one outcomes without silently choosing probability precision.
@@ -148,7 +148,7 @@ impl IndexedBernoulli {
         }
     }
     /// Supplies a deferred Real success probability independently of the outcome domain.
-    pub fn probability(mut self, probability: Scalar<Real>) -> Self {
+    pub fn probability(mut self, probability: Scalar) -> Self {
         self.probability = Some(probability);
         self
     }
@@ -157,7 +157,7 @@ macro_rules! counter {($($recipe:ident),*)=>{$(impl $recipe {
     /// Uses an authoritative Integer state as the iteration coordinate at each execution.
     /// Include the counter in the retained collection and update it explicitly; checkpoint
     /// restoration then resumes the stream without hidden host state.
-    pub fn with_iteration_counter(mut self,counter:&Scalar<Integer>)->Self {self.counter=Some(counter.clone());self}
+    pub fn with_iteration_counter(mut self,counter:&Scalar)->Self {self.counter=Some(counter.clone());self}
 })*};}
 counter!(IndexedUniform, IndexedNormal, IndexedBernoulli);
 #[derive(Clone, Copy, Debug)]
@@ -280,14 +280,14 @@ impl Primitive for RandomPrimitive {
         ))
     }
 }
-fn definition<D: Domain>(
+fn definition(
     axes: &[Axis],
     random: IndexedRng,
     coordinates: RandomCoordinates,
     distribution: Distribution,
-    parameters: Vec<Scalar<Real>>,
-    counter: Option<Scalar<Integer>>,
-) -> Result<Tensor<D>> {
+    parameters: Vec<Scalar>,
+    counter: Option<Scalar>,
+) -> Result<Tensor> {
     coordinates.validate(crate::domain::validate_axes(axes)?)?;
     let has_counter = counter.is_some();
     let mut inputs = parameters
@@ -297,7 +297,7 @@ fn definition<D: Domain>(
     if let Some(counter) = counter {
         inputs.push(CapturedObject::new(counter.definition));
     }
-    Ok(Tensor::from_definition(ObjectDefinition::primitive(
+    Ok(Tensor::from_definition(InferredDefinition::primitive(
         Arc::from(axes),
         inputs,
         RandomPrimitive {
@@ -317,17 +317,17 @@ fn required_parameter<T>(value: Option<T>, name: &str) -> Result<T> {
     })
 }
 macro_rules! recipe {($name:ident,$kind:ident,[$($field:ident),*],$domain:ident,$bound:path)=>{
-    impl<$domain:$bound> InitializerRecipe<Tensor<$domain>> for $name {
-        fn define(self,axes:&[Axis])->Result<Tensor<$domain>> {definition(axes,self.random,self.coordinates,Distribution::$kind,vec![$(required_parameter(self.$field,stringify!($field))?),*],self.counter)}
+    impl InitializerRecipe<Tensor> for $name {
+        fn define(self,axes:&[Axis])->Result<Tensor> {definition(axes,self.random,self.coordinates,Distribution::$kind,vec![$(required_parameter(self.$field,stringify!($field))?),*],self.counter)}
     }
-    impl<$domain:$bound> InitializerRecipe<Scalar<$domain>> for $name {
-        fn define(self,axes:&[Axis])->Result<Scalar<$domain>> {let tensor:Tensor<$domain>=InitializerRecipe::define(self,axes)?;Ok(Scalar::from_definition(tensor.definition))}
+    impl InitializerRecipe<Scalar> for $name {
+        fn define(self,axes:&[Axis])->Result<Scalar> {let tensor:Tensor=InitializerRecipe::define(self,axes)?;Ok(Scalar::from_definition(tensor.definition))}
     }
 };}
 // Uniform/normal recipes require Real, not every mathematical domain.
 macro_rules! real_recipe {($name:ident,$kind:ident,[$($field:ident),*])=>{
-    impl InitializerRecipe<Tensor<Real>> for $name {fn define(self,axes:&[Axis])->Result<Tensor<Real>> {definition(axes,self.random,self.coordinates,Distribution::$kind,vec![$(required_parameter(self.$field,stringify!($field))?),*],self.counter)}}
-    impl InitializerRecipe<Scalar<Real>> for $name {fn define(self,axes:&[Axis])->Result<Scalar<Real>> {let tensor:Tensor<Real>=InitializerRecipe::define(self,axes)?;Ok(Scalar::from_definition(tensor.definition))}}
+    impl InitializerRecipe<Tensor> for $name {fn define(self,axes:&[Axis])->Result<Tensor> {definition(axes,self.random,self.coordinates,Distribution::$kind,vec![$(required_parameter(self.$field,stringify!($field))?),*],self.counter)}}
+    impl InitializerRecipe<Scalar> for $name {fn define(self,axes:&[Axis])->Result<Scalar> {let tensor:Tensor=InitializerRecipe::define(self,axes)?;Ok(Scalar::from_definition(tensor.definition))}}
 };}
 real_recipe!(IndexedUniform, Uniform, [minimum, maximum]);
 real_recipe!(IndexedNormal, Normal, [mean, standard_deviation]);

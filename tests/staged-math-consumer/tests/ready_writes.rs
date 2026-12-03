@@ -1,7 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind,
-    domain::{Integer, Real},
     execution::{CpuResources, ExecutionContext},
     input, real,
     scalar::IntegerBounds,
@@ -11,7 +10,7 @@ use staged_math::{
 #[test]
 fn object_conversions_preserve_full_width_values_and_failed_consuming_ownership() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::<Integer>::from_initializer(
+    let source = Tensor::from_initializer(
         [Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
@@ -34,7 +33,7 @@ fn object_conversions_preserve_full_width_values_and_failed_consuming_ownership(
         source.try_clone_exact_as::<f64>().err().unwrap().kind(),
         ErrorKind::Inexact
     );
-    let original = Tensor::<Real>::from_initializer(
+    let original = Tensor::from_initializer(
         [Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
@@ -70,7 +69,7 @@ fn object_conversions_preserve_full_width_values_and_failed_consuming_ownership(
 #[test]
 fn selected_writes_preserve_unselected_values_labels_and_independent_snapshots() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::<Integer>::from_initializer(
+    let source = Tensor::from_initializer(
         [
             Axis::with_integer_indices(-1..=0)
                 .and_then(|declared_axis| declared_axis.with_name("site"))
@@ -145,7 +144,7 @@ fn nonfinite_and_resource_failures_do_not_publish_partial_host_writes() {
         .cpu_resources(CpuResources::process().unwrap().with_memory_limit(16))
         .build()
         .unwrap();
-    let source = Tensor::<Real>::from_initializer(
+    let source = Tensor::from_initializer(
         [Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
@@ -203,7 +202,7 @@ fn scalar_writes_retain_the_first_binding() {
 fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
     use staged_math::{NewObject, ThisObject, WriteResultTo};
     let context = ExecutionContext::cpu().unwrap();
-    let definition = Tensor::<Real>::from_initializer(
+    let definition = Tensor::from_initializer(
         [Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
@@ -284,7 +283,7 @@ fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
 fn consuming_operations_preserve_an_owner_on_failure_and_move_on_success() {
     use staged_math::{NewObject, WriteResultTo, scalar::ScalarValue};
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::<Integer>::from_initializer(
+    let source = Tensor::from_initializer(
         [Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
@@ -293,7 +292,7 @@ fn consuming_operations_preserve_an_owner_on_failure_and_move_on_success() {
     .unwrap()
     .initialize(&context)
     .unwrap();
-    let increments = Tensor::<Integer>::from_initializer(
+    let increments = Tensor::from_initializer(
         [Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
@@ -337,7 +336,7 @@ fn shared_ready_operands_allow_reversed_concurrent_reads() {
     use staged_math::{NewObject, WriteResultTo};
     use std::sync::Barrier;
     let context = ExecutionContext::cpu().unwrap();
-    let definition = Tensor::<Real>::from_initializer(
+    let definition = Tensor::from_initializer(
         [Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],

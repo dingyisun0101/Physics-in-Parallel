@@ -1,7 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, NewObject, Result, WriteResultTo,
-    domain::Real,
     execution::ExecutionContext,
     initialization::{self, InitializerRecipe},
     real,
@@ -10,11 +9,11 @@ use staged_math::{
 };
 
 struct ShiftedProfile {
-    base: Scalar<Real>,
-    shift: Scalar<Real>,
+    base: Scalar,
+    shift: Scalar,
 }
-impl InitializerRecipe<Tensor<Real>> for &ShiftedProfile {
-    fn define(self, axes: &[Axis]) -> Result<Tensor<Real>> {
+impl InitializerRecipe<Tensor> for &ShiftedProfile {
+    fn define(self, axes: &[Axis]) -> Result<Tensor> {
         let base =
             Tensor::from_initializer(axes.to_vec(), initialization::constant(self.base.clone()))?;
         (&base)
@@ -22,8 +21,8 @@ impl InitializerRecipe<Tensor<Real>> for &ShiftedProfile {
             .scalar_addition(&self.shift)
     }
 }
-impl InitializerRecipe<Scalar<Real>> for &ShiftedProfile {
-    fn define(self, axes: &[Axis]) -> Result<Scalar<Real>> {
+impl InitializerRecipe<Scalar> for &ShiftedProfile {
+    fn define(self, axes: &[Axis]) -> Result<Scalar> {
         assert!(axes.is_empty());
         (&self.base)
             .write_result_to(NewObject)
@@ -37,7 +36,7 @@ fn custom_recipes_compose_definitions_and_bind_precision_only_at_preparation() {
         base: real!(1.25),
         shift: real!(0.5),
     };
-    let values = Matrix::<Real>::from_initializer(
+    let values = Matrix::from_initializer(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
@@ -49,7 +48,7 @@ fn custom_recipes_compose_definitions_and_bind_precision_only_at_preparation() {
     .unwrap()
     .with_representation::<f64>()
     .unwrap();
-    let scalar = Scalar::<Real>::from_initializer(&profile).unwrap();
+    let scalar = Scalar::from_initializer(&profile).unwrap();
     assert_eq!(environment.resident_bytes(), 0);
     let prepared = values.prepare(&environment).unwrap();
     assert_eq!(environment.resident_bytes(), 0);
@@ -79,8 +78,8 @@ fn custom_recipes_compose_definitions_and_bind_precision_only_at_preparation() {
 #[test]
 fn initializer_contract_checks_the_exact_requested_signature() {
     struct WrongAxes;
-    impl InitializerRecipe<Tensor<Real>> for WrongAxes {
-        fn define(self, _: &[Axis]) -> Result<Tensor<Real>> {
+    impl InitializerRecipe<Tensor> for WrongAxes {
+        fn define(self, _: &[Axis]) -> Result<Tensor> {
             Tensor::from_initializer(
                 [Axis::with_length(2)
                     .and_then(|declared_axis| declared_axis.with_name("wrong_name"))?],
@@ -89,7 +88,7 @@ fn initializer_contract_checks_the_exact_requested_signature() {
         }
     }
     assert_eq!(
-        Tensor::<Real>::from_initializer(
+        Tensor::from_initializer(
             [Axis::with_length(2)
                 .and_then(|declared_axis| declared_axis.with_name("component"))
                 .unwrap()],
@@ -109,7 +108,7 @@ fn identity_initialization_preserves_logical_labels_and_source_width() {
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
     let column = row.with_name("column").unwrap();
-    let identity = Matrix::<Real>::from_initializer(row, column, initialization::identity_matrix())
+    let identity = Matrix::from_initializer(row, column, initialization::identity_matrix())
         .unwrap()
         .with_representation::<f64>()
         .unwrap();
@@ -123,7 +122,7 @@ fn identity_initialization_preserves_logical_labels_and_source_width() {
             .unwrap(),
         &[1., 0., 0., 0., 1., 0., 0., 0., 1.]
     );
-    let wrong = Matrix::<Real>::from_initializer(
+    let wrong = Matrix::from_initializer(
         Axis::with_integer_indices(-1..=1)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),

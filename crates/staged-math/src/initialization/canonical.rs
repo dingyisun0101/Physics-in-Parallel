@@ -1,8 +1,8 @@
 //! Compact recipes compose ordinary one-axis definitions without filling implicit entries.
 use crate::{
     Result,
-    domain::{Axis, Domain},
-    object::{ObjectDefinition, PackedLayout, Storage},
+    domain::Axis,
+    object::{InferredDefinition, PackedLayout, Storage},
 };
 
 /// A recipe for the independent entries of a compact matrix, in row-then-column order.
@@ -21,7 +21,7 @@ pub struct CanonicalEntries<Recipe> {
 
 /// Describes only the independent entries of a compact matrix.
 ///
-/// Pass an ordinary initializer or a composed `InitializerRecipe<Tensor<D>>`.
+/// Pass an ordinary initializer or a composed `InitializerRecipe<Tensor>`.
 /// Dense and sparse storage are rejected when defining the matrix. The recipe
 /// runs on the `entry` axis, rather than the matrix's row and column labels.
 pub fn canonical_entries<Recipe>(storage: Storage, recipe: Recipe) -> CanonicalEntries<Recipe> {
@@ -30,18 +30,18 @@ pub fn canonical_entries<Recipe>(storage: Storage, recipe: Recipe) -> CanonicalE
 
 impl<Recipe> CanonicalEntries<Recipe> {
     /// Higher mathematical layers adapt their own recipe interfaces without upward imports.
-    pub(crate) fn definition<D: Domain>(
+    pub(crate) fn definition(
         self,
         axes: &[Axis],
-        define: impl FnOnce(Recipe, &[Axis]) -> Result<ObjectDefinition<D>>,
-    ) -> Result<ObjectDefinition<D>> {
+        define: impl FnOnce(Recipe, &[Axis]) -> Result<InferredDefinition>,
+    ) -> Result<InferredDefinition> {
         let support = PackedLayout::new(self.storage, axes)?;
         let entries = define(
             self.recipe,
             &[Axis::with_length(support.stored_len())
                 .and_then(|declared_axis| declared_axis.with_name("entry"))?],
         )?;
-        ObjectDefinition::primitive(
+        InferredDefinition::primitive(
             axes.to_vec().into(),
             vec![crate::preparation::CapturedObject::new(entries)],
             crate::preparation::CanonicalEntries(self.storage),

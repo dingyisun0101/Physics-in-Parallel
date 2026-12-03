@@ -1,7 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     NewObject, Result, WriteResultTo,
-    domain::{Integer, Real},
     execution::ExecutionContext,
     initialization::{self, InitializerRecipe},
     input, real,
@@ -11,8 +10,8 @@ use staged_math::{
 
 /// A mathematical recipe composes without knowing its eventual component precision.
 struct SquaredEntries;
-impl InitializerRecipe<Tensor<Real>> for SquaredEntries {
-    fn define(self, axes: &[Axis]) -> Result<Tensor<Real>> {
+impl InitializerRecipe<Tensor> for SquaredEntries {
+    fn define(self, axes: &[Axis]) -> Result<Tensor> {
         let entries = Tensor::from_initializer(
             axes.to_vec(),
             initialization::arithmetic_progression()
@@ -38,7 +37,7 @@ fn canonical_recipes_compose_and_precision_is_selected_only_at_preparation() {
         let axis = Axis::with_integer_indices(-1..=1)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap();
-        let definition = Matrix::<Real>::from_initializer(
+        let definition = Matrix::from_initializer(
             axis.clone(),
             axis.with_name("column").unwrap(),
             initialization::canonical_entries(storage, SquaredEntries),
@@ -97,7 +96,7 @@ fn million_entry_diagonal_uses_compact_work_and_native_input_is_not_cast() {
     let axis = Axis::with_length(1_000_000)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let definition = Matrix::<Integer>::from_initializer(
+    let definition = Matrix::from_initializer(
         axis.clone(),
         axis.with_name("column").unwrap(),
         initialization::canonical_entries(Storage::Diagonal, initialization::zeros()),
@@ -146,14 +145,14 @@ fn canonical_recipe_validates_shape_cardinality_and_empty_support() {
             .unwrap(),
     ];
     assert!(
-        Tensor::<Real>::from_initializer(
+        Tensor::from_initializer(
             axes.clone(),
             initialization::canonical_entries(Storage::Dense, initialization::zeros())
         )
         .is_err()
     );
     assert!(
-        Tensor::<Real>::from_initializer(
+        Tensor::from_initializer(
             axes.clone(),
             initialization::canonical_entries(Storage::Diagonal, initialization::zeros())
         )
@@ -183,7 +182,7 @@ fn canonical_recipe_validates_shape_cardinality_and_empty_support() {
         matrix.observe().unwrap().native_values::<f32>().unwrap(),
         &[1., 2., 3., 0., 4., 5.]
     );
-    let empty = Tensor::<Real>::from_initializer(
+    let empty = Tensor::from_initializer(
         [
             Axis::with_length(0)
                 .and_then(|declared_axis| declared_axis.with_name("row"))

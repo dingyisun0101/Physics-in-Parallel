@@ -31,7 +31,7 @@ pub enum NativeDistribution<R> {
         maximum: R,
     },
     /// Zero/one outcomes using rand's explicitly binary64 native probability ABI.
-    /// Mathematical Bernoulli recipes instead bind their Scalar<Real> once.
+    /// Mathematical Bernoulli recipes instead bind their Scalar once.
     Bernoulli {
         /// Finite probability in [0, 1].
         probability: f64,

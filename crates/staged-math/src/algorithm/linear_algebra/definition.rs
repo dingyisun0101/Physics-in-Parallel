@@ -7,7 +7,7 @@ use super::right_hand_side::{
 use crate::tensor::{Matrix, MatrixState, PreparedTensor, TensorState, VectorState};
 use crate::{
     Error, ErrorKind, NewObject, Result, ResultWriter,
-    domain::{Axis, FieldDomain, Real},
+    domain::{Axis, Real},
     preparation::{execution_error, value::ObjectMetadata},
 };
 pub use backend::FactorSummary;
@@ -79,24 +79,24 @@ fn method<A: FactorizationAlgorithm>() -> Method {
 }
 /// Deferred decomposition: source values are not filled until initialization.
 #[derive(Clone)]
-pub struct Factorization<D: FieldDomain, A: FactorizationAlgorithm> {
-    source: Matrix<D>,
+pub struct Factorization<A: FactorizationAlgorithm> {
+    source: Matrix,
     maximum_iterations: usize,
     algorithm: PhantomData<A>,
 }
 /// Reusable binding and algorithm selection; preparing never factorizes a matrix.
-pub struct PreparedFactorization<D: FieldDomain, A: FactorizationAlgorithm> {
-    source: PreparedTensor<D>,
+pub struct PreparedFactorization<A: FactorizationAlgorithm> {
+    source: PreparedTensor,
     maximum_iterations: usize,
     algorithm: PhantomData<A>,
 }
 /// Independent reusable numerical factors in one fixed scalar representation.
-pub struct FactorizationState<D: FieldDomain, A: FactorizationAlgorithm> {
+pub struct FactorizationState<A: FactorizationAlgorithm> {
     instance: staged_compute::Instance<FactorValue>,
     metadata: FactorMetadata,
-    domain: PhantomData<(D, A)>,
+    algorithm: PhantomData<A>,
 }
-fn validate<D: FieldDomain, A: FactorizationAlgorithm>(source: &Matrix<D>) -> Result<()> {
+fn validate<A: FactorizationAlgorithm>(source: &Matrix) -> Result<()> {
     let rows = source.row_axis();
     let columns = source.column_axis();
     if matches!(
@@ -111,16 +111,14 @@ fn validate<D: FieldDomain, A: FactorizationAlgorithm>(source: &Matrix<D>) -> Re
     }
     Ok(())
 }
-impl<D: FieldDomain, A: FactorizationAlgorithm> Factorization<D, A> {
+impl<A: FactorizationAlgorithm> Factorization<A> {
     /// Adds a first-binding precision requirement without filling or casting the operator.
-    pub fn with_representation<R: crate::scalar::Representation<Domain = D>>(
-        mut self,
-    ) -> Result<Self> {
+    pub fn with_representation<R: crate::scalar::Representation>(mut self) -> Result<Self> {
         self.source = self.source.with_representation::<R>()?;
         Ok(self)
     }
-    fn new(source: &Matrix<D>) -> Result<Self> {
-        validate::<D, A>(source)?;
+    fn new(source: &Matrix) -> Result<Self> {
+        validate::<A>(source)?;
         Ok(Self {
             source: source.clone(),
             maximum_iterations: 10_000,
@@ -142,7 +140,7 @@ impl<D: FieldDomain, A: FactorizationAlgorithm> Factorization<D, A> {
     pub fn prepare(
         &self,
         environment: &crate::execution::ExecutionContext,
-    ) -> Result<PreparedFactorization<D, A>> {
+    ) -> Result<PreparedFactorization<A>> {
         let source = self.source.as_tensor().prepare(environment)?;
         let report = source.binding_report();
         if report.objects[report.outputs[0]].storage != "dense" {
@@ -161,22 +159,22 @@ impl<D: FieldDomain, A: FactorizationAlgorithm> Factorization<D, A> {
     pub fn initialize(
         &self,
         environment: &crate::execution::ExecutionContext,
-    ) -> Result<FactorizationState<D, A>> {
+    ) -> Result<FactorizationState<A>> {
         self.prepare(environment)?.initialize()
     }
 }
-impl<D: FieldDomain, A: FactorizationAlgorithm> PreparedFactorization<D, A> {
+impl<A: FactorizationAlgorithm> PreparedFactorization<A> {
     /// Borrows selected source and dependency bindings without filling values.
     pub fn binding_report(&self) -> &crate::tensor::BindingReport {
         self.source.binding_report()
     }
     /// Factorizes an independent launch; repeated solves subsequently reuse these factors.
-    pub fn initialize(&self) -> Result<FactorizationState<D, A>> {
+    pub fn initialize(&self) -> Result<FactorizationState<A>> {
         FactorizationState::from_tensor(&self.source.initialize()?, self.maximum_iterations)
     }
 }
-impl<D: FieldDomain, A: FactorizationAlgorithm> FactorizationState<D, A> {
-    fn from_tensor(source: &TensorState<D>, maximum_iterations: usize) -> Result<Self> {
+impl<A: FactorizationAlgorithm> FactorizationState<A> {
+    fn from_tensor(source: &TensorState, maximum_iterations: usize) -> Result<Self> {
         if source.storage() != crate::tensor::Storage::Dense {
             return Err(Error::new(
                 ErrorKind::Unsupported,
@@ -199,7 +197,7 @@ impl<D: FieldDomain, A: FactorizationAlgorithm> FactorizationState<D, A> {
         Ok(Self {
             instance,
             metadata,
-            domain: PhantomData,
+            algorithm: PhantomData,
         })
     }
     /// Reports the one numerical representation retained for the factor lifetime.
@@ -214,12 +212,12 @@ impl<D: FieldDomain, A: FactorizationAlgorithm> FactorizationState<D, A> {
     pub fn diagnostics(&self) -> Result<FactorSummary> {
         self.instance.observe().map_err(execution_error)
     }
-    fn component<E: crate::domain::Domain>(
+    fn component(
         &self,
         piece: Piece,
         axes: Vec<Axis>,
         real_component: bool,
-    ) -> Result<TensorState<E>> {
+    ) -> Result<TensorState> {
         crate::domain::validate_axes(&axes)?;
         let source = self.metadata.source.representation;
         let representation = if real_component {
@@ -248,7 +246,7 @@ impl<D: FieldDomain, A: FactorizationAlgorithm> FactorizationState<D, A> {
             .map_err(execution_error)?;
         Ok(TensorState::from_instance(instance))
     }
-    fn solve<R: InitializedLinearSystemRightHandSide<D>>(
+    fn solve<R: InitializedLinearSystemRightHandSide>(
         &self,
         right: &R,
         least_squares: bool,
@@ -295,155 +293,149 @@ impl<D: FieldDomain, A: FactorizationAlgorithm> FactorizationState<D, A> {
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&Matrix<D>, NewObject> {
+impl ResultWriter<&Matrix, NewObject> {
     /// Describes lu factorization without filling or decomposing values.
-    pub fn lu_factorization(self) -> Result<Factorization<D, PivotedLu>> {
+    pub fn lu_factorization(self) -> Result<Factorization<PivotedLu>> {
         Factorization::new(self.source)
     }
 }
-impl<D: FieldDomain> ResultWriter<&MatrixState<D>, NewObject> {
+impl ResultWriter<&MatrixState, NewObject> {
     /// Executes lu factorization through compute admission and retains reusable factors.
-    pub fn lu_factorization(self) -> Result<FactorizationState<D, PivotedLu>> {
-        let definition = Matrix::<D>::from_initializer(
+    pub fn lu_factorization(self) -> Result<FactorizationState<PivotedLu>> {
+        let definition = Matrix::from_initializer(
             self.source.row_axis().clone(),
             self.source.column_axis().clone(),
             crate::initialization::zeros(),
         )?;
-        validate::<D, PivotedLu>(&definition)?;
+        validate::<PivotedLu>(&definition)?;
         FactorizationState::from_tensor(self.source.as_tensor(), 10_000)
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&Matrix<D>, NewObject> {
+impl ResultWriter<&Matrix, NewObject> {
     /// Describes qr factorization without filling or decomposing values.
-    pub fn qr_factorization(self) -> Result<Factorization<D, HouseholderQr>> {
+    pub fn qr_factorization(self) -> Result<Factorization<HouseholderQr>> {
         Factorization::new(self.source)
     }
 }
-impl<D: FieldDomain> ResultWriter<&MatrixState<D>, NewObject> {
+impl ResultWriter<&MatrixState, NewObject> {
     /// Executes qr factorization through compute admission and retains reusable factors.
-    pub fn qr_factorization(self) -> Result<FactorizationState<D, HouseholderQr>> {
-        let definition = Matrix::<D>::from_initializer(
+    pub fn qr_factorization(self) -> Result<FactorizationState<HouseholderQr>> {
+        let definition = Matrix::from_initializer(
             self.source.row_axis().clone(),
             self.source.column_axis().clone(),
             crate::initialization::zeros(),
         )?;
-        validate::<D, HouseholderQr>(&definition)?;
+        validate::<HouseholderQr>(&definition)?;
         FactorizationState::from_tensor(self.source.as_tensor(), 10_000)
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&Matrix<D>, NewObject> {
+impl ResultWriter<&Matrix, NewObject> {
     /// Describes cholesky factorization without filling or decomposing values.
-    pub fn cholesky_factorization(self) -> Result<Factorization<D, CholeskyFactorization>> {
+    pub fn cholesky_factorization(self) -> Result<Factorization<CholeskyFactorization>> {
         Factorization::new(self.source)
     }
 }
-impl<D: FieldDomain> ResultWriter<&MatrixState<D>, NewObject> {
+impl ResultWriter<&MatrixState, NewObject> {
     /// Executes cholesky factorization through compute admission and retains reusable factors.
-    pub fn cholesky_factorization(self) -> Result<FactorizationState<D, CholeskyFactorization>> {
-        let definition = Matrix::<D>::from_initializer(
+    pub fn cholesky_factorization(self) -> Result<FactorizationState<CholeskyFactorization>> {
+        let definition = Matrix::from_initializer(
             self.source.row_axis().clone(),
             self.source.column_axis().clone(),
             crate::initialization::zeros(),
         )?;
-        validate::<D, CholeskyFactorization>(&definition)?;
+        validate::<CholeskyFactorization>(&definition)?;
         FactorizationState::from_tensor(self.source.as_tensor(), 10_000)
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&Matrix<D>, NewObject> {
+impl ResultWriter<&Matrix, NewObject> {
     /// Describes singular value decomposition without filling or decomposing values.
-    pub fn singular_value_decomposition(
-        self,
-    ) -> Result<Factorization<D, SingularValueDecomposition>> {
+    pub fn singular_value_decomposition(self) -> Result<Factorization<SingularValueDecomposition>> {
         Factorization::new(self.source)
     }
 }
-impl<D: FieldDomain> ResultWriter<&MatrixState<D>, NewObject> {
+impl ResultWriter<&MatrixState, NewObject> {
     /// Executes singular value decomposition through compute admission and retains reusable factors.
     pub fn singular_value_decomposition(
         self,
-    ) -> Result<FactorizationState<D, SingularValueDecomposition>> {
-        let definition = Matrix::<D>::from_initializer(
+    ) -> Result<FactorizationState<SingularValueDecomposition>> {
+        let definition = Matrix::from_initializer(
             self.source.row_axis().clone(),
             self.source.column_axis().clone(),
             crate::initialization::zeros(),
         )?;
-        validate::<D, SingularValueDecomposition>(&definition)?;
+        validate::<SingularValueDecomposition>(&definition)?;
         FactorizationState::from_tensor(self.source.as_tensor(), 10_000)
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&Matrix<D>, NewObject> {
+impl ResultWriter<&Matrix, NewObject> {
     /// Describes hermitian eigendecomposition without filling or decomposing values.
     pub fn hermitian_eigendecomposition(
         self,
-    ) -> Result<Factorization<D, HermitianEigendecomposition>> {
+    ) -> Result<Factorization<HermitianEigendecomposition>> {
         Factorization::new(self.source)
     }
 }
-impl<D: FieldDomain> ResultWriter<&MatrixState<D>, NewObject> {
+impl ResultWriter<&MatrixState, NewObject> {
     /// Executes hermitian eigendecomposition through compute admission and retains reusable factors.
     pub fn hermitian_eigendecomposition(
         self,
-    ) -> Result<FactorizationState<D, HermitianEigendecomposition>> {
-        let definition = Matrix::<D>::from_initializer(
+    ) -> Result<FactorizationState<HermitianEigendecomposition>> {
+        let definition = Matrix::from_initializer(
             self.source.row_axis().clone(),
             self.source.column_axis().clone(),
             crate::initialization::zeros(),
         )?;
-        validate::<D, HermitianEigendecomposition>(&definition)?;
+        validate::<HermitianEigendecomposition>(&definition)?;
         FactorizationState::from_tensor(self.source.as_tensor(), 10_000)
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&Matrix<D>, NewObject> {
+impl ResultWriter<&Matrix, NewObject> {
     /// Describes schur decomposition without filling or decomposing values.
-    pub fn schur_decomposition(self) -> Result<Factorization<D, SchurDecomposition>> {
+    pub fn schur_decomposition(self) -> Result<Factorization<SchurDecomposition>> {
         Factorization::new(self.source)
     }
 }
-impl<D: FieldDomain> ResultWriter<&MatrixState<D>, NewObject> {
+impl ResultWriter<&MatrixState, NewObject> {
     /// Executes schur decomposition through compute admission and retains reusable factors.
-    pub fn schur_decomposition(self) -> Result<FactorizationState<D, SchurDecomposition>> {
-        let definition = Matrix::<D>::from_initializer(
+    pub fn schur_decomposition(self) -> Result<FactorizationState<SchurDecomposition>> {
+        let definition = Matrix::from_initializer(
             self.source.row_axis().clone(),
             self.source.column_axis().clone(),
             crate::initialization::zeros(),
         )?;
-        validate::<D, SchurDecomposition>(&definition)?;
+        validate::<SchurDecomposition>(&definition)?;
         FactorizationState::from_tensor(self.source.as_tensor(), 10_000)
     }
 }
 
-impl<D: FieldDomain, A: LinearSystemSolver> ResultWriter<&FactorizationState<D, A>, NewObject> {
+impl<A: LinearSystemSolver> ResultWriter<&FactorizationState<A>, NewObject> {
     /// Reuses retained factors for linear solve; rank or residual failures report an error.
-    pub fn linear_solve<R: InitializedLinearSystemRightHandSide<D>>(self, right: &R) -> Result<R> {
+    pub fn linear_solve<R: InitializedLinearSystemRightHandSide>(self, right: &R) -> Result<R> {
         self.source.solve(right, false)
     }
 }
-impl<D: FieldDomain, A: LinearSystemSolver>
-    ResultWriter<&FactorizationState<D, A>, &mut MatrixState<D>>
-{
+impl<A: LinearSystemSolver> ResultWriter<&FactorizationState<A>, &mut MatrixState> {
     /// Writes a verified linear solve solution into a compatible existing owner.
-    pub fn linear_solve(self, right: &MatrixState<D>) -> Result<()> {
+    pub fn linear_solve(self, right: &MatrixState) -> Result<()> {
         let result = self.source.solve(right, false)?;
         self.destination.assign_state(&result)
     }
 }
 
-impl<D: FieldDomain, A: LeastSquaresSolver> ResultWriter<&FactorizationState<D, A>, NewObject> {
+impl<A: LeastSquaresSolver> ResultWriter<&FactorizationState<A>, NewObject> {
     /// Reuses retained factors for least squares; rank or residual failures report an error.
-    pub fn least_squares<R: InitializedLinearSystemRightHandSide<D>>(self, right: &R) -> Result<R> {
+    pub fn least_squares<R: InitializedLinearSystemRightHandSide>(self, right: &R) -> Result<R> {
         self.source.solve(right, true)
     }
 }
-impl<D: FieldDomain, A: LeastSquaresSolver>
-    ResultWriter<&FactorizationState<D, A>, &mut MatrixState<D>>
-{
+impl<A: LeastSquaresSolver> ResultWriter<&FactorizationState<A>, &mut MatrixState> {
     /// Writes a verified least squares solution into a compatible existing owner.
-    pub fn least_squares(self, right: &MatrixState<D>) -> Result<()> {
+    pub fn least_squares(self, right: &MatrixState) -> Result<()> {
         let result = self.source.solve(right, true)?;
         self.destination.assign_state(&result)
     }
@@ -457,13 +449,13 @@ fn internal_axis(name: &str, length: usize, other: &Axis) -> Result<Axis> {
     Axis::with_length(length).and_then(|declared_axis| declared_axis.with_name(&name))
 }
 
-impl<D: FieldDomain> ResultWriter<&FactorizationState<D, PivotedLu>, NewObject> {
+impl ResultWriter<&FactorizationState<PivotedLu>, NewObject> {
     /// Copies the lower triangular factor with its mathematical index relationships preserved.
-    pub fn lower_triangular_factor(self) -> Result<MatrixState<D>> {
+    pub fn lower_triangular_factor(self) -> Result<MatrixState> {
         let source = self.source.source_axes();
         let m = source[0].len();
         let k = source[0].len().min(source[1].len());
-        MatrixState::from_tensor_state(self.source.component::<D>(
+        MatrixState::from_tensor_state(self.source.component(
             Piece::Lower,
             vec![
                     Axis::with_length(m)
@@ -476,13 +468,13 @@ impl<D: FieldDomain> ResultWriter<&FactorizationState<D, PivotedLu>, NewObject> 
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&FactorizationState<D, PivotedLu>, NewObject> {
+impl ResultWriter<&FactorizationState<PivotedLu>, NewObject> {
     /// Copies the upper triangular factor with its mathematical index relationships preserved.
-    pub fn upper_triangular_factor(self) -> Result<MatrixState<D>> {
+    pub fn upper_triangular_factor(self) -> Result<MatrixState> {
         let source = self.source.source_axes();
         let n = source[1].len();
         let k = source[0].len().min(source[1].len());
-        MatrixState::from_tensor_state(self.source.component::<D>(
+        MatrixState::from_tensor_state(self.source.component(
             Piece::Upper,
             vec![
                     Axis::with_length(k)
@@ -495,12 +487,12 @@ impl<D: FieldDomain> ResultWriter<&FactorizationState<D, PivotedLu>, NewObject> 
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&FactorizationState<D, PivotedLu>, NewObject> {
+impl ResultWriter<&FactorizationState<PivotedLu>, NewObject> {
     /// Copies the row permutation with its mathematical index relationships preserved.
-    pub fn row_permutation(self) -> Result<MatrixState<D>> {
+    pub fn row_permutation(self) -> Result<MatrixState> {
         let source = self.source.source_axes();
         let m = source[0].len();
-        MatrixState::from_tensor_state(self.source.component::<D>(
+        MatrixState::from_tensor_state(self.source.component(
             Piece::RowPermutation,
             vec![
                 internal_axis("pivot_row", m, &source[0])?,
@@ -511,12 +503,12 @@ impl<D: FieldDomain> ResultWriter<&FactorizationState<D, PivotedLu>, NewObject> 
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&FactorizationState<D, PivotedLu>, NewObject> {
+impl ResultWriter<&FactorizationState<PivotedLu>, NewObject> {
     /// Copies the column permutation with its mathematical index relationships preserved.
-    pub fn column_permutation(self) -> Result<MatrixState<D>> {
+    pub fn column_permutation(self) -> Result<MatrixState> {
         let source = self.source.source_axes();
         let n = source[1].len();
-        MatrixState::from_tensor_state(self.source.component::<D>(
+        MatrixState::from_tensor_state(self.source.component(
             Piece::ColumnPermutation,
             vec![
                 source[1].clone(),
@@ -527,12 +519,12 @@ impl<D: FieldDomain> ResultWriter<&FactorizationState<D, PivotedLu>, NewObject> 
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&FactorizationState<D, HouseholderQr>, NewObject> {
+impl ResultWriter<&FactorizationState<HouseholderQr>, NewObject> {
     /// Copies the orthogonal factor with its mathematical index relationships preserved.
-    pub fn orthonormal_column_factor(self) -> Result<MatrixState<D>> {
+    pub fn orthonormal_column_factor(self) -> Result<MatrixState> {
         let source = self.source.source_axes();
         let k = source[0].len().min(source[1].len());
-        MatrixState::from_tensor_state(self.source.component::<D>(
+        MatrixState::from_tensor_state(self.source.component(
             Piece::OrthonormalColumns,
             vec![
                 source[0].clone(),
@@ -543,13 +535,13 @@ impl<D: FieldDomain> ResultWriter<&FactorizationState<D, HouseholderQr>, NewObje
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&FactorizationState<D, HouseholderQr>, NewObject> {
+impl ResultWriter<&FactorizationState<HouseholderQr>, NewObject> {
     /// Copies the upper triangular factor with its mathematical index relationships preserved.
-    pub fn upper_triangular_factor(self) -> Result<MatrixState<D>> {
+    pub fn upper_triangular_factor(self) -> Result<MatrixState> {
         let source = self.source.source_axes();
         let n = source[1].len();
         let k = source[0].len().min(source[1].len());
-        MatrixState::from_tensor_state(self.source.component::<D>(
+        MatrixState::from_tensor_state(self.source.component(
             Piece::Upper,
             vec![
                     Axis::with_length(k)
@@ -562,12 +554,12 @@ impl<D: FieldDomain> ResultWriter<&FactorizationState<D, HouseholderQr>, NewObje
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&FactorizationState<D, HouseholderQr>, NewObject> {
+impl ResultWriter<&FactorizationState<HouseholderQr>, NewObject> {
     /// Copies the column permutation with its mathematical index relationships preserved.
-    pub fn column_permutation(self) -> Result<MatrixState<D>> {
+    pub fn column_permutation(self) -> Result<MatrixState> {
         let source = self.source.source_axes();
         let n = source[1].len();
-        MatrixState::from_tensor_state(self.source.component::<D>(
+        MatrixState::from_tensor_state(self.source.component(
             Piece::ColumnPermutation,
             vec![
                 source[1].clone(),
@@ -578,11 +570,11 @@ impl<D: FieldDomain> ResultWriter<&FactorizationState<D, HouseholderQr>, NewObje
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&FactorizationState<D, CholeskyFactorization>, NewObject> {
+impl ResultWriter<&FactorizationState<CholeskyFactorization>, NewObject> {
     /// Copies the lower triangular factor with its mathematical index relationships preserved.
-    pub fn lower_triangular_factor(self) -> Result<MatrixState<D>> {
+    pub fn lower_triangular_factor(self) -> Result<MatrixState> {
         let source = self.source.source_axes();
-        MatrixState::from_tensor_state(self.source.component::<D>(
+        MatrixState::from_tensor_state(self.source.component(
             Piece::Lower,
             source.to_vec(),
             false,
@@ -590,12 +582,12 @@ impl<D: FieldDomain> ResultWriter<&FactorizationState<D, CholeskyFactorization>,
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&FactorizationState<D, SingularValueDecomposition>, NewObject> {
+impl ResultWriter<&FactorizationState<SingularValueDecomposition>, NewObject> {
     /// Copies the left singular vectors with its mathematical index relationships preserved.
-    pub fn left_singular_vectors(self) -> Result<MatrixState<D>> {
+    pub fn left_singular_vectors(self) -> Result<MatrixState> {
         let source = self.source.source_axes();
         let k = source[0].len().min(source[1].len());
-        MatrixState::from_tensor_state(self.source.component::<D>(
+        MatrixState::from_tensor_state(self.source.component(
             Piece::LeftSingular,
             vec![
                 source[0].clone(),
@@ -606,12 +598,12 @@ impl<D: FieldDomain> ResultWriter<&FactorizationState<D, SingularValueDecomposit
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&FactorizationState<D, SingularValueDecomposition>, NewObject> {
+impl ResultWriter<&FactorizationState<SingularValueDecomposition>, NewObject> {
     /// Copies the right singular vectors adjoint with its mathematical index relationships preserved.
-    pub fn right_singular_vectors_adjoint(self) -> Result<MatrixState<D>> {
+    pub fn right_singular_vectors_adjoint(self) -> Result<MatrixState> {
         let source = self.source.source_axes();
         let k = source[0].len().min(source[1].len());
-        MatrixState::from_tensor_state(self.source.component::<D>(
+        MatrixState::from_tensor_state(self.source.component(
             Piece::RightSingularAdjoint,
             vec![
                 internal_axis("singular_row", k, &source[1])?,
@@ -622,12 +614,12 @@ impl<D: FieldDomain> ResultWriter<&FactorizationState<D, SingularValueDecomposit
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&FactorizationState<D, HermitianEigendecomposition>, NewObject> {
+impl ResultWriter<&FactorizationState<HermitianEigendecomposition>, NewObject> {
     /// Copies the eigenvectors with its mathematical index relationships preserved.
-    pub fn eigenvectors(self) -> Result<MatrixState<D>> {
+    pub fn eigenvectors(self) -> Result<MatrixState> {
         let source = self.source.source_axes();
         let n = source[1].len();
-        MatrixState::from_tensor_state(self.source.component::<D>(
+        MatrixState::from_tensor_state(self.source.component(
             Piece::Eigenvectors,
             vec![
                 source[0].clone(),
@@ -638,12 +630,12 @@ impl<D: FieldDomain> ResultWriter<&FactorizationState<D, HermitianEigendecomposi
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&FactorizationState<D, SchurDecomposition>, NewObject> {
+impl ResultWriter<&FactorizationState<SchurDecomposition>, NewObject> {
     /// Copies the schur vectors with its mathematical index relationships preserved.
-    pub fn schur_vectors(self) -> Result<MatrixState<D>> {
+    pub fn schur_vectors(self) -> Result<MatrixState> {
         let source = self.source.source_axes();
         let n = source[1].len();
-        MatrixState::from_tensor_state(self.source.component::<D>(
+        MatrixState::from_tensor_state(self.source.component(
             Piece::SchurVectors,
             vec![
                 source[0].clone(),
@@ -654,12 +646,12 @@ impl<D: FieldDomain> ResultWriter<&FactorizationState<D, SchurDecomposition>, Ne
     }
 }
 
-impl<D: FieldDomain> ResultWriter<&FactorizationState<D, SchurDecomposition>, NewObject> {
+impl ResultWriter<&FactorizationState<SchurDecomposition>, NewObject> {
     /// Copies the schur form with its mathematical index relationships preserved.
-    pub fn schur_form(self) -> Result<MatrixState<D>> {
+    pub fn schur_form(self) -> Result<MatrixState> {
         let source = self.source.source_axes();
         let n = source[1].len();
-        MatrixState::from_tensor_state(self.source.component::<D>(
+        MatrixState::from_tensor_state(self.source.component(
             Piece::SchurForm,
             vec![
                     Axis::with_length(n)
@@ -672,17 +664,17 @@ impl<D: FieldDomain> ResultWriter<&FactorizationState<D, SchurDecomposition>, Ne
     }
 }
 
-impl<D: FieldDomain>
+impl
     ResultWriter<
-        &FactorizationState<D, SingularValueDecomposition>,
+        &FactorizationState<SingularValueDecomposition>,
         crate::destination::CodomainDestination<NewObject, Real>,
     >
 {
     /// Copies real singular values in the source's unchanged component precision.
-    pub fn singular_values(self) -> Result<VectorState<Real>> {
+    pub fn singular_values(self) -> Result<VectorState> {
         let axes = self.source.source_axes();
         let length = axes[0].len().min(axes[1].len());
-        VectorState::from_tensor_state(self.source.component::<Real>(
+        VectorState::from_tensor_state(self.source.component(
             Piece::SingularValues,
             vec![
                     Axis::with_length(length)
@@ -693,17 +685,17 @@ impl<D: FieldDomain>
     }
 }
 
-impl<D: FieldDomain>
+impl
     ResultWriter<
-        &FactorizationState<D, HermitianEigendecomposition>,
+        &FactorizationState<HermitianEigendecomposition>,
         crate::destination::CodomainDestination<NewObject, Real>,
     >
 {
     /// Copies real eigenvalues in the source's unchanged component precision.
-    pub fn eigenvalues(self) -> Result<VectorState<Real>> {
+    pub fn eigenvalues(self) -> Result<VectorState> {
         let axes = self.source.source_axes();
         let length = axes[0].len().min(axes[1].len());
-        VectorState::from_tensor_state(self.source.component::<Real>(
+        VectorState::from_tensor_state(self.source.component(
             Piece::Eigenvalues,
             vec![
                     Axis::with_length(length)
@@ -714,9 +706,9 @@ impl<D: FieldDomain>
     }
 }
 
-impl<D: FieldDomain, A: FactorizationAlgorithm> Factorization<D, A> {
+impl<A: FactorizationAlgorithm> Factorization<A> {
     /// Shared definition lowering retains RHS role and does no numerical filling.
-    fn solution_definition<R: LinearSystemRightHandSide<D>>(
+    fn solution_definition<R: LinearSystemRightHandSide>(
         &self,
         right: &R,
         least_squares: bool,
@@ -730,7 +722,7 @@ impl<D: FieldDomain, A: FactorizationAlgorithm> Factorization<D, A> {
                 "underdetermined least squares requires SVD",
             ));
         }
-        let definition = crate::object::ObjectDefinition::primitive(
+        let definition = crate::object::InferredDefinition::primitive(
             axes.into(),
             vec![
                 crate::execution::object::Sealed::capture(source),
@@ -745,15 +737,15 @@ impl<D: FieldDomain, A: FactorizationAlgorithm> Factorization<D, A> {
         R::solution(crate::tensor::Tensor::from_definition(definition))
     }
 }
-impl<D: FieldDomain, A: LinearSystemSolver> ResultWriter<&Factorization<D, A>, NewObject> {
+impl<A: LinearSystemSolver> ResultWriter<&Factorization<A>, NewObject> {
     /// Defines a vector or multiple-column solve, retaining the RHS mathematical role.
-    pub fn linear_solve<R: LinearSystemRightHandSide<D>>(self, right: &R) -> Result<R> {
+    pub fn linear_solve<R: LinearSystemRightHandSide>(self, right: &R) -> Result<R> {
         self.source.solution_definition(right, false)
     }
 }
-impl<D: FieldDomain, A: LeastSquaresSolver> ResultWriter<&Factorization<D, A>, NewObject> {
+impl<A: LeastSquaresSolver> ResultWriter<&Factorization<A>, NewObject> {
     /// Defines vector or multiple-column least squares in the shared graph.
-    pub fn least_squares<R: LinearSystemRightHandSide<D>>(self, right: &R) -> Result<R> {
+    pub fn least_squares<R: LinearSystemRightHandSide>(self, right: &R) -> Result<R> {
         self.source.solution_definition(right, true)
     }
 }
@@ -763,35 +755,31 @@ algorithm!(
     Eigen,
     "General complex eigenpairs from Schur form; defective eigenspaces report an error."
 );
-impl<D: FieldDomain>
+impl
     ResultWriter<
-        &Matrix<D>,
+        &Matrix,
         crate::destination::CodomainDestination<NewObject, crate::domain::Complex>,
     >
 {
     /// Describes general eigenpairs in Complex, preserving the original real component width.
-    pub fn eigendecomposition(
-        self,
-    ) -> Result<Factorization<crate::domain::Complex, GeneralEigendecomposition>> {
-        let definition = crate::object::ObjectDefinition::primitive(
+    pub fn eigendecomposition(self) -> Result<Factorization<GeneralEigendecomposition>> {
+        let definition = crate::object::InferredDefinition::primitive(
             self.source.axes().to_vec().into(),
             vec![crate::execution::object::Sealed::capture(self.source)],
-            crate::preparation::DomainEmbedding::<D, crate::domain::Complex>::new(),
+            crate::preparation::DomainInclusion::new::<crate::domain::Complex>()?,
         )?;
         let matrix = Matrix::from_tensor(&crate::tensor::Tensor::from_definition(definition))?;
         Factorization::new(&matrix)
     }
 }
-impl<D: FieldDomain>
+impl
     ResultWriter<
-        &MatrixState<D>,
+        &MatrixState,
         crate::destination::CodomainDestination<NewObject, crate::domain::Complex>,
     >
 {
     /// Computes general complex eigenpairs without exposing a backend or transfer operation.
-    pub fn eigendecomposition(
-        self,
-    ) -> Result<FactorizationState<crate::domain::Complex, GeneralEigendecomposition>> {
+    pub fn eigendecomposition(self) -> Result<FactorizationState<GeneralEigendecomposition>> {
         let mut metadata = self.source.as_tensor().bound_metadata().clone();
         metadata.representation = if metadata.representation == "f64"
             || metadata.representation == std::any::type_name::<crate::scalar::ComplexValue<f64>>()
@@ -804,9 +792,9 @@ impl<D: FieldDomain>
             &*self.source.as_tensor().instance()?,
             self.source.as_tensor().bound_metadata(),
             metadata,
-            crate::preparation::DomainEmbedding::<D, crate::domain::Complex>::new(),
+            crate::preparation::DomainInclusion::new::<crate::domain::Complex>()?,
         )?;
-        let embedded = TensorState::<crate::domain::Complex>::from_instance(instance);
+        let embedded = TensorState::from_instance(instance);
         if embedded.axes()[0].index_set() != embedded.axes()[1].index_set() {
             return Err(Error::new(
                 ErrorKind::Indices,
@@ -816,14 +804,12 @@ impl<D: FieldDomain>
         FactorizationState::from_tensor(&embedded, 10_000)
     }
 }
-impl
-    ResultWriter<&FactorizationState<crate::domain::Complex, GeneralEigendecomposition>, NewObject>
-{
+impl ResultWriter<&FactorizationState<GeneralEigendecomposition>, NewObject> {
     /// Copies the right eigenvectors in Schur diagonal order; phase and degenerate bases are not unique.
-    pub fn eigenvectors(self) -> Result<MatrixState<crate::domain::Complex>> {
+    pub fn eigenvectors(self) -> Result<MatrixState> {
         let source = self.source.source_axes();
         let n = source[0].len();
-        MatrixState::from_tensor_state(self.source.component::<crate::domain::Complex>(
+        MatrixState::from_tensor_state(self.source.component(
             Piece::Eigenvectors,
             vec![
                 source[0].clone(),
@@ -833,9 +819,9 @@ impl
         )?)
     }
     /// Copies complex eigenvalues in the same order as eigenvector columns.
-    pub fn eigenvalues(self) -> Result<VectorState<crate::domain::Complex>> {
+    pub fn eigenvalues(self) -> Result<VectorState> {
         let n = self.source.source_axes()[0].len();
-        VectorState::from_tensor_state(self.source.component::<crate::domain::Complex>(
+        VectorState::from_tensor_state(self.source.component(
             Piece::Eigenvalues,
             vec![
                     Axis::with_length(n)

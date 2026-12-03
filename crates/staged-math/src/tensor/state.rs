@@ -3,7 +3,7 @@ mod operations;
 mod views;
 use crate::domain::{Axis, ResolvedSelection, Selection};
 use crate::preparation::value::{NativeSnapshot, ObjectMetadata, ResidentValue};
-use crate::{Error, ErrorKind, Result, domain::Domain};
+use crate::{Error, ErrorKind, Result};
 use staged_compute::{Instance, KernelContext};
 use std::{
     marker::PhantomData,
@@ -59,34 +59,32 @@ impl TensorObservation {
 /// Independent initialized owner; it has no Clone implementation or dtype setter.
 ///
 /// Memory accounting and admission follow compute's initialization lifecycle.
-pub struct TensorState<D: Domain> {
+pub struct TensorState {
     /// Compute owns resources, numerical buffers and initialization lifetime.
     pub(in crate::tensor) instance: RwLock<Instance<ResidentValue>>,
     /// Metadata is available without observing or transferring numerical values.
     pub(in crate::tensor) metadata: ObjectMetadata,
-    /// Mathematical domain is independent of the bound physical representation.
-    pub(in crate::tensor) domain: PhantomData<D>,
 }
 
 /// Shared access to selected ready values; cannot outlive the initialized owner.
-pub struct ReadyTensorView<'a, D: Domain> {
+pub struct ReadyTensorView<'a> {
     /// Actual owner borrow; no cloned mutable state handle escapes.
-    owner: &'a TensorState<D>,
+    owner: &'a TensorState,
     /// Prevalidated logical mapping into the owner.
     selection: ResolvedSelection,
 }
 
 /// Exclusive access capability for an injective ready region.
-pub struct ReadyTensorViewMut<'a, D: Domain> {
+pub struct ReadyTensorViewMut<'a> {
     /// Shared reference is internal; mutation requires this non-cloneable capability.
-    owner: &'a TensorState<D>,
+    owner: &'a TensorState,
     /// Disjoint region established at construction before exposing capabilities.
     selection: ResolvedSelection,
     /// Retains the exclusive owner borrow across all split views' lifetimes.
-    exclusive: PhantomData<&'a mut TensorState<D>>,
+    exclusive: PhantomData<&'a mut TensorState>,
 }
 
-impl<D: Domain> TensorState<D> {
+impl TensorState {
     /// Borrows immutable kernel metadata without exposing mutable storage or frontend fields.
     #[cfg(any(feature = "algorithms", feature = "structures"))]
     pub(crate) fn bound_metadata(&self) -> &ObjectMetadata {
@@ -126,14 +124,14 @@ impl<D: Domain> TensorState<D> {
             .map_err(|error| Error::new(ErrorKind::Execution, error.to_string()))
     }
     /// Borrows a read-only ready region; no elements are copied or transferred.
-    pub fn view(&self, selection: Selection) -> Result<ReadyTensorView<'_, D>> {
+    pub fn view(&self, selection: Selection) -> Result<ReadyTensorView<'_>> {
         Ok(ReadyTensorView {
             selection: selection.resolve(self.axes())?,
             owner: self,
         })
     }
     /// Borrows a mutable ready region with exclusive source ownership.
-    pub fn view_mut(&mut self, selection: Selection) -> Result<ReadyTensorViewMut<'_, D>> {
+    pub fn view_mut(&mut self, selection: Selection) -> Result<ReadyTensorViewMut<'_>> {
         Ok(ReadyTensorViewMut {
             selection: selection.resolve(self.axes())?,
             owner: self,
@@ -144,7 +142,7 @@ impl<D: Domain> TensorState<D> {
     pub fn split_views_mut(
         &mut self,
         selections: impl IntoIterator<Item = Selection>,
-    ) -> Result<Vec<ReadyTensorViewMut<'_, D>>> {
+    ) -> Result<Vec<ReadyTensorViewMut<'_>>> {
         let selections: Vec<_> = selections
             .into_iter()
             .map(|selection| selection.resolve(self.axes()))
@@ -171,7 +169,7 @@ impl<D: Domain> TensorState<D> {
     }
 }
 
-impl<D: Domain> crate::execution::object::Sealed for crate::tensor::Tensor<D> {
+impl crate::execution::object::Sealed for crate::tensor::Tensor {
     fn capture(&self) -> crate::preparation::CapturedObject {
         crate::preparation::CapturedObject::new(self.definition.clone())
     }
@@ -190,10 +188,10 @@ impl<D: Domain> crate::execution::object::Sealed for crate::tensor::Tensor<D> {
         }
     }
 }
-impl<D: Domain> crate::execution::MathematicalObject for crate::tensor::Tensor<D> {
+impl crate::execution::MathematicalObject for crate::tensor::Tensor {
     type Observation = TensorObservation;
 }
-impl<D: Domain> ReadyTensorView<'_, D> {
+impl ReadyTensorView<'_> {
     /// Copies only this region into an independent host observation.
     pub fn observe(&self) -> Result<TensorObservation> {
         self.owner.observe_selection(&self.selection)
@@ -207,7 +205,7 @@ impl<D: Domain> ReadyTensorView<'_, D> {
         self.owner.metadata.representation
     }
 }
-impl<D: Domain> ReadyTensorViewMut<'_, D> {
+impl ReadyTensorViewMut<'_> {
     /// Observes the selected region while retaining its exclusive access capability.
     pub fn observe(&self) -> Result<TensorObservation> {
         self.owner.observe_selection(&self.selection)
@@ -243,7 +241,7 @@ impl staged_compute::Observation<ResidentValue> for SelectedObservation<'_> {
     }
 }
 
-impl<D: Domain> TensorState<D> {
+impl TensorState {
     /// Shares immutable operands without imposing an acquisition order between owners.
     pub(crate) fn instance(&self) -> Result<RwLockReadGuard<'_, Instance<ResidentValue>>> {
         self.instance
@@ -257,7 +255,7 @@ impl<D: Domain> TensorState<D> {
             .map_err(|_| Error::new(ErrorKind::Execution, "tensor access lock was poisoned"))
     }
     /// Overwrites all entries transactionally after dtype, shape and value checks.
-    pub fn write_native_values<R: crate::scalar::Representation<Domain = D>>(
+    pub fn write_native_values<R: crate::scalar::Representation>(
         &mut self,
         values: &[R],
     ) -> Result<()> {
@@ -277,9 +275,9 @@ impl<D: Domain> TensorState<D> {
     }
 }
 
-impl<D: Domain> ReadyTensorViewMut<'_, D> {
+impl ReadyTensorViewMut<'_> {
     /// Writes only this injective region; any validation failure leaves it unchanged.
-    pub fn write_native_values<R: crate::scalar::Representation<Domain = D>>(
+    pub fn write_native_values<R: crate::scalar::Representation>(
         &mut self,
         values: &[R],
     ) -> Result<()> {
@@ -293,7 +291,7 @@ impl<D: Domain> ReadyTensorViewMut<'_, D> {
     }
 }
 
-impl<D: crate::domain::Domain, Destination> crate::WriteResultTo<Destination> for TensorState<D> {
+impl<Destination> crate::WriteResultTo<Destination> for TensorState {
     type Writer = crate::ResultWriter<Self, Destination>;
     fn write_result_to(self, destination: Destination) -> Self::Writer {
         crate::ResultWriter {

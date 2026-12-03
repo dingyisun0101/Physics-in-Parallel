@@ -8,14 +8,18 @@ pub(crate) use frontend::{
     unary_method,
 };
 pub(crate) use mapping::host_mappings;
-pub(crate) use metric_destinations::{metric_owned, metric_supplied};
+pub(crate) use metric_destinations::metric_owned;
+#[cfg(feature = "tensor")]
+pub(crate) use metric_destinations::metric_supplied;
 mod definition;
 mod embedding;
 pub(crate) use arithmetic::{BinaryArithmetic, UnaryArithmetic};
-pub(crate) use embedding::{embedding_grammar, integer_metrics, ready_embedding_grammar};
+pub(crate) use embedding::{embedding_grammar, ready_embedding_grammar};
 mod primitive;
 mod storage;
 pub(crate) use definition::{ObjectDefinition, ObjectExpression};
+/// Public mathematical frontends retain a domain variable until preparation.
+pub(crate) type InferredDefinition = ObjectDefinition<crate::domain::Inferred>;
 pub(crate) use primitive::{BindingRelation, PreparedPrimitive, Primitive, PrimitiveNode};
 #[cfg(feature = "tensor")]
 pub(crate) use storage::PackedLayout;

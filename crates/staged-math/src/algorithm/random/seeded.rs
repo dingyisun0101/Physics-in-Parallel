@@ -5,26 +5,24 @@ use super::{
 };
 use crate::{
     Error, ErrorKind, Result,
-    domain::{Axis, Domain, Integer, Real},
+    domain::Axis,
     initialization::InitializerRecipe,
-    object::{BindingRelation, ObjectDefinition, PreparedPrimitive, Primitive},
+    object::{BindingRelation, InferredDefinition, PreparedPrimitive, Primitive},
     preparation::{
         CapturedObject, KernelElement, kernel_failure as failure, value::ObjectMetadata,
     },
     scalar::{ComplexValue, IntegerBounds, Scalar},
     tensor::Tensor,
 };
-use std::marker::PhantomData;
 
 /// A pure seed-to-initial-values recipe; every independent launch starts fresh lanes.
 /// This is initialization, not persistent mutable stream state. Use an indexed recipe
 /// and an authoritative counter for retained stochastic evolution/checkpoint replay.
 #[derive(Clone)]
-struct SeededInitialization<D: Domain> {
+struct SeededInitialization {
     identity: ResolvedRng,
     kind: Kind,
     parameters: Vec<CapturedObject>,
-    domain: PhantomData<D>,
 }
 #[derive(Clone, Copy, Debug)]
 enum Kind {
@@ -33,16 +31,15 @@ enum Kind {
     Integer,
     Bernoulli,
 }
-fn recipe<D: Domain>(
+fn recipe(
     identity: ResolvedRng,
     kind: Kind,
     parameters: Vec<CapturedObject>,
-) -> SeededInitialization<D> {
+) -> SeededInitialization {
     SeededInitialization {
         identity,
         kind,
         parameters,
-        domain: PhantomData,
     }
 }
 macro_rules! named_recipe {
@@ -51,7 +48,7 @@ macro_rules! named_recipe {
         #[derive(Clone)]
         pub struct $builder {
             identity: ResolvedRng,
-            $($parameter: Option<Scalar<$domain>>),+
+            $($parameter: Option<Scalar>),+
         }
         /// Starts a seeded recipe; supply its named parameters before using it as an initializer.
         pub fn $constructor(identity: ResolvedRng) -> $builder {
@@ -60,23 +57,23 @@ macro_rules! named_recipe {
         impl $builder {
             $(
                 #[doc = concat!("Supplies the deferred ", $label, "; no sample is drawn or precision selected.")]
-                pub fn $parameter(mut self, value: Scalar<$domain>) -> Self {
+                pub fn $parameter(mut self, value: Scalar) -> Self {
                     self.$parameter = Some(value);
                     self
                 }
             )+
-            fn finish(self) -> Result<SeededInitialization<$domain>> {
+            fn finish(self) -> Result<SeededInitialization> {
                 Ok(recipe(self.identity, Kind::$kind, vec![$(
                     CapturedObject::new(self.$parameter.ok_or_else(|| Error::new(ErrorKind::Domain,
                         concat!(stringify!($constructor), " requires ", $label)))?.definition)
                 ),+]))
             }
         }
-        impl InitializerRecipe<Tensor<$domain>> for $builder {
-            fn define(self, axes: &[Axis]) -> Result<Tensor<$domain>> { self.finish()?.define(axes) }
+        impl InitializerRecipe<Tensor> for $builder {
+            fn define(self, axes: &[Axis]) -> Result<Tensor> { self.finish()?.define(axes) }
         }
-        impl InitializerRecipe<Scalar<$domain>> for $builder {
-            fn define(self, axes: &[Axis]) -> Result<Scalar<$domain>> { self.finish()?.define(axes) }
+        impl InitializerRecipe<Scalar> for $builder {
+            fn define(self, axes: &[Axis]) -> Result<Scalar> { self.finish()?.define(axes) }
         }
     };
 }
@@ -88,7 +85,7 @@ named_recipe!(SeededUniformInteger, seeded_uniform_integer, Integer, Integer; mi
 #[derive(Clone)]
 pub struct SeededBernoulli {
     identity: ResolvedRng,
-    probability: Option<Scalar<Real>>,
+    probability: Option<Scalar>,
 }
 /// Starts Bernoulli initialization without selecting the result's mathematical domain or width.
 pub fn seeded_bernoulli(identity: ResolvedRng) -> SeededBernoulli {
@@ -99,11 +96,11 @@ pub fn seeded_bernoulli(identity: ResolvedRng) -> SeededBernoulli {
 }
 impl SeededBernoulli {
     /// Supplies a deferred Real probability; zero/one outcomes bind with the result object.
-    pub fn probability(mut self, probability: Scalar<Real>) -> Self {
+    pub fn probability(mut self, probability: Scalar) -> Self {
         self.probability = Some(probability);
         self
     }
-    fn finish<D: Domain>(self) -> Result<SeededInitialization<D>> {
+    fn finish(self) -> Result<SeededInitialization> {
         let probability = self.probability.ok_or_else(|| {
             Error::new(ErrorKind::Domain, "seeded_bernoulli requires probability")
         })?;
@@ -114,25 +111,25 @@ impl SeededBernoulli {
         ))
     }
 }
-impl<D: Domain> InitializerRecipe<Tensor<D>> for SeededBernoulli {
-    fn define(self, axes: &[Axis]) -> Result<Tensor<D>> {
+impl InitializerRecipe<Tensor> for SeededBernoulli {
+    fn define(self, axes: &[Axis]) -> Result<Tensor> {
         self.finish()?.define(axes)
     }
 }
-impl<D: Domain> InitializerRecipe<Scalar<D>> for SeededBernoulli {
-    fn define(self, axes: &[Axis]) -> Result<Scalar<D>> {
+impl InitializerRecipe<Scalar> for SeededBernoulli {
+    fn define(self, axes: &[Axis]) -> Result<Scalar> {
         self.finish()?.define(axes)
     }
 }
-impl<D: Domain> InitializerRecipe<Tensor<D>> for SeededInitialization<D> {
-    fn define(self, axes: &[Axis]) -> Result<Tensor<D>> {
+impl InitializerRecipe<Tensor> for SeededInitialization {
+    fn define(self, axes: &[Axis]) -> Result<Tensor> {
         if self.identity.method() == RngMethod::IndexedSplitMix64 {
             return Err(Error::new(
                 ErrorKind::Domain,
                 "seeded lane initialization requires a stateful method; use an indexed recipe with explicit coordinates",
             ));
         }
-        Ok(Tensor::from_definition(ObjectDefinition::primitive(
+        Ok(Tensor::from_definition(InferredDefinition::primitive(
             axes.to_vec().into(),
             self.parameters,
             SeededPrimitive {
@@ -142,9 +139,9 @@ impl<D: Domain> InitializerRecipe<Tensor<D>> for SeededInitialization<D> {
         )?))
     }
 }
-impl<D: Domain> InitializerRecipe<Scalar<D>> for SeededInitialization<D> {
-    fn define(self, axes: &[Axis]) -> Result<Scalar<D>> {
-        let tensor: Tensor<D> = InitializerRecipe::define(self, axes)?;
+impl InitializerRecipe<Scalar> for SeededInitialization {
+    fn define(self, axes: &[Axis]) -> Result<Scalar> {
+        let tensor: Tensor = InitializerRecipe::define(self, axes)?;
         Ok(Scalar::from_definition(tensor.definition))
     }
 }

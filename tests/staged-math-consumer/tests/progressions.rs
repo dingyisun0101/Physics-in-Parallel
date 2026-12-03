@@ -1,7 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, NewObject, WriteResultTo,
-    domain::{Complex, Integer, Real},
     execution::ExecutionContext,
     initialization, input, real,
     scalar::{ComplexValue, IntegerBounds, Scalar},
@@ -9,8 +8,8 @@ use staged_math::{
 };
 
 /// Exact immutable scalar requirements let the binder derive every prefix range.
-fn bounded_integer(value: i16) -> Scalar<Integer> {
-    Scalar::<Integer>::from_decimal(value.to_string())
+fn bounded_integer(value: i16) -> Scalar {
+    Scalar::from_integer_decimal(value.to_string())
         .unwrap()
         .with_integer_bounds(IntegerBounds::inclusive(value..=value).unwrap())
         .unwrap()
@@ -78,7 +77,7 @@ fn progression_uses_every_numeric_representation_and_both_storage_formats() {
 #[test]
 fn exact_prefix_bounds_select_integer_width_before_filling_and_precision_stays_late() {
     let environment = ExecutionContext::cpu().unwrap();
-    let values = Vector::<Integer>::from_initializer(
+    let values = Vector::from_initializer(
         Axis::with_length(200)
             .and_then(|declared_axis| declared_axis.with_name("term"))
             .unwrap(),
@@ -99,7 +98,7 @@ fn exact_prefix_bounds_select_integer_width_before_filling_and_precision_stays_l
             .unwrap(),
         &(0..200).map(|n| n * 2).collect::<Vec<_>>()
     );
-    let backwards = Vector::<Integer>::from_initializer(
+    let backwards = Vector::from_initializer(
         Axis::with_length(4)
             .and_then(|declared_axis| declared_axis.with_name("term"))
             .unwrap(),
@@ -115,7 +114,7 @@ fn exact_prefix_bounds_select_integer_width_before_filling_and_precision_stays_l
         &[3, 1, -1, -3]
     );
 
-    let values = Vector::<Real>::from_initializer(
+    let values = Vector::from_initializer(
         Axis::with_length(9)
             .and_then(|declared_axis| declared_axis.with_name("term"))
             .unwrap(),
@@ -170,7 +169,7 @@ fn explicit_middle_axis_repeats_terms_in_declared_order_and_composes() {
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
     ];
-    let grid = Tensor::<Integer>::from_initializer(
+    let grid = Tensor::from_initializer(
         axes,
         initialization::arithmetic_progression()
             .first_term(bounded_integer(2))
@@ -197,7 +196,7 @@ fn explicit_middle_axis_repeats_terms_in_declared_order_and_composes() {
             .unwrap(),
         &[4, 4, 25, 25, 64, 64, 4, 4, 25, 25, 64, 64]
     );
-    let matrix = Matrix::<Real>::from_initializer(
+    let matrix = Matrix::from_initializer(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
@@ -222,7 +221,7 @@ fn explicit_middle_axis_repeats_terms_in_declared_order_and_composes() {
 fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
     let environment = ExecutionContext::cpu().unwrap();
     for length in [0, 1] {
-        let definition = Vector::<Integer>::from_initializer(
+        let definition = Vector::from_initializer(
             Axis::with_length(length)
                 .and_then(|declared_axis| declared_axis.with_name("term"))
                 .unwrap(),
@@ -239,7 +238,7 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
         assert_eq!(values.native_values::<i8>().unwrap(), &[i8::MAX][..length]);
     }
     // Empty output does not evaluate a progression hidden by another empty axis.
-    let values = Tensor::<Real>::from_initializer(
+    let values = Tensor::from_initializer(
         [
             Axis::with_length(usize::MAX)
                 .and_then(|declared_axis| declared_axis.with_name("term"))
@@ -267,7 +266,7 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
             .unwrap()
             .is_empty()
     );
-    let empty_integer = Tensor::<Integer>::from_initializer(
+    let empty_integer = Tensor::from_initializer(
         [
             Axis::with_length(4)
                 .and_then(|declared_axis| declared_axis.with_name("term"))
@@ -292,7 +291,7 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
             .unwrap()
             .is_empty()
     );
-    let negative_zero = Vector::<Real>::from_initializer(
+    let negative_zero = Vector::from_initializer(
         Axis::with_length(1)
             .and_then(|declared_axis| declared_axis.with_name("term"))
             .unwrap(),
@@ -330,13 +329,13 @@ fn invalid_axes_bindings_and_overflow_report_errors_without_a_partial_owner() {
             initializer = initializer.along_axis(axis);
         }
         assert_eq!(
-            Tensor::<Real>::from_initializer(axes.clone(), initializer)
+            Tensor::from_initializer(axes.clone(), initializer)
                 .unwrap_err()
                 .kind(),
             ErrorKind::Indices
         );
     }
-    let conflicting = Vector::<Real>::from_initializer(
+    let conflicting = Vector::from_initializer(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("term"))
             .unwrap(),
@@ -349,7 +348,7 @@ fn invalid_axes_bindings_and_overflow_report_errors_without_a_partial_owner() {
         conflicting.prepare(&environment).err().unwrap().kind(),
         ErrorKind::Representation
     );
-    let overflow = Vector::<Integer>::from_initializer(
+    let overflow = Vector::from_initializer(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("term"))
             .unwrap(),
@@ -362,7 +361,7 @@ fn invalid_axes_bindings_and_overflow_report_errors_without_a_partial_owner() {
         overflow.initialize(&environment).err().unwrap().kind(),
         ErrorKind::Overflow
     );
-    let field_overflow = Vector::<Real>::from_initializer(
+    let field_overflow = Vector::from_initializer(
         Axis::with_integer_indices(-2..=-1)
             .and_then(|declared_axis| declared_axis.with_name("term"))
             .unwrap(),
@@ -379,8 +378,8 @@ fn invalid_axes_bindings_and_overflow_report_errors_without_a_partial_owner() {
 #[test]
 fn complex_terms_reuse_the_normal_cartesian_first_binding_contract() {
     let environment = ExecutionContext::cpu().unwrap();
-    let first = Scalar::<Complex>::from_cartesian(&real!(1), &real!(-1)).unwrap();
-    let difference = Scalar::<Complex>::from_cartesian(&real!(0.5), &real!(2)).unwrap();
+    let first = Scalar::from_cartesian(&real!(1), &real!(-1)).unwrap();
+    let difference = Scalar::from_cartesian(&real!(0.5), &real!(2)).unwrap();
     let definition = Vector::from_initializer(
         Axis::with_labels(["start", "middle", "end"])
             .and_then(|declared_axis| declared_axis.with_name("term"))

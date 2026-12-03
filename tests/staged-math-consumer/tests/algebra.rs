@@ -1,7 +1,7 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, NewObject, WriteResultTo,
-    domain::{Complex, Integer, Real},
+    domain::Real,
     execution::ExecutionContext,
     input,
     scalar::{ComplexValue, IntegerBounds, Scalar},
@@ -20,11 +20,8 @@ fn axes() -> Vec<Axis> {
 #[test]
 fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
     let environment = ExecutionContext::cpu().unwrap();
-    let source = Tensor::<Integer>::from_initializer(
-        axes(),
-        input::native_values(vec![1i16, 2, 3, 4, 5, 6]),
-    )
-    .unwrap();
+    let source =
+        Tensor::from_initializer(axes(), input::native_values(vec![1i16, 2, 3, 4, 5, 6])).unwrap();
     let product = (&source)
         .write_result_to(NewObject)
         .hadamard_product(&source)
@@ -111,7 +108,7 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
             .unwrap(),
         14400
     );
-    let overflow = Tensor::<Integer>::from_initializer(
+    let overflow = Tensor::from_initializer(
         [Axis::with_length(1)
             .and_then(|declared_axis| declared_axis.with_name("n"))
             .unwrap()],
@@ -133,12 +130,10 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
 #[test]
 fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference() {
     let environment = ExecutionContext::cpu().unwrap();
-    let left = Tensor::<Real>::from_initializer(
-        axes(),
-        input::native_values(vec![1f32, 2., 3., 4., 5., 6.]),
-    )
-    .unwrap();
-    let right = Tensor::<Real>::from_initializer(
+    let left =
+        Tensor::from_initializer(axes(), input::native_values(vec![1f32, 2., 3., 4., 5., 6.]))
+            .unwrap();
+    let right = Tensor::from_initializer(
         [
             Axis::with_integer_indices(-1..=1)
                 .and_then(|declared_axis| declared_axis.with_name("contract"))
@@ -178,7 +173,7 @@ fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference
             .unwrap(),
         &[5., 7., 9.]
     );
-    let scalar = Scalar::<Real>::from_initializer(input::native_values(vec![2f32])).unwrap();
+    let scalar = Scalar::from_initializer(input::native_values(vec![2f32])).unwrap();
     assert_eq!(
         (&left)
             .write_result_to(NewObject)
@@ -209,7 +204,7 @@ fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference
             .unwrap(),
         &[1., 2., 3., 1., 2., 3.]
     );
-    let wrong = Tensor::<Real>::from_initializer(
+    let wrong = Tensor::from_initializer(
         [Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("contract"))
             .unwrap()],
@@ -222,7 +217,7 @@ fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference
             .contraction(&wrong, [("column", "contract")])
             .is_err()
     );
-    let empty = Tensor::<Real>::from_initializer(
+    let empty = Tensor::from_initializer(
         [
             Axis::with_length(2)
                 .and_then(|declared_axis| declared_axis.with_name("a"))
@@ -251,7 +246,7 @@ fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference
 #[test]
 fn complex_metrics_preserve_component_width_and_reject_conflicts() {
     let environment = ExecutionContext::cpu().unwrap();
-    let values = Tensor::<Complex>::from_initializer(
+    let values = Tensor::from_initializer(
         [Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap()],
@@ -302,11 +297,8 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
     let axis = Axis::with_labels(["x", "y", "z"])
         .and_then(|declared_axis| declared_axis.with_name("component"))
         .unwrap();
-    let a =
-        Vector::<Integer>::from_initializer(axis.clone(), input::native_values(vec![1i32, 2, 3]))
-            .unwrap();
-    let b =
-        Vector::<Integer>::from_initializer(axis, input::native_values(vec![4i32, 5, 6])).unwrap();
+    let a = Vector::from_initializer(axis.clone(), input::native_values(vec![1i32, 2, 3])).unwrap();
+    let b = Vector::from_initializer(axis, input::native_values(vec![4i32, 5, 6])).unwrap();
     assert_eq!(
         (&a).write_result_to(NewObject)
             .bilinear_inner_product(&b)
@@ -343,7 +335,7 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
             .unwrap(),
         &[0, -3, -6, 3, 0, -3, 6, 3, 0]
     );
-    let matrix = Matrix::<Real>::from_initializer(
+    let matrix = Matrix::from_initializer(
         Axis::with_integer_indices(-1..=0)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
@@ -366,7 +358,7 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
             .unwrap(),
         5.
     );
-    let huge = Vector::<Real>::from_initializer(
+    let huge = Vector::from_initializer(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
@@ -392,7 +384,7 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
             .initialize(&environment)
             .is_err()
     );
-    let zero = Vector::<Real>::from_initializer(
+    let zero = Vector::from_initializer(
         Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
@@ -410,7 +402,7 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
             .kind(),
         ErrorKind::Domain
     );
-    let components = Vector::<Complex>::from_initializer(
+    let components = Vector::from_initializer(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
@@ -451,7 +443,7 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
 #[test]
 fn per_axis_norms_preserve_free_axes_and_handle_empty_vectors() {
     let environment = ExecutionContext::cpu().unwrap();
-    let values = Tensor::<Real>::from_initializer(
+    let values = Tensor::from_initializer(
         [
             Axis::with_length(2)
                 .and_then(|declared_axis| declared_axis.with_name("sample"))
@@ -494,7 +486,7 @@ fn per_axis_norms_preserve_free_axes_and_handle_empty_vectors() {
         .observe()
         .unwrap();
     assert_eq!(by_column.native_values::<f64>().unwrap(), &[3., 4., 12.]);
-    let empty = Tensor::<Real>::from_initializer(
+    let empty = Tensor::from_initializer(
         [
             Axis::with_length(2)
                 .and_then(|declared_axis| declared_axis.with_name("sample"))
@@ -528,7 +520,7 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
         tensor::{Matrix, Vector},
     };
     let environment = ExecutionContext::cpu().unwrap();
-    let a = Vector::<Real>::from_initializer(
+    let a = Vector::from_initializer(
         Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
@@ -575,7 +567,7 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
         units.observe().unwrap().native_values::<f64>().unwrap(),
         &[0.6, 0.8, 0.]
     );
-    let mut rows = Tensor::<Real>::from_initializer(
+    let mut rows = Tensor::from_initializer(
         [
             Axis::with_length(2)
                 .and_then(|declared_axis| declared_axis.with_name("sample"))
@@ -602,7 +594,7 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
         rows.observe().unwrap().native_values::<f64>().unwrap(),
         &[3., 4., 0., 0.]
     );
-    let matrix = Matrix::<Integer>::from_initializer(
+    let matrix = Matrix::from_initializer(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
@@ -625,7 +617,7 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
             .unwrap(),
         5
     );
-    let empty = Tensor::<Real>::from_initializer(
+    let empty = Tensor::from_initializer(
         [Axis::with_length(0)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
@@ -648,7 +640,7 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
 #[test]
 fn empty_algebra_checks_free_cardinality_without_overflowing_unused_products() {
     let environment = ExecutionContext::cpu().unwrap();
-    let empty = Tensor::<Real>::from_initializer(
+    let empty = Tensor::from_initializer(
         [
             Axis::with_length(0)
                 .and_then(|declared_axis| declared_axis.with_name("component"))
@@ -678,7 +670,7 @@ fn empty_algebra_checks_free_cardinality_without_overflowing_unused_products() {
             .kind(),
         ErrorKind::Indices
     );
-    let empty = Tensor::<Real>::from_initializer(
+    let empty = Tensor::from_initializer(
         [
             Axis::with_length(0)
                 .and_then(|declared_axis| declared_axis.with_name("free"))

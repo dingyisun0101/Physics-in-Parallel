@@ -1,7 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, NewObject, ThisObject, WriteResultTo,
-    domain::{Integer, Real},
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization, input,
     scalar::{IntegerBounds, ScalarValue},
@@ -99,7 +98,7 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
 #[test]
 fn interleaved_mutable_selections_are_exactly_disjoint_and_writes_follow_declared_order() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::<Real>::from_initializer(
+    let source = Tensor::from_initializer(
         [Axis::with_length(8)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
@@ -161,7 +160,7 @@ fn interleaved_mutable_selections_are_exactly_disjoint_and_writes_follow_declare
 #[test]
 fn retained_progressions_enforce_actual_membership_and_permanent_alias_bounds() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::<Integer>::from_initializer(
+    let source = Tensor::from_initializer(
         [Axis::with_length(8)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
@@ -252,7 +251,7 @@ fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
             .is_err()
     );
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::<Integer>::from_initializer(
+    let source = Tensor::from_initializer(
         [Axis::with_index_progression(i128::MIN, i128::MAX, 3)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
@@ -276,7 +275,7 @@ fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
             .unwrap(),
         &[i128::MAX - 1]
     );
-    let gaps = Tensor::<Real>::from_initializer(
+    let gaps = Tensor::from_initializer(
         [Axis::with_index_progression(1, 2, 4)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
@@ -348,7 +347,7 @@ fn progression_encoding_preserves_direction_full_width_steps_and_current_values(
     assert_eq!(restored.axes(), source.axes());
     assert_eq!(
         restored
-            .tensor_definition::<Integer>()
+            .tensor_definition()
             .unwrap()
             .initialize(&context)
             .unwrap()

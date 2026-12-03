@@ -5,21 +5,20 @@ use super::right_hand_side::{
 };
 use crate::{
     NewObject, Result, ResultWriter,
-    domain::FieldDomain,
     object::Primitive,
     tensor::{
         Matrix, MatrixState, MatrixUpdate, Tensor, TensorState, Vector, VectorState, VectorUpdate,
     },
 };
 
-fn define<D: FieldDomain, R: LinearSystemRightHandSide<D>>(
-    source: &Matrix<D>,
+fn define<R: LinearSystemRightHandSide>(
+    source: &Matrix,
     right: &R,
     square: bool,
     operation: impl Primitive + 'static,
 ) -> Result<R> {
     let right = right.rhs_tensor();
-    let definition = crate::object::ObjectDefinition::primitive(
+    let definition = crate::object::InferredDefinition::primitive(
         solution_axes(source.axes(), right.axes(), square)?.into(),
         vec![
             crate::preparation::CapturedObject::new(source.as_tensor().definition.clone()),
@@ -29,8 +28,8 @@ fn define<D: FieldDomain, R: LinearSystemRightHandSide<D>>(
     )?;
     R::solution(Tensor::from_definition(definition))
 }
-fn execute<D: FieldDomain, R: InitializedLinearSystemRightHandSide<D>>(
-    source: &MatrixState<D>,
+fn execute<R: InitializedLinearSystemRightHandSide>(
+    source: &MatrixState,
     right: &R,
     square: bool,
     operation: impl Primitive,
@@ -51,24 +50,21 @@ fn execute<D: FieldDomain, R: InitializedLinearSystemRightHandSide<D>>(
 /// Defines all ownership destinations around one selected system algorithm.
 macro_rules! system_method {
     ($method:ident,$square:literal,$operation:expr,$documentation:literal) => {
-        impl<D: FieldDomain> ResultWriter<&Matrix<D>, NewObject> {
+        impl ResultWriter<&Matrix, NewObject> {
             #[doc=$documentation]
-            pub fn $method<R: LinearSystemRightHandSide<D>>(self, right: &R) -> Result<R> {
+            pub fn $method<R: LinearSystemRightHandSide>(self, right: &R) -> Result<R> {
                 define(self.source, right, $square, $operation)
             }
         }
-        impl<D: FieldDomain> ResultWriter<&MatrixState<D>, NewObject> {
+        impl ResultWriter<&MatrixState, NewObject> {
             #[doc=$documentation]
-            pub fn $method<R: InitializedLinearSystemRightHandSide<D>>(
-                self,
-                right: &R,
-            ) -> Result<R> {
+            pub fn $method<R: InitializedLinearSystemRightHandSide>(self, right: &R) -> Result<R> {
                 execute(self.source, right, $square, $operation)
             }
         }
-        impl<D: FieldDomain> ResultWriter<&Matrix<D>, &mut Matrix<D>> {
+        impl ResultWriter<&Matrix, &mut Matrix> {
             /// Describes a solve into an existing compatible destination without a silent cast.
-            pub fn $method(self, right: &Matrix<D>) -> Result<MatrixUpdate<D>> {
+            pub fn $method(self, right: &Matrix) -> Result<MatrixUpdate> {
                 let values = ResultWriter {
                     source: self.source,
                     destination: NewObject,
@@ -77,9 +73,9 @@ macro_rules! system_method {
                 MatrixUpdate::from_assignment(self.destination, values)
             }
         }
-        impl<D: FieldDomain> ResultWriter<&mut Matrix<D>, crate::ThisObject> {
+        impl ResultWriter<&mut Matrix, crate::ThisObject> {
             /// Describes a retained solve update; the result must fit this object's fixed indices.
-            pub fn $method(self, right: &Matrix<D>) -> Result<MatrixUpdate<D>> {
+            pub fn $method(self, right: &Matrix) -> Result<MatrixUpdate> {
                 let values = ResultWriter {
                     source: &*self.source,
                     destination: NewObject,
@@ -88,9 +84,9 @@ macro_rules! system_method {
                 MatrixUpdate::from_assignment(self.source, values)
             }
         }
-        impl<D: FieldDomain> ResultWriter<&MatrixState<D>, &mut MatrixState<D>> {
+        impl ResultWriter<&MatrixState, &mut MatrixState> {
             /// Computes a checked solve before writing into supplied fixed-shape storage.
-            pub fn $method(self, right: &MatrixState<D>) -> Result<()> {
+            pub fn $method(self, right: &MatrixState) -> Result<()> {
                 let result = ResultWriter {
                     source: self.source,
                     destination: NewObject,
@@ -99,9 +95,9 @@ macro_rules! system_method {
                 self.destination.assign_state(&result)
             }
         }
-        impl<D: FieldDomain> ResultWriter<&Matrix<D>, &mut Vector<D>> {
+        impl ResultWriter<&Matrix, &mut Vector> {
             /// Defines a vector solve into an existing compatible vector destination.
-            pub fn $method(self, right: &Vector<D>) -> Result<VectorUpdate<D>> {
+            pub fn $method(self, right: &Vector) -> Result<VectorUpdate> {
                 let values = ResultWriter {
                     source: self.source,
                     destination: NewObject,
@@ -110,9 +106,9 @@ macro_rules! system_method {
                 VectorUpdate::from_assignment(self.destination, values)
             }
         }
-        impl<D: FieldDomain> ResultWriter<&MatrixState<D>, &mut VectorState<D>> {
+        impl ResultWriter<&MatrixState, &mut VectorState> {
             /// Writes a checked vector solution without changing the destination's binding.
-            pub fn $method(self, right: &VectorState<D>) -> Result<()> {
+            pub fn $method(self, right: &VectorState) -> Result<()> {
                 let values = ResultWriter {
                     source: self.source,
                     destination: NewObject,
@@ -121,9 +117,9 @@ macro_rules! system_method {
                 self.destination.assign_result(&values)
             }
         }
-        impl<D: FieldDomain> ResultWriter<&mut MatrixState<D>, crate::ThisObject> {
+        impl ResultWriter<&mut MatrixState, crate::ThisObject> {
             /// Replaces values after a complete checked solve; numerical errors preserve this owner.
-            pub fn $method(self, right: &MatrixState<D>) -> Result<()> {
+            pub fn $method(self, right: &MatrixState) -> Result<()> {
                 let result = ResultWriter {
                     source: &*self.source,
                     destination: NewObject,
@@ -132,12 +128,12 @@ macro_rules! system_method {
                 self.source.assign_state(&result)
             }
         }
-        impl<D: FieldDomain> ResultWriter<Matrix<D>, NewObject> {
+        impl ResultWriter<Matrix, NewObject> {
             /// Consumes the operator definition on success; failure recovers it unchanged.
-            pub fn $method<R: LinearSystemRightHandSide<D>>(
+            pub fn $method<R: LinearSystemRightHandSide>(
                 self,
                 right: &R,
-            ) -> std::result::Result<R, Box<crate::OperationFailure<Matrix<D>>>> {
+            ) -> std::result::Result<R, Box<crate::OperationFailure<Matrix>>> {
                 ResultWriter {
                     source: &self.source,
                     destination: NewObject,
@@ -146,12 +142,12 @@ macro_rules! system_method {
                 .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
             }
         }
-        impl<D: FieldDomain> ResultWriter<MatrixState<D>, NewObject> {
+        impl ResultWriter<MatrixState, NewObject> {
             /// Consumes on success; an unsuccessful solve returns the original operator owner.
-            pub fn $method<R: InitializedLinearSystemRightHandSide<D>>(
+            pub fn $method<R: InitializedLinearSystemRightHandSide>(
                 self,
                 right: &R,
-            ) -> std::result::Result<R, Box<crate::OperationFailure<MatrixState<D>>>> {
+            ) -> std::result::Result<R, Box<crate::OperationFailure<MatrixState>>> {
                 ResultWriter {
                     source: &self.source,
                     destination: NewObject,

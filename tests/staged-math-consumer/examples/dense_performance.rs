@@ -62,7 +62,7 @@ where
         .build()
         .unwrap();
     let construction = Instant::now();
-    let initial = Tensor::<R::Domain>::from_initializer(
+    let initial = Tensor::from_initializer(
         [Axis::with_length(length)
             .and_then(|declared_axis| declared_axis.with_name("sample"))
             .unwrap()],

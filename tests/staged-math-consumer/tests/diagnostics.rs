@@ -132,17 +132,18 @@ fn deferred_tensor_failures_identify_original_logical_labels_and_partial_sum() {
 #[test]
 fn impossible_payload_capacity_returns_an_error_without_publishing_state() {
     use staged_math::{
-        domain::Boolean,
         initialization,
         tensor::{Axis, Tensor},
     };
     let context = ExecutionContext::cpu().unwrap();
-    let impossible = Tensor::<Boolean>::from_initializer(
+    let impossible = Tensor::from_initializer(
         [Axis::with_length(usize::MAX)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
         initialization::zeros(),
     )
+    .unwrap()
+    .with_domain::<staged_math::domain::Boolean>()
     .unwrap();
     let error = impossible.initialize(&context).err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Execution);

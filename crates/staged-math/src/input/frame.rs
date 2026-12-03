@@ -2,7 +2,7 @@
 use super::{ByteOrder, EncodedRepresentation, encoded_values};
 use crate::{
     Error, ErrorKind, Result,
-    domain::{Axis, Domain},
+    domain::Axis,
     scalar::{ComplexValue, IntegerBounds, Representation},
 };
 use std::sync::Arc;

@@ -45,7 +45,7 @@ mod bounds;
 mod embedding;
 mod operations;
 pub(crate) use embedding::{
-    DomainEmbedding, DomainInclusion, default_embedding_representation, embedding_representation,
+    DomainInclusion, default_embedding_representation, embedding_representation,
     embedding_requirement,
 };
 pub(crate) use operations::{BinaryPrimitive, CastPrimitive, CopyPrimitive, UnaryPrimitive};
@@ -64,8 +64,11 @@ mod collector;
 mod compiled;
 #[cfg(feature = "cuda")]
 mod cuda;
+mod destination_unary;
 mod diagnostic;
 mod domain_checks;
+mod domain_resolution;
+pub(crate) use destination_unary::DestinationUnary;
 #[cfg(feature = "algorithms")]
 pub(crate) use diagnostic::at_local_entry as kernel_entry_error;
 pub(crate) use domain_checks::validate_primitive_domains;
@@ -89,6 +92,7 @@ mod layout;
 mod plan;
 mod ready;
 mod resolve;
+pub(crate) use resolve::representation_domain;
 pub(crate) mod runtime;
 pub(crate) use ready::{assign as ready_assign, binary as ready_binary, unary as ready_unary};
 mod storage;
@@ -104,3 +108,4 @@ pub(crate) use collection::{convert_roots, derive_roots};
 pub(crate) use collector::{CapturedObject, ObjectRequirements};
 pub use plan::{BindingReport, ObjectBinding};
 pub(crate) use plan::{PreparedObject, execution_error};
+pub(crate) type InferredPreparedObject = PreparedObject<crate::domain::Inferred>;

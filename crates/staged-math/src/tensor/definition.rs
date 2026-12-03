@@ -20,39 +20,39 @@ crate::object::embedding_grammar!(Tensor;
 );
 use crate::{
     NewObject, Result, ResultWriter, ThisObject,
-    domain::{Axis, Domain, Integer, NumericDomain, Selection, compatible_axes},
+    domain::{Axis, Domain, Selection, compatible_axes},
     initialization::Initializer,
-    object::ObjectDefinition,
+    object::InferredDefinition,
     scalar::{IntegerBounds, Representation, Scalar},
 };
 use std::marker::PhantomData;
 
 /// Immutable tensor definition; cloning shares identity, not ready mutable state.
 #[derive(Clone, Debug)]
-pub struct Tensor<D: Domain> {
+pub struct Tensor {
     /// Common numerical graph is independent of the public container wrapper.
-    pub(crate) definition: ObjectDefinition<D>,
+    pub(crate) definition: InferredDefinition,
 }
 
 /// Exclusive construction access; updates retain owned identities, not this borrow.
-pub struct TensorViewMut<'a, D: Domain> {
+pub struct TensorViewMut<'a> {
     /// Prevalidated source and region mapping.
-    definition: Tensor<D>,
+    definition: Tensor,
     /// Prevents conflicting construction borrows while the capability is live.
-    exclusive: PhantomData<&'a mut Tensor<D>>,
+    exclusive: PhantomData<&'a mut Tensor>,
 }
 
 /// Owned deferred update; constructing or dropping it never performs mutation.
 #[must_use = "initialize this update or group it in an UpdatePlan"]
 #[derive(Clone, Debug)]
-pub struct TensorUpdate<D: Domain> {
+pub struct TensorUpdate {
     /// Destination identity, including any view mapping.
-    pub(in crate::tensor) destination: Tensor<D>,
+    pub(in crate::tensor) destination: Tensor,
     /// New values follow the enclosing ordered/simultaneous plan.
-    pub(in crate::tensor) values: Tensor<D>,
+    pub(in crate::tensor) values: Tensor,
 }
 
-impl<D: Domain> Tensor<D> {
+impl Tensor {
     /// Declares ordered mathematical arguments; attach a recipe or finish with `declare`.
     pub fn on_axes(
         axes: impl IntoIterator<Item = Axis>,
@@ -60,8 +60,12 @@ impl<D: Domain> Tensor<D> {
         crate::initialization::ObjectBuilder::new(axes)
     }
     /// Wraps a shared, shape-validated mathematical definition.
-    pub(crate) fn from_definition(definition: ObjectDefinition<D>) -> Self {
-        Self { definition }
+    pub(crate) fn from_definition<SourceDomain: Domain>(
+        definition: crate::object::ObjectDefinition<SourceDomain>,
+    ) -> Self {
+        Self {
+            definition: definition.into_inferred(),
+        }
     }
     /// Validates mathematical indices and describes filling without creating data.
     pub fn from_initializer(
@@ -96,28 +100,39 @@ impl<D: Domain> Tensor<D> {
         })
     }
     /// Borrows exclusive view construction access; returned updates own identities.
-    pub fn view_mut(&mut self, selection: Selection) -> Result<TensorViewMut<'_, D>> {
+    pub fn view_mut(&mut self, selection: Selection) -> Result<TensorViewMut<'_>> {
         Ok(TensorViewMut {
             definition: self.view(selection)?,
             exclusive: PhantomData,
         })
     }
     /// Adds a hard first-binding requirement; existing input is never cast.
-    pub fn with_representation<R: Representation<Domain = D>>(self) -> Result<Self> {
+    pub fn with_representation<R: Representation>(self) -> Result<Self> {
         Ok(Self {
             definition: self.definition.with_representation::<R>()?,
         })
     }
+    /// Constrains the mathematical domain without converting source values or fixing precision.
+    pub fn with_domain<RequestedDomain: Domain>(self) -> Result<Self> {
+        Ok(Self {
+            definition: self
+                .definition
+                .in_domain::<RequestedDomain>()?
+                .into_inferred(),
+        })
+    }
 }
-impl<D: Domain> crate::initialization::Declarable for Tensor<D> {
+impl crate::initialization::Declarable for Tensor {
     fn signature(&self) -> &[Axis] {
         self.axes()
     }
     fn declare_on_axes(axes: Vec<Axis>) -> Result<Self> {
-        Ok(Self::from_definition(ObjectDefinition::input(axes.into())?))
+        Ok(Self::from_definition(InferredDefinition::input(
+            axes.into(),
+        )?))
     }
 }
-impl Tensor<Integer> {
+impl Tensor {
     /// Declares lifetime requirements used for minimal checked integer binding.
     pub fn with_integer_bounds(self, bounds: IntegerBounds) -> Result<Self> {
         Ok(Self {
@@ -125,7 +140,7 @@ impl Tensor<Integer> {
         })
     }
 }
-impl<D: Domain> TensorUpdate<D> {
+impl TensorUpdate {
     /// Captures the written tensor owner and transitive reads, without filling values.
     pub fn prepare(
         &self,
@@ -149,21 +164,21 @@ impl<D: Domain> TensorUpdate<D> {
         self.values.axes()
     }
 }
-impl<D: NumericDomain> ResultWriter<&Tensor<D>, NewObject> {
+impl ResultWriter<&Tensor, NewObject> {
     /// Describes entrywise addition with exact logical index compatibility.
-    pub fn tensor_addition(self, right: &Tensor<D>) -> Result<Tensor<D>> {
+    pub fn tensor_addition(self, right: &Tensor) -> Result<Tensor> {
         Ok(Tensor {
             definition: self.source.definition.addition(&right.definition)?,
         })
     }
     /// Sums all logical entries into a scalar with unchanged accumulation precision.
-    pub fn summation(self) -> Result<Scalar<D>> {
+    pub fn summation(self) -> Result<Scalar> {
         Ok(Scalar::from_definition(self.source.definition.sum()))
     }
 }
-impl<D: NumericDomain> ResultWriter<&mut Tensor<D>, ThisObject> {
+impl ResultWriter<&mut Tensor, ThisObject> {
     /// Describes a future update; no borrowed callback is retained.
-    pub fn tensor_addition(self, right: &Tensor<D>) -> Result<TensorUpdate<D>> {
+    pub fn tensor_addition(self, right: &Tensor) -> Result<TensorUpdate> {
         let values = ResultWriter {
             source: &*self.source,
             destination: NewObject,
@@ -175,9 +190,9 @@ impl<D: NumericDomain> ResultWriter<&mut Tensor<D>, ThisObject> {
         })
     }
 }
-impl<D: NumericDomain> ResultWriter<&Tensor<D>, &mut Tensor<D>> {
+impl ResultWriter<&Tensor, &mut Tensor> {
     /// Describes writing into a compatible destination without resizing it.
-    pub fn tensor_addition(self, right: &Tensor<D>) -> Result<TensorUpdate<D>> {
+    pub fn tensor_addition(self, right: &Tensor) -> Result<TensorUpdate> {
         compatible_axes(self.source.axes(), self.destination.axes())?;
         let values = ResultWriter {
             source: self.source,
@@ -190,9 +205,9 @@ impl<D: NumericDomain> ResultWriter<&Tensor<D>, &mut Tensor<D>> {
         })
     }
 }
-impl<D: NumericDomain> ResultWriter<&mut TensorViewMut<'_, D>, ThisObject> {
+impl ResultWriter<&mut TensorViewMut<'_>, ThisObject> {
     /// Owns graph identities without extending a construction borrow to static.
-    pub fn tensor_addition(self, right: &Tensor<D>) -> Result<TensorUpdate<D>> {
+    pub fn tensor_addition(self, right: &Tensor) -> Result<TensorUpdate> {
         ResultWriter {
             source: &mut self.source.definition,
             destination: ThisObject,
@@ -260,12 +275,9 @@ unary_method!(
 );
 definition_copies!(Tensor);
 
-impl crate::ResultWriter<&Tensor<crate::domain::Integer>, crate::NewObject> {
+impl crate::ResultWriter<&Tensor, crate::NewObject> {
     /// Describes floor division in the unchanged mathematical domain.
-    pub fn floor_division(
-        self,
-        right: &Tensor<crate::domain::Integer>,
-    ) -> crate::Result<Tensor<crate::domain::Integer>> {
+    pub fn floor_division(self, right: &Tensor) -> crate::Result<Tensor> {
         Ok(Tensor::from_definition(self.source.definition.binary(
             &right.definition,
             crate::object::BinaryArithmetic::FloorDivision,
@@ -273,12 +285,9 @@ impl crate::ResultWriter<&Tensor<crate::domain::Integer>, crate::NewObject> {
         )?))
     }
 }
-impl crate::ResultWriter<&mut Tensor<crate::domain::Integer>, crate::ThisObject> {
+impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
     /// Describes a checked deferred floor division update.
-    pub fn floor_division(
-        self,
-        right: &Tensor<crate::domain::Integer>,
-    ) -> crate::Result<TensorUpdate<crate::domain::Integer>> {
+    pub fn floor_division(self, right: &Tensor) -> crate::Result<TensorUpdate> {
         let values = crate::ResultWriter {
             source: &*self.source,
             destination: crate::NewObject,
@@ -290,12 +299,9 @@ impl crate::ResultWriter<&mut Tensor<crate::domain::Integer>, crate::ThisObject>
         })
     }
 }
-impl crate::ResultWriter<&Tensor<crate::domain::Integer>, &mut Tensor<crate::domain::Integer>> {
+impl crate::ResultWriter<&Tensor, &mut Tensor> {
     /// Describes writing floor division into a compatible existing object.
-    pub fn floor_division(
-        self,
-        right: &Tensor<crate::domain::Integer>,
-    ) -> crate::Result<TensorUpdate<crate::domain::Integer>> {
+    pub fn floor_division(self, right: &Tensor) -> crate::Result<TensorUpdate> {
         crate::domain::compatible_axes(
             self.source.definition.axes(),
             self.destination.definition.axes(),
@@ -312,12 +318,9 @@ impl crate::ResultWriter<&Tensor<crate::domain::Integer>, &mut Tensor<crate::dom
     }
 }
 
-impl crate::ResultWriter<&Tensor<crate::domain::Integer>, crate::NewObject> {
+impl crate::ResultWriter<&Tensor, crate::NewObject> {
     /// Describes euclidean division in the unchanged mathematical domain.
-    pub fn euclidean_division(
-        self,
-        right: &Tensor<crate::domain::Integer>,
-    ) -> crate::Result<Tensor<crate::domain::Integer>> {
+    pub fn euclidean_division(self, right: &Tensor) -> crate::Result<Tensor> {
         Ok(Tensor::from_definition(self.source.definition.binary(
             &right.definition,
             crate::object::BinaryArithmetic::EuclideanDivision,
@@ -325,12 +328,9 @@ impl crate::ResultWriter<&Tensor<crate::domain::Integer>, crate::NewObject> {
         )?))
     }
 }
-impl crate::ResultWriter<&mut Tensor<crate::domain::Integer>, crate::ThisObject> {
+impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
     /// Describes a checked deferred euclidean division update.
-    pub fn euclidean_division(
-        self,
-        right: &Tensor<crate::domain::Integer>,
-    ) -> crate::Result<TensorUpdate<crate::domain::Integer>> {
+    pub fn euclidean_division(self, right: &Tensor) -> crate::Result<TensorUpdate> {
         let values = crate::ResultWriter {
             source: &*self.source,
             destination: crate::NewObject,
@@ -342,12 +342,9 @@ impl crate::ResultWriter<&mut Tensor<crate::domain::Integer>, crate::ThisObject>
         })
     }
 }
-impl crate::ResultWriter<&Tensor<crate::domain::Integer>, &mut Tensor<crate::domain::Integer>> {
+impl crate::ResultWriter<&Tensor, &mut Tensor> {
     /// Describes writing euclidean division into a compatible existing object.
-    pub fn euclidean_division(
-        self,
-        right: &Tensor<crate::domain::Integer>,
-    ) -> crate::Result<TensorUpdate<crate::domain::Integer>> {
+    pub fn euclidean_division(self, right: &Tensor) -> crate::Result<TensorUpdate> {
         crate::domain::compatible_axes(
             self.source.definition.axes(),
             self.destination.definition.axes(),
@@ -364,12 +361,9 @@ impl crate::ResultWriter<&Tensor<crate::domain::Integer>, &mut Tensor<crate::dom
     }
 }
 
-impl crate::ResultWriter<&Tensor<crate::domain::Integer>, crate::NewObject> {
+impl crate::ResultWriter<&Tensor, crate::NewObject> {
     /// Describes euclidean remainder in the unchanged mathematical domain.
-    pub fn euclidean_remainder(
-        self,
-        right: &Tensor<crate::domain::Integer>,
-    ) -> crate::Result<Tensor<crate::domain::Integer>> {
+    pub fn euclidean_remainder(self, right: &Tensor) -> crate::Result<Tensor> {
         Ok(Tensor::from_definition(self.source.definition.binary(
             &right.definition,
             crate::object::BinaryArithmetic::EuclideanRemainder,
@@ -377,12 +371,9 @@ impl crate::ResultWriter<&Tensor<crate::domain::Integer>, crate::NewObject> {
         )?))
     }
 }
-impl crate::ResultWriter<&mut Tensor<crate::domain::Integer>, crate::ThisObject> {
+impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
     /// Describes a checked deferred euclidean remainder update.
-    pub fn euclidean_remainder(
-        self,
-        right: &Tensor<crate::domain::Integer>,
-    ) -> crate::Result<TensorUpdate<crate::domain::Integer>> {
+    pub fn euclidean_remainder(self, right: &Tensor) -> crate::Result<TensorUpdate> {
         let values = crate::ResultWriter {
             source: &*self.source,
             destination: crate::NewObject,
@@ -394,12 +385,9 @@ impl crate::ResultWriter<&mut Tensor<crate::domain::Integer>, crate::ThisObject>
         })
     }
 }
-impl crate::ResultWriter<&Tensor<crate::domain::Integer>, &mut Tensor<crate::domain::Integer>> {
+impl crate::ResultWriter<&Tensor, &mut Tensor> {
     /// Describes writing euclidean remainder into a compatible existing object.
-    pub fn euclidean_remainder(
-        self,
-        right: &Tensor<crate::domain::Integer>,
-    ) -> crate::Result<TensorUpdate<crate::domain::Integer>> {
+    pub fn euclidean_remainder(self, right: &Tensor) -> crate::Result<TensorUpdate> {
         crate::domain::compatible_axes(
             self.source.definition.axes(),
             self.destination.definition.axes(),
@@ -416,12 +404,9 @@ impl crate::ResultWriter<&Tensor<crate::domain::Integer>, &mut Tensor<crate::dom
     }
 }
 
-impl crate::ResultWriter<&Tensor<crate::domain::Boolean>, crate::NewObject> {
+impl crate::ResultWriter<&Tensor, crate::NewObject> {
     /// Describes logical conjunction in the unchanged mathematical domain.
-    pub fn logical_conjunction(
-        self,
-        right: &Tensor<crate::domain::Boolean>,
-    ) -> crate::Result<Tensor<crate::domain::Boolean>> {
+    pub fn logical_conjunction(self, right: &Tensor) -> crate::Result<Tensor> {
         Ok(Tensor::from_definition(self.source.definition.binary(
             &right.definition,
             crate::object::BinaryArithmetic::Conjunction,
@@ -429,12 +414,9 @@ impl crate::ResultWriter<&Tensor<crate::domain::Boolean>, crate::NewObject> {
         )?))
     }
 }
-impl crate::ResultWriter<&mut Tensor<crate::domain::Boolean>, crate::ThisObject> {
+impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
     /// Describes a checked deferred logical conjunction update.
-    pub fn logical_conjunction(
-        self,
-        right: &Tensor<crate::domain::Boolean>,
-    ) -> crate::Result<TensorUpdate<crate::domain::Boolean>> {
+    pub fn logical_conjunction(self, right: &Tensor) -> crate::Result<TensorUpdate> {
         let values = crate::ResultWriter {
             source: &*self.source,
             destination: crate::NewObject,
@@ -446,12 +428,9 @@ impl crate::ResultWriter<&mut Tensor<crate::domain::Boolean>, crate::ThisObject>
         })
     }
 }
-impl crate::ResultWriter<&Tensor<crate::domain::Boolean>, &mut Tensor<crate::domain::Boolean>> {
+impl crate::ResultWriter<&Tensor, &mut Tensor> {
     /// Describes writing logical conjunction into a compatible existing object.
-    pub fn logical_conjunction(
-        self,
-        right: &Tensor<crate::domain::Boolean>,
-    ) -> crate::Result<TensorUpdate<crate::domain::Boolean>> {
+    pub fn logical_conjunction(self, right: &Tensor) -> crate::Result<TensorUpdate> {
         crate::domain::compatible_axes(
             self.source.definition.axes(),
             self.destination.definition.axes(),
@@ -468,12 +447,9 @@ impl crate::ResultWriter<&Tensor<crate::domain::Boolean>, &mut Tensor<crate::dom
     }
 }
 
-impl crate::ResultWriter<&Tensor<crate::domain::Boolean>, crate::NewObject> {
+impl crate::ResultWriter<&Tensor, crate::NewObject> {
     /// Describes logical disjunction in the unchanged mathematical domain.
-    pub fn logical_disjunction(
-        self,
-        right: &Tensor<crate::domain::Boolean>,
-    ) -> crate::Result<Tensor<crate::domain::Boolean>> {
+    pub fn logical_disjunction(self, right: &Tensor) -> crate::Result<Tensor> {
         Ok(Tensor::from_definition(self.source.definition.binary(
             &right.definition,
             crate::object::BinaryArithmetic::Disjunction,
@@ -481,12 +457,9 @@ impl crate::ResultWriter<&Tensor<crate::domain::Boolean>, crate::NewObject> {
         )?))
     }
 }
-impl crate::ResultWriter<&mut Tensor<crate::domain::Boolean>, crate::ThisObject> {
+impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
     /// Describes a checked deferred logical disjunction update.
-    pub fn logical_disjunction(
-        self,
-        right: &Tensor<crate::domain::Boolean>,
-    ) -> crate::Result<TensorUpdate<crate::domain::Boolean>> {
+    pub fn logical_disjunction(self, right: &Tensor) -> crate::Result<TensorUpdate> {
         let values = crate::ResultWriter {
             source: &*self.source,
             destination: crate::NewObject,
@@ -498,12 +471,9 @@ impl crate::ResultWriter<&mut Tensor<crate::domain::Boolean>, crate::ThisObject>
         })
     }
 }
-impl crate::ResultWriter<&Tensor<crate::domain::Boolean>, &mut Tensor<crate::domain::Boolean>> {
+impl crate::ResultWriter<&Tensor, &mut Tensor> {
     /// Describes writing logical disjunction into a compatible existing object.
-    pub fn logical_disjunction(
-        self,
-        right: &Tensor<crate::domain::Boolean>,
-    ) -> crate::Result<TensorUpdate<crate::domain::Boolean>> {
+    pub fn logical_disjunction(self, right: &Tensor) -> crate::Result<TensorUpdate> {
         crate::domain::compatible_axes(
             self.source.definition.axes(),
             self.destination.definition.axes(),
@@ -520,9 +490,9 @@ impl crate::ResultWriter<&Tensor<crate::domain::Boolean>, &mut Tensor<crate::dom
     }
 }
 
-impl crate::ResultWriter<&Tensor<crate::domain::Real>, crate::NewObject> {
+impl crate::ResultWriter<&Tensor, crate::NewObject> {
     /// Describes floor in the unchanged mathematical domain.
-    pub fn floor(self) -> crate::Result<Tensor<crate::domain::Real>> {
+    pub fn floor(self) -> crate::Result<Tensor> {
         Ok(Tensor::from_definition(
             self.source
                 .definition
@@ -530,9 +500,9 @@ impl crate::ResultWriter<&Tensor<crate::domain::Real>, crate::NewObject> {
         ))
     }
 }
-impl crate::ResultWriter<&mut Tensor<crate::domain::Real>, crate::ThisObject> {
+impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
     /// Describes a checked deferred floor update.
-    pub fn floor(self) -> crate::Result<TensorUpdate<crate::domain::Real>> {
+    pub fn floor(self) -> crate::Result<TensorUpdate> {
         let values = crate::ResultWriter {
             source: &*self.source,
             destination: crate::NewObject,
@@ -544,9 +514,9 @@ impl crate::ResultWriter<&mut Tensor<crate::domain::Real>, crate::ThisObject> {
         })
     }
 }
-impl crate::ResultWriter<&Tensor<crate::domain::Real>, &mut Tensor<crate::domain::Real>> {
+impl crate::ResultWriter<&Tensor, &mut Tensor> {
     /// Describes writing floor into a compatible existing object.
-    pub fn floor(self) -> crate::Result<TensorUpdate<crate::domain::Real>> {
+    pub fn floor(self) -> crate::Result<TensorUpdate> {
         crate::domain::compatible_axes(
             self.source.definition.axes(),
             self.destination.definition.axes(),
@@ -563,9 +533,9 @@ impl crate::ResultWriter<&Tensor<crate::domain::Real>, &mut Tensor<crate::domain
     }
 }
 
-impl crate::ResultWriter<&Tensor<crate::domain::Real>, crate::NewObject> {
+impl crate::ResultWriter<&Tensor, crate::NewObject> {
     /// Describes ceiling in the unchanged mathematical domain.
-    pub fn ceiling(self) -> crate::Result<Tensor<crate::domain::Real>> {
+    pub fn ceiling(self) -> crate::Result<Tensor> {
         Ok(Tensor::from_definition(
             self.source
                 .definition
@@ -573,9 +543,9 @@ impl crate::ResultWriter<&Tensor<crate::domain::Real>, crate::NewObject> {
         ))
     }
 }
-impl crate::ResultWriter<&mut Tensor<crate::domain::Real>, crate::ThisObject> {
+impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
     /// Describes a checked deferred ceiling update.
-    pub fn ceiling(self) -> crate::Result<TensorUpdate<crate::domain::Real>> {
+    pub fn ceiling(self) -> crate::Result<TensorUpdate> {
         let values = crate::ResultWriter {
             source: &*self.source,
             destination: crate::NewObject,
@@ -587,9 +557,9 @@ impl crate::ResultWriter<&mut Tensor<crate::domain::Real>, crate::ThisObject> {
         })
     }
 }
-impl crate::ResultWriter<&Tensor<crate::domain::Real>, &mut Tensor<crate::domain::Real>> {
+impl crate::ResultWriter<&Tensor, &mut Tensor> {
     /// Describes writing ceiling into a compatible existing object.
-    pub fn ceiling(self) -> crate::Result<TensorUpdate<crate::domain::Real>> {
+    pub fn ceiling(self) -> crate::Result<TensorUpdate> {
         crate::domain::compatible_axes(
             self.source.definition.axes(),
             self.destination.definition.axes(),
@@ -606,9 +576,9 @@ impl crate::ResultWriter<&Tensor<crate::domain::Real>, &mut Tensor<crate::domain
     }
 }
 
-impl crate::ResultWriter<&Tensor<crate::domain::Real>, crate::NewObject> {
+impl crate::ResultWriter<&Tensor, crate::NewObject> {
     /// Describes truncation in the unchanged mathematical domain.
-    pub fn truncation(self) -> crate::Result<Tensor<crate::domain::Real>> {
+    pub fn truncation(self) -> crate::Result<Tensor> {
         Ok(Tensor::from_definition(
             self.source
                 .definition
@@ -616,9 +586,9 @@ impl crate::ResultWriter<&Tensor<crate::domain::Real>, crate::NewObject> {
         ))
     }
 }
-impl crate::ResultWriter<&mut Tensor<crate::domain::Real>, crate::ThisObject> {
+impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
     /// Describes a checked deferred truncation update.
-    pub fn truncation(self) -> crate::Result<TensorUpdate<crate::domain::Real>> {
+    pub fn truncation(self) -> crate::Result<TensorUpdate> {
         let values = crate::ResultWriter {
             source: &*self.source,
             destination: crate::NewObject,
@@ -630,9 +600,9 @@ impl crate::ResultWriter<&mut Tensor<crate::domain::Real>, crate::ThisObject> {
         })
     }
 }
-impl crate::ResultWriter<&Tensor<crate::domain::Real>, &mut Tensor<crate::domain::Real>> {
+impl crate::ResultWriter<&Tensor, &mut Tensor> {
     /// Describes writing truncation into a compatible existing object.
-    pub fn truncation(self) -> crate::Result<TensorUpdate<crate::domain::Real>> {
+    pub fn truncation(self) -> crate::Result<TensorUpdate> {
         crate::domain::compatible_axes(
             self.source.definition.axes(),
             self.destination.definition.axes(),
@@ -649,9 +619,9 @@ impl crate::ResultWriter<&Tensor<crate::domain::Real>, &mut Tensor<crate::domain
     }
 }
 
-impl crate::ResultWriter<&Tensor<crate::domain::Real>, crate::NewObject> {
+impl crate::ResultWriter<&Tensor, crate::NewObject> {
     /// Describes nearest integer in the unchanged mathematical domain.
-    pub fn nearest_integer(self) -> crate::Result<Tensor<crate::domain::Real>> {
+    pub fn nearest_integer(self) -> crate::Result<Tensor> {
         Ok(Tensor::from_definition(
             self.source
                 .definition
@@ -659,9 +629,9 @@ impl crate::ResultWriter<&Tensor<crate::domain::Real>, crate::NewObject> {
         ))
     }
 }
-impl crate::ResultWriter<&mut Tensor<crate::domain::Real>, crate::ThisObject> {
+impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
     /// Describes a checked deferred nearest integer update.
-    pub fn nearest_integer(self) -> crate::Result<TensorUpdate<crate::domain::Real>> {
+    pub fn nearest_integer(self) -> crate::Result<TensorUpdate> {
         let values = crate::ResultWriter {
             source: &*self.source,
             destination: crate::NewObject,
@@ -673,9 +643,9 @@ impl crate::ResultWriter<&mut Tensor<crate::domain::Real>, crate::ThisObject> {
         })
     }
 }
-impl crate::ResultWriter<&Tensor<crate::domain::Real>, &mut Tensor<crate::domain::Real>> {
+impl crate::ResultWriter<&Tensor, &mut Tensor> {
     /// Describes writing nearest integer into a compatible existing object.
-    pub fn nearest_integer(self) -> crate::Result<TensorUpdate<crate::domain::Real>> {
+    pub fn nearest_integer(self) -> crate::Result<TensorUpdate> {
         crate::domain::compatible_axes(
             self.source.definition.axes(),
             self.destination.definition.axes(),
@@ -692,9 +662,9 @@ impl crate::ResultWriter<&Tensor<crate::domain::Real>, &mut Tensor<crate::domain
     }
 }
 
-impl crate::ResultWriter<&Tensor<crate::domain::Boolean>, crate::NewObject> {
+impl crate::ResultWriter<&Tensor, crate::NewObject> {
     /// Describes logical negation in the unchanged mathematical domain.
-    pub fn logical_negation(self) -> crate::Result<Tensor<crate::domain::Boolean>> {
+    pub fn logical_negation(self) -> crate::Result<Tensor> {
         Ok(Tensor::from_definition(
             self.source
                 .definition
@@ -702,9 +672,9 @@ impl crate::ResultWriter<&Tensor<crate::domain::Boolean>, crate::NewObject> {
         ))
     }
 }
-impl crate::ResultWriter<&mut Tensor<crate::domain::Boolean>, crate::ThisObject> {
+impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
     /// Describes a checked deferred logical negation update.
-    pub fn logical_negation(self) -> crate::Result<TensorUpdate<crate::domain::Boolean>> {
+    pub fn logical_negation(self) -> crate::Result<TensorUpdate> {
         let values = crate::ResultWriter {
             source: &*self.source,
             destination: crate::NewObject,
@@ -716,9 +686,9 @@ impl crate::ResultWriter<&mut Tensor<crate::domain::Boolean>, crate::ThisObject>
         })
     }
 }
-impl crate::ResultWriter<&Tensor<crate::domain::Boolean>, &mut Tensor<crate::domain::Boolean>> {
+impl crate::ResultWriter<&Tensor, &mut Tensor> {
     /// Describes writing logical negation into a compatible existing object.
-    pub fn logical_negation(self) -> crate::Result<TensorUpdate<crate::domain::Boolean>> {
+    pub fn logical_negation(self) -> crate::Result<TensorUpdate> {
         crate::domain::compatible_axes(
             self.source.definition.axes(),
             self.destination.definition.axes(),
@@ -735,12 +705,12 @@ impl crate::ResultWriter<&Tensor<crate::domain::Boolean>, &mut Tensor<crate::dom
     }
 }
 
-impl<D: Domain> Tensor<D> {
+impl Tensor {
     /// Describes a regular alias with the named axes in exactly the requested order.
     pub fn permuted_view(
         &self,
         names: impl IntoIterator<Item = impl Into<crate::domain::AxisSelector>>,
-    ) -> Result<Tensor<D>> {
+    ) -> Result<Tensor> {
         let names = names.into_iter().map(Into::into).collect::<Vec<_>>();
         if names.len() != self.axes().len() {
             return Err(crate::Error::new(
@@ -763,7 +733,7 @@ impl<D: Domain> Tensor<D> {
             .iter()
             .map(|position| self.axes()[*position].clone())
             .collect::<Vec<_>>();
-        Ok(Tensor::from_definition(ObjectDefinition::primitive(
+        Ok(Tensor::from_definition(InferredDefinition::primitive(
             axes.into(),
             vec![crate::preparation::CapturedObject::new(
                 self.definition.clone(),
@@ -772,12 +742,12 @@ impl<D: Domain> Tensor<D> {
         )?))
     }
 }
-impl<D: Domain> ResultWriter<&Tensor<D>, NewObject> {
+impl ResultWriter<&Tensor, NewObject> {
     /// Permutes named axes into an independent result, preserving their original labels.
     pub fn axis_permutation(
         self,
         names: impl IntoIterator<Item = impl Into<crate::domain::AxisSelector>>,
-    ) -> Result<Tensor<D>> {
+    ) -> Result<Tensor> {
         Ok(Tensor::from_definition(
             self.source
                 .permuted_view(names)?
@@ -787,7 +757,7 @@ impl<D: Domain> ResultWriter<&Tensor<D>, NewObject> {
     }
 }
 
-impl<D: crate::domain::Domain, Destination> crate::WriteResultTo<Destination> for Tensor<D> {
+impl<Destination> crate::WriteResultTo<Destination> for Tensor {
     type Writer = crate::ResultWriter<Self, Destination>;
     fn write_result_to(self, destination: Destination) -> Self::Writer {
         crate::ResultWriter {
@@ -797,18 +767,16 @@ impl<D: crate::domain::Domain, Destination> crate::WriteResultTo<Destination> fo
     }
 }
 
-impl<D: Domain, Source: Into<Initializer<D>>> crate::initialization::InitializerRecipe<Tensor<D>>
-    for Source
-{
-    fn define(self, axes: &[Axis]) -> Result<Tensor<D>> {
+impl<Source: Into<Initializer>> crate::initialization::InitializerRecipe<Tensor> for Source {
+    fn define(self, axes: &[Axis]) -> Result<Tensor> {
         Ok(Tensor::from_definition(
             self.into().into_definition(axes.to_vec().into())?,
         ))
     }
 }
 
-impl<D: Domain> From<TensorUpdate<D>> for crate::execution::Update {
-    fn from(update: TensorUpdate<D>) -> Self {
+impl From<TensorUpdate> for crate::execution::Update {
+    fn from(update: TensorUpdate) -> Self {
         use crate::execution::object::Sealed;
         Self {
             destination: update.destination.capture(),
@@ -817,9 +785,9 @@ impl<D: Domain> From<TensorUpdate<D>> for crate::execution::Update {
     }
 }
 
-impl<D: Domain> TensorUpdate<D> {
+impl TensorUpdate {
     /// Validates a shared update protocol while keeping construction fields inside the tensor layer.
-    pub(crate) fn from_assignment(destination: &Tensor<D>, values: Tensor<D>) -> Result<Self> {
+    pub(crate) fn from_assignment(destination: &Tensor, values: Tensor) -> Result<Self> {
         crate::domain::compatible_axes(destination.axes(), values.axes())?;
         Ok(Self {
             destination: destination.clone(),
@@ -836,9 +804,9 @@ crate::object::host_mappings!(
     binary_entrywise_mapping
 );
 
-impl<D: Domain> ResultWriter<&mut super::TensorViewMut<'_, D>, crate::ThisObject> {
+impl ResultWriter<&mut super::TensorViewMut<'_>, crate::ThisObject> {
     /// Describes a constant assignment confined to this selected destination.
-    pub fn constant_assignment(self, value: &Scalar<D>) -> Result<super::TensorUpdate<D>> {
+    pub fn constant_assignment(self, value: &Scalar) -> Result<super::TensorUpdate> {
         ResultWriter {
             source: &mut self.source.definition,
             destination: crate::ThisObject,
@@ -846,13 +814,13 @@ impl<D: Domain> ResultWriter<&mut super::TensorViewMut<'_, D>, crate::ThisObject
         .constant_assignment(value)
     }
 }
-impl<D: NumericDomain> ResultWriter<&mut super::TensorViewMut<'_, D>, crate::ThisObject> {
+impl ResultWriter<&mut super::TensorViewMut<'_>, crate::ThisObject> {
     /// Describes per-vector scaling only inside this exclusive selected region.
     pub fn axis_scalar_multiplication(
         self,
         component_axis: impl Into<crate::domain::AxisSelector>,
-        scales: &Tensor<D>,
-    ) -> Result<super::TensorUpdate<D>> {
+        scales: &Tensor,
+    ) -> Result<super::TensorUpdate> {
         ResultWriter {
             source: &mut self.source.definition,
             destination: crate::ThisObject,

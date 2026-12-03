@@ -21,7 +21,7 @@ use staged_math::execution::ExecutionContext;
 use staged_math::tensor::{Axis, Matrix, Vector};
 
 let environment = ExecutionContext::cpu()?;
-let vectors = Matrix::<Real>::from_initializer(
+let vectors = Matrix::from_initializer(
     Axis::with_labels(["first", "second"]).and_then(|declared_axis| declared_axis.with_name("sample"))?,
     Axis::with_labels(["x", "y", "z"]).and_then(|declared_axis| declared_axis.with_name("component"))?,
     initialization::zeros(),

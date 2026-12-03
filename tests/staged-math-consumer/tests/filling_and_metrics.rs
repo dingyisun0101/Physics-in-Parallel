@@ -1,7 +1,7 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, NewObject, ThisObject, WriteResultTo,
-    domain::{Integer, Real},
+    domain::Real,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization, input,
     scalar::{ComplexValue, IntegerBounds, Scalar},
@@ -248,7 +248,7 @@ fn a_middle_component_axis_and_reversed_views_preserve_the_scaling_coordinates()
 #[test]
 fn retained_fill_then_scaling_binds_future_requirements_once_and_reads_in_order() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut source = Tensor::<Integer>::from_initializer(
+    let mut source = Tensor::from_initializer(
         [
             Axis::with_length(2)
                 .and_then(|declared_axis| declared_axis.with_name("particle"))
@@ -607,7 +607,7 @@ fn deferred_real_destinations_and_consumed_errors_preserve_declared_bindings() {
             .unwrap(),
         5.
     );
-    let empty = Vector::<Real>::from_initializer(
+    let empty = Vector::from_initializer(
         Axis::with_length(0)
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),

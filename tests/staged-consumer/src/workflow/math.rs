@@ -8,7 +8,6 @@ use scientific_workflow::{
 use serde::Deserialize;
 use staged_math::{
     ThisObject, WriteResultTo,
-    domain::Real,
     execution::{StatefulObjectCollectionState, UpdatePlan},
     initialization,
     scalar::Scalar,
@@ -27,7 +26,7 @@ struct Parameters {
 }
 /// Independent numerical definition; Workflow owns stopping, recording and files.
 struct Experiment {
-    values: Tensor<Real>,
+    values: Tensor,
     computation: UpdatePlan,
     precision: Precision,
 }
@@ -43,9 +42,9 @@ impl Simulation for Experiment {
         )
     }
     fn define(parameters: Parameters) -> UnitResult<Self> {
-        let mut values = Tensor::<Real>::from_initializer(
+        let mut values = Tensor::from_initializer(
             [Axis::with_length(parameters.entries)?.with_name("entry")?],
-            initialization::constant(Scalar::<Real>::from_decimal(parameters.initial_value)?),
+            initialization::constant(Scalar::from_real_decimal(parameters.initial_value)?),
         )?;
         values = match parameters.precision {
             Precision::F32 => values.with_representation::<f32>()?,
@@ -53,7 +52,7 @@ impl Simulation for Experiment {
         };
         let increment = Tensor::from_initializer(
             values.axes().to_vec(),
-            initialization::constant(Scalar::<Real>::from_decimal(parameters.increment)?),
+            initialization::constant(Scalar::from_real_decimal(parameters.increment)?),
         )?;
         let update = (&mut values)
             .write_result_to(ThisObject)
@@ -84,7 +83,7 @@ impl Simulation for Experiment {
 }
 /// Authoritative numerical values stay inside the retained state; no host mirror is maintained.
 struct RunningExperiment {
-    values: Tensor<Real>,
+    values: Tensor,
     state: StatefulObjectCollectionState,
     precision: Precision,
 }

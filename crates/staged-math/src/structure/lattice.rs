@@ -141,10 +141,10 @@ impl CartesianLattice {
         Ok(Some(result))
     }
     /// Describes a field on this topology using the ordinary deferred Tensor initializer.
-    pub fn field<D: crate::domain::Domain>(
+    pub fn field(
         &self,
-        initializer: impl crate::initialization::InitializerRecipe<crate::tensor::Tensor<D>>,
-    ) -> Result<crate::tensor::Tensor<D>> {
+        initializer: impl crate::initialization::InitializerRecipe<crate::tensor::Tensor>,
+    ) -> Result<crate::tensor::Tensor> {
         crate::tensor::Tensor::from_initializer(self.axes.to_vec(), initializer)
     }
 }

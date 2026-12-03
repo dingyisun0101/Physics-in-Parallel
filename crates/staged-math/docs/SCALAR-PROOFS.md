@@ -29,11 +29,11 @@ including signed zeros; every component agrees with the selected field width.
 
 ```
 use staged_math::{NewObject, WriteResultTo, domain::{Complex, Real}, scalar::{ComplexValue, Scalar}};
-let real_component = Scalar::<Real>::from_decimal("0.125")?;
-let imaginary_component = Scalar::<Real>::from_decimal("-0.0")?;
-let value = Scalar::<Complex>::from_cartesian(&real_component, &imaginary_component)?
+let real_component = Scalar::from_real_decimal("0.125")?;
+let imaginary_component = Scalar::from_real_decimal("-0.0")?;
+let value = Scalar::from_cartesian(&real_component, &imaginary_component)?
     .with_representation::<ComplexValue<f64>>()?;
-let imaginary_unit = Scalar::<Complex>::imaginary_unit();
+let imaginary_unit = Scalar::imaginary_unit();
 let _rotated = (&value).write_result_to(NewObject).scalar_multiplication(&imaginary_unit)?;
 # Ok::<(), staged_math::Error>(())
 ```
@@ -48,25 +48,29 @@ let _result = value.scalar_addition(&value);
 
 Mathematical domains do not change implicitly, even before representation binding:
 
-```compile_fail
-use staged_math::{integer, real, NewObject, WriteResultTo};
+```rust
+# #[cfg(feature="cpu")] {
+use staged_math::{integer, real, ErrorKind, NewObject, WriteResultTo, execution::ExecutionContext};
 let count = integer!(2);
 let length = real!(3.0);
-let _result = (&count).write_result_to(NewObject).scalar_addition(&length);
+let result = (&count).write_result_to(NewObject).scalar_addition(&length)?;
+assert_eq!(result.prepare(&ExecutionContext::cpu()?).err().unwrap().kind(), ErrorKind::Domain);
+# }
+# Ok::<(), staged_math::Error>(())
 ```
 
 Initialized scalar owners cannot clone into aliases of mutable state:
 
 ```compile_fail
 use staged_math::{domain::Real, scalar::ScalarState};
-fn alias(owner: ScalarState<Real>) { let _alias = owner.clone(); }
+fn alias(owner: ScalarState) { let _alias = owner.clone(); }
 ```
 
 The fixed representation has no setter:
 
 ```compile_fail
 use staged_math::{domain::Real, scalar::ScalarState};
-fn rebind(owner: &mut ScalarState<Real>) { owner.set_representation::<f64>(); }
+fn rebind(owner: &mut ScalarState) { owner.set_representation::<f64>(); }
 ```
 
 An existing Real destination fixes the new field width for Integer metrics.

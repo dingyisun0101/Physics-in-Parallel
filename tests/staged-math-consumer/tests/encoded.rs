@@ -1,7 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind,
-    domain::{Boolean, Complex, Integer, Real},
     execution::ExecutionContext,
     input::{self, ByteOrder},
     scalar::{ComplexValue, Scalar},
@@ -12,7 +11,7 @@ use staged_math::{
 fn decoding_is_deferred_and_never_hides_a_source_type_conversion() {
     let context = ExecutionContext::cpu().unwrap();
     let invalid = input::encoded_values::<bool>(vec![2], ByteOrder::LittleEndian).unwrap();
-    let boolean = Scalar::<Boolean>::from_initializer(invalid).unwrap();
+    let boolean = Scalar::from_initializer(invalid).unwrap();
     let plan = boolean.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
     assert_eq!(plan.initialize().err().unwrap().kind(), ErrorKind::Domain);
@@ -20,7 +19,7 @@ fn decoding_is_deferred_and_never_hides_a_source_type_conversion() {
     let bytes = 0.1_f64.to_be_bytes().to_vec();
     let source = input::encoded_values::<f64>(bytes.clone(), ByteOrder::BigEndian).unwrap();
     assert_eq!(source.len(), 1);
-    let scalar = Scalar::<Real>::from_initializer(source.clone())
+    let scalar = Scalar::from_initializer(source.clone())
         .unwrap()
         .with_representation::<f32>()
         .unwrap();
@@ -28,12 +27,12 @@ fn decoding_is_deferred_and_never_hides_a_source_type_conversion() {
         scalar.prepare(&context).err().unwrap().kind(),
         ErrorKind::Representation
     );
-    let exact = Scalar::<Real>::from_initializer(source.clone().convert_exact_as::<f32>())
+    let exact = Scalar::from_initializer(source.clone().convert_exact_as::<f32>())
         .unwrap()
         .prepare(&context)
         .unwrap();
     assert_eq!(exact.initialize().err().unwrap().kind(), ErrorKind::Inexact);
-    let rounded = Scalar::<Real>::from_initializer(source.convert_as::<f32>())
+    let rounded = Scalar::from_initializer(source.convert_as::<f32>())
         .unwrap()
         .initialize(&context)
         .unwrap();
@@ -47,7 +46,7 @@ fn decoding_is_deferred_and_never_hides_a_source_type_conversion() {
 #[test]
 fn encoded_wide_integers_complex_components_and_independent_launches_are_preserved() {
     let context = ExecutionContext::cpu().unwrap();
-    let definition = Tensor::<Integer>::from_initializer(
+    let definition = Tensor::from_initializer(
         [Axis::with_integer_indices(-1..=0)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
@@ -71,7 +70,7 @@ fn encoded_wide_integers_complex_components_and_independent_launches_are_preserv
         ByteOrder::BigEndian,
     )
     .unwrap();
-    let scalar = Scalar::<Complex>::from_initializer(source)
+    let scalar = Scalar::from_initializer(source)
         .unwrap()
         .initialize(&context)
         .unwrap();

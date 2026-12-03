@@ -62,7 +62,7 @@ impl<R: EncodedRepresentation> EncodedInput<R> {
         self.bytes.is_empty()
     }
     /// Describes an explicit source-to-target conversion, performed during launch.
-    pub fn convert_as<T: Representation + ExplicitConversion<R>>(self) -> Initializer<T::Domain> {
+    pub fn convert_as<T: Representation + ExplicitConversion<R>>(self) -> Initializer {
         let length = self.len();
         Initializer {
             kind: InitializerKind::Native(NativeValues::deferred::<T>(length, move || {
@@ -74,9 +74,7 @@ impl<R: EncodedRepresentation> EncodedInput<R> {
         }
     }
     /// Describes an exact conversion; the first initialization rejects rounding.
-    pub fn convert_exact_as<T: Representation + ExplicitConversion<R>>(
-        self,
-    ) -> Initializer<T::Domain>
+    pub fn convert_exact_as<T: Representation + ExplicitConversion<R>>(self) -> Initializer
     where
         R: ExplicitConversion<T>,
     {
@@ -120,7 +118,7 @@ impl<R: EncodedRepresentation> EncodedInput<R> {
         Ok(values)
     }
 }
-impl<R: EncodedRepresentation> From<EncodedInput<R>> for Initializer<R::Domain> {
+impl<R: EncodedRepresentation> From<EncodedInput<R>> for Initializer {
     fn from(source: EncodedInput<R>) -> Self {
         let length = source.len();
         Self {

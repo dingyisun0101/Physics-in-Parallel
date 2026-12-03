@@ -2,7 +2,6 @@
 //! Histogram oracle counts mathematical category values without borrowing its implementation.
 use staged_math::{
     NewObject, WriteResultTo,
-    domain::Integer,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization, input,
     scalar::IntegerBounds,
@@ -34,14 +33,14 @@ fn label_and_count_widths_are_independent_and_default_counts_are_minimal() {
     macro_rules! counts {($($native:ty),*)=>{$({
         let counts=(&field).write_result_to(NewObject).category_counts(categories.clone()).unwrap().with_representation::<$native>().unwrap().initialize(&context).unwrap();
         assert_eq!(counts.observe().unwrap().native_values::<$native>().unwrap(),[2 as $native,1 as $native,3 as $native]);
-        let mut destination=Vector::<Integer>::from_initializer(categories.clone(),initialization::zeros()).unwrap().with_representation::<$native>().unwrap().initialize(&context).unwrap();
+        let mut destination=Vector::from_initializer(categories.clone(),initialization::zeros()).unwrap().with_representation::<$native>().unwrap().initialize(&context).unwrap();
         (&field.initialize(&context).unwrap()).write_result_to(&mut destination).category_counts(categories.clone()).unwrap();
         assert_eq!(destination.observe().unwrap().native_values::<$native>().unwrap(),[2 as $native,1 as $native,3 as $native]);
     })*};}
     counts!(
         i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize
     );
-    let large = Tensor::<Integer>::from_initializer(
+    let large = Tensor::from_initializer(
         [Axis::with_length(256)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
@@ -121,7 +120,7 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
         original.observe().unwrap().native_values::<i16>().unwrap(),
         [1]
     );
-    let empty = Tensor::<Integer>::from_initializer(
+    let empty = Tensor::from_initializer(
         [Axis::with_length(0)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
@@ -194,11 +193,10 @@ fn retained_histograms_replay_without_widening_or_converting_the_label_object() 
     let categories = Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("category"))
         .unwrap();
-    let mut counts =
-        Vector::<Integer>::from_initializer(categories.clone(), initialization::zeros())
-            .unwrap()
-            .with_integer_bounds(IntegerBounds::inclusive(0..=4).unwrap())
-            .unwrap();
+    let mut counts = Vector::from_initializer(categories.clone(), initialization::zeros())
+        .unwrap()
+        .with_integer_bounds(IntegerBounds::inclusive(0..=4).unwrap())
+        .unwrap();
     let update = (&field)
         .write_result_to(&mut counts)
         .category_counts(categories)

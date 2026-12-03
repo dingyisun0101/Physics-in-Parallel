@@ -2,6 +2,7 @@
 #![doc = include_str!("../docs/OBJECT-COLLECTION-PROOFS.md")]
 #![doc = include_str!("../docs/CHECKPOINTS.md")]
 mod checkpoint;
+mod error;
 pub(crate) mod object;
 mod objects;
 pub use checkpoint::{STATE_CHECKPOINT_SCHEMA_VERSION, StateCheckpoint};

@@ -2,7 +2,6 @@
 //! Independent logical folds check every compact traversal against its mathematical entries.
 use staged_math::{
     NewObject, WriteResultTo,
-    domain::{Integer, Real},
     execution::ExecutionContext,
     initialization, input,
     scalar::{ComplexValue, IntegerBounds},
@@ -205,7 +204,7 @@ fn floating_and_complex_bits_preserve_cancellation_signed_zero_and_conjugation()
 #[test]
 fn selections_and_permutations_keep_their_own_logical_order() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::<Real>::from_initializer(
+    let source = Tensor::from_initializer(
         axes(3),
         input::native_values(vec![1e20_f32, 0., 0., 0., 1., 0., 0., 0., -1e20]),
     )
@@ -272,7 +271,7 @@ fn selections_and_permutations_keep_their_own_logical_order() {
 fn empty_singleton_and_million_entry_diagonals_need_only_canonical_memory() {
     let context = ExecutionContext::cpu().unwrap();
     for entries in [0, 1, 1_048_576] {
-        let source = Tensor::<Real>::from_initializer(
+        let source = Tensor::from_initializer(
             axes(entries),
             initialization::canonical_entries(Storage::Diagonal, initialization::ones()),
         )
@@ -310,7 +309,7 @@ fn empty_singleton_and_million_entry_diagonals_need_only_canonical_memory() {
 #[test]
 fn diagonal_full_sum_and_pairing_bind_minimal_safe_integer_widths() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::<Integer>::from_initializer(
+    let source = Tensor::from_initializer(
         axes(5000),
         initialization::canonical_entries(
             Storage::Diagonal,
@@ -445,7 +444,7 @@ fn checked_replay_reports_first_original_coordinate_and_preserves_ready_inputs()
 fn reflected_sums_include_both_mirrors_and_empty_supports_use_positive_zero() {
     let context = ExecutionContext::cpu().unwrap();
     for format in [Storage::Symmetric, Storage::Antisymmetric] {
-        let source = Tensor::<Real>::from_initializer(
+        let source = Tensor::from_initializer(
             axes(3),
             initialization::canonical_entries(
                 format,
@@ -479,7 +478,7 @@ fn reflected_sums_include_both_mirrors_and_empty_supports_use_positive_zero() {
     }
     for format in FORMATS {
         for length in [0, 1] {
-            let source = Tensor::<Real>::from_initializer(
+            let source = Tensor::from_initializer(
                 axes(length),
                 initialization::canonical_entries(format, initialization::zeros()),
             )

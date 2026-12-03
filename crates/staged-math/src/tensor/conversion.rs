@@ -1,7 +1,7 @@
 use super::TensorState;
-use crate::{OperationFailure, Result, domain::Domain, scalar::Representation};
+use crate::{OperationFailure, Result, scalar::Representation};
 
-impl<D: Domain> TensorState<D> {
+impl TensorState {
     /// Copies into explicitly chosen storage, preserving precision, indices and lifetime bounds.
     pub fn try_clone_with_storage(&self, storage: super::Storage) -> Result<Self> {
         self.derived(
@@ -28,23 +28,23 @@ impl<D: Domain> TensorState<D> {
         )
     }
     /// Copies into an explicitly selected representation and its mathematical domain.
-    pub fn try_clone_as<T: Representation>(&self) -> Result<TensorState<T::Domain>> {
+    pub fn try_clone_as<T: Representation>(&self) -> Result<TensorState> {
         self.converted::<T>(false)
     }
     /// Copies only if every mathematical value survives an exact native round trip.
-    pub fn try_clone_exact_as<T: Representation>(&self) -> Result<TensorState<T::Domain>> {
+    pub fn try_clone_exact_as<T: Representation>(&self) -> Result<TensorState> {
         self.converted::<T>(true)
     }
     /// Consumes on success; failure returns the unchanged original owner.
     pub fn try_into_representation<T: Representation>(
         self,
-    ) -> std::result::Result<TensorState<T::Domain>, Box<OperationFailure<Self>>> {
+    ) -> std::result::Result<TensorState, Box<OperationFailure<Self>>> {
         self.try_clone_as::<T>()
             .map_err(|error| Box::new(OperationFailure::new(error, self)))
     }
     /// Uses the same source conversion policy as native scalar values.
-    fn converted<T: Representation>(&self, exact: bool) -> Result<TensorState<T::Domain>> {
-        self.derived::<T::Domain>(
+    fn converted<T: Representation>(&self, exact: bool) -> Result<TensorState> {
+        self.derived(
             self.axes().to_vec(),
             std::any::type_name::<T>(),
             crate::preparation::CastPrimitive::new::<T>(exact),
@@ -52,9 +52,9 @@ impl<D: Domain> TensorState<D> {
     }
 }
 
-impl<D: Domain> crate::ResultWriter<&super::Tensor<D>, crate::NewObject> {
+impl crate::ResultWriter<&super::Tensor, crate::NewObject> {
     /// Defines an independent copy into the requested physical storage without a numerical cast.
-    pub fn storage_conversion(self, storage: super::Storage) -> Result<super::Tensor<D>> {
+    pub fn storage_conversion(self, storage: super::Storage) -> Result<super::Tensor> {
         Ok(super::Tensor::from_definition(
             self.source
                 .definition

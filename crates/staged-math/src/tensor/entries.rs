@@ -1,9 +1,9 @@
 //! Tensor adaptation of typed sparse sources; input owns no upward tensor dependency.
 use crate::{Error, ErrorKind, Result, domain::Axis, input::NativeEntries, scalar::Representation};
-impl<R: Representation> crate::initialization::InitializerRecipe<super::Tensor<R::Domain>>
+impl<R: Representation> crate::initialization::InitializerRecipe<super::Tensor>
     for NativeEntries<R>
 {
-    fn define(self, axes: &[Axis]) -> Result<super::Tensor<R::Domain>> {
+    fn define(self, axes: &[Axis]) -> Result<super::Tensor> {
         let mut entries = Vec::with_capacity(self.entries.len());
         for (coordinates, value) in self.entries {
             if coordinates.len() != axes.len() {
@@ -26,7 +26,7 @@ impl<R: Representation> crate::initialization::InitializerRecipe<super::Tensor<R
             ));
         }
         Ok(super::Tensor::from_definition(
-            crate::object::ObjectDefinition::primitive(
+            crate::object::InferredDefinition::primitive(
                 axes.to_vec().into(),
                 vec![],
                 crate::preparation::IndexedNative {

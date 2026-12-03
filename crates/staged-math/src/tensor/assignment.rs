@@ -2,16 +2,16 @@
 use super::{Tensor, TensorState};
 use crate::{
     NewObject, Result, ResultWriter,
-    domain::{Axis, Domain, NumericDomain},
-    object::ObjectDefinition,
+    domain::Axis,
+    object::InferredDefinition,
     preparation::{AxisScalarMultiplication, CapturedObject, ConstantAssignment},
     scalar::{Scalar, ScalarState},
 };
 
-impl<D: Domain> ResultWriter<&Tensor<D>, NewObject> {
+impl ResultWriter<&Tensor, NewObject> {
     /// Defines the same constant at every index, preserving the receiver's representation and storage.
-    pub fn constant_assignment(self, value: &Scalar<D>) -> Result<Tensor<D>> {
-        Ok(Tensor::from_definition(ObjectDefinition::primitive(
+    pub fn constant_assignment(self, value: &Scalar) -> Result<Tensor> {
+        Ok(Tensor::from_definition(InferredDefinition::primitive(
             self.source.axes().to_vec().into(),
             vec![
                 CapturedObject::new(self.source.definition.clone()),
@@ -21,9 +21,9 @@ impl<D: Domain> ResultWriter<&Tensor<D>, NewObject> {
         )?))
     }
 }
-impl<D: Domain> ResultWriter<&TensorState<D>, NewObject> {
+impl ResultWriter<&TensorState, NewObject> {
     /// Creates a constant-valued independent owner; the scalar must have the same fixed representation.
-    pub fn constant_assignment(self, value: &ScalarState<D>) -> Result<TensorState<D>> {
+    pub fn constant_assignment(self, value: &ScalarState) -> Result<TensorState> {
         let source = self.source.instance()?;
         let value = value.instance()?;
         Ok(TensorState::from_instance(
@@ -54,16 +54,16 @@ fn scaling_axis(
     crate::domain::compatible_axes(&expected, scales)?;
     Ok(selected)
 }
-impl<D: NumericDomain> ResultWriter<&Tensor<D>, NewObject> {
+impl ResultWriter<&Tensor, NewObject> {
     /// Multiplies each vector along the named component axis by its corresponding scalar.
     /// The scaling tensor has exactly the remaining ordered index sets; no broadcast array is created.
     pub fn axis_scalar_multiplication(
         self,
         component_axis: impl Into<crate::domain::AxisSelector>,
-        scales: &Tensor<D>,
-    ) -> Result<Tensor<D>> {
+        scales: &Tensor,
+    ) -> Result<Tensor> {
         let selected = scaling_axis(self.source.axes(), component_axis, scales.axes())?;
-        Ok(Tensor::from_definition(ObjectDefinition::primitive(
+        Ok(Tensor::from_definition(InferredDefinition::primitive(
             self.source.axes().to_vec().into(),
             vec![
                 CapturedObject::new(self.source.definition.clone()),
@@ -73,13 +73,13 @@ impl<D: NumericDomain> ResultWriter<&Tensor<D>, NewObject> {
         )?))
     }
 }
-impl<D: NumericDomain> ResultWriter<&TensorState<D>, NewObject> {
+impl ResultWriter<&TensorState, NewObject> {
     /// Executes per-vector scalar multiplication directly from both resident operands.
     pub fn axis_scalar_multiplication(
         self,
         component_axis: impl Into<crate::domain::AxisSelector>,
-        scales: &TensorState<D>,
-    ) -> Result<TensorState<D>> {
+        scales: &TensorState,
+    ) -> Result<TensorState> {
         let selected = scaling_axis(self.source.axes(), component_axis, scales.axes())?;
         self.source.derived_with(
             scales,

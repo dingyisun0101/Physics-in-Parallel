@@ -21,7 +21,7 @@ Only mathematical definitions can be included, not already initialized owners:
 
 ```compile_fail
 use staged_math::{execution::ObjectCollection, scalar::ScalarState, domain::Real};
-fn include_ready(state: &ScalarState<Real>) {
+fn include_ready(state: &ScalarState) {
     let _definitions = ObjectCollection::new().include(state);
 }
 ```
@@ -30,7 +30,7 @@ An observed object retains its frontend role:
 
 ```compile_fail
 use staged_math::{domain::Real, execution::ObjectCollectionState, scalar::{Scalar, ScalarValue}};
-fn change_role(state: &ObjectCollectionState, scalar: &Scalar<Real>) -> ScalarValue<f32> {
+fn change_role(state: &ObjectCollectionState, scalar: &Scalar) -> ScalarValue<f32> {
     state.observe(scalar).unwrap()
 }
 ```

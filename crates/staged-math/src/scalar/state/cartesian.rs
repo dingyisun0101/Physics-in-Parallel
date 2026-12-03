@@ -1,12 +1,9 @@
 use super::ScalarState;
-use crate::{
-    Result,
-    domain::{Complex, Real},
-};
-impl ScalarState<Complex> {
+use crate::Result;
+impl ScalarState {
     /// Creates an independent complex scalar from equally represented real components.
     /// Signed zeros are copied directly; mismatched fixed precisions report an error.
-    pub fn from_cartesian(real: &ScalarState<Real>, imaginary: &ScalarState<Real>) -> Result<Self> {
+    pub fn from_cartesian(real: &ScalarState, imaginary: &ScalarState) -> Result<Self> {
         let mut output = real.metadata.clone();
         output.representation = if real.representation_name() == "f64" {
             std::any::type_name::<crate::scalar::ComplexValue<f64>>()

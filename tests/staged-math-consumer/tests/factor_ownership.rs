@@ -13,7 +13,7 @@ fn factorization_precision_remains_unresolved_until_an_explicit_first_binding_re
     let axis = Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let matrix = Matrix::<Real>::from_initializer(
+    let matrix = Matrix::from_initializer(
         axis.clone(),
         axis.with_name("column").unwrap(),
         staged_math::initialization::identity_matrix(),

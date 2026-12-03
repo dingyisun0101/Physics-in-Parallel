@@ -82,7 +82,7 @@ fn deferred_transforms_preserve_axis_labels_precision_borrowing_and_sparse_stora
     let frequency = Axis::with_integer_indices(0..=2)
         .and_then(|declared_axis| declared_axis.with_name("frequency"))
         .unwrap();
-    let signal = Tensor::<Real>::from_initializer(
+    let signal = Tensor::from_initializer(
         [samples.clone()],
         input::native_values(vec![1f64, 2., 3., 4., 5.]),
     )
@@ -139,13 +139,12 @@ fn deferred_transforms_preserve_axis_labels_precision_borrowing_and_sparse_stora
         ready.observe().unwrap().native_values::<f64>().unwrap(),
         [1., 2., 3., 4., 5.]
     );
-    let mut destination =
-        Tensor::<Real>::from_initializer([samples.clone()], initialization::zeros())
-            .unwrap()
-            .with_representation::<f64>()
-            .unwrap()
-            .initialize(&context)
-            .unwrap();
+    let mut destination = Tensor::from_initializer([samples.clone()], initialization::zeros())
+        .unwrap()
+        .with_representation::<f64>()
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
     (&spectrum_ready)
         .write_result_to(&mut destination)
         .inverse_discrete_fourier_transform("frequency", samples.clone(), Normalization::Inverse)
@@ -240,7 +239,7 @@ fn middle_axis_batches_follow_each_declared_lane_and_fail_transactionally() {
     .unwrap();
     let samples = axis("sample", 5);
     let mut destination =
-        Tensor::<Real>::from_initializer([samples.clone()], input::native_values(vec![7f32; 5]))
+        Tensor::from_initializer([samples.clone()], input::native_values(vec![7f32; 5]))
             .unwrap()
             .initialize(&context)
             .unwrap();
@@ -304,7 +303,7 @@ fn prepared_transforms_reuse_only_immutable_plans_and_release_the_cache_with_the
 #[test]
 fn consuming_fourier_failure_returns_the_original_domain_and_impossible_lengths_error() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::<Real>::from_initializer(
+    let source = Tensor::from_initializer(
         [axis("time", 4)],
         input::native_values(vec![1f32, 2., 3., 4.]),
     )

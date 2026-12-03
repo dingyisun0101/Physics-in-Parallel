@@ -4,9 +4,9 @@ use cubecl::prelude::*;
 /// Adds immutable inputs; fusion repeats the same ordered addition three times.
 #[cube(launch)]
 pub(super) fn pointwise<F: Float, N: Size>(
-    a: &[Vector<F, N>],
-    b: &[Vector<F, N>],
-    out: &mut [Vector<F, N>],
+    a: &[Vector],
+    b: &[Vector],
+    out: &mut [Vector],
     #[comptime] tile: usize,
     #[comptime] chain: bool,
 ) {
@@ -25,9 +25,9 @@ pub(super) fn pointwise<F: Float, N: Size>(
 /// Vectorizes interiors with lane shifts; scalar edge reads handle periodic wrap.
 #[cube(launch)]
 pub(super) fn stencil<F: Float, N: Size>(
-    a: &[Vector<F, N>],
+    a: &[Vector],
     scalar: &[F],
-    out: &mut [Vector<F, N>],
+    out: &mut [Vector],
     #[comptime] tile: usize,
 ) {
     let width = N::value();
@@ -36,8 +36,8 @@ pub(super) fn stencil<F: Float, N: Size>(
     for i in start..end {
         let offset = i * N::value();
         let center = a[i];
-        let mut left = Vector::<F, N>::empty();
-        let mut right = Vector::<F, N>::empty();
+        let mut left = Vector::empty();
+        let mut right = Vector::empty();
         let previous = if offset == 0_usize {
             scalar.len() - 1_usize
         } else {
@@ -58,7 +58,7 @@ pub(super) fn stencil<F: Float, N: Size>(
         for lane in 0..comptime!(width - 1) {
             right.insert(lane, center.extract(comptime!(lane + 1)));
         }
-        out[i] = (right + left) - Vector::<F, N>::new(F::new(2.0_f32)) * center;
+        out[i] = (right + left) - Vector::new(F::new(2.0_f32)) * center;
     }
 }
 

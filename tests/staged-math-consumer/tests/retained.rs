@@ -1,7 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, ThisObject, WriteResultTo,
-    domain::{Integer, Real},
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization, input, real,
     scalar::IntegerBounds,
@@ -102,7 +101,7 @@ fn update_order_is_explicit_and_initialization_is_independent() {
 #[test]
 fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_filling() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut values = Tensor::<Real>::from_initializer(
+    let mut values = Tensor::from_initializer(
         [
             Axis::with_integer_indices(-1..=0)
                 .and_then(|declared_axis| declared_axis.with_name("site"))
@@ -205,7 +204,7 @@ fn future_updates_participate_in_one_binding_and_failure_poisons_only_that_launc
             .kind(),
         ErrorKind::Representation
     );
-    let mut value = Tensor::<Integer>::from_initializer(
+    let mut value = Tensor::from_initializer(
         [Axis::with_length(1)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
@@ -311,7 +310,7 @@ fn future_arithmetic_is_deferred_until_execute_and_simultaneous_values_are_froze
 #[test]
 fn retained_alias_bounds_are_enforced_only_at_their_actual_coordinates() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut values = Tensor::<Integer>::from_initializer(
+    let mut values = Tensor::from_initializer(
         [Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
@@ -367,7 +366,7 @@ fn retained_alias_bounds_are_enforced_only_at_their_actual_coordinates() {
 #[test]
 fn disjoint_simultaneous_regions_and_permuted_aliases_keep_one_owner() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut values = Tensor::<Real>::from_initializer(
+    let mut values = Tensor::from_initializer(
         [
             Axis::with_length(2)
                 .and_then(|declared_axis| declared_axis.with_name("row"))

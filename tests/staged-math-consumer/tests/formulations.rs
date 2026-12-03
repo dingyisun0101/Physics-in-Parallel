@@ -2,7 +2,6 @@
 //! Field topology is metadata; coupling, state, checkpointing and binding use the common engine.
 use staged_math::{
     NewObject, WriteResultTo,
-    domain::Real,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     formulation::Field,
     initialization, input, real,
@@ -20,9 +19,9 @@ fn topology() -> CartesianLattice {
 fn fields_and_tensor_views_share_identity_and_coupled_updates_restore_exactly() {
     let context = ExecutionContext::cpu().unwrap();
     let mut density =
-        Field::<Real>::from_initializer(topology(), initialization::constant(real!(2))).unwrap();
+        Field::from_initializer(topology(), initialization::constant(real!(2))).unwrap();
     let mut velocity =
-        Field::<Real>::from_initializer(topology(), initialization::constant(real!(3))).unwrap();
+        Field::from_initializer(topology(), initialization::constant(real!(3))).unwrap();
     let density_update = (&velocity.values().clone())
         .write_result_to(&mut density)
         .field_assignment()
@@ -115,7 +114,7 @@ fn fields_and_tensor_views_share_identity_and_coupled_updates_restore_exactly() 
 #[test]
 fn field_assignments_preserve_topology_and_failed_ready_destinations() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut field = Field::<Real>::from_initializer(topology(), initialization::constant(real!(7)))
+    let mut field = Field::from_initializer(topology(), initialization::constant(real!(7)))
         .unwrap()
         .initialize(&context)
         .unwrap();
@@ -158,7 +157,7 @@ fn field_assignments_preserve_topology_and_failed_ready_destinations() {
     assert!(
         Field::from_tensor(
             topology(),
-            &Tensor::<Real>::from_initializer(
+            &Tensor::from_initializer(
                 [Axis::with_length(3)
                     .and_then(|declared_axis| declared_axis.with_name("other"))
                     .unwrap()],
@@ -177,22 +176,20 @@ fn coordinate_spaces_keep_physical_component_labels_without_a_metric_assumption(
         .unwrap();
     let space = CoordinateSpace::new(axis.clone());
     assert_eq!(space.dimension(), 3);
-    let vector = space
-        .vector::<Real>(initialization::constant(real!(2)))
-        .unwrap();
+    let vector = space.vector(initialization::constant(real!(2))).unwrap();
     assert_eq!(vector.component_axis(), &axis);
 }
 
 #[test]
 fn field_copy_has_independent_values_and_assignment_preserves_exact_topology_axes() {
     let context = ExecutionContext::cpu().unwrap();
-    let definition = Field::<Real>::from_initializer(topology(), initialization::ones()).unwrap();
+    let definition = Field::from_initializer(topology(), initialization::ones()).unwrap();
     let first = definition.initialize(&context).unwrap();
     let mut second = (&first)
         .write_result_to(NewObject)
         .independent_copy()
         .unwrap();
-    let update = Tensor::<Real>::from_initializer(
+    let update = Tensor::from_initializer(
         topology().axes().to_vec(),
         initialization::constant(real!(3)),
     )
@@ -211,7 +208,7 @@ fn field_copy_has_independent_values_and_assignment_preserves_exact_topology_axe
         second.observe().unwrap().native_values::<f32>().unwrap(),
         [3.; 3]
     );
-    let renamed = Tensor::<Real>::from_initializer(
+    let renamed = Tensor::from_initializer(
         [topology().axes()[0].with_name("other").unwrap()],
         initialization::zeros(),
     )
@@ -233,7 +230,7 @@ fn field_copy_has_independent_values_and_assignment_preserves_exact_topology_axe
 #[test]
 fn vector_fields_keep_component_arguments_separate_from_lattice_dimensions() {
     let topology = topology();
-    let values = Tensor::<Real>::from_initializer(
+    let values = Tensor::from_initializer(
         [
             topology.axes()[0].clone(),
             Axis::with_labels(["x", "y"])

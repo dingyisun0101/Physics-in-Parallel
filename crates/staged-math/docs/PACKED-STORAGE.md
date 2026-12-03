@@ -3,7 +3,7 @@
 Enable `tensor` for definitions and `cpu` for execution. Compact formats need no
 `sparse` feature, additional dependency or worker pool. Select storage with
 `with_storage` before initialization, independently of precision. The same
-`Matrix<D>` or two-axis `Tensor<D>` API applies to every supported representation.
+`Matrix` or two-axis `Tensor` API applies to every supported representation.
 
 | Storage | Canonical entries |
 | --- | --- |
@@ -33,7 +33,7 @@ use staged_math::{domain::Real, execution::ExecutionContext, initialization,
                   input, tensor::{Axis, Storage, Tensor}};
 let context = ExecutionContext::cpu()?;
 let sites = Axis::with_integer_indices(-1..=1).and_then(|declared_axis| declared_axis.with_name("row"))?;
-let definition = Tensor::<Real>::from_initializer(
+let definition = Tensor::from_initializer(
     [sites.clone(), sites.with_name("column")?], initialization::identity_matrix(),
 )?.with_storage(Storage::Diagonal)?.with_representation::<f64>()?;
 let prepared = definition.prepare(&context)?;
@@ -53,7 +53,7 @@ assert_eq!(matrix.storage(), Storage::Diagonal);
 // Schema three retains the structure and canonical values directly.
 let saved = matrix.encoded_object(input::ByteOrder::LittleEndian)?;
 assert_eq!(saved.compact_storage(), Some(Storage::Diagonal));
-let restored = saved.tensor_definition::<Real>()?.initialize(&context)?;
+let restored = saved.tensor_definition()?.initialize(&context)?;
 assert_eq!(restored.storage(), Storage::Diagonal);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())

@@ -2,7 +2,6 @@
 use staged_math::{
     NewObject, WriteResultTo,
     algorithm::coordinates::LinearMap,
-    domain::Real,
     execution::ExecutionContext,
     initialization,
     structure::CoordinateSpace,
@@ -16,7 +15,7 @@ fn one_space_admits_an_endomorphism_with_distinct_local_matrix_arguments() {
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
     );
-    let matrix = Matrix::<Real>::from_initializer(
+    let matrix = Matrix::from_initializer(
         space.coordinate_axis().with_name("row").unwrap(),
         space.coordinate_axis().with_name("column").unwrap(),
         initialization::identity_matrix(),
@@ -48,7 +47,7 @@ fn independent_maps_and_bases_share_no_mutable_owner_and_consuming_failures_rest
             .and_then(|declared_axis| declared_axis.with_name("coordinate"))
             .unwrap(),
     );
-    let matrix = Matrix::<Real>::from_initializer(
+    let matrix = Matrix::from_initializer(
         space.coordinate_axis().with_name("row").unwrap(),
         space.coordinate_axis().with_name("column").unwrap(),
         initialization::identity_matrix(),
@@ -73,7 +72,7 @@ fn independent_maps_and_bases_share_no_mutable_owner_and_consuming_failures_rest
         .independent_copy()
         .unwrap();
     let vector = space
-        .vector::<Real>(initialization::ones())
+        .vector(initialization::ones())
         .unwrap()
         .initialize(&context)
         .unwrap();
@@ -93,7 +92,7 @@ fn independent_maps_and_bases_share_no_mutable_owner_and_consuming_failures_rest
             .and_then(|declared_axis| declared_axis.with_name("coordinate"))
             .unwrap(),
     )
-    .vector::<Real>(initialization::ones())
+    .vector(initialization::ones())
     .unwrap()
     .initialize(&context)
     .unwrap();

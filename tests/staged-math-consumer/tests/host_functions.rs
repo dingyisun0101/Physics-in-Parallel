@@ -1,7 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, NewObject, ThisObject, WriteResultTo,
-    domain::{Integer, Real},
     execution::{CpuResources, ExecutionContext, ObjectCollection, UpdatePlan},
     initialization, input,
     scalar::ScalarValue,
@@ -18,7 +17,7 @@ fn indexed_native_initialization_is_deferred_per_launch_and_preserves_labels() {
     let context = ExecutionContext::cpu().unwrap();
     let calls = Arc::new(AtomicUsize::new(0));
     let count = Arc::clone(&calls);
-    let definition = Tensor::<Integer>::from_initializer(
+    let definition = Tensor::from_initializer(
         [
             Axis::with_integer_indices(-1..=1)
                 .and_then(|declared_axis| declared_axis.with_name("site"))
@@ -133,7 +132,7 @@ fn generic_mapping_preserves_every_supported_width_without_casting() {
 #[test]
 fn mapping_respects_binding_failure_preservation_and_retained_execution() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut source = Tensor::<Real>::from_initializer(
+    let mut source = Tensor::from_initializer(
         [Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
@@ -224,7 +223,7 @@ fn generation_respects_admission_empty_shapes_and_numerical_failures() {
         .unwrap();
     let calls = Arc::new(AtomicUsize::new(0));
     let counter = Arc::clone(&calls);
-    let source = Tensor::<Real>::from_initializer(
+    let source = Tensor::from_initializer(
         [Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
@@ -237,7 +236,7 @@ fn generation_respects_admission_empty_shapes_and_numerical_failures() {
     assert!(source.initialize(&context).is_err());
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     assert_eq!(context.resident_bytes(), 0);
-    let empty = Tensor::<Real>::from_initializer(
+    let empty = Tensor::from_initializer(
         [Axis::with_length(0)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],

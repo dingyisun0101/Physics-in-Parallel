@@ -4,8 +4,6 @@ mod codomain;
 mod operations;
 use crate::{
     NewObject, Result, ResultWriter,
-    domain::Domain,
-    domain::Integer,
     execution::{ExecutionContext, MathematicalObject},
     initialization::InitializerRecipe,
     scalar::{IntegerBounds, Representation},
@@ -17,36 +15,36 @@ pub use builder::FieldBuilder;
 /// A field on a Cartesian topology; trailing tensor axes describe explicit value components.
 /// Topology and values share mathematical arguments. No force, evolution law or scheduler is implied.
 #[derive(Clone, Debug)]
-pub struct Field<D: Domain> {
+pub struct Field {
     topology: CartesianLattice,
-    values: Tensor<D>,
+    values: Tensor,
 }
 /// Fixed first-binding plan without a filled field.
-pub struct PreparedField<D: Domain> {
+pub struct PreparedField {
     topology: CartesianLattice,
-    values: PreparedTensor<D>,
+    values: PreparedTensor,
 }
 /// Independently owned initialized field with a single authoritative tensor allocation.
-pub struct FieldState<D: Domain> {
+pub struct FieldState {
     topology: CartesianLattice,
-    values: TensorState<D>,
+    values: TensorState,
 }
-impl<D: Domain> Field<D> {
+impl Field {
     /// Declares a field's lattice independently of its numerical source and precision.
-    pub fn on_lattice(topology: CartesianLattice) -> FieldBuilder<D> {
+    pub fn on_lattice(topology: CartesianLattice) -> FieldBuilder {
         FieldBuilder::new(topology)
     }
     /// Describes initialization on every declared site without filling numbers or choosing precision.
     pub fn from_initializer(
         topology: CartesianLattice,
-        initializer: impl InitializerRecipe<Tensor<D>>,
+        initializer: impl InitializerRecipe<Tensor>,
     ) -> Result<Self> {
         let values = topology.field(initializer)?;
         Ok(Self { topology, values })
     }
     /// Associates values whose leading axes exactly match the topology.
     /// Additional trailing axes explicitly describe vector/tensor components.
-    pub fn from_tensor(topology: CartesianLattice, values: &Tensor<D>) -> Result<Self> {
+    pub fn from_tensor(topology: CartesianLattice, values: &Tensor) -> Result<Self> {
         if values.axes().len() < topology.axes().len() {
             return Err(crate::Error::new(
                 crate::ErrorKind::Indices,
@@ -64,64 +62,64 @@ impl<D: Domain> Field<D> {
         &self.topology
     }
     /// Borrows the ordinary mathematical tensor; views and expressions retain this identity.
-    pub fn values(&self) -> &Tensor<D> {
+    pub fn values(&self) -> &Tensor {
         &self.values
     }
     /// Adds one first-binding representation requirement without converting native input.
-    pub fn with_representation<R: Representation<Domain = D>>(mut self) -> Result<Self> {
+    pub fn with_representation<R: Representation>(mut self) -> Result<Self> {
         self.values = self.values.with_representation::<R>()?;
         Ok(self)
     }
     /// Resolves representation and placement without filling a field.
-    pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedField<D>> {
+    pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedField> {
         Ok(PreparedField {
             topology: self.topology.clone(),
             values: self.values.prepare(context)?,
         })
     }
     /// Initializes independently through the common compute owner.
-    pub fn initialize(&self, context: &ExecutionContext) -> Result<FieldState<D>> {
+    pub fn initialize(&self, context: &ExecutionContext) -> Result<FieldState> {
         self.prepare(context)?.initialize()
     }
     /// Supplies declared field values at task startup through the common Tensor owner.
     pub fn initialize_from(
         &self,
-        source: impl InitializerRecipe<Tensor<D>>,
+        source: impl InitializerRecipe<Tensor>,
         context: &ExecutionContext,
-    ) -> Result<FieldState<D>> {
+    ) -> Result<FieldState> {
         Ok(FieldState {
             topology: self.topology.clone(),
             values: self.values.initialize_from(source, context)?,
         })
     }
 }
-impl Field<Integer> {
+impl Field {
     /// Declares conserved/lifetime bounds before the single integer binding decision.
     pub fn with_integer_bounds(mut self, bounds: IntegerBounds) -> Result<Self> {
         self.values = self.values.with_integer_bounds(bounds)?;
         Ok(self)
     }
 }
-impl<D: Domain> PreparedField<D> {
+impl PreparedField {
     /// Reports the actual component binding and placement.
     pub fn binding_report(&self) -> &crate::execution::BindingReport {
         self.values.binding_report()
     }
     /// Fills a new field owner on every call; initialized owners do not alias each other.
-    pub fn initialize(&self) -> Result<FieldState<D>> {
+    pub fn initialize(&self) -> Result<FieldState> {
         Ok(FieldState {
             topology: self.topology.clone(),
             values: self.values.initialize()?,
         })
     }
 }
-impl<D: Domain> FieldState<D> {
+impl FieldState {
     /// Borrows the topology retained at manifestation.
     pub fn topology(&self) -> &CartesianLattice {
         &self.topology
     }
     /// Borrows values with their unchanged binding; numerical operations use the common result writer.
-    pub fn values(&self) -> &TensorState<D> {
+    pub fn values(&self) -> &TensorState {
         &self.values
     }
     /// Observes only this authoritative field; no second host-state mirror is retained.
@@ -129,7 +127,7 @@ impl<D: Domain> FieldState<D> {
         self.values.observe()
     }
     /// Explicitly clones a field into another representation, retaining its topology.
-    pub fn try_clone_as<R: Representation>(&self) -> Result<FieldState<R::Domain>> {
+    pub fn try_clone_as<R: Representation>(&self) -> Result<FieldState> {
         Ok(FieldState {
             topology: self.topology.clone(),
             values: self.values.try_clone_as::<R>()?,
@@ -138,28 +136,28 @@ impl<D: Domain> FieldState<D> {
     /// Consumes on success; failure returns the complete original field owner.
     pub fn try_into_representation<R: Representation>(
         self,
-    ) -> std::result::Result<FieldState<R::Domain>, Box<crate::OperationFailure<Self>>> {
+    ) -> std::result::Result<FieldState, Box<crate::OperationFailure<Self>>> {
         self.try_clone_as::<R>()
             .map_err(|error| Box::new(crate::OperationFailure::new(error, self)))
     }
 }
-impl<D: Domain> ResultWriter<&Tensor<D>, &mut Field<D>> {
+impl ResultWriter<&Tensor, &mut Field> {
     /// Defines a retained assignment, preserving field topology, axes and one fixed representation.
-    pub fn field_assignment(self) -> Result<TensorUpdate<D>> {
+    pub fn field_assignment(self) -> Result<TensorUpdate> {
         exact_axes(self.destination.values.axes(), self.source.axes())?;
         TensorUpdate::from_assignment(&self.destination.values, self.source.clone())
     }
 }
-impl<D: Domain> ResultWriter<&TensorState<D>, &mut FieldState<D>> {
+impl ResultWriter<&TensorState, &mut FieldState> {
     /// Publishes checked values transactionally into an initialized field's existing binding.
     pub fn field_assignment(self) -> Result<()> {
         exact_axes(self.destination.values.axes(), self.source.axes())?;
         self.destination.values.assign_result(self.source)
     }
 }
-impl<D: Domain> ResultWriter<&Field<D>, NewObject> {
+impl ResultWriter<&Field, NewObject> {
     /// Describes an independent numerical copy with the same topology and representation.
-    pub fn independent_copy(self) -> Result<Field<D>> {
+    pub fn independent_copy(self) -> Result<Field> {
         use crate::WriteResultTo;
         Ok(Field {
             topology: self.source.topology.clone(),
@@ -171,7 +169,7 @@ impl<D: Domain> ResultWriter<&Field<D>, NewObject> {
         })
     }
 }
-impl<D: Domain> crate::execution::object::Sealed for Field<D> {
+impl crate::execution::object::Sealed for Field {
     fn capture(&self) -> crate::preparation::CapturedObject {
         crate::execution::object::Sealed::capture(&self.values)
     }
@@ -184,10 +182,10 @@ impl<D: Domain> crate::execution::object::Sealed for Field<D> {
     fn from_observation(
         observation: crate::preparation::value::NativeObservation,
     ) -> <Self as MathematicalObject>::Observation {
-        <Tensor<D> as crate::execution::object::Sealed>::from_observation(observation)
+        <Tensor as crate::execution::object::Sealed>::from_observation(observation)
     }
 }
-impl<D: Domain> MathematicalObject for Field<D> {
+impl MathematicalObject for Field {
     type Observation = TensorObservation;
 }
 
@@ -200,9 +198,9 @@ fn exact_axes(topology: &[crate::domain::Axis], values: &[crate::domain::Axis]) 
     }
     Ok(())
 }
-impl<D: Domain> ResultWriter<&FieldState<D>, NewObject> {
+impl ResultWriter<&FieldState, NewObject> {
     /// Copies the numerical values into an independent owner with identical topology and binding.
-    pub fn independent_copy(self) -> Result<FieldState<D>> {
+    pub fn independent_copy(self) -> Result<FieldState> {
         use crate::WriteResultTo;
         Ok(FieldState {
             topology: self.source.topology.clone(),

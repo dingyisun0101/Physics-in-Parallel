@@ -164,7 +164,7 @@ fn measure<R: Element>(length: usize, steps: usize) {
     );
     let context = ExecutionContext::cpu().unwrap();
     let started = Instant::now();
-    let initial = Tensor::<Real>::from_initializer(
+    let initial = Tensor::from_initializer(
         [Axis::with_length(length)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],

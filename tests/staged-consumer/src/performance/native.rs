@@ -24,9 +24,8 @@ impl Native {
                             vec![0.5 as $ty; spec.len],
                         )
                         .unwrap();
-                        let mut out = Tensor::<$ty>::zeros(&[spec.len], Backend::Dense).unwrap();
-                        let mut scratch =
-                            Tensor::<$ty>::zeros(&[spec.len], Backend::Dense).unwrap();
+                        let mut out = Tensor::zeros(&[spec.len], Backend::Dense).unwrap();
+                        let mut scratch = Tensor::zeros(&[spec.len], Backend::Dense).unwrap();
                         Self {
                             work: Box::new(move |observe| {
                                 if observe {

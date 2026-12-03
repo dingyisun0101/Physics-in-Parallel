@@ -7,7 +7,7 @@ use staged_math::{
     scalar::ComplexValue,
     tensor::{Axis, Matrix},
 };
-fn matrix(values: Vec<f64>, rows: usize, columns: usize) -> Matrix<Real> {
+fn matrix(values: Vec<f64>, rows: usize, columns: usize) -> Matrix {
     Matrix::from_initializer(
         Axis::with_length(rows)
             .and_then(|declared_axis| declared_axis.with_name("row"))
@@ -19,7 +19,7 @@ fn matrix(values: Vec<f64>, rows: usize, columns: usize) -> Matrix<Real> {
     )
     .unwrap()
 }
-fn rhs(values: Vec<f64>, rows: usize, columns: usize) -> Matrix<Real> {
+fn rhs(values: Vec<f64>, rows: usize, columns: usize) -> Matrix {
     Matrix::from_initializer(
         Axis::with_length(rows)
             .and_then(|declared_axis| declared_axis.with_name("row"))
@@ -353,7 +353,7 @@ fn qr_svd_and_spectral_factors_reconstruct_independent_references() {
 fn complex_f32_hermitian_svd_and_solves_keep_the_component_precision() {
     let environment = ExecutionContext::cpu().unwrap();
     let c = ComplexValue::<f32>::new;
-    let a = Matrix::<Complex>::from_initializer(
+    let a = Matrix::from_initializer(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
@@ -383,7 +383,7 @@ fn complex_f32_hermitian_svd_and_solves_keep_the_component_precision() {
         .unwrap()
         .initialize(&environment)
         .unwrap();
-    let rhs = Matrix::<Complex>::from_initializer(
+    let rhs = Matrix::from_initializer(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
@@ -600,7 +600,7 @@ fn empty_operators_have_exact_factors_solves_and_rectangular_minimum_norm_soluti
         .initialize(&environment)
         .unwrap();
     assert_eq!(eig.diagnostics().unwrap().numerical_rank, Some(0));
-    let a = Matrix::<Real>::from_initializer(
+    let a = Matrix::from_initializer(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
@@ -610,7 +610,7 @@ fn empty_operators_have_exact_factors_solves_and_rectangular_minimum_norm_soluti
         input::native_values(Vec::<f64>::new()),
     )
     .unwrap();
-    let b = Matrix::<Real>::from_initializer(
+    let b = Matrix::from_initializer(
         Axis::with_length(0)
             .and_then(|declared_axis| declared_axis.with_name("contracted"))
             .unwrap(),

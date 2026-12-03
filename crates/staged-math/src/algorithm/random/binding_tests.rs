@@ -12,12 +12,11 @@ use crate::{
 #[test]
 fn polymorphic_bernoulli_couples_field_precision_without_coercing_other_domains() {
     let context = ExecutionContext::cpu().unwrap();
-    let probability =
-        Scalar::<Real>::from_initializer(crate::input::native_value(0.5_f64)).unwrap();
+    let probability = Scalar::from_initializer(crate::input::native_value(0.5_f64)).unwrap();
     let random = IndexedRng::new(ResolvedRng::new(781, RngMethod::IndexedSplitMix64)).unwrap();
     let recipe =
         IndexedBernoulli::new(random, RandomCoordinates::new(0, 91)).probability(probability);
-    let definition: Tensor<Inferred> = recipe.define(&[Axis::with_length(8).unwrap()]).unwrap();
+    let definition: Tensor = recipe.define(&[Axis::with_length(8).unwrap()]).unwrap();
     assert_eq!(
         definition
             .definition

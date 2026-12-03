@@ -1,8 +1,8 @@
 //! Labels and counts bind independently; neither passes through floating-point arithmetic.
 use crate::{
     Error, ErrorKind, NewObject, Result, ResultWriter,
-    domain::{Axis, Index, IndexSet, Integer},
-    object::{BindingRelation, ObjectDefinition, PreparedPrimitive, Primitive},
+    domain::{Axis, Index, IndexSet},
+    object::{BindingRelation, InferredDefinition, PreparedPrimitive, Primitive},
     preparation::{
         CapturedObject, KernelElement, kernel_failure as failure, value::ObjectMetadata,
     },
@@ -30,15 +30,15 @@ impl Histogram {
         })
     }
 }
-fn definition(source: &Tensor<Integer>, categories: Axis) -> Result<Vector<Integer>> {
+fn definition(source: &Tensor, categories: Axis) -> Result<Vector> {
     let operation = Histogram::new(source.axes(), categories)?;
-    Vector::from_tensor(&Tensor::from_definition(ObjectDefinition::primitive(
+    Vector::from_tensor(&Tensor::from_definition(InferredDefinition::primitive(
         Arc::from([operation.categories.clone()]),
         vec![CapturedObject::new(source.definition.clone())],
         operation,
     )?))
 }
-fn ready(source: &TensorState<Integer>, categories: Axis) -> Result<VectorState<Integer>> {
+fn ready(source: &TensorState, categories: Axis) -> Result<VectorState> {
     let operation = Histogram::new(source.axes(), categories)?;
     // Result cardinality, not the label representation, determines minimal count storage.
     let bounds = IntegerBounds::inclusive(0usize..=operation.population)?;
@@ -49,27 +49,27 @@ fn ready(source: &TensorState<Integer>, categories: Axis) -> Result<VectorState<
         operation,
     )?)
 }
-impl ResultWriter<&Tensor<Integer>, NewObject> {
+impl ResultWriter<&Tensor, NewObject> {
     /// Counts exact integer category values in the declared axis order.
     /// Category labels are mathematical values (one-based by default), not native ordinals.
     /// Labels and counts may have different widths; counts bind from the proven 0..=population bound.
-    pub fn category_counts(self, categories: Axis) -> Result<Vector<Integer>> {
+    pub fn category_counts(self, categories: Axis) -> Result<Vector> {
         definition(self.source, categories)
     }
 }
-impl ResultWriter<&TensorState<Integer>, NewObject> {
+impl ResultWriter<&TensorState, NewObject> {
     /// Counts an initialized field into an independent, minimally represented histogram.
-    pub fn category_counts(self, categories: Axis) -> Result<VectorState<Integer>> {
+    pub fn category_counts(self, categories: Axis) -> Result<VectorState> {
         ready(self.source, categories)
     }
 }
-impl ResultWriter<&Tensor<Integer>, &mut Vector<Integer>> {
+impl ResultWriter<&Tensor, &mut Vector> {
     /// Defines a checked retained histogram assignment; count and label widths remain independent.
-    pub fn category_counts(self, categories: Axis) -> Result<VectorUpdate<Integer>> {
+    pub fn category_counts(self, categories: Axis) -> Result<VectorUpdate> {
         VectorUpdate::from_assignment(self.destination, definition(self.source, categories)?)
     }
 }
-impl ResultWriter<&TensorState<Integer>, &mut VectorState<Integer>> {
+impl ResultWriter<&TensorState, &mut VectorState> {
     /// Validates every category before publishing into the supplied count binding.
     pub fn category_counts(self, categories: Axis) -> Result<()> {
         // Bind the temporary to the destination, without widening or changing the input.
@@ -84,13 +84,12 @@ impl ResultWriter<&TensorState<Integer>, &mut VectorState<Integer>> {
 }
 macro_rules! consuming {
     ($kind:ident,$output:ident,$function:ident) => {
-        impl ResultWriter<$kind<Integer>, NewObject> {
+        impl ResultWriter<$kind, NewObject> {
             /// Consumes the field on success; an invalid category returns the unchanged source owner.
             pub fn category_counts(
                 self,
                 categories: Axis,
-            ) -> std::result::Result<$output<Integer>, Box<crate::OperationFailure<$kind<Integer>>>>
-            {
+            ) -> std::result::Result<$output, Box<crate::OperationFailure<$kind>>> {
                 $function(&self.source, categories)
                     .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
             }

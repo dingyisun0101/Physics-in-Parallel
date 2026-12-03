@@ -1,7 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, NewObject, ThisObject, WriteResultTo,
-    domain::{Integer, Real},
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization, input,
     scalar::{ComplexValue, IntegerBounds},
@@ -66,7 +65,7 @@ fn symmetric_storage_covers_all_representations_and_persists_without_conjugation
                 6 * std::mem::size_of::<$native>()
             );
             let restored = saved
-                .tensor_definition::<<$native as staged_math::scalar::Representation>::Domain>()
+                .tensor_definition()
                 .unwrap()
                 .initialize(&context)
                 .unwrap();
@@ -118,7 +117,7 @@ fn antisymmetry_checks_inverse_widths_and_preserves_signed_component_zeros() {
         assert_eq!(context.resident_bytes(),3*std::mem::size_of::<$native>());
         assert_eq!(values.observe().unwrap().native_values::<$native>().unwrap(), &[0 as $native,1 as $native,2 as $native,-1 as $native,0 as $native,3 as $native,-2 as $native,-3 as $native,0 as $native]);
         let cloned=values.try_clone().unwrap();
-        let restored=values.encoded_object(input::ByteOrder::LittleEndian).unwrap().tensor_definition::<<$native as staged_math::scalar::Representation>::Domain>().unwrap().initialize(&context).unwrap();
+        let restored=values.encoded_object(input::ByteOrder::LittleEndian).unwrap().tensor_definition().unwrap().initialize(&context).unwrap();
         assert_eq!(cloned.observe().unwrap().native_values::<$native>().unwrap(),restored.observe().unwrap().native_values::<$native>().unwrap());
         drop((values,cloned,restored));
     )*};}
@@ -161,7 +160,7 @@ fn antisymmetry_checks_inverse_widths_and_preserves_signed_component_zeros() {
         boolean.initialize(&context).err().unwrap().kind(),
         ErrorKind::Domain
     );
-    let zero = Tensor::<Real>::from_initializer(
+    let zero = Tensor::from_initializer(
         axes(),
         initialization::canonical_entries(
             Storage::Antisymmetric,
@@ -183,7 +182,7 @@ fn antisymmetry_checks_inverse_widths_and_preserves_signed_component_zeros() {
     drop(zero);
     assert_eq!(context.resident_bytes(), 0);
     // Both the canonical and reflected values participate in permanent bounds.
-    let bounded = Tensor::<Integer>::from_initializer(
+    let bounded = Tensor::from_initializer(
         axes(),
         initialization::canonical_entries(
             Storage::Antisymmetric,

@@ -101,7 +101,7 @@ let temperature = Tensor::from_initializer(
 let state = temperature.initialize(&environment)?;
 let encoded = state.encoded_object(input::ByteOrder::LittleEndian)?;
 assert_eq!(encoded.encoded_bytes().len(), 12);
-let restored = encoded.tensor_definition::<Real>()?.initialize(&environment)?;
+let restored = encoded.tensor_definition()?.initialize(&environment)?;
 assert_eq!(restored.storage(), Storage::Sparse);
 assert_eq!(restored.observe_element([("site", 750_000.into())])?.native_value::<f32>()?, 2.);
 # }

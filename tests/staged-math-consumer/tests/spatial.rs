@@ -1,7 +1,7 @@
 #![cfg(all(feature = "structures", feature = "cpu"))]
 //! Independent distance coverage, frozen primitive order and composite initialization checks.
 use staged_math::{
-    domain::{Index, Real},
+    domain::Index,
     execution::{CpuResources, ExecutionContext},
     initialization, input, real,
     scalar::Scalar,
@@ -60,11 +60,9 @@ fn deferred_spatial_inputs_bind_and_initialize_once_with_mathematical_pair_label
         input::native_values(vec![0f32, 0., 0.5, 0.5, 3.5, 3.5]),
     )
     .unwrap();
-    let minimum =
-        Vector::<Real>::from_initializer(axes[1].clone(), initialization::zeros()).unwrap();
+    let minimum = Vector::from_initializer(axes[1].clone(), initialization::zeros()).unwrap();
     let maximum =
-        Vector::<Real>::from_initializer(axes[1].clone(), initialization::constant(real!(4)))
-            .unwrap();
+        Vector::from_initializer(axes[1].clone(), initialization::constant(real!(4))).unwrap();
     let width = Scalar::from_initializer(initialization::generated_native(move |_| {
         counted.fetch_add(1, Ordering::SeqCst);
         staged_math::scalar::ScalarValue::try_from_native(1f32)
@@ -123,10 +121,8 @@ fn precision_conflicts_invalid_geometry_empty_points_and_admission_are_explicit(
     let axes = axes(3);
     let positions =
         Tensor::from_initializer(axes.clone(), input::native_values(vec![0f32; 6])).unwrap();
-    let minimum =
-        Vector::<Real>::from_initializer(axes[1].clone(), initialization::zeros()).unwrap();
-    let maximum =
-        Vector::<Real>::from_initializer(axes[1].clone(), initialization::ones()).unwrap();
+    let minimum = Vector::from_initializer(axes[1].clone(), initialization::zeros()).unwrap();
+    let maximum = Vector::from_initializer(axes[1].clone(), initialization::ones()).unwrap();
     let double = Scalar::from_initializer(input::native_value(1f64)).unwrap();
     assert!(
         SpatialIndex::new(&positions, &minimum, &maximum, &double)
@@ -147,7 +143,7 @@ fn precision_conflicts_invalid_geometry_empty_points_and_admission_are_explicit(
             .unwrap(),
         axes[1].clone(),
     ];
-    let empty = Tensor::<Real>::from_initializer(empty_axes, initialization::zeros()).unwrap();
+    let empty = Tensor::from_initializer(empty_axes, initialization::zeros()).unwrap();
     let empty = SpatialIndex::new(&empty, &minimum, &maximum, &real!(1))
         .unwrap()
         .initialize(&context)

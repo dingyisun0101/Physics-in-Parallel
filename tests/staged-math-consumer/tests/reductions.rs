@@ -1,7 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     NewObject, WriteResultTo,
-    domain::{Integer, Real},
     execution::ExecutionContext,
     initialization, input,
     scalar::{ComplexValue, IntegerBounds, Scalar},
@@ -11,11 +10,11 @@ use staged_math::{
 #[test]
 fn selected_integer_sums_bind_for_every_partial_sum_before_execution() {
     let context = ExecutionContext::cpu().unwrap();
-    let coefficient = Scalar::<Integer>::from_decimal("100")
+    let coefficient = Scalar::from_integer_decimal("100")
         .unwrap()
         .with_integer_bounds(IntegerBounds::inclusive(100..=100).unwrap())
         .unwrap();
-    let source = Tensor::<Integer>::from_initializer(
+    let source = Tensor::from_initializer(
         [
             Axis::with_length(2)
                 .and_then(|declared_axis| declared_axis.with_name("row"))
@@ -89,7 +88,7 @@ fn selected_integer_sums_bind_for_every_partial_sum_before_execution() {
         result.observe().unwrap().native_values::<u16>().unwrap(),
         &[300; 2]
     );
-    let negative = Tensor::<Integer>::from_initializer(
+    let negative = Tensor::from_initializer(
         [Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("term"))
             .unwrap()],
@@ -121,7 +120,7 @@ fn diagonal_integer_axis_sums_use_one_contribution_but_full_sums_need_more() {
     let axis = Axis::with_length(50)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let source = Tensor::<Integer>::from_initializer(
+    let source = Tensor::from_initializer(
         [axis.clone(), axis.with_name("column").unwrap()],
         initialization::canonical_entries(
             staged_math::tensor::Storage::Diagonal,
@@ -161,8 +160,7 @@ fn selected_integer_sum_proofs_handle_order_zero_and_empty_huge_metadata() {
         .with_integer_bounds(IntegerBounds::inclusive(100..=100).unwrap())
         .unwrap();
     let scalar =
-        Tensor::<Integer>::from_initializer([], initialization::constant(coefficient.clone()))
-            .unwrap();
+        Tensor::from_initializer([], initialization::constant(coefficient.clone())).unwrap();
     let sum = (&scalar)
         .write_result_to(NewObject)
         .axis_summation([] as [&str; 0])
@@ -173,7 +171,7 @@ fn selected_integer_sum_proofs_handle_order_zero_and_empty_huge_metadata() {
         sum.observe().unwrap().native_values::<u8>().unwrap(),
         &[100]
     );
-    let empty = Tensor::<Integer>::from_initializer(
+    let empty = Tensor::from_initializer(
         [
             Axis::with_length(0)
                 .and_then(|declared_axis| declared_axis.with_name("empty"))
@@ -217,7 +215,7 @@ fn selected_integer_sum_proofs_handle_order_zero_and_empty_huge_metadata() {
 #[test]
 fn full_summation_returns_a_scalar_in_logical_order_and_source_precision() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::<Real>::from_initializer(
+    let source = Tensor::from_initializer(
         [Axis::with_length(4)
             .and_then(|declared_axis| declared_axis.with_name("sample"))
             .unwrap()],
@@ -269,7 +267,7 @@ fn full_summation_returns_a_scalar_in_logical_order_and_source_precision() {
 #[test]
 fn strided_and_empty_summation_follow_mathematical_selection() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::<Real>::from_initializer(
+    let source = Tensor::from_initializer(
         [
             Axis::with_integer_indices(-2..=2)
                 .and_then(|declared_axis| declared_axis.with_name("site"))
@@ -296,7 +294,7 @@ fn strided_and_empty_summation_follow_mathematical_selection() {
     );
     assert_eq!(context.resident_bytes(), 8);
     drop(state);
-    let empty = Tensor::<Real>::from_initializer(
+    let empty = Tensor::from_initializer(
         [
             Axis::with_length(0)
                 .and_then(|declared_axis| declared_axis.with_name("empty"))
@@ -329,7 +327,7 @@ fn strided_and_empty_summation_follow_mathematical_selection() {
 #[test]
 fn integer_binding_accounts_for_partial_sums_even_with_a_tighter_result_bound() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::<Integer>::from_initializer(
+    let source = Tensor::from_initializer(
         [Axis::with_length(4)
             .and_then(|declared_axis| declared_axis.with_name("sample"))
             .unwrap()],
@@ -383,7 +381,7 @@ fn integer_binding_accounts_for_partial_sums_even_with_a_tighter_result_bound() 
 #[test]
 fn intermediate_overflow_never_masquerades_as_a_valid_final_sum() {
     let context = ExecutionContext::cpu().unwrap();
-    let floats = Tensor::<Real>::from_initializer(
+    let floats = Tensor::from_initializer(
         [Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("sample"))
             .unwrap()],
@@ -401,7 +399,7 @@ fn intermediate_overflow_never_masquerades_as_a_valid_final_sum() {
     );
     assert_eq!(context.resident_bytes(), 0);
     // Wrapping would hide the overflowing partial sum and return i8::MAX.
-    let integers = Tensor::<Integer>::from_initializer(
+    let integers = Tensor::from_initializer(
         [Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("sample"))
             .unwrap()],

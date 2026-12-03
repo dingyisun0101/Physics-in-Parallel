@@ -1,7 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, NewObject, ThisObject, WriteResultTo,
-    domain::{Integer, Real},
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization, input,
     scalar::IntegerBounds,
@@ -152,7 +151,7 @@ fn reindexing_is_an_explicit_bijection_and_independent_results_preserve_source_m
 #[test]
 fn element_access_validates_complete_coordinates_and_preserves_failed_writes() {
     let context = ExecutionContext::cpu().unwrap();
-    let matrix = Matrix::<Integer>::from_initializer(
+    let matrix = Matrix::from_initializer(
         Axis::with_integer_indices(-1..=0)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
@@ -208,7 +207,7 @@ fn element_access_validates_complete_coordinates_and_preserves_failed_writes() {
     ] {
         assert!(observed.native_value_at::<i16>(coordinates).is_err());
     }
-    let scalar = Tensor::<Real>::from_initializer([], initialization::ones()).unwrap();
+    let scalar = Tensor::from_initializer([], initialization::ones()).unwrap();
     assert_eq!(
         scalar
             .element_view([] as [(&str, Index); 0])
@@ -226,7 +225,7 @@ fn element_access_validates_complete_coordinates_and_preserves_failed_writes() {
 #[test]
 fn reindexed_aliases_retain_original_owner_coordinates_and_type_requirements() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::<Integer>::from_initializer(
+    let source = Tensor::from_initializer(
         [Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],

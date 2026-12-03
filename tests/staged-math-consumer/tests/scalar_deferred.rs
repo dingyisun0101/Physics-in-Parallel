@@ -1,7 +1,6 @@
 #![cfg(feature = "scalar-cpu")]
 use staged_math::{
     NewObject, WriteResultTo,
-    domain::{Integer, Real},
     execution::ExecutionContext,
     initialization, input, integer, real,
     scalar::{IntegerBounds, Scalar},
@@ -63,7 +62,7 @@ fn scalar_integer_bounds_and_typed_inputs_use_the_same_rules_as_containers() {
     let state = total.initialize(&context).unwrap();
     assert_eq!(state.representation_name(), "u16");
     assert_eq!(state.observe().unwrap().native_value::<u16>().unwrap(), 200);
-    let existing = Scalar::<Real>::from_initializer(input::native_value(-0_f64)).unwrap();
+    let existing = Scalar::from_initializer(input::native_value(-0_f64)).unwrap();
     assert!(
         existing
             .clone()
@@ -83,7 +82,7 @@ fn scalar_integer_bounds_and_typed_inputs_use_the_same_rules_as_containers() {
             .to_bits(),
         (-0_f64).to_bits()
     );
-    let invalid = Scalar::<Integer>::from_initializer(initialization::constant(integer!(20)))
+    let invalid = Scalar::from_initializer(initialization::constant(integer!(20)))
         .unwrap()
         .with_integer_bounds(IntegerBounds::inclusive(0..=10).unwrap())
         .unwrap()
@@ -105,12 +104,11 @@ fn custom_scalar_callbacks_and_retained_steps_do_not_require_the_tensor_feature(
         scalar::ScalarValue,
     };
     let context = ExecutionContext::cpu().unwrap();
-    let mut scalar =
-        Scalar::<Real>::from_initializer(initialization::generated_native(|indices| {
-            assert!(indices.is_empty());
-            ScalarValue::try_from_native(2_f32)
-        }))
-        .unwrap();
+    let mut scalar = Scalar::from_initializer(initialization::generated_native(|indices| {
+        assert!(indices.is_empty());
+        ScalarValue::try_from_native(2_f32)
+    }))
+    .unwrap();
     let update = (&mut scalar)
         .write_result_to(ThisObject)
         .function_application::<f32>(|value| {

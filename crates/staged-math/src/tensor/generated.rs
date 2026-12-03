@@ -5,13 +5,12 @@ use crate::{
     initialization::GeneratedNative,
     scalar::{Representation, ScalarValue},
 };
-impl<R: Representation, F>
-    crate::initialization::InitializerRecipe<crate::tensor::Tensor<R::Domain>>
+impl<R: Representation, F> crate::initialization::InitializerRecipe<crate::tensor::Tensor>
     for GeneratedNative<R, F>
 where
     F: Fn(&[crate::domain::Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static,
 {
-    fn define(self, axes: &[Axis]) -> Result<crate::tensor::Tensor<R::Domain>> {
+    fn define(self, axes: &[Axis]) -> Result<crate::tensor::Tensor> {
         Ok(crate::tensor::Tensor::from_definition(
             self.definition(axes)?,
         ))

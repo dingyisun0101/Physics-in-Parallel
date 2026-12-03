@@ -16,8 +16,10 @@ pub(crate) enum BindingRelation {
     /// Result matches one selected operand; other data inputs keep independent domains.
     #[cfg(feature = "structures")]
     InputRepresentation(usize),
-    /// Result uses the real/complex component width of the indicated operand.
-    ComponentWidth(usize),
+    /// Preserves a field operand's precision; Integer introduces a new real width.
+    FieldOperandComponentWidth(usize),
+    /// Supplied magnitudes preserve Integer or use an explicitly Real destination.
+    Magnitude(usize),
     /// Every operand and result share component precision while retaining their mathematical domains.
     ComponentWidths,
     /// Explicit inclusion: equal domains share dtype; Real into Complex preserves component precision.

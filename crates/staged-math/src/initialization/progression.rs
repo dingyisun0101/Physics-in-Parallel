@@ -1,8 +1,8 @@
 //! Mathematical progression recipes keep scalar precision unresolved until binding.
 use crate::{
     Error, ErrorKind, Result,
-    domain::{Axis, NumericDomain},
-    object::ObjectDefinition,
+    domain::Axis,
+    object::InferredDefinition,
     preparation::{ArithmeticProgression as ProgressionPrimitive, CapturedObject},
     scalar::Scalar,
 };
@@ -13,11 +13,11 @@ use crate::{
 /// difference once in the selected representation. Other axes repeat this same
 /// progression. Construction and preparation never fill numerical buffers.
 #[derive(Clone, Debug)]
-pub struct ArithmeticProgression<D: NumericDomain> {
+pub struct ArithmeticProgression {
     /// Scalar dependencies remain ordinary mathematical definitions.
-    first: Option<Scalar<D>>,
+    first: Option<Scalar>,
     /// Shares the result's representation through normal first-binding constraints.
-    difference: Option<Scalar<D>>,
+    difference: Option<Scalar>,
     /// A single-axis signature is unambiguous; higher order requires an explicit name.
     axis_name: Option<crate::domain::AxisSelector>,
 }
@@ -27,7 +27,7 @@ pub struct ArithmeticProgression<D: NumericDomain> {
 /// A one-axis object uses that axis. Call `along_axis` when initializing a
 /// higher-order object. Terms follow declared index order, including reversed
 /// integer labels or component names; label magnitudes do not change the terms.
-pub fn arithmetic_progression<D: NumericDomain>() -> ArithmeticProgression<D> {
+pub fn arithmetic_progression() -> ArithmeticProgression {
     ArithmeticProgression {
         first: None,
         difference: None,
@@ -35,14 +35,14 @@ pub fn arithmetic_progression<D: NumericDomain>() -> ArithmeticProgression<D> {
     }
 }
 
-impl<D: NumericDomain> ArithmeticProgression<D> {
+impl ArithmeticProgression {
     /// Declares the first mathematical term without filling a numerical object.
-    pub fn first_term(mut self, first: Scalar<D>) -> Self {
+    pub fn first_term(mut self, first: Scalar) -> Self {
         self.first = Some(first);
         self
     }
     /// Declares the difference added once between successive terms.
-    pub fn common_difference(mut self, difference: Scalar<D>) -> Self {
+    pub fn common_difference(mut self, difference: Scalar) -> Self {
         self.difference = Some(difference);
         self
     }
@@ -54,7 +54,7 @@ impl<D: NumericDomain> ArithmeticProgression<D> {
     }
 
     /// Builds only shared graph machinery; higher layers own their object adapters.
-    pub(crate) fn definition(self, axes: &[Axis]) -> Result<ObjectDefinition<D>> {
+    pub(crate) fn definition(self, axes: &[Axis]) -> Result<InferredDefinition> {
         let first = self.first.ok_or_else(|| {
             Error::new(
                 ErrorKind::Domain,
@@ -81,7 +81,7 @@ impl<D: NumericDomain> ArithmeticProgression<D> {
                 ));
             }
         };
-        ObjectDefinition::primitive(
+        InferredDefinition::primitive(
             axes.to_vec().into(),
             vec![
                 CapturedObject::new(first.definition),

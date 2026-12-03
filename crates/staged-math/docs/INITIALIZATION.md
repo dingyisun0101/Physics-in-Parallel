@@ -36,7 +36,7 @@ use staged_math::tensor::{Axis, Matrix, Vector};
 
 let environment = ExecutionContext::cpu()?;
 let component_axis = Axis::with_labels(["x", "y", "z"]).and_then(|declared_axis| declared_axis.with_name("component"))?;
-let coordinates = Vector::<Real>::from_initializer(
+let coordinates = Vector::from_initializer(
     component_axis,
     initialization::arithmetic_progression().first_term(real!(0)).common_difference(real!(0.25)),
 )?.with_representation::<f64>()?;
@@ -45,7 +45,7 @@ assert_eq!(environment.resident_bytes(), 0);
 let coordinates = prepared.initialize()?;
 assert_eq!(coordinates.observe()?.native_values::<f64>()?, &[0., 0.25, 0.5]);
 
-let profiles = Matrix::<Real>::from_initializer(
+let profiles = Matrix::from_initializer(
     Axis::with_labels(["first", "second"]).and_then(|declared_axis| declared_axis.with_name("sample"))?,
     Axis::with_index_progression(3, -2, 3).and_then(|declared_axis| declared_axis.with_name("position"))?,
     initialization::arithmetic_progression().first_term(real!(2)).common_difference(real!(-0.5)).along_axis("position"),
@@ -71,7 +71,7 @@ use staged_math::tensor::{Axis, Vector};
 
 let first_term = integer!(0).with_integer_bounds(IntegerBounds::inclusive(0_u8..=0)?)?;
 let difference = integer!(2).with_integer_bounds(IntegerBounds::inclusive(2_u8..=2)?)?;
-let sequence = Vector::<Integer>::from_initializer(
+let sequence = Vector::from_initializer(
     Axis::with_length(200).and_then(|declared_axis| declared_axis.with_name("term"))?,
     initialization::arithmetic_progression().first_term(first_term).common_difference(difference),
 )?;
@@ -96,11 +96,11 @@ use staged_math::tensor::{Axis, Tensor};
 use staged_math::scalar::Scalar;
 
 struct SquaredProfile {
-    initial_coordinate: Scalar<Real>,
-    coordinate_difference: Scalar<Real>,
+    initial_coordinate: Scalar,
+    coordinate_difference: Scalar,
 }
-impl InitializerRecipe<Tensor<Real>> for &SquaredProfile {
-    fn define(self, axes: &[Axis]) -> Result<Tensor<Real>> {
+impl InitializerRecipe<Tensor> for &SquaredProfile {
+    fn define(self, axes: &[Axis]) -> Result<Tensor> {
         let coordinates = Tensor::from_initializer(
             axes.to_vec(),
             initialization::arithmetic_progression().first_term(self.initial_coordinate.clone()).common_difference(self.coordinate_difference.clone()),
@@ -111,7 +111,7 @@ impl InitializerRecipe<Tensor<Real>> for &SquaredProfile {
 let profile = SquaredProfile {
     initial_coordinate: real!(1), coordinate_difference: real!(0.5),
 };
-let values = Tensor::<Real>::from_initializer([Axis::with_length(3).and_then(|declared_axis| declared_axis.with_name("position"))?], &profile)?;
+let values = Tensor::from_initializer([Axis::with_length(3).and_then(|declared_axis| declared_axis.with_name("position"))?], &profile)?;
 let values = values.initialize(&staged_math::execution::ExecutionContext::cpu()?)?;
 assert_eq!(values.observe()?.native_values::<f32>()?, &[1., 2.25, 4.]);
 # }
@@ -146,7 +146,7 @@ inputs retain their existing representation. The outer object selects it once.
 use staged_math::{domain::Real, execution::ExecutionContext, initialization, real,
                   tensor::{Axis, Matrix, Storage}};
 let rows = Axis::with_integer_indices(-1..=1).and_then(|declared_axis| declared_axis.with_name("row"))?;
-let diagonal = Matrix::<Real>::from_initializer(
+let diagonal = Matrix::from_initializer(
     rows.clone(), rows.with_name("column")?,
     initialization::canonical_entries(Storage::Diagonal,
         initialization::arithmetic_progression().first_term(real!(1)).common_difference(real!(1))),

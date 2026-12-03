@@ -4,14 +4,12 @@ use super::{Representation, Scalar};
 pub use crate::preparation::{BindingReport, ObjectBinding};
 use crate::{
     Result,
-    domain::Domain,
     execution::ExecutionContext,
     preparation::{
-        PreparedObject, execution_error,
+        InferredPreparedObject, execution_error,
         value::{NativeObservation, ObjectMetadata, ResidentValue},
     },
 };
-use std::marker::PhantomData;
 mod cartesian;
 mod conversion;
 mod embedding;
@@ -46,21 +44,19 @@ impl ScalarObservation {
 }
 
 /// One ready scalar owner; representation cannot be rebound and state cannot clone.
-pub struct ScalarState<D: Domain> {
+pub struct ScalarState {
     /// The same compute lifecycle used by containers, without enabling tensors.
     instance: staged_compute::Instance<ResidentValue>,
     /// Fixed logical/numerical metadata available without host observation.
     metadata: ObjectMetadata,
-    /// Mathematical domain is static, independently of physical representation.
-    domain: PhantomData<D>,
 }
-impl<D: Domain> ScalarState<D> {
+impl ScalarState {
     /// Supplies the shared compute value protocol to container scalar actions.
     pub(crate) fn instance(&self) -> Result<&staged_compute::Instance<ResidentValue>> {
         Ok(&self.instance)
     }
     /// Overwrites the scalar after validating its fixed representation and bounds.
-    pub fn write_native_value<R: Representation<Domain = D>>(&mut self, value: R) -> Result<()> {
+    pub fn write_native_value<R: Representation>(&mut self, value: R) -> Result<()> {
         self.instance
             .edit_with(crate::preparation::WriteNative::full(&[value]))
             .map_err(execution_error)
@@ -93,33 +89,32 @@ impl<D: Domain> ScalarState<D> {
 }
 
 /// Reusable scalar plan; independent launches share recipes rather than mutable data.
-pub struct PreparedScalar<D: Domain> {
+pub struct PreparedScalar {
     /// Common compiler fixes representation before any numerical initialization.
-    prepared: PreparedObject<D>,
+    prepared: InferredPreparedObject,
 }
-impl<D: Domain> PreparedScalar<D> {
+impl PreparedScalar {
     /// Borrows selected bindings, including any lower-layer-independent dependencies.
     pub fn binding_report(&self) -> &BindingReport {
         self.prepared.binding_report()
     }
     /// Fills one independent scalar owner with the already fixed representation.
-    pub fn initialize(&self) -> Result<ScalarState<D>> {
+    pub fn initialize(&self) -> Result<ScalarState> {
         Ok(ScalarState {
             instance: self.prepared.initialize()?,
             metadata: self.prepared.metadata.clone(),
-            domain: PhantomData,
         })
     }
 }
-impl<D: Domain> Scalar<D> {
+impl Scalar {
     /// Resolves requirements and specializes execution without filling the scalar.
-    pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedScalar<D>> {
+    pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedScalar> {
         Ok(PreparedScalar {
             prepared: self.definition.prepare(context)?,
         })
     }
     /// Prepares and initializes once without enabling the tensor layer.
-    pub fn initialize(&self, context: &ExecutionContext) -> Result<ScalarState<D>> {
+    pub fn initialize(&self, context: &ExecutionContext) -> Result<ScalarState> {
         self.prepare(context)?.initialize()
     }
     /// Supplies a declared scalar's source at launch; independent calls create independent state.
@@ -127,7 +122,7 @@ impl<D: Domain> Scalar<D> {
         &self,
         source: impl crate::initialization::InitializerRecipe<Self>,
         context: &ExecutionContext,
-    ) -> Result<ScalarState<D>> {
+    ) -> Result<ScalarState> {
         let source = Self::from_initializer(source)?;
         PreparedScalar {
             prepared: self.definition.prepare_from(source.definition, context)?,
@@ -136,7 +131,7 @@ impl<D: Domain> Scalar<D> {
     }
 }
 
-impl<D: Domain> crate::execution::object::Sealed for Scalar<D> {
+impl crate::execution::object::Sealed for Scalar {
     fn capture(&self) -> crate::preparation::CapturedObject {
         crate::preparation::CapturedObject::new(self.definition.clone())
     }
@@ -152,11 +147,11 @@ impl<D: Domain> crate::execution::object::Sealed for Scalar<D> {
         ScalarObservation { observed }
     }
 }
-impl<D: Domain> crate::execution::MathematicalObject for Scalar<D> {
+impl crate::execution::MathematicalObject for Scalar {
     type Observation = ScalarObservation;
 }
 
-impl<D: crate::domain::Domain, Destination> crate::WriteResultTo<Destination> for ScalarState<D> {
+impl<Destination> crate::WriteResultTo<Destination> for ScalarState {
     type Writer = crate::ResultWriter<Self, Destination>;
     fn write_result_to(self, destination: Destination) -> Self::Writer {
         crate::ResultWriter {

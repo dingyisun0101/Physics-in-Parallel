@@ -36,11 +36,11 @@ trait Plan<R: Element> {
 }
 macro_rules! plan {
     ($prepared:ident, $state:ident, $observation:ident) => {
-        impl<R: Element> Plan<R> for $prepared<R::Domain>
+        impl<R: Element> Plan<R> for $prepared
         where
             R::Domain: NumericDomain,
         {
-            type State = $state<R::Domain>;
+            type State = $state;
             type Observation = $observation;
             fn initialize(&self) -> Self::State {
                 self.initialize().unwrap()
@@ -134,7 +134,7 @@ where
         }};
     }
     let tensor = prepare!(
-        Tensor::<R::Domain>::from_initializer(
+        Tensor::from_initializer(
             [Axis::with_length(length)
                 .and_then(|declared_axis| declared_axis.with_name("sample"))
                 .unwrap()],
@@ -143,7 +143,7 @@ where
         .unwrap()
     );
     let vector = prepare!(
-        Vector::<R::Domain>::from_initializer(
+        Vector::from_initializer(
             Axis::with_length(length)
                 .and_then(|declared_axis| declared_axis.with_name("sample"))
                 .unwrap(),
@@ -152,7 +152,7 @@ where
         .unwrap()
     );
     let matrix = prepare!(
-        Matrix::<R::Domain>::from_initializer(
+        Matrix::from_initializer(
             Axis::with_length(1)
                 .and_then(|declared_axis| declared_axis.with_name("row"))
                 .unwrap(),
