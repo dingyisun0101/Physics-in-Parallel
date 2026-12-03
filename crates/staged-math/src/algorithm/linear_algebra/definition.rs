@@ -1,10 +1,11 @@
 //! Reusable CPU factors with representation-independent definitions and explicit result destinations.
+mod deferred;
 mod ownership;
 use super::backend::{self, FactorMetadata, FactorValue, Method, Piece};
 use super::right_hand_side::{
     InitializedLinearSystemRightHandSide, LinearSystemRightHandSide, solution_axes,
 };
-use crate::tensor::{Matrix, MatrixState, PreparedTensor, TensorState, VectorState};
+use crate::tensor::{Matrix, MatrixState, TensorState, VectorState};
 use crate::{
     Error, ErrorKind, NewObject, Result, ResultWriter,
     domain::{Axis, Real},
@@ -78,15 +79,16 @@ fn method<A: FactorizationAlgorithm>() -> Method {
     A::METHOD
 }
 /// Deferred decomposition: source values are not filled until initialization.
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct Factorization<A: FactorizationAlgorithm> {
     source: Matrix,
+    definition: crate::object::InferredDefinition,
     maximum_iterations: usize,
     algorithm: PhantomData<A>,
 }
 /// Reusable binding and algorithm selection; preparing never factorizes a matrix.
 pub struct PreparedFactorization<A: FactorizationAlgorithm> {
-    source: PreparedTensor,
+    snapshot: crate::preparation::InferredPreparedObject,
     maximum_iterations: usize,
     algorithm: PhantomData<A>,
 }
@@ -115,15 +117,30 @@ impl<A: FactorizationAlgorithm> Factorization<A> {
     /// Adds a first-binding precision requirement without filling or casting the operator.
     pub fn with_representation<R: crate::scalar::Representation>(mut self) -> Result<Self> {
         self.source = self.source.with_representation::<R>()?;
+        self.definition = self.definition.with_representation::<R>()?;
         Ok(self)
     }
     fn new(source: &Matrix) -> Result<Self> {
         validate::<A>(source)?;
         Ok(Self {
             source: source.clone(),
+            definition: Self::snapshot_definition(source, 10_000)?,
             maximum_iterations: 10_000,
             algorithm: PhantomData,
         })
+    }
+    fn snapshot_definition(
+        source: &Matrix,
+        maximum_iterations: usize,
+    ) -> Result<crate::object::InferredDefinition> {
+        crate::object::InferredDefinition::primitive(
+            source.axes().to_vec().into(),
+            vec![crate::execution::object::Sealed::capture(source)],
+            backend::FactorizePrimitive {
+                method: method::<A>(),
+                maximum_iterations,
+            },
+        )
     }
     /// Bounds iterative SVD/eigen/Schur work; zero is rejected rather than meaning unlimited work.
     pub fn with_maximum_iterations(mut self, limit: usize) -> Result<Self> {
@@ -134,6 +151,7 @@ impl<A: FactorizationAlgorithm> Factorization<A> {
             ));
         }
         self.maximum_iterations = limit;
+        self.definition = Self::snapshot_definition(&self.source, limit)?;
         Ok(self)
     }
     /// Fixes source representation and algorithm without allocating numerical factors.
@@ -141,8 +159,8 @@ impl<A: FactorizationAlgorithm> Factorization<A> {
         &self,
         environment: &crate::execution::ExecutionContext,
     ) -> Result<PreparedFactorization<A>> {
-        let source = self.source.as_tensor().prepare(environment)?;
-        let report = source.binding_report();
+        let snapshot = self.definition.prepare(environment)?;
+        let report = &snapshot.report;
         if !matches!(
             crate::preparation::representation_domain(
                 report.objects[report.outputs[0]].representation
@@ -161,7 +179,7 @@ impl<A: FactorizationAlgorithm> Factorization<A> {
             ));
         }
         Ok(PreparedFactorization {
-            source,
+            snapshot,
             maximum_iterations: self.maximum_iterations,
             algorithm: PhantomData,
         })
@@ -177,11 +195,28 @@ impl<A: FactorizationAlgorithm> Factorization<A> {
 impl<A: FactorizationAlgorithm> PreparedFactorization<A> {
     /// Borrows selected source and dependency bindings without filling values.
     pub fn binding_report(&self) -> &crate::tensor::BindingReport {
-        self.source.binding_report()
+        &self.snapshot.report
     }
     /// Factorizes an independent launch; repeated solves subsequently reuse these factors.
     pub fn initialize(&self) -> Result<FactorizationState<A>> {
-        FactorizationState::from_tensor(&self.source.initialize()?, self.maximum_iterations)
+        let snapshot = self.snapshot.initialize()?;
+        let metadata = FactorMetadata {
+            source: self.snapshot.metadata.clone(),
+            method: method::<A>(),
+            maximum_iterations: self.maximum_iterations,
+        };
+        // The metadata from the materialized owner, including its iteration bound, is authoritative.
+        let instance = snapshot
+            .derive(metadata, |_context, value| {
+                Ok(value.storage.run_snapshot::<FactorValue>()?.clone())
+            })
+            .map_err(execution_error)?;
+        let metadata = instance.metadata();
+        Ok(FactorizationState {
+            instance,
+            metadata,
+            algorithm: PhantomData,
+        })
     }
 }
 impl<A: FactorizationAlgorithm> FactorizationState<A> {
@@ -736,14 +771,10 @@ impl<A: FactorizationAlgorithm> Factorization<A> {
         let definition = crate::object::InferredDefinition::primitive(
             axes.into(),
             vec![
-                crate::execution::object::Sealed::capture(source),
+                crate::preparation::CapturedObject::new(self.definition.clone()),
                 crate::execution::object::Sealed::capture(right),
             ],
-            backend::SolvePrimitive {
-                method: method::<A>(),
-                maximum_iterations: self.maximum_iterations,
-                least_squares,
-            },
+            backend::FactorSolvePrimitive { least_squares },
         )?;
         R::solution(crate::tensor::Tensor::from_definition(definition))
     }

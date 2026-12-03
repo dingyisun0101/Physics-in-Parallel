@@ -470,25 +470,32 @@ preserves mathematical labels; no nalgebra type appears in user code.
 
 ```rust
 # #[cfg(all(feature="algorithms",feature="cpu"))] {
-use staged_math::{input, NewObject, WriteResultTo, execution::ExecutionContext,
+use staged_math::{input, NewObject, WriteResultTo,
+                  execution::{ExecutionContext, ObjectCollection},
                   tensor::{Axis, Matrix, Vector}};
-let equation = Axis::with_length(2).and_then(|declared_axis| declared_axis.with_name("equation"))?;
+let equation = Axis::with_length(2)?.with_name("equation")?;
 let unknown = equation.with_name("unknown")?;
 let stiffness = Matrix::from_initializer(equation.clone(), unknown,
     input::native_values(vec![4_f64, 1., 1., 3.]))?;
 let force = Vector::from_initializer(equation, input::native_values(vec![1_f64, 2.]))?;
 let factors = (&stiffness).write_result_to(NewObject).lu_factorization()?;
-let context = ExecutionContext::cpu()?;
-let prepared_factors = factors.prepare(&context)?;
-let factors = prepared_factors.initialize()?;
-let force = force.initialize(&context)?;
 let displacement = (&factors).write_result_to(NewObject).linear_solve(&force)?;
-for (actual, expected) in displacement.observe()?.native_values::<f64>()?
+let upper_factor = (&factors).write_result_to(NewObject).upper_triangular_factor()?;
+
+let context = ExecutionContext::cpu()?;
+let results = ObjectCollection::new()
+    .include(&displacement).include(&upper_factor)
+    .initialize(&context)?;
+for (actual, expected) in results.observe(&displacement)?.native_values::<f64>()?
     .iter().zip([1. / 11., 7. / 11.]) {
     assert!((actual-expected).abs() < 1e-14);
 }
-assert_eq!(factors.representation_name(), "f64");
-let _diagnostics = factors.diagnostics()?;
+// The solve and extraction shared one numerical factorization in this run.
+// Ready factors are also available for immediate admitted operations.
+let prepared_factors = factors.prepare(&context)?;
+let ready_factors = prepared_factors.initialize()?;
+assert_eq!(ready_factors.representation_name(), "f64");
+let _diagnostics = ready_factors.diagnostics()?;
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
@@ -521,7 +528,17 @@ on FactorSummary. No finite residual proves universal conditioning.
 `FactorizationAlgorithm`, `LinearSystemSolver` and `LeastSquaresSolver` are sealed
 capability bounds. Extraction operations use the same result destinations as
 other mathematical work where implemented; consuming failures retain factors.
-Repeated solves reuse the factorization. Non-unique phases/signs and degenerate
+Deferred solves and component extraction share one factor dependency per
+initialized run. Cloning a factor definition preserves that identity. Preparing
+never factorizes; independent initialization calls build independent numerical
+owners. A retained run keeps its factors as a snapshot of the initial operator,
+including when that operator is subsequently updated. To factor an updated
+operator, explicitly construct a new factorization. Checkpoint restoration
+rebuilds factors from their saved operator snapshot without rerunning the
+original initializer. Factor arrays remain resource-admitted until the last
+run owner drops; ordinary scalar buffers have no factor cache or mutation tracking.
+See [shared factorization semantics](SHARED-FACTORIZATIONS.md).
+Non-unique phases/signs and degenerate
 subspaces require reconstruction/subspace checks, rather than entrywise eigenvector
 comparisons. Current broader accuracy/layout/performance gaps stay explicit in
 the coverage ledger.
@@ -620,8 +637,8 @@ The same preparation methods preserve Field topology, LinearMap coordinate-space
 roles, Basis generating vectors, CartesianLattice/CoordinateSpace descriptors and
 StateCheckpoint metadata. Basis independence is rechecked when it initializes;
 recomputable factors are not stored as executable backend objects. These methods
-retain the independent feature layers. Stable whole-model input files remain a
-separate refactor item. See [canonical encoding](CANONICAL-ENCODING.md).
+retain the independent feature layers. Whole-model input schemas and canonical
+batch files are covered in lesson 16. See [canonical encoding](CANONICAL-ENCODING.md).
 
 For low-level numerical envelopes and explicit source conversions:
 
@@ -997,7 +1014,9 @@ pivoted QR's precision- and scale-aware threshold and retains that factorization
 `generating_map` borrows vectors, and ready `diagnostics` reports algorithm,
 precision and rank. `coordinates_in_basis` uses the reusable least-squares
 solver; `linear_combination` maps coefficients to an ambient vector. Deferred
-linear combinations also validate independence before publication. All four
+linear combinations also validate independence before publication. Deferred
+coordinates and linear combinations share one factor identity and use the same
+immutable generating-vector snapshot within a retained run. All four
 real/complex field representations work; Integer requires an explicit field
 domain conversion. A nearly dependent family can error in f32 and succeed in
 f64. `with_representation` requests that choice before first binding.

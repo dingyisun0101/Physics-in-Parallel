@@ -1,9 +1,10 @@
 //! Optional native dense linear algebra; backend types never cross this module.
+mod snapshot;
 mod triangular;
 use crate::preparation::{
     KernelElement as Element, kernel_failure as failure,
     runtime::ResidentStorage,
-    value::{ObjectMetadata, ResidentValue},
+    value::{NativeSnapshot, ObjectMetadata, ResidentValue},
 };
 use crate::{
     Error, ErrorKind, Result,
@@ -13,7 +14,9 @@ use nalgebra::{
     ComplexField, DMatrix, Dyn, RealField,
     linalg::{Cholesky, ColPivQR, FullPivLU, SVD, Schur, SymmetricEigen},
 };
+pub(super) use snapshot::{ComponentPrimitive, FactorSolvePrimitive, FactorizePrimitive};
 use staged_compute::{HostAllocation, KernelContext, Value};
+use std::sync::Arc;
 pub(super) use triangular::TriangularSolve;
 /// One algorithm selected at definition construction, independently of scalar width.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -61,9 +64,18 @@ pub struct FactorSummary {
     pub representation: &'static str,
 }
 /// Independently owned reusable factors charged to compute's resource lifetime.
+#[derive(Clone)]
 pub(crate) struct FactorValue {
     pub(crate) metadata: FactorMetadata,
-    payload: Box<dyn FactorPayload>,
+    payload: Arc<dyn FactorPayload>,
+}
+impl crate::preparation::RunSnapshot for FactorValue {
+    fn source_snapshot(
+        &self,
+        context: &KernelContext<'_>,
+    ) -> staged_compute::Result<NativeSnapshot> {
+        self.payload.source_snapshot(context)
+    }
 }
 impl Value for FactorValue {
     type Metadata = FactorMetadata;
@@ -80,6 +92,10 @@ impl Value for FactorValue {
 }
 /// The callback dispatch is per factor operation, never per numerical element.
 trait FactorPayload: Send + Sync {
+    fn source_snapshot(
+        &self,
+        context: &KernelContext<'_>,
+    ) -> staged_compute::Result<NativeSnapshot>;
     fn summary(
         &self,
         context: &KernelContext<'_>,
@@ -100,8 +116,10 @@ trait FactorPayload: Send + Sync {
     ) -> staged_compute::Result<ResidentStorage>;
 }
 /// Factor components have mathematical names in the public layer.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub(crate) enum Piece {
+    #[cfg(feature = "structures")]
+    Original,
     Lower,
     Upper,
     OrthonormalColumns,
@@ -499,7 +517,7 @@ where
     })?;
     Ok(FactorValue {
         metadata: metadata.clone(),
-        payload: Box::new(NativeFactor::<R> { owner }),
+        payload: Arc::new(NativeFactor::<R> { owner }),
     })
 }
 /// Runtime dispatch remains outside factorization and solve loops.
@@ -534,6 +552,24 @@ impl<R: Field> FactorPayload for NativeFactor<R>
 where
     R::RealField: Element + Copy,
 {
+    fn source_snapshot(
+        &self,
+        context: &KernelContext<'_>,
+    ) -> staged_compute::Result<NativeSnapshot> {
+        let data = context.host(&self.owner)?;
+        let mut values = Vec::new();
+        values
+            .try_reserve_exact(data.original.len())
+            .map_err(|error| {
+                staged_compute::Error::caused_by(staged_compute::Phase::Observation, error)
+            })?;
+        for row in 0..data.original.nrows() {
+            for column in 0..data.original.ncols() {
+                values.push(data.original[(row, column)]);
+            }
+        }
+        Ok(NativeSnapshot::new(values))
+    }
     fn summary(
         &self,
         context: &KernelContext<'_>,
@@ -565,6 +601,10 @@ where
                 ))
             })?;
         let _workspace = crate::preparation::host_allocation(context, bytes, || Ok(()))?;
+        #[cfg(feature = "structures")]
+        if matches!(piece, Piece::Original) {
+            return publish(context, output, data.original.clone());
+        }
         if let Factor::Empty(method) = data.factor {
             if matches!(piece, Piece::SingularValues)
                 || matches!(

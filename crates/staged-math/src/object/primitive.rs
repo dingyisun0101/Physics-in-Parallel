@@ -90,6 +90,12 @@ pub(crate) trait Primitive: Send + Sync + std::fmt::Debug {
     fn permutation_alias(&self) -> Option<&[usize]> {
         None
     }
+    /// An immutable numerical dependency retained once per initialized run.
+    /// Its snapshot is a canonical source accepted by this unary operation to rebuild it.
+    #[cfg(feature = "algorithms")]
+    fn is_run_snapshot(&self) -> bool {
+        false
+    }
     /// Validates mathematical domains before lowering a concrete typed controller.
     fn prepare(
         &self,

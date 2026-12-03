@@ -1,0 +1,10 @@
+{
+  "formatting": true,
+  "strict_all_feature_docs": true,
+  "api_audit": {
+    "exports": 208,
+    "own_signatures": 4413
+  },
+  "resource_record": "public-docs-resource-limits.json",
+  "scope": "Documentation and API inventory; no GPU/performance execution"
+}

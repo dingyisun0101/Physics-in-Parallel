@@ -1019,6 +1019,9 @@
         "method.clone": [
           "impl<A: Clone + FactorizationAlgorithm> Clone for Factorization<A> :: fn clone(&self) -> Factorization<A>"
         ],
+        "method.fmt": [
+          "impl<A: Debug + FactorizationAlgorithm> Debug for Factorization<A> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
         "method.initialize": [
           "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn initialize( &self, environment: &ExecutionContext, ) -> Result<FactorizationState<A>>"
         ],
@@ -5365,10 +5368,16 @@
           "impl ResultWriter<MatrixState, NewObject> :: pub fn cholesky_factorization( self, ) -> Result<FactorizationState<CholeskyFactorization>, Box<OperationFailure<MatrixState>>>"
         ],
         "method.column_permutation": [
+          "impl ResultWriter<&Factorization<HouseholderQr>, &mut Matrix> :: pub fn column_permutation(self) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Factorization<HouseholderQr>, NewObject> :: pub fn column_permutation(self) -> Result<Matrix>",
+          "impl ResultWriter<&Factorization<PivotedLu>, &mut Matrix> :: pub fn column_permutation(self) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Factorization<PivotedLu>, NewObject> :: pub fn column_permutation(self) -> Result<Matrix>",
           "impl ResultWriter<&FactorizationState<HouseholderQr>, &mut MatrixState> :: pub fn column_permutation(self) -> Result<()>",
           "impl ResultWriter<&FactorizationState<HouseholderQr>, NewObject> :: pub fn column_permutation(self) -> Result<MatrixState>",
           "impl ResultWriter<&FactorizationState<PivotedLu>, &mut MatrixState> :: pub fn column_permutation(self) -> Result<()>",
           "impl ResultWriter<&FactorizationState<PivotedLu>, NewObject> :: pub fn column_permutation(self) -> Result<MatrixState>",
+          "impl ResultWriter<Factorization<HouseholderQr>, NewObject> :: pub fn column_permutation( self, ) -> Result<Matrix, Box<OperationFailure<Factorization<HouseholderQr>>>>",
+          "impl ResultWriter<Factorization<PivotedLu>, NewObject> :: pub fn column_permutation( self, ) -> Result<Matrix, Box<OperationFailure<Factorization<PivotedLu>>>>",
           "impl ResultWriter<FactorizationState<HouseholderQr>, NewObject> :: pub fn column_permutation( self, ) -> Result<MatrixState, Box<OperationFailure<FactorizationState<HouseholderQr>>>>",
           "impl ResultWriter<FactorizationState<PivotedLu>, NewObject> :: pub fn column_permutation( self, ) -> Result<MatrixState, Box<OperationFailure<FactorizationState<PivotedLu>>>>"
         ],
@@ -5560,18 +5569,30 @@
           "impl ResultWriter<MatrixState, CodomainDestination<NewObject, Complex>> :: pub fn eigendecomposition( self, ) -> Result<FactorizationState<GeneralEigendecomposition>, Box<OperationFailure<MatrixState>>>"
         ],
         "method.eigenvalues": [
+          "impl ResultWriter<&Factorization<GeneralEigendecomposition>, &mut Vector> :: pub fn eigenvalues(self) -> Result<VectorUpdate>",
+          "impl ResultWriter<&Factorization<GeneralEigendecomposition>, NewObject> :: pub fn eigenvalues(self) -> Result<Vector>",
+          "impl ResultWriter<&Factorization<HermitianEigendecomposition>, &mut Vector> :: pub fn eigenvalues(self) -> Result<VectorUpdate>",
+          "impl ResultWriter<&Factorization<HermitianEigendecomposition>, CodomainDestination<NewObject, Real>> :: pub fn eigenvalues(self) -> Result<Vector>",
           "impl ResultWriter<&FactorizationState<GeneralEigendecomposition>, &mut VectorState> :: pub fn eigenvalues(self) -> Result<()>",
           "impl ResultWriter<&FactorizationState<GeneralEigendecomposition>, NewObject> :: pub fn eigenvalues(self) -> Result<VectorState>",
           "impl ResultWriter<&FactorizationState<HermitianEigendecomposition>, &mut VectorState> :: pub fn eigenvalues(self) -> Result<()>",
           "impl ResultWriter<&FactorizationState<HermitianEigendecomposition>, CodomainDestination<NewObject, Real>> :: pub fn eigenvalues(self) -> Result<VectorState>",
+          "impl ResultWriter<Factorization<GeneralEigendecomposition>, NewObject> :: pub fn eigenvalues( self, ) -> Result<Vector, Box<OperationFailure<Factorization<GeneralEigendecomposition>>>>",
+          "impl ResultWriter<Factorization<HermitianEigendecomposition>, CodomainDestination<NewObject, Real>> :: pub fn eigenvalues( self, ) -> Result<Vector, Box<OperationFailure<Factorization<HermitianEigendecomposition>>>>",
           "impl ResultWriter<FactorizationState<GeneralEigendecomposition>, NewObject> :: pub fn eigenvalues( self, ) -> Result<VectorState, Box<OperationFailure<FactorizationState<GeneralEigendecomposition>>>>",
           "impl ResultWriter<FactorizationState<HermitianEigendecomposition>, CodomainDestination<NewObject, Real>> :: pub fn eigenvalues( self, ) -> Result<VectorState, Box<OperationFailure<FactorizationState<HermitianEigendecomposition>>>>"
         ],
         "method.eigenvectors": [
+          "impl ResultWriter<&Factorization<GeneralEigendecomposition>, &mut Matrix> :: pub fn eigenvectors(self) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Factorization<GeneralEigendecomposition>, NewObject> :: pub fn eigenvectors(self) -> Result<Matrix>",
+          "impl ResultWriter<&Factorization<HermitianEigendecomposition>, &mut Matrix> :: pub fn eigenvectors(self) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Factorization<HermitianEigendecomposition>, NewObject> :: pub fn eigenvectors(self) -> Result<Matrix>",
           "impl ResultWriter<&FactorizationState<GeneralEigendecomposition>, &mut MatrixState> :: pub fn eigenvectors(self) -> Result<()>",
           "impl ResultWriter<&FactorizationState<GeneralEigendecomposition>, NewObject> :: pub fn eigenvectors(self) -> Result<MatrixState>",
           "impl ResultWriter<&FactorizationState<HermitianEigendecomposition>, &mut MatrixState> :: pub fn eigenvectors(self) -> Result<()>",
           "impl ResultWriter<&FactorizationState<HermitianEigendecomposition>, NewObject> :: pub fn eigenvectors(self) -> Result<MatrixState>",
+          "impl ResultWriter<Factorization<GeneralEigendecomposition>, NewObject> :: pub fn eigenvectors( self, ) -> Result<Matrix, Box<OperationFailure<Factorization<GeneralEigendecomposition>>>>",
+          "impl ResultWriter<Factorization<HermitianEigendecomposition>, NewObject> :: pub fn eigenvectors( self, ) -> Result<Matrix, Box<OperationFailure<Factorization<HermitianEigendecomposition>>>>",
           "impl ResultWriter<FactorizationState<GeneralEigendecomposition>, NewObject> :: pub fn eigenvectors( self, ) -> Result<MatrixState, Box<OperationFailure<FactorizationState<GeneralEigendecomposition>>>>",
           "impl ResultWriter<FactorizationState<HermitianEigendecomposition>, NewObject> :: pub fn eigenvectors( self, ) -> Result<MatrixState, Box<OperationFailure<FactorizationState<HermitianEigendecomposition>>>>"
         ],
@@ -6102,8 +6123,11 @@
           "impl<A: LeastSquaresSolver> ResultWriter<FactorizationState<A>, NewObject> :: pub fn least_squares<R: InitializedLinearSystemRightHandSide>( self, right: &R, ) -> Result<R, Box<OperationFailure<FactorizationState<A>>>>"
         ],
         "method.left_singular_vectors": [
+          "impl ResultWriter<&Factorization<SingularValueDecomposition>, &mut Matrix> :: pub fn left_singular_vectors(self) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Factorization<SingularValueDecomposition>, NewObject> :: pub fn left_singular_vectors(self) -> Result<Matrix>",
           "impl ResultWriter<&FactorizationState<SingularValueDecomposition>, &mut MatrixState> :: pub fn left_singular_vectors(self) -> Result<()>",
           "impl ResultWriter<&FactorizationState<SingularValueDecomposition>, NewObject> :: pub fn left_singular_vectors(self) -> Result<MatrixState>",
+          "impl ResultWriter<Factorization<SingularValueDecomposition>, NewObject> :: pub fn left_singular_vectors( self, ) -> Result<Matrix, Box<OperationFailure<Factorization<SingularValueDecomposition>>>>",
           "impl ResultWriter<FactorizationState<SingularValueDecomposition>, NewObject> :: pub fn left_singular_vectors( self, ) -> Result<MatrixState, Box<OperationFailure<FactorizationState<SingularValueDecomposition>>>>"
         ],
         "method.linear_combination": [
@@ -6266,10 +6290,16 @@
           "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn logical_negation( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
         ],
         "method.lower_triangular_factor": [
+          "impl ResultWriter<&Factorization<CholeskyFactorization>, &mut Matrix> :: pub fn lower_triangular_factor(self) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Factorization<CholeskyFactorization>, NewObject> :: pub fn lower_triangular_factor(self) -> Result<Matrix>",
+          "impl ResultWriter<&Factorization<PivotedLu>, &mut Matrix> :: pub fn lower_triangular_factor(self) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Factorization<PivotedLu>, NewObject> :: pub fn lower_triangular_factor(self) -> Result<Matrix>",
           "impl ResultWriter<&FactorizationState<CholeskyFactorization>, &mut MatrixState> :: pub fn lower_triangular_factor(self) -> Result<()>",
           "impl ResultWriter<&FactorizationState<CholeskyFactorization>, NewObject> :: pub fn lower_triangular_factor(self) -> Result<MatrixState>",
           "impl ResultWriter<&FactorizationState<PivotedLu>, &mut MatrixState> :: pub fn lower_triangular_factor(self) -> Result<()>",
           "impl ResultWriter<&FactorizationState<PivotedLu>, NewObject> :: pub fn lower_triangular_factor(self) -> Result<MatrixState>",
+          "impl ResultWriter<Factorization<CholeskyFactorization>, NewObject> :: pub fn lower_triangular_factor( self, ) -> Result<Matrix, Box<OperationFailure<Factorization<CholeskyFactorization>>>>",
+          "impl ResultWriter<Factorization<PivotedLu>, NewObject> :: pub fn lower_triangular_factor( self, ) -> Result<Matrix, Box<OperationFailure<Factorization<PivotedLu>>>>",
           "impl ResultWriter<FactorizationState<CholeskyFactorization>, NewObject> :: pub fn lower_triangular_factor( self, ) -> Result<MatrixState, Box<OperationFailure<FactorizationState<CholeskyFactorization>>>>",
           "impl ResultWriter<FactorizationState<PivotedLu>, NewObject> :: pub fn lower_triangular_factor( self, ) -> Result<MatrixState, Box<OperationFailure<FactorizationState<PivotedLu>>>>"
         ],
@@ -6420,8 +6450,11 @@
           "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn negation( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
         ],
         "method.orthonormal_column_factor": [
+          "impl ResultWriter<&Factorization<HouseholderQr>, &mut Matrix> :: pub fn orthonormal_column_factor(self) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Factorization<HouseholderQr>, NewObject> :: pub fn orthonormal_column_factor(self) -> Result<Matrix>",
           "impl ResultWriter<&FactorizationState<HouseholderQr>, &mut MatrixState> :: pub fn orthonormal_column_factor(self) -> Result<()>",
           "impl ResultWriter<&FactorizationState<HouseholderQr>, NewObject> :: pub fn orthonormal_column_factor(self) -> Result<MatrixState>",
+          "impl ResultWriter<Factorization<HouseholderQr>, NewObject> :: pub fn orthonormal_column_factor( self, ) -> Result<Matrix, Box<OperationFailure<Factorization<HouseholderQr>>>>",
           "impl ResultWriter<FactorizationState<HouseholderQr>, NewObject> :: pub fn orthonormal_column_factor( self, ) -> Result<MatrixState, Box<OperationFailure<FactorizationState<HouseholderQr>>>>"
         ],
         "method.positive_definite_solve": [
@@ -6443,13 +6476,19 @@
           "impl ResultWriter<MatrixState, NewObject> :: pub fn qr_factorization( self, ) -> Result<FactorizationState<HouseholderQr>, Box<OperationFailure<MatrixState>>>"
         ],
         "method.right_singular_vectors_adjoint": [
+          "impl ResultWriter<&Factorization<SingularValueDecomposition>, &mut Matrix> :: pub fn right_singular_vectors_adjoint(self) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Factorization<SingularValueDecomposition>, NewObject> :: pub fn right_singular_vectors_adjoint(self) -> Result<Matrix>",
           "impl ResultWriter<&FactorizationState<SingularValueDecomposition>, &mut MatrixState> :: pub fn right_singular_vectors_adjoint(self) -> Result<()>",
           "impl ResultWriter<&FactorizationState<SingularValueDecomposition>, NewObject> :: pub fn right_singular_vectors_adjoint(self) -> Result<MatrixState>",
+          "impl ResultWriter<Factorization<SingularValueDecomposition>, NewObject> :: pub fn right_singular_vectors_adjoint( self, ) -> Result<Matrix, Box<OperationFailure<Factorization<SingularValueDecomposition>>>>",
           "impl ResultWriter<FactorizationState<SingularValueDecomposition>, NewObject> :: pub fn right_singular_vectors_adjoint( self, ) -> Result<MatrixState, Box<OperationFailure<FactorizationState<SingularValueDecomposition>>>>"
         ],
         "method.row_permutation": [
+          "impl ResultWriter<&Factorization<PivotedLu>, &mut Matrix> :: pub fn row_permutation(self) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Factorization<PivotedLu>, NewObject> :: pub fn row_permutation(self) -> Result<Matrix>",
           "impl ResultWriter<&FactorizationState<PivotedLu>, &mut MatrixState> :: pub fn row_permutation(self) -> Result<()>",
           "impl ResultWriter<&FactorizationState<PivotedLu>, NewObject> :: pub fn row_permutation(self) -> Result<MatrixState>",
+          "impl ResultWriter<Factorization<PivotedLu>, NewObject> :: pub fn row_permutation( self, ) -> Result<Matrix, Box<OperationFailure<Factorization<PivotedLu>>>>",
           "impl ResultWriter<FactorizationState<PivotedLu>, NewObject> :: pub fn row_permutation( self, ) -> Result<MatrixState, Box<OperationFailure<FactorizationState<PivotedLu>>>>"
         ],
         "method.scalar_addition": [
@@ -6652,13 +6691,19 @@
           "impl ResultWriter<MatrixState, NewObject> :: pub fn schur_decomposition( self, ) -> Result<FactorizationState<SchurDecomposition>, Box<OperationFailure<MatrixState>>>"
         ],
         "method.schur_form": [
+          "impl ResultWriter<&Factorization<SchurDecomposition>, &mut Matrix> :: pub fn schur_form(self) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Factorization<SchurDecomposition>, NewObject> :: pub fn schur_form(self) -> Result<Matrix>",
           "impl ResultWriter<&FactorizationState<SchurDecomposition>, &mut MatrixState> :: pub fn schur_form(self) -> Result<()>",
           "impl ResultWriter<&FactorizationState<SchurDecomposition>, NewObject> :: pub fn schur_form(self) -> Result<MatrixState>",
+          "impl ResultWriter<Factorization<SchurDecomposition>, NewObject> :: pub fn schur_form( self, ) -> Result<Matrix, Box<OperationFailure<Factorization<SchurDecomposition>>>>",
           "impl ResultWriter<FactorizationState<SchurDecomposition>, NewObject> :: pub fn schur_form( self, ) -> Result<MatrixState, Box<OperationFailure<FactorizationState<SchurDecomposition>>>>"
         ],
         "method.schur_vectors": [
+          "impl ResultWriter<&Factorization<SchurDecomposition>, &mut Matrix> :: pub fn schur_vectors(self) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Factorization<SchurDecomposition>, NewObject> :: pub fn schur_vectors(self) -> Result<Matrix>",
           "impl ResultWriter<&FactorizationState<SchurDecomposition>, &mut MatrixState> :: pub fn schur_vectors(self) -> Result<()>",
           "impl ResultWriter<&FactorizationState<SchurDecomposition>, NewObject> :: pub fn schur_vectors(self) -> Result<MatrixState>",
+          "impl ResultWriter<Factorization<SchurDecomposition>, NewObject> :: pub fn schur_vectors( self, ) -> Result<Matrix, Box<OperationFailure<Factorization<SchurDecomposition>>>>",
           "impl ResultWriter<FactorizationState<SchurDecomposition>, NewObject> :: pub fn schur_vectors( self, ) -> Result<MatrixState, Box<OperationFailure<FactorizationState<SchurDecomposition>>>>"
         ],
         "method.selected_neighborhood_summation": [
@@ -6676,8 +6721,11 @@
           "impl ResultWriter<MatrixState, NewObject> :: pub fn singular_value_decomposition( self, ) -> Result<FactorizationState<SingularValueDecomposition>, Box<OperationFailure<MatrixState>>>"
         ],
         "method.singular_values": [
+          "impl ResultWriter<&Factorization<SingularValueDecomposition>, &mut Vector> :: pub fn singular_values(self) -> Result<VectorUpdate>",
+          "impl ResultWriter<&Factorization<SingularValueDecomposition>, CodomainDestination<NewObject, Real>> :: pub fn singular_values(self) -> Result<Vector>",
           "impl ResultWriter<&FactorizationState<SingularValueDecomposition>, &mut VectorState> :: pub fn singular_values(self) -> Result<()>",
           "impl ResultWriter<&FactorizationState<SingularValueDecomposition>, CodomainDestination<NewObject, Real>> :: pub fn singular_values(self) -> Result<VectorState>",
+          "impl ResultWriter<Factorization<SingularValueDecomposition>, CodomainDestination<NewObject, Real>> :: pub fn singular_values( self, ) -> Result<Vector, Box<OperationFailure<Factorization<SingularValueDecomposition>>>>",
           "impl ResultWriter<FactorizationState<SingularValueDecomposition>, CodomainDestination<NewObject, Real>> :: pub fn singular_values( self, ) -> Result<VectorState, Box<OperationFailure<FactorizationState<SingularValueDecomposition>>>>"
         ],
         "method.square_root": [
@@ -7038,10 +7086,16 @@
           "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn truncation( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
         ],
         "method.upper_triangular_factor": [
+          "impl ResultWriter<&Factorization<HouseholderQr>, &mut Matrix> :: pub fn upper_triangular_factor(self) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Factorization<HouseholderQr>, NewObject> :: pub fn upper_triangular_factor(self) -> Result<Matrix>",
+          "impl ResultWriter<&Factorization<PivotedLu>, &mut Matrix> :: pub fn upper_triangular_factor(self) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Factorization<PivotedLu>, NewObject> :: pub fn upper_triangular_factor(self) -> Result<Matrix>",
           "impl ResultWriter<&FactorizationState<HouseholderQr>, &mut MatrixState> :: pub fn upper_triangular_factor(self) -> Result<()>",
           "impl ResultWriter<&FactorizationState<HouseholderQr>, NewObject> :: pub fn upper_triangular_factor(self) -> Result<MatrixState>",
           "impl ResultWriter<&FactorizationState<PivotedLu>, &mut MatrixState> :: pub fn upper_triangular_factor(self) -> Result<()>",
           "impl ResultWriter<&FactorizationState<PivotedLu>, NewObject> :: pub fn upper_triangular_factor(self) -> Result<MatrixState>",
+          "impl ResultWriter<Factorization<HouseholderQr>, NewObject> :: pub fn upper_triangular_factor( self, ) -> Result<Matrix, Box<OperationFailure<Factorization<HouseholderQr>>>>",
+          "impl ResultWriter<Factorization<PivotedLu>, NewObject> :: pub fn upper_triangular_factor( self, ) -> Result<Matrix, Box<OperationFailure<Factorization<PivotedLu>>>>",
           "impl ResultWriter<FactorizationState<HouseholderQr>, NewObject> :: pub fn upper_triangular_factor( self, ) -> Result<MatrixState, Box<OperationFailure<FactorizationState<HouseholderQr>>>>",
           "impl ResultWriter<FactorizationState<PivotedLu>, NewObject> :: pub fn upper_triangular_factor( self, ) -> Result<MatrixState, Box<OperationFailure<FactorizationState<PivotedLu>>>>"
         ],

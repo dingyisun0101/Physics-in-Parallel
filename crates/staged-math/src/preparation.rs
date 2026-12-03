@@ -4,6 +4,10 @@ mod output;
 #[cfg(any(feature = "algorithms", feature = "structures"))]
 pub(crate) use output::produce_values;
 mod allocation;
+#[cfg(feature = "algorithms")]
+mod snapshot;
+#[cfg(feature = "algorithms")]
+pub(crate) use snapshot::RunSnapshot;
 mod arithmetic;
 #[cfg(feature = "transforms")]
 pub(crate) use arithmetic::Arithmetic as KernelArithmetic;

@@ -21,6 +21,17 @@ pub(super) struct GeneralPlan {
     roots: Vec<usize>,
 }
 impl GeneralPlan {
+    /// Reconstructs an immutable dependency from its own saved canonical input.
+    #[cfg(feature = "algorithms")]
+    pub(super) fn restore_snapshot(
+        &self,
+        context: &staged_compute::KernelContext<'_>,
+        node: usize,
+        source: &ResidentValue,
+    ) -> staged_compute::Result<ResidentStorage> {
+        self.kernels[node](context, &[source])
+            .map_err(|error| self.diagnostics[node].execution_failure(error))
+    }
     /// Lowers all supported nodes without invoking source decoders or numerical work.
     pub(super) fn compile(graph: &BoundGraph) -> Result<Self> {
         let (instructions, metadata) = graph.general.as_ref().ok_or_else(|| {

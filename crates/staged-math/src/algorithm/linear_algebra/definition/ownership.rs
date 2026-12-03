@@ -125,6 +125,19 @@ solutions!(LeastSquaresSolver, least_squares, true);
 
 /// Factor extraction is independent and may consume or use already supplied storage.
 macro_rules! matrix_components {($algorithm:ident;$($method:ident),*)=>{$(
+    impl ResultWriter<Factorization<$algorithm>,NewObject> {
+        /// Consumes the definition on success; failure preserves the shared factor recipe.
+        pub fn $method(self)->std::result::Result<Matrix,Box<crate::OperationFailure<Factorization<$algorithm>>>> {
+            ResultWriter{source:&self.source,destination:NewObject}.$method().map_err(|error|Box::new(crate::OperationFailure::new(error,self.source)))
+        }
+    }
+    impl ResultWriter<&Factorization<$algorithm>,&mut Matrix> {
+        /// Defines a factor-component assignment into the supplied matrix binding.
+        pub fn $method(self)->Result<MatrixUpdate> {
+            let result=ResultWriter{source:self.source,destination:NewObject}.$method()?;
+            MatrixUpdate::from_assignment(self.destination,result)
+        }
+    }
     impl ResultWriter<FactorizationState<$algorithm>,NewObject> {
         /// Consumes on success; extraction failure returns the complete factor owner.
         pub fn $method(self)->std::result::Result<MatrixState,Box<crate::OperationFailure<FactorizationState<$algorithm>>>> {
@@ -149,6 +162,20 @@ matrix_components!(SchurDecomposition;schur_vectors,schur_form);
 /// Real spectral results retain the source component width and require a Real result destination.
 macro_rules! spectrum {
     ($algorithm:ident,$method:ident) => {
+        impl ResultWriter<Factorization<$algorithm>, CodomainDestination<NewObject, Real>> {
+            /// Consumes on success; failure preserves the shared factor recipe.
+            pub fn $method(self) -> std::result::Result<Vector, Box<crate::OperationFailure<Factorization<$algorithm>>>> {
+                ResultWriter { source: &self.source, destination: self.destination }.$method()
+                    .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
+            }
+        }
+        impl ResultWriter<&Factorization<$algorithm>, &mut Vector> {
+            /// Defines an assignment of real spectral values into the supplied vector.
+            pub fn $method(self) -> Result<VectorUpdate> {
+                let result = ResultWriter { source: self.source, destination: NewObject.codomain::<Real>() }.$method()?;
+                VectorUpdate::from_assignment(self.destination, result)
+            }
+        }
         impl ResultWriter<FactorizationState<$algorithm>, CodomainDestination<NewObject, Real>> {
             /// Consumes on success; failed spectral extraction returns the original factors.
             pub fn $method(
@@ -215,7 +242,34 @@ impl ResultWriter<MatrixState, CodomainDestination<NewObject, crate::domain::Com
 }
 /// General spectral values remain Complex; extraction does not project them into Real.
 macro_rules! general_component {
-    ($method:ident,$output:ident) => {
+    ($method:ident,$output:ident,$definition:ident,$update:ident) => {
+        impl ResultWriter<Factorization<GeneralEigendecomposition>, NewObject> {
+            /// Consumes on success; failure preserves the shared Complex factor recipe.
+            pub fn $method(
+                self,
+            ) -> std::result::Result<
+                $definition,
+                Box<crate::OperationFailure<Factorization<GeneralEigendecomposition>>>,
+            > {
+                ResultWriter {
+                    source: &self.source,
+                    destination: NewObject,
+                }
+                .$method()
+                .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
+            }
+        }
+        impl ResultWriter<&Factorization<GeneralEigendecomposition>, &mut $definition> {
+            /// Defines a Complex spectral component assignment into the supplied binding.
+            pub fn $method(self) -> Result<$update> {
+                let result = ResultWriter {
+                    source: self.source,
+                    destination: NewObject,
+                }
+                .$method()?;
+                $update::from_assignment(self.destination, result)
+            }
+        }
         impl ResultWriter<FactorizationState<GeneralEigendecomposition>, NewObject> {
             /// Consumes on success; failed general spectral extraction retains the original factors.
             pub fn $method(
@@ -245,5 +299,5 @@ macro_rules! general_component {
         }
     };
 }
-general_component!(eigenvectors, MatrixState);
-general_component!(eigenvalues, VectorState);
+general_component!(eigenvectors, MatrixState, Matrix, MatrixUpdate);
+general_component!(eigenvalues, VectorState, Vector, VectorUpdate);

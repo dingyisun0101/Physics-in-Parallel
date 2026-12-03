@@ -46,6 +46,9 @@ pub(super) struct RetainedProgram {
     simultaneous: bool,
     /// Reconstructs aliases from supplied canonical owners, pruning every original initializer.
     pub(super) restoration: GeneralSelection,
+    /// Canonical snapshot owners are rebuilt from their saved source, never current operators.
+    #[cfg(feature = "algorithms")]
+    pub(super) snapshots: Vec<(usize, usize)>,
 }
 /// Reusable compute preparation plus the public included-object lookup contract.
 pub(crate) struct PreparedRetained {
@@ -131,6 +134,27 @@ pub(crate) fn prepare_retained(
         }
         add_lineage(*root, &regions, &mut constrained);
     }
+    #[cfg(feature = "algorithms")]
+    let snapshots = instructions
+        .iter()
+        .enumerate()
+        .filter_map(|(node, instruction)| {
+            if let InstructionKind::Primitive(operation, _) = &instruction.kind
+                && operation.is_run_snapshot()
+            {
+                let slot = retained
+                    .iter()
+                    .position(|retained| *retained == node)
+                    .unwrap_or_else(|| {
+                        retained.push(node);
+                        retained.len() - 1
+                    });
+                Some((slot, node))
+            } else {
+                None
+            }
+        })
+        .collect::<Vec<_>>();
     let live: Vec<_> = retained
         .iter()
         .enumerate()
@@ -223,6 +247,8 @@ pub(crate) fn prepare_retained(
         metadata: state_metadata.clone(),
         simultaneous: updates.simultaneous,
         restoration,
+        #[cfg(feature = "algorithms")]
+        snapshots,
     });
     let initial_program = Arc::clone(&program);
     let input = Input::deferred(state_metadata, move |context| {

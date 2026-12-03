@@ -2,7 +2,7 @@
 use super::{LinearMap, LinearMapState, PreparedLinearMap};
 use crate::{
     Error, ErrorKind, NewObject, Result, ResultWriter, WriteResultTo,
-    algorithm::linear_algebra::{FactorSummary, FactorizationState, HouseholderQr},
+    algorithm::linear_algebra::{FactorSummary, Factorization, FactorizationState, HouseholderQr},
     domain::FieldDomain,
     execution::ExecutionContext,
     scalar::Representation,
@@ -14,6 +14,7 @@ use crate::{
 #[derive(Clone, Debug)]
 pub struct Basis {
     map: LinearMap,
+    factors: Factorization<HouseholderQr>,
 }
 /// First-bound candidate basis without filled vectors or computed factors.
 pub struct PreparedBasis {
@@ -35,7 +36,13 @@ impl Basis {
                 "a coordinate basis requires equal source and target dimensions",
             ));
         }
-        Ok(Self { map: map.clone() })
+        Ok(Self {
+            map: map.clone(),
+            factors: map
+                .coefficients()
+                .write_result_to(NewObject)
+                .qr_factorization()?,
+        })
     }
     /// Borrows the candidate generating map; it does not certify independence before initialization.
     pub fn generating_map(&self) -> &LinearMap {
@@ -44,6 +51,7 @@ impl Basis {
     /// Adds one first-binding precision requirement without filling vectors.
     pub fn with_representation<R: Representation>(mut self) -> Result<Self> {
         self.map = self.map.with_representation::<R>()?;
+        self.factors = self.factors.with_representation::<R>()?;
         Ok(self)
     }
     /// Resolves coefficients; no numerical rank assumption is made at this stage.
@@ -169,19 +177,18 @@ impl ResultWriter<&Basis, NewObject> {
             self.source.map.target_space(),
             vector.component_axis(),
         )?;
-        {
-            let factors = self
-                .source
-                .map
-                .coefficients()
-                .write_result_to(NewObject)
-                .qr_factorization()?;
-            (&factors).write_result_to(NewObject).least_squares(vector)
-        }
+        (&self.source.factors)
+            .write_result_to(NewObject)
+            .least_squares(vector)
     }
     /// Defines a linear combination and a deferred full-rank validation of the generating family.
     pub fn linear_combination(self, coefficients: &Vector) -> Result<Vector> {
-        let result = (&self.source.map)
+        let map = LinearMap::new(
+            self.source.map.source_space().clone(),
+            self.source.map.target_space().clone(),
+            &self.source.factors.operator_snapshot()?,
+        )?;
+        let result = (&map)
             .write_result_to(NewObject)
             .linear_transformation(coefficients)?;
         let zeros = self
@@ -191,10 +198,8 @@ impl ResultWriter<&Basis, NewObject> {
             .vector(crate::initialization::zeros())?;
         let validation = self
             .source
-            .map
-            .coefficients()
-            .write_result_to(NewObject)
-            .qr_factorization()?
+            .factors
+            .clone()
             .write_result_to(NewObject)
             .least_squares(&zeros)?;
         super::validation::after_validation(result, validation)
@@ -204,11 +209,11 @@ impl ResultWriter<&Basis, NewObject> {
 impl ResultWriter<&Basis, NewObject> {
     /// Copies the candidate vectors into an independent basis definition.
     pub fn independent_copy(self) -> Result<Basis> {
-        Ok(Basis {
-            map: (&self.source.map)
+        Basis::from_linear_map(
+            &(&self.source.map)
                 .write_result_to(NewObject)
                 .independent_copy()?,
-        })
+        )
     }
 }
 impl ResultWriter<&BasisState, NewObject> {

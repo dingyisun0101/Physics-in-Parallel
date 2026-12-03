@@ -25,7 +25,7 @@ pub(super) struct NativeValue<R: Element> {
 /// Native CPU storage remains specialized by representation outside element loops.
 pub(crate) struct ResidentStorage {
     /// A single dispatch at observation; typed numerical kernels have no vtable.
-    payload: Box<dyn Payload>,
+    pub(super) payload: Box<dyn Payload>,
 }
 
 impl ResidentStorage {

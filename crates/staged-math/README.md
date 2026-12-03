@@ -16,8 +16,9 @@ method signatures. Runnable specialist lessons cover [initialization](docs/INITI
 [indexing](docs/INDEXING.md), [filling and metrics](docs/FILLING-AND-METRICS.md),
 [inner products](docs/INNER-PRODUCTS.md) [sparse storage/traversal](docs/SPARSE-STORAGE.md) and
 [compact matrix storage](docs/PACKED-STORAGE.md).
-The declared CPU mathematical contract and current downstream candidates are
-qualified; [readiness](docs/READINESS.md) states the exact handoff and exclusions.
+The accepted API refactor is active. [Execution status](docs/REFACTOR-EXECUTION.md)
+tracks current checkpoints and unfinished requirements; [readiness](docs/READINESS.md)
+retains the earlier handoff evidence and its exclusions.
 
 ## Native scalar use
 
@@ -260,8 +261,11 @@ progressions; arbitrary typed host generators remain explicit native sources.
 Optional `algorithms` adds an internal nalgebra 0.35.0 CPU provider for reusable
 LU/QR/Cholesky, systems/least squares, eigen/Schur and SVD. It exposes only our API,
 adds no worker pool or external BLAS requirement, and accepts all four field
-representations where mathematically admissible. Sparse operands require an
-explicit dense conversion for these dense factorizations.
+representations where mathematically admissible. Deferred solves and component
+extractions share one factor identity per run; retained factors preserve their
+original operator snapshot through updates and checkpoints. See [shared
+factorizations](docs/SHARED-FACTORIZATIONS.md). Sparse operands still require an
+explicit dense conversion for these dense providers; this remains a refactor gap.
 
 The optional `sparse` format has indexed initialization, checked selected writes,
 arithmetic and compressed encoding, with independent dtype/storage binding.
@@ -272,15 +276,19 @@ checkpoint restoration use the same public object and destination contracts.
 and nonperiodic cell indices; `formulations` adds fields without requiring dense
 linear algebra. `algorithms` also supplies exact categorical/weighted tools,
 indexed initializers and coordinate maps/bases. `random-streams` adds the same
-pinned native rand family already used by PiP. `transforms` adds real
-half-spectrum DFTs with the approved optional internal RustFFT 6.4.1 backend and
-attributed packing source. No backend handle or new worker pool escapes.
+pinned native rand family already used by PiP. `transforms` adds Real half/full
+spectra and full Complex Fourier transforms with the approved optional internal
+RustFFT 6.4.1 backend and attributed Real packing source. Tensor, Vector and Matrix
+share the transform and destination grammar. No backend handle or new worker
+pool escapes.
 
 The [legacy API map](../../docs/STAGED-MATH-PIP-API-MAP.md) accounts for 195
 source declarations/aliases with implemented mappings or explicit semantic
 changes. [Downstream code](docs/DOWNSTREAM-CHANGES.md) shows actual adoption.
-Sparse factorization, complete complex Fourier and new CUDA algebra are not
-inferred from a broad module name; coverage and performance remain scoped.
+Sparse decomposition/workspace support, the deferred weighted-distribution facade
+and new CUDA algebra remain unfinished. Coverage and performance are scoped to
+the recorded workloads; the requested ergonomics and performance rounds remain
+pending.
 
 Mathematical CPU allocations use compute's budgeted native storage and lifecycle. No second
 worker pool or manual user data transport is introduced. CUDA kernels have their

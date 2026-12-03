@@ -34,7 +34,7 @@ build artifacts periodically while retaining source and measurement receipts.
 - [x] Uninitialized declarations, late sources and model batch initialization.
 - [x] Direct update/program lifecycle with automatic dependency capture.
 - [ ] Canonical persistence without public byte-order choices.
-- [ ] Shared deferred factor/basis identity and general LinearMap naming.
+- [x] Shared deferred factor/basis identity and general LinearMap naming.
 - [ ] Mathematical weighted sampling and clear native boundaries.
 - [ ] Field forwarding and shared tensor identity.
 - [ ] Dense/sparse linear-algebra coverage and explicit workspace requirements.
@@ -78,6 +78,26 @@ a materially inefficient individual operation. Do not claim universal parity or
 mark this phase complete on compile-only checks or unmeasured cases.
 
 ## Phase 1 milestones
+
+- Deferred factorization now has one private graph identity shared by solves and
+  factor extraction. Initializing independent runs creates independent admitted
+  factors. Retained runs keep immutable operator snapshots; changing the model's
+  matrix does not silently refactor. Basis coordinates, rank checks and linear
+  combinations share the same generating-vector snapshot. Checkpoints preserve
+  the original factor operator and rebuild it without calling initializers.
+  All decomposition component names now support deferred borrowed, consuming
+  and supplied destinations with the existing codomain contract. The
+  [CPU gate](qualification/refactor-foundation/20261203T113816405944Z/report.json)
+  passed 357 tests across 79 serial commands, including eight shared-factor
+  regressions. The [follow-up](qualification/handle-follow-up/20261203T114228407094Z/report.json)
+  passed 170 documentation executions, four scalar-only model cases and one
+  Workflow case, plus strict linting, independent features, CUDA compilation and
+  frozen references. This gate removed 65 completed debug executables (32.7 GiB)
+  and pruned test incrementals while retaining sources and baseline evidence.
+  Strict public documentation and its inventory passed (208 exports, 4,413 own
+  signatures). Ordinary scalar buffers gain no cache or mutation-tracking field. No GPU
+  kernel or performance round ran. Dense/sparse working-storage coverage remains
+  a separate required item.
 
 - Stable whole-model input schemas now bind canonical batches by model revision
   and semantic field keys. Model authors register Scalar, Tensor, Vector, Matrix

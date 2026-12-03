@@ -97,8 +97,25 @@ impl PreparedRetained {
         }
         let loader = GeneralPlan::compile(&graph)?;
         let program = Arc::clone(&self.program);
+        #[cfg(feature = "algorithms")]
+        let owner_slots = Arc::clone(&self.owner_slots);
         let source = Input::deferred(program.metadata.clone(), move |context| {
-            let owners = loader.initialize(context)?;
+            #[allow(
+                unused_mut,
+                reason = "algorithm snapshots are reconstructed only when that layer is enabled"
+            )]
+            let mut owners = loader.initialize(context)?;
+            #[cfg(feature = "algorithms")]
+            for (slot, node) in &program.snapshots {
+                let input = owner_slots
+                    .iter()
+                    .position(|owner| owner == slot)
+                    .expect("prepared snapshots are canonical owners");
+                owners[input].storage =
+                    program
+                        .plan
+                        .restore_snapshot(context, *node, &owners[input])?;
+            }
             let values = program
                 .restoration
                 .evaluate(&program.plan, context, &owners)?;
