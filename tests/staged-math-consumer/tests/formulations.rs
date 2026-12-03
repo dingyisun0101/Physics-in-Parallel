@@ -179,7 +179,7 @@ fn coordinate_spaces_keep_physical_component_labels_without_a_metric_assumption(
 }
 
 #[test]
-fn field_copy_has_independent_values_and_assignment_preserves_exact_topology_axes() {
+fn field_copy_has_independent_values_and_assignment_preserves_ordered_index_sets() {
     let context = ExecutionContext::cpu().unwrap();
     let definition = Field::from_initializer(topology(), initialization::ones()).unwrap();
     let first = definition.initialize(&context).unwrap();
@@ -211,17 +211,32 @@ fn field_copy_has_independent_values_and_assignment_preserves_exact_topology_axe
         initialization::zeros(),
     )
     .unwrap();
-    assert!(Field::from_tensor(topology(), &renamed).is_err());
+    assert!(Field::from_tensor(topology(), &renamed).is_ok());
     let renamed = renamed.initialize(&context).unwrap();
+    (&renamed)
+        .write_result_to(&mut second)
+        .field_assignment()
+        .unwrap();
+    assert_eq!(
+        second.observe().unwrap().native_values::<f32>().unwrap(),
+        [0.; 3]
+    );
+    let incompatible = Tensor::from_initializer(
+        [Axis::with_integer_indices(10..=12).unwrap()],
+        initialization::constant(real!(7)),
+    )
+    .unwrap();
+    assert!(Field::from_tensor(topology(), &incompatible).is_err());
+    let incompatible = incompatible.initialize(&context).unwrap();
     assert!(
-        (&renamed)
+        (&incompatible)
             .write_result_to(&mut second)
             .field_assignment()
             .is_err()
     );
     assert_eq!(
         second.observe().unwrap().native_values::<f32>().unwrap(),
-        [3.; 3]
+        [0.; 3]
     );
 }
 

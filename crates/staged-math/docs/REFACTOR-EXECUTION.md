@@ -36,7 +36,7 @@ build artifacts periodically while retaining source and measurement receipts.
 - [ ] Canonical persistence without public byte-order choices.
 - [x] Shared deferred factor/basis identity and general LinearMap naming.
 - [ ] Mathematical weighted sampling and clear native boundaries.
-- [ ] Field forwarding and shared tensor identity.
+- [x] Field forwarding and shared tensor identity.
 - [ ] Dense/sparse linear-algebra coverage and explicit workspace requirements.
 - [ ] Consolidated tutorial, independent feature layers and correctness gate.
 
@@ -78,6 +78,37 @@ a materially inefficient individual operation. Do not claim universal parity or
 mark this phase complete on compile-only checks or unmeasured cases.
 
 ## Phase 1 milestones
+
+- Canonical standalone factorization I/O preserves original coefficients,
+  algorithm and iteration limit, then rebuilds admitted factors at initialization.
+  All seven algorithms and four supported field representations are covered;
+  explicit/exact conversion, algorithm mismatch, malformed limits and deferred
+  invalid numbers have regression checks. General eigenfactor dependencies now
+  require Complex before numerical filling. The [affected-suite receipt](qualification/refactor-foundation/20261203T115835131879Z/report.json)
+  passed 68 tests across 24 commands without repeating frozen baseline producers.
+
+- Scalar, Tensor, Vector, Matrix and Field now expose optional `prepare_from`
+  beside one-call `initialize_from`, using the existing compiler and owners.
+  Field storage forwards to Tensor and reports its fixed choice. Field topology
+  and value arguments compare ordered index sets, independently of optional
+  local names; periodicity, dtype and failure-preservation checks remain.
+  A canonical late source also retains the receiving declaration's local names.
+  The [source-verified complete CPU gate](qualification/refactor-foundation/20261203T122211174621Z/combined-report.json)
+  passed 365 tests across 80 distinct commands. Its
+  [preceding run](qualification/refactor-foundation/20261203T121505284263Z/report.json)
+  stopped at an obsolete assertion requiring rejection of renamed Field axes.
+  Only that test changed between runs: same-index renaming now succeeds, and
+  changed indices still fail without modifying the destination. The original
+  numerical checks remain, with a zero-result check for the newly allowed
+  assignment. Runtime hashes and frozen assets remained unchanged across the
+  continuation. No baseline producer was rerun. The
+  [follow-up](qualification/handle-follow-up/20261203T122630745013Z/report.json)
+  passed 170 documentation executions, five scalar-only model cases and one
+  Workflow integration case, plus strict linting, independent features and CUDA
+  compilation. Public documentation/inventory passed (208 exports, 4,424 own
+  signatures). Completed resource records verify the 30% ceiling. No GPU kernel,
+  ergonomics round or performance round ran; remaining persistence adapters,
+  weighted distributions and dense/sparse working-storage contracts are pending.
 
 - Deferred factorization now has one private graph identity shared by solves and
   factor extraction. Initializing independent runs creates independent admitted

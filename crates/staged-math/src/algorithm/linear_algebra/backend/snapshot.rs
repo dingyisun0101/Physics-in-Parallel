@@ -14,7 +14,11 @@ impl crate::object::Primitive for FactorizePrimitive {
         crate::object::BindingRelation::SameRepresentation
     }
     fn result_domains(&self) -> crate::domain::DomainSet {
-        crate::domain::DomainSet::FIELD
+        if self.method == Method::Eigen {
+            crate::domain::DomainKind::Complex.admissible()
+        } else {
+            crate::domain::DomainSet::FIELD
+        }
     }
     fn is_run_snapshot(&self) -> bool {
         true

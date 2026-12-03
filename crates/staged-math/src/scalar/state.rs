@@ -117,11 +117,18 @@ impl Scalar {
         source: impl crate::initialization::InitializerRecipe<Self>,
         context: &ExecutionContext,
     ) -> Result<ScalarState> {
+        self.prepare_from(source, context)?.initialize()
+    }
+    /// Binds a late scalar source without numerical filling or the tensor layer.
+    pub fn prepare_from(
+        &self,
+        source: impl crate::initialization::InitializerRecipe<Self>,
+        context: &ExecutionContext,
+    ) -> Result<PreparedScalar> {
         let source = Self::from_initializer(source)?;
-        PreparedScalar {
+        Ok(PreparedScalar {
             prepared: self.definition.prepare_from(source.definition, context)?,
-        }
-        .initialize()
+        })
     }
 }
 

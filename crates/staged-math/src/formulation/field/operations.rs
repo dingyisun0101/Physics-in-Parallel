@@ -8,7 +8,7 @@ use crate::{
 };
 
 fn compatible_lattices(left: &CartesianLattice, right: &CartesianLattice) -> Result<()> {
-    super::exact_axes(left.axes(), right.axes())?;
+    super::compatible_value_axes(left.axes(), right.axes())?;
     if left.periodic_axes() != right.periodic_axes() {
         return Err(crate::Error::new(
             crate::ErrorKind::Indices,

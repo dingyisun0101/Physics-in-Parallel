@@ -42,6 +42,16 @@ same mathematical/numerical contract as a fresh decomposition on those stored
 coefficients; it is not a cross-platform promise of identical eigenvector phases
 or bases in degenerate subspaces.
 
+Standalone factor owners also provide `prepare_serialization_to` under `serde`.
+`Factorization::<Algorithm>::prepare_deserialization_from` retains the saved
+operator and checks the requested mathematical algorithm. Its execution returns
+a deferred factor definition; numerical decomposition still waits for
+initialization. Saved source precision is preserved unless one explicit
+`with_conversion_to` or `with_exact_conversion_to` request selects another new
+operator representation. Invalid coefficients and exact-conversion failures
+are reported during numerical initialization. Backend factor arrays are never
+the wire format.
+
 Current decomposition providers remain dense CPU f32/f64 and corresponding
 Complex components. Dense/sparse workspace permission and broader performance
 qualification are separate pending contracts. CUDA compilation does not imply a

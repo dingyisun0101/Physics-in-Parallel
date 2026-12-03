@@ -1031,6 +1031,9 @@
         "method.prepare": [
           "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn prepare( &self, environment: &ExecutionContext, ) -> Result<PreparedFactorization<A>>"
         ],
+        "method.prepare_deserialization_from": [
+          "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
         "method.with_maximum_iterations": [
           "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn with_maximum_iterations(self, limit: usize) -> Result<Self>"
         ],
@@ -1055,6 +1058,9 @@
         ],
         "method.initializers_for": [
           "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
+        ],
+        "method.prepare_serialization_to": [
+          "impl<A: FactorizationAlgorithm> FactorizationState<A> :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
         "method.representation_name": [
           "impl<A: FactorizationAlgorithm> FactorizationState<A> :: pub fn representation_name(&self) -> &'static str"
@@ -2681,6 +2687,9 @@
         "method.prepare_deserialization_from": [
           "impl Field :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
         ],
+        "method.prepare_from": [
+          "impl Field :: pub fn prepare_from( &self, source: impl InitializerRecipe<Tensor>, context: &ExecutionContext, ) -> Result<PreparedField>"
+        ],
         "method.topology": [
           "impl Field :: pub fn topology(&self) -> &CartesianLattice"
         ],
@@ -2692,6 +2701,9 @@
         ],
         "method.with_representation": [
           "impl Field :: pub fn with_representation<R: Representation>(self) -> Result<Self>"
+        ],
+        "method.with_storage": [
+          "impl Field :: pub fn with_storage(self, storage: Storage) -> Result<Self>"
         ],
         "method.write_result_to": [
           "impl<Destination> WriteResultTo<Destination> for Field :: fn write_result_to(self, destination: Destination) -> Self::Writer"
@@ -2733,6 +2745,9 @@
         ],
         "method.prepare_serialization_to": [
           "impl FieldState :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
+        ],
+        "method.storage": [
+          "impl FieldState :: pub fn storage(&self) -> Storage"
         ],
         "method.topology": [
           "impl FieldState :: pub fn topology(&self) -> &CartesianLattice"
@@ -3749,6 +3764,9 @@
         ],
         "method.prepare_deserialization_from": [
           "impl Scalar :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
+        "method.prepare_from": [
+          "impl Scalar :: pub fn prepare_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<PreparedScalar>"
         ],
         "method.with_domain": [
           "impl Scalar :: pub fn with_domain<RequestedDomain: Domain>(self) -> Result<Self>"
@@ -4883,7 +4901,8 @@
           "impl PreparedDeserialization<'_, Matrix> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
           "impl PreparedDeserialization<'_, Scalar> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
           "impl PreparedDeserialization<'_, Tensor> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
-          "impl PreparedDeserialization<'_, Vector> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>"
+          "impl PreparedDeserialization<'_, Vector> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl<A: FactorizationAlgorithm> PreparedDeserialization<'_, Factorization<A>> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>"
         ],
         "method.with_exact_conversion_to": [
           "impl PreparedDeserialization<'_, Basis> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
@@ -4892,7 +4911,8 @@
           "impl PreparedDeserialization<'_, Matrix> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
           "impl PreparedDeserialization<'_, Scalar> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
           "impl PreparedDeserialization<'_, Tensor> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
-          "impl PreparedDeserialization<'_, Vector> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>"
+          "impl PreparedDeserialization<'_, Vector> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl<A: FactorizationAlgorithm> PreparedDeserialization<'_, Factorization<A>> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>"
         ]
       }
     },
@@ -7670,6 +7690,9 @@
         "method.prepare_deserialization_from": [
           "impl Matrix :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
         ],
+        "method.prepare_from": [
+          "impl Matrix :: pub fn prepare_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<PreparedMatrix>"
+        ],
         "method.reindexed_view": [
           "impl Matrix :: pub fn reindexed_view( &self, axes: impl IntoIterator<Item = Axis>, ) -> Result<Self>"
         ],
@@ -8096,6 +8119,9 @@
         "method.prepare_deserialization_from": [
           "impl Tensor :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
         ],
+        "method.prepare_from": [
+          "impl Tensor :: pub fn prepare_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<PreparedTensor>"
+        ],
         "method.reindexed_view": [
           "impl Tensor :: pub fn reindexed_view( &self, axes: impl IntoIterator<Item = Axis>, ) -> Result<Self>"
         ],
@@ -8355,6 +8381,9 @@
         ],
         "method.prepare_deserialization_from": [
           "impl Vector :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
+        "method.prepare_from": [
+          "impl Vector :: pub fn prepare_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<PreparedVector>"
         ],
         "method.reindexed_view": [
           "impl Vector :: pub fn reindexed_view( &self, axes: impl IntoIterator<Item = Axis>, ) -> Result<Self>"

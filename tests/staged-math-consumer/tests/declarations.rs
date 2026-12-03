@@ -127,3 +127,122 @@ fn fields_use_the_same_late_source_and_trailing_component_signature() {
         [4.; 6]
     );
 }
+
+#[test]
+fn late_preparation_for_all_container_roles_runs_no_generator_until_initialization() {
+    use staged_math::{
+        scalar::ScalarValue,
+        tensor::{Matrix, Tensor},
+    };
+    use std::sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    };
+    let context = ExecutionContext::cpu().unwrap();
+    let calls = Arc::new(AtomicUsize::new(0));
+    let recipe = || {
+        let count = Arc::clone(&calls);
+        initialization::generated_native(move |_| {
+            count.fetch_add(1, Ordering::SeqCst);
+            ScalarValue::try_from_native(2_f32)
+        })
+    };
+    let vector = Vector::on_axis(Axis::with_length(2).unwrap())
+        .declare()
+        .unwrap();
+    let matrix = Matrix::on_axes(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap())
+        .declare()
+        .unwrap();
+    let tensor = Tensor::on_axes([Axis::with_length(3).unwrap()])
+        .declare()
+        .unwrap();
+    let vector = vector.prepare_from(recipe(), &context).unwrap();
+    let matrix = matrix.prepare_from(recipe(), &context).unwrap();
+    let tensor = tensor.prepare_from(recipe(), &context).unwrap();
+    assert_eq!(calls.load(Ordering::SeqCst), 0);
+    assert_eq!(context.resident_bytes(), 0);
+    let first = vector.initialize().unwrap();
+    let second = vector.initialize().unwrap();
+    let matrix = matrix.initialize().unwrap();
+    let tensor = tensor.initialize().unwrap();
+    assert_eq!(calls.load(Ordering::SeqCst), 11);
+    assert_eq!(
+        first.observe().unwrap().native_values::<f32>().unwrap(),
+        &[2.; 2]
+    );
+    assert_eq!(
+        second.observe().unwrap().native_values::<f32>().unwrap(),
+        &[2.; 2]
+    );
+    assert_eq!(
+        matrix.observe().unwrap().native_values::<f32>().unwrap(),
+        &[2.; 4]
+    );
+    assert_eq!(
+        tensor.observe().unwrap().native_values::<f32>().unwrap(),
+        &[2.; 3]
+    );
+    drop(first);
+    drop(second);
+    drop(matrix);
+    drop(tensor);
+    assert_eq!(context.resident_bytes(), 0);
+}
+
+#[cfg(feature = "serde")]
+#[test]
+fn serialized_late_sources_keep_the_declarations_local_names_and_fixed_precision() {
+    use staged_math::{
+        serialization::{reader, writer},
+        tensor::Tensor,
+    };
+    let context = ExecutionContext::cpu().unwrap();
+    let mut bytes = Vec::new();
+    {
+        let original = Tensor::on_axes([Axis::with_length(2)
+            .unwrap()
+            .with_name("saved_axis")
+            .unwrap()])
+        .with_initializer(input::native_values(vec![2_f32, 3.]))
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+        original
+            .prepare_serialization_to(writer(&mut bytes))
+            .unwrap()
+            .execute()
+            .unwrap();
+    }
+    assert_eq!(context.resident_bytes(), 0);
+    let target = Tensor::on_axes([Axis::with_length(2)
+        .unwrap()
+        .with_name("runtime_axis")
+        .unwrap()])
+    .declare()
+    .unwrap();
+    let source =
+        Tensor::prepare_deserialization_from(reader(std::io::Cursor::new(bytes.clone()))).unwrap();
+    let prepared = target.prepare_from(source, &context).unwrap();
+    assert_eq!(context.resident_bytes(), 0);
+    let state = prepared.initialize().unwrap();
+    assert_eq!(state.axes()[0].name(), Some("runtime_axis"));
+    assert_eq!(
+        state.observe().unwrap().native_values::<f32>().unwrap(),
+        &[2., 3.]
+    );
+    drop(state);
+    let wider = target.with_representation::<f64>().unwrap();
+    let unchanged =
+        Tensor::prepare_deserialization_from(reader(std::io::Cursor::new(bytes.clone()))).unwrap();
+    assert!(wider.prepare_from(unchanged, &context).is_err());
+    assert_eq!(context.resident_bytes(), 0);
+    let converted = Tensor::prepare_deserialization_from(reader(std::io::Cursor::new(bytes)))
+        .unwrap()
+        .with_exact_conversion_to::<f64>()
+        .unwrap();
+    let state = wider.initialize_from(converted, &context).unwrap();
+    assert_eq!(
+        state.observe().unwrap().native_values::<f64>().unwrap(),
+        &[2., 3.]
+    );
+}

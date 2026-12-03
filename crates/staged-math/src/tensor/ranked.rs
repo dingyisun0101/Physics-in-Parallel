@@ -115,9 +115,17 @@ macro_rules! ranked_container {
                 source: impl crate::initialization::InitializerRecipe<Self>,
                 context: &crate::execution::ExecutionContext,
             ) -> crate::Result<$state> {
+                self.prepare_from(source, context)?.initialize()
+            }
+            /// Binds a late source and reports its requirements without numerical filling.
+            pub fn prepare_from(
+                &self,
+                source: impl crate::initialization::InitializerRecipe<Self>,
+                context: &crate::execution::ExecutionContext,
+            ) -> crate::Result<$prepared> {
                 let source = source.define(self.axes())?;
                 let prepared = self.tensor.definition.prepare_from(source.tensor.definition, context)?;
-                Ok($state { tensor: crate::tensor::TensorState::from_instance(prepared.initialize()?) })
+                Ok($prepared { tensor: crate::tensor::PreparedTensor::from_prepared(prepared) })
             }
         }
         impl crate::initialization::Declarable for $definition {

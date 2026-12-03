@@ -8,6 +8,9 @@ pub struct PreparedTensor {
     prepared: InferredPreparedObject,
 }
 impl PreparedTensor {
+    pub(in crate::tensor) fn from_prepared(prepared: InferredPreparedObject) -> Self {
+        Self { prepared }
+    }
     /// Borrows selected bindings before numerical initialization.
     pub fn binding_report(&self) -> &BindingReport {
         self.prepared.binding_report()
@@ -37,11 +40,18 @@ impl Tensor {
         source: impl crate::initialization::InitializerRecipe<Self>,
         context: &ExecutionContext,
     ) -> Result<TensorState> {
-        let source = Tensor::from_initializer(self.axes().to_vec(), source)?;
-        PreparedTensor {
+        self.prepare_from(source, context)?.initialize()
+    }
+    /// Binds a late source and reports its requirements without filling numerical values.
+    pub fn prepare_from(
+        &self,
+        source: impl crate::initialization::InitializerRecipe<Self>,
+        context: &ExecutionContext,
+    ) -> Result<PreparedTensor> {
+        let source = source.define(self.axes())?;
+        Ok(PreparedTensor {
             prepared: self.definition.prepare_from(source.definition, context)?,
-        }
-        .initialize()
+        })
     }
 }
 

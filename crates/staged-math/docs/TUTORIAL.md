@@ -634,11 +634,14 @@ writes replace the destination after a complete write; a failed stream write can
 leave bytes in the caller's stream. Prepared operations are consumed by execution.
 
 The same preparation methods preserve Field topology, LinearMap coordinate-space
-roles, Basis generating vectors, CartesianLattice/CoordinateSpace descriptors and
-StateCheckpoint metadata. Basis independence is rechecked when it initializes;
+roles, Basis generating vectors, Factorization operator/algorithm settings,
+CartesianLattice/CoordinateSpace descriptors and StateCheckpoint metadata. Basis independence is rechecked when it initializes;
 recomputable factors are not stored as executable backend objects. These methods
 retain the independent feature layers. Whole-model input schemas and canonical
 batch files are covered in lesson 16. See [canonical encoding](CANONICAL-ENCODING.md).
+For standalone factors, `Factorization::<PivotedLu>::prepare_deserialization_from`
+selects the mathematical algorithm rather than a dtype. The saved native
+precision remains fixed unless one explicit load conversion requests a new owner.
 
 For low-level numerical envelopes and explicit source conversions:
 
@@ -906,10 +909,14 @@ assert_eq!(state.observe()?.native_values::<f32>()?, [1.25; 5]);
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-`Field::from_tensor` requires exact leading topology axes; extra trailing axes
+`Field::from_tensor` requires matching leading ordered index sets; optional local
+axis names may differ. Extra trailing axes
 explicitly describe vector/tensor value components. Periodicity applies only to
 the topology axes. `values()` borrows the ordinary definition/state and
-`topology()` borrows metadata. Include a Field and its Tensor view in a collection:
+`topology()` borrows metadata. `with_storage` selects the underlying tensor's
+storage before binding; ready `storage()` reports that fixed choice. Field
+`prepare_from` accepts late values for inspection/reuse, while `initialize_from`
+provides one-call startup. Include a Field and its Tensor view in a collection:
 they retain one identity, one binding and one checkpoint owner. `field_assignment`
 requires identical complete value axes and fixed representation; a rename or
 reshape must be explicit before assignment. `with_representation` and Integer
@@ -1140,7 +1147,10 @@ worker pool; RustFFT is an optional internal implementation dependency.
 
 Store plain mathematical handles in a model, build its updates once, and supply
 all initial conditions at task startup with
-`model.initialize_from(inputs, &execution_context)`. `MathematicalModel` supplies
+`model.initialize_from(inputs, &execution_context)`.
+Individual Scalar, Tensor, Vector, Matrix and Field declarations also support
+`initialize_from`; their optional `prepare_from` path exposes binding diagnostics
+without filling values. `MathematicalModel` supplies
 the shared lifecycle; the model author associates their complete source structure
 once through the advanced `Initializers` adapter. `InitializableObject` identifies
 the mathematical role accepted by an object's initializer recipes.

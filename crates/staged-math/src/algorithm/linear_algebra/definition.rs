@@ -1,6 +1,8 @@
 //! Reusable CPU factors with representation-independent definitions and explicit result destinations.
 mod deferred;
 mod ownership;
+#[cfg(feature = "serde")]
+mod persistence;
 use super::backend::{self, FactorMetadata, FactorValue, Method, Piece};
 use super::right_hand_side::{
     InitializedLinearSystemRightHandSide, LinearSystemRightHandSide, solution_axes,

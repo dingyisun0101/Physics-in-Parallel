@@ -184,3 +184,111 @@ fn explicit_codomain_changes_values_and_retains_the_lattice() {
     );
     assert_eq!(magnitude.topology().periodic_axes(), &[true]);
 }
+
+#[test]
+fn optional_local_axis_names_do_not_change_field_domains_or_shared_tensor_identity() {
+    use staged_math::tensor::{Axis, Tensor};
+    let context = ExecutionContext::cpu().unwrap();
+    let site = Axis::with_length(2).unwrap();
+    let components = Axis::with_labels(["x", "y"]).unwrap();
+    let values = Tensor::on_axes([
+        site.with_name("point").unwrap(),
+        components.with_name("component").unwrap(),
+    ])
+    .with_initializer(constant(real!(3)))
+    .unwrap();
+    let topology = CartesianLattice::new([site.with_name("site").unwrap()], [true]).unwrap();
+    let associated = Field::from_tensor(topology, &values).unwrap();
+    let other = Field::on_lattice(
+        CartesianLattice::new([site.with_name("cell").unwrap()], [true]).unwrap(),
+    )
+    .with_component_axes([components.with_name("direction").unwrap()])
+    .with_initializer(constant(real!(2)))
+    .unwrap();
+    let shared = ObjectCollection::new()
+        .include(&associated)
+        .include(&values)
+        .prepare(&context)
+        .unwrap();
+    assert_eq!(shared.binding_report().outputs.len(), 1);
+    let sum = (&associated)
+        .write_result_to(NewObject)
+        .field_addition(&other)
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+    assert_eq!(
+        sum.observe().unwrap().native_values::<f32>().unwrap(),
+        &[5.; 4]
+    );
+    let source = associated.initialize(&context).unwrap();
+    let mut destination = other.initialize(&context).unwrap();
+    (&source)
+        .write_result_to(&mut destination)
+        .negation()
+        .unwrap();
+    assert_eq!(
+        destination
+            .observe()
+            .unwrap()
+            .native_values::<f32>()
+            .unwrap(),
+        &[-3.; 4]
+    );
+    #[cfg(feature = "serde")]
+    {
+        let mut bytes = Vec::new();
+        source
+            .prepare_serialization_to(staged_math::serialization::writer(&mut bytes))
+            .unwrap()
+            .execute()
+            .unwrap();
+        let restored = Field::prepare_deserialization_from(staged_math::serialization::reader(
+            std::io::Cursor::new(bytes),
+        ))
+        .unwrap()
+        .execute()
+        .unwrap()
+        .initialize(&context)
+        .unwrap();
+        assert_eq!(restored.topology().axes()[0].name(), Some("site"));
+        assert_eq!(restored.values().axes()[0].name(), Some("point"));
+        assert_eq!(
+            restored.observe().unwrap().native_values::<f32>().unwrap(),
+            &[3.; 4]
+        );
+    }
+    let different_indices =
+        CartesianLattice::new([Axis::with_integer_indices(0..=1).unwrap()], [true]).unwrap();
+    assert_eq!(
+        Field::from_tensor(different_indices, &values)
+            .err()
+            .unwrap()
+            .kind(),
+        staged_math::ErrorKind::Indices
+    );
+}
+
+#[cfg(feature = "sparse")]
+#[test]
+fn field_storage_and_late_preparation_use_the_single_tensor_binding() {
+    use staged_math::{input, tensor::Storage};
+    let context = ExecutionContext::cpu().unwrap();
+    let declaration = Field::on_lattice(lattice(false))
+        .declare()
+        .unwrap()
+        .with_storage(Storage::Sparse)
+        .unwrap();
+    let prepared = declaration
+        .prepare_from(input::native_values(vec![0_f32, 2., 0.]), &context)
+        .unwrap();
+    assert_eq!(context.resident_bytes(), 0);
+    let source = prepared.initialize().unwrap();
+    assert_eq!(source.storage(), Storage::Sparse);
+    let result = (&source).write_result_to(NewObject).negation().unwrap();
+    assert_eq!(result.storage(), Storage::Sparse);
+    assert_eq!(
+        result.observe().unwrap().native_values::<f32>().unwrap(),
+        &[0., -2., 0.]
+    );
+}

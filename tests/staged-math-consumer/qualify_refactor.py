@@ -21,8 +21,14 @@ import time
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--resource-record', type=Path, default=Path('/tmp/staged-foundation-qualification-limits.json'))
+parser.add_argument('--test', dest='tests', action='append', help='Select one affected external consumer suite; repeat as needed. Default: every suite.')
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[2]
+available_tests = {path.stem: path for path in (root/'tests/staged-math-consumer/tests').glob('*.rs')}
+selected_tests = sorted(available_tests if args.tests is None else set(args.tests))
+unknown_tests = sorted(set(selected_tests)-available_tests.keys())
+if unknown_tests:
+    parser.error('unknown consumer suites: '+', '.join(unknown_tests))
 stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
 evidence = root / 'crates/staged-math/docs/qualification/refactor-foundation' / stamp
 evidence.mkdir(parents=True)
@@ -59,7 +65,7 @@ for feature in ['', 'deferred', 'tensor', 'algorithms', 'sparse', 'structures', 
         command += ['--features', feature]
     commands.append(('independent-' + (feature or 'scalar'), command + ['--', '-D', 'warnings'], None))
 commands.append(('library', cargo + ['test', '--offline', '-p', 'staged-math', '--features', features.replace(',performance', ''), '--lib'], 'staged_math'))
-for path in sorted((root / 'tests/staged-math-consumer/tests').glob('*.rs')):
+for path in [available_tests[name] for name in selected_tests]:
     commands.append((path.stem, cargo + ['test', '--offline', '-p', 'staged-math-consumer', '--features', features, '--test', path.stem], path.stem))
 commands.append(('frozen-after', ['python3', 'tests/migration/frozen.py', '--verify-only'], None))
 results, cleanup, incremental_cleanup = [], [], []
@@ -73,6 +79,7 @@ for name, command, suite in commands:
     results.append(entry)
     print(f"{name}: {'PASS' if result.returncode == 0 else 'FAIL'} ({entry['passed']} tests)", flush=True)
     report = {'format': 'staged-math.refactor-foundation.v1', 'scope': 'Phase 1 intermediate CPU correctness checkpoint; no phase, ergonomic round or performance round declared complete',
+              'consumer_suite_selection': {'tests': selected_tests, 'all_available': set(selected_tests) == available_tests.keys()},
               'commands': results, 'all_passed': len(results) == len(commands) and all(item['exit_code'] == 0 for item in results),
               'source_sha256': hashes, 'source_unchanged_during_run': all(digest(root / path) == value for path, value in hashes.items()),
               'baseline_manifest_before': baseline, 'baseline_manifest_after': digest(root / 'tests/migration/baselines/manifest.json'),

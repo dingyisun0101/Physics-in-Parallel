@@ -320,3 +320,36 @@ fn field_batch_sources_share_the_ordinary_tensor_initialization_contract() {
         [2.; 6]
     );
 }
+
+#[test]
+fn scalar_late_preparation_remains_independent_of_containers() {
+    use staged_math::{
+        initialization,
+        scalar::{Scalar, ScalarValue},
+    };
+    use std::sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    };
+    let context = ExecutionContext::cpu().unwrap();
+    let calls = Arc::new(AtomicUsize::new(0));
+    let count = Arc::clone(&calls);
+    let source = initialization::generated_native(move |_| {
+        count.fetch_add(1, Ordering::SeqCst);
+        ScalarValue::try_from_native(3_f32)
+    });
+    let prepared = Scalar::declare()
+        .unwrap()
+        .prepare_from(source, &context)
+        .unwrap();
+    assert_eq!(calls.load(Ordering::SeqCst), 0);
+    assert_eq!(context.resident_bytes(), 0);
+    let first = prepared.initialize().unwrap();
+    let second = prepared.initialize().unwrap();
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    assert_eq!(first.observe().unwrap().native_value::<f32>().unwrap(), 3.);
+    assert_eq!(second.observe().unwrap().native_value::<f32>().unwrap(), 3.);
+    drop(first);
+    drop(second);
+    assert_eq!(context.resident_bytes(), 0);
+}

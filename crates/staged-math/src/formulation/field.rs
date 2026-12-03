@@ -42,7 +42,8 @@ impl Field {
         let values = topology.field(initializer)?;
         Ok(Self { topology, values })
     }
-    /// Associates values whose leading axes exactly match the topology.
+    /// Associates values whose leading ordered index sets match the topology.
+    /// Optional local argument names may differ without changing the domain.
     /// Additional trailing axes explicitly describe vector/tensor components.
     pub fn from_tensor(topology: CartesianLattice, values: &Tensor) -> Result<Self> {
         if values.axes().len() < topology.axes().len() {
@@ -51,7 +52,7 @@ impl Field {
                 "field values have fewer arguments than their topology",
             ));
         }
-        exact_axes(topology.axes(), &values.axes()[..topology.axes().len()])?;
+        compatible_value_axes(topology.axes(), &values.axes()[..topology.axes().len()])?;
         Ok(Self {
             topology,
             values: values.clone(),
@@ -70,6 +71,11 @@ impl Field {
         self.values = self.values.with_representation::<R>()?;
         Ok(self)
     }
+    /// Selects the common tensor storage before first binding; initialized owners cannot be rebound.
+    pub fn with_storage(mut self, storage: crate::tensor::Storage) -> Result<Self> {
+        self.values = self.values.with_storage(storage)?;
+        Ok(self)
+    }
     /// Resolves representation and placement without filling a field.
     pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedField> {
         Ok(PreparedField {
@@ -80,6 +86,17 @@ impl Field {
     /// Initializes independently through the common compute owner.
     pub fn initialize(&self, context: &ExecutionContext) -> Result<FieldState> {
         self.prepare(context)?.initialize()
+    }
+    /// Binds late field values and reports their requirements without numerical filling.
+    pub fn prepare_from(
+        &self,
+        source: impl InitializerRecipe<Tensor>,
+        context: &ExecutionContext,
+    ) -> Result<PreparedField> {
+        Ok(PreparedField {
+            topology: self.topology.clone(),
+            values: self.values.prepare_from(source, context)?,
+        })
     }
     /// Supplies declared field values at task startup through the common Tensor owner.
     pub fn initialize_from(
@@ -114,6 +131,10 @@ impl PreparedField {
     }
 }
 impl FieldState {
+    /// Reports the authoritative tensor's fixed storage without numerical observation.
+    pub fn storage(&self) -> crate::tensor::Storage {
+        self.values.storage()
+    }
     /// Borrows the topology retained at manifestation.
     pub fn topology(&self) -> &CartesianLattice {
         &self.topology
@@ -144,14 +165,14 @@ impl FieldState {
 impl ResultWriter<&Tensor, &mut Field> {
     /// Defines a retained assignment, preserving field topology, axes and one fixed representation.
     pub fn field_assignment(self) -> Result<TensorUpdate> {
-        exact_axes(self.destination.values.axes(), self.source.axes())?;
+        compatible_value_axes(self.destination.values.axes(), self.source.axes())?;
         TensorUpdate::from_assignment(&self.destination.values, self.source.clone())
     }
 }
 impl ResultWriter<&TensorState, &mut FieldState> {
     /// Publishes checked values transactionally into an initialized field's existing binding.
     pub fn field_assignment(self) -> Result<()> {
-        exact_axes(self.destination.values.axes(), self.source.axes())?;
+        compatible_value_axes(self.destination.values.axes(), self.source.axes())?;
         self.destination.values.assign_result(self.source)
     }
 }
@@ -192,14 +213,16 @@ impl crate::execution::InitializableObject for Field {
     type InitialValues = Tensor;
 }
 
-fn exact_axes(topology: &[crate::domain::Axis], values: &[crate::domain::Axis]) -> Result<()> {
-    if topology != values {
-        return Err(crate::Error::new(
-            crate::ErrorKind::Indices,
-            "field value axes must exactly match its topology; relabel explicitly before assignment",
-        ));
-    }
-    Ok(())
+fn compatible_value_axes(
+    topology: &[crate::domain::Axis],
+    values: &[crate::domain::Axis],
+) -> Result<()> {
+    crate::domain::compatible_axes(topology, values).map_err(|error| {
+        crate::Error::new(
+            error.kind(),
+            format!("field value arguments are incompatible: {error}"),
+        )
+    })
 }
 impl ResultWriter<&FieldState, NewObject> {
     /// Copies the numerical values into an independent owner with identical topology and binding.

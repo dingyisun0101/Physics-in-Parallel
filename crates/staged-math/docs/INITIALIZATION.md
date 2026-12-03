@@ -9,7 +9,12 @@ Tensor, Vector and Matrix expressions are also initializer recipes, owned or
 borrowed. They retain the requested argument names and define independent values;
 changing the initialized destination cannot mutate the source expression's owner.
 Use explicit view constructors when shared numerical identity is intended.
-Late declarations accept the same recipes through `initialize_from`.
+Late declarations accept the same recipes through `initialize_from`. When you
+need to inspect binding/resource requirements or reuse a preparation, use
+`prepare_from(source, context)` followed by `initialize()`. Scalar, Tensor,
+Vector, Matrix and Field share these optional preparation and one-call startup
+forms. Source binding preserves the declaration's local axis names; ordered
+index sets must agree, and native dtype changes require an explicit conversion.
 
 Use built-in mathematical recipes when precision should remain unresolved:
 
