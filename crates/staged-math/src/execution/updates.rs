@@ -62,6 +62,26 @@ impl UpdatePlan {
         &self,
         context: &super::ExecutionContext,
     ) -> crate::Result<super::PreparedStatefulObjectCollection> {
+        self.collection().prepare(context)
+    }
+    /// Binds the complete per-launch source set before selecting kernels or filling state.
+    pub fn prepare_from(
+        &self,
+        sources: super::Initializers,
+        context: &super::ExecutionContext,
+    ) -> crate::Result<super::PreparedStatefulObjectCollection> {
+        self.collection().prepare_from(sources, context)
+    }
+    /// Initializes all declared inputs together and leaves the transition unexecuted.
+    pub fn initialize_from(
+        &self,
+        sources: super::Initializers,
+        context: &super::ExecutionContext,
+    ) -> crate::Result<super::StatefulObjectCollectionState> {
+        self.prepare_from(sources, context)?.initialize()
+    }
+    /// Owner capture is shared by ordinary and late-source preparation paths.
+    fn collection(&self) -> super::StatefulObjectCollection {
         let mut roots = Vec::with_capacity(self.updates.len() * 2);
         for update in &self.updates {
             roots.push(update.destination.owner());
@@ -71,7 +91,6 @@ impl UpdatePlan {
             initial: super::ObjectCollection { roots },
             transition: self.clone(),
         }
-        .prepare(context)
     }
     /// Initializes independent starting state; call `execute` to apply this plan once.
     pub fn initialize(

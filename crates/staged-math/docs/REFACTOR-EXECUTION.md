@@ -79,6 +79,22 @@ mark this phase complete on compile-only checks or unmeasured cases.
 
 ## Phase 1 milestones
 
+- The in-memory model batch contract now supports a single
+  `model.initialize_from(inputs, context)` call. Model authors associate their
+  complete source structure once through `MathematicalModel`; `Initializers`
+  remains an advanced adapter. Seven focused tests passed for independent runs
+  and dtypes, one-time read-only input filling, missing/conflicting/duplicate
+  sources, cycles, cleanup on late failure, rank aliases and Field forwarding.
+  Stable schemas and canonical whole-batch files remain pending; this milestone
+  does not close the complete batch-initialization item.
+  The [CPU receipt](qualification/refactor-foundation/20261203T073840131947Z/report.json)
+  passed 317 tests across 74 commands. The
+  [follow-up](qualification/handle-follow-up/20261203T074448130511Z/report.json)
+  passed 164 documentation executions across three feature configurations,
+  four scalar-only model cases, one Workflow integration case, strict linting,
+  frozen-asset checks and layer boundaries. CUDA-enabled library/tests compile
+  with strict linting; no GPU kernel ran in these checks.
+
 - The [handle follow-up](qualification/handle-follow-up/20261203T072049936047Z/report.json)
   passed 33 native-only, 51 scalar/CPU and 78 full-math documentation tests,
   independent default/deferred checks, full consumer and Workflow linting, and

@@ -45,6 +45,25 @@ impl ObjectCollection {
     pub fn initialize(&self, context: &ExecutionContext) -> Result<ObjectCollectionState> {
         self.prepare(context)?.initialize()
     }
+    /// Jointly binds a whole source set and retains each initialized input once.
+    /// The collection and its declarations remain reusable for independent launches.
+    pub fn prepare_from(
+        &self,
+        sources: super::Initializers,
+        context: &ExecutionContext,
+    ) -> Result<PreparedObjectCollection> {
+        let mut roots = self.roots.clone();
+        roots.extend(sources.roots);
+        Self { roots }.prepare(context)
+    }
+    /// Fills all required inputs together; a failure publishes no partial collection.
+    pub fn initialize_from(
+        &self,
+        sources: super::Initializers,
+        context: &ExecutionContext,
+    ) -> Result<ObjectCollectionState> {
+        self.prepare_from(sources, context)?.initialize()
+    }
 }
 
 /// Reusable joint preparation with fixed representations for every included object.

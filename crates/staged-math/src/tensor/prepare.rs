@@ -44,3 +44,7 @@ impl Tensor {
         .initialize()
     }
 }
+
+impl crate::execution::InitializableObject for super::Tensor {
+    type InitialValues = Self;
+}

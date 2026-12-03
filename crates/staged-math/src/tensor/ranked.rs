@@ -150,6 +150,9 @@ macro_rules! ranked_container {
                 $observation { tensor: <crate::tensor::Tensor as crate::execution::object::Sealed>::from_observation(observed) }
             }
 }
+        impl crate::execution::InitializableObject for $definition {
+            type InitialValues = Self;
+        }
         impl crate::execution::MathematicalObject for $definition {
             type Observation = $observation;
 

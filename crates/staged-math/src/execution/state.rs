@@ -24,6 +24,28 @@ impl StatefulObjectCollection {
     pub fn initialize(&self, context: &ExecutionContext) -> Result<StatefulObjectCollectionState> {
         self.prepare(context)?.initialize()
     }
+    /// Resolves the complete source batch and every future update before numerical filling.
+    pub fn prepare_from(
+        &self,
+        sources: super::Initializers,
+        context: &ExecutionContext,
+    ) -> Result<PreparedStatefulObjectCollection> {
+        let mut roots = self.initial.roots.clone();
+        roots.extend(sources.roots);
+        Self {
+            initial: ObjectCollection { roots },
+            transition: self.transition.clone(),
+        }
+        .prepare(context)
+    }
+    /// Initializes independent authoritative inputs and state through one admitted run.
+    pub fn initialize_from(
+        &self,
+        sources: super::Initializers,
+        context: &ExecutionContext,
+    ) -> Result<StatefulObjectCollectionState> {
+        self.prepare_from(sources, context)?.initialize()
+    }
 }
 
 /// Reusable transition preparation; representations and destinations cannot rebind.

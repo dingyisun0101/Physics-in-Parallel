@@ -188,6 +188,9 @@ impl crate::execution::object::Sealed for Field {
 impl MathematicalObject for Field {
     type Observation = TensorObservation;
 }
+impl crate::execution::InitializableObject for Field {
+    type InitialValues = Tensor;
+}
 
 fn exact_axes(topology: &[crate::domain::Axis], values: &[crate::domain::Axis]) -> Result<()> {
     if topology != values {

@@ -45,6 +45,10 @@ pub(crate) struct CapturedObject {
     sources: Arc<[(CapturedObject, CapturedObject)]>,
 }
 impl CapturedObject {
+    /// Borrows the declared mathematical signature without exposing its private recipe.
+    pub(crate) fn axes(&self) -> &[crate::domain::Axis] {
+        self.recipe.axes()
+    }
     /// Captures metadata and graph identity, never numerical state.
     pub(crate) fn new<D: Domain>(object: ObjectDefinition<D>) -> Self {
         Self {

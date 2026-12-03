@@ -150,6 +150,9 @@ impl crate::execution::object::Sealed for Scalar {
 impl crate::execution::MathematicalObject for Scalar {
     type Observation = ScalarObservation;
 }
+impl crate::execution::InitializableObject for Scalar {
+    type InitialValues = Self;
+}
 
 impl<Destination> crate::WriteResultTo<Destination> for ScalarState {
     type Writer = crate::ResultWriter<Self, Destination>;

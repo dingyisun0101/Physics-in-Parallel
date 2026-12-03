@@ -678,7 +678,7 @@ native formula `minimum + (maximum - minimum) * unit`; the unit is in [0,1),
 but rounding of that affine expression can reach the maximum. An overflowing
 width or nonfinite result errors. `IndexedNormal` uses native Box–Muller with
 finite mean and nonnegative standard deviation. `IndexedBernoulli` accepts a
-Real probability in [0,1] and produces Boolean or numerical zero/one, including
+Real probability in `[0, 1]` and produces Boolean or numerical zero/one, including
 Complex zero/one. Probability component precision agrees with Real/Complex output;
 Integer/Boolean outcomes have an independent binding. Invalid distributions error
 even when the output has zero entries.
@@ -1030,3 +1030,18 @@ strict Clippy, dependency/layer checks, public documentation audit and frozen
 asset verification. Frozen references are verified only; historical numerical
 producers are never rebuilt. Real-device GPU qualification is separate and is
 excluded from this continuation's capped jobs.
+
+## 16. Model declarations and late batch inputs
+
+Store plain mathematical handles in a model, build its updates once, and supply
+all initial conditions at task startup with
+`model.initialize_from(inputs, &execution_context)`. `MathematicalModel` supplies
+the shared lifecycle; the model author associates their complete source structure
+once through the advanced `Initializers` adapter. `InitializableObject` identifies
+the mathematical role accepted by an object's initializer recipes.
+
+The [model initialization lesson](MODEL-INITIALIZATION.md) gives a complete
+executable example and the missing-source, alias, failure and independence rules.
+Its in-memory batch contract uses no tensor or GPU dependency when only scalars
+are needed. Stable input schemas and canonical whole-batch files remain pending
+in this refactor.

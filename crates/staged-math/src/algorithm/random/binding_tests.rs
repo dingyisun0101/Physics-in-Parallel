@@ -2,7 +2,7 @@
 use super::{IndexedBernoulli, IndexedRng, RandomCoordinates, ResolvedRng, RngMethod};
 use crate::{
     ErrorKind,
-    domain::{Axis, Inferred, Real},
+    domain::Axis,
     execution::ExecutionContext,
     initialization::InitializerRecipe,
     scalar::{IntegerBounds, Scalar},
