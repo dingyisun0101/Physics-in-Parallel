@@ -105,6 +105,8 @@ mod storage;
 mod write;
 pub(crate) use write::WriteNative;
 pub(crate) mod value;
+#[cfg(all(feature = "structures", feature = "serde"))]
+pub(crate) use collection::observe_roots;
 pub(crate) use collection::{
     CollectionBindings, PreparedCollection, ResidentObjects, RootObservation, observe_root,
     prepare_collection,

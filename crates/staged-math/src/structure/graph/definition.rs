@@ -30,6 +30,10 @@ pub struct NeighborGraphState {
     pub(super) nodes: Axis,
 }
 impl NeighborGraph {
+    /// Begins a graph signature with no edges; weights can attach now or through late initialization.
+    pub fn on_nodes(nodes: Axis) -> super::NeighborGraphBuilder {
+        super::NeighborGraphBuilder::new(nodes)
+    }
     /// Declares edges using the node axis's mathematical labels, preserving supplied edge order.
     /// The initializer receives a one-based `edge` axis. No weights are filled here.
     pub fn from_initializer<I: Into<Index>>(
@@ -37,16 +41,9 @@ impl NeighborGraph {
         edges: impl IntoIterator<Item = [I; 2]>,
         initializer: impl InitializerRecipe<Tensor>,
     ) -> Result<Self> {
-        let edges = edges
-            .into_iter()
-            .map(|[left, right]| {
-                Ok([
-                    nodes.index_set().position(&left.into())?,
-                    nodes.index_set().position(&right.into())?,
-                ])
-            })
-            .collect::<Result<Vec<_>>>()?;
-        Self::from_ordinal_initializer(nodes, edges, initializer)
+        Self::on_nodes(nodes)
+            .with_edges(edges)?
+            .with_initializer(initializer)
     }
     /// Explicit native interoperability: endpoint numbers are zero-based storage ordinals.
     pub fn from_ordinal_initializer(
@@ -54,18 +51,9 @@ impl NeighborGraph {
         edges: impl IntoIterator<Item = [usize; 2]>,
         initializer: impl InitializerRecipe<Tensor>,
     ) -> Result<Self> {
-        let edges = edges.into_iter().collect::<Vec<_>>();
-        kernel::validate_topology(nodes.len(), &edges)?;
-        let weights = Tensor::from_initializer(
-            [Axis::with_length(edges.len())
-                .and_then(|declared_axis| declared_axis.with_name("edge"))?],
-            initializer,
-        )?;
-        Ok(Self {
-            nodes,
-            edges: edges.into(),
-            weights,
-        })
+        Self::on_nodes(nodes)
+            .with_ordinal_edges(edges)?
+            .with_initializer(initializer)
     }
     /// Borrows the node index set without selecting numerical representation.
     pub fn node_axis(&self) -> &Axis {
@@ -97,6 +85,26 @@ impl NeighborGraph {
         context: &crate::execution::ExecutionContext,
     ) -> Result<NeighborGraphState> {
         self.prepare(context)?.initialize()
+    }
+    /// Binds a late edge-weight recipe without filling it; declared topology and weights' fixed constraints remain.
+    pub fn prepare_from(
+        &self,
+        source: impl InitializerRecipe<Tensor>,
+        context: &crate::execution::ExecutionContext,
+    ) -> Result<PreparedNeighborGraph> {
+        Ok(PreparedNeighborGraph {
+            source: self.weights.prepare_from(source, context)?,
+            nodes: self.nodes.clone(),
+            edges: Arc::clone(&self.edges),
+        })
+    }
+    /// Initializes one independently admitted graph from a late source in a single call.
+    pub fn initialize_from(
+        &self,
+        source: impl InitializerRecipe<Tensor>,
+        context: &crate::execution::ExecutionContext,
+    ) -> Result<NeighborGraphState> {
+        self.prepare_from(source, context)?.initialize()
     }
     fn operation(&self, source: &Tensor, operation: kernel::Operation) -> Result<Tensor> {
         crate::domain::compatible_axes(std::slice::from_ref(&self.nodes), source.axes())?;

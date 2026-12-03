@@ -6,7 +6,8 @@ mod persistence;
 mod space;
 mod spatial;
 pub use graph::{
-    GraphWeight, NativeNeighborGraph, NeighborGraph, NeighborGraphState, PreparedNeighborGraph,
+    GraphWeight, NativeNeighborGraph, NeighborGraph, NeighborGraphBuilder, NeighborGraphState,
+    PreparedNeighborGraph,
 };
 pub use lattice::CartesianLattice;
 pub use space::CoordinateSpace;

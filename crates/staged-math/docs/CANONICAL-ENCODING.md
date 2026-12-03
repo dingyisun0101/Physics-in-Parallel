@@ -59,11 +59,22 @@ trailing bytes and requested byte-limit violations return contextual errors.
 There are no alternative writer formats to select.
 
 Supported role adapters cover Scalar, Tensor, Vector, Matrix, Field, LinearMap,
-Basis, Factorization, CartesianLattice, CoordinateSpace and StateCheckpoint. Fields retain full
+Basis, Factorization, NeighborGraph, SpatialIndex, CartesianLattice,
+CoordinateSpace and StateCheckpoint. Fields retain full
 lattice metadata; maps retain both coordinate spaces even when local coefficient
 axis names differ. Bases save generating vectors and revalidate independence at
 initialization. Factorizations save the original operator, mathematical algorithm
 and iteration limit; their numerical factors are rebuilt on initialization.
+Neighbor graphs retain the complete node index set, supplied edge orientation
+and order, and exact weight source, including storage and Integer lifetime bounds.
+Spatial indices save four authoritative inputs in order: positions, lower bounds,
+upper bounds and cell width. One coherent observation captures these sources;
+their optional local axis names remain distinct. Graph adjacency and nonperiodic
+cell membership are rebuilt under compute admission when the loaded definition
+initializes. A spatial load conversion selects one Real precision for all four
+inputs. Structural errors fail while reading or preparing; invalid numerical
+weights/geometry and inexact conversions fail during initialization, releasing
+partial owners. Loading never adds periodicity or a distance filter.
 Structural descriptors carry no numerical payload. Checkpoints
 retain the program revision, completed transition count and canonical owners;
 the existing prepared program supplies equations and alias reconstruction.

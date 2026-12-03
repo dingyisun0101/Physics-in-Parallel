@@ -2,6 +2,42 @@
 use super::*;
 use crate::{object::Primitive, scalar::Representation};
 
+/// Captures selected roots under one compute observation, preserving their order and native buffers.
+/// Slots are validated before admission; unrelated roots are never copied.
+#[cfg(feature = "serde")]
+pub(crate) fn observe_roots(
+    source: &Instance<ResidentObjects>,
+    slots: &[usize],
+) -> Result<Vec<NativeObservation>> {
+    if slots.iter().any(|&slot| slot >= source.metadata().len()) {
+        return Err(Error::new(
+            ErrorKind::Execution,
+            "composite observation names an absent initialized root",
+        ));
+    }
+    source
+        .observe_with(SelectedRoots(slots))
+        .map_err(execution_error)
+}
+
+/// The borrowed selection cannot outlive the synchronous readback operation.
+#[cfg(feature = "serde")]
+struct SelectedRoots<'a>(&'a [usize]);
+#[cfg(feature = "serde")]
+impl Observation<ResidentObjects> for SelectedRoots<'_> {
+    type Output = Vec<NativeObservation>;
+    fn observe(
+        &self,
+        context: &KernelContext<'_>,
+        values: &ResidentObjects,
+    ) -> staged_compute::Result<Self::Output> {
+        self.0
+            .iter()
+            .map(|&slot| values.values[slot].observe(context))
+            .collect()
+    }
+}
+
 /// A higher layer cannot extract mutable aliases from the collection's authoritative owner.
 pub(crate) fn derive_roots<T: Value>(
     source: &Instance<ResidentObjects>,

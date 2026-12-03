@@ -59,7 +59,8 @@ impl SpatialIndex {
             positions.axes().to_vec().into(),
             inputs,
             crate::preparation::CompositeBinding,
-        )?);
+        )?)
+        .with_domain::<crate::domain::Real>()?;
         Ok(Self {
             positions,
             minimum: minimum.clone(),

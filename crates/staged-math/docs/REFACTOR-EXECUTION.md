@@ -9,6 +9,8 @@ The user authorized this procedure after completing the API review:
 Current status: phase 1 is active. No ergonomics or performance round is counted
 as completed yet. The review-document checkpoint is commit `9237a46` on
 `codex/scalar-preparation-test`; the user explicitly authorized pushing it.
+On December 3 the user additionally approved the ten implementation commits
+`6ee33b8` through `c0afb09`; those are pushed, with their remote branch verified.
 
 ## Limits and evidence
 
@@ -33,7 +35,7 @@ build artifacts periodically while retaining source and measurement receipts.
 - [x] Consistent base object builders and named initializer parameters.
 - [x] Uninitialized declarations, late sources and model batch initialization.
 - [x] Direct update/program lifecycle with automatic dependency capture.
-- [ ] Canonical persistence without public byte-order choices.
+- [x] Canonical persistence without public byte-order choices for current deferred object roles.
 - [x] Shared deferred factor/basis identity and general LinearMap naming.
 - [ ] Mathematical weighted sampling and clear native boundaries.
 - [x] Field forwarding and shared tensor identity.
@@ -78,6 +80,47 @@ a materially inefficient individual operation. Do not claim universal parity or
 mark this phase complete on compile-only checks or unmeasured cases.
 
 ## Phase 1 milestones
+
+- NeighborGraph and SpatialIndex now have the shared canonical deferred I/O
+  methods. Graph snapshots preserve mathematical node labels, supplied edge
+  orientation/order and exact weights, storage and Integer bounds. Spatial
+  snapshots capture positions, lower/upper bounds and cell width in one coherent
+  observation, preserving distinct optional local names and mixed storage.
+  Adjacency and cell membership are rebuilt under admission; no backend cache or
+  executable is saved. Once-only explicit/exact conversion remains deferred.
+  Topology/role errors fail before filling, while invalid numerical geometry,
+  weights and inexact conversion fail on initialization with partial-owner cleanup.
+  Graph construction imposes Numeric and spatial construction Real domains before
+  callbacks. The accepted `on_nodes(...).with_edges(...).with_initializer(...)`
+  graph grammar is implemented, with `declare`, `prepare_from` and one-call
+  `initialize_from` for sources supplied later. Independent launches have
+  independent cache owners and may choose different supported precisions.
+
+  The [current CPU checkpoint](qualification/refactor-foundation/20261203T165930082331Z/report.json)
+  passed 91 tests across 24 serial commands, including ten new structural
+  regressions, retained owners, model batches, shared factors and checkpoints.
+  Scalar-only and other independent feature checks, strict consumer linting,
+  boundaries and frozen-reference verification passed. The collection root is
+  now a thin organizational module; retained compiler access to private identity
+  tokens stays confined to preparation. The
+  [first layout check](qualification/refactor-foundation/20261203T165730732245Z/report.json)
+  caught an access restriction made too narrow by this move; it was corrected
+  without changing numerical behavior or expectations. Earlier intermediate
+  structural gates passed [54](qualification/refactor-foundation/20261203T164536338259Z/report.json)
+  and [56](qualification/refactor-foundation/20261203T165327818924Z/report.json)
+  tests; they do not constitute additional ergonomics/performance rounds.
+
+  The [final documentation gate](qualification/structure-io/20261203T170240070312Z/report.json)
+  passed 82 mathematical documentation cases, strict CUDA compilation,
+  structures plus Serde without CPU dependencies, formatting and the public API
+  audit (209 exports, 4,440 own signatures). The preceding
+  [follow-up](qualification/handle-follow-up/20261203T164702483451Z/report.json)
+  passed 173 documentation executions, five scalar-only model cases and the
+  existing Workflow case before the final graph-builder/module-layout increment.
+  Runtime/tutorial hashes and completed limit records are retained; CPU/RAM
+  remained within 30%. No frozen baseline producer, GPU kernel or benchmark ran.
+  Weighted distributions, dense/sparse linear algebra and final tutorial/readiness
+  consolidation remain pending. No phase or review/performance round is closed.
 
 - Canonical standalone factorization I/O preserves original coefficients,
   algorithm and iteration limit, then rebuilds admitted factors at initialization.

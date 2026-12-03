@@ -4899,7 +4899,9 @@
           "impl PreparedDeserialization<'_, Field> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
           "impl PreparedDeserialization<'_, LinearMap> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
           "impl PreparedDeserialization<'_, Matrix> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl PreparedDeserialization<'_, NeighborGraph> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
           "impl PreparedDeserialization<'_, Scalar> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl PreparedDeserialization<'_, SpatialIndex> :: pub fn with_conversion_to<R: SpatialReal>(self) -> Result<Self>",
           "impl PreparedDeserialization<'_, Tensor> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
           "impl PreparedDeserialization<'_, Vector> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
           "impl<A: FactorizationAlgorithm> PreparedDeserialization<'_, Factorization<A>> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>"
@@ -4909,7 +4911,9 @@
           "impl PreparedDeserialization<'_, Field> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
           "impl PreparedDeserialization<'_, LinearMap> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
           "impl PreparedDeserialization<'_, Matrix> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl PreparedDeserialization<'_, NeighborGraph> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
           "impl PreparedDeserialization<'_, Scalar> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl PreparedDeserialization<'_, SpatialIndex> :: pub fn with_exact_conversion_to<R: SpatialReal>(self) -> Result<Self>",
           "impl PreparedDeserialization<'_, Tensor> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
           "impl PreparedDeserialization<'_, Vector> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
           "impl<A: FactorizationAlgorithm> PreparedDeserialization<'_, Factorization<A>> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>"
@@ -7410,20 +7414,54 @@
         "method.initialize": [
           "impl NeighborGraph :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<NeighborGraphState>"
         ],
+        "method.initialize_from": [
+          "impl NeighborGraph :: pub fn initialize_from( &self, source: impl InitializerRecipe<Tensor>, context: &ExecutionContext, ) -> Result<NeighborGraphState>"
+        ],
         "method.initializers_for": [
           "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.node_axis": [
           "impl NeighborGraph :: pub fn node_axis(&self) -> &Axis"
         ],
+        "method.on_nodes": [
+          "impl NeighborGraph :: pub fn on_nodes(nodes: Axis) -> NeighborGraphBuilder"
+        ],
         "method.prepare": [
           "impl NeighborGraph :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedNeighborGraph>"
+        ],
+        "method.prepare_deserialization_from": [
+          "impl NeighborGraph :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
+        "method.prepare_from": [
+          "impl NeighborGraph :: pub fn prepare_from( &self, source: impl InitializerRecipe<Tensor>, context: &ExecutionContext, ) -> Result<PreparedNeighborGraph>"
         ],
         "method.with_representation": [
           "impl NeighborGraph :: pub fn with_representation<R: Representation>(self) -> Result<Self>"
         ],
         "method.write_result_to": [
           "impl<Destination> WriteResultTo<Destination> for NeighborGraph :: fn write_result_to(self, destination: Destination) -> Self::Writer"
+        ]
+      }
+    },
+    "structure/struct.NeighborGraphBuilder.html": {
+      "chapter": "13. Topologies, fields and neighborhood structures",
+      "declaration": "pub struct NeighborGraphBuilder { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.declare": [
+          "impl NeighborGraphBuilder :: pub fn declare(self) -> Result<NeighborGraph>"
+        ],
+        "method.fmt": [
+          "impl Debug for NeighborGraphBuilder :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.initializers_for": [
+          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
+        ],
+        "method.with_edges": [
+          "impl NeighborGraphBuilder :: pub fn with_edges<I: Into<Index>>( self, edges: impl IntoIterator<Item = [I; 2]>, ) -> Result<Self>"
+        ],
+        "method.with_initializer": [
+          "impl NeighborGraphBuilder :: pub fn with_initializer( self, initializer: impl InitializerRecipe<Tensor>, ) -> Result<NeighborGraph>"
         ]
       }
     },
@@ -7443,6 +7481,9 @@
         ],
         "method.node_axis": [
           "impl NeighborGraphState :: pub fn node_axis(&self) -> &Axis"
+        ],
+        "method.prepare_serialization_to": [
+          "impl NeighborGraphState :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
         "method.representation_name": [
           "impl NeighborGraphState :: pub fn representation_name(&self) -> &'static str"
@@ -7522,6 +7563,9 @@
         "method.prepare": [
           "impl SpatialIndex :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedSpatialIndex>"
         ],
+        "method.prepare_deserialization_from": [
+          "impl SpatialIndex :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
         "method.with_representation": [
           "impl SpatialIndex :: pub fn with_representation<R: SpatialReal>(self) -> Result<Self>"
         ]
@@ -7546,6 +7590,9 @@
         ],
         "method.point_axis": [
           "impl SpatialIndexState :: pub fn point_axis(&self) -> &Axis"
+        ],
+        "method.prepare_serialization_to": [
+          "impl SpatialIndexState :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
         "method.representation_name": [
           "impl SpatialIndexState :: pub fn representation_name(&self) -> &'static str"

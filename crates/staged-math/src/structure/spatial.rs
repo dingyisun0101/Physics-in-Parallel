@@ -2,6 +2,8 @@
 mod definition;
 mod kernel;
 mod native;
+#[cfg(feature = "serde")]
+mod persistence;
 mod real;
 pub use definition::{PreparedSpatialIndex, SpatialIndex, SpatialIndexState};
 pub use native::{NativeSpatialIndex, SpatialIndexError};

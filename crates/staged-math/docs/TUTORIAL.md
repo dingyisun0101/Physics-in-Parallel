@@ -635,6 +635,7 @@ leave bytes in the caller's stream. Prepared operations are consumed by executio
 
 The same preparation methods preserve Field topology, LinearMap coordinate-space
 roles, Basis generating vectors, Factorization operator/algorithm settings,
+NeighborGraph topology/weights, SpatialIndex positions/geometry,
 CartesianLattice/CoordinateSpace descriptors and StateCheckpoint metadata. Basis independence is rechecked when it initializes;
 recomputable factors are not stored as executable backend objects. These methods
 retain the independent feature layers. Whole-model input schemas and canonical
@@ -918,16 +919,22 @@ storage before binding; ready `storage()` reports that fixed choice. Field
 `prepare_from` accepts late values for inspection/reuse, while `initialize_from`
 provides one-call startup. Include a Field and its Tensor view in a collection:
 they retain one identity, one binding and one checkpoint owner. `field_assignment`
-requires identical complete value axes and fixed representation; a rename or
-reshape must be explicit before assignment. `with_representation` and Integer
+requires identical ordered value index sets and fixed representation. Optional
+local axis names may differ; changed index sets or shapes require an explicit
+transformation before assignment. `with_representation` and Integer
 `with_integer_bounds` apply before preparation. Borrowed `independent_copy`
 creates a separate definition/owner. Ready `try_clone_as` and consuming
 `try_into_representation` retain topology and return the original owner on error.
 No field constructor chooses an evolution equation or scheduling policy.
 
 `NeighborGraph` describes a simple undirected topology, ordered edges and
-late-bound edge weights. `from_initializer` accepts the node axis's mathematical
-labels. `from_ordinal_initializer` explicitly accepts native ordinals. The weight
+late-bound edge weights. Prefer `on_nodes(node_axis).with_edges(edges)?` to
+declare the topology, then choose `with_initializer(recipe)?` or `declare()?`.
+The latter accepts a late weight source through `initialize_from` or optional
+`prepare_from`; preparation still fills nothing, and every initialization builds
+an independent admitted cache. An omitted edge set means isolated nodes.
+`from_initializer` is the direct constructor with mathematical node indices.
+`from_ordinal_initializer` explicitly accepts native ordinals. The weight
 recipe uses a one-based `edge` axis; loops, duplicates and invalid endpoints error.
 `node_axis`, `edge_count`, preparation and binding reports inspect the definition.
 Initialization compiles an immutable CPU cache; the ready state reports fixed
@@ -977,6 +984,36 @@ native-ordinal pairs. Rebuild after native positions change. Invalid geometry,
 shape, capacity or nonfinite coordinates return `SpatialIndexError`; invalid
 rebuild input leaves existing buckets intact. `SpatialReal` supports f32/f64.
 Neither structure implies a force law or contact model.
+
+With `serde`, both structures use the same `prepare_serialization_to` and
+`prepare_deserialization_from` methods as containers. Loading retains encoded
+inputs; initialization independently rebuilds adjacency or cell membership under
+admission. No backend cache format is saved. A graph load conversion changes its
+weights explicitly; a spatial load conversion changes all four inputs to one
+Real precision. Optional labels, edge/pair traversal order, fixed storage and
+unchanged-dtype native bits survive a canonical round trip.
+
+```rust
+# #[cfg(all(feature="structures",feature="cpu",feature="serde"))] {
+use staged_math::{execution::ExecutionContext, initialization::ones,
+    serialization::{reader, writer}, structure::NeighborGraph, tensor::Axis};
+use std::io::Cursor;
+let execution_context = ExecutionContext::cpu()?;
+let node_axis = Axis::with_labels(["left", "middle", "right"])?.with_name("node")?;
+let neighbor_graph = NeighborGraph::on_nodes(node_axis)
+    .with_edges([["left", "middle"], ["middle", "right"]])?
+    .with_initializer(ones())?;
+let graph_state = neighbor_graph.initialize(&execution_context)?;
+let mut saved_graph = Vec::new();
+graph_state.prepare_serialization_to(writer(&mut saved_graph))?.execute()?;
+let restored_graph = NeighborGraph::prepare_deserialization_from(
+    reader(Cursor::new(saved_graph))
+)?.execute()?.initialize(&execution_context)?;
+assert_eq!(restored_graph.edge_count(), 2);
+assert_eq!(restored_graph.representation_name(), "f32");
+# }
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
 
 ## 14. Coordinate maps and numerical bases
 
