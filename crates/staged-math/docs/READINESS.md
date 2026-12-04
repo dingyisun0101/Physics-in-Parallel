@@ -3,8 +3,9 @@
 This readiness assessment records the earlier source snapshots linked below.
 The accepted refactor is active; its current gates and remaining work are in
 [REFACTOR-EXECUTION.md](REFACTOR-EXECUTION.md). The active resource ceiling is 30%.
-Full Complex Fourier support is being qualified separately from this historical
-assessment.
+The refactor phase has passed its full CPU/public-API gate, including full
+Complex Fourier. Three downstream ergonomics rounds and three performance rounds
+per execution mode must finish before the current campaign is ready to close.
 
 
 The finite approved mathematical inventory is recorded in [coverage](COVERAGE.md),
@@ -76,16 +77,19 @@ The matched primitive corpus separates kernel regressions from this difference.
 ## Explicit limits
 
 Readiness covers the declared operations and CPU scientific workflows, not every
-mathematical algorithm or representation/layout combination in existence. Dense
-factorizations are the supported linear-algebra backend; no sparse factorization
-provider is implied. Unit direction at zero errors. No physical metric/frame,
+mathematical algorithm or representation/layout combination in existence. Dense-workspace
+factorizations accept Dense/Sparse sources with explicit permission, reported
+reservations and unchanged source storage; native sparse factorization is a
+separate provider choice. Unit direction at zero errors. No physical metric/frame,
 full complex Fourier transform or periodic minimum-image cell search is inferred.
 Native stateful RNG persistence is application-owned; retained mathematical RNG
 uses an explicit included Integer counter for checkpoint continuation.
 
 CUDA remains the earlier qualified real initialization/addition/ordered-sum
-subset. The current 20% CPU/RAM ceiling has no corresponding verified GPU limiter,
-so this round performs no GPU device execution or speed measurement. Other math
+subset. A private MPS partition has now been verified at 38/128 multiprocessors and
+6 GiB GPU memory; the active CPU/RAM ceiling is 30%. Historical readiness
+receipts did not execute GPU work. Current mixed measurements are tracked
+by the refactor execution record. Other math
 operations use supported CPU placement in mixed mode. This is not a claim of
 complete GPU algebra or universal PiP parity.
 

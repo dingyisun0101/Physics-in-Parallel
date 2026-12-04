@@ -2,7 +2,6 @@
 #![cfg(feature = "cuda")]
 use staged_math::{
     NewObject, WriteResultTo,
-    domain::Real,
     execution::{ExecutionContext, ExecutionMode, ExecutionTarget, ObjectCollection},
     initialization, integer, real,
     scalar::IntegerBounds,

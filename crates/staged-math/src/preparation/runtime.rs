@@ -1106,6 +1106,18 @@ impl<R: crate::scalar::Representation> ReadValues<'_, R> {
         }
         Some((data.support(), data.canonical_values()))
     }
+    /// Borrows sorted sparse entries only for a complete identity-order owner.
+    /// Views continue using their checked logical traversal.
+    #[cfg(all(feature = "sparse", feature = "algorithms"))]
+    pub(crate) fn sparse_full(&self) -> Option<&[(usize, R)]> {
+        let ReadData::Sparse(data) = &self.data else {
+            return None;
+        };
+        if !self.layout?.is_complete_owner() {
+            return None;
+        }
+        Some(&data.entries)
+    }
     /// Sequential logical traversal retains the prepared address cursor.
     pub(crate) fn iter(&self) -> impl ExactSizeIterator<Item = R> + '_ {
         let positions = self

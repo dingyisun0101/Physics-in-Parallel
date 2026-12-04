@@ -299,6 +299,20 @@ pub(super) fn bind_with_equalities(
         .iter()
         .map(|root| object_metadata(&instructions[*root], representations[*root]))
         .collect();
+    let working_storage = instructions
+        .iter()
+        .enumerate()
+        .map(|(index, instruction)| match &instruction.kind {
+            InstructionKind::Primitive(operation, inputs) => operation.working_storage(
+                &object_metadata(instruction, representations[index]),
+                &inputs
+                    .iter()
+                    .map(|&input| object_metadata(&instructions[input], representations[input]))
+                    .collect::<Vec<_>>(),
+            ),
+            _ => Ok(None),
+        })
+        .collect::<Result<Vec<_>>>()?;
     let report = BindingReport {
         objects: instructions
             .iter()
@@ -312,6 +326,7 @@ pub(super) fn bind_with_equalities(
                 axes: Arc::clone(&instruction.axes),
                 integer_bounds: instruction.integer_bounds,
                 intermediate_integer_bounds: instruction.intermediate_integer_bounds,
+                working_storage: working_storage[object].clone(),
             })
             .collect(),
         outputs,

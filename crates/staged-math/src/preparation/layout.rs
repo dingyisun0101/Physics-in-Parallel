@@ -94,6 +94,11 @@ impl Layout {
             length: stride,
         }
     }
+    /// Proves a complete owner borrow, excluding contiguous prefixes and selected aliases.
+    #[cfg(all(feature = "sparse", feature = "algorithms"))]
+    pub(super) fn is_complete_owner(&self) -> bool {
+        self.contiguous_range() == Some(0..self.owner_lengths.iter().product())
+    }
     /// Returns element cardinality; an order-zero scalar has one value.
     pub(super) fn len(&self) -> usize {
         self.length

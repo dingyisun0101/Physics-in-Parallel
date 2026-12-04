@@ -8,6 +8,24 @@ use crate::{
 use staged_compute::{Definition, ExecutionContext, Prepared};
 use std::{marker::PhantomData, sync::Arc};
 
+/// Fixed upper-bound reservation for one algorithm, excluding its inputs and public result.
+/// Dense working arrays do not change the source owner's storage or numerical representation.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct WorkingStorageRequirement {
+    /// Concrete algorithm or operation that owns this reservation.
+    pub operation: &'static str,
+    /// Internal numerical working format, independently of source/result storage.
+    pub storage: &'static str,
+    /// Bytes retained with reusable factors, including their canonical operator copy.
+    pub retained_bytes: usize,
+    /// Additional temporary bytes reserved while the algorithm runs.
+    pub temporary_bytes: usize,
+    /// Whether a non-dense operand makes the explicit dense-workspace choice necessary.
+    pub explicit_choice_required: bool,
+    /// Whether the caller supplied that choice for this operation.
+    pub explicit_choice_supplied: bool,
+}
+
 /// One object's representation fixed during mathematical preparation.
 #[derive(Clone, Debug)]
 pub struct ObjectBinding {
@@ -27,6 +45,8 @@ pub struct ObjectBinding {
     pub integer_bounds: Option<crate::scalar::IntegerBounds>,
     /// Algorithm accumulator requirements, distinct from the stored result's bounds.
     pub intermediate_integer_bounds: Option<crate::scalar::IntegerBounds>,
+    /// Algorithm-owned working arrays, estimated before numerical initialization.
+    pub working_storage: Option<WorkingStorageRequirement>,
 }
 
 /// Per-object binding evidence available before numerical state is filled.

@@ -3,7 +3,6 @@ use physics_in_parallel::math::{Backend, Tensor as PipTensor};
 use serde_json::{Value, json};
 use staged_math::{
     NewObject, WriteResultTo,
-    domain::Real,
     execution::ExecutionContext,
     input,
     scalar::Scalar,

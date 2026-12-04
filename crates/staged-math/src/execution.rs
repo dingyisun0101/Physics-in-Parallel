@@ -17,7 +17,7 @@ pub use checkpoint::{STATE_CHECKPOINT_SCHEMA_VERSION, StateCheckpoint};
 mod single_update;
 mod state;
 mod updates;
-pub use crate::preparation::{BindingReport, ObjectBinding};
+pub use crate::preparation::{BindingReport, ObjectBinding, WorkingStorageRequirement};
 pub use initializers::{InitializableObject, Initializers};
 #[cfg(feature = "serde")]
 pub(crate) use input_schema::{InputDescriptor, InputSchemaObject};

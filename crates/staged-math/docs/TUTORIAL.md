@@ -516,6 +516,20 @@ input equation slot. `LinearSystemRightHandSide` and
 | `schur_decomposition` / `SchurDecomposition` | `schur_vectors` and `schur_form`; real quasi-triangular or complex triangular form |
 | `eigendecomposition` / `GeneralEigendecomposition` | General Complex eigenvalues/eigenvectors; explicitly embed Real inputs in Complex |
 
+Dense and Sparse operands use these same methods. For this provider's dense
+factorization workspace on a non-dense operator, explicitly choose
+`with_dense_workspace()` on the operation writer or factorization recipe.
+`BindingReport.objects[*].working_storage` reports a
+`WorkingStorageRequirement`: algorithm, format, retained/temporary byte estimates
+and required/supplied permission. Missing permission is `ErrorKind::Workspace`;
+preparation fills no numbers. Sparse/compact triangular substitution avoids a
+full dense operator copy. Supplied Sparse results preserve their storage; new
+results can request `with_storage(Storage::Sparse)`. A sparse Basis uses the same
+explicit permission for its QR solver. See the runnable
+[working-storage lesson](WORKING-STORAGE.md) for the complete lifecycle, canonical
+reload and storage-selection guide. `DenseWorkspaceWriter` is the one-use adapter
+returned by `ResultWriter::with_dense_workspace`; users normally let Rust infer it.
+
 `Factorization<A>` is a definition, `PreparedFactorization` fixes preparation,
 and `FactorizationState` retains reusable admitted factors. Definition
 `with_representation` sets the first binding; `with_maximum_iterations` requires

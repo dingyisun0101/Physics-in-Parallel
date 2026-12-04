@@ -145,6 +145,9 @@
         "method.prepare_deserialization_from": [
           "impl Basis :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
         ],
+        "method.with_dense_workspace": [
+          "impl Basis :: pub fn with_dense_workspace(self) -> Result<Self>"
+        ],
         "method.with_representation": [
           "impl Basis :: pub fn with_representation<R: Representation>(self) -> Result<Self>"
         ],
@@ -1236,6 +1239,116 @@
         ]
       }
     },
+    "algorithm/struct.DenseWorkspaceWriter.html": {
+      "chapter": "8. Dense linear algebra and reusable factorizations",
+      "declaration": "pub struct DenseWorkspaceWriter<Source, Destination> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.cholesky_factorization": [
+          "impl DenseWorkspaceWriter<&Matrix, NewObject> :: pub fn cholesky_factorization( self, ) -> Result<Factorization<CholeskyFactorization>>",
+          "impl DenseWorkspaceWriter<&MatrixState, NewObject> :: pub fn cholesky_factorization( self, ) -> Result<FactorizationState<CholeskyFactorization>>",
+          "impl DenseWorkspaceWriter<Matrix, NewObject> :: pub fn cholesky_factorization( self, ) -> Result<Factorization<CholeskyFactorization>, Box<OperationFailure<Matrix>>>",
+          "impl DenseWorkspaceWriter<MatrixState, NewObject> :: pub fn cholesky_factorization( self, ) -> Result<FactorizationState<CholeskyFactorization>, Box<OperationFailure<MatrixState>>>"
+        ],
+        "method.eigendecomposition": [
+          "impl DenseWorkspaceWriter<&Matrix, CodomainDestination<NewObject, Complex>> :: pub fn eigendecomposition( self, ) -> Result<Factorization<GeneralEigendecomposition>>",
+          "impl DenseWorkspaceWriter<&MatrixState, CodomainDestination<NewObject, Complex>> :: pub fn eigendecomposition( self, ) -> Result<FactorizationState<GeneralEigendecomposition>>"
+        ],
+        "method.hermitian_eigendecomposition": [
+          "impl DenseWorkspaceWriter<&Matrix, NewObject> :: pub fn hermitian_eigendecomposition( self, ) -> Result<Factorization<HermitianEigendecomposition>>",
+          "impl DenseWorkspaceWriter<&MatrixState, NewObject> :: pub fn hermitian_eigendecomposition( self, ) -> Result<FactorizationState<HermitianEigendecomposition>>",
+          "impl DenseWorkspaceWriter<Matrix, NewObject> :: pub fn hermitian_eigendecomposition( self, ) -> Result<Factorization<HermitianEigendecomposition>, Box<OperationFailure<Matrix>>>",
+          "impl DenseWorkspaceWriter<MatrixState, NewObject> :: pub fn hermitian_eigendecomposition( self, ) -> Result<FactorizationState<HermitianEigendecomposition>, Box<OperationFailure<MatrixState>>>"
+        ],
+        "method.initializers_for": [
+          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
+        ],
+        "method.least_squares": [
+          "impl DenseWorkspaceWriter<&Matrix, &mut Matrix> :: pub fn least_squares(self, right: &Matrix) -> Result<MatrixUpdate>",
+          "impl DenseWorkspaceWriter<&Matrix, &mut Vector> :: pub fn least_squares(self, right: &Vector) -> Result<VectorUpdate>",
+          "impl DenseWorkspaceWriter<&Matrix, NewObject> :: pub fn least_squares<R: LinearSystemRightHandSide>(self, right: &R) -> Result<R>",
+          "impl DenseWorkspaceWriter<&MatrixState, &mut MatrixState> :: pub fn least_squares(self, right: &MatrixState) -> Result<()>",
+          "impl DenseWorkspaceWriter<&MatrixState, &mut VectorState> :: pub fn least_squares(self, right: &VectorState) -> Result<()>",
+          "impl DenseWorkspaceWriter<&MatrixState, NewObject> :: pub fn least_squares<R: InitializedLinearSystemRightHandSide>( self, right: &R, ) -> Result<R>",
+          "impl DenseWorkspaceWriter<&mut Matrix, ThisObject> :: pub fn least_squares(self, right: &Matrix) -> Result<MatrixUpdate>",
+          "impl DenseWorkspaceWriter<&mut MatrixState, ThisObject> :: pub fn least_squares(self, right: &MatrixState) -> Result<()>",
+          "impl DenseWorkspaceWriter<Matrix, NewObject> :: pub fn least_squares<R: LinearSystemRightHandSide>( self, right: &R, ) -> Result<R, Box<OperationFailure<Matrix>>>",
+          "impl DenseWorkspaceWriter<MatrixState, NewObject> :: pub fn least_squares<R: InitializedLinearSystemRightHandSide>( self, right: &R, ) -> Result<R, Box<OperationFailure<MatrixState>>>"
+        ],
+        "method.linear_solve": [
+          "impl DenseWorkspaceWriter<&Matrix, &mut Matrix> :: pub fn linear_solve(self, right: &Matrix) -> Result<MatrixUpdate>",
+          "impl DenseWorkspaceWriter<&Matrix, &mut Vector> :: pub fn linear_solve(self, right: &Vector) -> Result<VectorUpdate>",
+          "impl DenseWorkspaceWriter<&Matrix, NewObject> :: pub fn linear_solve<R: LinearSystemRightHandSide>(self, right: &R) -> Result<R>",
+          "impl DenseWorkspaceWriter<&MatrixState, &mut MatrixState> :: pub fn linear_solve(self, right: &MatrixState) -> Result<()>",
+          "impl DenseWorkspaceWriter<&MatrixState, &mut VectorState> :: pub fn linear_solve(self, right: &VectorState) -> Result<()>",
+          "impl DenseWorkspaceWriter<&MatrixState, NewObject> :: pub fn linear_solve<R: InitializedLinearSystemRightHandSide>( self, right: &R, ) -> Result<R>",
+          "impl DenseWorkspaceWriter<&mut Matrix, ThisObject> :: pub fn linear_solve(self, right: &Matrix) -> Result<MatrixUpdate>",
+          "impl DenseWorkspaceWriter<&mut MatrixState, ThisObject> :: pub fn linear_solve(self, right: &MatrixState) -> Result<()>",
+          "impl DenseWorkspaceWriter<Matrix, NewObject> :: pub fn linear_solve<R: LinearSystemRightHandSide>( self, right: &R, ) -> Result<R, Box<OperationFailure<Matrix>>>",
+          "impl DenseWorkspaceWriter<MatrixState, NewObject> :: pub fn linear_solve<R: InitializedLinearSystemRightHandSide>( self, right: &R, ) -> Result<R, Box<OperationFailure<MatrixState>>>"
+        ],
+        "method.lower_triangular_solve": [
+          "impl DenseWorkspaceWriter<&Matrix, &mut Matrix> :: pub fn lower_triangular_solve(self, right: &Matrix) -> Result<MatrixUpdate>",
+          "impl DenseWorkspaceWriter<&Matrix, &mut Vector> :: pub fn lower_triangular_solve(self, right: &Vector) -> Result<VectorUpdate>",
+          "impl DenseWorkspaceWriter<&Matrix, NewObject> :: pub fn lower_triangular_solve<R: LinearSystemRightHandSide>( self, right: &R, ) -> Result<R>",
+          "impl DenseWorkspaceWriter<&MatrixState, &mut MatrixState> :: pub fn lower_triangular_solve(self, right: &MatrixState) -> Result<()>",
+          "impl DenseWorkspaceWriter<&MatrixState, &mut VectorState> :: pub fn lower_triangular_solve(self, right: &VectorState) -> Result<()>",
+          "impl DenseWorkspaceWriter<&MatrixState, NewObject> :: pub fn lower_triangular_solve<R: InitializedLinearSystemRightHandSide>( self, right: &R, ) -> Result<R>",
+          "impl DenseWorkspaceWriter<&mut Matrix, ThisObject> :: pub fn lower_triangular_solve(self, right: &Matrix) -> Result<MatrixUpdate>",
+          "impl DenseWorkspaceWriter<&mut MatrixState, ThisObject> :: pub fn lower_triangular_solve(self, right: &MatrixState) -> Result<()>",
+          "impl DenseWorkspaceWriter<Matrix, NewObject> :: pub fn lower_triangular_solve<R: LinearSystemRightHandSide>( self, right: &R, ) -> Result<R, Box<OperationFailure<Matrix>>>",
+          "impl DenseWorkspaceWriter<MatrixState, NewObject> :: pub fn lower_triangular_solve<R: InitializedLinearSystemRightHandSide>( self, right: &R, ) -> Result<R, Box<OperationFailure<MatrixState>>>"
+        ],
+        "method.lu_factorization": [
+          "impl DenseWorkspaceWriter<&Matrix, NewObject> :: pub fn lu_factorization(self) -> Result<Factorization<PivotedLu>>",
+          "impl DenseWorkspaceWriter<&MatrixState, NewObject> :: pub fn lu_factorization(self) -> Result<FactorizationState<PivotedLu>>",
+          "impl DenseWorkspaceWriter<Matrix, NewObject> :: pub fn lu_factorization( self, ) -> Result<Factorization<PivotedLu>, Box<OperationFailure<Matrix>>>",
+          "impl DenseWorkspaceWriter<MatrixState, NewObject> :: pub fn lu_factorization( self, ) -> Result<FactorizationState<PivotedLu>, Box<OperationFailure<MatrixState>>>"
+        ],
+        "method.positive_definite_solve": [
+          "impl DenseWorkspaceWriter<&Matrix, &mut Matrix> :: pub fn positive_definite_solve(self, right: &Matrix) -> Result<MatrixUpdate>",
+          "impl DenseWorkspaceWriter<&Matrix, &mut Vector> :: pub fn positive_definite_solve(self, right: &Vector) -> Result<VectorUpdate>",
+          "impl DenseWorkspaceWriter<&Matrix, NewObject> :: pub fn positive_definite_solve<R: LinearSystemRightHandSide>( self, right: &R, ) -> Result<R>",
+          "impl DenseWorkspaceWriter<&MatrixState, &mut MatrixState> :: pub fn positive_definite_solve(self, right: &MatrixState) -> Result<()>",
+          "impl DenseWorkspaceWriter<&MatrixState, &mut VectorState> :: pub fn positive_definite_solve(self, right: &VectorState) -> Result<()>",
+          "impl DenseWorkspaceWriter<&MatrixState, NewObject> :: pub fn positive_definite_solve<R: InitializedLinearSystemRightHandSide>( self, right: &R, ) -> Result<R>",
+          "impl DenseWorkspaceWriter<&mut Matrix, ThisObject> :: pub fn positive_definite_solve(self, right: &Matrix) -> Result<MatrixUpdate>",
+          "impl DenseWorkspaceWriter<&mut MatrixState, ThisObject> :: pub fn positive_definite_solve(self, right: &MatrixState) -> Result<()>",
+          "impl DenseWorkspaceWriter<Matrix, NewObject> :: pub fn positive_definite_solve<R: LinearSystemRightHandSide>( self, right: &R, ) -> Result<R, Box<OperationFailure<Matrix>>>",
+          "impl DenseWorkspaceWriter<MatrixState, NewObject> :: pub fn positive_definite_solve<R: InitializedLinearSystemRightHandSide>( self, right: &R, ) -> Result<R, Box<OperationFailure<MatrixState>>>"
+        ],
+        "method.qr_factorization": [
+          "impl DenseWorkspaceWriter<&Matrix, NewObject> :: pub fn qr_factorization(self) -> Result<Factorization<HouseholderQr>>",
+          "impl DenseWorkspaceWriter<&MatrixState, NewObject> :: pub fn qr_factorization(self) -> Result<FactorizationState<HouseholderQr>>",
+          "impl DenseWorkspaceWriter<Matrix, NewObject> :: pub fn qr_factorization( self, ) -> Result<Factorization<HouseholderQr>, Box<OperationFailure<Matrix>>>",
+          "impl DenseWorkspaceWriter<MatrixState, NewObject> :: pub fn qr_factorization( self, ) -> Result<FactorizationState<HouseholderQr>, Box<OperationFailure<MatrixState>>>"
+        ],
+        "method.schur_decomposition": [
+          "impl DenseWorkspaceWriter<&Matrix, NewObject> :: pub fn schur_decomposition(self) -> Result<Factorization<SchurDecomposition>>",
+          "impl DenseWorkspaceWriter<&MatrixState, NewObject> :: pub fn schur_decomposition( self, ) -> Result<FactorizationState<SchurDecomposition>>",
+          "impl DenseWorkspaceWriter<Matrix, NewObject> :: pub fn schur_decomposition( self, ) -> Result<Factorization<SchurDecomposition>, Box<OperationFailure<Matrix>>>",
+          "impl DenseWorkspaceWriter<MatrixState, NewObject> :: pub fn schur_decomposition( self, ) -> Result<FactorizationState<SchurDecomposition>, Box<OperationFailure<MatrixState>>>"
+        ],
+        "method.singular_value_decomposition": [
+          "impl DenseWorkspaceWriter<&Matrix, NewObject> :: pub fn singular_value_decomposition( self, ) -> Result<Factorization<SingularValueDecomposition>>",
+          "impl DenseWorkspaceWriter<&MatrixState, NewObject> :: pub fn singular_value_decomposition( self, ) -> Result<FactorizationState<SingularValueDecomposition>>",
+          "impl DenseWorkspaceWriter<Matrix, NewObject> :: pub fn singular_value_decomposition( self, ) -> Result<Factorization<SingularValueDecomposition>, Box<OperationFailure<Matrix>>>",
+          "impl DenseWorkspaceWriter<MatrixState, NewObject> :: pub fn singular_value_decomposition( self, ) -> Result<FactorizationState<SingularValueDecomposition>, Box<OperationFailure<MatrixState>>>"
+        ],
+        "method.upper_triangular_solve": [
+          "impl DenseWorkspaceWriter<&Matrix, &mut Matrix> :: pub fn upper_triangular_solve(self, right: &Matrix) -> Result<MatrixUpdate>",
+          "impl DenseWorkspaceWriter<&Matrix, &mut Vector> :: pub fn upper_triangular_solve(self, right: &Vector) -> Result<VectorUpdate>",
+          "impl DenseWorkspaceWriter<&Matrix, NewObject> :: pub fn upper_triangular_solve<R: LinearSystemRightHandSide>( self, right: &R, ) -> Result<R>",
+          "impl DenseWorkspaceWriter<&MatrixState, &mut MatrixState> :: pub fn upper_triangular_solve(self, right: &MatrixState) -> Result<()>",
+          "impl DenseWorkspaceWriter<&MatrixState, &mut VectorState> :: pub fn upper_triangular_solve(self, right: &VectorState) -> Result<()>",
+          "impl DenseWorkspaceWriter<&MatrixState, NewObject> :: pub fn upper_triangular_solve<R: InitializedLinearSystemRightHandSide>( self, right: &R, ) -> Result<R>",
+          "impl DenseWorkspaceWriter<&mut Matrix, ThisObject> :: pub fn upper_triangular_solve(self, right: &Matrix) -> Result<MatrixUpdate>",
+          "impl DenseWorkspaceWriter<&mut MatrixState, ThisObject> :: pub fn upper_triangular_solve(self, right: &MatrixState) -> Result<()>",
+          "impl DenseWorkspaceWriter<Matrix, NewObject> :: pub fn upper_triangular_solve<R: LinearSystemRightHandSide>( self, right: &R, ) -> Result<R, Box<OperationFailure<Matrix>>>",
+          "impl DenseWorkspaceWriter<MatrixState, NewObject> :: pub fn upper_triangular_solve<R: InitializedLinearSystemRightHandSide>( self, right: &R, ) -> Result<R, Box<OperationFailure<MatrixState>>>"
+        ]
+      }
+    },
     "algorithm/struct.FactorSummary.html": {
       "chapter": "8. Dense linear algebra and reusable factorizations",
       "declaration": "pub struct FactorSummary { pub algorithm: &'static str, pub rows: usize, pub columns: usize, pub numerical_rank: Option<usize>, pub representation: &'static str, }",
@@ -1283,6 +1396,9 @@
         ],
         "method.prepare_deserialization_from": [
           "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
+        "method.with_dense_workspace": [
+          "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn with_dense_workspace(self) -> Result<Self>"
         ],
         "method.with_maximum_iterations": [
           "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn with_maximum_iterations(self, limit: usize) -> Result<Self>"
@@ -2115,7 +2231,7 @@
     },
     "enum.ErrorKind.html": {
       "chapter": "6. Explicit ownership, destinations and errors",
-      "declaration": "pub enum ErrorKind { Domain, Overflow, NonFinite, Indices, Representation, Inexact, Aliasing, Unsupported, Execution, }",
+      "declaration": "pub enum ErrorKind { Domain, Overflow, NonFinite, Indices, Representation, Inexact, Aliasing, Unsupported, Workspace, Execution, }",
       "fields_and_variants": [
         "variant.Aliasing",
         "variant.Domain",
@@ -2125,7 +2241,8 @@
         "variant.NonFinite",
         "variant.Overflow",
         "variant.Representation",
-        "variant.Unsupported"
+        "variant.Unsupported",
+        "variant.Workspace"
       ],
       "methods": {
         "method.clone": [
@@ -2464,7 +2581,7 @@
     },
     "execution/struct.ObjectBinding.html": {
       "chapter": "5. Preparation, environment and joint binding",
-      "declaration": "pub struct ObjectBinding { pub object: usize, pub component: usize, pub domain: &'static str, pub representation: &'static str, pub storage: &'static str, pub axes: Arc<[Axis]>, pub integer_bounds: Option<IntegerBounds>, pub intermediate_integer_bounds: Option<IntegerBounds>, }",
+      "declaration": "pub struct ObjectBinding { pub object: usize, pub component: usize, pub domain: &'static str, pub representation: &'static str, pub storage: &'static str, pub axes: Arc<[Axis]>, pub integer_bounds: Option<IntegerBounds>, pub intermediate_integer_bounds: Option<IntegerBounds>, pub working_storage: Option<WorkingStorageRequirement>, }",
       "fields_and_variants": [
         "structfield.axes",
         "structfield.component",
@@ -2473,7 +2590,8 @@
         "structfield.intermediate_integer_bounds",
         "structfield.object",
         "structfield.representation",
-        "structfield.storage"
+        "structfield.storage",
+        "structfield.working_storage"
       ],
       "methods": {
         "method.clone": [
@@ -2813,6 +2931,32 @@
         ],
         "method.observe_object": [
           "impl<Observation> UpdateState<Observation> :: pub fn observe_object<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>"
+        ]
+      }
+    },
+    "execution/struct.WorkingStorageRequirement.html": {
+      "chapter": "5. Preparation, environment and joint binding",
+      "declaration": "pub struct WorkingStorageRequirement { pub operation: &'static str, pub storage: &'static str, pub retained_bytes: usize, pub temporary_bytes: usize, pub explicit_choice_required: bool, pub explicit_choice_supplied: bool, }",
+      "fields_and_variants": [
+        "structfield.explicit_choice_required",
+        "structfield.explicit_choice_supplied",
+        "structfield.operation",
+        "structfield.retained_bytes",
+        "structfield.storage",
+        "structfield.temporary_bytes"
+      ],
+      "methods": {
+        "method.clone": [
+          "impl Clone for WorkingStorageRequirement :: fn clone(&self) -> WorkingStorageRequirement"
+        ],
+        "method.eq": [
+          "impl PartialEq for WorkingStorageRequirement :: fn eq(&self, other: &WorkingStorageRequirement) -> bool"
+        ],
+        "method.fmt": [
+          "impl Debug for WorkingStorageRequirement :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.initializers_for": [
+          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -3911,7 +4055,7 @@
     },
     "scalar/struct.ObjectBinding.html": {
       "chapter": "5. Preparation, environment and joint binding",
-      "declaration": "pub struct ObjectBinding { pub object: usize, pub component: usize, pub domain: &'static str, pub representation: &'static str, pub storage: &'static str, pub axes: Arc<[Axis]>, pub integer_bounds: Option<IntegerBounds>, pub intermediate_integer_bounds: Option<IntegerBounds>, }",
+      "declaration": "pub struct ObjectBinding { pub object: usize, pub component: usize, pub domain: &'static str, pub representation: &'static str, pub storage: &'static str, pub axes: Arc<[Axis]>, pub integer_bounds: Option<IntegerBounds>, pub intermediate_integer_bounds: Option<IntegerBounds>, pub working_storage: Option<WorkingStorageRequirement>, }",
       "fields_and_variants": [
         "structfield.axes",
         "structfield.component",
@@ -3920,7 +4064,8 @@
         "structfield.intermediate_integer_bounds",
         "structfield.object",
         "structfield.representation",
-        "structfield.storage"
+        "structfield.storage",
+        "structfield.working_storage"
       ],
       "methods": {
         "method.clone": [
@@ -7426,6 +7571,9 @@
           "impl ResultWriter<&WeightedDistributionState, NewObject> :: pub fn weighted_sampling_excluding( self, random: &IndexedRng, coordinates: SamplingCoordinates, excluded: impl Into<Index>, ) -> Result<Index>",
           "impl ResultWriter<WeightedDistribution, NewObject> :: pub fn weighted_sampling_excluding( self, random: &IndexedRng, coordinates: SamplingCoordinates, excluded: impl Into<Index>, ) -> Result<SampledIndex, Box<OperationFailure<WeightedDistribution>>>",
           "impl ResultWriter<WeightedDistributionState, NewObject> :: pub fn weighted_sampling_excluding( self, random: &IndexedRng, coordinates: SamplingCoordinates, excluded: impl Into<Index>, ) -> Result<Index, Box<OperationFailure<WeightedDistributionState>>>"
+        ],
+        "method.with_dense_workspace": [
+          "impl<Source, Destination> ResultWriter<Source, Destination> :: pub fn with_dense_workspace(self) -> DenseWorkspaceWriter<Source, Destination>"
         ]
       }
     },
@@ -8235,7 +8383,7 @@
     },
     "tensor/struct.ObjectBinding.html": {
       "chapter": "4. Mathematical indices and borrowed views",
-      "declaration": "pub struct ObjectBinding { pub object: usize, pub component: usize, pub domain: &'static str, pub representation: &'static str, pub storage: &'static str, pub axes: Arc<[Axis]>, pub integer_bounds: Option<IntegerBounds>, pub intermediate_integer_bounds: Option<IntegerBounds>, }",
+      "declaration": "pub struct ObjectBinding { pub object: usize, pub component: usize, pub domain: &'static str, pub representation: &'static str, pub storage: &'static str, pub axes: Arc<[Axis]>, pub integer_bounds: Option<IntegerBounds>, pub intermediate_integer_bounds: Option<IntegerBounds>, pub working_storage: Option<WorkingStorageRequirement>, }",
       "fields_and_variants": [
         "structfield.axes",
         "structfield.component",
@@ -8244,7 +8392,8 @@
         "structfield.intermediate_integer_bounds",
         "structfield.object",
         "structfield.representation",
-        "structfield.storage"
+        "structfield.storage",
+        "structfield.working_storage"
       ],
       "methods": {
         "method.clone": [

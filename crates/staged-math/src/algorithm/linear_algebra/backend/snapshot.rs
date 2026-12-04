@@ -4,9 +4,25 @@ use super::*;
 #[derive(Debug)]
 pub(in crate::algorithm::linear_algebra) struct FactorizePrimitive {
     pub(in crate::algorithm::linear_algebra) method: Method,
+    pub(in crate::algorithm::linear_algebra) dense_workspace: bool,
     pub(in crate::algorithm::linear_algebra) maximum_iterations: usize,
 }
 impl crate::object::Primitive for FactorizePrimitive {
+    fn storage(&self) -> crate::object::StorageRule {
+        crate::object::StorageRule::Input(0)
+    }
+    fn working_storage(
+        &self,
+        _: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<Option<crate::preparation::WorkingStorageRequirement>> {
+        Ok(Some(super::super::workspace::estimate(
+            &inputs[0],
+            self.method,
+            self.dense_workspace,
+        )?))
+    }
+
     fn name(&self) -> &'static str {
         "factorization snapshot"
     }
@@ -28,14 +44,9 @@ impl crate::object::Primitive for FactorizePrimitive {
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],
     ) -> Result<crate::object::PreparedPrimitive> {
-        if output.storage != crate::object::Storage::Dense
-            || inputs[0].storage != crate::object::Storage::Dense
-        {
-            return Err(Error::new(
-                ErrorKind::Unsupported,
-                "dense factorization requires an explicit independent copy into dense storage",
-            ));
-        }
+        let requirement =
+            super::super::workspace::estimate(&inputs[0], self.method, self.dense_workspace)?;
+        super::super::workspace::require_choice(&requirement)?;
         let metadata = FactorMetadata {
             source: inputs[0].clone(),
             method: self.method,
@@ -69,18 +80,8 @@ impl crate::object::Primitive for FactorSolvePrimitive {
     fn lower(
         &self,
         output: &ObjectMetadata,
-        inputs: &[ObjectMetadata],
+        _inputs: &[ObjectMetadata],
     ) -> Result<crate::object::PreparedPrimitive> {
-        if output.storage != crate::object::Storage::Dense
-            || inputs
-                .iter()
-                .any(|input| input.storage != crate::object::Storage::Dense)
-        {
-            return Err(Error::new(
-                ErrorKind::Unsupported,
-                "dense linear solve requires explicitly dense operands and result storage",
-            ));
-        }
         let output = output.clone();
         let least_squares = self.least_squares;
         Ok(Box::new(move |context, inputs| {

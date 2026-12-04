@@ -7,6 +7,11 @@ use crate::object::{BindingRelation, PreparedPrimitive, Primitive};
 pub(crate) struct TriangularSolve {
     pub(crate) upper: bool,
 }
+impl TriangularSolve {
+    pub(in crate::algorithm::linear_algebra) fn allow_dense_workspace(self, _: bool) -> Self {
+        self
+    }
+}
 impl Primitive for TriangularSolve {
     fn result_domains(&self) -> crate::domain::DomainSet {
         crate::domain::DomainSet::FIELD
@@ -27,12 +32,6 @@ impl Primitive for TriangularSolve {
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],
     ) -> Result<PreparedPrimitive> {
-        if output.storage != crate::object::Storage::Dense {
-            return Err(Error::new(
-                ErrorKind::Unsupported,
-                "triangular solve produces dense independent solutions; supplied destinations retain their own storage",
-            ));
-        }
         if inputs.len() != 2
             || inputs[0].axes.len() != 2
             || !(1..=2).contains(&inputs[1].axes.len())
@@ -211,7 +210,17 @@ fn compact<R: Field>(
             }
         }
     }
-    ResidentStorage::native::<R>(context, &output.axes, |solution| {
+    let bytes = rows
+        .checked_mul(columns)
+        .and_then(|n| n.checked_mul(std::mem::size_of::<R>()))
+        .ok_or_else(|| {
+            failure(Error::new(
+                ErrorKind::Overflow,
+                "triangular solution workspace overflow",
+            ))
+        })?;
+    let solution = crate::preparation::host_allocation(context, bytes, || {
+        let mut solution = Vec::new();
         solution.resize(rows * columns, zero);
         for step in 0..rows {
             let row = if upper { rows - 1 - step } else { step };
@@ -295,6 +304,10 @@ fn compact<R: Field>(
                 }
             }
         }
-        Ok(())
+        Ok(solution)
+    })?;
+    let solution = context.host(&solution)?;
+    crate::preparation::produce_values::<R>(context, output.storage, &output.axes, |ordinal| {
+        Ok(solution[ordinal])
     })
 }

@@ -806,7 +806,7 @@ fn implicit_sparse_zeros_cannot_evade_integer_lifetime_requirements() {
 
 #[cfg(feature = "algorithms")]
 #[test]
-fn dense_factorizations_require_conversion_but_sparse_triangular_solves_read_directly() {
+fn factor_workspace_is_explicit_and_sparse_triangular_solves_read_directly() {
     let context = ExecutionContext::cpu().unwrap();
     let matrix = Matrix::from_initializer(
         Axis::with_length(2)
@@ -826,7 +826,7 @@ fn dense_factorizations_require_conversion_but_sparse_triangular_solves_read_dir
         .unwrap();
     assert_eq!(
         factor.prepare(&context).err().unwrap().kind(),
-        ErrorKind::Unsupported
+        ErrorKind::Workspace
     );
     assert_eq!(context.resident_bytes(), 0);
     let ready = matrix.initialize(&context).unwrap();
@@ -848,9 +848,9 @@ fn dense_factorizations_require_conversion_but_sparse_triangular_solves_read_dir
         &[1., 2.]
     );
     assert_eq!(ready.storage(), Storage::Sparse);
-    let dense = ready.try_clone_with_storage(Storage::Dense).unwrap();
-    let solution = (&dense)
+    let solution = (&ready)
         .write_result_to(NewObject)
+        .with_dense_workspace()
         .linear_solve(&right)
         .unwrap();
     assert_eq!(

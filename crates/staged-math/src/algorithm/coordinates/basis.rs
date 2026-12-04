@@ -19,6 +19,8 @@ pub struct Basis {
 /// First-bound candidate basis without filled vectors or computed factors.
 pub struct PreparedBasis {
     map: PreparedLinearMap,
+    dense_workspace: bool,
+    report: crate::execution::BindingReport,
 }
 /// Numerically full-rank basis with immutable vectors and a reusable pivoted-QR solver.
 pub struct BasisState {
@@ -26,6 +28,13 @@ pub struct BasisState {
     factors: FactorizationState<HouseholderQr>,
 }
 impl Basis {
+    /// Allows the pivoted-QR rank/coordinate solver to use admitted dense workspace.
+    /// Generating vectors keep their original storage and precision.
+    pub fn with_dense_workspace(mut self) -> Result<Self> {
+        self.factors = self.factors.with_dense_workspace()?;
+        Ok(self)
+    }
+
     /// Declares a square coordinate basis; the two frames may use different component labels.
     /// Ordered component labels identify coordinates; local axis names are argument roles.
     /// Rank is checked after manifestation.
@@ -69,7 +78,12 @@ impl Basis {
                 "numerical basis validation requires Real or Complex coefficients; request an explicit conversion for other source domains",
             ));
         }
-        Ok(PreparedBasis { map })
+        let factors = self.factors.prepare(context)?;
+        Ok(PreparedBasis {
+            map,
+            dense_workspace: self.factors.dense_workspace_allowed(),
+            report: factors.binding_report().clone(),
+        })
     }
     /// Manifests vectors and rejects numerical rank deficiency before returning a basis owner.
     pub fn initialize(&self, context: &ExecutionContext) -> Result<BasisState> {
@@ -79,19 +93,21 @@ impl Basis {
 impl PreparedBasis {
     /// Reports selected precision/placement without computing factors.
     pub fn binding_report(&self) -> &crate::execution::BindingReport {
-        self.map.binding_report()
+        &self.report
     }
     /// Initializes independently, checks rank, and retains the factorization for later coordinates.
     pub fn initialize(&self) -> Result<BasisState> {
-        BasisState::from_map(self.map.initialize()?)
+        BasisState::from_map_with_workspace(self.map.initialize()?, self.dense_workspace)
     }
 }
 impl BasisState {
-    fn from_map(map: LinearMapState) -> Result<Self> {
-        let factors = map
-            .coefficients()
-            .write_result_to(NewObject)
-            .qr_factorization()?;
+    fn from_map_with_workspace(map: LinearMapState, dense_workspace: bool) -> Result<Self> {
+        let writer = map.coefficients().write_result_to(NewObject);
+        let factors = if dense_workspace {
+            writer.with_dense_workspace().qr_factorization()?
+        } else {
+            writer.qr_factorization()?
+        };
         let diagnostics = factors.diagnostics()?;
         if diagnostics.numerical_rank != Some(map.source_space().dimension()) {
             return Err(Error::new(
@@ -114,7 +130,7 @@ impl BasisState {
     where
         R::Domain: FieldDomain,
     {
-        BasisState::from_map(self.map.try_clone_as::<R>()?)
+        BasisState::from_map_with_workspace(self.map.try_clone_as::<R>()?, true)
     }
     /// Consumes on success; failed conversion/rank validation retains the original basis.
     pub fn try_into_representation<R: Representation>(
@@ -209,20 +225,26 @@ impl ResultWriter<&Basis, NewObject> {
 impl ResultWriter<&Basis, NewObject> {
     /// Copies the candidate vectors into an independent basis definition.
     pub fn independent_copy(self) -> Result<Basis> {
-        Basis::from_linear_map(
+        let basis = Basis::from_linear_map(
             &(&self.source.map)
                 .write_result_to(NewObject)
                 .independent_copy()?,
-        )
+        )?;
+        if self.source.factors.dense_workspace_allowed() {
+            basis.with_dense_workspace()
+        } else {
+            Ok(basis)
+        }
     }
 }
 impl ResultWriter<&BasisState, NewObject> {
     /// Copies vectors and independently validates and factors the new basis owner.
     pub fn independent_copy(self) -> Result<BasisState> {
-        BasisState::from_map(
+        BasisState::from_map_with_workspace(
             (&self.source.map)
                 .write_result_to(NewObject)
                 .independent_copy()?,
+            true,
         )
     }
 }

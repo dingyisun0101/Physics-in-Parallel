@@ -3,6 +3,7 @@ use super::backend::{Method, SolvePrimitive, TriangularSolve};
 use super::right_hand_side::{
     InitializedLinearSystemRightHandSide, LinearSystemRightHandSide, solution_axes,
 };
+use super::workspace::DenseWorkspaceWriter;
 use crate::{
     NewObject, Result, ResultWriter,
     object::Primitive,
@@ -49,23 +50,33 @@ fn execute<R: InitializedLinearSystemRightHandSide>(
 }
 /// Defines all ownership destinations around one selected system algorithm.
 macro_rules! system_method {
-    ($method:ident,$square:literal,$operation:expr,$documentation:literal) => {
-        impl ResultWriter<&Matrix, NewObject> {
+    ($writer:ident,$dense:literal,$method:ident,$square:literal,$operation:expr,$documentation:literal) => {
+        impl $writer<&Matrix, NewObject> {
             #[doc=$documentation]
             pub fn $method<R: LinearSystemRightHandSide>(self, right: &R) -> Result<R> {
-                define(self.source, right, $square, $operation)
+                define(
+                    self.source,
+                    right,
+                    $square,
+                    ($operation).allow_dense_workspace($dense),
+                )
             }
         }
-        impl ResultWriter<&MatrixState, NewObject> {
+        impl $writer<&MatrixState, NewObject> {
             #[doc=$documentation]
             pub fn $method<R: InitializedLinearSystemRightHandSide>(self, right: &R) -> Result<R> {
-                execute(self.source, right, $square, $operation)
+                execute(
+                    self.source,
+                    right,
+                    $square,
+                    ($operation).allow_dense_workspace($dense),
+                )
             }
         }
-        impl ResultWriter<&Matrix, &mut Matrix> {
+        impl $writer<&Matrix, &mut Matrix> {
             /// Describes a solve into an existing compatible destination without a silent cast.
             pub fn $method(self, right: &Matrix) -> Result<MatrixUpdate> {
-                let values = ResultWriter {
+                let values = $writer {
                     source: self.source,
                     destination: NewObject,
                 }
@@ -73,10 +84,10 @@ macro_rules! system_method {
                 MatrixUpdate::from_assignment(self.destination, values)
             }
         }
-        impl ResultWriter<&mut Matrix, crate::ThisObject> {
+        impl $writer<&mut Matrix, crate::ThisObject> {
             /// Describes a retained solve update; the result must fit this object's fixed indices.
             pub fn $method(self, right: &Matrix) -> Result<MatrixUpdate> {
-                let values = ResultWriter {
+                let values = $writer {
                     source: &*self.source,
                     destination: NewObject,
                 }
@@ -84,10 +95,10 @@ macro_rules! system_method {
                 MatrixUpdate::from_assignment(self.source, values)
             }
         }
-        impl ResultWriter<&MatrixState, &mut MatrixState> {
+        impl $writer<&MatrixState, &mut MatrixState> {
             /// Computes a checked solve before writing into supplied fixed-shape storage.
             pub fn $method(self, right: &MatrixState) -> Result<()> {
-                let result = ResultWriter {
+                let result = $writer {
                     source: self.source,
                     destination: NewObject,
                 }
@@ -95,10 +106,10 @@ macro_rules! system_method {
                 self.destination.assign_state(&result)
             }
         }
-        impl ResultWriter<&Matrix, &mut Vector> {
+        impl $writer<&Matrix, &mut Vector> {
             /// Defines a vector solve into an existing compatible vector destination.
             pub fn $method(self, right: &Vector) -> Result<VectorUpdate> {
-                let values = ResultWriter {
+                let values = $writer {
                     source: self.source,
                     destination: NewObject,
                 }
@@ -106,10 +117,10 @@ macro_rules! system_method {
                 VectorUpdate::from_assignment(self.destination, values)
             }
         }
-        impl ResultWriter<&MatrixState, &mut VectorState> {
+        impl $writer<&MatrixState, &mut VectorState> {
             /// Writes a checked vector solution without changing the destination's binding.
             pub fn $method(self, right: &VectorState) -> Result<()> {
-                let values = ResultWriter {
+                let values = $writer {
                     source: self.source,
                     destination: NewObject,
                 }
@@ -117,10 +128,10 @@ macro_rules! system_method {
                 self.destination.assign_result(&values)
             }
         }
-        impl ResultWriter<&mut MatrixState, crate::ThisObject> {
+        impl $writer<&mut MatrixState, crate::ThisObject> {
             /// Replaces values after a complete checked solve; numerical errors preserve this owner.
             pub fn $method(self, right: &MatrixState) -> Result<()> {
-                let result = ResultWriter {
+                let result = $writer {
                     source: &*self.source,
                     destination: NewObject,
                 }
@@ -128,13 +139,13 @@ macro_rules! system_method {
                 self.source.assign_state(&result)
             }
         }
-        impl ResultWriter<Matrix, NewObject> {
+        impl $writer<Matrix, NewObject> {
             /// Consumes the operator definition on success; failure recovers it unchanged.
             pub fn $method<R: LinearSystemRightHandSide>(
                 self,
                 right: &R,
             ) -> std::result::Result<R, Box<crate::OperationFailure<Matrix>>> {
-                ResultWriter {
+                $writer {
                     source: &self.source,
                     destination: NewObject,
                 }
@@ -142,13 +153,13 @@ macro_rules! system_method {
                 .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
             }
         }
-        impl ResultWriter<MatrixState, NewObject> {
+        impl $writer<MatrixState, NewObject> {
             /// Consumes on success; an unsuccessful solve returns the original operator owner.
             pub fn $method<R: InitializedLinearSystemRightHandSide>(
                 self,
                 right: &R,
             ) -> std::result::Result<R, Box<crate::OperationFailure<MatrixState>>> {
-                ResultWriter {
+                $writer {
                     source: &self.source,
                     destination: NewObject,
                 }
@@ -158,43 +169,52 @@ macro_rules! system_method {
         }
     };
 }
-system_method!(
+macro_rules! workspace_system {
+    ($($arguments:tt)*) => {
+        system_method!(ResultWriter, false, $($arguments)*);
+        system_method!(DenseWorkspaceWriter, true, $($arguments)*);
+    };
+}
+workspace_system!(
     linear_solve,
     true,
     SolvePrimitive {
+        dense_workspace: false,
         method: Method::Lu,
         maximum_iterations: 10_000,
         least_squares: false
     },
     "Solves a square system with full-pivot LU; retain explicit factors for repeated solves."
 );
-system_method!(
+workspace_system!(
     positive_definite_solve,
     true,
     SolvePrimitive {
+        dense_workspace: false,
         method: Method::Cholesky,
         maximum_iterations: 10_000,
         least_squares: false
     },
     "Solves a Hermitian positive-definite system with checked Cholesky assumptions."
 );
-system_method!(
+workspace_system!(
     least_squares,
     false,
     SolvePrimitive {
+        dense_workspace: false,
         method: Method::Svd,
         maximum_iterations: 10_000,
         least_squares: true
     },
     "Computes the rank-thresholded minimum-norm least-squares solution by thin SVD."
 );
-system_method!(
+workspace_system!(
     lower_triangular_solve,
     true,
     TriangularSolve { upper: false },
     "Solves by forward substitution, checking the declared lower triangle and nonzero diagonal."
 );
-system_method!(
+workspace_system!(
     upper_triangular_solve,
     true,
     TriangularSolve { upper: true },

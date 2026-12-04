@@ -391,6 +391,51 @@ pub(crate) fn encode(
             );
         }
         let values = values.native_values::<R>()?;
+        #[cfg(feature = "sparse")]
+        if metadata.storage == crate::object::Storage::Sparse {
+            // An algorithm snapshot may hold a dense canonical source copy; its
+            // saved owner still uses the declared sparse representation.
+            let count = values
+                .iter()
+                .filter(|value| !value.is_storage_default())
+                .count();
+            let record_bytes = R::ELEMENT_BYTES + 8;
+            let length = count.checked_mul(record_bytes).ok_or_else(|| {
+                Error::new(
+                    ErrorKind::Overflow,
+                    "sparse snapshot encoding size overflow",
+                )
+            })?;
+            let mut bytes = Vec::new();
+            bytes.try_reserve_exact(length).map_err(|error| {
+                Error::new(
+                    ErrorKind::Execution,
+                    format!("sparse snapshot encoding allocation failed: {error}"),
+                )
+            })?;
+            bytes.resize(length, 0);
+            for ((ordinal, value), output) in values
+                .iter()
+                .enumerate()
+                .filter(|(_, value)| !value.is_storage_default())
+                .zip(bytes.chunks_exact_mut(record_bytes))
+            {
+                let ordinal = u64::try_from(ordinal).map_err(|_| {
+                    Error::new(
+                        ErrorKind::Overflow,
+                        "sparse snapshot ordinal exceeds canonical capacity",
+                    )
+                })?;
+                ordinal.encode_element(&mut output[..8])?;
+                value.encode_element(&mut output[8..])?;
+            }
+            return EncodedObject::from_sparse_parts(
+                SourceRepresentation::of::<R>()?,
+                metadata.axes.iter().cloned(),
+                metadata.integer_bounds,
+                bytes,
+            );
+        }
         let length = values
             .len()
             .checked_mul(R::ELEMENT_BYTES)

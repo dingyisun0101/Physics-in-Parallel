@@ -3,7 +3,6 @@ use physics_in_parallel::advanced::DiagonalMatrix;
 use serde_json::{Value, json};
 use staged_math::{
     NewObject, WriteResultTo,
-    domain::Real,
     execution::ExecutionContext,
     initialization, input, real,
     tensor::{Axis, Matrix, Storage, Vector},

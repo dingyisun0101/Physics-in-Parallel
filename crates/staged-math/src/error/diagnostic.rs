@@ -17,6 +17,8 @@ pub enum ErrorKind {
     Aliasing,
     /// A requested implementation or backend capability is unavailable.
     Unsupported,
+    /// The requested algorithm needs an explicit working-storage choice.
+    Workspace,
     /// Numerical execution or resource admission failed.
     Execution,
 }

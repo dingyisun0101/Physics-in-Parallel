@@ -6,8 +6,8 @@ The user authorized this procedure after completing the API review:
 2. Perform three ergonomics rounds using actual downstream code.
 3. Perform three performance rounds in CPU mode and three in mixed mode.
 
-Current status: phase 1 is active. No ergonomics or performance round is counted
-as completed yet. The review-document checkpoint is commit `9237a46` on
+Current status: phase 1 is complete; phase 2 round 1 is active. No ergonomics
+or performance round is counted as completed yet. The review-document checkpoint is commit `9237a46` on
 `codex/scalar-preparation-test`; the user explicitly authorized pushing it.
 On December 3 the user additionally approved the ten implementation commits
 `6ee33b8` through `c0afb09`; those are pushed, with their remote branch verified.
@@ -44,8 +44,8 @@ build artifacts periodically while retaining source and measurement receipts.
 - [x] Shared deferred factor/basis identity and general LinearMap naming.
 - [x] Mathematical weighted sampling and clear native boundaries.
 - [x] Field forwarding and shared tensor identity.
-- [ ] Dense/sparse linear-algebra coverage and explicit workspace requirements.
-- [ ] Consolidated tutorial, independent feature layers and correctness gate.
+- [x] Dense/sparse linear-algebra coverage and explicit workspace requirements.
+- [x] Consolidated tutorial, independent feature layers and correctness gate.
 
 Cross-cutting constraints: no silent casts/storage changes, one fixed binding per
 ready owner, homogeneous native buffers, no numerical per-element dynamic
@@ -61,7 +61,7 @@ identical inspections as three rounds.
 
 | Round | Focus | Status |
 | --- | --- | --- |
-| 1 | Declaration, input loading and initialization | Pending |
+| 1 | Declaration, input loading and initialization | Active |
 | 2 | Core model/update code, views and reusable algorithms | Pending |
 | 3 | End-to-end composition, persistence, errors and tutorial examples | Pending |
 
@@ -85,6 +85,42 @@ a materially inefficient individual operation. Do not claim universal parity or
 mark this phase complete on compile-only checks or unmeasured cases.
 
 ## Phase 1 milestones
+
+- Phase 1 final gate covers all 69 external consumer suites plus the library:
+  **400 passing tests**. The complete consumer coverage proof is
+  `qualification/refactor-foundation/20261204T034251328929Z/combined-report.json`.
+  It retains the earlier failure: a stale sparse test still asserted the retired
+  Unsupported/dense-copy contract. The continuation checks explicit workspace,
+  unchanged solution values and source storage. No numerical fixture changed.
+  The public gate `qualification/refactor-final/20261204T034612232793Z/report.json`
+  passed all tutorial examples, scalar-only docs, strict all-feature CUDA-enabled
+  consumer/example compilation, public rustdoc and the generated API audit.
+  Stale domain imports in three benchmark examples and the CUDA-only test were
+  removed; the original strict-check failures are retained. Runtime sources
+  stayed unchanged through qualification. Frozen references remain immutable.
+
+  The GPU partition probe verified 38/128 multiprocessors and a 6 GiB memory
+  limit through a private NVIDIA MPS controller, with successful shutdown.
+  Its receipt is `qualification/gpu-resource-control/20261204T033646Z/report.json`.
+  This is resource-control evidence, not a GPU kernel or performance pass.
+  The optional faer proposal is still unapproved and has not been added; the
+  completed contract uses explicit, reported, admitted dense workspace with the
+  already approved provider and native sparse/compact triangular substitution.
+
+
+- Sparse/mixed linear algebra now retains canonical source storage and supports
+  explicit one-use dense workspace through the same solve/factor methods.
+  Preparation reports checked reservations; missing permission is a contextual
+  Workspace error before filling. Sparse destinations, basis validation and
+  canonical operator reload preserve their contracts. The dense provider keeps
+  full-pivot LU and column-pivot QR semantics; no new dependency was added.
+  Sparse triangular substitution remains native. A focused gate passed 65 tests
+  plus independent features, strict linting, boundaries and unchanged frozen
+  references: `qualification/refactor-foundation/20261204T033435582883Z/report.json`.
+  The first strict feature gate caught unused sparse-only helpers and is retained;
+  their cfg now matches their algorithm consumers. Final broad coverage and
+  public documentation checks are still running before phase completion.
+
 
 - `WeightedDistribution` now implements the accepted non-generic snapshot
   contract. Preparation proves an independent fixed summary capacity; weights

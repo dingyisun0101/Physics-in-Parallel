@@ -55,6 +55,14 @@ pub(crate) trait Primitive: Send + Sync + std::fmt::Debug {
     fn storage(&self) -> super::StorageRule {
         super::StorageRule::Fixed(super::Storage::Dense)
     }
+    /// Reports algorithm-owned arrays without filling values or reserving resources.
+    fn working_storage(
+        &self,
+        _: &ObjectMetadata,
+        _: &[ObjectMetadata],
+    ) -> Result<Option<crate::preparation::WorkingStorageRequirement>> {
+        Ok(None)
+    }
     /// Derives complete lifetime bounds when the operation can prove them.
     fn integer_bounds(
         &self,

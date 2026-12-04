@@ -114,6 +114,6 @@ pub(crate) use collection::{
 #[cfg(feature = "structures")]
 pub(crate) use collection::{convert_roots, derive_roots};
 pub(crate) use collector::{CapturedObject, ObjectRequirements};
-pub use plan::{BindingReport, ObjectBinding};
+pub use plan::{BindingReport, ObjectBinding, WorkingStorageRequirement};
 pub(crate) use plan::{PreparedObject, execution_error};
 pub(crate) type InferredPreparedObject = PreparedObject<crate::domain::Inferred>;
