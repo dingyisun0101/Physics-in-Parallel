@@ -8,8 +8,7 @@ use num_traits::PrimInt;
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NativeWeightedIndex<C: PrimInt = usize> {
     weights: Vec<C>,
-    tree: Vec<C>,
-    total: C,
+    tree: super::tree::FenwickTree<C>,
 }
 impl<C: PrimInt> NativeWeightedIndex<C> {
     /// Draws one native item ordinal from exact Integer mass and explicit indexed coordinates.
@@ -19,7 +18,7 @@ impl<C: PrimInt> NativeWeightedIndex<C> {
         random: &crate::algorithm::random::IndexedRng,
         coordinates: super::SamplingCoordinates,
     ) -> Result<usize> {
-        let order = super::order::random_order(random, coordinates, self.total)?;
+        let order = super::order::random_order(random, coordinates, self.total())?;
         self.select(order).ok_or_else(|| {
             Error::new(
                 ErrorKind::Execution,
@@ -37,7 +36,7 @@ impl<C: PrimInt> NativeWeightedIndex<C> {
     ) -> Result<usize> {
         self.check(excluded)?;
         let order =
-            super::order::random_order(random, coordinates, self.total - self.weights[excluded])?;
+            super::order::random_order(random, coordinates, self.total() - self.weights[excluded])?;
         self.select_excluding(order, excluded).ok_or_else(|| {
             Error::new(
                 ErrorKind::Execution,
@@ -59,26 +58,10 @@ impl<C: PrimInt> NativeWeightedIndex<C> {
                 "selection weights must be nonnegative integers",
             ));
         }
-        let total = weights
-            .iter()
-            .try_fold(C::zero(), |sum, &weight| sum.checked_add(&weight))
-            .ok_or_else(overflow)?;
-        let length = weights.len().checked_add(1).ok_or_else(overflow)?;
-        let mut tree = vec![C::zero(); length];
-        for (ordinal, &weight) in weights.iter().enumerate() {
-            let slot = ordinal + 1;
-            tree[slot] = tree[slot].checked_add(&weight).ok_or_else(overflow)?;
-            if let Some(parent) = slot
-                .checked_add(low_bit(slot))
-                .filter(|&parent| parent < tree.len())
-            {
-                tree[parent] = tree[parent].checked_add(&tree[slot]).ok_or_else(overflow)?;
-            }
-        }
+        let tree = super::tree::FenwickTree::new(weights.len(), |ordinal| Ok(weights[ordinal]))?;
         Ok(Self {
             weights: weights.to_vec(),
             tree,
-            total,
         })
     }
     /// Number of native item ordinals, including zero-weight entries.
@@ -91,7 +74,7 @@ impl<C: PrimInt> NativeWeightedIndex<C> {
     }
     /// Exact sum in the fixed weight representation.
     pub fn total(&self) -> C {
-        self.total
+        self.tree.total()
     }
     /// Borrows current weights in native item order.
     pub fn weights(&self) -> &[C] {
@@ -111,24 +94,7 @@ impl<C: PrimInt> NativeWeightedIndex<C> {
             ));
         }
         let previous = self.weights[ordinal];
-        if weight > previous {
-            let amount = weight - previous;
-            let total = self.total.checked_add(&amount).ok_or_else(overflow)?;
-            let mut slot = ordinal + 1;
-            while slot < self.tree.len() {
-                self.tree[slot] = self.tree[slot] + amount;
-                slot = next_slot(slot, self.tree.len());
-            }
-            self.total = total;
-        } else {
-            let amount = previous - weight;
-            let mut slot = ordinal + 1;
-            while slot < self.tree.len() {
-                self.tree[slot] = self.tree[slot] - amount;
-                slot = next_slot(slot, self.tree.len());
-            }
-            self.total = self.total - amount;
-        }
+        self.tree.replace(ordinal, previous, weight)?;
         self.weights[ordinal] = weight;
         Ok(())
     }
@@ -149,48 +115,20 @@ impl<C: PrimInt> NativeWeightedIndex<C> {
         let credit = self.weights[to].checked_add(&amount).ok_or_else(overflow)?;
         self.weights[from] = self.weights[from] - amount;
         self.weights[to] = credit;
-        let (mut debit, mut credit) = (from + 1, to + 1);
-        while debit != credit && (debit < self.tree.len() || credit < self.tree.len()) {
-            if debit < credit {
-                self.tree[debit] = self.tree[debit] - amount;
-                debit = next_slot(debit, self.tree.len());
-            } else {
-                self.tree[credit] = self.tree[credit] + amount;
-                credit = next_slot(credit, self.tree.len());
-            }
-        }
+        self.tree.transfer(from, to, amount);
         Ok(())
     }
     /// Selects a zero-based weighted order; invalid/negative orders and zero totals yield None.
     pub fn select(&self, order: C) -> Option<usize> {
-        if order < C::zero() || order >= self.total {
-            return None;
-        }
-        let mut ordinal = 0usize;
-        let mut accumulated = C::zero();
-        let mut step = 1usize << (usize::BITS - 1 - self.len().leading_zeros());
-        while step > 0 {
-            let candidate = ordinal.checked_add(step)?;
-            if candidate < self.tree.len() && accumulated + self.tree[candidate] <= order {
-                ordinal = candidate;
-                accumulated = accumulated + self.tree[candidate];
-            }
-            step >>= 1;
-        }
-        Some(ordinal)
+        self.tree.select(order)
     }
     /// Selects after excluding an item's full weight, without mutating or rebuilding the tree.
     pub fn select_excluding(&self, order: C, excluded: usize) -> Option<usize> {
         let weight = self.weight(excluded)?;
-        if order < C::zero() || order >= self.total - weight {
+        if order < C::zero() || order >= self.total() - weight {
             return None;
         }
-        let mut slot = excluded;
-        let mut prefix = C::zero();
-        while slot > 0 {
-            prefix = prefix + self.tree[slot];
-            slot -= low_bit(slot);
-        }
+        let prefix = self.tree.prefix(excluded);
         self.select(if order >= prefix {
             order + weight
         } else {
@@ -216,10 +154,4 @@ fn overflow() -> Error {
         ErrorKind::Overflow,
         "exact weight sum exceeds its fixed integer representation",
     )
-}
-fn low_bit(value: usize) -> usize {
-    value.isolate_lowest_one()
-}
-fn next_slot(value: usize, length: usize) -> usize {
-    value.checked_add(low_bit(value)).unwrap_or(length)
 }

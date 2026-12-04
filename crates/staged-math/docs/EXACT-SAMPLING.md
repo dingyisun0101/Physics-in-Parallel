@@ -1,11 +1,178 @@
-# Exact Integer sampling
+# Exact Integer weighted distributions
+
+`WeightedDistribution` describes a distribution over one ordered mathematical
+item set. It is non-generic. The supplied Vector describes exact nonnegative
+Integer weights; no numerical array or sampling cache is created during
+construction. Preparation fixes the input representation and independently
+proves the internal summary capacity. Initialization captures an independent
+weight snapshot and builds one cache per initialized graph. Later writes to the
+source vector leave that captured distribution unchanged. Independent launches
+never share mutable selection state.
+
+```rust
+# #[cfg(all(feature="algorithms",feature="cpu"))] {
+use staged_math::{NewObject, WriteResultTo,
+    algorithm::{random::{IndexedRng, ResolvedRng, RngMethod, domain},
+                sampling::{SamplingCoordinates, WeightedDistribution}},
+    execution::ExecutionContext, input, tensor::{Axis, Vector}};
+let categories = Axis::with_labels(["west", "east", "north"])?
+    .with_name("category")?;
+// This native input is the representation boundary; the Vector has no domain/dtype label.
+let category_counts = Vector::on_axis(categories)
+    .with_initializer(input::native_values(vec![2_u8, 1, 1]))?;
+let distribution = WeightedDistribution::from_weights(&category_counts)?;
+let indexed_random = IndexedRng::new(ResolvedRng::new(731, RngMethod::IndexedSplitMix64))?;
+let selection_coordinates = SamplingCoordinates {
+    iteration: 0, stream: domain("example.population.selection.v1"),
+    item: 0, component: 0,
+};
+let selected_category = (&distribution).write_result_to(NewObject)
+    .weighted_sampling(&indexed_random, selection_coordinates)?;
+let execution_context = ExecutionContext::cpu()?;
+let selected_category_state = selected_category.initialize(&execution_context)?;
+let category_index = selected_category_state.observe()?;
+let known_categories = ["west", "east", "north"].map(staged_math::domain::Index::from);
+assert!(known_categories.contains(&category_index));
+# }
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+`SampledIndex` is a structural mathematical result. `prepare` resolves its
+sampling dependency; `PreparedSampledIndex::initialize` creates an independent
+result, and `SampledIndexState::observe` returns `Index`, including a supplied
+string label or signed index. Its numerical ordinal carrier stays private.
+`item_axis` explains its possible values. A joint `ObjectCollection` can include
+several sampled results and the distribution itself: shared draws build one
+cache, and a `DistributionObservation` exposes independent `weights()` and
+`summary()`. Late vector initializers use the existing collection/model input
+contract. Ordinary unnamed axes use mathematical indices starting at one.
+Labels remain optional; use descriptive names when they help identify the model.
+
+A `WeightedDistributionState` retains a reusable ready cache. Call
+`weighted_sampling` with a different explicit coordinate request to draw again;
+identical requests replay. `weighted_sampling_excluding(..., item)` omits that
+item's entire mass for this request, without editing the distribution. It accepts
+mathematical item indices, never native storage ordinals. A draw returns the item
+with probability w_i / sum(w), using exact Integer mass throughout.
+
+## Explicit checked weight changes
+
+Ready replacements and transfers require a ready Scalar with the same fixed
+weight representation. A mismatch errors; it never silently casts the Scalar.
+The result destination selects independent, in-place, consuming or supplied
+ownership. In-place replacement and transfer perform logarithmic Fenwick work
+without allocating another weight vector. Independent results copy the cache;
+supplied destinations preserve their own labels, storage and lifetime bounds.
+A consuming failure returns the original owner in `OperationFailure`.
+
+```rust
+# #[cfg(all(feature="algorithms",feature="cpu"))] {
+use staged_math::{NewObject, ThisObject, WriteResultTo,
+    algorithm::sampling::WeightedDistribution, execution::ExecutionContext,
+    input, scalar::Scalar, tensor::{Axis, Vector}};
+let execution_context = ExecutionContext::cpu()?;
+let weights = Vector::on_axis(Axis::with_labels(["west", "east", "north"])?)
+    .with_initializer(input::native_values(vec![2_u8, 1, 1]))?;
+let distribution = WeightedDistribution::from_weights(&weights)?;
+let mut distribution_state = distribution.initialize(&execution_context)?;
+let unit_weight = Scalar::from_initializer(input::native_value(1_u8))?
+    .initialize(&execution_context)?;
+(&mut distribution_state).write_result_to(ThisObject)
+    .weight_transfer("west", "north", &unit_weight)?;
+let independent_distribution = (&distribution_state).write_result_to(NewObject)
+    .weight_replacement("east", &unit_weight)?;
+assert_eq!(distribution_state.observe()?.total_weight, 4);
+assert_eq!(independent_distribution.observe()?.total_weight, 4);
+# }
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+Replacement checks nonnegativity, the weight bounds, a positive new total and
+the total bounds before the first mutation. Transfers additionally check source
+balance and recipient capacity, and preserve total even at the summary type's
+maximum. Zero total, zero remaining mass, negative weights, unknown items,
+insufficient capacity and incompatible representations report errors. Failed
+numerical checks preserve the complete cache and weights. Retained graph
+snapshots remain immutable; explicit ready-owner changes do not alter other
+runs or an original source vector. Generic numerical assignments cannot edit a
+sampling cache.
+
+`weight_vector()` creates an independent Vector of current weights, preserving
+the source storage choice. `try_clone` copies a ready cache independently;
+`try_clone_as`, `try_clone_exact_as` and `try_into_representation` explicitly bind
+new Integer weight owners. Deferred `conversion` and `exact_conversion` use the
+same `write_result_to(NewObject)` grammar. No conversion rebinds the source.
+
+## Lifetime capacity and canonical persistence
+
+Weights retain their original homogeneous native array. Partial sums use one
+separately selected unsigned Integer width. For example, two `u8` weights of
+200 retain `u8` weights and require `u16` summaries. A proven lifetime bound
+0..=4 on each of three `u128` inputs permits `u8` summaries while leaving those
+inputs `u128`. There is no per-element numerical enum or dynamic callback in
+Fenwick traversals. The current cache has one dense weight slot per item and
+one summary slot per Fenwick node, including when the source Vector uses sparse
+storage. Its two array payloads require n * sizeof(weight) + (n + 1) * sizeof(summary)
+bytes, excluding the total scalar and object/lock metadata; compute admits this allocation before building it. Sparse source storage
+does not imply a cache proportional only to nonzero weights.
+
+By default, summary planning encloses the nonnegative part of each weight's
+lifetime range multiplied by the item count. `with_total_bounds` supplies an
+additional explicit total requirement, for example a conserved population. It
+can tighten the summary or resolve a full-width source whose unconstrained sum
+would exceed `u128`. Unprovable full-width capacity errors before filling;
+initial values alone are not a lifetime proof. Total bounds are enforced on all
+updates. `DistributionSummary` reports item count, fixed weight/summary names
+and exact total as wide host metadata; `total_bounds` borrows the ready proof.
+
+Canonical I/O stores authoritative current weights, their item indices, storage,
+weight lifetime requirements and an optional explicit total requirement. It
+never stores the Fenwick cache, an RNG or backend executable. Reading binds raw
+payloads to a deferred definition; initialization rebuilds the cache and checks
+its positive mass. Retained checkpoints preserve the captured distribution even
+if the original source vector has changed. Explicit conversions preserve a
+user-declared total requirement and otherwise replan summary capacity from the
+new weight binding.
+
+```rust
+# #[cfg(all(feature="algorithms",feature="cpu",feature="serde"))] {
+use std::io::Cursor;
+use staged_math::{algorithm::sampling::WeightedDistribution,
+    execution::ExecutionContext, input, serialization::{reader, writer}, tensor::{Axis, Vector}};
+let execution_context = ExecutionContext::cpu()?;
+let weights = Vector::on_axis(Axis::with_length(2)?)
+    .with_initializer(input::native_values(vec![2_u8, 1]))?;
+let distribution_state = WeightedDistribution::from_weights(&weights)?
+    .initialize(&execution_context)?;
+let mut canonical_bytes = Vec::new();
+distribution_state.prepare_serialization_to(writer(&mut canonical_bytes))?.execute()?;
+let restored_definition = WeightedDistribution::prepare_deserialization_from(
+    reader(Cursor::new(canonical_bytes)))?.with_exact_conversion_to::<u16>()?.execute()?;
+let restored_state = restored_definition.initialize(&execution_context)?;
+assert_eq!(restored_state.observe()?.weight_representation, "u16");
+assert_eq!(restored_state.observe()?.total_weight, 3);
+# }
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+`SampledIndexState::prepare_serialization_to` saves a realized selection and
+its mathematical item set through the same canonical protocol.
+`SampledIndex::prepare_deserialization_from` validates the saved selection
+against that item set before initialization. Its private ordinal is rebound
+minimally; the record carries no user-selectable numeric dtype or advancing RNG.
+
+The distribution read supports at most one `with_conversion_to` or
+`with_exact_conversion_to` request; no byte-order choice is exposed. Numerical
+filling and conversion remain deferred until initialization.
+
+## Native interoperability and range reduction
 
 `NativeWeightedIndex<C>` is the optional native interoperability owner for
 nonnegative Integer weights already represented in caller-owned code. It fixes
 C once, builds its Fenwick cache in linear time, and supports logarithmic
 selection, replacement and mass transfer. Every update checks before publication;
 transfers preserve total even at C's maximum. This native owner is distinct from
-the pending non-generic deferred `WeightedDistribution` facade.
+the non-generic mathematical `WeightedDistribution` facade.
 
 `weighted_sampling(&indexed_random, coordinates)` returns a native item ordinal.
 `weighted_sampling_excluding(&indexed_random, coordinates, excluded)` removes
@@ -55,19 +222,3 @@ input words are uniform. Pseudorandom-word quality and finite seed space remain
 properties of the explicitly selected generator; exact Integer arithmetic is
 not a claim of ideal randomness. The 64-bit method follows
 [Lemire, 2019, Fast Random Integer Generation in an Interval](https://doi.org/10.1145/3230636).
-
-Mathematical-object observations can now use their definition's index/role
-context. Their private observation adapter returns the corresponding
-mathematical result; it need not expose a numerical buffer. Scalar, Tensor,
-Vector, Matrix and Field keep static numerical adapters, including the existing
-single-update function pointer. No context closure, numerical per-element
-wrapper or new field is added to ordinary buffers. Unit proofs exercise
-categorical/signed index observations and retained updates. A public deferred
-sampling result is not exported yet.
-
-The deferred facade's ownership decision remains open: an independently owned
-weight snapshot with explicit updates, or an index synchronized with later
-writes to the original vector. These have different model semantics and cache
-invalidation obligations. The independent native and observation machinery
-above implements neither choice implicitly. The complete facade, canonical
-distribution persistence and performance qualification remain pending.

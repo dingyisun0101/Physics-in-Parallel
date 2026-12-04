@@ -921,6 +921,46 @@
       "fields_and_variants": [],
       "methods": {}
     },
+    "algorithm/sampling/struct.DistributionObservation.html": {
+      "chapter": "12. Categorical state and exact weighted selection",
+      "declaration": "pub struct DistributionObservation { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.initializers_for": [
+          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
+        ],
+        "method.summary": [
+          "impl DistributionObservation :: pub fn summary(&self) -> &DistributionSummary"
+        ],
+        "method.weights": [
+          "impl DistributionObservation :: pub fn weights(&self) -> &VectorObservation"
+        ]
+      }
+    },
+    "algorithm/sampling/struct.DistributionSummary.html": {
+      "chapter": "12. Categorical state and exact weighted selection",
+      "declaration": "pub struct DistributionSummary { pub items: usize, pub weight_representation: &'static str, pub summary_representation: &'static str, pub total_weight: u128, }",
+      "fields_and_variants": [
+        "structfield.items",
+        "structfield.summary_representation",
+        "structfield.total_weight",
+        "structfield.weight_representation"
+      ],
+      "methods": {
+        "method.clone": [
+          "impl Clone for DistributionSummary :: fn clone(&self) -> DistributionSummary"
+        ],
+        "method.eq": [
+          "impl PartialEq for DistributionSummary :: fn eq(&self, other: &DistributionSummary) -> bool"
+        ],
+        "method.fmt": [
+          "impl Debug for DistributionSummary :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.initializers_for": [
+          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
+        ]
+      }
+    },
     "algorithm/sampling/struct.NativeWeightedIndex.html": {
       "chapter": "12. Categorical state and exact weighted selection",
       "declaration": "pub struct NativeWeightedIndex<C: PrimInt = usize> { /* private fields */ }",
@@ -976,6 +1016,88 @@
         ]
       }
     },
+    "algorithm/sampling/struct.PreparedSampledIndex.html": {
+      "chapter": "12. Categorical state and exact weighted selection",
+      "declaration": "pub struct PreparedSampledIndex { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.binding_report": [
+          "impl PreparedSampledIndex :: pub fn binding_report(&self) -> &BindingReport"
+        ],
+        "method.initialize": [
+          "impl PreparedSampledIndex :: pub fn initialize(&self) -> Result<SampledIndexState>"
+        ],
+        "method.initializers_for": [
+          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
+        ]
+      }
+    },
+    "algorithm/sampling/struct.PreparedWeightedDistribution.html": {
+      "chapter": "12. Categorical state and exact weighted selection",
+      "declaration": "pub struct PreparedWeightedDistribution { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.binding_report": [
+          "impl PreparedWeightedDistribution :: pub fn binding_report(&self) -> &BindingReport"
+        ],
+        "method.initialize": [
+          "impl PreparedWeightedDistribution :: pub fn initialize(&self) -> Result<WeightedDistributionState>"
+        ],
+        "method.initializers_for": [
+          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
+        ]
+      }
+    },
+    "algorithm/sampling/struct.SampledIndex.html": {
+      "chapter": "12. Categorical state and exact weighted selection",
+      "declaration": "pub struct SampledIndex { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "associatedtype.Observation": [
+          "impl MathematicalObject for SampledIndex :: type Observation = Index"
+        ],
+        "method.clone": [
+          "impl Clone for SampledIndex :: fn clone(&self) -> SampledIndex"
+        ],
+        "method.fmt": [
+          "impl Debug for SampledIndex :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.initialize": [
+          "impl SampledIndex :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<SampledIndexState>"
+        ],
+        "method.initializers_for": [
+          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
+        ],
+        "method.item_axis": [
+          "impl SampledIndex :: pub fn item_axis(&self) -> &Axis"
+        ],
+        "method.prepare": [
+          "impl SampledIndex :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedSampledIndex>"
+        ],
+        "method.prepare_deserialization_from": [
+          "impl SampledIndex :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ]
+      }
+    },
+    "algorithm/sampling/struct.SampledIndexState.html": {
+      "chapter": "12. Categorical state and exact weighted selection",
+      "declaration": "pub struct SampledIndexState { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.initializers_for": [
+          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
+        ],
+        "method.item_axis": [
+          "impl SampledIndexState :: pub fn item_axis(&self) -> &Axis"
+        ],
+        "method.observe": [
+          "impl SampledIndexState :: pub fn observe(&self) -> Result<Index>"
+        ],
+        "method.prepare_serialization_to": [
+          "impl SampledIndexState :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
+        ]
+      }
+    },
     "algorithm/sampling/struct.SamplingCoordinates.html": {
       "chapter": "12. Categorical state and exact weighted selection",
       "declaration": "pub struct SamplingCoordinates { pub iteration: u64, pub stream: u64, pub item: u64, pub component: u64, }",
@@ -1006,6 +1128,95 @@
         ],
         "method.serialize": [
           "impl Serialize for SamplingCoordinates :: fn serialize<__S>(&self, __serializer: __S) -> Result<__S::Ok, __S::Error>where __S: Serializer,"
+        ]
+      }
+    },
+    "algorithm/sampling/struct.WeightedDistribution.html": {
+      "chapter": "12. Categorical state and exact weighted selection",
+      "declaration": "pub struct WeightedDistribution { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "associatedtype.Observation": [
+          "impl MathematicalObject for WeightedDistribution :: type Observation = DistributionObservation"
+        ],
+        "associatedtype.Writer": [
+          "impl<Destination> WriteResultTo<Destination> for WeightedDistribution :: type Writer = ResultWriter<WeightedDistribution, Destination>"
+        ],
+        "method.clone": [
+          "impl Clone for WeightedDistribution :: fn clone(&self) -> WeightedDistribution"
+        ],
+        "method.fmt": [
+          "impl Debug for WeightedDistribution :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.from_weights": [
+          "impl WeightedDistribution :: pub fn from_weights(weights: &Vector) -> Result<Self>"
+        ],
+        "method.initialize": [
+          "impl WeightedDistribution :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<WeightedDistributionState>"
+        ],
+        "method.initializers_for": [
+          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
+        ],
+        "method.item_axis": [
+          "impl WeightedDistribution :: pub fn item_axis(&self) -> &Axis"
+        ],
+        "method.prepare": [
+          "impl WeightedDistribution :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedWeightedDistribution>"
+        ],
+        "method.prepare_deserialization_from": [
+          "impl WeightedDistribution :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
+        "method.with_representation": [
+          "impl WeightedDistribution :: pub fn with_representation<R: Representation>(self) -> Result<Self>"
+        ],
+        "method.with_total_bounds": [
+          "impl WeightedDistribution :: pub fn with_total_bounds(self, bounds: IntegerBounds) -> Result<Self>"
+        ],
+        "method.write_result_to": [
+          "impl<Destination> WriteResultTo<Destination> for WeightedDistribution :: fn write_result_to(self, destination: Destination) -> Self::Writer"
+        ]
+      }
+    },
+    "algorithm/sampling/struct.WeightedDistributionState.html": {
+      "chapter": "12. Categorical state and exact weighted selection",
+      "declaration": "pub struct WeightedDistributionState { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "associatedtype.Writer": [
+          "impl<Destination> WriteResultTo<Destination> for WeightedDistributionState :: type Writer = ResultWriter<WeightedDistributionState, Destination>"
+        ],
+        "method.execution_context": [
+          "impl WeightedDistributionState :: pub fn execution_context(&self) -> &ExecutionContext"
+        ],
+        "method.initializers_for": [
+          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
+        ],
+        "method.item_axis": [
+          "impl WeightedDistributionState :: pub fn item_axis(&self) -> &Axis"
+        ],
+        "method.observe": [
+          "impl WeightedDistributionState :: pub fn observe(&self) -> Result<DistributionSummary>"
+        ],
+        "method.prepare_serialization_to": [
+          "impl WeightedDistributionState :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
+        ],
+        "method.total_bounds": [
+          "impl WeightedDistributionState :: pub fn total_bounds(&self) -> &IntegerBounds"
+        ],
+        "method.try_clone": [
+          "impl WeightedDistributionState :: pub fn try_clone(&self) -> Result<Self>"
+        ],
+        "method.try_clone_as": [
+          "impl WeightedDistributionState :: pub fn try_clone_as<R: IntegerArithmetic>(&self) -> Result<Self>"
+        ],
+        "method.try_clone_exact_as": [
+          "impl WeightedDistributionState :: pub fn try_clone_exact_as<R: IntegerArithmetic>(&self) -> Result<Self>"
+        ],
+        "method.try_into_representation": [
+          "impl WeightedDistributionState :: pub fn try_into_representation<R: IntegerArithmetic>( self, ) -> Result<Self, Box<OperationFailure<Self>>>"
+        ],
+        "method.write_result_to": [
+          "impl<Destination> WriteResultTo<Destination> for WeightedDistributionState :: fn write_result_to(self, destination: Destination) -> Self::Writer"
         ]
       }
     },
@@ -2654,9 +2865,11 @@
           " :: type Observation",
           "impl MathematicalObject for Field :: type Observation = TensorObservation",
           "impl MathematicalObject for Matrix :: type Observation = MatrixObservation",
+          "impl MathematicalObject for SampledIndex :: type Observation = Index",
           "impl MathematicalObject for Scalar :: type Observation = ScalarObservation",
           "impl MathematicalObject for Tensor :: type Observation = TensorObservation",
-          "impl MathematicalObject for Vector :: type Observation = VectorObservation"
+          "impl MathematicalObject for Vector :: type Observation = VectorObservation",
+          "impl MathematicalObject for WeightedDistribution :: type Observation = DistributionObservation"
         ]
       }
     },
@@ -4943,6 +5156,7 @@
           "impl PreparedDeserialization<'_, SpatialIndex> :: pub fn with_conversion_to<R: SpatialReal>(self) -> Result<Self>",
           "impl PreparedDeserialization<'_, Tensor> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
           "impl PreparedDeserialization<'_, Vector> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl PreparedDeserialization<'_, WeightedDistribution> :: pub fn with_conversion_to<R: IntegerArithmetic>(self) -> Result<Self>",
           "impl<A: FactorizationAlgorithm> PreparedDeserialization<'_, Factorization<A>> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>"
         ],
         "method.with_exact_conversion_to": [
@@ -4955,6 +5169,7 @@
           "impl PreparedDeserialization<'_, SpatialIndex> :: pub fn with_exact_conversion_to<R: SpatialReal>(self) -> Result<Self>",
           "impl PreparedDeserialization<'_, Tensor> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
           "impl PreparedDeserialization<'_, Vector> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>",
+          "impl PreparedDeserialization<'_, WeightedDistribution> :: pub fn with_exact_conversion_to<R: IntegerArithmetic>(self) -> Result<Self>",
           "impl<A: FactorizationAlgorithm> PreparedDeserialization<'_, Factorization<A>> :: pub fn with_exact_conversion_to<R: Representation>(self) -> Result<Self>"
         ]
       }
@@ -5535,7 +5750,8 @@
         ],
         "method.conversion": [
           "impl ResultWriter<&Scalar, NewObject> :: pub fn conversion<T: Representation>(self) -> Result<Scalar>",
-          "impl ResultWriter<&Tensor, NewObject> :: pub fn conversion<T: Representation>(self) -> Result<Tensor>"
+          "impl ResultWriter<&Tensor, NewObject> :: pub fn conversion<T: Representation>(self) -> Result<Tensor>",
+          "impl ResultWriter<&WeightedDistribution, NewObject> :: pub fn conversion<R: IntegerArithmetic>(self) -> Result<WeightedDistribution>"
         ],
         "method.coordinates_in_basis": [
           "impl ResultWriter<&Basis, &mut Vector> :: pub fn coordinates_in_basis(self, coordinates: &Vector) -> Result<VectorUpdate>",
@@ -5853,7 +6069,8 @@
         ],
         "method.exact_conversion": [
           "impl ResultWriter<&Scalar, NewObject> :: pub fn exact_conversion<T: Representation>(self) -> Result<Scalar>",
-          "impl ResultWriter<&Tensor, NewObject> :: pub fn exact_conversion<T: Representation>(self) -> Result<Tensor>"
+          "impl ResultWriter<&Tensor, NewObject> :: pub fn exact_conversion<T: Representation>(self) -> Result<Tensor>",
+          "impl ResultWriter<&WeightedDistribution, NewObject> :: pub fn exact_conversion<R: IntegerArithmetic>( self, ) -> Result<WeightedDistribution>"
         ],
         "method.exterior_product": [
           "impl ResultWriter<&Vector, &mut Matrix> :: pub fn exterior_product(self, right: &Vector) -> Result<MatrixUpdate>",
@@ -7174,6 +7391,22 @@
           "impl ResultWriter<Matrix, NewObject> :: pub fn upper_triangular_solve<R: LinearSystemRightHandSide>( self, right: &R, ) -> Result<R, Box<OperationFailure<Matrix>>>",
           "impl ResultWriter<MatrixState, NewObject> :: pub fn upper_triangular_solve<R: InitializedLinearSystemRightHandSide>( self, right: &R, ) -> Result<R, Box<OperationFailure<MatrixState>>>"
         ],
+        "method.weight_replacement": [
+          "impl ResultWriter<&WeightedDistributionState, &mut WeightedDistributionState> :: pub fn weight_replacement( self, item: impl Into<Index>, weight: &ScalarState, ) -> Result<()>",
+          "impl ResultWriter<&WeightedDistributionState, NewObject> :: pub fn weight_replacement( self, item: impl Into<Index>, weight: &ScalarState, ) -> Result<WeightedDistributionState>",
+          "impl ResultWriter<&mut WeightedDistributionState, ThisObject> :: pub fn weight_replacement( self, item: impl Into<Index>, weight: &ScalarState, ) -> Result<()>",
+          "impl ResultWriter<WeightedDistributionState, NewObject> :: pub fn weight_replacement( self, item: impl Into<Index>, weight: &ScalarState, ) -> Result<WeightedDistributionState, Box<OperationFailure<WeightedDistributionState>>>"
+        ],
+        "method.weight_transfer": [
+          "impl ResultWriter<&WeightedDistributionState, &mut WeightedDistributionState> :: pub fn weight_transfer( self, from: impl Into<Index>, to: impl Into<Index>, amount: &ScalarState, ) -> Result<()>",
+          "impl ResultWriter<&WeightedDistributionState, NewObject> :: pub fn weight_transfer( self, from: impl Into<Index>, to: impl Into<Index>, amount: &ScalarState, ) -> Result<WeightedDistributionState>",
+          "impl ResultWriter<&mut WeightedDistributionState, ThisObject> :: pub fn weight_transfer( self, from: impl Into<Index>, to: impl Into<Index>, amount: &ScalarState, ) -> Result<()>",
+          "impl ResultWriter<WeightedDistributionState, NewObject> :: pub fn weight_transfer( self, from: impl Into<Index>, to: impl Into<Index>, amount: &ScalarState, ) -> Result<WeightedDistributionState, Box<OperationFailure<WeightedDistributionState>>>"
+        ],
+        "method.weight_vector": [
+          "impl ResultWriter<&WeightedDistribution, NewObject> :: pub fn weight_vector(self) -> Result<Vector>",
+          "impl ResultWriter<&WeightedDistributionState, NewObject> :: pub fn weight_vector(self) -> Result<VectorState>"
+        ],
         "method.weighted_neighborhood_summation": [
           "impl ResultWriter<&NeighborGraph, &mut Tensor> :: pub fn weighted_neighborhood_summation( self, source: &Tensor, ) -> Result<TensorUpdate>",
           "impl ResultWriter<&NeighborGraph, NewObject> :: pub fn weighted_neighborhood_summation(self, values: &Tensor) -> Result<Tensor>",
@@ -7181,6 +7414,18 @@
           "impl ResultWriter<&NeighborGraphState, NewObject> :: pub fn weighted_neighborhood_summation( self, values: &TensorState, ) -> Result<TensorState>",
           "impl ResultWriter<NeighborGraph, NewObject> :: pub fn weighted_neighborhood_summation( self, values: &Tensor, ) -> Result<Tensor, Box<OperationFailure<NeighborGraph>>>",
           "impl ResultWriter<NeighborGraphState, NewObject> :: pub fn weighted_neighborhood_summation( self, values: &TensorState, ) -> Result<TensorState, Box<OperationFailure<NeighborGraphState>>>"
+        ],
+        "method.weighted_sampling": [
+          "impl ResultWriter<&WeightedDistribution, NewObject> :: pub fn weighted_sampling( self, random: &IndexedRng, coordinates: SamplingCoordinates, ) -> Result<SampledIndex>",
+          "impl ResultWriter<&WeightedDistributionState, NewObject> :: pub fn weighted_sampling( self, random: &IndexedRng, coordinates: SamplingCoordinates, ) -> Result<Index>",
+          "impl ResultWriter<WeightedDistribution, NewObject> :: pub fn weighted_sampling( self, random: &IndexedRng, coordinates: SamplingCoordinates, ) -> Result<SampledIndex, Box<OperationFailure<WeightedDistribution>>>",
+          "impl ResultWriter<WeightedDistributionState, NewObject> :: pub fn weighted_sampling( self, random: &IndexedRng, coordinates: SamplingCoordinates, ) -> Result<Index, Box<OperationFailure<WeightedDistributionState>>>"
+        ],
+        "method.weighted_sampling_excluding": [
+          "impl ResultWriter<&WeightedDistribution, NewObject> :: pub fn weighted_sampling_excluding( self, random: &IndexedRng, coordinates: SamplingCoordinates, excluded: impl Into<Index>, ) -> Result<SampledIndex>",
+          "impl ResultWriter<&WeightedDistributionState, NewObject> :: pub fn weighted_sampling_excluding( self, random: &IndexedRng, coordinates: SamplingCoordinates, excluded: impl Into<Index>, ) -> Result<Index>",
+          "impl ResultWriter<WeightedDistribution, NewObject> :: pub fn weighted_sampling_excluding( self, random: &IndexedRng, coordinates: SamplingCoordinates, excluded: impl Into<Index>, ) -> Result<SampledIndex, Box<OperationFailure<WeightedDistribution>>>",
+          "impl ResultWriter<WeightedDistributionState, NewObject> :: pub fn weighted_sampling_excluding( self, random: &IndexedRng, coordinates: SamplingCoordinates, excluded: impl Into<Index>, ) -> Result<Index, Box<OperationFailure<WeightedDistributionState>>>"
         ]
       }
     },
@@ -8698,6 +8943,8 @@
           "impl<Destination> WriteResultTo<Destination> for TensorState :: type Writer = ResultWriter<TensorState, Destination>",
           "impl<Destination> WriteResultTo<Destination> for Vector :: type Writer = ResultWriter<Vector, Destination>",
           "impl<Destination> WriteResultTo<Destination> for VectorState :: type Writer = ResultWriter<VectorState, Destination>",
+          "impl<Destination> WriteResultTo<Destination> for WeightedDistribution :: type Writer = ResultWriter<WeightedDistribution, Destination>",
+          "impl<Destination> WriteResultTo<Destination> for WeightedDistributionState :: type Writer = ResultWriter<WeightedDistributionState, Destination>",
           "impl<R: Representation, P: NonFinitePolicy, Destination> WriteResultTo<Destination> for ScalarValue<R, P> :: type Writer = ResultWriter<ScalarValue<R, P>, Destination>"
         ],
         "method.write_result_to": [

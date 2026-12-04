@@ -1,0 +1,6 @@
+{
+  "path": "crates/staged-math/docs/EXACT-SAMPLING.md",
+  "before_sha256": "80c71bb6b7c2d7a24ed4253edc9801bf94127071f4cf93d807f85479de2e5854",
+  "after_sha256": "71d6ffd1d9f89276fbadae0460a650a742c77e045d164ee1459f354ae59ae394",
+  "change": "remove only trailing blank lines; all nontrailing bytes unchanged"
+}

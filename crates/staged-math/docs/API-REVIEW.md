@@ -1728,6 +1728,14 @@ performed during this review.
 User response: "OK". Accept the proposed deferred weighted-distribution facade
 and explicit mathematical/native boundary; no further changes requested.
 
+The subsequent ownership decision is accepted: each initialized distribution owns
+an independent snapshot of its supplied weights. Later writes to the source
+vector do not synchronize the cache. Ready distributions support explicit checked
+replacement/transfer using the result-destination grammar; independent runs do
+not share mutable state. Initialization, observations and canonical records
+preserve this distinction. The source review above remains the record of the
+original proposal, rather than a statement that the facade is still unimplemented.
+
 ### 8e. Coordinate maps and bases (accepted direction; LinearMap naming)
 
 Map orientation is explicit without native type labels or compulsory axis names.

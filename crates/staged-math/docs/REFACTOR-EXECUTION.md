@@ -14,6 +14,8 @@ On December 3 the user additionally approved the ten implementation commits
 The user subsequently approved all repository commits and pushes within the
 authorized work. Commit `42598bd` is now pushed and synchronized; routine scoped
 checkpoints on the existing test branch do not require repeated push approval.
+The native-sampling/observation checkpoint `9ba00ac` is also pushed. The user
+accepted independent snapshot ownership for weighted distributions.
 
 ## Limits and evidence
 
@@ -40,7 +42,7 @@ build artifacts periodically while retaining source and measurement receipts.
 - [x] Direct update/program lifecycle with automatic dependency capture.
 - [x] Canonical persistence without public byte-order choices for current deferred object roles.
 - [x] Shared deferred factor/basis identity and general LinearMap naming.
-- [ ] Mathematical weighted sampling and clear native boundaries.
+- [x] Mathematical weighted sampling and clear native boundaries.
 - [x] Field forwarding and shared tensor identity.
 - [ ] Dense/sparse linear-algebra coverage and explicit workspace requirements.
 - [ ] Consolidated tutorial, independent feature layers and correctness gate.
@@ -84,6 +86,53 @@ mark this phase complete on compile-only checks or unmeasured cases.
 
 ## Phase 1 milestones
 
+- `WeightedDistribution` now implements the accepted non-generic snapshot
+  contract. Preparation proves an independent fixed summary capacity; weights
+  retain their own native representation. Deferred draws share one immutable
+  cache per run and return `SampledIndex`, including categorical/signed labels.
+  Its private ordinal uses the smallest adequate unsigned representation.
+  Ready owners support checked replacement, transfer, exclusion, independent
+  copies/casts, consuming failure recovery and supplied destinations without
+  silent casts. A source-vector write does not update a captured distribution.
+  One typed Fenwick implementation serves both the facade and native helper;
+  ordinary numerical buffers gain no new field or per-element dynamic wrapper.
+
+  Canonical distribution records save authoritative current weights and lifetime
+  requirements, then rebuild the cache. Realized selections have their own
+  canonical role preserving the mathematical item set and validating the saved
+  selection before initialization. No backend cache, RNG state or user-visible
+  ordinal dtype is serialized. Retained checkpoints preserve captured weights
+  after the source vector changes. The tutorial documents the full facade,
+  destination/cast grammar, optional labels, CPU placement and dense internal
+  cache cost even for sparse source vectors.
+
+  The [final CPU gate](qualification/refactor-foundation/20261204T020926355461Z/report.json)
+  passed 121 tests across 28 serial commands, including twelve new facade
+  regressions, all Integer widths, wide totals, exact native draw comparisons,
+  canonical I/O, source-write/checkpoint isolation and complete failure
+  preservation. Strict consumer linting, independent feature layers, boundaries
+  and unchanged frozen references passed. The preceding
+  [core checkpoint](qualification/refactor-foundation/20261204T015517817096Z/report.json)
+  passed 120 tests before the final structural-selection persistence adapter.
+  Its [follow-up](qualification/handle-follow-up/20261204T015838568200Z/report.json)
+  passed 177 documentation executions, five scalar-only model cases and the
+  existing Workflow case in both precisions, plus strict linting and CUDA
+  compilation. The [final documentation gate](qualification/weighted-distribution/20261204T021245254614Z/combined-report.json)
+  passed 86 mathematical documentation cases, CUDA compilation, algorithms plus
+  Serde without CPU dependencies, structures plus Serde without CPU dependencies,
+  strict all-feature rustdoc and the API inventory (218 exports, 4,525 own
+  signatures). The original final diff check caught a trailing blank line;
+  its passing whitespace-only continuation and original failure are both retained.
+  Qualified runtime/tutorial hashes remained unchanged. Completed resource
+  records verify the 30% CPU/RAM ceiling. Cleanup removed four additional debug
+  test executables (1.40 GiB), preserving source, baselines, libraries and release
+  artifacts. No GPU kernel, ergonomics round or performance round ran.
+
+  Dense/sparse linear algebra and final readiness remain pending. The optional
+  [faer backend proposal](../../../docs/STAGED-MATH-SPARSE-BACKEND.md) awaits a
+  separate major-dependency approval; no faer dependency, lockfile update or
+  provider implementation has been added. Phase 1 remains active.
+
 - Exact native weighted draws now share one bounded-Integer generator with
   indexed random selection. All twelve native Integer widths are covered;
   totals through `u128::MAX` avoid floating normalization and pointer-width
@@ -114,10 +163,10 @@ mark this phase complete on compile-only checks or unmeasured cases.
   removed two completed debug test executables (0.50 GiB), preserving sources,
   frozen references, dependency libraries and release artifacts.
 
-  The deferred distribution's weight ownership decision remains open; neither
-  independent snapshots nor synchronization with later source writes is selected
-  implicitly. Its facade and persistence, dense/sparse working-storage coverage
-  and final readiness consolidation remain pending. No GPU kernel, ergonomics
+  At that checkpoint, distribution ownership was still open. The snapshot
+  decision and facade/persistence implementation are recorded above. Dense/sparse
+  working-storage coverage and final readiness consolidation remain pending.
+  No GPU kernel, ergonomics
   round or performance round ran, and phase 1 remains active.
 
 - NeighborGraph and SpatialIndex now have the shared canonical deferred I/O

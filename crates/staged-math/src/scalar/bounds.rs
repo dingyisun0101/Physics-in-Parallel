@@ -69,6 +69,14 @@ fn endpoint<R: IntegerArithmetic>(value: R) -> Endpoint {
 }
 
 impl IntegerBounds {
+    /// Exact nonnegative endpoint for count-summary capacity planning; no values are materialized.
+    #[cfg(feature = "algorithms")]
+    pub(crate) fn nonnegative_maximum(&self) -> Option<u128> {
+        match self.maximum {
+            Endpoint::Nonnegative(value) => Some(value),
+            Endpoint::Negative(_) => None,
+        }
+    }
     /// Defines exact inclusive lifetime bounds; a reversed interval is an error.
     pub fn inclusive<R: IntegerArithmetic>(range: RangeInclusive<R>) -> Result<Self> {
         let bounds = Self {

@@ -867,6 +867,35 @@ immediately; `new` is the usize interoperability convenience. Explicit
 and category domain, not only today's nonzero counts. Failure returns the owner.
 `LabelError` distinguishes category, site, overflow, underflow and mismatch.
 
+`WeightedDistribution::from_weights(&counts)` describes exact Integer-weighted
+sampling over a Vector's mathematical indices. A borrowed
+`write_result_to(NewObject).weighted_sampling(&random, coordinates)` defines a
+`SampledIndex`; initialize it once and `observe()` returns a mathematical `Index`,
+including supplied labels. Several draws in one ObjectCollection share one
+initialized cache. The distribution's own collection observation exposes exact
+`weights()` and `summary()`.
+
+A distribution captures a snapshot at initialization. Later source-vector writes
+do not change it. Initialize `WeightedDistributionState` for repeated ready draws
+or explicit `weight_replacement` and `weight_transfer` operations. Choose
+`ThisObject`, `NewObject`, a supplied mutable owner, or consuming ownership;
+replacement/transfer scalars must have the fixed weight representation. Checked
+failures preserve weights and cache. Excluding an item only affects that request.
+`weight_vector` and `try_clone` produce independent owners; explicit conversion
+methods create new fixed Integer bindings. `with_total_bounds` declares an
+additional lifetime requirement without rebinding the weight vector. Internal
+summaries independently choose the smallest adequate unsigned width from proven
+bounds; an unprovable full-width sum errors before initialization.
+
+Canonical `prepare_serialization_to` / `prepare_deserialization_from` preserve
+current weights, indices, storage and lifetime requirements, then rebuild the
+cache on initialization. SampledIndex/State also expose these canonical methods
+for a realized selection and its mathematical item set. Optional distribution
+explicit/exact read conversions remain once-only.
+The [weighted-distribution lesson](EXACT-SAMPLING.md) covers all facade roles,
+destinations, total proofs, canonical I/O and the native interoperability boundary.
+Native caches remain useful when integrating existing typed simulation kernels.
+
 `NativeWeightedIndex<C>` is an exact Fenwick order-statistic index. The type is
 selected once from native nonnegative counts; it never converts through Real.
 `select(order)` addresses zero-based cumulative mass, not an item label.
@@ -884,9 +913,10 @@ native Integer widths are supported, including exact mass totals through
 `u128::MAX`; 64-bit bounds preserve the existing `uniform_index` mapping.
 The caller can also supply a mass order explicitly, commonly from
 `IndexedRng::uniform_index`. This structure owns no stream, model or worker pool.
-See [exact Integer sampling](EXACT-SAMPLING.md) for a complete native example and
-the range-reduction contract. The non-generic deferred distribution facade is
-still pending its snapshot-versus-live ownership decision.
+See [exact Integer sampling](EXACT-SAMPLING.md) for complete facade/native examples
+and the range-reduction contract. Sampling currently executes on the CPU; mixed
+mode uses CPU placement for this family. No GPU sampling kernel or new performance
+qualification is implied.
 
 ## 13. Topologies, fields and neighborhood structures
 
