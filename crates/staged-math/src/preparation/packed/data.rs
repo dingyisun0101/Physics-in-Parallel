@@ -19,7 +19,7 @@ pub(in crate::preparation) struct PackedData<R> {
 }
 impl<R: Representation> PackedData<R> {
     /// Read-guard access to owner-local facts; writes invalidate them at commit.
-    #[cfg(feature = "cpu")]
+    #[cfg(all(feature = "cpu", feature = "algorithms"))]
     pub(in crate::preparation) fn numerical_facts(
         &self,
     ) -> &crate::preparation::native_data::NumericalFacts {

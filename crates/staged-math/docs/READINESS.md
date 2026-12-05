@@ -1,7 +1,11 @@
 # Mathematical crate readiness
 
+CUDA expansion is currently in progress; see [the expansion record](CUDA-EXPANSION.md).
+The completed campaign below qualifies commit `fcb0a638164fee07c1c5dcac34ef19bbd4c291ce`
+and its archived runtime. Its receipts do not qualify the subsequent working-tree changes.
+
 The approved three-phase campaign is complete on `codex/scalar-preparation-test`.
-The [final aggregate](qualification/readiness/20261205T010053073326Z/report.json) verifies the current runtime against archived
+The [historical final aggregate](qualification/readiness/20261205T010053073326Z/report.json) verifies that campaign's runtime against archived
 sources, completed resource receipts, raw samples and unchanged frozen references.
 
 | Gate | Result | Evidence |

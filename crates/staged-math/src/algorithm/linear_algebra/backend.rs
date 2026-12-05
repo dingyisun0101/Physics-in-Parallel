@@ -30,3 +30,6 @@ pub(crate) use native::{
     FactorMetadata, FactorValue, Method, Piece, SolvePrimitive, component, factorize, solve,
 };
 use native::{Field, empty_component, finite, matrix, publish, scaled_norm};
+
+#[cfg(feature = "cuda")]
+mod cuda;

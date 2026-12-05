@@ -13,6 +13,15 @@ pub(super) struct Transpose {
     pub(super) conjugate: bool,
 }
 impl Primitive for Transpose {
+    #[cfg(feature = "cuda")]
+    fn cuda_lower(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<Option<crate::preparation::PreparedCudaPrimitive>> {
+        crate::preparation::cuda_transpose(output, inputs, self.conjugate)
+    }
+
     fn name(&self) -> &'static str {
         if self.conjugate {
             "Hermitian transpose"

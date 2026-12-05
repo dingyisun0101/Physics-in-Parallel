@@ -52,3 +52,11 @@ impl UnaryArithmetic {
         }
     }
 }
+
+/// Pure pointwise meanings eligible for a statically checked exclusive chain.
+#[cfg(all(feature = "cuda", feature = "tensor"))]
+#[derive(Clone, Copy)]
+pub(crate) enum ElementwiseMeaning {
+    Unary(UnaryArithmetic),
+    ScalarBinary(BinaryArithmetic),
+}

@@ -161,6 +161,7 @@ pub(crate) fn prepare_retained(
         .map(|(slot, node)| (*node, slot))
         .collect();
     let plan = GeneralPlan::compile(&graph)?;
+    graph.report.operations = super::placement::operations(&graph, context)?;
     let initial = plan.select(retained.clone(), &[]);
     let owner_slots: Arc<[usize]> = retained
         .iter()
@@ -232,7 +233,7 @@ pub(crate) fn prepare_retained(
     graph.report.placements = graph
         .components
         .iter()
-        .map(|_| context.placement_for(staged_compute::ExecutionProfile::Cpu))
+        .map(|_| context.placement_for(staged_compute::ExecutionProfile::Control))
         .collect();
     let bindings = Arc::new(CollectionBindings {
         report: graph.report,

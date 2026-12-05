@@ -6,190 +6,29 @@ use crate::preparation::{
     element::Element,
     graph::BoundComponent,
     instruction::Instruction,
-    layout::Layout,
-    runtime::{self, ComponentLoader, Payload, ResidentStorage},
-    value::{NativeSnapshot, ObjectMetadata, ResidentValue},
+    runtime::{self, ComponentLoader, ResidentStorage},
+    value::{ObjectMetadata, ResidentValue},
 };
 use crate::{Error, ErrorKind, Result};
 use cubecl::prelude::{BufferArg, CubeCount, CubeDim, CubeElement, CubePrimitive, Float};
 use staged_compute::{
-    Buffer, BufferAccess, ExecutionContext, ExecutionProfile, ExecutionTarget,
-    ImplementationEstimate, Input, KernelContext, Phase, PlacementReport, ScalarFormat,
+    BufferAccess, ExecutionContext, ExecutionProfile, ExecutionTarget, ImplementationEstimate,
+    Input, KernelContext, Phase, PlacementReport, ScalarFormat,
 };
 use std::{marker::PhantomData, sync::Arc, time::Duration};
 
-/// Registered native real formats; byte decoding never assumes Vec<u8> alignment.
+/// Real arithmetic formats share the closed byte-exact device payload owner.
 pub(super) trait Real:
-    Element + Float + CubeElement + CubePrimitive<WithScalar<bool> = bool>
+    Element
+    + super::device::DeviceElement
+    + Float
+    + CubeElement
+    + CubePrimitive<WithScalar<bool> = bool>
 {
-    /// Decodes one native value without an alignment assumption.
-    fn decode(bytes: &[u8]) -> Self;
-    /// Encodes one native value without a cast or an alignment assumption.
-    fn encode(self, bytes: &mut [u8]);
 }
-impl Real for f32 {
-    fn encode(self, bytes: &mut [u8]) {
-        bytes.copy_from_slice(&self.to_ne_bytes());
-    }
-    fn decode(bytes: &[u8]) -> Self {
-        Self::from_ne_bytes(bytes.try_into().unwrap())
-    }
-}
-impl Real for f64 {
-    fn encode(self, bytes: &mut [u8]) {
-        bytes.copy_from_slice(&self.to_ne_bytes());
-    }
-    fn decode(bytes: &[u8]) -> Self {
-        Self::from_ne_bytes(bytes.try_into().unwrap())
-    }
-}
-
-/// Buffer aliases keep one charged allocation and a prepared logical mapping.
-struct GpuValue<R: Real> {
-    /// Coherent storage and its admitted allocation lifetime.
-    owner: Buffer,
-    /// Logical addressing over the shared allocation.
-    layout: Arc<Layout>,
-    /// Statically selected precision, with no per-entry type tag.
-    representation: PhantomData<R>,
-}
-impl<R: Real> Payload for GpuValue<R> {
-    fn alias(&self) -> Box<dyn Payload> {
-        Box::new(Self {
-            owner: self.owner.clone(),
-            layout: Arc::clone(&self.layout),
-            representation: PhantomData,
-        })
-    }
-    fn len(&self) -> usize {
-        self.layout.len()
-    }
-    #[cfg(feature = "tensor")]
-    fn selected(
-        &self,
-        axes: &[crate::domain::Axis],
-        selection: &crate::domain::ResolvedSelection,
-    ) -> Box<dyn Payload> {
-        Box::new(Self {
-            owner: self.owner.clone(),
-            layout: Arc::new(self.layout.selected(axes, selection)),
-            representation: PhantomData,
-        })
-    }
-    #[cfg(feature = "tensor")]
-    fn permuted(&self, order: &[usize]) -> Box<dyn Payload> {
-        Box::new(Self {
-            owner: self.owner.clone(),
-            layout: Arc::new(self.layout.permuted(order)),
-            representation: PhantomData,
-        })
-    }
-    fn write(
-        &self,
-        context: &KernelContext<'_>,
-        values: &NativeSnapshot,
-    ) -> staged_compute::Result<()> {
-        self.write_layout(context, &self.layout, values)
-    }
-    #[cfg(feature = "tensor")]
-    fn write_selection(
-        &self,
-        context: &KernelContext<'_>,
-        axes: &[crate::domain::Axis],
-        selection: &crate::domain::ResolvedSelection,
-        values: &NativeSnapshot,
-    ) -> staged_compute::Result<()> {
-        self.write_layout(context, &self.layout.selected(axes, selection), values)
-    }
-    fn buffers(&self) -> Vec<Buffer> {
-        vec![self.owner.clone()]
-    }
-    fn snapshot(&self, context: &KernelContext<'_>) -> staged_compute::Result<NativeSnapshot> {
-        self.snapshot_layout(context, &self.layout)
-    }
-    #[cfg(feature = "tensor")]
-    fn snapshot_selection(
-        &self,
-        context: &KernelContext<'_>,
-        axes: &[crate::domain::Axis],
-        selection: &crate::domain::ResolvedSelection,
-    ) -> staged_compute::Result<NativeSnapshot> {
-        self.snapshot_layout(context, &self.layout.selected(axes, selection))
-    }
-}
-impl<R: Real> GpuValue<R> {
-    /// Publishes one coherent overwrite only after the complete edit is valid.
-    fn write_layout(
-        &self,
-        context: &KernelContext<'_>,
-        layout: &Layout,
-        values: &NativeSnapshot,
-    ) -> staged_compute::Result<()> {
-        let source = values
-            .native_values::<R>()
-            .map_err(|error| staged_compute::Error::caused_by(Phase::Execution, error))?;
-        if source.len() != layout.len() {
-            return Err(staged_compute::Error::new(
-                Phase::Execution,
-                "write cardinality differs from destination",
-            ));
-        }
-        if layout.len() == 0 {
-            return Ok(());
-        }
-        let width = size_of::<R>();
-        let start = (0..layout.len()).map(|i| layout.position(i)).min().unwrap();
-        let end = (0..layout.len()).map(|i| layout.position(i)).max().unwrap() + 1;
-        context.edit_range(&self.owner, start * width..end * width, |bytes| {
-            for (entry, value) in source.iter().enumerate() {
-                let offset = (layout.position(entry) - start) * width;
-                value.encode(&mut bytes[offset..offset + width]);
-            }
-            Ok(())
-        })
-    }
-    /// Reads the selected enclosing byte span and gathers independent values.
-    fn snapshot_layout(
-        &self,
-        context: &KernelContext<'_>,
-        layout: &Layout,
-    ) -> staged_compute::Result<NativeSnapshot> {
-        let mut values = Vec::new();
-        values
-            .try_reserve_exact(layout.len())
-            .map_err(|error| staged_compute::Error::caused_by(Phase::Observation, error))?;
-        if let Some(range) = layout.contiguous_range() {
-            let width = size_of::<R>();
-            let bytes = context.read_range(&self.owner, range.start * width..range.end * width)?;
-            values.extend(bytes.chunks_exact(width).map(R::decode));
-        } else if layout.len() != 0 {
-            let start = (0..layout.len())
-                .map(|entry| layout.position(entry))
-                .min()
-                .unwrap();
-            let end = (0..layout.len())
-                .map(|entry| layout.position(entry))
-                .max()
-                .unwrap()
-                + 1;
-            let width = size_of::<R>();
-            let bytes = context.read_range(&self.owner, start * width..end * width)?;
-            for entry in 0..layout.len() {
-                let offset = (layout.position(entry) - start) * width;
-                values.push(R::decode(&bytes[offset..offset + width]));
-            }
-        }
-        Ok(NativeSnapshot::new(values))
-    }
-    /// Checked contiguous byte region for a compiled operand.
-    fn range(&self) -> std::ops::Range<usize> {
-        let range = self
-            .layout
-            .contiguous_range()
-            .expect("CUDA arithmetic layout was qualified");
-        range.start * size_of::<R>()..range.end * size_of::<R>()
-    }
-}
+impl Real for f32 {}
+impl Real for f64 {}
+use super::device::DeviceValue as GpuValue;
 
 /// Declared initial cost model, not measured universal hardware throughput.
 /// Includes cold compilation, both host crossings, launch/completion per node,

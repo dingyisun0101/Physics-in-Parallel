@@ -1,0 +1,317 @@
+{
+  "scope": "Preflight only, not final source-qualified campaign",
+  "commands": [
+    {
+      "name": "boundaries",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/check_boundaries.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.80145858200558
+    },
+    {
+      "name": "cuda-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--all-features",
+        "--tests",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 3.4314429850055603
+    },
+    {
+      "name": "independent-scalar",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 0.0808100580034079
+    },
+    {
+      "name": "independent-deferred",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "deferred",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 0.8522944180003833
+    },
+    {
+      "name": "independent-tensor",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "tensor",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.469988591998117
+    },
+    {
+      "name": "independent-algorithms",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "algorithms",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.7879193350017886
+    },
+    {
+      "name": "independent-sparse",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "sparse",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.5590811039946857
+    },
+    {
+      "name": "independent-structures",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "structures",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.581711445003748
+    },
+    {
+      "name": "independent-formulations",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "formulations",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.6089822740032105
+    },
+    {
+      "name": "independent-transforms",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "transforms",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.904078464001941
+    },
+    {
+      "name": "independent-random-streams",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "random-streams",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.8552337299988721
+    },
+    {
+      "name": "independent-serde",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "serde",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 0.9746102599965525
+    },
+    {
+      "name": "independent-cuda",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "cuda",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.316674781999609
+    },
+    {
+      "name": "independent-cuda-tensor",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "cuda,tensor",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 3.7630528780064196
+    },
+    {
+      "name": "public-docs",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "doc",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--all-features",
+        "--no-deps"
+      ],
+      "exit_code": 0,
+      "seconds": 5.847846992997802
+    },
+    {
+      "name": "api-record",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_public_api.py",
+        "--write"
+      ],
+      "exit_code": 0,
+      "seconds": 1.0401971129977028
+    },
+    {
+      "name": "api-check",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_public_api.py"
+      ],
+      "exit_code": 0,
+      "seconds": 1.047925528997439
+    },
+    {
+      "name": "frozen",
+      "command": [
+        "python3",
+        "tests/migration/frozen.py",
+        "--verify-only"
+      ],
+      "exit_code": 0,
+      "seconds": 0.16626366000127746
+    }
+  ],
+  "all_passed": true
+}

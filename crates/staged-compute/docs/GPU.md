@@ -151,3 +151,23 @@ the old baseline. Real Workflow engine/socket tests verify independently admitte
 GPU runs, committed recordings and device provenance. No stress/endurance, release,
 production mathematical kernel coverage or universal performance claim is implied.
 Measured results and retained attempts are in [the qualification report](GPU-QUALIFICATION.md).
+
+
+## Scoped numerical-library adapters
+
+`KernelContext::launch_cuda_access` is an unsafe implementation-author port over
+admitted buffer regions. It provides temporary device addresses and one owned
+stream, completes readable producers, pins managed resources and synchronizes
+external work before returning, including errors/unwinding. Addresses, resources
+and the stream cannot escape the callback. The adapter must declare every read,
+modify and overwrite and reserve its exact native result/scratch first. It does
+not own a mathematical algorithm or convert numerical representations.
+
+`CudaLibrary`/`CudaLibraryStatus` inspect optional native runtime loadability after
+GPU admission. CPU contexts return no library statuses and load none. The
+mathematical owner decides which algorithms and representations it actually
+supports; a loadable runtime is not an algorithm qualification. The execution
+report's `gpu_launches` counts invoked GPU backend callbacks, including vendor
+planning/access callbacks and failed attempts. It is distinct from the vendor's
+internal kernel count or proof of a valid numerical result. Transfer telemetry
+and live charged CPU/GPU payload remain separate.

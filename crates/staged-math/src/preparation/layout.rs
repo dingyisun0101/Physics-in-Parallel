@@ -26,6 +26,72 @@ pub(super) struct Layout {
 }
 
 impl Layout {
+    /// Compact checked device addressing. A single word denotes a contiguous span;
+    /// other layouts store base/rank followed by length/stride/reversal triples.
+    #[cfg(feature = "cuda")]
+    pub(super) fn device_mapping(&self) -> Option<Vec<u32>> {
+        if let Some(range) = self.contiguous_range() {
+            u32::try_from(range.end).ok()?;
+            return Some(vec![u32::try_from(range.start).ok()?]);
+        }
+        self.device_arguments(&(0..self.lengths.len()).collect::<Vec<_>>(), &self.lengths)
+    }
+
+    /// Maps logical operand arguments into free coordinates followed by folded
+    /// coordinates. Repeated arguments (trace) add signed strides; absent
+    /// arguments (broadcast) have zero stride. No Cartesian index array is built.
+    #[cfg(feature = "cuda")]
+    pub(super) fn device_arguments(
+        &self,
+        arguments: &[usize],
+        lengths: &[usize],
+    ) -> Option<Vec<u32>> {
+        if arguments.len() != self.lengths.len() {
+            return None;
+        }
+        let mut strides = vec![0_i128; lengths.len()];
+        for (axis, &argument) in arguments.iter().enumerate() {
+            if *lengths.get(argument)? != self.lengths[axis] {
+                return None;
+            }
+            let stride = self.strides[axis] as i128;
+            strides[argument] = strides[argument].checked_add(if self.reversed[axis] {
+                -stride
+            } else {
+                stride
+            })?;
+        }
+        let mut low = self.base as i128;
+        let mut high = low;
+        let mut words = vec![
+            u32::try_from(self.base).ok()?,
+            u32::try_from(lengths.len()).ok()?,
+        ];
+        for (&length, stride) in lengths.iter().zip(strides) {
+            let distance = stride.checked_mul(length.saturating_sub(1) as i128)?;
+            low = low.checked_add(distance.min(0))?;
+            high = high.checked_add(distance.max(0))?;
+            words.extend([
+                u32::try_from(length).ok()?,
+                u32::try_from(stride.unsigned_abs()).ok()?,
+                u32::from(stride < 0),
+            ]);
+        }
+        if low < 0 || high > u32::MAX as i128 {
+            return None;
+        }
+        Some(words)
+    }
+
+    /// Cache identity depends on native addresses, not local mathematical labels.
+    #[cfg(all(feature = "cuda", feature = "sparse"))]
+    pub(super) fn same_addressing(&self, other: &Self) -> bool {
+        self.base == other.base
+            && self.lengths == other.lengths
+            && self.strides == other.strides
+            && self.reversed == other.reversed
+    }
+
     /// Copies exact native values in maximal forward-contiguous trailing blocks.
     /// Common short blocks and up to two forward outer arguments use constant
     /// slice lengths and direct nested loops; other regular layouts retain carry

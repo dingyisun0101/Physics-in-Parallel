@@ -2265,6 +2265,30 @@
       "fields_and_variants": [],
       "methods": {}
     },
+    "execution/enum.CudaLibrary.html": {
+      "chapter": "5. Preparation, environment and joint binding",
+      "declaration": "pub enum CudaLibrary { Blas, Solver, Fourier, Sparse, }",
+      "fields_and_variants": [
+        "variant.Blas",
+        "variant.Fourier",
+        "variant.Solver",
+        "variant.Sparse"
+      ],
+      "methods": {
+        "method.clone": [
+          "impl Clone for CudaLibrary :: fn clone(&self) -> CudaLibrary"
+        ],
+        "method.eq": [
+          "impl PartialEq for CudaLibrary :: fn eq(&self, other: &CudaLibrary) -> bool"
+        ],
+        "method.fmt": [
+          "impl Debug for CudaLibrary :: fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error>"
+        ],
+        "method.initializers_for": [
+          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
+        ]
+      }
+    },
     "execution/enum.DeviceId.html": {
       "chapter": "5. Preparation, environment and joint binding",
       "declaration": "pub enum DeviceId { Cpu, Cuda([u8; 16]), }",
@@ -2355,9 +2379,10 @@
     },
     "execution/struct.BindingReport.html": {
       "chapter": "5. Preparation, environment and joint binding",
-      "declaration": "pub struct BindingReport { pub objects: Vec<ObjectBinding>, pub outputs: Vec<usize>, pub placements: Vec<PlacementReport>, }",
+      "declaration": "pub struct BindingReport { pub objects: Vec<ObjectBinding>, pub outputs: Vec<usize>, pub operations: Vec<OperationPlacement>, pub placements: Vec<PlacementReport>, }",
       "fields_and_variants": [
         "structfield.objects",
+        "structfield.operations",
         "structfield.outputs",
         "structfield.placements"
       ],
@@ -2428,6 +2453,26 @@
         ]
       }
     },
+    "execution/struct.CudaLibraryStatus.html": {
+      "chapter": "5. Preparation, environment and joint binding",
+      "declaration": "pub struct CudaLibraryStatus { pub library: CudaLibrary, pub available: bool, pub name: &'static str, }",
+      "fields_and_variants": [
+        "structfield.available",
+        "structfield.library",
+        "structfield.name"
+      ],
+      "methods": {
+        "method.clone": [
+          "impl Clone for CudaLibraryStatus :: fn clone(&self) -> CudaLibraryStatus"
+        ],
+        "method.fmt": [
+          "impl Debug for CudaLibraryStatus :: fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error>"
+        ],
+        "method.initializers_for": [
+          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
+        ]
+      }
+    },
     "execution/struct.ExecutionContext.html": {
       "chapter": "5. Preparation, environment and joint binding",
       "declaration": "pub struct ExecutionContext { /* private fields */ }",
@@ -2444,6 +2489,9 @@
         ],
         "method.cpu_with_resources": [
           "impl ExecutionContext :: pub fn cpu_with_resources( resources: CpuResources, lease: Option<Arc<dyn ResourceLease>>, ) -> Result<ExecutionContext, Error>"
+        ],
+        "method.cuda_libraries": [
+          "impl ExecutionContext :: pub fn cuda_libraries(&self) -> Vec<CudaLibraryStatus>"
         ],
         "method.gpu_capabilities": [
           "impl ExecutionContext :: pub fn gpu_capabilities(&self) -> Option<DeviceCapabilities>"
@@ -2476,12 +2524,13 @@
     },
     "execution/struct.ExecutionReport.html": {
       "chapter": "5. Preparation, environment and joint binding",
-      "declaration": "pub struct ExecutionReport { pub transfers: TransferReport, pub mode: ExecutionMode, pub cpu_capacity: usize, pub gpu: Option<DeviceId>, pub gpu_diagnostic: Option<BackendDiagnostic>, pub cpu_resident_bytes: usize, pub gpu_resident_bytes: usize, }",
+      "declaration": "pub struct ExecutionReport { pub transfers: TransferReport, pub gpu_launches: u64, pub mode: ExecutionMode, pub cpu_capacity: usize, pub gpu: Option<DeviceId>, pub gpu_diagnostic: Option<BackendDiagnostic>, pub cpu_resident_bytes: usize, pub gpu_resident_bytes: usize, }",
       "fields_and_variants": [
         "structfield.cpu_capacity",
         "structfield.cpu_resident_bytes",
         "structfield.gpu",
         "structfield.gpu_diagnostic",
+        "structfield.gpu_launches",
         "structfield.gpu_resident_bytes",
         "structfield.mode",
         "structfield.transfers"
@@ -2655,6 +2704,28 @@
         ],
         "method.representation_of": [
           "impl ObjectCollectionState :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
+        ]
+      }
+    },
+    "execution/struct.OperationPlacement.html": {
+      "chapter": "5. Preparation, environment and joint binding",
+      "declaration": "pub struct OperationPlacement { pub object: usize, pub operation: &'static str, pub gpu_implementation: bool, pub gpu_available: bool, pub reason: String, }",
+      "fields_and_variants": [
+        "structfield.gpu_available",
+        "structfield.gpu_implementation",
+        "structfield.object",
+        "structfield.operation",
+        "structfield.reason"
+      ],
+      "methods": {
+        "method.clone": [
+          "impl Clone for OperationPlacement :: fn clone(&self) -> OperationPlacement"
+        ],
+        "method.fmt": [
+          "impl Debug for OperationPlacement :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.initializers_for": [
+          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -3649,9 +3720,10 @@
     },
     "scalar/struct.BindingReport.html": {
       "chapter": "5. Preparation, environment and joint binding",
-      "declaration": "pub struct BindingReport { pub objects: Vec<ObjectBinding>, pub outputs: Vec<usize>, pub placements: Vec<PlacementReport>, }",
+      "declaration": "pub struct BindingReport { pub objects: Vec<ObjectBinding>, pub outputs: Vec<usize>, pub operations: Vec<OperationPlacement>, pub placements: Vec<PlacementReport>, }",
       "fields_and_variants": [
         "structfield.objects",
+        "structfield.operations",
         "structfield.outputs",
         "structfield.placements"
       ],
@@ -8086,9 +8158,10 @@
     },
     "tensor/struct.BindingReport.html": {
       "chapter": "4. Mathematical indices and borrowed views",
-      "declaration": "pub struct BindingReport { pub objects: Vec<ObjectBinding>, pub outputs: Vec<usize>, pub placements: Vec<PlacementReport>, }",
+      "declaration": "pub struct BindingReport { pub objects: Vec<ObjectBinding>, pub outputs: Vec<usize>, pub operations: Vec<OperationPlacement>, pub placements: Vec<PlacementReport>, }",
       "fields_and_variants": [
         "structfield.objects",
+        "structfield.operations",
         "structfield.outputs",
         "structfield.placements"
       ],

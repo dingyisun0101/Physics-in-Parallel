@@ -97,6 +97,14 @@ impl KernelContext<'_> {
                 )
             })
             .collect::<Result<Vec<_>>>()?;
+        #[cfg(feature = "cuda")]
+        if target == ExecutionTarget::Gpu {
+            self.context
+                .inner
+                .metrics
+                .gpu_launches
+                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        }
         self.launched
             .set(self.launched.get() | if target == ExecutionTarget::Gpu { 2 } else { 1 });
         for access in accesses

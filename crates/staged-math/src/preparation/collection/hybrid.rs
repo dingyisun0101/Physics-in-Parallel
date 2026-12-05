@@ -52,6 +52,7 @@ pub(super) fn loaders(graph: &mut BoundGraph, context: &ExecutionContext) -> Res
         }
     }
     let program = Arc::new(GeneralPlan::compile(graph)?);
+    graph.report.operations = super::super::placement::operations(graph, context)?;
     let mut loaders = Vec::new();
     for component in &graph.components {
         let first = component.instructions[0].object;
@@ -59,7 +60,7 @@ pub(super) fn loaders(graph: &mut BoundGraph, context: &ExecutionContext) -> Res
             graph
                 .report
                 .placements
-                .push(context.placement_for(ExecutionProfile::Cpu));
+                .push(context.placement_for(ExecutionProfile::Control));
         } else {
             let (load, placement) = runtime::component(component, context)?;
             loaders.push((first, (component.slots.clone(), load, placement.target)));

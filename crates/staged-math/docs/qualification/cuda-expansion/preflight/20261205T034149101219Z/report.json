@@ -1,0 +1,72 @@
+{
+  "scope": "Preflight only, not final source-qualified campaign",
+  "commands": [
+    {
+      "name": "boundaries",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/check_boundaries.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7920290289985132
+    },
+    {
+      "name": "cuda-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--all-features",
+        "--tests",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 3.334982508000394
+    },
+    {
+      "name": "independent-scalar",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 0.47729932699439814
+    },
+    {
+      "name": "independent-deferred",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "deferred",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 101,
+      "seconds": 0.27601212900481187
+    }
+  ],
+  "all_passed": false
+}

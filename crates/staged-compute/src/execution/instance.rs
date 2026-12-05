@@ -58,7 +58,9 @@ impl<T: Value> Instance<T> {
     pub fn binding<P: Send + Sync + 'static>(&self) -> Option<&P> {
         self.bindings.get()
     }
-    /// Explains the immutable placement decision retained by this instance.
+    /// Explains the immutable controller placement retained by this instance.
+    /// A controller may dispatch admitted suboperations; actual GPU callbacks and
+    /// transfers are reported by `execution_context().report()`.
     pub fn placement_report(&self) -> &crate::PlacementReport {
         &self.placement
     }
@@ -85,7 +87,7 @@ impl<T: Value> Instance<T> {
         }
         result
     }
-    /// Derives a logical value through one immediate CPU operation.
+    /// Derives a logical value through one immediate operation controller.
     /// The producer must preserve metadata and the owning library's aliasing contract.
     /// Independently mutable results require independent storage. A shared view must
     /// stay confined by an owner borrow and cannot escape as another mutable owner.

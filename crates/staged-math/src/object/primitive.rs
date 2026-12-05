@@ -111,7 +111,27 @@ pub(crate) trait Primitive: Send + Sync + std::fmt::Debug {
         inputs: &[ObjectMetadata],
     ) -> Result<PreparedPrimitive> {
         crate::preparation::validate_primitive_domains(self, output, inputs)?;
-        self.lower(output, inputs)
+        let cpu = self.lower(output, inputs)?;
+        #[cfg(feature = "cuda")]
+        if let Some(gpu) = self.cuda_lower(output, inputs)? {
+            return Ok(crate::preparation::cuda_select(output, inputs, gpu, cpu));
+        }
+        Ok(cpu)
+    }
+    /// A pure local recurrence may be fused only while all intermediate results
+    /// remain private and every external operand is already initialized.
+    #[cfg(all(feature = "cuda", feature = "tensor"))]
+    fn elementwise(&self) -> Option<super::ElementwiseMeaning> {
+        None
+    }
+    /// Optional checked device implementation; unsupported formats retain the CPU path.
+    #[cfg(feature = "cuda")]
+    fn cuda_lower(
+        &self,
+        _: &ObjectMetadata,
+        _: &[ObjectMetadata],
+    ) -> Result<Option<crate::preparation::PreparedCudaPrimitive>> {
+        Ok(None)
     }
     /// Lowers validated metadata; never call this directly instead of `prepare`.
     fn lower(

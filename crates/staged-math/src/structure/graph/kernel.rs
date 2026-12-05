@@ -15,7 +15,7 @@ use crate::{
 use staged_compute::{HostAllocation, Instance, KernelContext, Value};
 use std::{any::Any, collections::HashSet, sync::Arc};
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Hash, Eq, PartialEq)]
 pub(super) enum Operation {
     SelectedSum,
     SelectedMean,
@@ -90,7 +90,13 @@ trait GraphPayload: Send + Sync {
     ) -> staged_compute::Result<ResidentStorage>;
 }
 struct Native<R: GraphWeight> {
-    owner: HostAllocation<NativeNeighborGraph<R>>,
+    owner: Arc<HostAllocation<NativeNeighborGraph<R>>>,
+    #[cfg(feature = "cuda")]
+    device_weights: Option<ResidentValue>,
+    #[cfg(feature = "cuda")]
+    device_metadata: Option<GraphMetadata>,
+    #[cfg(feature = "cuda")]
+    device_kernels: std::sync::Mutex<std::collections::HashMap<Operation, Arc<PreparedPrimitive>>>,
 }
 fn sizes<R>(nodes: usize, edges: usize) -> Result<(usize, usize)> {
     let integer = size_of::<usize>();
@@ -170,9 +176,38 @@ fn build<R: Element + GraphWeight>(
         )
         .map_err(failure)
     })?;
+    #[cfg(feature = "cuda")]
+    let device_weights = if context.gpu_capabilities().is_some()
+        && source.metadata.storage == crate::object::Storage::Dense
+        && [
+            "f32",
+            "f64",
+            std::any::type_name::<ComplexValue<f32>>(),
+            std::any::type_name::<ComplexValue<f64>>(),
+        ]
+        .contains(&source.metadata.representation)
+    {
+        let copy = crate::preparation::CopyPrimitive
+            .prepare(&source.metadata, std::slice::from_ref(&source.metadata))
+            .map_err(failure)?;
+        Some(ResidentValue {
+            metadata: source.metadata.clone(),
+            storage: copy(context, &[source])?,
+        })
+    } else {
+        None
+    };
     Ok(GraphValue {
         metadata: metadata.clone(),
-        payload: Box::new(Native::<R> { owner }),
+        payload: Box::new(Native::<R> {
+            owner: Arc::new(owner),
+            #[cfg(feature = "cuda")]
+            device_weights,
+            #[cfg(feature = "cuda")]
+            device_metadata: context.gpu_capabilities().map(|_| metadata.clone()),
+            #[cfg(feature = "cuda")]
+            device_kernels: std::sync::Mutex::new(std::collections::HashMap::new()),
+        }),
     })
 }
 pub(super) fn compile(
@@ -233,59 +268,81 @@ impl<R: Element + GraphWeight> GraphPayload for Native<R> {
         output: &ObjectMetadata,
         operation: Operation,
     ) -> staged_compute::Result<ResidentStorage> {
-        if output.storage != crate::tensor::Storage::Dense {
-            let mut dense = output.clone();
-            dense.storage = crate::tensor::Storage::Dense;
-            let temporary = self.apply(context, source, &dense, operation)?;
-            let values = temporary.read::<R>(context)?;
-            return crate::preparation::produce_values(
-                context,
-                output.storage,
-                &output.axes,
-                |ordinal| Ok(values.get(ordinal)),
-            );
+        #[cfg(feature = "cuda")]
+        if let (Some(weights), Some(metadata)) = (&self.device_weights, &self.device_metadata) {
+            let kernel = {
+                let mut kernels = self
+                    .device_kernels
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner);
+                if let std::collections::hash_map::Entry::Vacant(e) = kernels.entry(operation) {
+                    let inputs = [weights.metadata.clone(), source.metadata.clone()];
+                    if let Some(gpu) = super::cuda::prepare(
+                        output,
+                        &inputs,
+                        metadata.nodes.len(),
+                        Arc::clone(&metadata.edges),
+                        operation,
+                    )
+                    .map_err(failure)?
+                    {
+                        let owner = Arc::clone(&self.owner);
+                        let expected = output.clone();
+                        let cpu: PreparedPrimitive = Box::new(move |context, inputs| {
+                            apply_native(&owner, context, inputs[1], &expected, operation)
+                        });
+                        e.insert(Arc::new(crate::preparation::device::select(
+                            output, &inputs, gpu, cpu,
+                        )));
+                    }
+                }
+                kernels.get(&operation).cloned()
+            };
+            if let Some(kernel) = kernel {
+                return kernel(context, &[weights, source]);
+            }
         }
-        let graph = context.host(&self.owner)?;
-        if matches!(operation, Operation::WeightedSum) {
-            let source = source.storage.read::<R>(context)?;
-            let bytes = graph
-                .node_count()
-                .checked_mul(size_of::<R>())
-                .ok_or_else(|| {
-                    failure(Error::new(
-                        ErrorKind::Overflow,
-                        "graph workspace overflows metadata",
-                    ))
-                })?;
-            let bytes = bytes.checked_mul(2).ok_or_else(|| {
+        apply_native(&self.owner, context, source, output, operation)
+    }
+}
+/// The original CPU cache path is shared by pure CPU and mixed fallback.
+fn apply_native<R: Element + GraphWeight>(
+    owner: &HostAllocation<NativeNeighborGraph<R>>,
+    context: &KernelContext<'_>,
+    source: &ResidentValue,
+    output: &ObjectMetadata,
+    operation: Operation,
+) -> staged_compute::Result<ResidentStorage> {
+    if output.storage != crate::tensor::Storage::Dense {
+        let mut dense = output.clone();
+        dense.storage = crate::tensor::Storage::Dense;
+        let temporary = apply_native(owner, context, source, &dense, operation)?;
+        let values = temporary.read::<R>(context)?;
+        return crate::preparation::produce_values(
+            context,
+            output.storage,
+            &output.axes,
+            |ordinal| Ok(values.get(ordinal)),
+        );
+    }
+    let graph = context.host(owner)?;
+    if matches!(operation, Operation::WeightedSum) {
+        let source = source.storage.read::<R>(context)?;
+        let bytes = graph
+            .node_count()
+            .checked_mul(size_of::<R>())
+            .ok_or_else(|| {
                 failure(Error::new(
                     ErrorKind::Overflow,
                     "graph workspace overflows metadata",
                 ))
             })?;
-            let _scratch = crate::preparation::host_allocation(context, bytes, || Ok(()))?;
-            let packed;
-            let values = if let Some(values) = source.contiguous() {
-                values
-            } else {
-                packed = source.iter().collect::<Vec<_>>();
-                &packed
-            };
-            return ResidentStorage::native::<R>(context, &output.axes, |output| {
-                output.resize(graph.node_count(), R::zero());
-                graph.weighted_sum_into(values, output).map_err(failure)
-            });
-        }
-        let source = source.storage.read::<bool>(context)?;
-        let bytes = graph
-            .node_count()
-            .checked_mul(size_of::<R>() + size_of::<bool>())
-            .ok_or_else(|| {
-                failure(Error::new(
-                    ErrorKind::Overflow,
-                    "selected graph workspace overflows metadata",
-                ))
-            })?;
+        let bytes = bytes.checked_mul(2).ok_or_else(|| {
+            failure(Error::new(
+                ErrorKind::Overflow,
+                "graph workspace overflows metadata",
+            ))
+        })?;
         let _scratch = crate::preparation::host_allocation(context, bytes, || Ok(()))?;
         let packed;
         let values = if let Some(values) = source.contiguous() {
@@ -294,18 +351,40 @@ impl<R: Element + GraphWeight> GraphPayload for Native<R> {
             packed = source.iter().collect::<Vec<_>>();
             &packed
         };
-        ResidentStorage::native::<R>(context, &output.axes, |output| {
+        return ResidentStorage::native::<R>(context, &output.axes, |output| {
             output.resize(graph.node_count(), R::zero());
-            graph
-                .reduce_selected(
-                    values,
-                    output,
-                    |value| *value,
-                    matches!(operation, Operation::SelectedMean),
-                )
-                .map_err(failure)
-        })
+            graph.weighted_sum_into(values, output).map_err(failure)
+        });
     }
+    let source = source.storage.read::<bool>(context)?;
+    let bytes = graph
+        .node_count()
+        .checked_mul(size_of::<R>() + size_of::<bool>())
+        .ok_or_else(|| {
+            failure(Error::new(
+                ErrorKind::Overflow,
+                "selected graph workspace overflows metadata",
+            ))
+        })?;
+    let _scratch = crate::preparation::host_allocation(context, bytes, || Ok(()))?;
+    let packed;
+    let values = if let Some(values) = source.contiguous() {
+        values
+    } else {
+        packed = source.iter().collect::<Vec<_>>();
+        &packed
+    };
+    ResidentStorage::native::<R>(context, &output.axes, |output| {
+        output.resize(graph.node_count(), R::zero());
+        graph
+            .reduce_selected(
+                values,
+                output,
+                |value| *value,
+                matches!(operation, Operation::SelectedMean),
+            )
+            .map_err(failure)
+    })
 }
 pub(super) fn apply(
     graph: &Instance<GraphValue>,
@@ -397,6 +476,21 @@ impl GraphPrimitive {
     }
 }
 impl Primitive for GraphPrimitive {
+    #[cfg(feature = "cuda")]
+    fn cuda_lower(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<Option<crate::preparation::PreparedCudaPrimitive>> {
+        super::cuda::prepare(
+            output,
+            inputs,
+            self.nodes.len(),
+            Arc::clone(&self.edges),
+            self.operation,
+        )
+    }
+
     fn result_domains(&self) -> crate::domain::DomainSet {
         if matches!(self.operation, Operation::SelectedMean) {
             crate::domain::DomainSet::FIELD
@@ -501,3 +595,7 @@ pub(super) fn weight_tensor(graph: &Instance<GraphValue>) -> Result<TensorState>
         .map(TensorState::from_instance)
         .map_err(execution_error)
 }
+
+#[cfg(all(test, feature = "cuda"))]
+#[path = "cuda/tests.rs"]
+mod cuda_tests;

@@ -13,6 +13,15 @@ impl TriangularSolve {
     }
 }
 impl Primitive for TriangularSolve {
+    #[cfg(feature = "cuda")]
+    fn cuda_lower(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<Option<crate::preparation::PreparedCudaPrimitive>> {
+        super::cuda::prepare_triangular(output, inputs, self.upper)
+    }
+
     fn result_domains(&self) -> crate::domain::DomainSet {
         crate::domain::DomainSet::FIELD
     }

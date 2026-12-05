@@ -25,3 +25,6 @@ pub(crate) use primitive::{BindingRelation, PreparedPrimitive, Primitive, Primit
 pub(crate) use storage::PackedLayout;
 pub use storage::Storage;
 pub(crate) use storage::StorageRule;
+
+#[cfg(all(feature = "cuda", feature = "tensor"))]
+pub(crate) use arithmetic::ElementwiseMeaning;

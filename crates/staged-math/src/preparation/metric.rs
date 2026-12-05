@@ -138,6 +138,15 @@ pub(crate) struct MetricPrimitive {
     pub(crate) maximum: bool,
 }
 impl Primitive for MetricPrimitive {
+    #[cfg(feature = "cuda")]
+    fn cuda_lower(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<Option<super::PreparedCudaPrimitive>> {
+        super::cuda::metric::metric(output, inputs, self.reduction, self.squared, self.maximum)
+    }
+
     fn result_domains(&self) -> crate::domain::DomainSet {
         crate::domain::DomainKind::Real.admissible()
     }
@@ -299,6 +308,15 @@ pub(crate) struct AxisMetric {
 }
 #[cfg(feature = "tensor")]
 impl Primitive for AxisMetric {
+    #[cfg(feature = "cuda")]
+    fn cuda_lower(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<Option<super::PreparedCudaPrimitive>> {
+        super::cuda::metric::axis_metric(output, inputs, self.axis, self.squared)
+    }
+
     fn result_domains(&self) -> crate::domain::DomainSet {
         crate::domain::DomainKind::Real.admissible()
     }
@@ -396,6 +414,15 @@ fn axis_metric<R: Metric>(
 pub(crate) struct Normalization(pub(crate) Option<usize>);
 #[cfg(feature = "tensor")]
 impl Primitive for Normalization {
+    #[cfg(feature = "cuda")]
+    fn cuda_lower(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<Option<super::PreparedCudaPrimitive>> {
+        super::cuda::metric::normalization(output, inputs, self.0)
+    }
+
     fn result_domains(&self) -> crate::domain::DomainSet {
         crate::domain::DomainSet::FIELD
     }

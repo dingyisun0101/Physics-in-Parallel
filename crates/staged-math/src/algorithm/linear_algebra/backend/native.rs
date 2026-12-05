@@ -49,7 +49,7 @@ pub struct FactorSummary {
 #[derive(Clone)]
 pub(crate) struct FactorValue {
     pub(crate) metadata: FactorMetadata,
-    payload: Arc<dyn FactorPayload>,
+    pub(super) payload: Arc<dyn FactorPayload>,
 }
 impl crate::preparation::RunSnapshot for FactorValue {
     fn source_snapshot(
@@ -66,14 +66,17 @@ impl Value for FactorValue {
         self.metadata.clone()
     }
     fn buffers(&self) -> Vec<staged_compute::Buffer> {
-        Vec::new()
+        self.payload.buffers()
     }
     fn observe(&self, context: &KernelContext<'_>) -> staged_compute::Result<FactorSummary> {
         self.payload.summary(context, &self.metadata)
     }
 }
 /// The callback dispatch is per factor operation, never per numerical element.
-trait FactorPayload: Send + Sync {
+pub(super) trait FactorPayload: Send + Sync {
+    fn buffers(&self) -> Vec<staged_compute::Buffer> {
+        Vec::new()
+    }
     fn source_snapshot(
         &self,
         context: &KernelContext<'_>,
@@ -636,10 +639,36 @@ pub(crate) fn factorize(
     source: &ResidentValue,
     metadata: &FactorMetadata,
 ) -> staged_compute::Result<FactorValue> {
+    #[cfg(feature = "cuda")]
+    if let Some(gpu) = super::cuda::prepare(
+        &source.metadata,
+        std::slice::from_ref(&source.metadata),
+        metadata.clone(),
+    )
+    .map_err(failure)?
+    {
+        let expected = metadata.clone();
+        let length = crate::domain::validate_axes(&source.metadata.axes).map_err(failure)?;
+        let cpu: crate::object::PreparedPrimitive = Box::new(move |context, inputs| {
+            Ok(ResidentStorage::from_run_snapshot(
+                factorize_selected(context, inputs[0], &expected, false)?,
+                length,
+            ))
+        });
+        let kernel = crate::preparation::device::select(
+            &source.metadata,
+            std::slice::from_ref(&source.metadata),
+            gpu,
+            cpu,
+        );
+        return Ok(kernel(context, &[source])?
+            .run_snapshot::<FactorValue>()?
+            .clone());
+    }
     factorize_selected(context, source, metadata, false)
 }
 /// One-shot calls request source-norm reuse; ordinary factor construction stays lazy.
-fn factorize_selected(
+pub(super) fn factorize_selected(
     context: &KernelContext<'_>,
     source: &ResidentValue,
     metadata: &FactorMetadata,
@@ -1096,6 +1125,24 @@ impl SolvePrimitive {
     }
 }
 impl crate::object::Primitive for SolvePrimitive {
+    #[cfg(feature = "cuda")]
+    fn cuda_lower(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<Option<crate::preparation::PreparedCudaPrimitive>> {
+        super::cuda::one_shot(
+            output,
+            inputs,
+            FactorMetadata {
+                source: inputs[0].clone(),
+                method: self.method,
+                maximum_iterations: self.maximum_iterations,
+            },
+            self.least_squares,
+        )
+    }
+
     fn working_storage(
         &self,
         _: &ObjectMetadata,

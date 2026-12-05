@@ -19,6 +19,9 @@ pub enum ExecutionMode {
 pub struct ExecutionReport {
     /// Cumulative physical transfer and synchronization accounting.
     pub transfers: TransferReport,
+    /// Actual backend launch callbacks, including checked vendor calls. Native
+    /// Rust CPU loops are not backend launches; this never infers GPU work from mode.
+    pub gpu_launches: u64,
     /// Requested placement policy.
     pub mode: ExecutionMode,
     /// Accepted process-visible CPU capacity.
@@ -53,6 +56,7 @@ pub struct TransferReport {
 #[cfg(feature = "cuda")]
 #[derive(Default)]
 pub(crate) struct TransferMetrics {
+    pub(super) gpu_launches: std::sync::atomic::AtomicU64,
     pub(super) uploads: std::sync::atomic::AtomicU64,
     pub(super) upload_bytes: std::sync::atomic::AtomicU64,
     pub(super) downloads: std::sync::atomic::AtomicU64,
@@ -212,6 +216,14 @@ impl ExecutionContext {
         #[cfg(not(feature = "cuda"))]
         let (gpu, gpu_resident_bytes) = (None, 0);
         ExecutionReport {
+            #[cfg(feature = "cuda")]
+            gpu_launches: self
+                .inner
+                .metrics
+                .gpu_launches
+                .load(std::sync::atomic::Ordering::Relaxed),
+            #[cfg(not(feature = "cuda"))]
+            gpu_launches: 0,
             #[cfg(not(feature = "cuda"))]
             transfers: TransferReport::default(),
             #[cfg(feature = "cuda")]

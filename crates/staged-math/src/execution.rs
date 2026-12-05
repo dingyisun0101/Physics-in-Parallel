@@ -17,7 +17,9 @@ pub use checkpoint::{STATE_CHECKPOINT_SCHEMA_VERSION, StateCheckpoint};
 mod single_update;
 mod state;
 mod updates;
-pub use crate::preparation::{BindingReport, ObjectBinding, WorkingStorageRequirement};
+pub use crate::preparation::{
+    BindingReport, ObjectBinding, OperationPlacement, WorkingStorageRequirement,
+};
 pub use initializers::{InitializableObject, Initializers};
 #[cfg(feature = "serde")]
 pub(crate) use input_schema::{InputDescriptor, InputSchemaObject};
@@ -33,8 +35,8 @@ pub use objects::{ObjectCollection, ObjectCollectionState, PreparedObjectCollect
 pub(crate) use single_update::prepare_single_update;
 pub use single_update::{PreparedUpdate, UpdateState};
 pub use staged_compute::{
-    ComputeEnvironment, CpuResources, DeviceId, ExecutionContext, ExecutionMode, ExecutionReport,
-    ExecutionTarget, PlacementReport,
+    ComputeEnvironment, CpuResources, CudaLibrary, CudaLibraryStatus, DeviceId, ExecutionContext,
+    ExecutionMode, ExecutionReport, ExecutionTarget, PlacementReport,
 };
 pub use state::{
     PreparedStatefulObjectCollection, StatefulObjectCollection, StatefulObjectCollectionState,

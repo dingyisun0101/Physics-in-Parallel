@@ -19,6 +19,40 @@ pub(crate) struct ProductPrimitive {
 pub(crate) type NativeProduct =
     fn(&ObjectMetadata, &[ObjectMetadata]) -> Option<Result<PreparedPrimitive>>;
 impl Primitive for ProductPrimitive {
+    #[cfg(feature = "cuda")]
+    fn cuda_lower(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<Option<crate::preparation::PreparedCudaPrimitive>> {
+        if self.native.is_some()
+            && !self.conjugate_left
+            && self.contracted.len() == 1
+            && ((self.left == [0, 2] && self.right == [2, 1] && output.axes.len() == 2)
+                || (self.left == [0, 1] && self.right == [1] && output.axes.len() == 1))
+            && let Some(provider) = super::cuda::matrix_product(output, inputs, self.contracted[0])?
+        {
+            return Ok(Some(provider));
+        }
+        #[cfg(feature = "sparse")]
+        if !self.conjugate_left
+            && self.contracted.len() == 1
+            && ((self.left == [0, 2] && self.right == [2, 1] && output.axes.len() == 2)
+                || (self.left == [0, 1] && self.right == [1] && output.axes.len() == 1))
+            && let Some(provider) = super::cuda::sparse::prepare(output, inputs)?
+        {
+            return Ok(Some(provider));
+        }
+        super::cuda::algebra::contraction(
+            output,
+            inputs,
+            &self.left,
+            &self.right,
+            &self.contracted,
+            self.conjugate_left,
+        )
+    }
+
     fn result_domains(&self) -> crate::domain::DomainSet {
         crate::domain::DomainSet::NUMERIC
     }
@@ -395,6 +429,15 @@ impl ReductionPrimitive {
     }
 }
 impl Primitive for ReductionPrimitive {
+    #[cfg(feature = "cuda")]
+    fn cuda_lower(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<Option<crate::preparation::PreparedCudaPrimitive>> {
+        super::cuda::algebra::reduction(output, inputs, &self.retained, &self.reduced, self.terms)
+    }
+
     fn result_domains(&self) -> crate::domain::DomainSet {
         crate::domain::DomainSet::NUMERIC
     }
@@ -579,6 +622,15 @@ fn reduction<R: Element>(
 #[derive(Debug)]
 pub(crate) struct BroadcastPrimitive(pub(crate) Vec<usize>);
 impl Primitive for BroadcastPrimitive {
+    #[cfg(feature = "cuda")]
+    fn cuda_lower(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<Option<crate::preparation::PreparedCudaPrimitive>> {
+        super::cuda::algebra::broadcast(output, inputs, &self.0)
+    }
+
     fn storage(&self) -> crate::object::StorageRule {
         crate::object::StorageRule::Input(0)
     }

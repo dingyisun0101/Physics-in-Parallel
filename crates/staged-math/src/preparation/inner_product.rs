@@ -27,6 +27,23 @@ impl InnerProduct {
     }
 }
 impl Primitive for InnerProduct {
+    #[cfg(feature = "cuda")]
+    fn cuda_lower(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<Option<crate::preparation::PreparedCudaPrimitive>> {
+        let arguments: Vec<_> = (0..inputs[0].axes.len()).collect();
+        super::cuda::algebra::contraction(
+            output,
+            inputs,
+            &arguments,
+            &arguments,
+            &inputs[0].axes.iter().map(|a| a.len()).collect::<Vec<_>>(),
+            self.conjugate_left,
+        )
+    }
+
     fn result_domains(&self) -> crate::domain::DomainSet {
         crate::domain::DomainSet::NUMERIC
     }

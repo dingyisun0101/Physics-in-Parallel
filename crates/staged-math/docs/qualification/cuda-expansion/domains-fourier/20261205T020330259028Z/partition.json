@@ -1,0 +1,72 @@
+{
+  "runner_sha256": "0db762ea76d95e74585c6903c7db4c898c92c6dd73a29a903885c6fbe59f3b4d",
+  "format": "staged.verified-gpu-partition.v1",
+  "command": [
+    "python3",
+    "/tmp/staged_cuda_domains_fft_gate.py",
+    "--only-real"
+  ],
+  "max_active_thread_percentage": 30,
+  "max_device_memory_bytes": 6442450944,
+  "started": 1796436209.765524,
+  "executed": true,
+  "all_passed": true,
+  "private_control_directory": "/tmp/staged-gpu-mps-5a8odnmi",
+  "hardware": {
+    "uuid": "GPU-6553936f-ee05-c6af-4b7e-90d0698f2a27",
+    "name": "NVIDIA GeForce RTX 4090",
+    "driver": "580.178.04",
+    "memory_bytes": 25757220864
+  },
+  "unpartitioned_probe": {
+    "multiprocessors": 128,
+    "visible_memory_bytes": 25247481856,
+    "free_memory_bytes": 24154669056
+  },
+  "control": [
+    {
+      "request": "set_default_active_thread_percentage 30",
+      "exit_code": 0,
+      "stdout": "30.0\n",
+      "stderr": ""
+    },
+    {
+      "request": "set_default_device_pinned_mem_limit 0 6G",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "request": "get_server_list",
+      "exit_code": 0,
+      "stdout": "171175\n",
+      "stderr": ""
+    },
+    {
+      "request": "get_active_thread_percentage 171175",
+      "exit_code": 0,
+      "stdout": "30.0\n",
+      "stderr": ""
+    },
+    {
+      "request": "get_device_pinned_mem_limit 171175 0",
+      "exit_code": 0,
+      "stdout": "6G\n",
+      "stderr": ""
+    }
+  ],
+  "partitioned_probe": {
+    "multiprocessors": 38,
+    "visible_memory_bytes": 25247481856,
+    "free_memory_bytes": 6306171280
+  },
+  "observed_multiprocessor_fraction": 0.296875,
+  "partition_verified": true,
+  "exit_code": 0,
+  "shutdown": {
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "finished": 1796436620.011172
+}

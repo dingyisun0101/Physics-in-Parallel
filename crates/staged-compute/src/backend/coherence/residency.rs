@@ -27,6 +27,15 @@ pub(crate) struct Residency {
 }
 
 impl Residency {
+    /// Tests full validity without acquiring, copying, or changing residency.
+    pub(crate) fn current(&self, target: ExecutionTarget, bytes: usize) -> bool {
+        !self.failed
+            && self
+                .replica(target)
+                .as_ref()
+                .is_some_and(|replica| replica.valid.covers(0..bytes))
+    }
+
     /// Registers an initial physical allocation, including uninitialized outputs.
     pub(crate) fn new(
         target: ExecutionTarget,

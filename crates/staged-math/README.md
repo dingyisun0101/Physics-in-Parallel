@@ -236,16 +236,20 @@ let context = ExecutionContext::builder().mode(ExecutionMode::Mixed).build()?;
 
 `require_gpu()` on the builder requires an admitted accelerator; it does not force
 every mathematical object onto GPU. `ExecutionContext::cpu()` does not initialize
-CUDA, even in a CUDA-enabled build. Preparation chooses each equality component
-independently and records the actual decision in `binding_report().placements`.
-Representation stays fixed independently of placement. Observation manages
-coherent transfers and preserves the requested native representation.
+CUDA, even in a CUDA-enabled build. Representation remains fixed independently
+of placement. `binding_report().placements` describes prepared controllers;
+`binding_report().operations` describes generalized numerical alternatives and
+runtime prerequisites. Actual dispatch and transfers appear in
+`ExecutionContext::report()`. A host controller can dispatch device primitives.
+Observation restores native values automatically.
 
-The first CUDA slice implements finite f32/f64 initialization, contiguous addition
-and logical-order summation. The latter currently uses one unit to preserve its
-declared order; it is not a parallel reduction. Other types and unsupported
-arithmetic layouts retain native CPU execution in mixed mode. The initial cost
-model is deliberately conservative and is not universal hardware calibration.
+The CUDA expansion covers elementary native arithmetic, resident layouts and
+exclusive chains, ordered tensor algebra, scaled metrics, native products,
+Cholesky/triangular solves, Fourier transforms, compressed sparse actions and
+graph reductions. Eligibility depends on the bound dtype, storage, algorithm,
+provider availability and admitted environment. Unsupported combinations retain
+their exact native CPU representation. The expansion record distinguishes
+implemented coverage, device correctness and measured complete costs.
 See [GPU support and limits](docs/GPU.md) and the actual qualification evidence.
 
 ## Current coverage and limits
@@ -285,10 +289,12 @@ pool escapes.
 The [legacy API map](../../docs/STAGED-MATH-PIP-API-MAP.md) accounts for 195
 source declarations/aliases with implemented mappings or explicit semantic
 changes. [Downstream code](docs/DOWNSTREAM-CHANGES.md) shows actual adoption.
-Sparse decomposition/workspace support, the deferred weighted-distribution facade
-and new CUDA algebra remain unfinished. Coverage and performance are scoped to
-the recorded workloads; the requested ergonomics and performance rounds remain
-pending.
+Sparse decomposition uses explicitly admitted dense working arrays where
+required; native sparse factorization is a separate provider. Additional CUDA
+algorithms and the physics crate remain separate work. Coverage and performance
+are scoped to recorded workloads; [readiness](docs/READINESS.md) and the
+[CUDA expansion record](docs/CUDA-EXPANSION.md) distinguish completed campaigns
+from subsequent changes awaiting qualification.
 
 Mathematical CPU allocations use compute's budgeted native storage and lifecycle. No second
 worker pool or manual user data transport is introduced. CUDA kernels have their

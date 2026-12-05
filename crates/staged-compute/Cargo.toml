@@ -13,12 +13,13 @@ publish = false
 [features]
 default = []
 cpu = ["dep:cubecl", "cubecl/cpu", "dep:cubecl-environment"]
-cuda = ["cpu", "cubecl/cuda", "dep:cudarc"]
+cuda = ["cpu", "cubecl/cuda", "dep:cudarc", "dep:cubecl-runtime"]
 
 [dependencies]
 cubecl = { version = "=0.11.4", default-features = false, features = ["std"], optional = true }
 cubecl-environment = { version = "=0.11.4", default-features = false, features = ["std"], optional = true }
-cudarc = { version = "=0.19.10", default-features = false, features = ["std", "driver", "fallback-dynamic-loading", "cuda-version-from-build-system", "fallback-latest"], optional = true }
+cubecl-runtime = { version = "=0.11.4", default-features = false, features = ["std"], optional = true }
+cudarc = { version = "=0.19.10", default-features = false, features = ["std", "driver", "fallback-dynamic-loading", "cuda-version-from-build-system", "fallback-latest", "cublas", "cusolver", "cufft", "cusparse"], optional = true }
 
 [lints.rust]
 missing_docs = "deny"

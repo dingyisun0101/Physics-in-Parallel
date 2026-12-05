@@ -5,6 +5,35 @@ use std::ops::Range;
 use std::sync::Arc;
 
 impl KernelContext<'_> {
+    /// Selects a primitive implementation using this scope's admitted environment.
+    /// It performs no transfer and does not change the current operation target.
+    pub fn placement_for(&self, profile: crate::ExecutionProfile) -> crate::PlacementReport {
+        self.context.placement_for(profile)
+    }
+    /// Reports hardware formats admitted by this environment, without initializing a device.
+    pub fn gpu_capabilities(&self) -> Option<crate::DeviceCapabilities> {
+        self.context.gpu_capabilities()
+    }
+    /// Tests whether the complete logical buffer has a current replica on a target.
+    /// The result is an observation of residency, not a request to move data.
+    pub fn buffer_is_resident(&self, buffer: &Buffer, target: ExecutionTarget) -> Result<bool> {
+        self.validate(buffer)?;
+        #[cfg(feature = "cuda")]
+        if let Some(coherence) = &buffer.inner.coherence {
+            return Ok(coherence
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .current(target, buffer.byte_len()));
+        }
+        #[cfg(feature = "cpu")]
+        return Ok(buffer.inner.home == target);
+        #[cfg(not(feature = "cpu"))]
+        {
+            let _ = target;
+            Ok(false)
+        }
+    }
+
     /// Runs an implementation on its prepared target within the existing scope.
     /// Admission, streams, coherence and completion remain owned by this context.
     pub fn on_target<T>(
@@ -270,5 +299,16 @@ impl KernelContext<'_> {
             .metrics
             .cache_hits
             .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    }
+}
+
+#[cfg(feature = "cuda")]
+impl KernelContext<'_> {
+    /// Whether an optional numerical CUDA library is loadable in this GPU context.
+    pub fn cuda_library_available(&self, library: crate::CudaLibrary) -> bool {
+        self.context
+            .cuda_libraries()
+            .iter()
+            .any(|status| status.library == library && status.available)
     }
 }

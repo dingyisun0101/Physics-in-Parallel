@@ -6,3 +6,6 @@ pub use native::{
     ForwardFourierWorkspace, FourierNormalization, FourierReal, InverseFourierWorkspace,
     NativeRealFourierPlan,
 };
+
+#[cfg(feature = "cuda")]
+mod cuda;

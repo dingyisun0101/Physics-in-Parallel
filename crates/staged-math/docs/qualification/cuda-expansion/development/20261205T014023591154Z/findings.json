@@ -1,0 +1,16 @@
+{
+  "complete": false,
+  "findings": [
+    {
+      "test": "first real device run",
+      "failure": "native CPU payload erases Arc<HostAllocation<NativeData<R>>>; cache downcast omitted Arc",
+      "fix": "match the owning erased type exactly"
+    },
+    {
+      "test": "second real device run",
+      "failure": "nearest-integer(-0.5) produced positive zero; algebraic 0*x did not retain sign",
+      "fix": "use an exact native runtime negative-zero scalar and direct input-zero copying; rerun pending"
+    }
+  ],
+  "scope": "development receipts, not a qualification or performance pass"
+}

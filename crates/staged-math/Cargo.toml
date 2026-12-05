@@ -19,7 +19,7 @@ algorithms = ["tensor", "dep:nalgebra", "dep:num-traits"]
 random-streams = ["algorithms", "dep:rand", "dep:rand_distr", "dep:rand_chacha", "dep:rand_pcg"]
 formulations = ["structures"]
 transforms = ["algorithms", "dep:rustfft"]
-cuda = ["cpu", "staged-compute/cuda", "dep:cubecl", "cubecl/cuda"]
+cuda = ["cpu", "staged-compute/cuda", "dep:cubecl", "cubecl/cuda", "dep:cudarc"]
 
 [dependencies]
 serde = { version = "=1.0.229", features = ["derive", "rc"], optional = true }
@@ -36,6 +36,7 @@ rand_pcg = { version = "=0.10.3", optional = true }
 num-complex = { version = "0.4.6", default-features = false }
 cubecl = { version = "=0.11.4", default-features = false, features = ["std"], optional = true }
 
+cudarc = { version = "=0.19.10", default-features = false, features = ["std", "driver", "cublas", "cusolver", "cufft", "cusparse", "fallback-dynamic-loading", "cuda-version-from-build-system", "fallback-latest"], optional = true }
+
 [lints.rust]
 missing_docs = "deny"
-

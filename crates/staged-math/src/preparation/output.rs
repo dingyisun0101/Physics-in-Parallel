@@ -52,7 +52,7 @@ pub(super) trait OutputEntries<R: Copy> {
     /// Optional sparse capacity hint, never a correctness or admission condition.
     /// Failure leaves streaming growth available; other formats already admit
     /// their exact capacity and ignore this optimization.
-    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    #[cfg(all(feature = "tensor", feature = "cpu", feature = "sparse"))]
     fn reserve_hint(&mut self, _entries: usize) {}
     /// Appends the next logical entry after any necessary resource admission.
     fn push_checked(&mut self, value: R) -> staged_compute::Result<()>;

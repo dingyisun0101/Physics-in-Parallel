@@ -4467,6 +4467,7 @@ version = "0.1.0"
 dependencies = [
  "cubecl",
  "cubecl-environment",
+ "cubecl-runtime",
  "cudarc",
 ]
 
@@ -4492,6 +4493,7 @@ version = "0.1.0"
 dependencies = [
  "ahash",
  "cubecl",
+ "cudarc",
  "nalgebra",
  "num-complex",
  "num-traits",

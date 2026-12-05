@@ -52,6 +52,23 @@ macro_rules! dispatch {($output:ident,$kind:ident,$body:expr)=>{
 };}
 
 impl Primitive for BinaryPrimitive {
+    #[cfg(all(feature = "cuda", feature = "tensor"))]
+    fn elementwise(&self) -> Option<crate::object::ElementwiseMeaning> {
+        self.scalar_right
+            .then_some(crate::object::ElementwiseMeaning::ScalarBinary(
+                self.operation,
+            ))
+    }
+
+    #[cfg(feature = "cuda")]
+    fn cuda_lower(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<Option<crate::preparation::PreparedCudaPrimitive>> {
+        super::cuda::binary(self.operation, self.scalar_right, output, inputs)
+    }
+
     fn result_domains(&self) -> crate::domain::DomainSet {
         self.operation.domains()
     }
@@ -275,6 +292,20 @@ fn binary_entry<R: Element, const OP: u8>(left: R, right: R) -> Result<R> {
     }
 }
 impl Primitive for UnaryPrimitive {
+    #[cfg(all(feature = "cuda", feature = "tensor"))]
+    fn elementwise(&self) -> Option<crate::object::ElementwiseMeaning> {
+        Some(crate::object::ElementwiseMeaning::Unary(self.0))
+    }
+
+    #[cfg(feature = "cuda")]
+    fn cuda_lower(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<Option<crate::preparation::PreparedCudaPrimitive>> {
+        super::cuda::unary(self.0, output, inputs)
+    }
+
     fn result_domains(&self) -> crate::domain::DomainSet {
         self.0.domains()
     }
@@ -466,6 +497,20 @@ fn unary_entry<R: Element, const OP: u8>(value: R) -> Result<R> {
     }
 }
 impl Primitive for CopyPrimitive {
+    #[cfg(all(feature = "cuda", feature = "tensor"))]
+    fn elementwise(&self) -> Option<crate::object::ElementwiseMeaning> {
+        Some(crate::object::ElementwiseMeaning::Unary(Unary::Conjugation))
+    }
+
+    #[cfg(feature = "cuda")]
+    fn cuda_lower(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<Option<crate::preparation::PreparedCudaPrimitive>> {
+        super::cuda::copy(output, inputs)
+    }
+
     fn storage(&self) -> crate::object::StorageRule {
         crate::object::StorageRule::Input(0)
     }

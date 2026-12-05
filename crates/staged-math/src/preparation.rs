@@ -89,6 +89,8 @@ mod collector;
 mod compiled;
 #[cfg(feature = "cuda")]
 mod cuda;
+#[cfg(feature = "cuda")]
+pub(crate) use cuda::select as cuda_select;
 mod destination_unary;
 mod diagnostic;
 mod domain_checks;
@@ -114,6 +116,7 @@ mod graph;
 mod inference_tests;
 mod instruction;
 mod layout;
+mod placement;
 mod plan;
 mod ready;
 mod resolve;
@@ -138,6 +141,18 @@ pub(crate) use collection::{
 #[cfg(feature = "structures")]
 pub(crate) use collection::{convert_roots, derive_roots};
 pub(crate) use collector::{CapturedObject, ObjectRequirements};
-pub use plan::{BindingReport, ObjectBinding, WorkingStorageRequirement};
+pub use plan::{BindingReport, ObjectBinding, OperationPlacement, WorkingStorageRequirement};
 pub(crate) use plan::{PreparedObject, execution_error};
 pub(crate) type InferredPreparedObject = PreparedObject<crate::domain::Inferred>;
+
+#[cfg(all(feature = "cuda", feature = "algorithms"))]
+pub(crate) use cuda::algebra::transpose as cuda_transpose;
+
+#[cfg(feature = "cuda")]
+pub(crate) use cuda::PreparedCudaPrimitive;
+
+#[cfg(all(feature = "cuda", any(feature = "algorithms", feature = "structures")))]
+pub(crate) mod device;
+
+#[cfg(all(test, feature = "cuda", feature = "tensor"))]
+pub(crate) use cuda::elementwise_tests::device as test_initialize_device;

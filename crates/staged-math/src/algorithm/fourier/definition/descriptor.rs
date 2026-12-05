@@ -418,6 +418,22 @@ supplied!(
 supplied!(inverse_discrete_fourier_transform, true, DomainSet::FIELD);
 
 impl Primitive for FourierPrimitive {
+    #[cfg(feature = "cuda")]
+    fn cuda_lower(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<Option<crate::preparation::PreparedCudaPrimitive>> {
+        super::super::cuda::prepare(
+            output,
+            inputs,
+            self.axis,
+            self.length,
+            self.inverse,
+            self.normalization,
+        )
+    }
+
     fn result_domains(&self) -> DomainSet {
         self.result_domains
     }

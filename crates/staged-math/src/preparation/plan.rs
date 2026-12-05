@@ -49,6 +49,21 @@ pub struct ObjectBinding {
     pub working_storage: Option<WorkingStorageRequirement>,
 }
 
+/// Native mathematical alternatives; eligibility does not claim a GPU launch.
+#[derive(Clone, Debug)]
+pub struct OperationPlacement {
+    /// Stable object ordinal in this binding report.
+    pub object: usize,
+    /// Mathematical operation, independent of its implementation provider.
+    pub operation: &'static str,
+    /// This build supplies a CUDA implementation for the bound metadata.
+    pub gpu_implementation: bool,
+    /// The accepted environment supplies the required GPU and optional runtimes.
+    pub gpu_available: bool,
+    /// Eligibility limit or the conditions used by automatic runtime selection.
+    pub reason: String,
+}
+
 /// Per-object binding evidence available before numerical state is filled.
 #[derive(Clone, Debug)]
 pub struct BindingReport {
@@ -56,7 +71,11 @@ pub struct BindingReport {
     pub objects: Vec<ObjectBinding>,
     /// Explicitly retained output object ordinals, with aliases deduplicated.
     pub outputs: Vec<usize>,
-    /// Actual prepared placement for each equality component, with cost provenance.
+    /// Mathematical alternatives in generalized graphs. Selection may vary with
+    /// current residency; eligibility never counts as actual GPU execution.
+    pub operations: Vec<OperationPlacement>,
+    /// Prepared controller placement for each equality component. Generalized
+    /// host controllers dispatch the alternatives described by `operations`.
     pub placements: Vec<staged_compute::PlacementReport>,
 }
 
@@ -82,6 +101,7 @@ impl<D: Domain> ObjectDefinition<D> {
         let mut graph = graph::bind(&[root])?;
         if graph.general.is_some() {
             let program = super::general::GeneralPlan::compile(&graph)?;
+            graph.report.operations = super::placement::operations(&graph, context)?;
             let metadata = graph.metadata[0].clone();
             let output = metadata.clone();
             let input = staged_compute::Input::deferred(output, move |context| {
@@ -91,14 +111,15 @@ impl<D: Domain> ObjectDefinition<D> {
                         "missing primitive result",
                     )
                 })
-            });
+            })
+            .with_execution(staged_compute::ExecutionProfile::Control);
             let compute = Definition::input(input)
                 .prepare(context)
                 .map_err(execution_error)?;
             graph.report.placements = graph
                 .components
                 .iter()
-                .map(|_| context.placement_for(staged_compute::ExecutionProfile::Cpu))
+                .map(|_| context.placement_for(staged_compute::ExecutionProfile::Control))
                 .collect();
             return Ok(PreparedObject {
                 compute,

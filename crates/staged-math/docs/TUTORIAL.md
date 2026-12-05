@@ -331,11 +331,61 @@ Restrict process affinity before creating the context when a job is admitted to
 a smaller CPU set. The resource limiter used here does exactly that.
 `ExecutionContext::resources`,
 `report`, `gpu_capabilities`, `gpu_payload_limit`, `resident_bytes`, `verify`
-and `placement_for` inspect resources, telemetry and candidate placement. Actual
-preparation placements remain authoritative; a candidate CPU/GPU estimate is not
+and `placement_for` inspect resources, telemetry and candidate placement. Prepared controller placements and operation alternatives describe the plan;
+actual launch counters describe GPU dispatch. A candidate CPU/GPU estimate is not
 proof of an executed kernel. See [GPU support](GPU.md). Automatic transfer and
 coherent observation remain internal. This continuation's heavy verification
 jobs additionally use the repository's hard [OS resource cap](../../../docs/STAGED-MATH-RESOURCE-BUDGET.md).
+
+
+`ExecutionContext::cuda_libraries()` returns `CudaLibraryStatus` for the optional
+`CudaLibrary::{Blas, Solver, Fourier, Sparse}` families when a GPU is admitted.
+A status reports loadability, not an operation qualification. Prepare an ordinary
+mathematical recipe and inspect `binding_report().operations`: each
+`OperationPlacement` gives its `object`, mathematical `operation`,
+`gpu_implementation`, `gpu_available` and `reason`. These describe alternatives;
+`placements` continues to describe the prepared controllers. A generalized CPU
+controller can dispatch numerical work to GPU. Use the cumulative
+`ExecutionReport.gpu_launches` and `transfers` around execution to observe actual
+GPU callbacks and physical traffic. The report also includes accepted CPU/GPU
+identity and live charged payload. Native CPU loops are not GPU callbacks.
+
+The same recipe and result-destination grammar works in both modes:
+
+```rust
+# #[cfg(all(feature = "cpu", feature = "algorithms"))] {
+use staged_math::{input, NewObject, WriteResultTo};
+use staged_math::execution::{ExecutionContext, ExecutionMode};
+use staged_math::tensor::{Axis, Matrix};
+let execution_context = ExecutionContext::builder()
+    .mode(ExecutionMode::Mixed)
+    .build()?;
+let coefficient_matrix = Matrix::from_initializer(
+    Axis::with_length(2)?, Axis::with_length(2)?,
+    input::native_values(vec![2.0_f32, 0.0, 0.0, 3.0]),
+)?;
+let squared_operator = (&coefficient_matrix)
+    .write_result_to(NewObject)
+    .matrix_multiplication(&coefficient_matrix)?;
+let prepared_operator = squared_operator.prepare(&execution_context)?;
+for alternative in &prepared_operator.binding_report().operations {
+    println!("{}: {}", alternative.operation, alternative.reason);
+}
+let initialized_operator = prepared_operator.initialize()?;
+let observed_operator = initialized_operator.observe()?;
+assert_eq!(observed_operator.native_values::<f32>()?, &[4.0, 0.0, 0.0, 9.0]);
+println!("GPU callbacks: {}", execution_context.report().gpu_launches);
+# }
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+No upload/download step is needed. Small calculations can select CPU even in
+mixed mode. A native owner uploads once when needed, caches its representation,
+and restores host data automatically after device edits. Whole observation and
+file output can transfer data. Dense/sparse format and numerical representation
+stay fixed: unsupported GPU algorithms keep the native CPU implementation.
+[GPU coverage](GPU.md) lists eligible operations, ownership/fusion barriers,
+provider prerequisites and numerical contracts.
 
 ## 6. Explicit ownership, destinations and errors
 

@@ -47,6 +47,8 @@ pub(super) fn addition<R: Element>(
     let source = values[candidate].take().expect("proved last-use owner");
     {
         let native = context.host(&source.owner)?;
+        #[cfg(feature = "cuda")]
+        native.synchronize(context)?;
         let mut output = native.values.write().map_err(|_| {
             staged_compute::Error::new(
                 Phase::Execution,

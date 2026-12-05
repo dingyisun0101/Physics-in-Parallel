@@ -331,6 +331,7 @@ pub(super) fn bind_with_equalities(
             .collect(),
         outputs,
         placements: Vec::new(),
+        operations: Vec::new(),
     };
     Ok(BoundGraph {
         indices: collector.seen,

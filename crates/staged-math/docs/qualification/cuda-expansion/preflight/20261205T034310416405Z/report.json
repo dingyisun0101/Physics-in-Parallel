@@ -1,0 +1,272 @@
+{
+  "scope": "Preflight only, not final source-qualified campaign",
+  "commands": [
+    {
+      "name": "boundaries",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/check_boundaries.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.8286107989988523
+    },
+    {
+      "name": "cuda-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--all-features",
+        "--tests",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 3.4381095040007494
+    },
+    {
+      "name": "independent-scalar",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 0.08338540399563499
+    },
+    {
+      "name": "independent-deferred",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "deferred",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.5482047969999257
+    },
+    {
+      "name": "independent-tensor",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "tensor",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 2.428426860999025
+    },
+    {
+      "name": "independent-algorithms",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "algorithms",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 3.1792150790060987
+    },
+    {
+      "name": "independent-sparse",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "sparse",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 2.5152172680027434
+    },
+    {
+      "name": "independent-structures",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "structures",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 2.685508973998367
+    },
+    {
+      "name": "independent-formulations",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "formulations",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 2.74347862599825
+    },
+    {
+      "name": "independent-transforms",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "transforms",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 3.3616912639990915
+    },
+    {
+      "name": "independent-random-streams",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "random-streams",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 3.2460959399977583
+    },
+    {
+      "name": "independent-serde",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "serde",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.6560155719998875
+    },
+    {
+      "name": "independent-cuda",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "cuda",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 2.640687644998252
+    },
+    {
+      "name": "independent-cuda-tensor",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-j1",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "cuda,tensor",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 101,
+      "seconds": 3.673777257994516
+    }
+  ],
+  "all_passed": false
+}

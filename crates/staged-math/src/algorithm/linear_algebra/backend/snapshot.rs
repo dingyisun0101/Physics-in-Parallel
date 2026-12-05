@@ -8,6 +8,23 @@ pub(in crate::algorithm::linear_algebra) struct FactorizePrimitive {
     pub(in crate::algorithm::linear_algebra) maximum_iterations: usize,
 }
 impl crate::object::Primitive for FactorizePrimitive {
+    #[cfg(feature = "cuda")]
+    fn cuda_lower(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<Option<crate::preparation::PreparedCudaPrimitive>> {
+        super::cuda::prepare(
+            output,
+            inputs,
+            FactorMetadata {
+                source: inputs[0].clone(),
+                method: self.method,
+                maximum_iterations: self.maximum_iterations,
+            },
+        )
+    }
+
     fn storage(&self) -> crate::object::StorageRule {
         crate::object::StorageRule::Input(0)
     }
@@ -55,7 +72,7 @@ impl crate::object::Primitive for FactorizePrimitive {
         let length = crate::domain::validate_axes(&output.axes)?;
         Ok(Box::new(move |context, inputs| {
             Ok(ResidentStorage::from_run_snapshot(
-                factorize(context, inputs[0], &metadata)?,
+                super::native::factorize_selected(context, inputs[0], &metadata, false)?,
                 length,
             ))
         }))

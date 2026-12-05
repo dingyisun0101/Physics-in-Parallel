@@ -69,6 +69,18 @@ fn endpoint<R: IntegerArithmetic>(value: R) -> Endpoint {
 }
 
 impl IntegerBounds {
+    /// Exact endpoints for typed device parameters; no floating-point conversion.
+    #[cfg(feature = "cuda")]
+    pub(crate) fn endpoint_literals(self) -> (String, String) {
+        fn literal(endpoint: Endpoint) -> String {
+            match endpoint {
+                Endpoint::Negative(n) => format!("-{n}"),
+                Endpoint::Nonnegative(n) => n.to_string(),
+            }
+        }
+        (literal(self.minimum), literal(self.maximum))
+    }
+
     /// Exact nonnegative endpoint for count-summary capacity planning; no values are materialized.
     #[cfg(feature = "algorithms")]
     pub(crate) fn nonnegative_maximum(&self) -> Option<u128> {

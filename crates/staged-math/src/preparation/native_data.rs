@@ -10,6 +10,12 @@ use std::sync::atomic::{AtomicU64, AtomicUsize};
 /// bookkeeping never changes the owner's represented type or numeric contents.
 pub(super) struct NativeData<R> {
     pub(super) values: RwLock<Vec<R>>,
+    /// Lazily allocated coherent device copy; CPU-only owners pay no cache lock.
+    #[cfg(feature = "cuda")]
+    pub(super) device: std::sync::OnceLock<std::sync::Mutex<Option<staged_compute::Buffer>>>,
+    /// True only after a checked GPU write supersedes the host mirror.
+    #[cfg(feature = "cuda")]
+    host_stale: std::sync::atomic::AtomicBool,
     #[cfg(all(feature = "tensor", feature = "cpu"))]
     pub(super) facts: NumericalFacts,
 }
@@ -19,13 +25,74 @@ impl<R> NativeData<R> {
     pub(super) fn new(values: Vec<R>) -> Self {
         Self {
             values: RwLock::new(values),
+            #[cfg(feature = "cuda")]
+            device: std::sync::OnceLock::new(),
+            #[cfg(feature = "cuda")]
+            host_stale: std::sync::atomic::AtomicBool::new(false),
             #[cfg(feature = "tensor")]
             facts: NumericalFacts::new(),
         }
     }
+    /// Brings the host mirror current only when a preceding GPU write requires it.
+    /// The read check is once per owner borrow, outside every numerical loop.
+    #[cfg(feature = "cuda")]
+    pub(super) fn synchronize(
+        &self,
+        context: &staged_compute::KernelContext<'_>,
+    ) -> staged_compute::Result<()>
+    where
+        R: 'static,
+    {
+        if !self.host_stale.load(std::sync::atomic::Ordering::Acquire) {
+            return Ok(());
+        }
+        let mut values = self.values.write().map_err(|_| {
+            staged_compute::Error::new(
+                staged_compute::Phase::Execution,
+                "native mirror lock is poisoned",
+            )
+        })?;
+        if self.host_stale.load(std::sync::atomic::Ordering::Acquire) {
+            let cache = self
+                .device
+                .get()
+                .expect("a stale host mirror retains a device owner")
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            let buffer = cache
+                .as_ref()
+                .expect("a stale host mirror retains its device buffer");
+            super::cuda::synchronize_host(context, buffer, &mut values)?;
+            self.host_stale
+                .store(false, std::sync::atomic::Ordering::Release);
+        }
+        Ok(())
+    }
+    /// A disposable device replica can be rebuilt only while the host is authoritative.
+    #[cfg(feature = "cuda")]
+    pub(super) fn host_is_current(&self) -> bool {
+        !self.host_stale.load(std::sync::atomic::Ordering::Acquire)
+    }
+    /// Caller owns the value write guard and has attempted a device commit.
+    #[cfg(feature = "cuda")]
+    pub(super) fn device_modified(&self) {
+        self.host_stale
+            .store(true, std::sync::atomic::Ordering::Release);
+        #[cfg(feature = "tensor")]
+        self.facts.invalidate();
+    }
     /// Caller holds the exclusive value guard and has completed validation.
     #[cfg(feature = "cpu")]
     pub(super) fn invalidate(&self) {
+        #[cfg(feature = "cuda")]
+        self.host_stale
+            .store(false, std::sync::atomic::Ordering::Release);
+        #[cfg(feature = "cuda")]
+        if let Some(cache) = self.device.get() {
+            *cache
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner) = None;
+        }
         #[cfg(feature = "tensor")]
         self.facts.invalidate();
     }

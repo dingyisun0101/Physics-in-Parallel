@@ -170,6 +170,15 @@ fn product<R: Element>(
 #[derive(Debug)]
 pub(crate) struct TracePrimitive(pub(crate) usize);
 impl Primitive for TracePrimitive {
+    #[cfg(feature = "cuda")]
+    fn cuda_lower(
+        &self,
+        output: &ObjectMetadata,
+        inputs: &[ObjectMetadata],
+    ) -> Result<Option<crate::preparation::PreparedCudaPrimitive>> {
+        super::cuda::algebra::trace(output, inputs, self.0)
+    }
+
     fn result_domains(&self) -> crate::domain::DomainSet {
         crate::domain::DomainSet::NUMERIC
     }

@@ -21,3 +21,6 @@ use real::kernel;
 
 mod buffers;
 use buffers::{batch_shape, planning_memory_bytes, publish};
+
+#[cfg(all(test, feature = "cuda"))]
+mod cuda_measurement;

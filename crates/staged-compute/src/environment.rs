@@ -2,6 +2,8 @@
 #[cfg(feature = "cuda")]
 mod cuda;
 mod inspection;
+mod libraries;
+pub use libraries::{CudaLibrary, CudaLibraryStatus};
 mod report;
 
 pub use report::{

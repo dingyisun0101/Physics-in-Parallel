@@ -17,6 +17,8 @@ use std::sync::RwLock;
 pub(super) struct SparseData<R> {
     /// Sorted original-owner ordinals; iteration never depends on hashing order.
     pub(super) entries: Vec<(usize, R)>,
+    #[cfg(feature = "cuda")]
+    pub(super) device: std::sync::OnceLock<std::sync::Mutex<Option<super::cuda::sparse::Csr>>>,
     /// Capacity bytes include index/value tuple padding, excluding allocator metadata.
     _reservation: Option<HostAllocation<()>>,
     #[cfg(feature = "cpu")]
@@ -32,6 +34,8 @@ impl<R> SparseData<R> {
     fn new() -> Self {
         Self {
             entries: Vec::new(),
+            #[cfg(feature = "cuda")]
+            device: std::sync::OnceLock::new(),
             _reservation: None,
             #[cfg(feature = "cpu")]
             facts: super::native_data::NumericalFacts::new(),
@@ -224,6 +228,8 @@ pub(super) fn produce_sorted<R: Representation>(
     debug_assert!(entries.windows(2).all(|pair| pair[0].0 < pair[1].0));
     let data = SparseData {
         entries,
+        #[cfg(feature = "cuda")]
+        device: std::sync::OnceLock::new(),
         _reservation: Some(reservation),
         facts: super::native_data::NumericalFacts::new(),
     };
@@ -321,6 +327,12 @@ impl<R: Representation> SparseValue<R> {
                 .binary_search_by_key(&position, |(index, _)| *index)
             {
                 current.facts.invalidate();
+                #[cfg(feature = "cuda")]
+                if let Some(cache) = current.device.get() {
+                    *cache
+                        .lock()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner) = None;
+                }
                 if value.is_storage_default() {
                     current.entries.remove(entry);
                 } else {

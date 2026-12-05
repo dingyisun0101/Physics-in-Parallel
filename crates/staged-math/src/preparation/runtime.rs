@@ -265,6 +265,10 @@ impl ResidentStorage {
         destination: &Self,
         metadata: &ObjectMetadata,
     ) -> staged_compute::Result<()> {
+        #[cfg(feature = "cuda")]
+        if let Some(result) = super::cuda::copy_into(context, self, destination, metadata) {
+            return result;
+        }
         fn typed<R: Element>(
             source: &ResidentStorage,
             context: &KernelContext<'_>,
@@ -292,6 +296,8 @@ impl ResidentStorage {
                     )));
                 }
                 let target_data = context.host(&target.owner)?;
+                #[cfg(feature = "cuda")]
+                target_data.synchronize(context)?;
                 let mut output = target_data.values.write().map_err(|_| {
                     staged_compute::Error::new(
                         Phase::Execution,
@@ -391,6 +397,12 @@ impl ResidentStorage {
 
 /// Erases only the container owner, never an individual numerical value.
 pub(super) trait Payload: std::any::Any + Send + Sync {
+    /// Borrow a managed device allocation without observing or transferring values.
+    #[cfg(feature = "cuda")]
+    fn device_read(&self) -> Option<(&staged_compute::Buffer, &Layout)> {
+        None
+    }
+
     /// Optional typed native access at the object boundary; GPU data remains managed.
     fn native_read(&self) -> Option<(&dyn std::any::Any, &Layout)> {
         None
@@ -531,6 +543,8 @@ impl<R: Element> NativeValue<R> {
             )));
         }
         let native = context.host(&self.owner)?;
+        #[cfg(feature = "cuda")]
+        native.synchronize(context)?;
         let mut destination = native.values.write().map_err(|_| {
             staged_compute::Error::new(
                 Phase::Execution,
@@ -1143,10 +1157,12 @@ fn compiled_component<R: Element>(
 }
 
 /// Locks one admitted native allocation outside numerical loops.
-pub(super) fn read_values<'a, R>(
+pub(super) fn read_values<'a, R: 'static>(
     context: &KernelContext<'_>,
     owner: &'a HostAllocation<NativeData<R>>,
 ) -> staged_compute::Result<RwLockReadGuard<'a, Vec<R>>> {
+    #[cfg(feature = "cuda")]
+    context.host(owner)?.synchronize(context)?;
     context.host(owner)?.values.read().map_err(|_| {
         staged_compute::Error::new(
             Phase::Execution,

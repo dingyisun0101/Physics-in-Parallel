@@ -9,3 +9,6 @@ mod persistence;
 pub use builder::NeighborGraphBuilder;
 pub use definition::{NeighborGraph, NeighborGraphState, PreparedNeighborGraph};
 pub use native::{GraphWeight, NativeNeighborGraph};
+
+#[cfg(feature = "cuda")]
+mod cuda;

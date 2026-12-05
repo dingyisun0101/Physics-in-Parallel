@@ -13,6 +13,8 @@ use crate::{Error, ErrorKind, Result, object::PreparedPrimitive, scalar::Complex
 /// Prepared callbacks dispatch once per object, never once per scalar entry.
 pub(super) struct GeneralPlan {
     kernels: Vec<PreparedPrimitive>,
+    #[cfg(all(feature = "cuda", feature = "tensor"))]
+    fusion: super::cuda::fusion::FusionPlan,
     /// Report identity is attached at graph boundaries, never invented in local kernels.
     diagnostics: Vec<ObjectDiagnostic>,
     dependencies: Vec<Vec<usize>>,
@@ -72,7 +74,7 @@ impl GeneralPlan {
                 InstructionKind::Primitive(operation, _) => {
                     operation.prepare(&metadata[index], &inputs)
                 }
-                _ => lower_builtin(instruction, &metadata[index]),
+                _ => lower_builtin(instruction, &metadata[index], &inputs),
             }
             .map_err(|error| diagnostic.preparation_failure(error))?;
             for source in &sources {
@@ -90,8 +92,12 @@ impl GeneralPlan {
                 release_after[last].push(source);
             }
         }
+        #[cfg(all(feature = "cuda", feature = "tensor"))]
+        let fusion = super::cuda::fusion::FusionPlan::compile(instructions, metadata, &roots)?;
         Ok(Self {
             kernels,
+            #[cfg(all(feature = "cuda", feature = "tensor"))]
+            fusion,
             diagnostics,
             dependencies,
             metadata: metadata.clone(),
@@ -151,8 +157,39 @@ impl GeneralPlan {
         &self,
         context: &staged_compute::KernelContext<'_>,
     ) -> staged_compute::Result<Vec<ResidentValue>> {
+        #[cfg(not(all(feature = "cuda", feature = "tensor")))]
         let mut values: Vec<Option<ResidentValue>> = Vec::with_capacity(self.kernels.len());
+        #[cfg(all(feature = "cuda", feature = "tensor"))]
+        let mut values: Vec<Option<ResidentValue>> =
+            (0..self.kernels.len()).map(|_| None).collect();
+        #[cfg(all(feature = "cuda", feature = "tensor"))]
+        let active = if self.fusion.is_empty() {
+            Vec::new()
+        } else {
+            vec![true; self.kernels.len()]
+        };
+        #[cfg(all(feature = "cuda", feature = "tensor"))]
+        let mut bypassed = vec![false; active.len()];
         for (index, kernel) in self.kernels.iter().enumerate() {
+            #[cfg(all(feature = "cuda", feature = "tensor"))]
+            if !active.is_empty()
+                && (bypassed[index]
+                    || self.fusion.execute(
+                        index,
+                        &active,
+                        &self.roots,
+                        context,
+                        &mut values,
+                        &mut bypassed,
+                    )?)
+            {
+                #[cfg(feature = "cuda")]
+                context.complete_pending()?;
+                for source in &self.release_after[index] {
+                    values[*source] = None;
+                }
+                continue;
+            }
             let inputs = self.dependencies[index]
                 .iter()
                 .map(|source| {
@@ -167,10 +204,18 @@ impl GeneralPlan {
                 validate_bounds(context, &storage, &self.metadata[index], bounds)
                     .map_err(|error| self.diagnostics[index].execution_failure(error))?;
             }
-            values.push(Some(ResidentValue {
+            let value = Some(ResidentValue {
                 metadata: self.metadata[index].clone(),
                 storage,
-            }));
+            });
+            #[cfg(not(all(feature = "cuda", feature = "tensor")))]
+            values.push(value);
+            #[cfg(all(feature = "cuda", feature = "tensor"))]
+            {
+                values[index] = value;
+            }
+            #[cfg(feature = "cuda")]
+            context.complete_pending()?;
             for source in &self.release_after[index] {
                 values[*source] = None;
             }
@@ -212,7 +257,42 @@ impl GeneralSelection {
                 storage: live[*slot].storage.alias(),
             });
         }
+        #[cfg(all(feature = "cuda", feature = "tensor"))]
+        let mut bypassed = if plan.fusion.is_empty() {
+            Vec::new()
+        } else {
+            vec![false; plan.kernels.len()]
+        };
+        #[cfg(all(feature = "cuda", feature = "tensor"))]
+        let active = {
+            let mut mask = vec![false; bypassed.len()];
+            if !mask.is_empty() {
+                for &node in &self.active {
+                    mask[node] = true;
+                }
+            }
+            mask
+        };
         for node in &self.active {
+            #[cfg(all(feature = "cuda", feature = "tensor"))]
+            if !active.is_empty()
+                && (bypassed[*node]
+                    || plan.fusion.execute(
+                        *node,
+                        &active,
+                        &self.roots,
+                        context,
+                        &mut values,
+                        &mut bypassed,
+                    )?)
+            {
+                #[cfg(feature = "cuda")]
+                context.complete_pending()?;
+                for source in &self.release_after[*node] {
+                    values[*source] = None;
+                }
+                continue;
+            }
             let inputs = plan.dependencies[*node]
                 .iter()
                 .map(|source| {
@@ -231,6 +311,8 @@ impl GeneralSelection {
                 metadata: plan.metadata[*node].clone(),
                 storage,
             });
+            #[cfg(feature = "cuda")]
+            context.complete_pending()?;
             for source in &self.release_after[*node] {
                 values[*source] = None;
             }
@@ -256,7 +338,32 @@ impl GeneralSelection {
 }
 
 /// Selects a concrete representation once before constructing a native callback.
-fn lower_builtin(instruction: &Instruction, output: &ObjectMetadata) -> Result<PreparedPrimitive> {
+fn lower_builtin(
+    instruction: &Instruction,
+    output: &ObjectMetadata,
+    inputs: &[ObjectMetadata],
+) -> Result<PreparedPrimitive> {
+    #[cfg(feature = "cuda")]
+    {
+        let gpu = cuda_builtin(instruction, output, inputs)?;
+        if let Some(gpu) = gpu {
+            return Ok(super::cuda_select(
+                output,
+                inputs,
+                gpu,
+                lower_native_builtin(instruction, output)?,
+            ));
+        }
+    }
+    #[cfg(not(feature = "cuda"))]
+    let _ = inputs;
+    lower_native_builtin(instruction, output)
+}
+/// The unchanged CPU builtin remains available to mixed and CPU-only plans.
+fn lower_native_builtin(
+    instruction: &Instruction,
+    output: &ObjectMetadata,
+) -> Result<PreparedPrimitive> {
     macro_rules! dispatch { ($($kind:ty),*)=>{$(if output.representation==std::any::type_name::<$kind>() { return builtin::<$kind>(instruction,output); })*}; }
     dispatch!(
         i8,
@@ -375,6 +482,10 @@ fn validate_bounds(
     metadata: &ObjectMetadata,
     bounds: crate::scalar::IntegerBounds,
 ) -> staged_compute::Result<()> {
+    #[cfg(feature = "cuda")]
+    if let Some(result) = super::cuda::validate_integer_bounds(context, storage, metadata, bounds) {
+        return result;
+    }
     fn typed<R: Element>(
         context: &staged_compute::KernelContext<'_>,
         storage: &ResidentStorage,
@@ -437,4 +548,31 @@ fn validate_bounds(
         ErrorKind::Domain,
         "integer lifetime bounds applied to a noninteger result",
     )))
+}
+
+/// CUDA alternatives for builtins share preparation and diagnostic reporting.
+#[cfg(feature = "cuda")]
+pub(super) fn cuda_builtin(
+    instruction: &Instruction,
+    output: &ObjectMetadata,
+    inputs: &[ObjectMetadata],
+) -> Result<Option<super::PreparedCudaPrimitive>> {
+    Ok(match &instruction.kind {
+        InstructionKind::Addition(..) => super::cuda::binary(
+            crate::object::BinaryArithmetic::Addition,
+            false,
+            output,
+            inputs,
+        )?,
+        InstructionKind::Broadcast(_) => super::cuda::broadcast(output, inputs)?,
+        #[cfg(feature = "tensor")]
+        InstructionKind::Sum(_) => super::cuda::algebra::reduction(
+            output,
+            inputs,
+            &[],
+            &(0..inputs[0].axes.len()).collect::<Vec<_>>(),
+            crate::domain::validate_axes(&inputs[0].axes)?,
+        )?,
+        _ => None,
+    })
 }

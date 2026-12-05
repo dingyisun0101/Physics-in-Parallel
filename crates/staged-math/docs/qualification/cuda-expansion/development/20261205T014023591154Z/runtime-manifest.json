@@ -1,0 +1,17 @@
+{
+  "packages": [
+    "nvidia-cublas-cu12==12.8.4.1",
+    "nvidia-cusolver-cu12==11.7.3.90",
+    "nvidia-cufft-cu12==11.3.3.83",
+    "nvidia-cusparse-cu12==12.5.8.93",
+    "nvidia-nvjitlink-cu12==12.8.93"
+  ],
+  "library_directories": [
+    "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/cuda-libraries/nvidia/cublas/lib",
+    "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/cuda-libraries/nvidia/cufft/lib",
+    "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/cuda-libraries/nvidia/cusolver/lib",
+    "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/cuda-libraries/nvidia/cusparse/lib",
+    "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/cuda-libraries/nvidia/nvjitlink/lib"
+  ],
+  "scope": "local optional runtime qualification only; not a crate dependency or system installation"
+}

@@ -67,7 +67,8 @@ pub use definition::{
     Definition, Operation, PreparedOperation, PreparedTransition, StatefulDefinition, Transition,
 };
 pub use environment::{
-    BackendDiagnostic, BackendStatus, ComputeEnvironment, CpuInfo, DeviceId, GpuInfo,
+    BackendDiagnostic, BackendStatus, ComputeEnvironment, CpuInfo, CudaLibrary, CudaLibraryStatus,
+    DeviceId, GpuInfo,
 };
 pub use error::{Error, Phase, Result};
 pub use execution::{
