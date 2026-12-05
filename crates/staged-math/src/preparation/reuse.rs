@@ -29,7 +29,11 @@ pub(super) fn addition<R: Element>(
         let source_value = values[source].as_ref().expect("live compiled operand");
         if Arc::strong_count(&source_value.owner) == 1
             && source_value.layout.contiguous_range() == Some(0..length)
-            && read_values(context, &source_value.owner)?.len() == length
+            // Native owners charge exactly their immutable physical entry span.
+            // A prefix view must not qualify as a complete reusable owner. This
+            // metadata proof avoids taking a read lock just before the write lock.
+            && length.checked_mul(std::mem::size_of::<R>())
+                == Some(source_value.owner.byte_len())
         {
             candidate = Some(source);
             break;

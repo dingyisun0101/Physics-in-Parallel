@@ -145,10 +145,7 @@ fn binary<R: Element, const OP: u8>(
     Ok(Box::new(move |context, inputs| {
         let left = inputs[0].storage.read::<R>(context)?;
         let right = inputs[1].storage.read::<R>(context)?;
-        if scalar
-            && OP == Binary::Division as u8
-            && right.get(0) == R::parse_literal("0").map_err(failure)?
-        {
+        if scalar && OP == Binary::Division as u8 && right.get(0).is_zero() {
             return Err(failure(Error::new(
                 ErrorKind::Domain,
                 "scalar division requires a nonzero divisor",
@@ -166,71 +163,77 @@ fn binary<R: Element, const OP: u8>(
                 .filter(|_| OP == Binary::Division as u8)
                 .and_then(R::exact_real_reciprocal);
             let check = scalar_value.is_none_or(|value| value.real_scalar_needs_check::<OP>());
-            return super::runtime::ResidentStorage::native::<R>(context, &axes, |values| {
-                let fused = if let Some(reciprocal) = reciprocal {
-                    R::real_binary_batch::<{ Binary::Multiplication as u8 }>(
-                        left,
-                        &[],
-                        Some(reciprocal),
-                        values,
-                        check,
-                    )
-                } else {
-                    R::real_binary_batch::<OP>(
-                        left,
-                        right.contiguous().unwrap_or(&[]),
-                        scalar_value,
-                        values,
-                        check,
-                    )
-                };
-                if fused.is_none() {
-                    if let Some(right_value) = scalar_value {
-                        if let Some(reciprocal) = reciprocal {
-                            values.extend(left.iter().map(|value| {
-                                value.real_binary_candidate::<{ Binary::Multiplication as u8 }>(
-                                    reciprocal,
-                                )
-                            }));
+            return super::runtime::ResidentStorage::native_with_matching_layout::<R>(
+                context,
+                &axes,
+                &inputs[0].storage,
+                |values| {
+                    let fused = if let Some(reciprocal) = reciprocal {
+                        R::real_binary_batch::<{ Binary::Multiplication as u8 }>(
+                            left,
+                            &[],
+                            Some(reciprocal),
+                            values,
+                            check,
+                        )
+                    } else {
+                        R::real_binary_batch::<OP>(
+                            left,
+                            right.contiguous().unwrap_or(&[]),
+                            scalar_value,
+                            values,
+                            check,
+                        )
+                    };
+                    if fused.is_none() {
+                        if let Some(right_value) = scalar_value {
+                            if let Some(reciprocal) = reciprocal {
+                                values.extend(left.iter().map(|value| {
+                                    value.real_binary_candidate::<{ Binary::Multiplication as u8 }>(
+                                        reciprocal,
+                                    )
+                                }));
+                            } else {
+                                values.extend(
+                                    left.iter().map(|value| {
+                                        value.real_binary_candidate::<OP>(right_value)
+                                    }),
+                                );
+                            }
                         } else {
                             values.extend(
                                 left.iter()
-                                    .map(|value| value.real_binary_candidate::<OP>(right_value)),
+                                    .zip(right.contiguous().expect("admitted contiguous operand"))
+                                    .map(|(a, b)| a.real_binary_candidate::<OP>(*b)),
                             );
                         }
-                    } else {
-                        values.extend(
-                            left.iter()
-                                .zip(right.contiguous().expect("admitted contiguous operand"))
-                                .map(|(a, b)| a.real_binary_candidate::<OP>(*b)),
-                        );
                     }
-                }
-                let valid = fused.unwrap_or_else(|| {
-                    !check
-                        || values
+                    let valid = fused.unwrap_or_else(|| {
+                        !check
+                            || values
+                                .iter()
+                                .fold(true, |valid, value| valid & value.valid_real_candidate())
+                    });
+                    if !valid {
+                        let entry = values
                             .iter()
-                            .fold(true, |valid, value| valid & value.valid_real_candidate())
-                });
-                if !valid {
-                    let entry = values
-                        .iter()
-                        .position(|value| !value.valid_real_candidate())
-                        .expect("failed real batch validation");
-                    let error = binary_entry::<R, OP>(
-                        left[entry],
-                        right.get(if scalar { 0 } else { entry }),
-                    )
-                    .expect_err("nonfinite candidate requires a checked error");
-                    return Err(failure(super::diagnostic::at_local_entry::<R>(
-                        error,
-                        "entrywise arithmetic",
-                        entry,
-                        &axes,
-                    )));
-                }
-                Ok(())
-            });
+                            .position(|value| !value.valid_real_candidate())
+                            .expect("failed real batch validation");
+                        let error = binary_entry::<R, OP>(
+                            left[entry],
+                            right.get(if scalar { 0 } else { entry }),
+                        )
+                        .expect_err("nonfinite candidate requires a checked error");
+                        return Err(failure(super::diagnostic::at_local_entry::<R>(
+                            error,
+                            "entrywise arithmetic",
+                            entry,
+                            &axes,
+                        )));
+                    }
+                    Ok(())
+                },
+            );
         }
         produce_native!(R, context, storage, &axes, |values| {
             let mut evaluate = |entry, a, b| {
@@ -366,42 +369,52 @@ fn unary<R: Element, const OP: u8>(output: &ObjectMetadata) -> Result<PreparedPr
     let storage = output.storage;
     Ok(Box::new(move |context, inputs| {
         let source = inputs[0].storage.read::<R>(context)?;
+        #[cfg(all(feature = "tensor", feature = "cpu"))]
+        let finite_square_proof =
+            OP == Unary::SquaredMagnitude as u8 && source.squares_are_known_finite();
+        #[cfg(not(all(feature = "tensor", feature = "cpu")))]
+        let finite_square_proof = false;
         if R::VALIDATE_REAL_BATCH
             && storage == crate::object::Storage::Dense
             && let Some(source) = source.contiguous()
         {
-            return super::runtime::ResidentStorage::native::<R>(context, &axes, |values| {
-                let check = R::real_unary_needs_check::<OP>();
-                let fused = R::real_unary_batch::<OP>(source, values, check);
-                if fused.is_none() {
-                    values.extend(
-                        source
+            return super::runtime::ResidentStorage::native_with_matching_layout::<R>(
+                context,
+                &axes,
+                &inputs[0].storage,
+                |values| {
+                    let check = R::real_unary_needs_check::<OP>() && !finite_square_proof;
+                    let fused = R::real_unary_batch::<OP>(source, values, check);
+                    if fused.is_none() {
+                        values.extend(
+                            source
+                                .iter()
+                                .map(|value| value.real_unary_candidate::<OP>()),
+                        );
+                    }
+                    let valid = fused.unwrap_or_else(|| {
+                        !check
+                            || values
+                                .iter()
+                                .fold(true, |valid, value| valid & value.valid_real_candidate())
+                    });
+                    if !valid {
+                        let entry = values
                             .iter()
-                            .map(|value| value.real_unary_candidate::<OP>()),
-                    );
-                }
-                let valid = fused.unwrap_or_else(|| {
-                    !check
-                        || values
-                            .iter()
-                            .fold(true, |valid, value| valid & value.valid_real_candidate())
-                });
-                if !valid {
-                    let entry = values
-                        .iter()
-                        .position(|value| !value.valid_real_candidate())
-                        .expect("failed real batch validation");
-                    let error = unary_entry::<R, OP>(source[entry])
-                        .expect_err("nonfinite candidate requires a checked error");
-                    return Err(failure(super::diagnostic::at_local_entry::<R>(
-                        error,
-                        "unary arithmetic",
-                        entry,
-                        &axes,
-                    )));
-                }
-                Ok(())
-            });
+                            .position(|value| !value.valid_real_candidate())
+                            .expect("failed real batch validation");
+                        let error = unary_entry::<R, OP>(source[entry])
+                            .expect_err("nonfinite candidate requires a checked error");
+                        return Err(failure(super::diagnostic::at_local_entry::<R>(
+                            error,
+                            "unary arithmetic",
+                            entry,
+                            &axes,
+                        )));
+                    }
+                    Ok(())
+                },
+            );
         }
         #[cfg(all(feature = "tensor", feature = "cpu"))]
         if OP != Unary::LogicalNegation as u8
@@ -544,12 +557,17 @@ fn copy<R: Element>(output: &ObjectMetadata) -> Result<PreparedPrimitive> {
         let source = inputs[0].storage.read::<R>(context)?;
         #[cfg(feature = "cpu")]
         if storage == crate::object::Storage::Dense {
-            return super::runtime::ResidentStorage::native::<R>(context, &axes, |values| {
-                if !source.append_dense_blocks(values) {
-                    values.extend(source.iter());
-                }
-                Ok(())
-            });
+            return super::runtime::ResidentStorage::native_with_matching_layout::<R>(
+                context,
+                &axes,
+                &inputs[0].storage,
+                |values| {
+                    if !source.append_dense_blocks(values) {
+                        values.extend(source.iter());
+                    }
+                    Ok(())
+                },
+            );
         }
         #[cfg(all(feature = "sparse", feature = "cpu"))]
         if storage == crate::object::Storage::Sparse

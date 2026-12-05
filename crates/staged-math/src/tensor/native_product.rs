@@ -98,10 +98,15 @@ fn native_product<R: Field>(
     let inner = inputs[0].axes[1].len();
     Ok(Box::new(move |context, inputs| {
         if output_count == 0 || inner == 0 {
-            return ResidentStorage::native::<R>(context, &metadata.axes, |values| {
-                values.resize(output_count, R::parse_literal("0").map_err(failure)?);
-                Ok(())
-            });
+            return ResidentStorage::native_with_matching_layout::<R>(
+                context,
+                &metadata.axes,
+                &inputs[0].storage,
+                |values| {
+                    values.resize(output_count, R::storage_default());
+                    Ok(())
+                },
+            );
         }
         // Row-major A and B are native column-major Aᵀ and Bᵀ borrows.
         // Cᵀ=BᵀAᵀ writes directly into the admitted row-major result; no
@@ -111,32 +116,37 @@ fn native_product<R: Field>(
         if let (Some(left), Some(right)) = (left_values.contiguous(), right_values.contiguous()) {
             let rows = metadata.axes[0].len();
             let columns = metadata.axes[1].len();
-            return ResidentStorage::native::<R>(context, &metadata.axes, |values| {
-                values.resize(output_count, R::parse_literal("0").map_err(failure)?);
-                let left_transposed = DMatrixView::from_slice(left, inner, rows);
-                let right_transposed = DMatrixView::from_slice(right, columns, inner);
-                let mut result_transposed = DMatrixViewMut::from_slice(values, columns, rows);
-                right_transposed.mul_to(&left_transposed, &mut result_transposed);
-                if !values
-                    .iter()
-                    .fold(true, |valid, value| valid & value.storage_is_finite())
-                {
-                    let entry = values
+            return ResidentStorage::native_with_matching_layout::<R>(
+                context,
+                &metadata.axes,
+                &inputs[0].storage,
+                |values| {
+                    values.resize(output_count, R::storage_default());
+                    let left_transposed = DMatrixView::from_slice(left, inner, rows);
+                    let right_transposed = DMatrixView::from_slice(right, columns, inner);
+                    let mut result_transposed = DMatrixViewMut::from_slice(values, columns, rows);
+                    right_transposed.mul_to(&left_transposed, &mut result_transposed);
+                    if !values
                         .iter()
-                        .position(|value| !value.storage_is_finite())
-                        .expect("failed native product finite reduction");
-                    return Err(failure(crate::preparation::kernel_entry_error::<R>(
-                        Error::new(
-                            ErrorKind::Overflow,
-                            "matrix product overflowed the selected representation",
-                        ),
-                        "matrix multiplication",
-                        entry,
-                        &metadata.axes,
-                    )));
-                }
-                Ok(())
-            });
+                        .fold(true, |valid, value| valid & value.storage_is_finite())
+                    {
+                        let entry = values
+                            .iter()
+                            .position(|value| !value.storage_is_finite())
+                            .expect("failed native product finite reduction");
+                        return Err(failure(crate::preparation::kernel_entry_error::<R>(
+                            Error::new(
+                                ErrorKind::Overflow,
+                                "matrix product overflowed the selected representation",
+                            ),
+                            "matrix multiplication",
+                            entry,
+                            &metadata.axes,
+                        )));
+                    }
+                    Ok(())
+                },
+            );
         }
         let _workspace = crate::preparation::host_allocation(context, input_entries, || Ok(()))?;
         let left = matrix::<R>(context, inputs[0])?;
@@ -165,34 +175,39 @@ fn native_action<R: Field>(
         let a = inputs[0].storage.read::<R>(context)?;
         let b = inputs[1].storage.read::<R>(context)?;
         if let (Some(a), Some(b)) = (a.contiguous(), b.contiguous()) {
-            return ResidentStorage::native::<R>(context, &metadata.axes, |values| {
-                values.resize(rows, R::parse_literal("0").map_err(failure)?);
-                if inner != 0 && rows != 0 {
-                    let transposed = DMatrixView::from_slice(a, inner, rows);
-                    let right = DVectorView::from_slice(b, inner);
-                    let mut result = DVectorViewMut::from_slice(values, rows);
-                    transposed.tr_mul_to(&right, &mut result);
-                }
-                if !values
-                    .iter()
-                    .fold(true, |valid, value| valid & value.storage_is_finite())
-                {
-                    let entry = values
+            return ResidentStorage::native_with_matching_layout::<R>(
+                context,
+                &metadata.axes,
+                &inputs[1].storage,
+                |values| {
+                    values.resize(rows, R::storage_default());
+                    if inner != 0 && rows != 0 {
+                        let transposed = DMatrixView::from_slice(a, inner, rows);
+                        let right = DVectorView::from_slice(b, inner);
+                        let mut result = DVectorViewMut::from_slice(values, rows);
+                        transposed.tr_mul_to(&right, &mut result);
+                    }
+                    if !values
                         .iter()
-                        .position(|value| !value.storage_is_finite())
-                        .expect("failed matrix-action finite reduction");
-                    return Err(failure(crate::preparation::kernel_entry_error::<R>(
-                        Error::new(
-                            ErrorKind::Overflow,
-                            "matrix action overflowed the selected representation",
-                        ),
-                        "matrix-vector multiplication",
-                        entry,
-                        &metadata.axes,
-                    )));
-                }
-                Ok(())
-            });
+                        .fold(true, |valid, value| valid & value.storage_is_finite())
+                    {
+                        let entry = values
+                            .iter()
+                            .position(|value| !value.storage_is_finite())
+                            .expect("failed matrix-action finite reduction");
+                        return Err(failure(crate::preparation::kernel_entry_error::<R>(
+                            Error::new(
+                                ErrorKind::Overflow,
+                                "matrix action overflowed the selected representation",
+                            ),
+                            "matrix-vector multiplication",
+                            entry,
+                            &metadata.axes,
+                        )));
+                    }
+                    Ok(())
+                },
+            );
         }
         let _workspace = crate::preparation::host_allocation(context, workspace, || Ok(()))?;
         let result = matrix::<R>(context, inputs[0])? * matrix::<R>(context, inputs[1])?;

@@ -1,0 +1,54 @@
+{
+  "scope": "Two predeclared full-precision singleton destination diagnostic runs after inlined diagnostic construction, scalar-only build; diagnostic only, not a complete performance round.",
+  "runs": [
+    {
+      "exit_code": 0,
+      "cases": 48,
+      "misses": []
+    },
+    {
+      "exit_code": 0,
+      "cases": 48,
+      "misses": []
+    }
+  ],
+  "executable_sha256": "bcde615382d42951e23477b4a2936c6b78a91e83a473423d743b81d54b42e3c3",
+  "all_passed": true,
+  "resource_limits": {
+    "policy": "one active task job; verified physical CPU/RAM ceiling; record actual mixed placement",
+    "resource_fraction": 0.3,
+    "command": [
+      "python3",
+      "/tmp/staged_overflow_inline_measure.py"
+    ],
+    "visible_cpu_count": 32,
+    "physical_memory_bytes": 32881119232,
+    "allowed_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cpu_equivalents": 9,
+    "memory_limit_bytes": 8589934592,
+    "verified": {
+      "cpu.max": [
+        900000,
+        100000
+      ],
+      "memory.max": 8589934592,
+      "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261205T084344801018Z.scope"
+    },
+    "exit_code": 0,
+    "usage": {
+      "cpu.stat": "usage_usec 29938251\nuser_usec 29913258\nsystem_usec 24993\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 300\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+      "memory.peak": "18112512",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    }
+  }
+}

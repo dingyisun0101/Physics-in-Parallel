@@ -1,5 +1,7 @@
 //! Explicit-index contractions and reductions, specialized before entry loops.
-use super::{element::Element, general::failure, value::ObjectMetadata};
+#[cfg(feature = "cpu")]
+use super::general::failure;
+use super::{element::Element, value::ObjectMetadata};
 use crate::{
     Error, ErrorKind, Result,
     object::{BindingRelation, PreparedPrimitive, Primitive},
@@ -25,6 +27,11 @@ impl Primitive for ProductPrimitive {
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],
     ) -> Result<Option<crate::preparation::PreparedCudaPrimitive>> {
+        // Every registered contraction/product provider requires a dense
+        // result. Reject other storage before constructing provider alternatives.
+        if output.storage != crate::object::Storage::Dense {
+            return Ok(None);
+        }
         if self.native.is_some()
             && !self.conjugate_left
             && self.contracted.len() == 1
@@ -176,7 +183,7 @@ fn product<R: Element>(
             let columns = if matrix { output.axes[1].len() } else { 1 };
             let length = crate::domain::validate_axes(&output.axes)?;
             return Ok(Box::new(move |context, inputs| {
-                let zero = R::parse_literal("0").map_err(failure)?;
+                let zero = R::storage_default();
                 if length == 0 || inner == 0 {
                     return produce_native!(R, context, output.storage, &output.axes, |values| {
                         values.resize_checked(length, zero)?;
@@ -255,7 +262,7 @@ fn product<R: Element>(
             {
                 return super::dense_contraction::product(context, &output.axes, a, b, shape);
             }
-            let zero = R::parse_literal("0").map_err(failure)?;
+            let zero = R::storage_default();
             produce_native!(R, context, output.storage, &output.axes, |values| {
                 for batch in 0..shape.batches {
                     for row in 0..shape.rows {
@@ -308,7 +315,7 @@ fn general_product<R: Element>(
     Ok(Box::new(move |context, inputs| {
         if output_len == 0 || contraction_len == 0 {
             return produce_native!(R, context, storage, &axes, |values| {
-                values.resize_checked(output_len, R::parse_literal("0").map_err(failure)?)?;
+                values.resize_checked(output_len, R::storage_default())?;
                 Ok(())
             });
         }
@@ -602,7 +609,7 @@ fn reduction<R: Element>(
                 && let Some((support, entries)) = source.canonical_full()
                 && support.storage() == crate::object::Storage::Diagonal
             {
-                let zero = R::parse_literal("0").map_err(failure)?;
+                let zero = R::storage_default();
                 // Every validated entry plus the additive identity is representable;
                 // keep the addition so explicitly stored negative zero follows the fold.
                 for &entry in entries {

@@ -82,6 +82,10 @@ fn full_complex_transforms_match_direct_dft_in_both_precisions_and_storage_forma
                         assert!((actual.re as f64-expected.re).abs()<=tolerance);
                         assert!((actual.im as f64-expected.im).abs()<=tolerance);
                     }
+                    let mut independent=(&ready).write_result_to(NewObject)
+                        .discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization).unwrap();
+                    independent.write_native_values(&vec![ComplexValue::new(0 as $native,0 as $native);length]).unwrap();
+                    assert_eq!(ready.observe().unwrap().native_values::<ComplexValue<$native>>().unwrap(),values);
                 }
             }
         }

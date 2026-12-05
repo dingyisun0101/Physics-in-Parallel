@@ -1,0 +1,5916 @@
+{
+  "scope": "Two predeclared independent repetitions of complete-call matrix products, f32/f64, dense/sparse, dimensions16/32/64/96, CPU/mixed and physical P-cores0/4. Same unchanged fixed medians and budgets; every raw sample retained. Numerical outputs exactly compared within each native precision. Focused diagnostic, not a complete round.",
+  "commands": [
+    {
+      "name": "current-library-build",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "build",
+        "--offline",
+        "-j1",
+        "--release",
+        "-p",
+        "staged-math",
+        "--all-features",
+        "--message-format=json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "probe-build",
+      "command": [
+        "rustc",
+        "+1.97.0",
+        "--edition=2024",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "lto=fat",
+        "-C",
+        "codegen-units=1",
+        "-L",
+        "dependency=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/release/deps",
+        "/tmp/staged-matrix-target/probe.rs",
+        "-o",
+        "/tmp/staged-matrix-target/probe",
+        "--extern",
+        "staged_math=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/release/libstaged_math.rlib",
+        "--extern",
+        "nalgebra=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/release/deps/libnalgebra-5b9d675694592c29.rlib",
+        "--extern",
+        "serde_json=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/release/deps/libserde_json-8dc19da5c58303c0.rlib"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "runs": [
+    {
+      "repeat": 1,
+      "cpu": 0,
+      "mode": "cpu",
+      "command": [
+        "taskset",
+        "-c",
+        "0",
+        "/tmp/staged-matrix-target/probe"
+      ],
+      "exit_code": 0,
+      "cases": [
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 65536,
+            "staged": 16384
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 4.364699819797108,
+          "reference_ns": 130.25648498535156,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              130.02847290039062,
+              130.4916229248047,
+              130.12353515625,
+              130.25648498535156,
+              135.59312438964844,
+              130.17828369140625,
+              130.61346435546875,
+              130.25047302246094,
+              135.38284301757812
+            ],
+            "staged": [
+              567.9955444335938,
+              571.3343505859375,
+              567.5307006835938,
+              568.9658203125,
+              567.3756103515625,
+              567.94580078125,
+              568.5304565429688,
+              643.4586791992188,
+              569.581787109375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 568.5304565429688,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 65536,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 6.723708508627689,
+          "reference_ns": 126.10885620117188,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              126.72723388671876,
+              125.90031433105469,
+              126.22654724121092,
+              125.57208251953125,
+              126.79901123046875,
+              125.53242492675783,
+              126.10885620117188,
+              125.91583251953126,
+              126.38960266113283
+            ],
+            "staged": [
+              849.061279296875,
+              848.86669921875,
+              847.919189453125,
+              847.0321044921875,
+              847.290283203125,
+              848.05908203125,
+              847.05615234375,
+              847.989501953125,
+              847.24169921875
+            ]
+          },
+          "size": 16,
+          "staged_ns": 847.919189453125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.8451482316205436,
+          "reference_ns": 624.5545654296875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              628.502685546875,
+              624.3299560546875,
+              623.6142578125,
+              623.4259033203125,
+              624.5545654296875,
+              626.81201171875,
+              628.2349853515625,
+              624.4002685546875,
+              625.3443603515625
+            ],
+            "staged": [
+              1152.395751953125,
+              1149.56640625,
+              1149.0411376953125,
+              1154.2689208984375,
+              1152.24072265625,
+              1155.6563720703125,
+              1156.0299072265625,
+              1149.450927734375,
+              1153.1181640625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1152.395751953125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.9613763874536934,
+          "reference_ns": 628.8150634765625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              635.60888671875,
+              626.9322509765625,
+              630.93603515625,
+              629.5067138671875,
+              633.956787109375,
+              626.8458251953125,
+              627.6856689453125,
+              627.898681640625,
+              628.8150634765625
+            ],
+            "staged": [
+              1234.993896484375,
+              1237.95361328125,
+              1249.40283203125,
+              1232.549560546875,
+              1232.9365234375,
+              1234.765869140625,
+              1232.680419921875,
+              1233.171142578125,
+              1233.343017578125
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1233.343017578125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 2048,
+            "staged": 1024
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.2243032801952765,
+          "reference_ns": 4382.8076171875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              4380.27978515625,
+              4385.119140625,
+              4389.81689453125,
+              4383.47412109375,
+              4382.8076171875,
+              4382.7421875,
+              4389.35498046875,
+              4377.869140625,
+              4379.35693359375
+            ],
+            "staged": [
+              5356.0146484375,
+              5361.6982421875,
+              5380.587890625,
+              5373.640625,
+              5370.1357421875,
+              5365.8857421875,
+              5364.740234375,
+              5354.2021484375,
+              5368.8779296875
+            ]
+          },
+          "size": 64,
+          "staged_ns": 5365.8857421875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 2048,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 0.456948200735189,
+          "reference_ns": 4391.1435546875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              4405.119140625,
+              4390.83935546875,
+              4414.35595703125,
+              4380.623046875,
+              4408.6025390625,
+              4377.87451171875,
+              4404.65673828125,
+              4387.57373046875,
+              4391.1435546875
+            ],
+            "staged": [
+              2002.6247558593748,
+              2001.30712890625,
+              2012.5231933593748,
+              2009.6008300781248,
+              2003.7868652343752,
+              2006.525146484375,
+              2007.5104980468748,
+              2004.8078613281252,
+              2048.212158203125
+            ]
+          },
+          "size": 64,
+          "staged_ns": 2006.525146484375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1140660720031013,
+          "reference_ns": 14162.638671875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              14179.8828125,
+              14177.166015625,
+              14494.720703125,
+              14162.876953125,
+              14160.9765625,
+              14162.638671875,
+              14119.79296875,
+              14122.146484375,
+              14129.578125
+            ],
+            "staged": [
+              15796.220703125002,
+              15808.556640625,
+              15791.5234375,
+              16084.021484375,
+              15778.115234375,
+              15755.2265625,
+              15707.515625,
+              15734.69921875,
+              15746.845703125
+            ]
+          },
+          "size": 96,
+          "staged_ns": 15778.115234375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 0.19902747544657162,
+          "reference_ns": 14172.099609375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              14225.384765625,
+              14135.111328125,
+              14172.099609375,
+              14141.41015625,
+              14259.12109375,
+              14151.263671875,
+              14215.484375,
+              14134.23828125,
+              14227.890625
+            ],
+            "staged": [
+              2829.50048828125,
+              2830.85498046875,
+              2816.89501953125,
+              2830.85498046875,
+              2820.51806640625,
+              2826.20361328125,
+              2811.8193359375,
+              2814.8359375,
+              2820.63720703125
+            ]
+          },
+          "size": 96,
+          "staged_ns": 2820.63720703125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 32768,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 3.3985590953880864,
+          "reference_ns": 194.1224365234375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              193.435791015625,
+              193.25088500976562,
+              194.44406127929688,
+              194.1224365234375,
+              194.97174072265625,
+              194.83901977539062,
+              194.15817260742188,
+              193.17953491210938,
+              193.65362548828125
+            ],
+            "staged": [
+              658.7122802734375,
+              660.7882080078125,
+              656.131591796875,
+              662.1356201171875,
+              661.861083984375,
+              659.736572265625,
+              661.7235107421875,
+              657.8638916015625,
+              657.6143798828125
+            ]
+          },
+          "size": 16,
+          "staged_ns": 659.736572265625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 32768,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 4.527806240324753,
+          "reference_ns": 193.1153564453125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              193.5264892578125,
+              193.1153564453125,
+              194.93890380859375,
+              192.17901611328125,
+              193.08596801757812,
+              192.79348754882812,
+              194.99688720703125,
+              190.3199462890625,
+              196.65972900390625
+            ],
+            "staged": [
+              874.7412109375,
+              873.5081787109375,
+              873.7603759765625,
+              874.388916015625,
+              875.5244140625,
+              872.6859130859375,
+              879.338134765625,
+              873.4539794921875,
+              878.0888671875
+            ]
+          },
+          "size": 16,
+          "staged_ns": 874.388916015625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.6543872097678816,
+          "reference_ns": 1089.668212890625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1089.668212890625,
+              1090.379150390625,
+              1092.66943359375,
+              1087.293701171875,
+              1088.775634765625,
+              1089.9603271484375,
+              1091.3018798828125,
+              1088.3089599609375,
+              1088.38232421875
+            ],
+            "staged": [
+              1802.733154296875,
+              1802.111328125,
+              1796.77978515625,
+              1804.5400390625,
+              1808.71728515625,
+              1798.92578125,
+              1804.064453125,
+              1804.92919921875,
+              1800.094970703125
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1802.733154296875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1575950994975448,
+          "reference_ns": 1101.5491943359375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1200.4583740234375,
+              1098.3115234375,
+              1108.144775390625,
+              1101.5491943359375,
+              1105.0982666015625,
+              1096.8192138671875,
+              1103.3046875,
+              1098.5394287109375,
+              1100.2816162109375
+            ],
+            "staged": [
+              1270.122802734375,
+              1275.14794921875,
+              1275.369873046875,
+              1271.81787109375,
+              1268.169189453125,
+              1276.828857421875,
+              1275.10986328125,
+              1276.400634765625,
+              1276.07958984375
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1275.14794921875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.176903730747419,
+          "reference_ns": 8653.1494140625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8653.87109375,
+              8638.423828125,
+              8662.322265625,
+              8636.119140625,
+              8653.1494140625,
+              8654.8173828125,
+              8654.9033203125,
+              8635.26953125,
+              8650.6904296875
+            ],
+            "staged": [
+              10191.71875,
+              10185.154296875,
+              10217.07421875,
+              10183.724609375,
+              10219.314453125,
+              10183.68359375,
+              10183.923828125,
+              10182.5546875,
+              10182.873046875
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10183.923828125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 0.24924258896861637,
+          "reference_ns": 8286.2841796875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8286.2841796875,
+              8274.2177734375,
+              8325.833984375,
+              8264.533203125,
+              8300.8681640625,
+              8272.529296875,
+              8290.0234375,
+              8265.7109375,
+              8288.818359375
+            ],
+            "staged": [
+              2065.4599609375,
+              2067.0517578125,
+              2060.12841796875,
+              2063.591552734375,
+              2328.71435546875,
+              2070.61328125,
+              2061.36376953125,
+              2065.294921875,
+              2060.858642578125
+            ]
+          },
+          "size": 64,
+          "staged_ns": 2065.294921875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 128,
+            "staged": 128
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.075966964702846,
+          "reference_ns": 39230.765625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              39139.78125,
+              39362.59375,
+              39146.2890625,
+              39326.5234375,
+              39122.140625,
+              39246.4921875,
+              39230.765625,
+              39270.6171875,
+              39106.265625
+            ],
+            "staged": [
+              42287.234375,
+              42191.71875,
+              42200.6015625,
+              42370.15625,
+              42385.5078125,
+              42100.140625,
+              42244.1328125,
+              42211.0078125,
+              42209.4296875
+            ]
+          },
+          "size": 96,
+          "staged_ns": 42211.0078125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 128,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 0.0737341693023876,
+          "reference_ns": 39367.984375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              39571.65625,
+              39155.0859375,
+              39292.46875,
+              39367.984375,
+              39507.6484375,
+              39227.15625,
+              39612.234375,
+              39217.671875,
+              39426.9453125
+            ],
+            "staged": [
+              2909.51123046875,
+              2900.34521484375,
+              2899.7197265625,
+              2902.77783203125,
+              2902.765625,
+              2905.45849609375,
+              2901.43994140625,
+              2895.7255859375,
+              2904.12744140625
+            ]
+          },
+          "size": 96,
+          "staged_ns": 2902.765625,
+          "storage": "Sparse"
+        }
+      ],
+      "budget_misses": []
+    },
+    {
+      "repeat": 1,
+      "cpu": 0,
+      "mode": "mixed",
+      "command": [
+        "taskset",
+        "-c",
+        "0",
+        "/tmp/staged-matrix-target/probe"
+      ],
+      "exit_code": 0,
+      "cases": [
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 65536,
+            "staged": 8192
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 4.534862890495944,
+          "reference_ns": 149.6392822265625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              149.82704162597656,
+              149.4229736328125,
+              149.82598876953125,
+              149.61618041992188,
+              149.77442932128906,
+              149.6003875732422,
+              149.92730712890625,
+              149.6392822265625,
+              145.893798828125
+            ],
+            "staged": [
+              677.5609130859375,
+              679.996337890625,
+              680.9332275390625,
+              680.7884521484375,
+              678.5145263671875,
+              678.5936279296875,
+              676.8916015625,
+              676.5013427734375,
+              680.5809326171875
+            ]
+          },
+          "size": 16,
+          "staged_ns": 678.5936279296875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 65536,
+            "staged": 8192
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 5.891848865688639,
+          "reference_ns": 149.9262237548828,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              150.96316528320312,
+              149.9262237548828,
+              150.1099395751953,
+              150.2520294189453,
+              150.672607421875,
+              145.51007080078125,
+              146.01393127441406,
+              146.37655639648438,
+              145.94407653808594
+            ],
+            "staged": [
+              886.0078125,
+              883.3426513671875,
+              884.2427978515625,
+              884.8101806640625,
+              883.19873046875,
+              882.2589111328125,
+              883.6591796875,
+              883.15966796875,
+              882.4573974609375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 883.3426513671875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.9478963169567896,
+          "reference_ns": 676.09521484375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              676.3223876953125,
+              710.010498046875,
+              675.8154296875,
+              675.737060546875,
+              675.7828369140625,
+              675.896728515625,
+              698.15966796875,
+              682.4876708984375,
+              676.09521484375
+            ],
+            "staged": [
+              1317.30859375,
+              1318.17333984375,
+              1315.93505859375,
+              1315.4951171875,
+              1315.436767578125,
+              1315.06005859375,
+              1317.47021484375,
+              1316.96337890625,
+              1318.951416015625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1316.96337890625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 2.0597287064427072,
+          "reference_ns": 681.6751708984375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              684.7078857421875,
+              677.6204833984375,
+              681.6751708984375,
+              678.427001953125,
+              687.0516357421875,
+              680.9725341796875,
+              681.794921875,
+              678.1873779296875,
+              682.82861328125
+            ],
+            "staged": [
+              1479.616455078125,
+              1395.8662109375,
+              1397.475341796875,
+              1404.06591796875,
+              1411.239990234375,
+              1437.90673828125,
+              1391.49853515625,
+              1396.517333984375,
+              1407.92041015625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1404.06591796875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 2048,
+            "staged": 1024
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.2454825383461587,
+          "reference_ns": 4473.82373046875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              4501.6767578125,
+              4483.310546875,
+              4473.82373046875,
+              4488.2119140625,
+              4471.91552734375,
+              4473.1875,
+              4470.11669921875,
+              4470.3388671875,
+              4478.79638671875
+            ],
+            "staged": [
+              5585.234375,
+              5584.7529296875,
+              5571.4169921875,
+              5587.8212890625,
+              5571.474609375,
+              5570.125,
+              5569.486328125,
+              5574.89453125,
+              5572.0693359375
+            ]
+          },
+          "size": 64,
+          "staged_ns": 5572.0693359375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 2048,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 0.45872609230261213,
+          "reference_ns": 4495.234375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              4491.9482421875,
+              4474.146484375,
+              4495.234375,
+              4496.1904296875,
+              4498.79052734375,
+              4474.74169921875,
+              4489.22265625,
+              4497.88232421875,
+              4519.79443359375
+            ],
+            "staged": [
+              2057.77978515625,
+              2057.27490234375,
+              2057.54052734375,
+              2062.948974609375,
+              2061.319091796875,
+              2066.07177734375,
+              2062.081298828125,
+              2072.57470703125,
+              2070.214599609375
+            ]
+          },
+          "size": 64,
+          "staged_ns": 2062.081298828125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.127854056024802,
+          "reference_ns": 14239.08984375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              14238.126953125,
+              14234.4609375,
+              14239.08984375,
+              14237.734375,
+              14265.150390625,
+              14255.65625,
+              14277.029296875,
+              14232.640625,
+              14272.3515625
+            ],
+            "staged": [
+              16064.951171875002,
+              16059.615234375002,
+              16068.427734375002,
+              16074.337890625,
+              16073.193359375,
+              16056.833984375002,
+              16052.816406249998,
+              16050.076171875002,
+              16047.062500000002
+            ]
+          },
+          "size": 96,
+          "staged_ns": 16059.615234375002,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 0.2006634180965068,
+          "reference_ns": 14275.912109375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              14318.65234375,
+              14240.98828125,
+              14365.43359375,
+              14239.724609375,
+              14285.75,
+              14233.390625,
+              14344.8828125,
+              14242.57421875,
+              14275.912109375
+            ],
+            "staged": [
+              2867.30712890625,
+              2868.62451171875,
+              2869.791015625,
+              2859.95703125,
+              2857.7900390625,
+              2871.53564453125,
+              2861.74072265625,
+              2859.177734375,
+              2864.6533203125
+            ]
+          },
+          "size": 96,
+          "staged_ns": 2864.6533203125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 32768,
+            "staged": 8192
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 3.3301977618752865,
+          "reference_ns": 239.85916137695312,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              239.8091125488281,
+              239.5262451171875,
+              240.5903015136719,
+              239.67953491210938,
+              239.85916137695312,
+              240.16500854492188,
+              239.85855102539062,
+              240.30209350585938,
+              241.71066284179688
+            ],
+            "staged": [
+              959.5997314453124,
+              798.5948486328125,
+              801.079833984375,
+              798.7784423828125,
+              798.986572265625,
+              799.006103515625,
+              797.5955810546875,
+              798.114501953125,
+              797.749267578125
+            ]
+          },
+          "size": 16,
+          "staged_ns": 798.7784423828125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 32768,
+            "staged": 8192
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 3.8771228543394733,
+          "reference_ns": 235.5103759765625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              237.00930786132812,
+              234.95077514648438,
+              235.78817749023438,
+              234.7764892578125,
+              237.0023193359375,
+              235.19418334960938,
+              235.5103759765625,
+              234.80389404296875,
+              246.21243286132812
+            ],
+            "staged": [
+              913.1026611328125,
+              914.133056640625,
+              917.274658203125,
+              912.6845703125,
+              912.6005859375,
+              915.319091796875,
+              913.0867919921875,
+              914.9835205078125,
+              912.2071533203125
+            ]
+          },
+          "size": 16,
+          "staged_ns": 913.1026611328125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.7568037033709403,
+          "reference_ns": 1141.2744140625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1143.1427001953125,
+              1141.2744140625,
+              1140.8240966796875,
+              1142.1121826171875,
+              1140.0223388671875,
+              1142.1553955078125,
+              1141.0067138671875,
+              1139.0887451171875,
+              1143.8497314453125
+            ],
+            "staged": [
+              2006.8105468750002,
+              2007.308837890625,
+              2004.9951171875,
+              2001.8588867187498,
+              2004.1152343750002,
+              2007.676025390625,
+              2003.986572265625,
+              2006.667724609375,
+              2002.8229980468752
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2004.9951171875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1440541927243877,
+          "reference_ns": 1142.7135009765625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1142.9906005859375,
+              1135.6768798828125,
+              1145.00390625,
+              1137.5028076171875,
+              1146.29541015625,
+              1137.3216552734375,
+              1142.7135009765625,
+              1138.4256591796875,
+              1148.3590087890625
+            ],
+            "staged": [
+              1312.165283203125,
+              1307.326171875,
+              1317.427490234375,
+              1309.092529296875,
+              1307.066650390625,
+              1307.274658203125,
+              1307.2744140625,
+              1309.2890625,
+              1306.179931640625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1307.326171875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.2162950167834716,
+          "reference_ns": 8351.431640625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8335.765625,
+              8370.041015625,
+              8350.7900390625,
+              8351.431640625,
+              8378.40625,
+              8355.9814453125,
+              8347.7255859375,
+              8346.46484375,
+              8382.3486328125
+            ],
+            "staged": [
+              10183.66015625,
+              10181.875,
+              10141.078125,
+              10181.490234375,
+              10145.2421875,
+              10141.07421875,
+              10157.8046875,
+              10186.08203125,
+              10149.703125
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10157.8046875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 0.24956850075309875,
+          "reference_ns": 8379.44140625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8397.94921875,
+              8366.6357421875,
+              8422.2470703125,
+              8364.5146484375,
+              8422.0546875,
+              8356.76953125,
+              8379.44140625,
+              8354.951171875,
+              8414.0712890625
+            ],
+            "staged": [
+              2091.673828125,
+              2091.24462890625,
+              2094.67236328125,
+              2090.5390625,
+              2090.497314453125,
+              2092.08251953125,
+              2090.13427734375,
+              2090.16015625,
+              2189.9990234375
+            ]
+          },
+          "size": 64,
+          "staged_ns": 2091.24462890625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 256
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1041293901378904,
+          "reference_ns": 28057.828125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              28116.8125,
+              28057.875,
+              28137.0546875,
+              28032.140625,
+              28057.828125,
+              28043.1484375,
+              27996.47265625,
+              28668.37890625,
+              28042.71484375
+            ],
+            "staged": [
+              30971.414062499996,
+              30982.10546875,
+              30940.503906249996,
+              30931.38671875,
+              30992.441406250004,
+              30941.99609375,
+              31048.992187499996,
+              30979.472656249996,
+              31042.0625
+            ]
+          },
+          "size": 96,
+          "staged_ns": 30979.472656249996,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 0.10738636087113479,
+          "reference_ns": 27289.4765625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              27881.41015625,
+              27104.0625,
+              27289.4765625,
+              27137.859375,
+              27425.42578125,
+              27210.4609375,
+              27375.10546875,
+              27107.22265625,
+              28498.01171875
+            ],
+            "staged": [
+              2951.064453125,
+              2930.87890625,
+              2922.935546875,
+              2935.08935546875,
+              2930.517578125,
+              2933.431640625,
+              2919.83349609375,
+              2924.97314453125,
+              2916.27294921875
+            ]
+          },
+          "size": 96,
+          "staged_ns": 2930.517578125,
+          "storage": "Sparse"
+        }
+      ],
+      "budget_misses": []
+    },
+    {
+      "repeat": 1,
+      "cpu": 4,
+      "mode": "cpu",
+      "command": [
+        "taskset",
+        "-c",
+        "4",
+        "/tmp/staged-matrix-target/probe"
+      ],
+      "exit_code": 0,
+      "cases": [
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 65536,
+            "staged": 16384
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 4.376723339313459,
+          "reference_ns": 132.7078399658203,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              132.7078399658203,
+              132.54893493652344,
+              132.96437072753906,
+              132.6382293701172,
+              138.14845275878906,
+              132.35813903808594,
+              132.83416748046875,
+              132.520751953125,
+              138.07647705078125
+            ],
+            "staged": [
+              580.1348266601562,
+              583.05908203125,
+              582.046142578125,
+              580.2000122070312,
+              578.937744140625,
+              580.8255004882812,
+              581.1127319335938,
+              580.2367553710938,
+              581.69189453125
+            ]
+          },
+          "size": 16,
+          "staged_ns": 580.8255004882812,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 65536,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 6.739761463187912,
+          "reference_ns": 128.49691772460938,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              128.83522033691406,
+              128.0093231201172,
+              128.49691772460938,
+              127.74407958984376,
+              129.35626220703125,
+              128.13339233398438,
+              128.66978454589844,
+              128.06170654296875,
+              128.90167236328125
+            ],
+            "staged": [
+              867.075439453125,
+              866.03857421875,
+              865.1253662109375,
+              866.4512939453125,
+              866.6954345703125,
+              867.1986083984375,
+              865.3558349609375,
+              865.3306884765625,
+              865.7275390625
+            ]
+          },
+          "size": 16,
+          "staged_ns": 866.03857421875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.840867446006693,
+          "reference_ns": 636.2742919921875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              636.2742919921875,
+              637.4840087890625,
+              636.114013671875,
+              636.393310546875,
+              639.1492919921875,
+              637.912353515625,
+              635.62060546875,
+              635.2275390625,
+              635.9073486328125
+            ],
+            "staged": [
+              1171.2825927734375,
+              1173.7039794921875,
+              1171.7515869140625,
+              1172.95751953125,
+              1171.296630859375,
+              1172.88427734375,
+              1170.7298583984375,
+              1171.0498046875,
+              1170.725341796875
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1171.296630859375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.960044887390949,
+          "reference_ns": 640.709228515625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              644.0728759765625,
+              638.1826171875,
+              642.0369873046875,
+              637.98388671875,
+              644.243896484375,
+              637.7222900390625,
+              641.6075439453125,
+              637.9801025390625,
+              640.709228515625
+            ],
+            "staged": [
+              1256.6943359375,
+              1255.81884765625,
+              1263.502685546875,
+              1256.417236328125,
+              1254.1298828125,
+              1254.50390625,
+              1257.258544921875,
+              1254.680908203125,
+              1255.754150390625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1255.81884765625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 2048,
+            "staged": 1024
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.22432692572963,
+          "reference_ns": 4460.134765625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              4460.9638671875,
+              4459.6826171875,
+              4460.134765625,
+              4457.95751953125,
+              4461.5322265625,
+              4459.96240234375,
+              4459.2578125,
+              4463.14208984375,
+              4462.4501953125
+            ],
+            "staged": [
+              5457.4306640625,
+              5454.419921875,
+              5466.314453125,
+              5461.3125,
+              5458.0458984375,
+              5457.7333984375,
+              5460.6630859375,
+              5461.212890625,
+              5470.951171875
+            ]
+          },
+          "size": 64,
+          "staged_ns": 5460.6630859375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 2048,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 0.45767879325643307,
+          "reference_ns": 4471.13037109375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              4487.6845703125,
+              4460.3193359375,
+              4471.13037109375,
+              4457.9677734375,
+              4472.43994140625,
+              4457.9208984375,
+              4475.37646484375,
+              4462.74951171875,
+              4474.8798828125
+            ],
+            "staged": [
+              2046.3415527343752,
+              2046.97119140625,
+              2044.0200195312498,
+              2048.34033203125,
+              2043.05419921875,
+              2047.5539550781248,
+              2049.7216796875,
+              2046.10791015625,
+              2044.797119140625
+            ]
+          },
+          "size": 64,
+          "staged_ns": 2046.3415527343752,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1139796515122802,
+          "reference_ns": 14377.412109375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              14384.18359375,
+              14381.958984375,
+              14379.71484375,
+              14373.478515625,
+              14377.412109375,
+              14374.41796875,
+              14375.77734375,
+              14365.763671875,
+              14378.353515625
+            ],
+            "staged": [
+              16021.353515625002,
+              16011.328125,
+              16012.90625,
+              16016.144531249998,
+              16020.394531250002,
+              16006.732421875,
+              16017.015625000002,
+              16009.291015625002,
+              16019.484375
+            ]
+          },
+          "size": 96,
+          "staged_ns": 16016.144531249998,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 0.20195796530114726,
+          "reference_ns": 14426.697265625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              14495.228515625,
+              14378.1640625,
+              14449.916015625,
+              14373.396484375,
+              14475.357421875,
+              14387.849609375,
+              14426.697265625,
+              14369.099609375,
+              14468.611328125
+            ],
+            "staged": [
+              2913.0419921875,
+              2916.1943359375,
+              2910.2392578125,
+              2913.58642578125,
+              2912.43408203125,
+              2914.3974609375,
+              2913.72802734375,
+              2913.6005859375,
+              2910.4248046875
+            ]
+          },
+          "size": 96,
+          "staged_ns": 2913.58642578125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 32768,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 3.4682526637050577,
+          "reference_ns": 196.98562622070312,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              197.01333618164062,
+              196.96969604492188,
+              196.36544799804688,
+              196.46597290039062,
+              197.06710815429688,
+              196.36447143554688,
+              196.98562622070312,
+              198.237060546875,
+              197.11224365234375
+            ],
+            "staged": [
+              683.1959228515625,
+              683.4158935546875,
+              679.8289794921875,
+              681.92529296875,
+              681.1270751953125,
+              687.894775390625,
+              683.525146484375,
+              685.646728515625,
+              681.064208984375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 683.1959228515625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 32768,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 4.4985410243972845,
+          "reference_ns": 196.86154174804688,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              199.31570434570312,
+              197.90493774414062,
+              195.8232421875,
+              195.29547119140625,
+              197.36517333984375,
+              195.41836547851562,
+              196.86154174804688,
+              196.2552490234375,
+              197.7451171875
+            ],
+            "staged": [
+              885.5087890625,
+              885.5897216796875,
+              885.4267578125,
+              886.8223876953125,
+              888.0909423828125,
+              886.1715087890625,
+              884.654052734375,
+              883.95849609375,
+              885.9058837890625
+            ]
+          },
+          "size": 16,
+          "staged_ns": 885.5897216796875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.6843854489543908,
+          "reference_ns": 1109.4395751953125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1109.491455078125,
+              1108.805908203125,
+              1109.0413818359375,
+              1109.4395751953125,
+              1111.4366455078125,
+              1108.79443359375,
+              1111.89697265625,
+              1109.2615966796875,
+              1110.5771484375
+            ],
+            "staged": [
+              1866.863525390625,
+              1870.139404296875,
+              1868.971435546875,
+              1874.163330078125,
+              1872.224853515625,
+              1868.396240234375,
+              1868.723876953125,
+              1865.065185546875,
+              1862.017822265625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1868.723876953125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.150904284402931,
+          "reference_ns": 1124.759033203125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1132.5465087890625,
+              1123.5089111328125,
+              1131.0877685546875,
+              1122.58935546875,
+              1129.279296875,
+              1121.851806640625,
+              1131.1351318359375,
+              1122.4368896484375,
+              1124.759033203125
+            ],
+            "staged": [
+              1292.314453125,
+              1295.626708984375,
+              1293.88623046875,
+              1291.254638671875,
+              1293.84716796875,
+              1294.489990234375,
+              1295.213623046875,
+              1294.969482421875,
+              1296.287841796875
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1294.489990234375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1765292015945048,
+          "reference_ns": 8816.6572265625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8836.31640625,
+              8813.744140625,
+              8812.8818359375,
+              8809.5322265625,
+              8835.005859375,
+              8816.6572265625,
+              8810.95703125,
+              8829.4892578125,
+              8839.5029296875
+            ],
+            "staged": [
+              10369.0390625,
+              10367.95703125,
+              10412.38671875,
+              10366.8828125,
+              10383.314453125,
+              10376.345703125,
+              10382.244140625,
+              10373.0546875,
+              10368.234375
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10373.0546875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 0.24718315895056456,
+          "reference_ns": 8431.4306640625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8439.4541015625,
+              8410.8017578125,
+              8465.470703125,
+              8412.9990234375,
+              8453.0712890625,
+              8414.107421875,
+              8431.4306640625,
+              8412.0380859375,
+              8457.6103515625
+            ],
+            "staged": [
+              2083.091796875,
+              2085.668212890625,
+              2083.149169921875,
+              2083.649169921875,
+              2079.890380859375,
+              2086.138427734375,
+              2084.107666015625,
+              2092.061279296875,
+              2086.138916015625
+            ]
+          },
+          "size": 64,
+          "staged_ns": 2084.107666015625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 128,
+            "staged": 128
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.0743398775487374,
+          "reference_ns": 39947.015625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              40085.578125,
+              40099.6953125,
+              39947.015625,
+              39957.7265625,
+              39994.5625,
+              39751.609375,
+              39911.671875,
+              39838.484375,
+              39806.3515625
+            ],
+            "staged": [
+              42883.4765625,
+              43202.1171875,
+              42984.703125,
+              42916.671875,
+              43010.671875,
+              42828.2421875,
+              42908.34375,
+              42925.0390625,
+              42744.7421875
+            ]
+          },
+          "size": 96,
+          "staged_ns": 42916.671875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 128,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 0.07266956029014877,
+          "reference_ns": 40101.1953125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              40446.890625,
+              39812.21875,
+              40189.390625,
+              39822.671875,
+              40101.1953125,
+              39794.3046875,
+              40184.859375,
+              39889.609375,
+              40330.390625
+            ],
+            "staged": [
+              2923.15478515625,
+              2911.7431640625,
+              2914.13623046875,
+              2948.5498046875,
+              2927.5927734375,
+              2910.69580078125,
+              2912.5498046875,
+              2913.2490234375,
+              2914.31005859375
+            ]
+          },
+          "size": 96,
+          "staged_ns": 2914.13623046875,
+          "storage": "Sparse"
+        }
+      ],
+      "budget_misses": []
+    },
+    {
+      "repeat": 1,
+      "cpu": 4,
+      "mode": "mixed",
+      "command": [
+        "taskset",
+        "-c",
+        "4",
+        "/tmp/staged-matrix-target/probe"
+      ],
+      "exit_code": 0,
+      "cases": [
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 65536,
+            "staged": 8192
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 4.625975489396253,
+          "reference_ns": 149.44155883789062,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              149.44155883789062,
+              149.5018768310547,
+              149.38662719726562,
+              149.55064392089844,
+              149.77130126953125,
+              149.30271911621094,
+              149.4383544921875,
+              149.66159057617188,
+              144.27874755859375
+            ],
+            "staged": [
+              691.649169921875,
+              692.47802734375,
+              689.8697509765625,
+              690.671630859375,
+              694.3328857421875,
+              691.2200927734375,
+              691.31298828125,
+              691.542724609375,
+              691.0450439453125
+            ]
+          },
+          "size": 16,
+          "staged_ns": 691.31298828125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 65536,
+            "staged": 8192
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 5.934605295070971,
+          "reference_ns": 150.36117553710938,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              151.00430297851562,
+              150.36117553710938,
+              150.85581970214844,
+              150.54031372070312,
+              151.26878356933594,
+              146.4523468017578,
+              146.76171875,
+              146.34959411621094,
+              146.76113891601562
+            ],
+            "staged": [
+              894.176513671875,
+              891.83154296875,
+              893.2166748046875,
+              892.334228515625,
+              890.928955078125,
+              893.1270751953125,
+              891.8006591796875,
+              893.16455078125,
+              892.02294921875
+            ]
+          },
+          "size": 16,
+          "staged_ns": 892.334228515625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.904327378703185,
+          "reference_ns": 702.6397705078125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              702.6595458984375,
+              703.32568359375,
+              701.9228515625,
+              701.44287109375,
+              702.76806640625,
+              701.9002685546875,
+              703.6356201171875,
+              702.6397705078125,
+              702.2103271484375
+            ],
+            "staged": [
+              1337.85302734375,
+              1336.458251953125,
+              1337.828369140625,
+              1338.876708984375,
+              1338.678955078125,
+              1338.316162109375,
+              1338.156982421875,
+              1337.705078125,
+              1338.05615234375
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1338.05615234375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.848920046154123,
+          "reference_ns": 705.0087890625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              707.5010986328125,
+              701.74560546875,
+              707.6019287109375,
+              702.0655517578125,
+              705.482666015625,
+              702.4635009765625,
+              705.0087890625,
+              702.2041015625,
+              705.8262939453125
+            ],
+            "staged": [
+              1304.244384765625,
+              1303.109619140625,
+              1303.2392578125,
+              1303.09912109375,
+              1303.953857421875,
+              1307.001220703125,
+              1303.5048828125,
+              1303.09033203125,
+              1305.458984375
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1303.5048828125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 2048,
+            "staged": 1024
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.247976329901991,
+          "reference_ns": 4554.79736328125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              4554.2392578125,
+              4554.79736328125,
+              4550.185546875,
+              4551.79541015625,
+              4551.2607421875,
+              4556.0673828125,
+              4569.24951171875,
+              4555.72802734375,
+              4559.12060546875
+            ],
+            "staged": [
+              5684.5908203125,
+              5682.541015625,
+              5685.8427734375,
+              5681.8486328125,
+              5684.279296875,
+              5681.8974609375,
+              5680.875,
+              5695.6767578125,
+              5693.6962890625
+            ]
+          },
+          "size": 64,
+          "staged_ns": 5684.279296875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 2048,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 0.45616074686946895,
+          "reference_ns": 4565.201171875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              4581.4580078125,
+              4555.833984375,
+              4580.8271484375,
+              4555.8818359375,
+              4565.201171875,
+              4558.01416015625,
+              4575.8056640625,
+              4562.89013671875,
+              4601.74853515625
+            ],
+            "staged": [
+              2082.509033203125,
+              2081.46044921875,
+              2080.58837890625,
+              2080.190185546875,
+              2082.465576171875,
+              2086.941162109375,
+              2081.105224609375,
+              2089.677001953125,
+              2087.9111328125
+            ]
+          },
+          "size": 64,
+          "staged_ns": 2082.465576171875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1268792457132488,
+          "reference_ns": 14509.982421875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              14503.5390625,
+              14505.0,
+              14509.982421875,
+              14511.609375,
+              14504.37109375,
+              14521.74609375,
+              14507.693359375,
+              14516.830078125,
+              14519.478515625
+            ],
+            "staged": [
+              16350.642578125002,
+              16360.373046875,
+              16352.277343749998,
+              16365.291015625,
+              16350.732421874998,
+              16352.552734374998,
+              16350.998046875,
+              16346.96484375,
+              16350.65234375
+            ]
+          },
+          "size": 96,
+          "staged_ns": 16350.998046875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 0.20097571935682806,
+          "reference_ns": 14543.15625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              14543.15625,
+              14505.32421875,
+              14629.947265625,
+              14513.869140625,
+              14581.794921875,
+              14522.126953125,
+              14597.70703125,
+              14509.9140625,
+              14568.166015625
+            ],
+            "staged": [
+              2929.68212890625,
+              2922.8212890625,
+              2922.26318359375,
+              2940.56689453125,
+              2931.40869140625,
+              2922.58349609375,
+              2920.25927734375,
+              2919.95458984375,
+              2923.775390625
+            ]
+          },
+          "size": 96,
+          "staged_ns": 2922.8212890625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 32768,
+            "staged": 8192
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 3.3840544604680147,
+          "reference_ns": 244.79302978515622,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              244.54574584960938,
+              244.52633666992188,
+              244.7371826171875,
+              244.96185302734375,
+              245.26907348632815,
+              245.2665710449219,
+              244.79302978515622,
+              245.10726928710938,
+              244.6849365234375
+            ],
+            "staged": [
+              827.625244140625,
+              828.3929443359375,
+              831.0006103515625,
+              827.463623046875,
+              829.6378173828125,
+              827.579345703125,
+              831.9390869140625,
+              828.28076171875,
+              828.616943359375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 828.3929443359375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 32768,
+            "staged": 8192
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 3.8083247347945783,
+          "reference_ns": 244.2708435058594,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              244.07806396484375,
+              243.8304443359375,
+              244.12777709960938,
+              244.83197021484378,
+              246.89611816406253,
+              243.86907958984375,
+              245.30694580078125,
+              244.2708435058594,
+              244.86996459960935
+            ],
+            "staged": [
+              926.652587890625,
+              926.7059326171875,
+              926.5704345703125,
+              933.114990234375,
+              931.058837890625,
+              930.238037109375,
+              932.3255615234375,
+              934.152587890625,
+              930.2626953125
+            ]
+          },
+          "size": 16,
+          "staged_ns": 930.2626953125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.7486193440720315,
+          "reference_ns": 1160.1116943359375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1162.390625,
+              1160.1116943359375,
+              1160.2508544921875,
+              1159.5875244140625,
+              1163.3101806640625,
+              1159.072509765625,
+              1160.013427734375,
+              1161.455322265625,
+              1159.127685546875
+            ],
+            "staged": [
+              2026.7399902343748,
+              2029.6408691406252,
+              2026.1845703125,
+              2028.59375,
+              2028.044677734375,
+              2029.9433593749998,
+              2027.3837890624998,
+              2029.4560546875,
+              2029.35009765625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2028.59375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1522551504259348,
+          "reference_ns": 1155.5606689453125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1155.5606689453125,
+              1150.8253173828125,
+              1159.5904541015625,
+              1151.5572509765625,
+              1158.867919921875,
+              1149.7158203125,
+              1160.7359619140625,
+              1152.2366943359375,
+              1156.139892578125
+            ],
+            "staged": [
+              1332.441650390625,
+              1331.500732421875,
+              1330.495361328125,
+              1330.721435546875,
+              1329.5361328125,
+              1332.928955078125,
+              1334.910888671875,
+              1331.675537109375,
+              1330.881591796875
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1331.500732421875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.2126462052489246,
+          "reference_ns": 8530.5048828125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8514.439453125,
+              8530.5048828125,
+              8529.3525390625,
+              8533.861328125,
+              8528.6279296875,
+              8531.66015625,
+              8537.5849609375,
+              8528.134765625,
+              8563.0205078125
+            ],
+            "staged": [
+              10325.14453125,
+              10362.376953125,
+              10326.29296875,
+              10382.255859375,
+              10350.595703125,
+              10344.484375,
+              10342.48046875,
+              10345.69921875,
+              10336.203125
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10344.484375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 0.2508504681208655,
+          "reference_ns": 8532.1806640625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8584.2041015625,
+              8520.9794921875,
+              8582.421875,
+              8510.4169921875,
+              8567.453125,
+              8507.244140625,
+              8572.0859375,
+              8516.2578125,
+              8532.1806640625
+            ],
+            "staged": [
+              2143.842529296875,
+              2138.51123046875,
+              2137.583984375,
+              2138.276123046875,
+              2140.301513671875,
+              2142.207275390625,
+              2138.846923828125,
+              2140.6962890625,
+              2145.968017578125
+            ]
+          },
+          "size": 64,
+          "staged_ns": 2140.301513671875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 256
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1056279151301824,
+          "reference_ns": 28589.55859375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              28621.6796875,
+              28553.18359375,
+              28639.8046875,
+              28589.55859375,
+              28668.22265625,
+              28552.5546875,
+              28657.80078125,
+              28515.12890625,
+              28533.0625
+            ],
+            "staged": [
+              31619.98828125,
+              31725.195312499996,
+              31576.707031249996,
+              31609.4140625,
+              31743.503906250004,
+              31575.2578125,
+              31630.125000000004,
+              31562.8125,
+              31470.062500000004
+            ]
+          },
+          "size": 96,
+          "staged_ns": 31609.4140625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 0.10852548280010137,
+          "reference_ns": 27777.0078125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              27842.14453125,
+              27761.3125,
+              27850.39453125,
+              27777.0078125,
+              27899.140625,
+              27680.234375,
+              27876.1875,
+              27691.546875,
+              27759.78125
+            ],
+            "staged": [
+              3014.123046875,
+              3015.12255859375,
+              3013.59228515625,
+              3014.13818359375,
+              3016.12548828125,
+              3017.27392578125,
+              3011.7509765625,
+              3016.59814453125,
+              3014.51318359375
+            ]
+          },
+          "size": 96,
+          "staged_ns": 3014.51318359375,
+          "storage": "Sparse"
+        }
+      ],
+      "budget_misses": []
+    },
+    {
+      "repeat": 2,
+      "cpu": 0,
+      "mode": "cpu",
+      "command": [
+        "taskset",
+        "-c",
+        "0",
+        "/tmp/staged-matrix-target/probe"
+      ],
+      "exit_code": 0,
+      "cases": [
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 65536,
+            "staged": 16384
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 4.328089195012462,
+          "reference_ns": 130.3994598388672,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              130.303955078125,
+              130.3994598388672,
+              131.04063415527344,
+              130.89842224121094,
+              135.80467224121094,
+              130.17352294921875,
+              130.06900024414062,
+              130.20945739746094,
+              135.8390655517578
+            ],
+            "staged": [
+              564.3804931640625,
+              597.4653930664062,
+              567.007568359375,
+              564.6968994140625,
+              564.783447265625,
+              563.2831420898438,
+              563.609375,
+              564.1533813476562,
+              564.0865478515625
+            ]
+          },
+          "size": 16,
+          "staged_ns": 564.3804931640625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 65536,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 6.656765320994733,
+          "reference_ns": 126.61532592773438,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              126.93218994140625,
+              125.72468566894533,
+              126.76792907714844,
+              126.74478149414061,
+              126.69442749023438,
+              126.26103210449219,
+              126.08181762695311,
+              125.31747436523438,
+              126.61532592773438
+            ],
+            "staged": [
+              844.321533203125,
+              842.8485107421875,
+              840.38720703125,
+              840.18896484375,
+              841.314697265625,
+              841.3272705078125,
+              848.9425048828125,
+              843.1510009765625,
+              844.3670654296875
+            ]
+          },
+          "size": 16,
+          "staged_ns": 842.8485107421875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.8360091678099058,
+          "reference_ns": 624.3717041015625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              624.9024658203125,
+              624.242431640625,
+              623.9088134765625,
+              624.155517578125,
+              624.7613525390625,
+              624.3717041015625,
+              627.4609375,
+              622.8515625,
+              628.066162109375
+            ],
+            "staged": [
+              1146.6650390625,
+              1148.3836669921875,
+              1146.3521728515625,
+              1145.9754638671875,
+              1144.9976806640625,
+              1143.6905517578125,
+              1144.6622314453125,
+              1150.1903076171875,
+              1148.4224853515625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1146.3521728515625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.961849085802142,
+          "reference_ns": 632.94580078125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              634.1435546875,
+              625.574462890625,
+              632.94580078125,
+              663.5870361328125,
+              652.6337890625,
+              635.75244140625,
+              630.866455078125,
+              627.6864013671875,
+              629.40625
+            ],
+            "staged": [
+              1244.548583984375,
+              1239.401123046875,
+              1237.066650390625,
+              1250.749755859375,
+              1248.37158203125,
+              1246.71142578125,
+              1241.744140625,
+              1237.900634765625,
+              1238.69091796875
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1241.744140625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 2048,
+            "staged": 1024
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.229306650769043,
+          "reference_ns": 4390.88818359375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              4449.6484375,
+              4535.3408203125,
+              4373.60302734375,
+              4395.7802734375,
+              4390.88818359375,
+              4390.71044921875,
+              4374.099609375,
+              4377.1923828125,
+              4392.36572265625
+            ],
+            "staged": [
+              5391.6728515625,
+              5399.978515625,
+              5400.091796875,
+              5414.4423828125,
+              5397.748046875,
+              5393.0009765625,
+              5387.0947265625,
+              5393.314453125,
+              5401.755859375
+            ]
+          },
+          "size": 64,
+          "staged_ns": 5397.748046875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 2048,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 0.4544672620564997,
+          "reference_ns": 4395.91845703125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              4396.11279296875,
+              4374.060546875,
+              4426.75341796875,
+              4395.91845703125,
+              4415.36083984375,
+              4379.6552734375,
+              4385.65869140625,
+              4377.2919921875,
+              4409.46337890625
+            ],
+            "staged": [
+              1991.65673828125,
+              1991.3835449218748,
+              1995.262939453125,
+              2012.1267089843752,
+              2011.261962890625,
+              1997.8010253906248,
+              1996.99072265625,
+              1999.553466796875,
+              1998.266845703125
+            ]
+          },
+          "size": 64,
+          "staged_ns": 1997.8010253906248,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1143709488744138,
+          "reference_ns": 14146.880859375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              14146.880859375,
+              14150.857421875,
+              14174.42578125,
+              14174.236328125,
+              14118.16796875,
+              14107.611328125,
+              14165.7734375,
+              14105.7109375,
+              14113.126953125
+            ],
+            "staged": [
+              15809.916015625,
+              15843.736328125,
+              15773.447265625002,
+              15751.861328125,
+              15764.873046875002,
+              15765.05078125,
+              15760.07421875,
+              15735.419921875,
+              15728.722656250002
+            ]
+          },
+          "size": 96,
+          "staged_ns": 15764.873046875002,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 0.20464653943371924,
+          "reference_ns": 14179.00390625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              14179.00390625,
+              14147.390625,
+              14247.966796875,
+              14176.341796875,
+              14263.119140625,
+              14122.501953125,
+              14233.388671875,
+              14128.419921875,
+              14182.05078125
+            ],
+            "staged": [
+              2901.68408203125,
+              2891.4423828125,
+              2911.24560546875,
+              2905.5166015625,
+              2907.234375,
+              2896.34716796875,
+              2891.35791015625,
+              2904.0068359375,
+              2899.1357421875
+            ]
+          },
+          "size": 96,
+          "staged_ns": 2901.68408203125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 32768,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 3.4018703196919917,
+          "reference_ns": 194.59381103515625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              193.871826171875,
+              195.95565795898438,
+              194.7728271484375,
+              194.13674926757812,
+              195.26104736328125,
+              193.580322265625,
+              194.59381103515625,
+              194.45010375976562,
+              196.46795654296875
+            ],
+            "staged": [
+              661.7314453125,
+              659.821533203125,
+              659.5052490234375,
+              661.98291015625,
+              662.337158203125,
+              662.822509765625,
+              661.95849609375,
+              662.651611328125,
+              663.123046875
+            ]
+          },
+          "size": 16,
+          "staged_ns": 661.98291015625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 32768,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 4.560003706104052,
+          "reference_ns": 193.01455688476562,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              193.51004028320312,
+              192.75057983398438,
+              193.93963623046875,
+              192.89581298828125,
+              194.81314086914062,
+              193.01455688476562,
+              192.569091796875,
+              192.32620239257812,
+              193.43850708007812
+            ],
+            "staged": [
+              880.790283203125,
+              879.6478271484375,
+              886.26708984375,
+              882.26318359375,
+              880.1470947265625,
+              879.59912109375,
+              878.989013671875,
+              882.0015869140625,
+              879.2767333984375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 880.1470947265625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.6115068914601793,
+          "reference_ns": 1126.829833984375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1125.46044921875,
+              1129.3284912109375,
+              1125.4071044921875,
+              1126.829833984375,
+              1126.9268798828125,
+              1129.7548828125,
+              1130.049560546875,
+              1126.5294189453125,
+              1125.6810302734375
+            ],
+            "staged": [
+              1832.366943359375,
+              1815.993896484375,
+              1810.06494140625,
+              1817.0869140625,
+              2025.699462890625,
+              1810.822998046875,
+              1811.6640625,
+              1815.89404296875,
+              1804.639404296875
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1815.89404296875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1546179685776286,
+          "reference_ns": 1102.1083984375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1105.1927490234375,
+              1096.9630126953125,
+              1101.4674072265625,
+              1099.182861328125,
+              1106.152099609375,
+              1102.7073974609375,
+              1102.1083984375,
+              1097.0396728515625,
+              1106.4010009765625
+            ],
+            "staged": [
+              1269.171142578125,
+              1276.44091796875,
+              1272.51416015625,
+              1270.401123046875,
+              1274.83837890625,
+              1274.46435546875,
+              1272.296630859375,
+              1273.03857421875,
+              1269.671875
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1272.51416015625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1757008511378002,
+          "reference_ns": 8662.806640625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8660.2841796875,
+              8700.1611328125,
+              8656.6875,
+              8670.7314453125,
+              8675.689453125,
+              8654.4248046875,
+              8655.2294921875,
+              8662.806640625,
+              8723.771484375
+            ],
+            "staged": [
+              10175.32421875,
+              10320.962890625,
+              10221.94921875,
+              10184.869140625,
+              10151.2109375,
+              10189.212890625,
+              10155.654296875,
+              10159.0625,
+              10437.771484375
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10184.869140625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 0.24756391853438706,
+          "reference_ns": 8289.7802734375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8328.4599609375,
+              8273.744140625,
+              8289.7802734375,
+              8266.5830078125,
+              8321.3330078125,
+              8268.3212890625,
+              8312.3994140625,
+              8267.4267578125,
+              8332.529296875
+            ],
+            "staged": [
+              2051.2890625,
+              2051.52294921875,
+              2053.47802734375,
+              2053.38720703125,
+              2052.617919921875,
+              2051.53369140625,
+              2052.25048828125,
+              2053.433837890625,
+              2049.58056640625
+            ]
+          },
+          "size": 64,
+          "staged_ns": 2052.25048828125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 128,
+            "staged": 128
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.0743138888899948,
+          "reference_ns": 39243.484375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              39132.2734375,
+              39343.609375,
+              39243.484375,
+              39195.921875,
+              39185.03125,
+              39286.015625,
+              39179.9296875,
+              39261.6484375,
+              39362.3203125
+            ],
+            "staged": [
+              42241.890625,
+              42307.2578125,
+              42159.0859375,
+              42252.4296875,
+              42139.21875,
+              42159.8203125,
+              42098.0859375,
+              42142.1875,
+              42235.3359375
+            ]
+          },
+          "size": 96,
+          "staged_ns": 42159.8203125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 128,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 0.07635504465009973,
+          "reference_ns": 39391.359375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              39527.8203125,
+              39232.21875,
+              39602.0625,
+              39260.46875,
+              39419.96875,
+              39291.765625,
+              39610.5,
+              39306.25,
+              39391.359375
+            ],
+            "staged": [
+              2996.55078125,
+              2999.2548828125,
+              3007.72900390625,
+              3007.1875,
+              3003.748046875,
+              3008.734375,
+              3021.02978515625,
+              3008.99951171875,
+              3007.90966796875
+            ]
+          },
+          "size": 96,
+          "staged_ns": 3007.72900390625,
+          "storage": "Sparse"
+        }
+      ],
+      "budget_misses": []
+    },
+    {
+      "repeat": 2,
+      "cpu": 0,
+      "mode": "mixed",
+      "command": [
+        "taskset",
+        "-c",
+        "0",
+        "/tmp/staged-matrix-target/probe"
+      ],
+      "exit_code": 0,
+      "cases": [
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 65536,
+            "staged": 8192
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 4.564774691892997,
+          "reference_ns": 147.63075256347656,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              147.54994201660156,
+              148.197265625,
+              147.70437622070312,
+              147.63075256347656,
+              148.02093505859375,
+              163.55264282226562,
+              147.5892791748047,
+              147.33526611328125,
+              142.97647094726562
+            ],
+            "staged": [
+              673.7210693359375,
+              676.9617919921875,
+              673.1942138671875,
+              673.955322265625,
+              673.901123046875,
+              673.2301025390625,
+              676.0244140625,
+              673.083251953125,
+              675.2734375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 673.901123046875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 65536,
+            "staged": 8192
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 5.9255386295961605,
+          "reference_ns": 148.28909301757812,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              148.90179443359375,
+              148.5083465576172,
+              149.38584899902344,
+              148.28909301757812,
+              148.81643676757812,
+              144.16131591796875,
+              144.8422088623047,
+              144.08990478515625,
+              144.54739379882812
+            ],
+            "staged": [
+              879.5157470703125,
+              881.7901611328125,
+              881.122314453125,
+              878.6927490234375,
+              880.9000244140625,
+              877.2947998046875,
+              876.6990966796875,
+              876.9617919921875,
+              878.3818359375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 878.6927490234375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.935939775353484,
+          "reference_ns": 675.7252197265625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              675.4002685546875,
+              677.2515869140625,
+              675.189697265625,
+              675.7252197265625,
+              675.5137939453125,
+              675.719482421875,
+              677.004638671875,
+              676.5855712890625,
+              675.9239501953125
+            ],
+            "staged": [
+              1311.138671875,
+              1308.659423828125,
+              1307.9775390625,
+              1307.33544921875,
+              1306.626220703125,
+              1308.36767578125,
+              1307.866455078125,
+              1308.163330078125,
+              1308.6083984375
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1308.163330078125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.8839874950347562,
+          "reference_ns": 680.0814208984375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              681.9620361328125,
+              678.8709716796875,
+              680.0814208984375,
+              676.522216796875,
+              681.131591796875,
+              678.4320068359375,
+              681.803466796875,
+              676.6083984375,
+              683.954833984375
+            ],
+            "staged": [
+              1286.4296875,
+              1279.47607421875,
+              1285.452880859375,
+              1280.50244140625,
+              1279.23291015625,
+              1285.85888671875,
+              1279.91259765625,
+              1281.264892578125,
+              1284.4287109375
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1281.264892578125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 2048,
+            "staged": 1024
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.2479875262376148,
+          "reference_ns": 4473.13916015625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              4476.29150390625,
+              4482.529296875,
+              4472.14599609375,
+              4474.9228515625,
+              4469.4609375,
+              4478.263671875,
+              4473.13916015625,
+              4470.20458984375,
+              4472.37255859375
+            ],
+            "staged": [
+              5585.009765625,
+              5579.4091796875,
+              5586.2431640625,
+              5582.650390625,
+              5582.421875,
+              5585.283203125,
+              5581.7880859375,
+              5580.2509765625,
+              5576.54296875
+            ]
+          },
+          "size": 64,
+          "staged_ns": 5582.421875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 2048,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 0.45845279558558605,
+          "reference_ns": 4481.4130859375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              4481.4130859375,
+              4468.7353515625,
+              4486.9794921875,
+              4471.73388671875,
+              4482.98779296875,
+              4474.44775390625,
+              4487.96240234375,
+              4467.73046875,
+              4509.029296875
+            ],
+            "staged": [
+              2054.516357421875,
+              2057.24609375,
+              2056.436767578125,
+              2050.406005859375,
+              2049.934814453125,
+              2057.279541015625,
+              2053.736572265625,
+              2050.1533203125,
+              2071.362548828125
+            ]
+          },
+          "size": 64,
+          "staged_ns": 2054.516357421875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1268116448292558,
+          "reference_ns": 14257.53515625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              14287.818359375,
+              14285.611328125,
+              14252.859375,
+              14252.919921875,
+              14256.689453125,
+              14269.658203125,
+              14249.65234375,
+              14257.53515625,
+              14341.146484375
+            ],
+            "staged": [
+              16109.669921875,
+              16044.8515625,
+              16065.556640625002,
+              16040.585937499998,
+              16045.849609375,
+              16036.0859375,
+              16075.031250000002,
+              16069.423828124998,
+              17020.306640625
+            ]
+          },
+          "size": 96,
+          "staged_ns": 16065.556640625002,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 0.20355812834607787,
+          "reference_ns": 14309.912109375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              14353.205078125,
+              14262.0390625,
+              14319.490234375,
+              14243.63671875,
+              14333.16796875,
+              14251.958984375,
+              14309.912109375,
+              14265.763671875,
+              14403.78125
+            ],
+            "staged": [
+              2919.181640625,
+              2911.90771484375,
+              2913.0126953125,
+              2912.9453125,
+              2910.19873046875,
+              2921.88232421875,
+              2908.162109375,
+              2909.189453125,
+              2912.89892578125
+            ]
+          },
+          "size": 96,
+          "staged_ns": 2912.89892578125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 32768,
+            "staged": 8192
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 3.3515254596744772,
+          "reference_ns": 239.15670776367188,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              238.980224609375,
+              239.15670776367188,
+              239.64453125,
+              239.3755187988281,
+              238.9761962890625,
+              238.9853515625,
+              239.36114501953128,
+              239.56521606445315,
+              238.58267211914065
+            ],
+            "staged": [
+              841.8016357421875,
+              799.90673828125,
+              799.14501953125,
+              801.39599609375,
+              802.0198974609375,
+              801.9552001953125,
+              801.08642578125,
+              801.539794921875,
+              805.17578125
+            ]
+          },
+          "size": 16,
+          "staged_ns": 801.539794921875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 32768,
+            "staged": 8192
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 3.835426003269029,
+          "reference_ns": 240.1055908203125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              240.4063720703125,
+              238.42117309570312,
+              241.9041442871094,
+              239.09906005859375,
+              240.57766723632812,
+              240.1055908203125,
+              240.10342407226565,
+              238.10687255859375,
+              240.32794189453125
+            ],
+            "staged": [
+              921.1409912109375,
+              919.677978515625,
+              919.53515625,
+              923.5921630859375,
+              922.2615966796875,
+              921.167236328125,
+              920.9072265625,
+              919.907958984375,
+              917.9720458984375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 920.9072265625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.7517951147389772,
+          "reference_ns": 1137.8843994140625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1137.919189453125,
+              1138.5458984375,
+              1138.656005859375,
+              1135.8052978515625,
+              1138.1729736328125,
+              1134.69189453125,
+              1137.8843994140625,
+              1136.614013671875,
+              1137.8218994140625
+            ],
+            "staged": [
+              1992.074951171875,
+              1991.89013671875,
+              1998.59814453125,
+              1988.6240234375,
+              1990.6933593750002,
+              1994.875244140625,
+              1993.3403320312498,
+              1998.724365234375,
+              1995.3955078125002
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1993.3403320312498,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1781025249995398,
+          "reference_ns": 1133.9197998046875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1136.193115234375,
+              1130.2325439453125,
+              1131.669921875,
+              1128.175537109375,
+              1137.5194091796875,
+              1126.2232666015625,
+              1135.6302490234375,
+              1153.5272216796875,
+              1133.9197998046875
+            ],
+            "staged": [
+              1336.497314453125,
+              1334.152587890625,
+              1335.873779296875,
+              1332.70947265625,
+              1336.45263671875,
+              1340.47119140625,
+              1339.68505859375,
+              1326.0830078125,
+              1325.07275390625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1335.873779296875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.2196192224440208,
+          "reference_ns": 8340.6123046875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8383.6787109375,
+              8338.181640625,
+              8340.6123046875,
+              8387.89453125,
+              8339.5146484375,
+              8345.193359375,
+              8335.7109375,
+              8344.03515625,
+              8336.81640625
+            ],
+            "staged": [
+              10154.529296875,
+              10243.2734375,
+              10604.896484375,
+              10194.369140625,
+              10172.37109375,
+              10199.50390625,
+              10150.298828125,
+              10145.25,
+              10146.89453125
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10172.37109375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 0.25143627428508236,
+          "reference_ns": 8371.7783203125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8422.255859375,
+              8371.7783203125,
+              8391.5244140625,
+              8337.0322265625,
+              8404.6923828125,
+              8343.40234375,
+              8365.4404296875,
+              8355.7666015625,
+              8405.2841796875
+            ],
+            "staged": [
+              2107.2666015625,
+              2102.945068359375,
+              2104.96875,
+              2103.59521484375,
+              2103.424560546875,
+              2109.235595703125,
+              2112.268310546875,
+              2116.95654296875,
+              2103.94140625
+            ]
+          },
+          "size": 64,
+          "staged_ns": 2104.96875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 256
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1057092586401716,
+          "reference_ns": 27984.62890625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              27971.22265625,
+              27905.078125,
+              27961.21484375,
+              27984.62890625,
+              28007.3203125,
+              28402.27734375,
+              27963.7421875,
+              27986.09765625,
+              28227.91015625
+            ],
+            "staged": [
+              30916.48828125,
+              31006.113281250004,
+              30937.47265625,
+              30841.29296875,
+              30942.863281250004,
+              31019.476562500004,
+              31014.031250000004,
+              30952.578125,
+              30889.41796875
+            ]
+          },
+          "size": 96,
+          "staged_ns": 30942.863281250004,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 0.10813815296218081,
+          "reference_ns": 27233.08984375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              27336.46875,
+              27366.46484375,
+              27440.859375,
+              27150.921875,
+              27368.6328125,
+              27201.921875,
+              27233.08984375,
+              27155.38671875,
+              27190.703125
+            ],
+            "staged": [
+              2944.4052734375,
+              2970.185546875,
+              2966.06298828125,
+              2943.24072265625,
+              2944.93603515625,
+              2950.4765625,
+              2951.5810546875,
+              2935.10595703125,
+              2940.751953125
+            ]
+          },
+          "size": 96,
+          "staged_ns": 2944.93603515625,
+          "storage": "Sparse"
+        }
+      ],
+      "budget_misses": []
+    },
+    {
+      "repeat": 2,
+      "cpu": 4,
+      "mode": "cpu",
+      "command": [
+        "taskset",
+        "-c",
+        "4",
+        "/tmp/staged-matrix-target/probe"
+      ],
+      "exit_code": 0,
+      "cases": [
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 65536,
+            "staged": 16384
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 4.373816485786781,
+          "reference_ns": 132.58935546875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              132.40692138671875,
+              132.5196533203125,
+              132.58935546875,
+              133.16822814941406,
+              137.99473571777344,
+              132.36749267578125,
+              132.31373596191406,
+              132.6819610595703,
+              137.97508239746094
+            ],
+            "staged": [
+              579.9215087890625,
+              582.7657470703125,
+              580.1156616210938,
+              579.0284423828125,
+              577.772705078125,
+              580.3271484375,
+              579.8778076171875,
+              579.144775390625,
+              580.7796630859375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 579.9215087890625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 65536,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 6.70965853792304,
+          "reference_ns": 129.09341430664062,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              129.09341430664062,
+              128.54164123535156,
+              129.71888732910156,
+              128.76382446289062,
+              129.6458282470703,
+              128.66236877441406,
+              129.57791137695312,
+              128.5028533935547,
+              129.60169982910156
+            ],
+            "staged": [
+              865.4290771484375,
+              865.115234375,
+              866.9385986328125,
+              866.1905517578125,
+              865.230712890625,
+              866.1727294921875,
+              865.908447265625,
+              868.747314453125,
+              878.1881103515625
+            ]
+          },
+          "size": 16,
+          "staged_ns": 866.1727294921875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.8480544215701,
+          "reference_ns": 635.536865234375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              635.0224609375,
+              635.0787353515625,
+              635.536865234375,
+              636.9132080078125,
+              637.9554443359375,
+              635.4449462890625,
+              635.0738525390625,
+              638.9842529296875,
+              639.9161376953125
+            ],
+            "staged": [
+              1174.400390625,
+              1173.174072265625,
+              1172.3809814453125,
+              1175.3697509765625,
+              1176.1414794921875,
+              1174.5067138671875,
+              1174.5179443359375,
+              1172.8492431640625,
+              1174.571533203125
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1174.5067138671875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.964646787963035,
+          "reference_ns": 640.7021484375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              641.86181640625,
+              638.8045654296875,
+              640.7021484375,
+              637.87060546875,
+              646.772216796875,
+              637.61279296875,
+              642.3214111328125,
+              638.1326904296875,
+              647.8431396484375
+            ],
+            "staged": [
+              1257.958251953125,
+              1264.4052734375,
+              1262.630859375,
+              1257.51220703125,
+              1258.889404296875,
+              1257.12939453125,
+              1257.18994140625,
+              1259.935791015625,
+              1258.75341796875
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1258.75341796875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 2048,
+            "staged": 1024
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.2278790597168645,
+          "reference_ns": 4465.51416015625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              4467.78173828125,
+              4467.3134765625,
+              4464.47119140625,
+              4465.51416015625,
+              4468.8759765625,
+              4465.04931640625,
+              4462.38720703125,
+              4465.73583984375,
+              4461.28125
+            ],
+            "staged": [
+              5482.4892578125,
+              5485.5029296875,
+              5483.111328125,
+              5482.5791015625,
+              5478.2431640625,
+              5483.6357421875,
+              5483.69140625,
+              5480.109375,
+              5487.0498046875
+            ]
+          },
+          "size": 64,
+          "staged_ns": 5483.111328125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 2048,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 0.4561585379039962,
+          "reference_ns": 4470.6259765625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              4470.6259765625,
+              4464.9365234375,
+              4480.7001953125,
+              4458.00146484375,
+              4481.73046875,
+              4458.13818359375,
+              4484.77685546875,
+              4458.78564453125,
+              4480.97119140625
+            ],
+            "staged": [
+              2039.314208984375,
+              2041.7802734375002,
+              2036.4108886718748,
+              2061.63037109375,
+              2037.85302734375,
+              2039.1274414062502,
+              2039.272705078125,
+              2060.050537109375,
+              2045.9392089843752
+            ]
+          },
+          "size": 64,
+          "staged_ns": 2039.314208984375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1176900472611575,
+          "reference_ns": 14381.111328125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              14388.185546875,
+              14376.85546875,
+              14368.1484375,
+              14389.349609375,
+              14381.111328125,
+              14381.833984375,
+              14362.349609375,
+              14375.908203125,
+              14387.138671875
+            ],
+            "staged": [
+              16090.978515625,
+              16075.841796874998,
+              16069.689453125002,
+              16068.232421874998,
+              16073.625,
+              16075.021484375,
+              16080.44921875,
+              16071.681640625,
+              16073.255859375002
+            ]
+          },
+          "size": 96,
+          "staged_ns": 16073.625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 0.20463503580417838,
+          "reference_ns": 14417.6171875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              14427.73828125,
+              14369.71875,
+              14468.880859375,
+              14381.556640625,
+              14468.70703125,
+              14382.0546875,
+              14461.52734375,
+              14362.06640625,
+              14417.6171875
+            ],
+            "staged": [
+              2957.359375,
+              2953.0673828125,
+              2944.361328125,
+              2944.7919921875,
+              2944.779296875,
+              2958.44921875,
+              2944.9501953125,
+              2950.349609375,
+              2952.93017578125
+            ]
+          },
+          "size": 96,
+          "staged_ns": 2950.349609375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 32768,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 3.4137920923937783,
+          "reference_ns": 197.75665283203125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              196.71673583984375,
+              197.41192626953125,
+              197.9298095703125,
+              197.75665283203125,
+              196.88809204101562,
+              198.25347900390625,
+              197.8795166015625,
+              198.7308349609375,
+              196.91946411132812
+            ],
+            "staged": [
+              675.10009765625,
+              680.69580078125,
+              673.841796875,
+              675.7322998046875,
+              674.108642578125,
+              674.8516845703125,
+              675.45849609375,
+              674.661865234375,
+              675.7764892578125
+            ]
+          },
+          "size": 16,
+          "staged_ns": 675.10009765625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 32768,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 4.503726002641081,
+          "reference_ns": 197.84402465820312,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              199.13076782226562,
+              196.73272705078125,
+              199.29006958007812,
+              195.80181884765625,
+              197.61709594726562,
+              196.40621948242188,
+              199.21511840820312,
+              197.84402465820312,
+              199.25787353515625
+            ],
+            "staged": [
+              891.614990234375,
+              889.6357421875,
+              889.8641357421875,
+              889.7235107421875,
+              890.9642333984375,
+              891.22802734375,
+              891.0352783203125,
+              891.7894287109375,
+              892.0189208984375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 891.0352783203125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.66281976003347,
+          "reference_ns": 1110.7811279296875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1110.5699462890625,
+              1112.9188232421875,
+              1110.660400390625,
+              1110.7811279296875,
+              1111.943115234375,
+              1109.8675537109375,
+              1111.11572265625,
+              1108.5936279296875,
+              1111.8616943359375
+            ],
+            "staged": [
+              1842.669677734375,
+              1849.297119140625,
+              1848.4248046875,
+              1843.724853515625,
+              1844.105224609375,
+              1847.02880859375,
+              1847.056640625,
+              1836.338134765625,
+              1850.2607421875
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1847.02880859375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.149375645337405,
+          "reference_ns": 1130.8062744140625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1132.7435302734375,
+              1127.1373291015625,
+              1135.23388671875,
+              1126.813232421875,
+              1133.0550537109375,
+              1127.2291259765625,
+              1130.8062744140625,
+              1127.5648193359375,
+              1131.9798583984375
+            ],
+            "staged": [
+              1298.243408203125,
+              1298.654296875,
+              1302.319580078125,
+              1302.2177734375,
+              1298.662109375,
+              1299.775634765625,
+              1299.72119140625,
+              1302.8974609375,
+              1299.275634765625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1299.72119140625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1787199423948687,
+          "reference_ns": 8807.2666015625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8808.7216796875,
+              8826.8916015625,
+              8806.2109375,
+              8807.2666015625,
+              8811.3046875,
+              8807.27734375,
+              8804.6533203125,
+              8800.92578125,
+              8804.220703125
+            ],
+            "staged": [
+              10446.1953125,
+              10354.669921875,
+              10387.8203125,
+              10346.208984375,
+              10383.8046875,
+              10386.08984375,
+              10342.90625,
+              10381.30078125,
+              10341.814453125
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10381.30078125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 0.24863254393196832,
+          "reference_ns": 8434.9501953125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8475.5458984375,
+              8416.916015625,
+              8442.6005859375,
+              8418.796875,
+              8438.0283203125,
+              8417.3486328125,
+              8479.15625,
+              8416.4404296875,
+              8434.9501953125
+            ],
+            "staged": [
+              2099.865234375,
+              2095.763671875,
+              2091.01611328125,
+              2102.233642578125,
+              2092.771240234375,
+              2097.8994140625,
+              2097.203125,
+              2096.761474609375,
+              2097.88818359375
+            ]
+          },
+          "size": 64,
+          "staged_ns": 2097.203125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 128,
+            "staged": 128
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 1.0741310552331074,
+          "reference_ns": 39989.4609375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              39989.4609375,
+              40031.2421875,
+              39971.015625,
+              39906.171875,
+              39750.984375,
+              40169.6875,
+              40020.9453125,
+              39882.1328125,
+              40070.015625
+            ],
+            "staged": [
+              42966.9140625,
+              42929.1015625,
+              42802.0234375,
+              42787.796875,
+              42858.765625,
+              42973.46875,
+              43052.2578125,
+              42953.921875,
+              43224.0234375
+            ]
+          },
+          "size": 96,
+          "staged_ns": 42953.921875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 128,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "matrix_multiplication",
+          "ratio": 0.07334112870316677,
+          "reference_ns": 40012.734375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              40130.6328125,
+              40012.734375,
+              40380.96875,
+              40124.7265625,
+              40295.0859375,
+              39892.3203125,
+              40010.9296875,
+              39970.2265625,
+              39970.7578125
+            ],
+            "staged": [
+              2944.43896484375,
+              2931.18798828125,
+              2936.2666015625,
+              2931.8837890625,
+              2946.52294921875,
+              2953.23876953125,
+              2934.5791015625,
+              2931.8876953125,
+              2928.189453125
+            ]
+          },
+          "size": 96,
+          "staged_ns": 2934.5791015625,
+          "storage": "Sparse"
+        }
+      ],
+      "budget_misses": []
+    },
+    {
+      "repeat": 2,
+      "cpu": 4,
+      "mode": "mixed",
+      "command": [
+        "taskset",
+        "-c",
+        "4",
+        "/tmp/staged-matrix-target/probe"
+      ],
+      "exit_code": 0,
+      "cases": [
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 65536,
+            "staged": 8192
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 4.563540345869087,
+          "reference_ns": 150.53419494628906,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              150.794189453125,
+              150.8649444580078,
+              150.50192260742188,
+              150.45831298828125,
+              150.43482971191406,
+              150.61727905273438,
+              150.53419494628906,
+              151.0609130859375,
+              146.4936065673828
+            ],
+            "staged": [
+              687.0303955078125,
+              686.9688720703125,
+              686.953857421875,
+              686.94775390625,
+              687.1541748046875,
+              685.30322265625,
+              686.8353271484375,
+              687.59912109375,
+              688.122802734375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 686.9688720703125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 65536,
+            "staged": 8192
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 5.900216250047362,
+          "reference_ns": 152.22799682617188,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              152.5419464111328,
+              152.22799682617188,
+              152.60952758789062,
+              152.3194580078125,
+              152.4893035888672,
+              148.7372589111328,
+              149.27822875976562,
+              148.8205108642578,
+              149.29359436035156
+            ],
+            "staged": [
+              898.4849853515625,
+              899.9874267578125,
+              898.4071044921875,
+              901.340576171875,
+              898.1781005859375,
+              895.89111328125,
+              896.8741455078125,
+              896.649169921875,
+              897.100830078125
+            ]
+          },
+          "size": 16,
+          "staged_ns": 898.1781005859375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.8745639157004734,
+          "reference_ns": 712.755615234375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              713.5831298828125,
+              712.6798095703125,
+              712.5572509765625,
+              712.583251953125,
+              712.499755859375,
+              712.864501953125,
+              713.03369140625,
+              712.8648681640625,
+              712.755615234375
+            ],
+            "staged": [
+              1336.10595703125,
+              1336.429931640625,
+              1336.02294921875,
+              1335.3046875,
+              1335.62890625,
+              1336.53173828125,
+              1337.03466796875,
+              1336.2197265625,
+              1335.81640625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1336.10595703125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.8529568088522463,
+          "reference_ns": 706.6973876953125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              706.6973876953125,
+              704.3406982421875,
+              711.20166015625,
+              704.551513671875,
+              709.317626953125,
+              704.123046875,
+              709.35595703125,
+              704.4000244140625,
+              707.9808349609375
+            ],
+            "staged": [
+              1311.750244140625,
+              1310.631103515625,
+              1308.655029296875,
+              1309.479736328125,
+              1307.881591796875,
+              1312.746826171875,
+              1307.47607421875,
+              1309.656005859375,
+              1308.697998046875
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1309.479736328125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 2048,
+            "staged": 1024
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.245979914327439,
+          "reference_ns": 4558.25732421875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              4558.25732421875,
+              4565.7275390625,
+              4557.76416015625,
+              4557.96484375,
+              4559.208984375,
+              4559.01904296875,
+              4558.0693359375,
+              4556.18408203125,
+              4564.44189453125
+            ],
+            "staged": [
+              5678.478515625,
+              5682.4287109375,
+              5678.94921875,
+              5679.001953125,
+              5680.1435546875,
+              5671.8525390625,
+              5682.3837890625,
+              5686.271484375,
+              5679.4970703125
+            ]
+          },
+          "size": 64,
+          "staged_ns": 5679.4970703125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 2048,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 0.4602172358552027,
+          "reference_ns": 4577.12841796875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              4577.12841796875,
+              4561.40185546875,
+              4585.9248046875,
+              4564.62646484375,
+              4577.47900390625,
+              4560.638671875,
+              4595.787109375,
+              4571.92138671875,
+              4586.69970703125
+            ],
+            "staged": [
+              2104.96533203125,
+              2109.69873046875,
+              2104.49658203125,
+              2106.473388671875,
+              2100.63134765625,
+              2104.14599609375,
+              2108.15869140625,
+              2108.666015625,
+              2110.78369140625
+            ]
+          },
+          "size": 64,
+          "staged_ns": 2106.473388671875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1265156131889886,
+          "reference_ns": 14505.58984375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              14532.505859375,
+              14532.806640625,
+              14505.58984375,
+              14511.759765625,
+              14505.462890625,
+              14505.583984375,
+              14504.517578125,
+              14507.40625,
+              14503.486328125
+            ],
+            "staged": [
+              16344.392578125002,
+              16340.814453125002,
+              16338.884765625,
+              16340.353515625,
+              16353.121093750002,
+              16340.773437499998,
+              16339.28515625,
+              16340.263671875,
+              16340.95703125
+            ]
+          },
+          "size": 96,
+          "staged_ns": 16340.773437499998,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 0.20686457798244257,
+          "reference_ns": 14585.1640625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              14611.666015625,
+              14505.6796875,
+              14576.447265625,
+              14547.083984375,
+              14651.3046875,
+              14512.685546875,
+              14585.1640625,
+              14664.134765625,
+              14612.865234375
+            ],
+            "staged": [
+              3008.00048828125,
+              3013.57861328125,
+              3035.416015625,
+              3016.9228515625,
+              3039.05419921875,
+              3014.12548828125,
+              3024.09423828125,
+              3017.7529296875,
+              3017.15380859375
+            ]
+          },
+          "size": 96,
+          "staged_ns": 3017.15380859375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 32768,
+            "staged": 8192
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 3.3138383393634148,
+          "reference_ns": 245.08203125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              244.9168701171875,
+              245.337890625,
+              244.8637390136719,
+              244.91488647460938,
+              245.53521728515625,
+              245.02069091796875,
+              245.38494873046878,
+              246.04656982421875,
+              245.08203125
+            ],
+            "staged": [
+              812.1622314453125,
+              811.6253662109375,
+              812.2052001953125,
+              812.348876953125,
+              812.16357421875,
+              811.9984130859375,
+              811.641357421875,
+              812.7752685546875,
+              809.9608154296875
+            ]
+          },
+          "size": 16,
+          "staged_ns": 812.1622314453125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 32768,
+            "staged": 8192
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 3.8553261075102343,
+          "reference_ns": 240.6299133300781,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              240.66207885742188,
+              239.0479431152344,
+              241.35781860351565,
+              239.54193115234375,
+              241.5638732910156,
+              239.39636230468753,
+              240.6299133300781,
+              239.46917724609378,
+              240.9616394042969
+            ],
+            "staged": [
+              929.04541015625,
+              927.706787109375,
+              927.5738525390625,
+              927.6884765625,
+              928.0439453125,
+              927.717041015625,
+              927.2210693359375,
+              927.9586181640625,
+              927.498046875
+            ]
+          },
+          "size": 16,
+          "staged_ns": 927.706787109375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.7515127553208123,
+          "reference_ns": 1161.509765625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1161.509765625,
+              1162.6124267578125,
+              1159.9337158203125,
+              1164.396484375,
+              1160.5379638671875,
+              1161.369873046875,
+              1161.08740234375,
+              1163.6002197265625,
+              1161.6475830078125
+            ],
+            "staged": [
+              2032.366455078125,
+              2032.1811523437502,
+              2032.5253906250002,
+              2033.4982910156252,
+              2035.2563476562502,
+              2037.5444335937498,
+              2034.492919921875,
+              2034.3991699218748,
+              2037.7006835937498
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2034.3991699218748,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 8192,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1494342443289451,
+          "reference_ns": 1159.8343505859375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1159.2979736328125,
+              1159.8343505859375,
+              1164.426513671875,
+              1157.23046875,
+              1162.8460693359375,
+              1157.7977294921875,
+              1165.582275390625,
+              1156.7764892578125,
+              1160.426025390625
+            ],
+            "staged": [
+              1334.70361328125,
+              1333.35791015625,
+              1333.34326171875,
+              1332.87451171875,
+              1332.25244140625,
+              1333.49072265625,
+              1333.152587890625,
+              1333.1533203125,
+              1331.9013671875
+            ]
+          },
+          "size": 32,
+          "staged_ns": 1333.1533203125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.216749428804443,
+          "reference_ns": 8494.552734375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8511.177734375,
+              8494.552734375,
+              8496.2880859375,
+              8496.4990234375,
+              8493.638671875,
+              8504.533203125,
+              8491.74609375,
+              8494.453125,
+              8494.248046875
+            ],
+            "staged": [
+              10329.470703125,
+              10331.2421875,
+              10335.7421875,
+              10334.681640625,
+              10337.630859375,
+              10349.232421875,
+              10337.849609375,
+              10332.927734375,
+              10335.830078125
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10335.7421875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 0.2500779849577203,
+          "reference_ns": 8555.9619140625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8555.9619140625,
+              8538.23828125,
+              8557.5009765625,
+              8532.927734375,
+              8847.4716796875,
+              8746.0927734375,
+              8518.2294921875,
+              8496.7783203125,
+              8558.662109375
+            ],
+            "staged": [
+              2134.923583984375,
+              2135.26220703125,
+              2139.65771484375,
+              2139.88525390625,
+              2137.745361328125,
+              2145.5322265625,
+              2140.208251953125,
+              2144.03662109375,
+              2138.835693359375
+            ]
+          },
+          "size": 64,
+          "staged_ns": 2139.65771484375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 256
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 1.1044829275051005,
+          "reference_ns": 28561.22265625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              28553.40625,
+              28561.22265625,
+              28480.11328125,
+              28615.51171875,
+              28571.30859375,
+              28473.3984375,
+              28607.86328125,
+              28470.85546875,
+              28595.515625
+            ],
+            "staged": [
+              31583.238281250004,
+              31612.796875000004,
+              31516.097656249996,
+              31427.4453125,
+              31559.1796875,
+              31545.3828125,
+              31576.97265625,
+              31450.593749999996,
+              31538.886718750004
+            ]
+          },
+          "size": 96,
+          "staged_ns": 31545.3828125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "matrix_multiplication",
+          "ratio": 0.10774615731533926,
+          "reference_ns": 27811.82421875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              27807.3125,
+              27629.46484375,
+              27848.56640625,
+              27811.82421875,
+              27899.37109375,
+              27660.96484375,
+              27841.3828125,
+              27739.16015625,
+              27846.14453125
+            ],
+            "staged": [
+              2992.099609375,
+              2996.6171875,
+              2994.33984375,
+              2997.330078125,
+              2998.166015625,
+              3000.2958984375,
+              2990.40966796875,
+              3002.36572265625,
+              2988.60107421875
+            ]
+          },
+          "size": 96,
+          "staged_ns": 2996.6171875,
+          "storage": "Sparse"
+        }
+      ],
+      "budget_misses": []
+    }
+  ],
+  "all_passed": true,
+  "resource_limits": {
+    "policy": "one active task job; verified physical CPU/RAM ceiling; record actual mixed placement",
+    "resource_fraction": 0.3,
+    "command": [
+      "python3",
+      "/tmp/staged_gpu_partition.py",
+      "--record",
+      "/tmp/staged-matrix-target-partition.json",
+      "--",
+      "python3",
+      "/tmp/staged-matrix-target/run.py"
+    ],
+    "visible_cpu_count": 32,
+    "physical_memory_bytes": 32881119232,
+    "allowed_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cpu_equivalents": 9,
+    "memory_limit_bytes": 8589934592,
+    "verified": {
+      "cpu.max": [
+        900000,
+        100000
+      ],
+      "memory.max": 8589934592,
+      "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261205T135100124064Z.scope"
+    },
+    "exit_code": 0,
+    "usage": {
+      "cpu.stat": "usage_usec 367152067\nuser_usec 360949674\nsystem_usec 6202392\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 3682\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+      "memory.peak": "6574931968",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    }
+  },
+  "gpu_partition": {
+    "runner_sha256": "0db762ea76d95e74585c6903c7db4c898c92c6dd73a29a903885c6fbe59f3b4d",
+    "format": "staged.verified-gpu-partition.v1",
+    "command": [
+      "python3",
+      "/tmp/staged-matrix-target/run.py"
+    ],
+    "max_active_thread_percentage": 30,
+    "max_device_memory_bytes": 6442450944,
+    "started": 1796478660.1933174,
+    "executed": true,
+    "all_passed": true,
+    "private_control_directory": "/tmp/staged-gpu-mps-9y9d7z_g",
+    "hardware": {
+      "uuid": "GPU-6553936f-ee05-c6af-4b7e-90d0698f2a27",
+      "name": "NVIDIA GeForce RTX 4090",
+      "driver": "580.178.04",
+      "memory_bytes": 25757220864
+    },
+    "unpartitioned_probe": {
+      "multiprocessors": 128,
+      "visible_memory_bytes": 25247481856,
+      "free_memory_bytes": 23369613312
+    },
+    "control": [
+      {
+        "request": "set_default_active_thread_percentage 30",
+        "exit_code": 0,
+        "stdout": "30.0\n",
+        "stderr": ""
+      },
+      {
+        "request": "set_default_device_pinned_mem_limit 0 6G",
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "request": "get_server_list",
+        "exit_code": 0,
+        "stdout": "590476\n",
+        "stderr": ""
+      },
+      {
+        "request": "get_active_thread_percentage 590476",
+        "exit_code": 0,
+        "stdout": "30.0\n",
+        "stderr": ""
+      },
+      {
+        "request": "get_device_pinned_mem_limit 590476 0",
+        "exit_code": 0,
+        "stdout": "6G\n",
+        "stderr": ""
+      }
+    ],
+    "partitioned_probe": {
+      "multiprocessors": 38,
+      "visible_memory_bytes": 25247481856,
+      "free_memory_bytes": 6306171280
+    },
+    "observed_multiprocessor_fraction": 0.296875,
+    "partition_verified": true,
+    "exit_code": 0,
+    "shutdown": {
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "finished": 1796479028.3732119
+  },
+  "binary_sha256": "535c8ed7ef984d045699521af1d43510ffce322f0035b45fae0bca93709fe2d0"
+}

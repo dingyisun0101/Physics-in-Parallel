@@ -31,7 +31,7 @@ alternative and an executed kernel are four distinct facts.
 
 | Family | CUDA implementation | CPU placement retained for |
 | --- | --- | --- |
-| Elementary arithmetic | Dense f32/f64 addition, subtraction, multiplication, division and supported real unary operations; complex arithmetic, conjugation and principal square root; checked native 8/16/32/64-bit signed/unsigned and pointer-sized arithmetic; Boolean conjunction/disjunction/negation | 128-bit integer arithmetic, unregistered meanings and non-dense arithmetic |
+| Elementary arithmetic | Dense f32/f64 addition, subtraction, multiplication, division and real negation, conjugation, absolute value, floor, ceiling, truncation, nearest integer (ties to even), squared magnitude and square root; complex arithmetic, conjugation and principal square root; checked native 8/16/32/64-bit signed/unsigned and pointer-sized arithmetic; Boolean conjunction/disjunction/negation | 128-bit integer arithmetic, unregistered meanings and non-dense arithmetic |
 | Layout and ownership | Bit-preserving copies for every registered native representation, broadcasts, permutations, transpose/Hermitian transpose, regular strided views and selected writes | Formats whose own structural invariants need CPU validation/construction |
 | Resident chains | Exclusive dense f32/f64 unary and scalar arithmetic chains share one checked pass | Shared/retained intermediate roots, callbacks, layout/domain changes and non-pointwise operations form barriers |
 | Tensor algebra | Ordered real/complex inner products, contractions including batches, tensor products, traces and selected-axis sums | Integer contractions and unsupported storage combinations |

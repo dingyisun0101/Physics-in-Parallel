@@ -1,0 +1,11 @@
+from pathlib import Path
+import subprocess,gzip,json,datetime,shutil,statistics,sys,hashlib
+r=Path.cwd();src=Path('/tmp/staged-f64-square');p=r/'crates/staged-math/docs/qualification/cuda-expansion/diagnosis'/datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ');p.mkdir(parents=True)
+x=subprocess.run(['rustc','+1.97.0','--edition=2024','-O','-C','codegen-units=1',str(src/'main.rs'),'-o',str(src/'kernels')],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT);(p/'build.log.gz').write_bytes(gzip.compress(x.stdout.encode(),mtime=0));assert x.returncode==0,x.stdout
+x=subprocess.run(['taskset','-c','0',str(src/'kernels')],text=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE);(p/'measurements.stdout.gz').write_bytes(gzip.compress(x.stdout.encode(),mtime=0));(p/'measurements.stderr.gz').write_bytes(gzip.compress(x.stderr.encode(),mtime=0));rows=[json.loads(s) for s in x.stdout.splitlines() if s.startswith('{')];v={'scope':'Native square experiment: identical allocations, three lengths x8 source offsets x8 capacity paddings, nine rotated samples. Original AVX2 float check, forced SSE2, current alignment rule, AVX2 exponent maximum. Diagnostic only.','variants':['original AVX2','forced SSE2','current address rule','AVX2 maximum exponent'],'cases':len(rows),'exit_code':x.returncode,'source_sha256':hashlib.sha256((r/'crates/staged-math/src/preparation/cpu_bulk.rs').read_bytes()).hexdigest(),'comparisons':{},'all_passed':x.returncode==0 and len(rows)==192}
+for length in [4096,65536,1048576]:
+ for alignment in [0,16]:
+  values=[a for a in rows if a['length']==length and a['destination_page_offset']%32==alignment]
+  if values:v['comparisons'][str((length,alignment))]=[{'variant':i,'median_ratio':statistics.median(a['medians_ns'][i]/a['medians_ns'][0] for a in values),'max_ratio':max(a['medians_ns'][i]/a['medians_ns'][0] for a in values)} for i in range(4)]
+for q in [*src.glob('*.rs'),src/'generate.py',src/'run.py']:shutil.copyfile(q,p/q.name)
+(p/'report.json').write_text(json.dumps(v,indent=2)+'\n');Path('/tmp/staged-f64-square-path.txt').write_text(str(p));print(json.dumps(v,indent=2),flush=True);print(p,flush=True);sys.exit(0 if v['all_passed'] else 1)

@@ -30,7 +30,14 @@ pub(crate) trait Element:
     fn normal_square_facts(_: Self::Bounds) -> bool {
         false
     }
+    /// Only an initialization range for the complete owner can seed this proof.
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    fn finite_square_facts(_: Self::Bounds) -> bool {
+        false
+    }
 
+    /// Tests native zero (the false background for Boolean storage) without parsing.
+    fn is_zero(self) -> bool;
     /// Parses directly into the selected representation without an f64 hub.
     fn parse_literal(token: &str) -> Result<Self>;
     /// Range of a known finite value.
@@ -111,12 +118,16 @@ macro_rules! ordered {
             type Bounds = Interval<Self>;
             #[cfg(all(feature="tensor",feature="cpu"))]
             fn normal_square_facts(bounds:Self::Bounds)->bool{let(min,max)=bounds.endpoints();<Self as super::arithmetic::Arithmetic>::normal_square_bounds(min,max)}
+            #[cfg(all(feature="tensor",feature="cpu"))]
+            fn finite_square_facts(bounds:Self::Bounds)->bool{let(min,max)=bounds.endpoints();<Self as super::arithmetic::Arithmetic>::finite_square_bounds(min,max)}
 
             #[cfg(all(feature="tensor",feature="cpu"))]
             #[inline]
             fn product_for_final_validation(self,right:Self)->Result<Self> {
                 if $defer_sum_check {Ok(self*right)} else {super::arithmetic::Arithmetic::multiplication(self,right)}
             }
+            #[inline]
+            fn is_zero(self)->bool { self == <Self as crate::scalar::ScalarArithmetic>::additive_identity() }
             fn parse_literal(token: &str) -> Result<Self> { parse(token) }
             fn singleton(value: Self) -> Self::Bounds { Interval::singleton(value) }
             fn include(bounds: &mut Self::Bounds, value: Self) { bounds.include(value); }
@@ -153,6 +164,8 @@ macro_rules! complex {
             #[cfg(all(feature="tensor",feature="cpu"))]
             fn normal_square_facts(bounds:Self::Bounds)->bool{let(re_min,re_max)=bounds.0.endpoints();let(im_min,im_max)=bounds.1.endpoints();<Self as super::arithmetic::Arithmetic>::normal_square_bounds(Self::new(re_min,im_min),Self::new(re_max,im_max))}
 
+            #[inline]
+            fn is_zero(self)->bool { self == <Self as crate::scalar::ScalarArithmetic>::additive_identity() }
             fn parse_literal(token: &str) -> Result<Self> { parse::<$component>(token).map(|real| Self::new(real, 0.0)) }
             fn singleton(value: Self) -> Self::Bounds { (Interval::singleton(value.re), Interval::singleton(value.im)) }
             fn include(bounds: &mut Self::Bounds, value: Self) { bounds.0.include(value.re); bounds.1.include(value.im); }
@@ -171,6 +184,10 @@ impl Element for bool {
     #[cfg(feature = "tensor")]
     const SUM_CHECK_AT_END: bool = false;
     type Bounds = ();
+    #[inline]
+    fn is_zero(self) -> bool {
+        !self
+    }
     fn parse_literal(token: &str) -> Result<Self> {
         match token {
             "0" => Ok(false),

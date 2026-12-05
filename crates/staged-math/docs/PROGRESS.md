@@ -8,10 +8,10 @@ from historical checkpoints. No publication or physics migration is implied.
 
 ## Current completion
 
-The approved refactor, three downstream ergonomics rounds and three performance
+The approved CUDA expansion, prior refactor, three downstream ergonomics rounds and three performance
 rounds in each of CPU and mixed modes are complete. The final finite corpus has
 zero budget misses (1,122 CPU / 1,130 mixed). Complete CPU correctness passes
-422 tests, actual-device qualification passes 46 tests, and all 36 frozen
+426 tests, actual-device qualification passes 73 tests, and all 36 frozen
 downstream comparisons are exact. See [readiness](READINESS.md),
 [execution](REFACTOR-EXECUTION.md), [performance](PERFORMANCE.md) and
 [downstream changes](DOWNSTREAM-CHANGES.md) for current evidence and limits.

@@ -1,0 +1,911 @@
+{
+  "scope": "Task build artifacts only; preserve all runtime libraries, release binaries, frozen assets and evidence",
+  "bytes_removed": 4294263287,
+  "removed": [
+    {
+      "path": "target/staged-build/debug/incremental/inner_product_performance-0k3o48cdc4y06",
+      "bytes": 3557618,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/object_collection_performance-2rrv0fmx7orc3",
+      "bytes": 5135907,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/mask_render-23l71n79l2uks",
+      "bytes": 1612618,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-3cuaygvh4rrue",
+      "bytes": 23212239,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow_run-1kx0oo2ni7m6w",
+      "bytes": 1967033,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/initialization_source-18210s4b44kmv",
+      "bytes": 317138,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/science-3su3gdgfc0902",
+      "bytes": 2438915,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/field_mask-0nt8noj0b9gxb",
+      "bytes": 1133942,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/structured_performance-08ni7xrpxjavx",
+      "bytes": 3703493,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/python_payload_conformance-2rxfd54uwq0i4",
+      "bytes": 1070177,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/omnifluid-2k6llp34uzb0u",
+      "bytes": 6174273,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/ensemble-3izrlkl7w2htt",
+      "bytes": 1533233,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/fandong_dispatcher-18ae4855hmm43",
+      "bytes": 434200,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/object_collection_performance-0ojoij91nf1nd",
+      "bytes": 5703433,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/cubecl_cpu-2sbyeaj4wuvi2",
+      "bytes": 37491807,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native_crates_performance-2h71qxf2ev15y",
+      "bytes": 6088471,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-220ldz48yzegv",
+      "bytes": 24285589,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-1qoh3g571z4xx",
+      "bytes": 11619891,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-3w04e6odgskbq",
+      "bytes": 19623,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/compact_reduction_performance-0mklznex8y5es",
+      "bytes": 3588182,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/dense_performance-2yvmjiiwbolpu",
+      "bytes": 5879346,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/legacy_parity-3uwgr5jg1vf8a",
+      "bytes": 1370117,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/container_performance-243l6u2lsk235",
+      "bytes": 6093660,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/fandong_core-2s64fnv0jlq45",
+      "bytes": 5161282,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_tool_performance-0hooujvwzzv4m",
+      "bytes": 2308706,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/pairing_regression-3dvhrg2d9r2ay",
+      "bytes": 599595,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/mask_probe-1m25wvy49qi4r",
+      "bytes": 1411248,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_tool_performance-2lb4qf2gfsz92",
+      "bytes": 2308498,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/compact_reduction_performance-14aqbz5x9lesf",
+      "bytes": 3574240,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/cubecl_cpu-069jnenbom05r",
+      "bytes": 8549353,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math-23j0mxmojwnzk",
+      "bytes": 10218565,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native_crates_performance-0i9t0bh0qk4vr",
+      "bytes": 6090544,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_consumer-20nw2o78uhyj1",
+      "bytes": 22544751,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/cubecl_cpu-234ss52tozupi",
+      "bytes": 37323568,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/cubecl_cpu-0de61cdllasag",
+      "bytes": 8547443,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-34v39jgujpc2q",
+      "bytes": 39246,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native_operation_performance-21361agxonzs9",
+      "bytes": 7258139,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-3iyp1knkryero",
+      "bytes": 95038,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/cubecl_cpu-0p410wpam6vz4",
+      "bytes": 8860758,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/container_performance-283a94nlt7sz1",
+      "bytes": 5652568,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/selector-0up0dn3lyu2xh",
+      "bytes": 483303,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/tensor_layout_performance-2k8lhxqwaacr8",
+      "bytes": 3965645,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-0lk3gcsg8ctfl",
+      "bytes": 20582,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-1wm4ssqyuzgwl",
+      "bytes": 31740580,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/fandong_core-0neo9qd780hu0",
+      "bytes": 5206844,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_consumer-0kxum2xy4qvuq",
+      "bytes": 27127418,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/gpu_performance-3rhn7gksli1y4",
+      "bytes": 4951182,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/reproducibility-2yhrklyicawck",
+      "bytes": 543671,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-371n54lro6kvq",
+      "bytes": 24868913,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/broad_operation_performance-38rjwez9uvi8k",
+      "bytes": 9034946,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-1sgqigajv24p3",
+      "bytes": 11349466,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native_performance-0m32t6qta3kvx",
+      "bytes": 4369452,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-0j2kbwzr5fkmp",
+      "bytes": 21657385,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/fandong_dispatcher-03bpyxo2zwm04",
+      "bytes": 3513627,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/cubecl_cpu-1d0v625t4880w",
+      "bytes": 8858330,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/dense_performance-2u509rs3quwkb",
+      "bytes": 5867054,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-1jdt81ub2cng7",
+      "bytes": 41164,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/container_performance-3oesb0pmfvk1i",
+      "bytes": 5502364,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/core-0oxa1dbxfzosd",
+      "bytes": 2615689,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native_operation_performance-1804uc3xvdxmb",
+      "bytes": 7271976,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/packed_performance-2xe341ncu2vxt",
+      "bytes": 2083287,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/fandong_dispatcher-15030qasssx8c",
+      "bytes": 3504899,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_workflow-1vfqejarpffbf",
+      "bytes": 514640,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/inner_product_performance-12cuhncvjvu2m",
+      "bytes": 3544372,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-2zqijj41g9up1",
+      "bytes": 11498596,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/cubecl_cpu-2ygnx2ff35hix",
+      "bytes": 8860282,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-0d0y81mq7nav4",
+      "bytes": 19623,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/tensor_layout_performance-3nh70k07ywzz2",
+      "bytes": 3953771,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-19kvzrk4nicjn",
+      "bytes": 41164,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-3jtnqtfxxyaaw",
+      "bytes": 49895450,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-13f08eutcbv5f",
+      "bytes": 24816505,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_tool_performance-1dzoc9nrb9nc1",
+      "bytes": 2304831,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/cubecl_cpu-0wq6h5grhtwry",
+      "bytes": 8874724,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-1ssi53ny5zlqu",
+      "bytes": 11498596,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/tensor_layout_performance-0rjh6ya74iq0e",
+      "bytes": 3877112,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/object_collection_performance-0wsci5mmtvbez",
+      "bytes": 5781510,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_workflow-39g9s4mieigkc",
+      "bytes": 442040,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/container_performance-338fcbh1mp23g",
+      "bytes": 5792749,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_consumer-39f9eawvsdtcm",
+      "bytes": 25809900,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/campaign-3qe86jichsaod",
+      "bytes": 1912261,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-23xmjmqt5guz0",
+      "bytes": 41164,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-26g05sloddjj5",
+      "bytes": 40740,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-2wmp5h7k5ho62",
+      "bytes": 31761554,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-2a7bwu9w2f5dn",
+      "bytes": 24457471,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-0sruerevm9y4c",
+      "bytes": 71614,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/omnifluid-10nk80wr95dxb",
+      "bytes": 19375369,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/compact_reduction_performance-3itt9g117xf51",
+      "bytes": 3586090,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/workflow-1944rcl3a5dso",
+      "bytes": 10711615,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/basic-11bb6m5cb8ysx",
+      "bytes": 440093,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-2rhhkcyagsjm6",
+      "bytes": 43278108,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-3snttv93sujqk",
+      "bytes": 49930062,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native_performance-2zhk140ez515g",
+      "bytes": 4605767,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/omnifluid-3a7mxnhhn6mhm",
+      "bytes": 270344,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/series_simulation-0xdr901jay6oz",
+      "bytes": 953882,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/cubecl_cpu-22fu89toqs8o0",
+      "bytes": 37324057,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/cubecl_cpu-0i24nrbtgcdt0",
+      "bytes": 8858330,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/environment-2tjd9wba1ednb",
+      "bytes": 391219,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/initialization_config-1bnivl3l07x5z",
+      "bytes": 1372325,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-3nbxjg74svkqm",
+      "bytes": 71614,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-2gm3m4vrxgf35",
+      "bytes": 20582,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-0tnxgepzenx66",
+      "bytes": 41164,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-398o6xtvegt6n",
+      "bytes": 9134324,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-2e6rhqalls6gv",
+      "bytes": 41164,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/cubecl_cpu-17ilem3g9j65m",
+      "bytes": 37339432,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-1ur3ouwm9nzk2",
+      "bytes": 41164,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/object_collection_performance-39mwp6vst1jxc",
+      "bytes": 5244424,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-3v4fc5brehpcw",
+      "bytes": 11350240,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/fandong_dispatcher-1p67jaxj7ldx7",
+      "bytes": 462479,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_tool_performance-0yju56zizo9h7",
+      "bytes": 2249698,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/broad_operation_performance-0lwl1qbpuhv97",
+      "bytes": 9026731,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-3ncno78o1mhmp",
+      "bytes": 20582,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/dses_simulator-1ocs7fy60b8q5",
+      "bytes": 14349435,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-2kc355v6mmai8",
+      "bytes": 11347446,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/dense_performance-2xvqkqqxzsz9n",
+      "bytes": 5940803,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/general_operation_performance-18uesrtxhl1x5",
+      "bytes": 4957435,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/structured_performance-0d5yz74wopv8b",
+      "bytes": 3700242,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/object_collection_performance-2e9pfp8w4bcrk",
+      "bytes": 5691017,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/instance_config-07qswu3zoq4kh",
+      "bytes": 1711615,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_consumer-3q4jdrc0jbku5",
+      "bytes": 74639975,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-2ho78t2xvo0tb",
+      "bytes": 12236982,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/packed_performance-0c670uk018buo",
+      "bytes": 2457358,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/packed_performance-27aisk8odp2md",
+      "bytes": 2463101,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-1t6n4rd08ic5y",
+      "bytes": 20582,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-3il0b0st9nyzk",
+      "bytes": 9136204,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-009juive5183m",
+      "bytes": 71614,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/dense_performance-1801gz0e9jh9a",
+      "bytes": 5399676,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/broad_operation_performance-3ijxomghgo9f2",
+      "bytes": 9134161,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/structured_performance-0eur3s6mw1whn",
+      "bytes": 3686381,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/packed_performance-1b1ruve585985",
+      "bytes": 2400888,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/gpu_performance-22senaz8zlvh6",
+      "bytes": 4951564,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/tensor_layout_performance-300h6hd6xyo61",
+      "bytes": 3994833,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/mask_groups-38rzkgsbyz66m",
+      "bytes": 1567843,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/packed_performance-0blof991e86rm",
+      "bytes": 2445760,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native_performance-2fv73vkyr6pex",
+      "bytes": 4537488,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/cubecl_cpu-20fpox1hpkd3c",
+      "bytes": 37511894,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-2pydm6jdlbey5",
+      "bytes": 24399288,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-32t6e7yfueily",
+      "bytes": 19227757,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-3fjv98knwblvm",
+      "bytes": 9136204,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native_performance-2nzhgcwgc498b",
+      "bytes": 4602147,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/container_performance-1l8ux569cysai",
+      "bytes": 6078712,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-28cx8w7kq12pc",
+      "bytes": 20582,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-1tkn8sfqppe4p",
+      "bytes": 71614,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/dense_performance-1qu6qqocwfs42",
+      "bytes": 5262706,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/ising-2ejy9cmgqwedr",
+      "bytes": 714976,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/omnifluid-1krp2k7x065gu",
+      "bytes": 20623138,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-3q6x7a5mme9pg",
+      "bytes": 71614,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_tool_performance-23thc600uil6i",
+      "bytes": 2184775,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/omnifluid-17v28otxmec4j",
+      "bytes": 289917,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/dense_performance-2ukrblt6ddrml",
+      "bytes": 5539784,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/fandong_ising_mapping-32bvczyrwaotk",
+      "bytes": 8227623,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/inner_product_performance-092c03clnayr3",
+      "bytes": 3556338,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/gpu_performance-18q7c3vebeg04",
+      "bytes": 5024139,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-1l5gcg7fhd9te",
+      "bytes": 40740,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native_crates_performance-1b4d137jpq0s1",
+      "bytes": 6159400,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/container_performance-2fip86n468ehe",
+      "bytes": 6146425,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-3vhlxeftr3aik",
+      "bytes": 24549,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-1wmypv2oxumm2",
+      "bytes": 9982733,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/object_collection_performance-0yvp31qhuqr2n",
+      "bytes": 5421563,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native_performance-1volxt50vj3z0",
+      "bytes": 4476366,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-2e8syi2p2wy1h",
+      "bytes": 40740,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-331vzbo4wmyy6",
+      "bytes": 40740,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/dses_simulator-1gvc0gllqwjbh",
+      "bytes": 14598598,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-1exn53dhy5j2l",
+      "bytes": 12085289,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/general_operation_performance-09hcm4x1bu6u8",
+      "bytes": 5012236,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native_performance-10ni44tgswtkd",
+      "bytes": 4574510,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-1rt72n83q5r3a",
+      "bytes": 40740,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_workflow-0eso6ito595fw",
+      "bytes": 2600831,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/packed_performance-25bxd15gyhxf5",
+      "bytes": 2061657,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math-0r00672vp0llt",
+      "bytes": 873657195,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_math_consumer-1pnbi5is31iw8",
+      "bytes": 49023,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/native_operation_performance-0luf6kuk6o8uh",
+      "bytes": 7258104,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/fandong_ising_mapping-21zor0fo5i7zp",
+      "bytes": 8301077,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/scientific_tool_performance-3oqp4p4vlr6d4",
+      "bytes": 2233478,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/incremental/staged_compute-30uk5pb3b4m9j",
+      "bytes": 10568234,
+      "reason": "Disposable debug incremental cache; completed qualification evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_compute-e595ff5888427327",
+      "bytes": 396502984,
+      "reason": "Completed or abandoned debug executable; no debug job active"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_math-cca625edbe2d7921",
+      "bytes": 6986432,
+      "reason": "Completed or abandoned debug executable; no debug job active"
+    },
+    {
+      "path": "target/staged-build/debug/deps/workflow-0affed604fbecf32",
+      "bytes": 103991744,
+      "reason": "Completed or abandoned debug executable; no debug job active"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_compute-ac8a2f73d1d5accf",
+      "bytes": 471570872,
+      "reason": "Completed or abandoned debug executable; no debug job active"
+    },
+    {
+      "path": "target/staged-build/debug/deps/conversions-c77c0ac2d289eba4.tmp7093176",
+      "bytes": 448898896,
+      "reason": "Completed or abandoned debug executable; no debug job active"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_math_consumer-c3cdffa782fc9f46",
+      "bytes": 6986656,
+      "reason": "Completed or abandoned debug executable; no debug job active"
+    },
+    {
+      "path": "target/staged-build/debug/deps/staged_workflow-b3915a3c38754ac8",
+      "bytes": 593062112,
+      "reason": "Completed or abandoned debug executable; no debug job active"
+    }
+  ]
+}

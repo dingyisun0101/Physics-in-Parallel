@@ -1,0 +1,18 @@
+{
+  "scope": "All focused test commands completed; removed only completed debug executables while strict metadata-only Clippy runs. Incremental state in use preserved, as are release builds, SDK and all numerical evidence.",
+  "removed": [
+    {
+      "path": "target/staged-build/debug/deps/staged_math-13b8f10d6e1d50c0",
+      "bytes_removed": 850623760
+    },
+    {
+      "path": "target/staged-build/debug/deps/linear_algebra-500fb3f929f18e4f",
+      "bytes_removed": 820827808
+    },
+    {
+      "path": "target/staged-build/debug/deps/kernel_regressions-5d1dc3c5378db2bc",
+      "bytes_removed": 626984672
+    }
+  ],
+  "bytes_removed": 2298436240
+}

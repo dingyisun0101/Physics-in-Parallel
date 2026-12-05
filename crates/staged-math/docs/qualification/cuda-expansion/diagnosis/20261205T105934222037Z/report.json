@@ -1,0 +1,184 @@
+{
+  "scope": "Native square experiment: identical allocations, three lengths x8 source offsets x8 capacity paddings, nine rotated samples. Original AVX2 float check, forced SSE2, current alignment rule, AVX2 exponent maximum. Diagnostic only.",
+  "variants": [
+    "original AVX2",
+    "forced SSE2",
+    "current address rule",
+    "AVX2 maximum exponent"
+  ],
+  "cases": 192,
+  "exit_code": 0,
+  "source_sha256": "f9a724b3913032082a4b850d7fd4bfee27101522af3779bba01053b31b5f5e98",
+  "comparisons": {
+    "(4096, 0)": [
+      {
+        "variant": 0,
+        "median_ratio": 1.0,
+        "max_ratio": 1.0
+      },
+      {
+        "variant": 1,
+        "median_ratio": 0.9471757977278862,
+        "max_ratio": 0.9494544466987236
+      },
+      {
+        "variant": 2,
+        "median_ratio": 0.9987015249148508,
+        "max_ratio": 1.0014217933766794
+      },
+      {
+        "variant": 3,
+        "median_ratio": 0.984153596112678,
+        "max_ratio": 0.9882102976180969
+      }
+    ],
+    "(4096, 16)": [
+      {
+        "variant": 0,
+        "median_ratio": 1.0,
+        "max_ratio": 1.0
+      },
+      {
+        "variant": 1,
+        "median_ratio": 0.8223847426094889,
+        "max_ratio": 0.8395875340000271
+      },
+      {
+        "variant": 2,
+        "median_ratio": 0.8241551771033806,
+        "max_ratio": 0.8408325101154309
+      },
+      {
+        "variant": 3,
+        "median_ratio": 0.9850029803470224,
+        "max_ratio": 0.9953584042653965
+      }
+    ],
+    "(65536, 0)": [
+      {
+        "variant": 0,
+        "median_ratio": 1.0,
+        "max_ratio": 1.0
+      },
+      {
+        "variant": 1,
+        "median_ratio": 1.022700914970351,
+        "max_ratio": 1.0849332216112848
+      },
+      {
+        "variant": 2,
+        "median_ratio": 1.000672291196964,
+        "max_ratio": 1.0056980056980056
+      },
+      {
+        "variant": 3,
+        "median_ratio": 0.9989681139005703,
+        "max_ratio": 1.0057579537792882
+      }
+    ],
+    "(65536, 16)": [
+      {
+        "variant": 0,
+        "median_ratio": 1.0,
+        "max_ratio": 1.0
+      },
+      {
+        "variant": 1,
+        "median_ratio": 0.8388888888888889,
+        "max_ratio": 0.8388888888888889
+      },
+      {
+        "variant": 2,
+        "median_ratio": 0.8390410342282,
+        "max_ratio": 0.8390410342282
+      },
+      {
+        "variant": 3,
+        "median_ratio": 1.029246115342372,
+        "max_ratio": 1.029246115342372
+      }
+    ],
+    "(1048576, 0)": [
+      {
+        "variant": 0,
+        "median_ratio": 1.0,
+        "max_ratio": 1.0
+      },
+      {
+        "variant": 1,
+        "median_ratio": 0.9571622204995613,
+        "max_ratio": 1.0190974048932084
+      },
+      {
+        "variant": 2,
+        "median_ratio": 1.0010225244682622,
+        "max_ratio": 1.0074276461221365
+      },
+      {
+        "variant": 3,
+        "median_ratio": 0.9875155390642658,
+        "max_ratio": 0.9993190148514628
+      }
+    ],
+    "(1048576, 16)": [
+      {
+        "variant": 0,
+        "median_ratio": 1.0,
+        "max_ratio": 1.0
+      },
+      {
+        "variant": 1,
+        "median_ratio": 0.9370486804437598,
+        "max_ratio": 0.9370486804437598
+      },
+      {
+        "variant": 2,
+        "median_ratio": 0.9367096653838446,
+        "max_ratio": 0.9367096653838446
+      },
+      {
+        "variant": 3,
+        "median_ratio": 1.0119963426907939,
+        "max_ratio": 1.0119963426907939
+      }
+    ]
+  },
+  "all_passed": true,
+  "resource_limits": {
+    "policy": "one active task job; verified physical CPU/RAM ceiling; record actual mixed placement",
+    "resource_fraction": 0.3,
+    "command": [
+      "python3",
+      "/tmp/staged-f64-square/run.py"
+    ],
+    "visible_cpu_count": 32,
+    "physical_memory_bytes": 32881119232,
+    "allowed_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cpu_equivalents": 9,
+    "memory_limit_bytes": 8589934592,
+    "verified": {
+      "cpu.max": [
+        900000,
+        100000
+      ],
+      "memory.max": 8589934592,
+      "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261205T105934145223Z.scope"
+    },
+    "exit_code": 0,
+    "usage": {
+      "cpu.stat": "usage_usec 7999872\nuser_usec 7770020\nsystem_usec 229852\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 80\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+      "memory.peak": "67084288",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    }
+  }
+}

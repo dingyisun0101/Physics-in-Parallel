@@ -1,0 +1,809 @@
+//! Matched complete-call costs for the mathematical operations absent from the older ledgers.
+use physics_in_parallel::math::{Backend as PipBackend, Tensor as PipTensor};
+use staged_math::{
+    NewObject, WriteResultTo,
+    domain::Real,
+    execution::ExecutionContext,
+    input,
+    scalar::Scalar,
+    tensor::{Axis, Matrix, Storage, Tensor, Vector},
+};
+use std::hint::black_box;
+#[path = "support/context.rs"]
+mod benchmark_context;
+fn environment() -> ExecutionContext {
+    benchmark_context::benchmark_context()
+}
+#[path = "support/measurement.rs"]
+mod measurement;
+use measurement::paired;
+macro_rules! vectors {
+    ($kind:ty) => {{
+        let context = environment();
+        for entries in [65536_usize] {
+            let raw = vec![2 as $kind; entries];
+            let other = vec![1 as $kind; entries];
+            for storage in [Storage::Dense] {
+                let definition = Tensor::from_initializer(
+                    [Axis::with_length(entries).unwrap()],
+                    input::native_values(raw.clone()),
+                )
+                .unwrap()
+                .with_storage(storage)
+                .unwrap();
+                let source = definition.initialize(&context).unwrap();
+                let right = Tensor::from_initializer(
+                    definition.axes().to_vec(),
+                    input::native_values(other.clone()),
+                )
+                .unwrap()
+                .with_storage(storage)
+                .unwrap()
+                .initialize(&context)
+                .unwrap();
+                let backend = if storage == Storage::Sparse {
+                    PipBackend::Sparse
+                } else {
+                    PipBackend::Dense
+                };
+                let pip_source =
+                    PipTensor::<$kind>::from_values(&[entries], backend, raw.clone()).unwrap();
+                let pip_right =
+                    PipTensor::<$kind>::from_values(&[entries], backend, other.clone()).unwrap();
+                let scalar = Scalar::from_initializer(input::native_value(2 as $kind))
+                    .unwrap()
+                    .initialize(&context)
+                    .unwrap();
+                eprintln!("DIAG_BEGIN {} {} {:?}", stringify!($kind), entries, context.report());
+                macro_rules! unary {
+                    ($name:ident,$reference:expr) => {{
+                        let result = (&source)
+                            .write_result_to(NewObject)
+                            .$name()
+                            .unwrap()
+                            .observe()
+                            .unwrap();
+                        let expected = raw.iter().copied().map($reference).collect::<Vec<_>>();
+                        assert_eq!(result.native_values::<$kind>().unwrap(), expected);
+                        paired(
+                            stringify!($name),
+                            stringify!($kind),
+                            entries,
+                            storage,
+                            || {
+                                black_box((&source).write_result_to(NewObject).$name().unwrap());
+                            },
+                            || {
+                                black_box(black_box(&pip_source).map($reference));
+                            },
+                        );
+                    }};
+                }
+                unary!(negation, |value: $kind| -value);
+                unary!(conjugation, |value: $kind| value);
+                unary!(absolute_value, |value: $kind| value.abs());
+                unary!(squared_magnitude, |value: $kind| value * value);
+                unary!(square_root, |value: $kind| value.sqrt());
+                unary!(floor, |value: $kind| value.floor());
+                unary!(ceiling, |value: $kind| value.ceil());
+                unary!(truncation, |value: $kind| value.trunc());
+                unary!(nearest_integer, |value: $kind| value.round_ties_even());
+                eprintln!("DIAG_AFTER_UNARY {} {:?}", stringify!($kind), context.report());
+                macro_rules! binary {
+                    ($name:ident,$pip:ident,$reference:expr) => {{
+                        let result = (&source)
+                            .write_result_to(NewObject)
+                            .$name(&right)
+                            .unwrap()
+                            .observe()
+                            .unwrap();
+                        let expected = raw.iter().zip(&other).map($reference).collect::<Vec<_>>();
+                        assert_eq!(result.native_values::<$kind>().unwrap(), expected);
+                        paired(
+                            stringify!($name),
+                            stringify!($kind),
+                            entries,
+                            storage,
+                            || {
+                                black_box(
+                                    (&source).write_result_to(NewObject).$name(&right).unwrap(),
+                                );
+                            },
+                            || {
+                                black_box(
+                                    black_box(&pip_source).$pip(black_box(&pip_right)).unwrap(),
+                                );
+                            },
+                        );
+                    }};
+                }
+                binary!(tensor_addition, add, |(&left, &right)| left + right);
+                binary!(tensor_subtraction, subtract, |(&left, &right)| left - right);
+                binary!(hadamard_product, multiply, |(&left, &right)| left * right);
+                binary!(entrywise_division, divide, |(&left, &right)| left / right);
+                eprintln!("DIAG_AFTER_BINARY {} {:?}", stringify!($kind), context.report());
+                paired(
+                    "scalar_multiplication",
+                    stringify!($kind),
+                    entries,
+                    storage,
+                    || {
+                        black_box(
+                            (&source)
+                                .write_result_to(NewObject)
+                                .scalar_multiplication(&scalar)
+                                .unwrap(),
+                        );
+                    },
+                    || {
+                        black_box(black_box(&pip_source).scale(2 as $kind));
+                    },
+                );
+                paired(
+                    "scalar_addition",
+                    stringify!($kind),
+                    entries,
+                    storage,
+                    || {
+                        black_box(
+                            (&source)
+                                .write_result_to(NewObject)
+                                .scalar_addition(&scalar)
+                                .unwrap(),
+                        );
+                    },
+                    || {
+                        black_box(black_box(&pip_source).map(|value| value + 2 as $kind));
+                    },
+                );
+                paired(
+                    "scalar_division",
+                    stringify!($kind),
+                    entries,
+                    storage,
+                    || {
+                        black_box(
+                            (&source)
+                                .write_result_to(NewObject)
+                                .scalar_division(&scalar)
+                                .unwrap(),
+                        );
+                    },
+                    || {
+                        black_box(black_box(&pip_source).map(|value| value / 2 as $kind));
+                    },
+                );
+                paired(
+                    "summation",
+                    stringify!($kind),
+                    entries,
+                    storage,
+                    || {
+                        black_box((&source).write_result_to(NewObject).summation().unwrap());
+                    },
+                    || {
+                        black_box(black_box(&pip_source).sum());
+                    },
+                );
+                paired(
+                    "bilinear_inner_product",
+                    stringify!($kind),
+                    entries,
+                    storage,
+                    || {
+                        black_box(
+                            (&source)
+                                .write_result_to(NewObject)
+                                .bilinear_inner_product(&right)
+                                .unwrap(),
+                        );
+                    },
+                    || {
+                        black_box(black_box(&pip_source).dot(black_box(&pip_right)).unwrap());
+                    },
+                );
+                paired(
+                    "hermitian_inner_product",
+                    stringify!($kind),
+                    entries,
+                    storage,
+                    || {
+                        black_box(
+                            (&source)
+                                .write_result_to(NewObject)
+                                .hermitian_inner_product(&right)
+                                .unwrap(),
+                        );
+                    },
+                    || {
+                        black_box(black_box(&pip_source).dot(black_box(&pip_right)).unwrap());
+                    },
+                );
+                paired(
+                    "euclidean_norm",
+                    stringify!($kind),
+                    entries,
+                    storage,
+                    || {
+                        black_box(
+                            (&source)
+                                .write_result_to(NewObject.codomain::<Real>())
+                                .euclidean_norm()
+                                .unwrap(),
+                        );
+                    },
+                    || {
+                        black_box(black_box(&pip_source).norm());
+                    },
+                );
+                paired(
+                    "squared_euclidean_norm",
+                    stringify!($kind),
+                    entries,
+                    storage,
+                    || {
+                        black_box(
+                            (&source)
+                                .write_result_to(NewObject.codomain::<Real>())
+                                .squared_euclidean_norm()
+                                .unwrap(),
+                        );
+                    },
+                    || {
+                        black_box(black_box(&pip_source).norm_squared_real());
+                    },
+                );
+                paired(
+                    "maximum_absolute_magnitude",
+                    stringify!($kind),
+                    entries,
+                    storage,
+                    || {
+                        black_box(
+                            (&source)
+                                .write_result_to(NewObject.codomain::<Real>())
+                                .maximum_absolute_magnitude()
+                                .unwrap(),
+                        );
+                    },
+                    || {
+                        black_box(
+                            black_box(&pip_source)
+                                .values()
+                                .fold(0 as $kind, |largest, value| largest.max(value.abs())),
+                        );
+                    },
+                );
+                paired(
+                    "euclidean_normalization",
+                    stringify!($kind),
+                    entries,
+                    storage,
+                    || {
+                        black_box(
+                            (&source)
+                                .write_result_to(NewObject)
+                                .euclidean_normalization()
+                                .unwrap(),
+                        );
+                    },
+                    || {
+                        let norm = black_box(&pip_source).norm();
+                        black_box(black_box(&pip_source).scale(1 as $kind / norm));
+                    },
+                );
+                paired(
+                    "independent_copy",
+                    stringify!($kind),
+                    entries,
+                    storage,
+                    || {
+                        black_box(source.try_clone().unwrap());
+                    },
+                    || {
+                        black_box(black_box(&pip_source).clone());
+                    },
+                );
+                // PiP uses the same source/result storage; raw vectors only validate values.
+            }
+        }
+    }};
+}
+macro_rules! matrices {
+    ($kind:ty) => {{
+        let context = environment();
+        for dimension in [4_usize, 32, 96] {
+            let coefficients = (0..dimension * dimension)
+                .map(|entry| {
+                    if entry / dimension == entry % dimension {
+                        4 as $kind
+                    } else if (entry / dimension).abs_diff(entry % dimension) == 1 {
+                        0.25 as $kind
+                    } else {
+                        0 as $kind
+                    }
+                })
+                .collect::<Vec<_>>();
+            let native =
+                nalgebra::DMatrix::<$kind>::from_row_slice(dimension, dimension, &coefficients);
+            for storage in [Storage::Dense, Storage::Sparse] {
+                let source = Matrix::on_axes(
+                    Axis::with_length(dimension).unwrap(),
+                    Axis::with_length(dimension).unwrap(),
+                )
+                .with_initializer(input::native_values(coefficients.clone()))
+                .unwrap()
+                .with_storage(storage)
+                .unwrap()
+                .initialize(&context)
+                .unwrap();
+                let vector = Vector::on_axis(Axis::with_length(dimension).unwrap())
+                    .with_initializer(input::native_values(vec![1 as $kind; dimension]))
+                    .unwrap()
+                    .initialize(&context)
+                    .unwrap();
+                let native_vector = nalgebra::DVector::<$kind>::from_element(dimension, 1 as $kind);
+                paired(
+                    "matrix_multiplication",
+                    stringify!($kind),
+                    dimension,
+                    storage,
+                    || {
+                        black_box(
+                            (&source)
+                                .write_result_to(NewObject)
+                                .matrix_multiplication(&source)
+                                .unwrap(),
+                        );
+                    },
+                    || {
+                        black_box(black_box(&native) * black_box(&native));
+                    },
+                );
+                paired(
+                    "matrix_vector_multiplication",
+                    stringify!($kind),
+                    dimension,
+                    storage,
+                    || {
+                        black_box(
+                            (&source)
+                                .write_result_to(NewObject)
+                                .matrix_vector_multiplication(&vector)
+                                .unwrap(),
+                        );
+                    },
+                    || {
+                        black_box(black_box(&native) * black_box(&native_vector));
+                    },
+                );
+                paired(
+                    "transpose",
+                    stringify!($kind),
+                    dimension,
+                    storage,
+                    || {
+                        black_box((&source).write_result_to(NewObject).transpose().unwrap());
+                    },
+                    || {
+                        black_box(black_box(&native).transpose());
+                    },
+                );
+                paired(
+                    "hermitian_transpose",
+                    stringify!($kind),
+                    dimension,
+                    storage,
+                    || {
+                        black_box(
+                            (&source)
+                                .write_result_to(NewObject)
+                                .hermitian_transpose()
+                                .unwrap(),
+                        );
+                    },
+                    || {
+                        black_box(black_box(&native).adjoint());
+                    },
+                );
+                macro_rules! factor {
+                    ($name:ident,$reference:expr) => {{
+                        let factors = (&source)
+                            .write_result_to(NewObject)
+                            .with_dense_workspace()
+                            .$name()
+                            .unwrap();
+                        assert_eq!(factors.representation_name(), stringify!($kind));
+                        paired(
+                            stringify!($name),
+                            stringify!($kind),
+                            dimension,
+                            storage,
+                            || {
+                                black_box(
+                                    (&source)
+                                        .write_result_to(NewObject)
+                                        .with_dense_workspace()
+                                        .$name()
+                                        .unwrap(),
+                                );
+                            },
+                            || {
+                                black_box(($reference)(black_box(&native).clone()));
+                            },
+                        );
+                    }};
+                }
+                factor!(lu_factorization, |values: nalgebra::DMatrix<$kind>| values
+                    .full_piv_lu());
+                factor!(qr_factorization, |values: nalgebra::DMatrix<$kind>| values
+                    .col_piv_qr());
+                factor!(cholesky_factorization, |values: nalgebra::DMatrix<
+                    $kind,
+                >| values
+                    .cholesky()
+                    .unwrap());
+                factor!(singular_value_decomposition, |values: nalgebra::DMatrix<
+                    $kind,
+                >| {
+                    nalgebra::linalg::SVD::try_new(values, true, true, <$kind>::EPSILON, 10000)
+                        .unwrap()
+                });
+                factor!(hermitian_eigendecomposition, |values: nalgebra::DMatrix<
+                    $kind,
+                >| {
+                    nalgebra::linalg::SymmetricEigen::try_new(values, <$kind>::EPSILON, 10000)
+                        .unwrap()
+                });
+                factor!(schur_decomposition, |values: nalgebra::DMatrix<$kind>| {
+                    nalgebra::linalg::Schur::try_new(values, <$kind>::EPSILON, 10000).unwrap()
+                });
+                let factors = (&source)
+                    .write_result_to(NewObject)
+                    .with_dense_workspace()
+                    .lu_factorization()
+                    .unwrap();
+                let native_factors = native.clone().full_piv_lu();
+                paired(
+                    "retained_linear_solve",
+                    stringify!($kind),
+                    dimension,
+                    storage,
+                    || {
+                        black_box(
+                            (&factors)
+                                .write_result_to(NewObject)
+                                .linear_solve(&vector)
+                                .unwrap(),
+                        );
+                    },
+                    || {
+                        black_box(native_factors.solve(black_box(&native_vector)).unwrap());
+                    },
+                );
+                paired(
+                    "linear_solve",
+                    stringify!($kind),
+                    dimension,
+                    storage,
+                    || {
+                        black_box(
+                            (&source)
+                                .write_result_to(NewObject)
+                                .with_dense_workspace()
+                                .linear_solve(&vector)
+                                .unwrap(),
+                        );
+                    },
+                    || {
+                        black_box(
+                            black_box(&native)
+                                .clone()
+                                .full_piv_lu()
+                                .solve(black_box(&native_vector))
+                                .unwrap(),
+                        );
+                    },
+                );
+                paired(
+                    "positive_definite_solve",
+                    stringify!($kind),
+                    dimension,
+                    storage,
+                    || {
+                        black_box(
+                            (&source)
+                                .write_result_to(NewObject)
+                                .with_dense_workspace()
+                                .positive_definite_solve(&vector)
+                                .unwrap(),
+                        );
+                    },
+                    || {
+                        black_box(
+                            black_box(&native)
+                                .clone()
+                                .cholesky()
+                                .unwrap()
+                                .solve(black_box(&native_vector)),
+                        );
+                    },
+                );
+                paired(
+                    "least_squares",
+                    stringify!($kind),
+                    dimension,
+                    storage,
+                    || {
+                        black_box(
+                            (&source)
+                                .write_result_to(NewObject)
+                                .with_dense_workspace()
+                                .least_squares(&vector)
+                                .unwrap(),
+                        );
+                    },
+                    || {
+                        black_box(
+                            black_box(&native)
+                                .clone()
+                                .svd(true, true)
+                                .solve(
+                                    black_box(&native_vector),
+                                    <$kind>::EPSILON * dimension as $kind * 4 as $kind,
+                                )
+                                .unwrap(),
+                        );
+                    },
+                );
+            }
+        }
+    }};
+}
+/// Real Fourier calls include the same planning/allocation responsibility in each ready API.
+macro_rules! transforms {
+    ($kind:ty) => {{
+        use staged_math::{
+            algorithm::fourier::{FourierNormalization as Normalization, NativeRealFourierPlan},
+            domain::Complex,
+        };
+        let context = environment();
+        for entries in [16_usize, 257, 4096] {
+            let samples = Axis::with_length(entries)
+                .unwrap()
+                .with_name("sample")
+                .unwrap();
+            let frequencies = Axis::with_length(entries / 2 + 1)
+                .unwrap()
+                .with_name("frequency")
+                .unwrap();
+            let values = (0..entries)
+                .map(|sample| (sample % 8) as $kind / 8 as $kind)
+                .collect::<Vec<_>>();
+            let source = Vector::on_axis(samples.clone())
+                .with_initializer(input::native_values(values.clone()))
+                .unwrap()
+                .initialize(&context)
+                .unwrap();
+            for normalization in [
+                Normalization::Unnormalized,
+                Normalization::Inverse,
+                Normalization::Unitary,
+            ] {
+                let spectrum = (&source)
+                    .write_result_to(NewObject.codomain::<Complex>())
+                    .discrete_fourier_transform("sample", frequencies.clone(), normalization)
+                    .unwrap();
+                let native_spectrum = spectrum
+                    .observe()
+                    .unwrap()
+                    .native_values::<staged_math::scalar::ComplexValue<$kind>>()
+                    .unwrap()
+                    .to_vec();
+                let title = format!("discrete_fourier_transform:{normalization:?}");
+                paired(
+                    &title,
+                    stringify!($kind),
+                    entries,
+                    Storage::Dense,
+                    || {
+                        black_box(
+                            (&source)
+                                .write_result_to(NewObject.codomain::<Complex>())
+                                .discrete_fourier_transform(
+                                    "sample",
+                                    frequencies.clone(),
+                                    normalization,
+                                )
+                                .unwrap(),
+                        );
+                    },
+                    || {
+                        let plan = NativeRealFourierPlan::<$kind>::new(entries).unwrap();
+                        let mut input = values.clone();
+                        let mut output = plan.zeroed_spectrum();
+                        let mut scratch = plan.forward_scratch();
+                        plan.real_to_complex_workspace(&mut input, &mut output, &mut scratch)
+                            .discrete_fourier_transform(normalization)
+                            .unwrap();
+                        black_box(output);
+                    },
+                );
+                let title = format!("inverse_discrete_fourier_transform:{normalization:?}");
+                paired(
+                    &title,
+                    stringify!($kind),
+                    entries,
+                    Storage::Dense,
+                    || {
+                        black_box(
+                            (&spectrum)
+                                .write_result_to(NewObject.codomain::<Real>())
+                                .inverse_discrete_fourier_transform(
+                                    "frequency",
+                                    samples.clone(),
+                                    normalization,
+                                )
+                                .unwrap(),
+                        );
+                    },
+                    || {
+                        let plan = NativeRealFourierPlan::<$kind>::new(entries).unwrap();
+                        let mut input = native_spectrum.clone();
+                        let mut output = plan.zeroed_signal();
+                        let mut scratch = plan.inverse_scratch();
+                        plan.complex_to_real_workspace(&mut input, &mut output, &mut scratch)
+                            .inverse_discrete_fourier_transform(normalization)
+                            .unwrap();
+                        black_box(output);
+                    },
+                );
+            }
+        }
+    }};
+}
+fn distributions() {
+    use staged_math::{
+        ThisObject,
+        algorithm::{
+            random::{IndexedRng, ResolvedRng, RngMethod},
+            sampling::{NativeWeightedIndex, SamplingCoordinates, WeightedDistribution},
+        },
+        scalar::IntegerBounds,
+    };
+    let context = environment();
+    let random = IndexedRng::new(ResolvedRng::new(5431, RngMethod::IndexedSplitMix64)).unwrap();
+    for items in [16_usize, 4096, 65536] {
+        let weights = vec![2u32; items];
+        let source = Vector::on_axis(Axis::with_length(items).unwrap())
+            .with_initializer(input::native_values(weights.clone()))
+            .unwrap();
+        let recipe = WeightedDistribution::from_weights(&source)
+            .unwrap()
+            .with_total_bounds(IntegerBounds::inclusive(0u32..=4 * items as u32).unwrap())
+            .unwrap();
+        let mut distribution = recipe.initialize(&context).unwrap();
+        let mut native = NativeWeightedIndex::new(&weights).unwrap();
+        let one = Scalar::from_initializer(input::native_value(1u32))
+            .unwrap()
+            .initialize(&context)
+            .unwrap();
+        let two = Scalar::from_initializer(input::native_value(2u32))
+            .unwrap()
+            .initialize(&context)
+            .unwrap();
+        let coordinates = SamplingCoordinates {
+            iteration: 7,
+            stream: 91,
+            item: 3,
+            component: 0,
+        };
+        assert_eq!(
+            (&distribution)
+                .write_result_to(NewObject)
+                .weighted_sampling(&random, coordinates)
+                .unwrap(),
+            staged_math::domain::Index::Integer(
+                i128::try_from(native.weighted_sampling(&random, coordinates).unwrap() + 1)
+                    .unwrap()
+            )
+        );
+        paired(
+            "weighted_sampling",
+            "u32",
+            items,
+            Storage::Dense,
+            || {
+                black_box(
+                    (&distribution)
+                        .write_result_to(NewObject)
+                        .weighted_sampling(&random, coordinates)
+                        .unwrap(),
+                );
+            },
+            || {
+                black_box(native.weighted_sampling(&random, coordinates).unwrap());
+            },
+        );
+        paired(
+            "weighted_sampling_excluding",
+            "u32",
+            items,
+            Storage::Dense,
+            || {
+                black_box(
+                    (&distribution)
+                        .write_result_to(NewObject)
+                        .weighted_sampling_excluding(&random, coordinates, 1)
+                        .unwrap(),
+                );
+            },
+            || {
+                black_box(
+                    native
+                        .weighted_sampling_excluding(&random, coordinates, 0)
+                        .unwrap(),
+                );
+            },
+        );
+        let mut direction = true;
+        let mut native_direction = true;
+        paired(
+            "weight_transfer",
+            "u32",
+            items,
+            Storage::Dense,
+            || {
+                let (from, to) = if direction { (1, 2) } else { (2, 1) };
+                direction = !direction;
+                (&mut distribution)
+                    .write_result_to(ThisObject)
+                    .weight_transfer(from, to, &one)
+                    .unwrap();
+            },
+            || {
+                let (from, to) = if native_direction { (0, 1) } else { (1, 0) };
+                native_direction = !native_direction;
+                native.transfer_weight(from, to, 1).unwrap();
+            },
+        );
+        let mut direction = true;
+        let mut native_direction = true;
+        paired(
+            "weight_replacement",
+            "u32",
+            items,
+            Storage::Dense,
+            || {
+                direction = !direction;
+                (&mut distribution)
+                    .write_result_to(ThisObject)
+                    .weight_replacement(1, if direction { &two } else { &one })
+                    .unwrap();
+            },
+            || {
+                native_direction = !native_direction;
+                native
+                    .set_weight(0, if native_direction { 2 } else { 1 })
+                    .unwrap();
+            },
+        );
+        paired(
+            "distribution_independent_copy",
+            "u32",
+            items,
+            Storage::Dense,
+            || {
+                black_box(distribution.try_clone().unwrap());
+            },
+            || {
+                black_box(native.clone());
+            },
+        );
+    }
+}
+fn main() {
+    physics_in_parallel::threading::set_max_threads(Some(1)).unwrap();
+    vectors!(f32);
+    vectors!(f64);
+}

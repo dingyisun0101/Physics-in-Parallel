@@ -70,11 +70,19 @@ The implementation now includes all planned families and exclusive real chain
 fusion. The subsequent review improves full-span native snapshot decoding,
 physical/sparse transfer estimates, first-use cost accounting, per-operation
 eligibility reports and actual backend callback telemetry. Empty reusable solve
-results honor explicit sparse destination storage. Current source awaits the
-complete final CPU, device, integration, documentation and performance gates;
-the earlier development receipts do not qualify subsequent source changes.
+results honor explicit sparse destination storage. The complete final CPU, device, integration, documentation and three-round
+CPU/mixed performance gates now pass on the same runtime. The audited current
+[readiness](READINESS.md) and [performance](PERFORMANCE.md) reports supersede
+these development checkpoints; original failed attempts remain retained.
 
 Pinned optional NVIDIA runtimes were installed only under ignored
 `target/cuda-libraries` for qualification. No system installation or Python
 user environment was changed. Obsolete debug builds were pruned, reclaiming
 7.4 GiB; release evidence and all frozen assets were preserved.
+
+The final campaign passed 426 CPU tests, 73 device-suite tests, 88 doctests,
+36 exact downstream comparisons and the two-precision Workflow integration.
+Each of three CPU/mixed rounds passed all 1,122/1,130 fixed-budget cases. All
+19 frozen assets are unchanged. Source archives and completed CPU/MPS receipts
+are linked by the final aggregate. Periodic cleanup removed completed debug
+executables and obsolete incremental state while preserving numerical evidence.

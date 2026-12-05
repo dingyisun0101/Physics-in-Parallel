@@ -1,0 +1,15 @@
+{
+  "cpu_correctness": "crates/staged-math/docs/qualification/refactor-foundation/20261205T160739495010Z/report.json",
+  "public_docs": "crates/staged-math/docs/qualification/refactor-final/20261205T161152813827Z/report.json",
+  "gpu": "crates/staged-math/docs/qualification/gpu-foundation/20261205T161258219186Z/report.json",
+  "performance_cpu_round_1": "crates/staged-math/docs/qualification/performance-rounds/cpu/round-1/20261205T170850803364Z/report.json",
+  "performance_mixed_round_1": "crates/staged-math/docs/qualification/performance-rounds/mixed/round-1/20261205T171406832508Z/report.json",
+  "performance_cpu_round_2": "crates/staged-math/docs/qualification/performance-rounds/cpu/round-2/20261205T172009077875Z/report.json",
+  "performance_mixed_round_2": "crates/staged-math/docs/qualification/performance-rounds/mixed/round-2/20261205T172520877557Z/report.json",
+  "performance_cpu_round_3": "crates/staged-math/docs/qualification/performance-rounds/cpu/round-3/20261205T173119058016Z/report.json",
+  "performance_cpu": "crates/staged-math/docs/qualification/performance-rounds/cpu/round-3/20261205T173119058016Z/report.json",
+  "performance_mixed_round_3": "crates/staged-math/docs/qualification/performance-rounds/mixed/round-3/20261205T173634400966Z/report.json",
+  "performance_mixed": "crates/staged-math/docs/qualification/performance-rounds/mixed/round-3/20261205T173634400966Z/report.json",
+  "downstream": "crates/staged-math/docs/qualification/downstream/20261205T174235182114Z/report.json",
+  "workflow": "crates/staged-math/docs/qualification/workflow-final/20261205T174634131606Z/report.json"
+}

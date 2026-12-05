@@ -28,13 +28,28 @@ promise bit equality with a scalar left fold. Integer products, general tensor
 contractions, and the summation operation retain their checked logical fold.
 Sparse matrix products retain increasing contracted-index accumulation order.
 Scientific comparisons across these matrix algorithms use method-appropriate
-floating tolerances, without widening the representation.
+floating tolerances, without widening the representation. GPU numerical
+providers preserve component precision and the declared logical fold. CUDA may
+contract multiply/add instructions, changing their rounding without reordering
+the fold. CPU/GPU product/formula comparisons use method-appropriate scientific
+tolerances; bitwise equality is not promised across every backend formula.
+Observable checked complex component products still report invalid intermediates.
+
 
 Finite Real/Complex inputs and outputs are the default. Raw checked capability
 methods validate inputs too. A private operand proof lets validated scalar
 objects and prepared arrays avoid repeating input validation. The proof cannot
 be constructed by consumers. Output checks are removed only when a conservative
 range proof establishes safety; an inconclusive proof retains checked execution.
+
+Native initialization already records validated value ranges. A complete-owner
+range inside a conservative power-of-two bound may prove every native square
+finite, so subsequent elementwise squares need no redundant finite scan. This
+proof permits underflow to zero exactly as the ordinary scalar operation does;
+it is separate from the stronger qualification used by accurate norms. CPU and
+GPU writes invalidate it under the owner's data guard. Selected subsets may use
+a still-valid universal owner proof; other values retain checked execution and
+the same first-failure diagnostic. No values or floating operations are changed.
 
 `Ieee754Propagation` explicitly permits documented IEEE exceptional input/output
 propagation. It does not relax integer overflow, conversions, index compatibility
@@ -75,7 +90,7 @@ particular, `1/(MAX+MAX*i)` must never silently return a false finite zero.
 Ordinary rounding/cancellation within the stated component formula remains
 finite precision arithmetic; applications requiring stronger accuracy must request
 an appropriate representation/qualified algorithm rather than infer it from
-finiteness. GPU complex division is not currently supported.
+finiteness. The qualified CUDA component kernel enforces the same overflow and amplified-underflow checks.
 
 ## Errors and ownership
 
@@ -111,12 +126,16 @@ boundary; the public math error retains the numerical category and complete
 display context. It does not expose a typed backend error chain. Decoration adds
 no formatting or entry validation on successful numerical paths.
 
-CUDA f32/f64 addition validates native sources and checks every new result. A
-compact first-failure status is read before initialization publishes a ready
-object. The current CUDA summation keeps the same logical fold and checks partial
-overflow; it does not silently substitute a parallel reduction. Backend/coherence
-failure remains distinct from numerical overflow. Other representations or
-arithmetic layouts retain their supported CPU implementation in mixed mode;
+CUDA arithmetic validates native sources and checks results before publishing a
+ready object. Checked kernels observe a compact first-failure status. Ordered
+sums and contractions retain their logical fold and partial-overflow rules;
+independent outputs may execute concurrently. Native integer arithmetic retains
+its selected width and checked failures. CUDA compiler contraction and qualified
+BLAS, Cholesky, scaled metric and Fourier algorithms follow their documented
+scientific tolerances rather than a universal CPU/GPU bitwise-equality promise.
+Backend/coherence failure remains distinct from numerical failure. Unsupported
+representation, storage and algorithm combinations retain their supported CPU
+implementation in mixed mode. [GPU coverage](GPU.md) lists the exact combinations;
 hardware admission alone does not establish that an operation ran on GPU.
 
 Unsupported mathematical domain combinations fail to compile. Unsupported

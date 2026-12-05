@@ -1,0 +1,5916 @@
+{
+  "scope": "Two predeclared independent repetitions of complete-call Cholesky solves, f32/f64, dense/sparse, dimensions16/32/64/96, CPU/mixed and physical P-cores0/4. Same unchanged fixed medians and budgets; every raw sample retained. Numerical outputs exactly compared within each native precision. Focused diagnostic, not a complete round.",
+  "commands": [
+    {
+      "name": "current-library-build",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "build",
+        "--offline",
+        "-j1",
+        "--release",
+        "-p",
+        "staged-math",
+        "--all-features",
+        "--message-format=json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "probe-build",
+      "command": [
+        "rustc",
+        "+1.97.0",
+        "--edition=2024",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "lto=fat",
+        "-C",
+        "codegen-units=1",
+        "-L",
+        "dependency=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/release/deps",
+        "/tmp/staged-solve-target/probe.rs",
+        "-o",
+        "/tmp/staged-solve-target/probe",
+        "--extern",
+        "staged_math=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/release/libstaged_math.rlib",
+        "--extern",
+        "nalgebra=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/release/deps/libnalgebra-5b9d675694592c29.rlib",
+        "--extern",
+        "serde_json=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/release/deps/libserde_json-8dc19da5c58303c0.rlib"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "runs": [
+    {
+      "repeat": 1,
+      "cpu": 0,
+      "mode": "cpu",
+      "command": [
+        "taskset",
+        "-c",
+        "0",
+        "/tmp/staged-solve-target/probe"
+      ],
+      "exit_code": 0,
+      "cases": [
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 2.2709576518541232,
+          "reference_ns": 513.3475952148438,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              511.11865234375,
+              510.27777099609375,
+              513.364013671875,
+              511.70507812500006,
+              515.8075561523438,
+              510.33557128906244,
+              513.3475952148438,
+              515.5974731445312,
+              513.6480712890625
+            ],
+            "staged": [
+              1172.474853515625,
+              1165.7906494140625,
+              1163.41064453125,
+              1168.468505859375,
+              1164.25537109375,
+              1162.6407470703125,
+              1164.38525390625,
+              1170.8453369140625,
+              1170.875244140625
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1165.7906494140625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 2.3374269908352723,
+          "reference_ns": 514.1357421875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              517.2316284179688,
+              520.9630126953125,
+              518.9113159179688,
+              514.044189453125,
+              514.1357421875,
+              512.1284790039062,
+              518.0241088867188,
+              511.31890869140625,
+              513.5640258789062
+            ],
+            "staged": [
+              1204.458984375,
+              1201.7547607421875,
+              1203.6748046875,
+              1202.4765625,
+              1197.9259033203125,
+              1198.4178466796875,
+              1199.28759765625,
+              1200.684326171875,
+              1203.3065185546875
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1201.7547607421875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.4084656060710419,
+          "reference_ns": 1726.240478515625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              1753.684326171875,
+              1714.521484375,
+              1719.3603515625,
+              1770.971435546875,
+              1722.529541015625,
+              1726.193359375,
+              1738.837890625,
+              1784.14013671875,
+              1726.240478515625
+            ],
+            "staged": [
+              2426.77197265625,
+              2435.621337890625,
+              2427.4765625,
+              2435.45068359375,
+              2431.350341796875,
+              2427.405517578125,
+              2428.631591796875,
+              2438.790283203125,
+              2451.114501953125
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2431.350341796875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.423337410212659,
+          "reference_ns": 1761.194091796875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              1761.194091796875,
+              1742.953369140625,
+              1797.5185546875,
+              1776.271484375,
+              1767.283447265625,
+              1762.25537109375,
+              1713.435791015625,
+              1724.363525390625,
+              1712.943115234375
+            ],
+            "staged": [
+              2510.80517578125,
+              2502.6142578125,
+              2519.2880859375,
+              2497.8427734375,
+              2500.8876953125,
+              2519.134765625,
+              2499.474609375,
+              2508.2587890625,
+              2506.7734375
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2506.7734375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 1024
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1485709268761652,
+          "reference_ns": 6696.046875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              6680.5888671875,
+              6696.7509765625,
+              6691.6376953125,
+              6696.046875,
+              6716.744140625,
+              6679.6630859375,
+              6728.8369140625,
+              6682.0654296875,
+              6758.298828125
+            ],
+            "staged": [
+              7725.875976562499,
+              7662.1875,
+              7696.827148437501,
+              7663.002929687499,
+              7654.54296875,
+              7714.466796874999,
+              7657.228515625,
+              7693.325195312501,
+              7690.884765624999
+            ]
+          },
+          "size": 64,
+          "staged_ns": 7690.884765624999,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 1024
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1457196939803445,
+          "reference_ns": 6731.59375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              6715.4775390625,
+              6748.630859375,
+              6731.3037109375,
+              6731.59375,
+              6711.87890625,
+              6714.58203125,
+              6744.884765625,
+              6737.0244140625,
+              6768.8134765625
+            ],
+            "staged": [
+              7704.197265625001,
+              7712.519531249999,
+              7694.984375,
+              7709.267578125,
+              7708.6953125,
+              7719.177734375,
+              7728.74609375,
+              7773.114257812501,
+              7729.83984375
+            ]
+          },
+          "size": 64,
+          "staged_ns": 7712.519531249999,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.101686267975438,
+          "reference_ns": 16480.55078125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              16480.55078125,
+              16442.6484375,
+              16443.46484375,
+              16422.294921875,
+              16532.408203125,
+              16521.65625,
+              16485.41015625,
+              16430.8984375,
+              16497.3828125
+            ],
+            "staged": [
+              18219.318359375,
+              18224.923828125,
+              18141.33984375,
+              18156.396484375,
+              18145.1015625,
+              18152.201171875,
+              18156.6015625,
+              18137.654296875,
+              18163.0234375
+            ]
+          },
+          "size": 96,
+          "staged_ns": 18156.396484375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.099096805536967,
+          "reference_ns": 16563.388671875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              16581.408203125,
+              16531.982421875,
+              16645.650390625,
+              16585.98828125,
+              16563.388671875,
+              16533.037109375,
+              16654.123046875,
+              16559.28125,
+              16543.19140625
+            ],
+            "staged": [
+              18206.0390625,
+              18192.0625,
+              18237.796875,
+              18199.556640625,
+              18197.716796875,
+              18199.833984375,
+              18234.248046875,
+              18204.767578125,
+              18210.78515625
+            ]
+          },
+          "size": 96,
+          "staged_ns": 18204.767578125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 2.3835818707251857,
+          "reference_ns": 515.3768310546875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              516.8023071289062,
+              514.6943969726562,
+              515.345458984375,
+              515.3768310546875,
+              515.8796997070312,
+              514.4796142578125,
+              515.2349853515625,
+              516.0022583007812,
+              516.8143310546875
+            ],
+            "staged": [
+              1228.44287109375,
+              1222.392333984375,
+              1233.397705078125,
+              1224.007568359375,
+              1228.181396484375,
+              1220.47509765625,
+              1232.715087890625,
+              1231.760009765625,
+              1259.961181640625
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1228.44287109375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 2.474158141429162,
+          "reference_ns": 515.5328369140625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              515.6746826171875,
+              515.679931640625,
+              514.9404907226562,
+              515.5328369140625,
+              514.0070190429688,
+              513.869384765625,
+              517.337158203125,
+              513.99853515625,
+              516.318115234375
+            ],
+            "staged": [
+              1275.536865234375,
+              1280.47412109375,
+              1277.552490234375,
+              1277.2265625,
+              1275.509765625,
+              1275.258056640625,
+              1273.837158203125,
+              1273.578125,
+              1273.4638671875
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1275.509765625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.5394654294635082,
+          "reference_ns": 1848.875732421875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1861.94580078125,
+              1863.4091796875,
+              1854.65966796875,
+              1848.875732421875,
+              1844.377197265625,
+              1835.9013671875,
+              1844.022216796875,
+              1842.46337890625,
+              1850.9580078125
+            ],
+            "staged": [
+              2847.49072265625,
+              2813.2275390625,
+              2847.42724609375,
+              2814.37255859375,
+              2846.2802734375,
+              2843.978515625,
+              2869.0458984375,
+              2844.22021484375,
+              2875.48876953125
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2846.2802734375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.571898648151145,
+          "reference_ns": 1860.136962890625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1857.834716796875,
+              1860.849365234375,
+              1860.136962890625,
+              1854.935546875,
+              1864.413818359375,
+              1853.846923828125,
+              1859.9892578125,
+              1866.871826171875,
+              1861.937744140625
+            ],
+            "staged": [
+              2944.21923828125,
+              2929.33837890625,
+              2918.02392578125,
+              2927.95068359375,
+              2919.1943359375,
+              2914.060546875,
+              2928.0146484375,
+              2908.90673828125,
+              2923.94677734375
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2923.94677734375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.2303834072210582,
+          "reference_ns": 8571.123046875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8565.4775390625,
+              8563.1884765625,
+              8572.6552734375,
+              8569.65625,
+              8555.943359375,
+              8588.8642578125,
+              8603.1796875,
+              8571.123046875,
+              8574.19140625
+            ],
+            "staged": [
+              10545.767578125,
+              10712.59765625,
+              10538.287109375,
+              10538.12109375,
+              10535.259765625,
+              10599.845703125,
+              10654.384765625,
+              10527.796875,
+              10577.697265625
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10545.767578125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.2242995030971964,
+          "reference_ns": 8570.4716796875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8595.9873046875,
+              8583.6689453125,
+              8579.1181640625,
+              8570.4716796875,
+              8564.6513671875,
+              8570.4970703125,
+              8566.3935546875,
+              8562.810546875,
+              8556.9580078125
+            ],
+            "staged": [
+              10551.556640625,
+              10492.82421875,
+              10457.544921875,
+              10491.7734375,
+              10546.5,
+              10491.205078125,
+              10459.869140625,
+              10494.994140625,
+              10535.13671875
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10492.82421875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 256
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.183685578883748,
+          "reference_ns": 23376.98828125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              23294.703125,
+              23286.78515625,
+              23412.40234375,
+              23381.078125,
+              23376.98828125,
+              23379.71484375,
+              23282.109375,
+              23320.65234375,
+              23405.37109375
+            ],
+            "staged": [
+              27904.265625,
+              28029.71484375,
+              27862.296875,
+              27717.41796875,
+              27653.2734375,
+              27487.37109375,
+              27611.19921875,
+              27671.00390625,
+              27650.61328125
+            ]
+          },
+          "size": 96,
+          "staged_ns": 27671.00390625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 256
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1442378531166906,
+          "reference_ns": 23377.34765625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              23407.1640625,
+              23342.2578125,
+              23417.296875,
+              23380.08203125,
+              23450.6953125,
+              23350.46875,
+              23377.34765625,
+              23319.4609375,
+              23331.98828125
+            ],
+            "staged": [
+              26745.46484375,
+              27891.4609375,
+              26713.37890625,
+              26749.24609375,
+              26750.0390625,
+              26722.20703125,
+              26769.83984375,
+              26754.75,
+              26664.95703125
+            ]
+          },
+          "size": 96,
+          "staged_ns": 26749.24609375,
+          "storage": "Sparse"
+        }
+      ],
+      "budget_misses": []
+    },
+    {
+      "repeat": 1,
+      "cpu": 0,
+      "mode": "mixed",
+      "command": [
+        "taskset",
+        "-c",
+        "0",
+        "/tmp/staged-solve-target/probe"
+      ],
+      "exit_code": 0,
+      "cases": [
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 2.4174429260448274,
+          "reference_ns": 519.3724365234375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              517.14208984375,
+              520.5490112304688,
+              518.6019287109375,
+              521.7662353515625,
+              519.3724365234375,
+              522.8687133789062,
+              518.8987426757812,
+              521.4236450195312,
+              518.4160766601562
+            ],
+            "staged": [
+              1266.756103515625,
+              1254.260009765625,
+              1256.905029296875,
+              1256.739013671875,
+              1255.55322265625,
+              1256.01025390625,
+              1253.663330078125,
+              1252.5400390625,
+              1251.25634765625
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1255.55322265625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 8192
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 2.3020795683341304,
+          "reference_ns": 523.3178100585938,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              524.2879638671875,
+              524.590576171875,
+              517.620361328125,
+              520.5100708007812,
+              524.9473876953125,
+              523.3178100585938,
+              523.4718017578125,
+              519.2988891601562,
+              520.419677734375
+            ],
+            "staged": [
+              1204.3328857421875,
+              1205.6282958984375,
+              1204.71923828125,
+              1205.999755859375,
+              1206.698486328125,
+              1205.0601806640625,
+              1202.4686279296875,
+              1204.6240234375,
+              1202.636474609375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1204.71923828125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.469300714650842,
+          "reference_ns": 1782.892333984375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              1809.245361328125,
+              1776.56494140625,
+              1768.343505859375,
+              1765.367919921875,
+              1777.713134765625,
+              1793.775634765625,
+              1792.349609375,
+              1782.892333984375,
+              1834.5888671875
+            ],
+            "staged": [
+              2619.60498046875,
+              2639.64599609375,
+              2625.771484375,
+              2633.3173828125,
+              2603.59228515625,
+              2606.375,
+              2611.5966796875,
+              2628.20751953125,
+              2614.6435546875
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2619.60498046875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.43055866639667,
+          "reference_ns": 1841.023681640625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              1841.023681640625,
+              1828.437744140625,
+              1843.015380859375,
+              1835.613037109375,
+              1854.05615234375,
+              1827.426025390625,
+              1817.199951171875,
+              1864.318603515625,
+              1843.610107421875
+            ],
+            "staged": [
+              2648.55029296875,
+              2656.37060546875,
+              2633.6923828125,
+              2630.8876953125,
+              2631.86474609375,
+              2635.2021484375,
+              2634.6220703125,
+              2633.05029296875,
+              2631.9404296875
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2633.6923828125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 1024
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.2948044763283213,
+          "reference_ns": 6697.208984375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              6680.3388671875,
+              6680.517578125,
+              6697.208984375,
+              6670.2880859375,
+              6683.1240234375,
+              6754.982421875,
+              6747.0234375,
+              6713.2998046875,
+              6725.65625
+            ],
+            "staged": [
+              8639.509765625,
+              8697.9736328125,
+              8687.50390625,
+              8666.4462890625,
+              8663.2724609375,
+              8670.8583984375,
+              8671.576171875,
+              8674.259765625,
+              8675.1806640625
+            ]
+          },
+          "size": 64,
+          "staged_ns": 8671.576171875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 1024
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1527669093649384,
+          "reference_ns": 6747.7314453125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              6740.3837890625,
+              6790.158203125,
+              6744.2080078125,
+              6747.7314453125,
+              6773.0263671875,
+              6738.15234375,
+              6767.3505859375,
+              6750.873046875,
+              6700.1357421875
+            ],
+            "staged": [
+              7778.5615234375,
+              7785.2685546875,
+              7767.397460937499,
+              7776.3349609375,
+              7764.643554687501,
+              7772.473632812499,
+              7792.550781250001,
+              7786.5947265625,
+              7813.8720703125
+            ]
+          },
+          "size": 64,
+          "staged_ns": 7778.5615234375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.0851758490555778,
+          "reference_ns": 17241.23828125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              17326.25390625,
+              17237.068359375,
+              17266.677734375,
+              17221.904296875,
+              17241.23828125,
+              17221.03515625,
+              17245.9140625,
+              17213.84375,
+              17292.12890625
+            ],
+            "staged": [
+              18709.775390625,
+              18707.3125,
+              18709.822265625,
+              18715.494140625,
+              18753.27734375,
+              18706.9609375,
+              18688.94921875,
+              18720.947265625,
+              18698.01171875
+            ]
+          },
+          "size": 96,
+          "staged_ns": 18709.775390625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.0742581297263067,
+          "reference_ns": 17333.06640625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              17384.3359375,
+              17351.62890625,
+              17419.359375,
+              17384.947265625,
+              17328.830078125,
+              17308.14453125,
+              17237.63671875,
+              17333.06640625,
+              17286.97265625
+            ],
+            "staged": [
+              18601.203125,
+              18640.443359375,
+              18638.765625,
+              18640.509765625,
+              18644.234375,
+              18620.1875,
+              18613.091796875,
+              18572.171875,
+              18568.8125
+            ]
+          },
+          "size": 96,
+          "staged_ns": 18620.1875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 2.600622660329539,
+          "reference_ns": 533.08935546875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              531.0095825195312,
+              532.370849609375,
+              532.7555541992188,
+              532.39697265625,
+              534.0159301757812,
+              533.08935546875,
+              534.9576416015625,
+              534.1088256835938,
+              534.3346557617188
+            ],
+            "staged": [
+              1389.8310546875,
+              1389.685791015625,
+              1390.895263671875,
+              1386.3642578125,
+              1378.180419921875,
+              1381.914794921875,
+              1384.483154296875,
+              1386.43603515625,
+              1385.673828125
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1386.3642578125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 2.5774275691756605,
+          "reference_ns": 533.25732421875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              532.8383178710938,
+              532.7429809570312,
+              533.25732421875,
+              532.704833984375,
+              533.7791137695312,
+              533.4411010742188,
+              534.0809326171875,
+              533.11669921875,
+              533.91748046875
+            ],
+            "staged": [
+              1374.069580078125,
+              1375.443115234375,
+              1377.260986328125,
+              1372.293212890625,
+              1377.214599609375,
+              1374.181884765625,
+              1374.43212890625,
+              1371.356689453125,
+              1376.20849609375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1374.43212890625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.4984660592061554,
+          "reference_ns": 2022.59375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              2004.0966796875002,
+              2026.7473144531248,
+              2033.49609375,
+              2019.960205078125,
+              2020.94482421875,
+              2022.59375,
+              2026.8874511718752,
+              2023.174560546875,
+              2006.98486328125
+            ],
+            "staged": [
+              3040.7587890625,
+              3034.27001953125,
+              3025.494140625,
+              3027.5537109375,
+              3031.28369140625,
+              3030.7880859375,
+              3035.15966796875,
+              3016.486328125,
+              3019.16748046875
+            ]
+          },
+          "size": 32,
+          "staged_ns": 3030.7880859375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.4691003071216922,
+          "reference_ns": 2036.852294921875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              2036.852294921875,
+              2042.3569335937498,
+              2044.35546875,
+              2039.5095214843752,
+              2032.9155273437498,
+              2032.4995117187498,
+              2024.3537597656252,
+              2013.1816406250002,
+              2046.8310546875
+            ],
+            "staged": [
+              3094.853515625,
+              2986.1806640625,
+              2997.015625,
+              3005.130859375,
+              2994.529296875,
+              2977.2119140625,
+              2980.87646484375,
+              2992.34033203125,
+              2975.46630859375
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2992.34033203125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1461684797027556,
+          "reference_ns": 9331.0224609375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              9348.2861328125,
+              9325.896484375,
+              9339.8935546875,
+              9328.9404296875,
+              9335.1533203125,
+              9325.1181640625,
+              9331.0224609375,
+              9328.71484375,
+              9340.6259765625
+            ],
+            "staged": [
+              10694.923828125,
+              10684.25,
+              10695.935546875,
+              10717.0078125,
+              10677.423828125,
+              10669.845703125,
+              10707.576171875,
+              10713.5,
+              10660.82421875
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10694.923828125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1223740038133092,
+          "reference_ns": 9324.865234375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              9325.330078125,
+              9317.1572265625,
+              9315.263671875,
+              9324.865234375,
+              9315.892578125,
+              9319.306640625,
+              9341.6796875,
+              9337.4326171875,
+              9328.1494140625
+            ],
+            "staged": [
+              10529.71875,
+              10449.490234375,
+              10480.740234375,
+              10459.22265625,
+              10454.103515625,
+              10458.9609375,
+              10469.751953125,
+              10480.986328125,
+              10465.986328125
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10465.986328125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 256
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1490316107697742,
+          "reference_ns": 23364.14453125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              23418.48046875,
+              23430.5078125,
+              23445.9375,
+              23360.74609375,
+              23295.609375,
+              23264.83203125,
+              23254.25,
+              23435.7265625,
+              23364.14453125
+            ],
+            "staged": [
+              26857.71484375,
+              26838.75390625,
+              26961.54296875,
+              26846.140625,
+              26948.53125,
+              26768.78125,
+              26769.453125,
+              26845.99609375,
+              27015.11328125
+            ]
+          },
+          "size": 96,
+          "staged_ns": 26846.140625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 256
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1486378260900922,
+          "reference_ns": 23290.12109375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              23310.66796875,
+              23355.546875,
+              23432.2265625,
+              23280.71875,
+              23323.609375,
+              23246.859375,
+              23249.10546875,
+              23290.12109375,
+              23262.31640625
+            ],
+            "staged": [
+              26863.68359375,
+              26825.16796875,
+              26648.02734375,
+              26751.9140625,
+              26690.84765625,
+              26718.37890625,
+              26845.5078125,
+              26802.671875,
+              26611.91796875
+            ]
+          },
+          "size": 96,
+          "staged_ns": 26751.9140625,
+          "storage": "Sparse"
+        }
+      ],
+      "budget_misses": []
+    },
+    {
+      "repeat": 1,
+      "cpu": 4,
+      "mode": "cpu",
+      "command": [
+        "taskset",
+        "-c",
+        "4",
+        "/tmp/staged-solve-target/probe"
+      ],
+      "exit_code": 0,
+      "cases": [
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 2.2763536651379113,
+          "reference_ns": 523.7460327148438,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              523.2360229492188,
+              523.3963623046875,
+              526.3310546875,
+              523.4306640625,
+              524.5803833007812,
+              525.1493530273438,
+              524.9741821289062,
+              523.3436889648438,
+              523.7460327148438
+            ],
+            "staged": [
+              1189.361083984375,
+              1192.231201171875,
+              1193.048583984375,
+              1193.418701171875,
+              1194.799560546875,
+              1193.3310546875,
+              1189.43212890625,
+              1192.1966552734375,
+              1192.228271484375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1192.231201171875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 2.3362073923066053,
+          "reference_ns": 524.3026123046875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              525.0254516601562,
+              522.5943603515625,
+              525.885498046875,
+              521.0914916992188,
+              524.0540771484375,
+              526.9711303710938,
+              524.3026123046875,
+              524.4056396484375,
+              523.36572265625
+            ],
+            "staged": [
+              1226.54736328125,
+              1222.2763671875,
+              1222.6923828125,
+              1223.857666015625,
+              1228.766357421875,
+              1224.114990234375,
+              1224.879638671875,
+              1225.39697265625,
+              1228.190185546875
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1224.879638671875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.4117746231918264,
+          "reference_ns": 1752.19580078125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              1795.783447265625,
+              1775.557861328125,
+              1853.517822265625,
+              1752.19580078125,
+              1737.796142578125,
+              1737.045166015625,
+              1731.838623046875,
+              1777.451416015625,
+              1732.854248046875
+            ],
+            "staged": [
+              2481.47509765625,
+              2477.65087890625,
+              2466.79736328125,
+              2473.57373046875,
+              2472.51953125,
+              2482.43017578125,
+              2489.642578125,
+              2471.85888671875,
+              2473.70556640625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2473.70556640625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.5113884377804703,
+          "reference_ns": 1750.18603515625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              1728.14697265625,
+              1782.134033203125,
+              1740.005615234375,
+              1750.18603515625,
+              1731.068115234375,
+              1758.38818359375,
+              1769.12841796875,
+              1738.4208984375,
+              1754.56494140625
+            ],
+            "staged": [
+              2644.34033203125,
+              2639.76318359375,
+              2656.59423828125,
+              2642.8955078125,
+              2659.39990234375,
+              2642.26220703125,
+              2646.560546875,
+              2648.3173828125,
+              2645.2109375
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2645.2109375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 1024
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.14623202648553,
+          "reference_ns": 6854.568359375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              6854.287109375,
+              6998.7373046875,
+              7046.9091796875,
+              6817.7431640625,
+              7237.2392578125,
+              6815.8291015625,
+              6854.568359375,
+              8039.265625,
+              6833.27734375
+            ],
+            "staged": [
+              7856.92578125,
+              7873.4677734375,
+              8493.998046875,
+              7839.8544921875,
+              7968.050781249999,
+              7856.9697265625,
+              7816.965820312499,
+              7841.6533203125,
+              7844.538085937499
+            ]
+          },
+          "size": 64,
+          "staged_ns": 7856.92578125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 1024
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1497716726216005,
+          "reference_ns": 6817.154296875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              6815.693359375,
+              6817.154296875,
+              6822.04296875,
+              6818.0478515625,
+              6815.9375,
+              6812.4951171875,
+              6819.4765625,
+              6853.1455078125,
+              6815.5126953125
+            ],
+            "staged": [
+              7834.8017578125,
+              7838.1708984375,
+              7836.6318359375,
+              7847.060546875,
+              7847.9326171875,
+              7823.312499999999,
+              7833.696289062501,
+              7849.046875,
+              7877.458007812501
+            ]
+          },
+          "size": 64,
+          "staged_ns": 7838.1708984375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.101274482883263,
+          "reference_ns": 16772.12109375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              16812.044921875,
+              16785.4765625,
+              16772.12109375,
+              16745.85546875,
+              16799.859375,
+              16740.390625,
+              16751.400390625,
+              16752.96484375,
+              16834.841796875
+            ],
+            "staged": [
+              18509.75,
+              18506.376953125,
+              18454.271484375,
+              18537.037109375,
+              18459.177734375,
+              18472.517578125,
+              18470.708984375,
+              18470.5546875,
+              18458.78515625
+            ]
+          },
+          "size": 96,
+          "staged_ns": 18470.708984375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.0999138269791582,
+          "reference_ns": 16874.208984375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              16922.109375,
+              16867.408203125,
+              16874.208984375,
+              16865.078125,
+              16902.412109375,
+              16861.8359375,
+              16856.333984375,
+              16911.181640625,
+              16928.203125
+            ],
+            "staged": [
+              18571.166015625,
+              18635.2421875,
+              18524.67578125,
+              18552.001953125,
+              18549.40625,
+              18553.349609375,
+              18605.08203125,
+              18560.17578125,
+              18665.80078125
+            ]
+          },
+          "size": 96,
+          "staged_ns": 18560.17578125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 2.403078727390815,
+          "reference_ns": 522.50244140625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              523.3515625,
+              526.2615966796875,
+              522.6231689453125,
+              522.2012939453125,
+              521.8095703125,
+              522.3047485351562,
+              522.2596435546875,
+              522.6370239257812,
+              522.50244140625
+            ],
+            "staged": [
+              1255.587646484375,
+              1254.92236328125,
+              1257.880126953125,
+              1247.837646484375,
+              1256.850830078125,
+              1257.086181640625,
+              1255.89501953125,
+              1253.546630859375,
+              1255.614501953125
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1255.614501953125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 2.485232856308323,
+          "reference_ns": 523.0323486328125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              523.053466796875,
+              523.0323486328125,
+              522.5941162109375,
+              524.230712890625,
+              527.7606201171875,
+              526.05615234375,
+              521.85595703125,
+              521.443359375,
+              521.4583129882812
+            ],
+            "staged": [
+              1302.6826171875,
+              1301.71728515625,
+              1298.18798828125,
+              1300.24072265625,
+              1298.5908203125,
+              1299.857177734375,
+              1299.580810546875,
+              1304.286865234375,
+              1298.98876953125
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1299.857177734375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.5296055061024927,
+          "reference_ns": 1887.536376953125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1885.88330078125,
+              1887.5166015625,
+              1887.536376953125,
+              1901.445068359375,
+              1889.761474609375,
+              1894.8974609375,
+              1879.438720703125,
+              1878.18603515625,
+              1899.238037109375
+            ],
+            "staged": [
+              2907.42626953125,
+              2889.359375,
+              2895.873046875,
+              2873.34326171875,
+              2888.91943359375,
+              2871.70849609375,
+              2887.18603515625,
+              2871.83740234375,
+              2882.041015625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2887.18603515625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.559398817718951,
+          "reference_ns": 1896.864501953125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1882.848876953125,
+              1896.864501953125,
+              1906.5634765625,
+              1907.3779296874998,
+              1904.624267578125,
+              1890.767578125,
+              1901.397216796875,
+              1892.17724609375,
+              1885.134765625
+            ],
+            "staged": [
+              2961.6533203125,
+              2960.13623046875,
+              2974.9228515625,
+              2957.49365234375,
+              2973.0595703125,
+              2957.3447265625,
+              2955.18359375,
+              2957.96826171875,
+              2953.68017578125
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2957.96826171875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.229833456930211,
+          "reference_ns": 8743.984375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8728.001953125,
+              8714.326171875,
+              8754.1083984375,
+              8721.458984375,
+              8779.0498046875,
+              8757.5,
+              8743.984375,
+              8749.7080078125,
+              8738.8388671875
+            ],
+            "staged": [
+              10775.169921875,
+              10753.64453125,
+              10742.943359375,
+              10783.2265625,
+              10758.216796875,
+              10761.955078125,
+              10749.83984375,
+              10746.6015625,
+              10752.419921875
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10753.64453125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.220010443593766,
+          "reference_ns": 8748.634765625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8753.51171875,
+              8771.6162109375,
+              8747.7412109375,
+              8752.3994140625,
+              8746.5068359375,
+              8748.634765625,
+              8767.0224609375,
+              8719.9296875,
+              8741.9111328125
+            ],
+            "staged": [
+              10682.099609375,
+              10732.419921875,
+              10673.408203125,
+              10721.30078125,
+              10639.796875,
+              10651.611328125,
+              10648.88671875,
+              10676.23828125,
+              10673.42578125
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10673.42578125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 256
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1791358837565926,
+          "reference_ns": 23784.14453125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              23764.8046875,
+              23740.5859375,
+              23784.14453125,
+              23914.40234375,
+              24055.234375,
+              23783.48828125,
+              23946.08203125,
+              23772.41015625,
+              23802.55078125
+            ],
+            "staged": [
+              28058.01953125,
+              28044.73828125,
+              28123.78515625,
+              28045.26953125,
+              28032.02734375,
+              28169.77734375,
+              28034.83984375,
+              28018.55859375,
+              27863.21484375
+            ]
+          },
+          "size": 96,
+          "staged_ns": 28044.73828125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 256
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1442385572838323,
+          "reference_ns": 23867.95703125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              24027.9921875,
+              23827.0,
+              23883.3125,
+              23815.265625,
+              23904.4765625,
+              23767.91015625,
+              23928.73828125,
+              23805.5390625,
+              23867.95703125
+            ],
+            "staged": [
+              27461.05078125,
+              27283.5546875,
+              27260.34765625,
+              27315.96875,
+              27310.63671875,
+              27443.765625,
+              27289.51171875,
+              27380.73046875,
+              27166.390625
+            ]
+          },
+          "size": 96,
+          "staged_ns": 27310.63671875,
+          "storage": "Sparse"
+        }
+      ],
+      "budget_misses": []
+    },
+    {
+      "repeat": 1,
+      "cpu": 4,
+      "mode": "mixed",
+      "command": [
+        "taskset",
+        "-c",
+        "4",
+        "/tmp/staged-solve-target/probe"
+      ],
+      "exit_code": 0,
+      "cases": [
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 2.4688776823620957,
+          "reference_ns": 522.7932739257812,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              524.2711791992188,
+              522.6741943359375,
+              526.748779296875,
+              525.0469360351562,
+              522.9408569335938,
+              522.5728759765625,
+              522.7932739257812,
+              521.7711181640625,
+              522.336669921875
+            ],
+            "staged": [
+              1285.4814453125,
+              1295.017333984375,
+              1299.339599609375,
+              1290.712646484375,
+              1288.658447265625,
+              1289.799072265625,
+              1288.200927734375,
+              1294.734130859375,
+              1291.15576171875
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1290.712646484375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 2.3489405911449466,
+          "reference_ns": 528.7384033203125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              528.3129272460938,
+              530.1436767578125,
+              527.7352294921875,
+              528.7384033203125,
+              529.6314086914062,
+              528.1591186523438,
+              527.5054931640625,
+              529.5413818359375,
+              532.685791015625
+            ],
+            "staged": [
+              1243.8505859375,
+              1245.6044921875,
+              1240.84228515625,
+              1243.264892578125,
+              1240.068115234375,
+              1244.08349609375,
+              1241.97509765625,
+              1240.763916015625,
+              1239.912109375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1241.97509765625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.4740460749507547,
+          "reference_ns": 1798.752685546875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              1824.19677734375,
+              1795.379638671875,
+              1798.752685546875,
+              1787.991455078125,
+              1799.130859375,
+              1816.94189453125,
+              1792.59375,
+              1809.455078125,
+              1790.849365234375
+            ],
+            "staged": [
+              2662.90576171875,
+              2651.20068359375,
+              2654.529296875,
+              2649.29345703125,
+              2645.7138671875,
+              2875.45361328125,
+              2656.32177734375,
+              2651.4443359375,
+              2650.23583984375
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2651.4443359375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.443686541045691,
+          "reference_ns": 1856.091796875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              1863.047607421875,
+              1846.070556640625,
+              1860.23876953125,
+              1856.091796875,
+              1845.526123046875,
+              1859.896484375,
+              1853.186767578125,
+              1862.051025390625,
+              1848.058837890625
+            ],
+            "staged": [
+              2688.01123046875,
+              2678.80419921875,
+              2682.62548828125,
+              2679.61474609375,
+              2679.1142578125,
+              2679.6962890625,
+              2685.44091796875,
+              2677.896484375,
+              2677.51025390625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2679.61474609375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 1024
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.2169999536825857,
+          "reference_ns": 6810.1748046875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              6793.7412109375,
+              6823.3017578125,
+              6812.7802734375,
+              6803.2568359375,
+              6837.5703125,
+              6840.0322265625,
+              6808.91796875,
+              6806.583984375,
+              6810.1748046875
+            ],
+            "staged": [
+              8327.197265625,
+              8275.763671875,
+              8280.7568359375,
+              8292.9521484375,
+              8287.982421875,
+              8273.19921875,
+              8301.890625,
+              8275.35546875,
+              8302.7138671875
+            ]
+          },
+          "size": 64,
+          "staged_ns": 8287.982421875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 1024
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1557862863754114,
+          "reference_ns": 6838.6455078125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              6769.205078125,
+              6806.166015625,
+              6832.9697265625,
+              6845.2353515625,
+              6872.306640625,
+              6838.6455078125,
+              6838.6796875,
+              6867.634765625,
+              6836.328125
+            ],
+            "staged": [
+              7923.4453125,
+              7934.1201171875,
+              7904.012695312499,
+              7887.202148437499,
+              7916.461914062499,
+              7902.69140625,
+              7890.99609375,
+              7929.310546875001,
+              7879.7568359375
+            ]
+          },
+          "size": 64,
+          "staged_ns": 7904.012695312499,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.06992081842557,
+          "reference_ns": 17906.33203125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              17918.48046875,
+              17914.24609375,
+              17906.33203125,
+              17876.728515625,
+              17922.861328125,
+              17906.48046875,
+              17899.853515625,
+              17865.615234375,
+              17881.263671875
+            ],
+            "staged": [
+              19191.69921875,
+              19205.806640625,
+              19157.181640625,
+              19158.357421875,
+              19130.736328125,
+              19164.26171875,
+              19147.373046875,
+              19168.546875,
+              19129.01953125
+            ]
+          },
+          "size": 96,
+          "staged_ns": 19158.357421875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.0659871932260994,
+          "reference_ns": 17737.1953125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              17737.1953125,
+              17716.97265625,
+              17765.9296875,
+              17784.126953125,
+              17703.271484375,
+              17650.6640625,
+              17786.10546875,
+              17733.845703125,
+              17779.53125
+            ],
+            "staged": [
+              18967.677734375,
+              18912.451171875,
+              18871.078125,
+              18894.89453125,
+              18870.142578125,
+              18902.056640625,
+              18927.3671875,
+              18907.623046875,
+              18935.91796875
+            ]
+          },
+          "size": 96,
+          "staged_ns": 18907.623046875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 2.5868026584138293,
+          "reference_ns": 545.4839477539062,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              543.5304565429688,
+              545.4839477539062,
+              545.3788452148438,
+              546.438720703125,
+              545.8735961914062,
+              546.8987426757812,
+              546.013427734375,
+              544.724853515625,
+              545.3395385742188
+            ],
+            "staged": [
+              1409.159912109375,
+              1411.93505859375,
+              1413.63134765625,
+              1408.18212890625,
+              1414.697265625,
+              1413.98046875,
+              1408.57080078125,
+              1411.059326171875,
+              1409.21337890625
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1411.059326171875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 2.4871634681765564,
+          "reference_ns": 545.0499877929688,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              543.6936645507812,
+              544.6558837890625,
+              545.0499877929688,
+              545.74267578125,
+              545.689208984375,
+              543.2152099609375,
+              547.7481079101562,
+              544.1534423828125,
+              546.0847778320312
+            ],
+            "staged": [
+              1355.285888671875,
+              1350.14453125,
+              1356.834228515625,
+              1355.1259765625,
+              1358.68505859375,
+              1356.4423828125,
+              1357.585693359375,
+              1355.62841796875,
+              1353.631591796875
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1355.62841796875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.590384398227126,
+          "reference_ns": 1937.1796875000002,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1937.1796875000002,
+              1934.3632812499998,
+              1939.3381347656248,
+              1942.7731933593748,
+              1948.5419921875,
+              2315.203369140625,
+              1933.2441406250002,
+              1928.5329589843748,
+              1931.20556640625
+            ],
+            "staged": [
+              3072.71142578125,
+              3088.70068359375,
+              3062.173828125,
+              3080.8603515625,
+              3068.0048828125,
+              3792.66650390625,
+              3075.9921875,
+              3103.96142578125,
+              3082.68896484375
+            ]
+          },
+          "size": 32,
+          "staged_ns": 3080.8603515625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.5856829271209925,
+          "reference_ns": 1939.132080078125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1948.5109863281252,
+              1929.2080078124998,
+              1950.54296875,
+              1931.692626953125,
+              1939.132080078125,
+              1935.014892578125,
+              2216.555908203125,
+              1941.216064453125,
+              1934.2255859374998
+            ],
+            "staged": [
+              3074.8486328125,
+              3041.5732421875,
+              3051.50048828125,
+              3037.35791015625,
+              3054.1865234375,
+              3080.86962890625,
+              4128.38818359375,
+              3092.65185546875,
+              3081.23681640625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 3074.8486328125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.2431477416374517,
+          "reference_ns": 8726.59375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8704.767578125,
+              8719.2861328125,
+              8742.1083984375,
+              8740.2353515625,
+              8723.90234375,
+              8726.59375,
+              8728.896484375,
+              8712.2802734375,
+              8752.2109375
+            ],
+            "staged": [
+              10868.4453125,
+              10837.353515625,
+              10846.794921875,
+              10844.310546875,
+              10868.78125,
+              10851.455078125,
+              10843.677734375,
+              10916.814453125,
+              10848.4453125
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10848.4453125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.2213562255082795,
+          "reference_ns": 8712.0380859375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8712.0380859375,
+              8740.1513671875,
+              8714.447265625,
+              8706.5478515625,
+              8702.0869140625,
+              8714.3486328125,
+              8704.1259765625,
+              8692.126953125,
+              8734.0556640625
+            ],
+            "staged": [
+              10637.12890625,
+              10635.724609375,
+              10631.953125,
+              10633.66015625,
+              10651.57421875,
+              10719.267578125,
+              10662.01171875,
+              10642.927734375,
+              10640.501953125
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10640.501953125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 256
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.151695572801873,
+          "reference_ns": 24130.05078125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              24146.49609375,
+              24169.81640625,
+              24105.83984375,
+              24162.12109375,
+              24098.59375,
+              24037.921875,
+              24288.0859375,
+              24127.3984375,
+              24130.05078125
+            ],
+            "staged": [
+              27782.1640625,
+              27814.12109375,
+              28452.75,
+              27743.37109375,
+              27664.71875,
+              27763.4453125,
+              28014.1171875,
+              27793.21875,
+              27790.47265625
+            ]
+          },
+          "size": 96,
+          "staged_ns": 27790.47265625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 256
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1407111437377664,
+          "reference_ns": 24115.421875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              24046.53515625,
+              24052.609375,
+              24220.39453125,
+              24119.0234375,
+              24209.82421875,
+              24137.34765625,
+              24065.77734375,
+              24034.125,
+              24115.421875
+            ],
+            "staged": [
+              27386.96875,
+              27591.0078125,
+              27434.05078125,
+              27572.83203125,
+              27438.84765625,
+              27525.65625,
+              27508.73046875,
+              27522.9375,
+              27460.52734375
+            ]
+          },
+          "size": 96,
+          "staged_ns": 27508.73046875,
+          "storage": "Sparse"
+        }
+      ],
+      "budget_misses": []
+    },
+    {
+      "repeat": 2,
+      "cpu": 0,
+      "mode": "cpu",
+      "command": [
+        "taskset",
+        "-c",
+        "0",
+        "/tmp/staged-solve-target/probe"
+      ],
+      "exit_code": 0,
+      "cases": [
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 2.267135870867711,
+          "reference_ns": 514.1892700195312,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              516.1229858398438,
+              515.1878662109375,
+              511.39984130859375,
+              511.5801391601562,
+              516.1156616210938,
+              515.263671875,
+              514.1892700195312,
+              511.54241943359375,
+              513.40234375
+            ],
+            "staged": [
+              1166.4407958984375,
+              1169.788818359375,
+              1163.8602294921875,
+              1164.1783447265625,
+              1165.7369384765625,
+              1167.754638671875,
+              1164.37109375,
+              1166.0859375,
+              1163.878173828125
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1165.7369384765625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 2.3288274163532954,
+          "reference_ns": 513.087646484375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              513.087646484375,
+              510.07348632812494,
+              517.5282592773438,
+              512.086181640625,
+              516.4747314453125,
+              514.1774291992188,
+              511.292236328125,
+              512.118896484375,
+              517.389404296875
+            ],
+            "staged": [
+              1201.603515625,
+              1196.1572265625,
+              1193.5738525390625,
+              1194.779541015625,
+              1192.7100830078125,
+              1195.548828125,
+              1193.0469970703125,
+              1194.892578125,
+              1195.200927734375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1194.892578125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.4000988299543187,
+          "reference_ns": 1750.461669921875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              1731.073486328125,
+              1751.634765625,
+              1786.430419921875,
+              1721.229736328125,
+              1762.765625,
+              1743.153564453125,
+              1826.28564453125,
+              1748.568359375,
+              1750.461669921875
+            ],
+            "staged": [
+              2450.8193359375,
+              2463.87890625,
+              2449.341552734375,
+              2459.567138671875,
+              2451.409912109375,
+              2449.25341796875,
+              2453.841796875,
+              2446.212158203125,
+              2449.50537109375
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2450.8193359375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.4254756925777636,
+          "reference_ns": 1767.917236328125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              1722.276611328125,
+              1784.968017578125,
+              1787.760986328125,
+              1791.13330078125,
+              1767.917236328125,
+              1748.8056640625,
+              1704.994384765625,
+              1707.390625,
+              1769.8291015625
+            ],
+            "staged": [
+              2545.86083984375,
+              2519.9521484375,
+              2512.923828125,
+              2548.95458984375,
+              2526.34423828125,
+              2550.99072265625,
+              2520.123046875,
+              2511.5927734375,
+              2519.35986328125
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2520.123046875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 1024
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1444725619416674,
+          "reference_ns": 6718.61328125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              6687.275390625,
+              6692.4267578125,
+              6714.3154296875,
+              6683.5830078125,
+              6741.5947265625,
+              6732.978515625,
+              6779.939453125,
+              6718.61328125,
+              6740.12890625
+            ],
+            "staged": [
+              7689.2685546875,
+              7686.5546875,
+              7687.955078125,
+              7706.0302734375,
+              7705.59765625,
+              7669.279296874999,
+              7673.853515625001,
+              7710.8837890625,
+              7707.124999999999
+            ]
+          },
+          "size": 64,
+          "staged_ns": 7689.2685546875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 1024
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1508705096742147,
+          "reference_ns": 6735.345703125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              6729.9814453125,
+              6726.8427734375,
+              6722.796875,
+              6735.345703125,
+              6726.916015625,
+              6793.9775390625,
+              6762.544921875,
+              6782.408203125,
+              6760.787109375
+            ],
+            "staged": [
+              7751.5107421875,
+              7750.49609375,
+              7771.856445312501,
+              7741.788085937499,
+              7781.8115234375,
+              7744.0341796875,
+              7779.05078125,
+              7772.511718749999,
+              7735.833984374999
+            ]
+          },
+          "size": 64,
+          "staged_ns": 7751.5107421875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1007822659087336,
+          "reference_ns": 16593.921875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              16604.873046875,
+              16628.0234375,
+              16502.26953125,
+              16497.033203125,
+              16567.296875,
+              16506.15234375,
+              16595.37109375,
+              16593.921875,
+              17851.20703125
+            ],
+            "staged": [
+              18284.044921875,
+              18266.294921875,
+              18218.13671875,
+              18276.923828125,
+              18289.775390625,
+              18249.64453125,
+              18251.5078125,
+              18311.95703125,
+              18206.4765625
+            ]
+          },
+          "size": 96,
+          "staged_ns": 18266.294921875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1001236624229769,
+          "reference_ns": 16708.478515625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              16726.798828125,
+              16700.98046875,
+              16713.068359375,
+              16711.6796875,
+              16685.14453125,
+              16681.798828125,
+              16708.478515625,
+              16700.337890625,
+              16755.509765625
+            ],
+            "staged": [
+              18452.177734375,
+              18352.599609375,
+              18372.107421875,
+              18415.0234375,
+              18375.306640625,
+              18469.458984375,
+              18397.779296875,
+              18318.439453125,
+              18381.392578125
+            ]
+          },
+          "size": 96,
+          "staged_ns": 18381.392578125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 2.3827193664610076,
+          "reference_ns": 515.8892211914062,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              515.4210815429688,
+              513.77001953125,
+              514.0162963867188,
+              516.2005004882812,
+              517.636474609375,
+              517.5409545898438,
+              515.8892211914062,
+              515.8114624023438,
+              516.9622802734375
+            ],
+            "staged": [
+              1234.43994140625,
+              1227.4521484375,
+              1235.86669921875,
+              1227.767578125,
+              1235.58740234375,
+              1227.681396484375,
+              1229.21923828125,
+              1225.697998046875,
+              1233.537841796875
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1229.21923828125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 2.466042036966153,
+          "reference_ns": 515.357421875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              514.1509399414062,
+              515.0430297851562,
+              515.801025390625,
+              515.357421875,
+              515.378173828125,
+              514.9793701171875,
+              519.8180541992188,
+              515.246826171875,
+              516.5263061523438
+            ],
+            "staged": [
+              1270.52099609375,
+              1271.675048828125,
+              1272.250732421875,
+              1270.54150390625,
+              1269.685546875,
+              1270.89306640625,
+              1270.327392578125,
+              1274.2861328125,
+              1271.662109375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1270.89306640625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.5298364848337798,
+          "reference_ns": 1861.492919921875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1861.492919921875,
+              1861.484130859375,
+              1873.13916015625,
+              1861.06640625,
+              1856.43115234375,
+              1870.645263671875,
+              1863.6494140625,
+              1846.097900390625,
+              1862.831787109375
+            ],
+            "staged": [
+              2858.62841796875,
+              2867.91796875,
+              2852.0986328125,
+              2842.3125,
+              2842.6240234375,
+              2830.72900390625,
+              2847.77978515625,
+              2833.75390625,
+              2850.16650390625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2847.77978515625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.563856409391142,
+          "reference_ns": 1863.676513671875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1864.383056640625,
+              1846.984130859375,
+              1856.23095703125,
+              1890.666259765625,
+              1862.02392578125,
+              1863.676513671875,
+              1862.87890625,
+              1870.361572265625,
+              1869.928466796875
+            ],
+            "staged": [
+              2914.5224609375,
+              2911.36767578125,
+              2912.3779296875,
+              2908.06298828125,
+              2918.21533203125,
+              2912.97607421875,
+              2918.69384765625,
+              2931.01806640625,
+              2928.265625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2914.5224609375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.2273365233000828,
+          "reference_ns": 8588.94140625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8567.296875,
+              8588.94140625,
+              8599.998046875,
+              8607.59765625,
+              8576.685546875,
+              8606.220703125,
+              8567.669921875,
+              8583.9677734375,
+              8594.1591796875
+            ],
+            "staged": [
+              10543.705078125,
+              10541.521484375,
+              10540.556640625,
+              10560.576171875,
+              10620.599609375,
+              10515.255859375,
+              10538.978515625,
+              10596.2265625,
+              10536.509765625
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10541.521484375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.2132744325012075,
+          "reference_ns": 8595.6181640625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8595.8408203125,
+              8621.134765625,
+              8586.7724609375,
+              8594.6552734375,
+              8648.240234375,
+              8597.39453125,
+              8582.775390625,
+              8581.2919921875,
+              8595.6181640625
+            ],
+            "staged": [
+              10416.47265625,
+              10422.44921875,
+              10411.322265625,
+              10488.056640625,
+              10474.8046875,
+              10449.83203125,
+              10406.560546875,
+              10485.505859375,
+              10428.84375
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10428.84375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 256
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1754658195695933,
+          "reference_ns": 23378.86328125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              23369.75,
+              23327.66015625,
+              23393.640625,
+              23343.4921875,
+              23553.5,
+              23372.82421875,
+              23462.46875,
+              23378.86328125,
+              23655.25
+            ],
+            "staged": [
+              27428.23828125,
+              27481.0546875,
+              27700.57421875,
+              27476.703125,
+              27444.51171875,
+              27699.95703125,
+              27376.2265625,
+              27750.22265625,
+              27851.0625
+            ]
+          },
+          "size": 96,
+          "staged_ns": 27481.0546875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 256
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1417538363652215,
+          "reference_ns": 23477.015625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              23476.05859375,
+              23457.0078125,
+              23500.8828125,
+              23511.51953125,
+              23642.171875,
+              23441.734375,
+              23594.70703125,
+              23445.73828125,
+              23477.015625
+            ],
+            "staged": [
+              26804.97265625,
+              26728.0,
+              26972.6875,
+              26807.2734375,
+              26934.19140625,
+              26777.015625,
+              26732.25,
+              27002.9921875,
+              26798.73828125
+            ]
+          },
+          "size": 96,
+          "staged_ns": 26804.97265625,
+          "storage": "Sparse"
+        }
+      ],
+      "budget_misses": []
+    },
+    {
+      "repeat": 2,
+      "cpu": 0,
+      "mode": "mixed",
+      "command": [
+        "taskset",
+        "-c",
+        "0",
+        "/tmp/staged-solve-target/probe"
+      ],
+      "exit_code": 0,
+      "cases": [
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 2.4346288163791425,
+          "reference_ns": 517.1699829101562,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              518.7781372070312,
+              517.3936157226562,
+              514.8506469726562,
+              517.0088500976562,
+              517.63037109375,
+              517.1699829101562,
+              517.4295043945312,
+              514.7086791992188,
+              516.829833984375
+            ],
+            "staged": [
+              1257.295166015625,
+              1257.237060546875,
+              1262.26318359375,
+              1260.85986328125,
+              1259.116943359375,
+              1261.432373046875,
+              1257.710205078125,
+              1259.171875,
+              1257.344482421875
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1259.116943359375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 8192
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 2.3176256413983576,
+          "reference_ns": 524.8641967773438,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              524.2738037109375,
+              524.12353515625,
+              525.1512451171875,
+              525.666259765625,
+              525.5230102539062,
+              524.55224609375,
+              525.51904296875,
+              523.2835693359375,
+              524.8641967773438
+            ],
+            "staged": [
+              1215.709716796875,
+              1216.5521240234375,
+              1215.4576416015625,
+              1216.3653564453125,
+              1216.438720703125,
+              1221.6859130859375,
+              1221.8582763671875,
+              1216.2310791015625,
+              1218.2900390625
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1216.438720703125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.4674503790078626,
+          "reference_ns": 1771.915283203125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              1770.25537109375,
+              1768.6650390625,
+              1773.773681640625,
+              1782.227783203125,
+              1787.803466796875,
+              1770.76611328125,
+              1773.755615234375,
+              1771.915283203125,
+              1765.525146484375
+            ],
+            "staged": [
+              2601.9853515625,
+              2597.31982421875,
+              2598.537109375,
+              2600.19775390625,
+              2595.91943359375,
+              2616.74169921875,
+              2602.62890625,
+              2601.4248046875,
+              2597.921875
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2600.19775390625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.439319076186561,
+          "reference_ns": 1824.46875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              1820.145263671875,
+              1815.6787109375,
+              1834.796142578125,
+              1811.151611328125,
+              1832.009521484375,
+              1829.93505859375,
+              1824.46875,
+              1838.998046875,
+              1821.746826171875
+            ],
+            "staged": [
+              2623.2158203125,
+              2622.66455078125,
+              2625.99267578125,
+              2625.6591796875,
+              2635.359375,
+              2628.10400390625,
+              2623.7236328125,
+              2653.3525390625,
+              2636.45849609375
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2625.99267578125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 1024
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.2935334953171655,
+          "reference_ns": 6693.537109375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              6717.046875,
+              6687.873046875,
+              6680.716796875,
+              6693.537109375,
+              6713.8623046875,
+              6683.5244140625,
+              6680.7509765625,
+              6732.169921875,
+              6705.2763671875
+            ],
+            "staged": [
+              8658.314453125,
+              8688.244140625,
+              8679.53515625,
+              8651.8271484375,
+              8647.5771484375,
+              8691.431640625,
+              8654.7294921875,
+              8679.169921875,
+              8650.015625
+            ]
+          },
+          "size": 64,
+          "staged_ns": 8658.314453125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 1024
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1551994754813522,
+          "reference_ns": 6726.4052734375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              6719.501953125,
+              6723.0947265625,
+              6748.4560546875,
+              6707.02734375,
+              6730.7041015625,
+              6713.7802734375,
+              6743.9912109375,
+              6726.4052734375,
+              6727.216796875
+            ],
+            "staged": [
+              7774.740234375001,
+              7791.8505859375,
+              7753.780273437499,
+              7775.733398437499,
+              7748.633789062499,
+              7769.683593750001,
+              7779.560546874999,
+              7759.864257812501,
+              7770.339843750001
+            ]
+          },
+          "size": 64,
+          "staged_ns": 7770.339843750001,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.0855540889495416,
+          "reference_ns": 17285.87109375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              17249.0,
+              17226.146484375,
+              17315.5703125,
+              17270.865234375,
+              17325.33203125,
+              17303.611328125,
+              17382.255859375,
+              17285.1328125,
+              17285.87109375
+            ],
+            "staged": [
+              18746.322265625,
+              18795.951171875,
+              18764.748046875,
+              18854.0859375,
+              18724.494140625,
+              18768.9140625,
+              18699.982421875,
+              18735.83984375,
+              18816.646484375
+            ]
+          },
+          "size": 96,
+          "staged_ns": 18764.748046875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.0752285637443315,
+          "reference_ns": 17276.490234375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              17593.939453125,
+              17207.728515625,
+              17303.5859375,
+              17196.52734375,
+              17276.490234375,
+              17244.892578125,
+              17292.673828125,
+              17206.26171875,
+              17318.078125
+            ],
+            "staged": [
+              18584.572265625,
+              18576.17578125,
+              18567.890625,
+              18593.177734375,
+              18562.37890625,
+              18599.58984375,
+              18574.81640625,
+              18639.263671875,
+              18559.955078125
+            ]
+          },
+          "size": 96,
+          "staged_ns": 18576.17578125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 2.607083368947788,
+          "reference_ns": 533.4124145507812,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              533.4287719726562,
+              533.99169921875,
+              533.4124145507812,
+              531.46630859375,
+              532.0724487304688,
+              530.9097900390625,
+              534.8553466796875,
+              534.4234619140625,
+              532.5579833984375
+            ],
+            "staged": [
+              1390.59326171875,
+              1392.02197265625,
+              1389.60107421875,
+              1391.611572265625,
+              1388.72900390625,
+              1390.650634765625,
+              1390.8603515625,
+              1390.289794921875,
+              1391.878173828125
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1390.650634765625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 2.5956216003860035,
+          "reference_ns": 532.4238891601562,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              532.3180541992188,
+              529.66943359375,
+              533.2525634765625,
+              533.4397583007812,
+              530.5035400390625,
+              530.3034057617188,
+              532.6801147460938,
+              532.4238891601562,
+              532.8560180664062
+            ],
+            "staged": [
+              1385.578857421875,
+              1379.45947265625,
+              1382.372314453125,
+              1380.3857421875,
+              1384.42236328125,
+              1381.237548828125,
+              1381.970947265625,
+              1379.3505859375,
+              1382.0283203125
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1381.970947265625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.5106302336532085,
+          "reference_ns": 2025.1743164062498,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              2030.0373535156248,
+              2023.49169921875,
+              2025.1743164062498,
+              2032.0910644531252,
+              2028.6721191406252,
+              2020.2260742187502,
+              2028.5288085937498,
+              2023.8056640624998,
+              2024.1428222656248
+            ],
+            "staged": [
+              3064.30615234375,
+              3071.931640625,
+              3059.28955078125,
+              3042.0732421875,
+              3057.77685546875,
+              3065.93505859375,
+              3032.16748046875,
+              3040.3662109375,
+              3075.13623046875
+            ]
+          },
+          "size": 32,
+          "staged_ns": 3059.28955078125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.4780937465438042,
+          "reference_ns": 2035.27294921875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              2036.271240234375,
+              2030.272705078125,
+              2034.7158203125,
+              2038.522705078125,
+              2045.4675292968748,
+              2035.27294921875,
+              2034.369873046875,
+              2043.3378906250002,
+              2027.2685546875
+            ],
+            "staged": [
+              2990.6611328125,
+              3002.08154296875,
+              3010.87841796875,
+              3010.27490234375,
+              3018.6630859375,
+              2997.359375,
+              3008.32421875,
+              3024.1845703125,
+              2994.8623046875
+            ]
+          },
+          "size": 32,
+          "staged_ns": 3008.32421875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1435834900731452,
+          "reference_ns": 9345.703125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              9364.3037109375,
+              9395.7509765625,
+              9372.388671875,
+              9343.9736328125,
+              9353.091796875,
+              9337.900390625,
+              9325.564453125,
+              9345.703125,
+              9345.0966796875
+            ],
+            "staged": [
+              10686.765625,
+              10682.1171875,
+              10700.615234375,
+              10704.89453125,
+              10696.474609375,
+              10687.591796875,
+              10675.6328125,
+              10706.5859375,
+              10668.244140625
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10687.591796875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1304974619565087,
+          "reference_ns": 9348.1748046875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              9362.080078125,
+              9348.1748046875,
+              9356.2216796875,
+              9328.6357421875,
+              9360.4697265625,
+              9335.564453125,
+              9323.029296875,
+              9326.826171875,
+              9396.6875
+            ],
+            "staged": [
+              10568.087890625,
+              10564.123046875,
+              10691.701171875,
+              10624.5,
+              10551.482421875,
+              10567.48828125,
+              10567.359375,
+              10592.962890625,
+              10617.771484375
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10568.087890625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 256
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.15531955323069,
+          "reference_ns": 23332.44140625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              23515.4609375,
+              23320.9453125,
+              23344.53515625,
+              23309.4453125,
+              23332.44140625,
+              23334.08203125,
+              23359.20703125,
+              23293.3125,
+              23303.078125
+            ],
+            "staged": [
+              26993.109375,
+              27094.11328125,
+              26956.42578125,
+              27054.80859375,
+              26988.5859375,
+              26931.453125,
+              26875.26953125,
+              26953.96875,
+              26879.9765625
+            ]
+          },
+          "size": 96,
+          "staged_ns": 26956.42578125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 256
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1456598055445304,
+          "reference_ns": 23334.79296875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              23323.58984375,
+              23409.09765625,
+              23326.40625,
+              23290.16015625,
+              23406.875,
+              23334.79296875,
+              23327.45703125,
+              23388.82421875,
+              23431.7734375
+            ],
+            "staged": [
+              26780.3046875,
+              26705.75,
+              26635.96875,
+              26924.05078125,
+              26733.734375,
+              26687.0,
+              26655.52734375,
+              26848.2109375,
+              26804.91796875
+            ]
+          },
+          "size": 96,
+          "staged_ns": 26733.734375,
+          "storage": "Sparse"
+        }
+      ],
+      "budget_misses": []
+    },
+    {
+      "repeat": 2,
+      "cpu": 4,
+      "mode": "cpu",
+      "command": [
+        "taskset",
+        "-c",
+        "4",
+        "/tmp/staged-solve-target/probe"
+      ],
+      "exit_code": 0,
+      "cases": [
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 2.2776107239438708,
+          "reference_ns": 521.8590087890625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              523.1448974609375,
+              520.927978515625,
+              520.8968505859375,
+              524.4603881835938,
+              527.3114624023438,
+              522.2084350585938,
+              521.4465942382812,
+              520.9668579101562,
+              521.8590087890625
+            ],
+            "staged": [
+              1186.858642578125,
+              1186.87744140625,
+              1187.40185546875,
+              1188.5916748046875,
+              1187.8326416015625,
+              1191.2733154296875,
+              1193.8450927734375,
+              1195.2119140625,
+              1191.7779541015625
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1188.5916748046875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 8192
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 2.332978904249824,
+          "reference_ns": 521.327880859375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              521.8865356445312,
+              521.4840087890625,
+              521.327880859375,
+              522.0726318359375,
+              520.479248046875,
+              517.9597778320312,
+              518.8798217773438,
+              527.4337158203125,
+              521.17822265625
+            ],
+            "staged": [
+              1216.43798828125,
+              1215.2762451171875,
+              1216.2718505859375,
+              1213.0753173828125,
+              1214.144775390625,
+              1216.2469482421875,
+              1216.374755859375,
+              1215.5137939453125,
+              1217.920654296875
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1216.2469482421875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.4006042059936772,
+          "reference_ns": 1774.18408203125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              1758.0498046875,
+              1745.895751953125,
+              1775.375244140625,
+              1805.357177734375,
+              1795.027587890625,
+              1781.89892578125,
+              1759.716064453125,
+              1762.3583984375,
+              1774.18408203125
+            ],
+            "staged": [
+              2487.83349609375,
+              2499.49951171875,
+              2607.1455078125,
+              2478.99853515625,
+              2478.49853515625,
+              2486.31005859375,
+              2484.9296875,
+              2466.22265625,
+              2470.2119140625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2484.9296875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.453035261287809,
+          "reference_ns": 1765.523681640625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              1765.523681640625,
+              1740.05322265625,
+              1883.04443359375,
+              1817.100830078125,
+              1762.68359375,
+              1752.611328125,
+              1735.830078125,
+              1842.57373046875,
+              1826.541259765625
+            ],
+            "staged": [
+              2564.62841796875,
+              2565.51171875,
+              2561.939453125,
+              2571.40087890625,
+              2569.88427734375,
+              2562.318359375,
+              2563.80029296875,
+              2565.3681640625,
+              2587.5908203125
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2565.3681640625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 1024
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1490593113089154,
+          "reference_ns": 6823.7177734375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              6834.7685546875,
+              6823.7177734375,
+              6829.8681640625,
+              6847.580078125,
+              6863.203125,
+              6822.0439453125,
+              6818.4423828125,
+              6821.5087890625,
+              6814.53515625
+            ],
+            "staged": [
+              7830.0126953125,
+              7813.076171875,
+              7847.6748046875,
+              7822.099609375001,
+              7866.828125,
+              7852.407226562499,
+              7840.856445312499,
+              7854.6748046875,
+              7822.7001953125
+            ]
+          },
+          "size": 64,
+          "staged_ns": 7840.856445312499,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 1024
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.151352182699358,
+          "reference_ns": 6825.8056640625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              6825.8056640625,
+              6843.7294921875,
+              6829.4736328125,
+              6828.6162109375,
+              6814.208984375,
+              6813.041015625,
+              6810.650390625,
+              6807.5009765625,
+              6833.1044921875
+            ],
+            "staged": [
+              7894.1494140625,
+              7858.906250000001,
+              7879.838867187499,
+              7857.6142578125,
+              7849.79296875,
+              7856.4580078125,
+              7861.8623046875,
+              7838.998046875,
+              7869.541015625
+            ]
+          },
+          "size": 64,
+          "staged_ns": 7858.906250000001,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1039235290673384,
+          "reference_ns": 16745.12890625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              16737.916015625,
+              16802.353515625,
+              16745.12890625,
+              16726.685546875,
+              16830.248046875,
+              16726.015625,
+              16744.990234375,
+              16791.052734375,
+              16828.0703125
+            ],
+            "staged": [
+              18487.09375,
+              18478.736328125,
+              18485.341796875,
+              18472.828125,
+              18491.63671875,
+              18483.48828125,
+              18470.76953125,
+              18557.740234375,
+              18513.064453125
+            ]
+          },
+          "size": 96,
+          "staged_ns": 18485.341796875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.100555932906533,
+          "reference_ns": 16873.3828125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              16930.66015625,
+              16866.802734375,
+              16906.66796875,
+              16854.63671875,
+              16842.5625,
+              16897.720703125,
+              16850.83984375,
+              16873.3828125,
+              16882.92578125
+            ],
+            "staged": [
+              18591.234375,
+              18555.505859375,
+              18563.814453125,
+              18551.5625,
+              18565.998046875,
+              18583.1875,
+              18570.1015625,
+              18627.982421875,
+              18583.85546875
+            ]
+          },
+          "size": 96,
+          "staged_ns": 18570.1015625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 2.385951356915636,
+          "reference_ns": 524.2040405273438,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              524.5133666992188,
+              524.2357788085938,
+              534.7022094726562,
+              523.21826171875,
+              522.84814453125,
+              523.3446655273438,
+              527.7496337890625,
+              524.2040405273438,
+              523.7197875976562
+            ],
+            "staged": [
+              1250.725341796875,
+              1243.65234375,
+              1255.64501953125,
+              1245.501953125,
+              1253.2197265625,
+              1246.531982421875,
+              1253.35986328125,
+              1243.8076171875,
+              1251.706298828125
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1250.725341796875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 2.4612328676421904,
+          "reference_ns": 524.5121459960938,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              522.4844970703125,
+              523.2575073242188,
+              523.0169677734375,
+              524.5121459960938,
+              522.4417724609375,
+              524.6348266601562,
+              529.6834716796875,
+              527.565185546875,
+              531.3936157226562
+            ],
+            "staged": [
+              1294.04248046875,
+              1290.67626953125,
+              1290.946533203125,
+              1289.918212890625,
+              1287.6328125,
+              1294.10595703125,
+              1296.273681640625,
+              1292.75,
+              1289.80615234375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1290.946533203125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.5277127183998227,
+          "reference_ns": 1895.0537109375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1911.6530761718752,
+              1912.694580078125,
+              1895.943359375,
+              1895.0576171875,
+              1893.796875,
+              1886.809326171875,
+              1893.66162109375,
+              1890.02587890625,
+              1895.0537109375
+            ],
+            "staged": [
+              2905.04248046875,
+              2874.0830078125,
+              2908.58349609375,
+              2880.75244140625,
+              2895.09765625,
+              2878.23828125,
+              2899.986328125,
+              2876.40234375,
+              2899.7587890625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2895.09765625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.5668181809984385,
+          "reference_ns": 1895.25439453125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              1888.34423828125,
+              1884.217041015625,
+              1902.0,
+              1894.33154296875,
+              1896.111572265625,
+              1895.25439453125,
+              1907.810302734375,
+              1898.748046875,
+              1891.99072265625
+            ],
+            "staged": [
+              2969.51904296875,
+              2982.130859375,
+              2973.9853515625,
+              2966.22265625,
+              2964.64892578125,
+              2974.04833984375,
+              2967.61767578125,
+              2962.779296875,
+              2981.17431640625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2969.51904296875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.228564604728923,
+          "reference_ns": 8778.7978515625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8722.1923828125,
+              8920.8095703125,
+              8788.6181640625,
+              8778.7978515625,
+              8734.107421875,
+              9554.6513671875,
+              8756.5654296875,
+              8732.4150390625,
+              9772.111328125
+            ],
+            "staged": [
+              10824.859375,
+              12007.2265625,
+              10783.775390625,
+              10768.4609375,
+              10768.546875,
+              10814.03125,
+              10785.3203125,
+              10768.41015625,
+              10826.6171875
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10785.3203125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1980917859590663,
+          "reference_ns": 9814.2734375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              8719.837890625,
+              9351.6279296875,
+              8727.3896484375,
+              8723.8203125,
+              12223.607421875,
+              13575.6494140625,
+              13140.6884765625,
+              12775.802734375,
+              9814.2734375
+            ],
+            "staged": [
+              10696.013671875,
+              10687.755859375,
+              10596.369140625,
+              10645.05078125,
+              11758.400390625,
+              16441.607421875,
+              16845.513671875,
+              16202.574218750002,
+              15485.564453125
+            ]
+          },
+          "size": 64,
+          "staged_ns": 11758.400390625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 128,
+            "staged": 256
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1787477519582976,
+          "reference_ns": 23970.515625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              23980.8359375,
+              23931.078125,
+              26008.0390625,
+              23970.515625,
+              24125.9609375,
+              23967.3359375,
+              23966.3515625,
+              23879.4140625,
+              24196.96875
+            ],
+            "staged": [
+              28054.6875,
+              28317.1953125,
+              27963.0390625,
+              28484.13671875,
+              28483.28125,
+              28196.50390625,
+              28255.19140625,
+              28152.60546875,
+              31632.300781250004
+            ]
+          },
+          "size": 96,
+          "staged_ns": 28255.19140625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 256
+          },
+          "mode": "cpu",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1394092472444282,
+          "reference_ns": 24042.55078125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              24040.96484375,
+              24050.453125,
+              24042.8984375,
+              23935.9140625,
+              23902.4296875,
+              23945.56640625,
+              24064.54296875,
+              24126.82421875,
+              24042.55078125
+            ],
+            "staged": [
+              27394.3046875,
+              27808.484375,
+              27418.75390625,
+              27164.5859375,
+              27326.8359375,
+              27483.75390625,
+              27334.6171875,
+              27471.39453125,
+              27254.4609375
+            ]
+          },
+          "size": 96,
+          "staged_ns": 27394.3046875,
+          "storage": "Sparse"
+        }
+      ],
+      "budget_misses": []
+    },
+    {
+      "repeat": 2,
+      "cpu": 4,
+      "mode": "mixed",
+      "command": [
+        "taskset",
+        "-c",
+        "4",
+        "/tmp/staged-solve-target/probe"
+      ],
+      "exit_code": 0,
+      "cases": [
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 2.461973501558402,
+          "reference_ns": 521.994140625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              522.1808471679688,
+              521.6054077148438,
+              520.6805419921875,
+              521.8763427734375,
+              523.4661254882812,
+              521.8932495117188,
+              522.381591796875,
+              521.994140625,
+              523.1408081054688
+            ],
+            "staged": [
+              1284.504638671875,
+              1285.150146484375,
+              1283.250732421875,
+              1285.1357421875,
+              1282.056884765625,
+              1286.807373046875,
+              1286.598388671875,
+              1281.676513671875,
+              1286.020751953125
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1285.1357421875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 2.3431690644896555,
+          "reference_ns": 528.1873779296875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              527.7236328125,
+              527.6672973632812,
+              528.1873779296875,
+              528.7683715820312,
+              526.357421875,
+              528.4090576171875,
+              531.9719848632812,
+              529.8209838867188,
+              527.42333984375
+            ],
+            "staged": [
+              1238.780029296875,
+              1240.680908203125,
+              1239.122802734375,
+              1233.926025390625,
+              1235.296630859375,
+              1237.63232421875,
+              1237.184814453125,
+              1235.262451171875,
+              1237.8740234375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1237.63232421875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.4637013186806356,
+          "reference_ns": 1806.763427734375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              1822.508056640625,
+              1805.3828125,
+              1806.763427734375,
+              1813.92724609375,
+              1825.02099609375,
+              1805.78173828125,
+              1794.232177734375,
+              1791.461669921875,
+              1818.229248046875
+            ],
+            "staged": [
+              2656.6103515625,
+              2654.8857421875,
+              2648.35595703125,
+              2644.56201171875,
+              2663.619140625,
+              2642.509765625,
+              2641.45361328125,
+              2641.42626953125,
+              2640.556640625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2644.56201171875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.4803684288149497,
+          "reference_ns": 1892.087646484375,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              1892.087646484375,
+              1900.95947265625,
+              1895.400390625,
+              1908.49365234375,
+              1868.2958984375,
+              1893.5048828125,
+              1870.654296875,
+              1858.619873046875,
+              1856.4638671875
+            ],
+            "staged": [
+              2805.19189453125,
+              2800.98681640625,
+              2805.40283203125,
+              2796.7900390625,
+              2827.84228515625,
+              2797.58837890625,
+              2803.04345703125,
+              2800.6083984375,
+              2795.19580078125
+            ]
+          },
+          "size": 32,
+          "staged_ns": 2800.98681640625,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 1024
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.2771026841569875,
+          "reference_ns": 6888.1103515625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              6818.412109375,
+              6882.5341796875,
+              6898.1171875,
+              6907.056640625,
+              6873.435546875,
+              6881.7314453125,
+              6945.4306640625,
+              6888.1103515625,
+              6922.2060546875
+            ],
+            "staged": [
+              8780.5283203125,
+              8810.5087890625,
+              8821.5419921875,
+              8796.82421875,
+              8789.69921875,
+              8842.0634765625,
+              8794.03125,
+              8787.1787109375,
+              8817.24609375
+            ]
+          },
+          "size": 64,
+          "staged_ns": 8796.82421875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 1024
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1499463654952868,
+          "reference_ns": 6875.23828125,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              6893.205078125,
+              6874.8056640625,
+              6876.0283203125,
+              6875.23828125,
+              6885.65234375,
+              6872.474609375,
+              6891.6826171875,
+              6869.5869140625,
+              6871.767578125
+            ],
+            "staged": [
+              7903.130859374999,
+              7909.015625,
+              7906.1552734375,
+              7907.884765624999,
+              7882.355468749999,
+              7889.0966796875,
+              7900.726562499999,
+              7916.5986328125,
+              7927.478515624999
+            ]
+          },
+          "size": 64,
+          "staged_ns": 7906.1552734375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.0848390645468868,
+          "reference_ns": 17585.478515625,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              17730.900390625,
+              17640.310546875,
+              17619.4140625,
+              17585.478515625,
+              17594.69140625,
+              17575.07421875,
+              17580.990234375,
+              17574.748046875,
+              17573.83984375
+            ],
+            "staged": [
+              19113.41796875,
+              19155.478515625,
+              19201.4921875,
+              19096.36328125,
+              19059.744140625,
+              19070.310546875,
+              19057.26171875,
+              19077.4140625,
+              19057.439453125
+            ]
+          },
+          "size": 96,
+          "staged_ns": 19077.4140625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 512,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.0771404617835474,
+          "reference_ns": 17572.576171875,
+          "representation": "f32",
+          "samples": {
+            "reference": [
+              17572.576171875,
+              17551.076171875,
+              17628.4921875,
+              17557.083984375,
+              17589.05078125,
+              17621.3671875,
+              17571.708984375,
+              17564.875,
+              17706.91015625
+            ],
+            "staged": [
+              18918.609375,
+              18918.47265625,
+              18948.84375,
+              18946.494140625,
+              18928.1328125,
+              18928.625,
+              18891.693359375,
+              18946.169921875,
+              18890.9921875
+            ]
+          },
+          "size": 96,
+          "staged_ns": 18928.1328125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 2.606707400485379,
+          "reference_ns": 544.335205078125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              544.335205078125,
+              544.5142822265625,
+              544.2391967773438,
+              544.4816284179688,
+              543.372802734375,
+              545.9884033203125,
+              545.2477416992188,
+              543.1026611328125,
+              542.9218139648438
+            ],
+            "staged": [
+              1415.75048828125,
+              1419.33544921875,
+              1417.074462890625,
+              1418.8623046875,
+              1420.2177734375,
+              1419.1640625,
+              1421.085205078125,
+              1418.922607421875,
+              1416.98193359375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1418.922607421875,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 16384,
+            "staged": 4096
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 2.5982884997568974,
+          "reference_ns": 540.9251098632812,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              544.435546875,
+              542.3945922851562,
+              539.5716552734375,
+              540.9251098632812,
+              540.0603637695312,
+              540.6428833007812,
+              539.5203857421875,
+              541.0305786132812,
+              541.8306884765625
+            ],
+            "staged": [
+              1404.483154296875,
+              1405.48779296875,
+              1405.4794921875,
+              1404.84228515625,
+              1406.88671875,
+              1403.199951171875,
+              1406.832763671875,
+              1403.6865234375,
+              1408.00927734375
+            ]
+          },
+          "size": 16,
+          "staged_ns": 1405.4794921875,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.5090671044328317,
+          "reference_ns": 2065.558837890625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              2065.558837890625,
+              2063.689697265625,
+              2057.34130859375,
+              2071.762939453125,
+              2070.794677734375,
+              2067.22509765625,
+              2057.2548828125,
+              2070.622802734375,
+              2061.537353515625
+            ],
+            "staged": [
+              3103.79638671875,
+              3096.70751953125,
+              3113.4697265625,
+              3138.66943359375,
+              3120.97265625,
+              3117.06689453125,
+              3117.533203125,
+              3121.68798828125,
+              3107.80712890625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 3117.06689453125,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 4096,
+            "staged": 2048
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.471663943071139,
+          "reference_ns": 2072.007568359375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              2075.828125,
+              2079.4453125,
+              2068.140869140625,
+              2062.363525390625,
+              2072.007568359375,
+              2073.559326171875,
+              2069.762939453125,
+              2081.890869140625,
+              2064.932861328125
+            ],
+            "staged": [
+              3051.06396484375,
+              3044.5615234375,
+              3049.298828125,
+              3060.78955078125,
+              3046.2099609375,
+              3046.08447265625,
+              3067.40185546875,
+              3049.9912109375,
+              3045.916015625
+            ]
+          },
+          "size": 32,
+          "staged_ns": 3049.298828125,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1427063707347558,
+          "reference_ns": 9519.451171875,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              9514.9755859375,
+              9513.626953125,
+              9515.3994140625,
+              9520.0517578125,
+              9519.5771484375,
+              9503.982421875,
+              9545.939453125,
+              9550.7314453125,
+              9519.451171875
+            ],
+            "staged": [
+              10875.814453125,
+              10877.9375,
+              10886.623046875,
+              10869.083984375,
+              10863.291015625,
+              10878.80859375,
+              10891.05078125,
+              10870.34765625,
+              10931.384765625
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10877.9375,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 1024,
+            "staged": 512
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1190460005333627,
+          "reference_ns": 9524.6220703125,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              9563.1357421875,
+              9522.9609375,
+              9524.6220703125,
+              9551.81640625,
+              9521.3603515625,
+              9548.7529296875,
+              9518.4453125,
+              9542.716796875,
+              9507.240234375
+            ],
+            "staged": [
+              10658.490234375,
+              10725.869140625,
+              10660.025390625,
+              10657.787109375,
+              10657.8671875,
+              10645.654296875,
+              10665.287109375,
+              10645.857421875,
+              10668.62109375
+            ]
+          },
+          "size": 64,
+          "staged_ns": 10658.490234375,
+          "storage": "Sparse"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 256
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1507411202773292,
+          "reference_ns": 23843.49609375,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              23781.171875,
+              23814.02734375,
+              23850.61328125,
+              23855.8046875,
+              23982.94140625,
+              23843.49609375,
+              23786.75,
+              23807.890625,
+              23851.7890625
+            ],
+            "staged": [
+              27636.2734375,
+              27329.08203125,
+              27437.69140625,
+              27493.9140625,
+              27393.34375,
+              27456.25390625,
+              27445.703125,
+              27379.96875,
+              27320.15625
+            ]
+          },
+          "size": 96,
+          "staged_ns": 27437.69140625,
+          "storage": "Dense"
+        },
+        {
+          "actual_path": "CPU native mathematical kernel",
+          "budget": {
+            "absolute_ns": 1000.0,
+            "relative": 1.25
+          },
+          "budget_pass": true,
+          "iterations": {
+            "reference": 256,
+            "staged": 256
+          },
+          "mode": "mixed",
+          "operation": "positive_definite_solve",
+          "ratio": 1.1480815355609615,
+          "reference_ns": 23751.90625,
+          "representation": "f64",
+          "samples": {
+            "reference": [
+              23757.42578125,
+              23734.81640625,
+              23751.90625,
+              23814.74609375,
+              23745.81640625,
+              23862.171875,
+              23691.0,
+              23685.49609375,
+              23756.51171875
+            ],
+            "staged": [
+              27317.13671875,
+              27264.96875,
+              27218.69140625,
+              27269.125,
+              27228.98828125,
+              27390.46875,
+              27196.0390625,
+              27360.51953125,
+              27504.30859375
+            ]
+          },
+          "size": 96,
+          "staged_ns": 27269.125,
+          "storage": "Sparse"
+        }
+      ],
+      "budget_misses": []
+    }
+  ],
+  "all_passed": true,
+  "resource_limits": {
+    "policy": "one active task job; verified physical CPU/RAM ceiling; record actual mixed placement",
+    "resource_fraction": 0.3,
+    "command": [
+      "python3",
+      "/tmp/staged_gpu_partition.py",
+      "--record",
+      "/tmp/staged-solve-target-2-partition.json",
+      "--",
+      "python3",
+      "/tmp/staged-solve-target/run.py"
+    ],
+    "visible_cpu_count": 32,
+    "physical_memory_bytes": 32881119232,
+    "allowed_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cpu_equivalents": 9,
+    "memory_limit_bytes": 8589934592,
+    "verified": {
+      "cpu.max": [
+        900000,
+        100000
+      ],
+      "memory.max": 8589934592,
+      "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261205T125452414577Z.scope"
+    },
+    "exit_code": 0,
+    "usage": {
+      "cpu.stat": "usage_usec 117871683\nuser_usec 114823976\nsystem_usec 3047707\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 1187\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+      "memory.peak": "3630403584",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    }
+  },
+  "gpu_partition": {
+    "runner_sha256": "0db762ea76d95e74585c6903c7db4c898c92c6dd73a29a903885c6fbe59f3b4d",
+    "format": "staged.verified-gpu-partition.v1",
+    "command": [
+      "python3",
+      "/tmp/staged-solve-target/run.py"
+    ],
+    "max_active_thread_percentage": 30,
+    "max_device_memory_bytes": 6442450944,
+    "started": 1796475292.4825761,
+    "executed": true,
+    "all_passed": true,
+    "private_control_directory": "/tmp/staged-gpu-mps-kiqgrcex",
+    "hardware": {
+      "uuid": "GPU-6553936f-ee05-c6af-4b7e-90d0698f2a27",
+      "name": "NVIDIA GeForce RTX 4090",
+      "driver": "580.178.04",
+      "memory_bytes": 25757220864
+    },
+    "unpartitioned_probe": {
+      "multiprocessors": 128,
+      "visible_memory_bytes": 25247481856,
+      "free_memory_bytes": 23378788352
+    },
+    "control": [
+      {
+        "request": "set_default_active_thread_percentage 30",
+        "exit_code": 0,
+        "stdout": "30.0\n",
+        "stderr": ""
+      },
+      {
+        "request": "set_default_device_pinned_mem_limit 0 6G",
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "request": "get_server_list",
+        "exit_code": 0,
+        "stdout": "558293\n",
+        "stderr": ""
+      },
+      {
+        "request": "get_active_thread_percentage 558293",
+        "exit_code": 0,
+        "stdout": "30.0\n",
+        "stderr": ""
+      },
+      {
+        "request": "get_device_pinned_mem_limit 558293 0",
+        "exit_code": 0,
+        "stdout": "6G\n",
+        "stderr": ""
+      }
+    ],
+    "partitioned_probe": {
+      "multiprocessors": 38,
+      "visible_memory_bytes": 25247481856,
+      "free_memory_bytes": 6306171280
+    },
+    "observed_multiprocessor_fraction": 0.296875,
+    "partition_verified": true,
+    "exit_code": 0,
+    "shutdown": {
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "finished": 1796475411.1884615
+  },
+  "binary_sha256": "fcdfdeb43cf2c80fdef7c112486a321f91b3144a92bcb51b86d5790d8d5bc6ea"
+}

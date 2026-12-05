@@ -34,6 +34,7 @@ pub struct Error {
 
 impl Error {
     /// Creates a categorized error for an owning numerical implementation.
+    #[inline(always)]
     pub fn new(kind: ErrorKind, message: impl Into<String>) -> Self {
         Self {
             kind,

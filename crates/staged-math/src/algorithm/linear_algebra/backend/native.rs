@@ -219,8 +219,18 @@ fn matrix_values<R: Field>(
     #[cfg(feature = "sparse")]
     if let Some(entries) = source.sparse_full() {
         let mut matrix = DMatrix::zeros(rows, columns);
+        // Canonical entries are ordered by logical row. Divide once per
+        // populated row, including arbitrarily large empty-row gaps, rather
+        // than once per entry. The physical column-major index is unchanged.
+        let (mut row, mut first, mut end) = (0, 0, 0);
+        let values = matrix.as_mut_slice();
         for &(ordinal, value) in entries {
-            matrix[(ordinal / columns, ordinal % columns)] = value;
+            if ordinal >= end {
+                row = ordinal / columns;
+                first = row * columns;
+                end = first + columns;
+            }
+            values[row + (ordinal - first) * rows] = value;
         }
         return Ok(matrix);
     }
@@ -337,6 +347,47 @@ pub(super) fn finite<R: Field>(matrix: &DMatrix<R>, operation: &str) -> Result<(
         ))
     }
 }
+/// Pinned nalgebra 0.35 Cholesky updates only its lower triangle. The upper
+/// entries remain already validated source values, so check every new lower
+/// coefficient without rescanning the unchanged half. No numerical check on
+/// a newly computed value is omitted; empty factors remain finite.
+fn finite_cholesky<R: Field>(matrix: &DMatrix<R>) -> Result<()> {
+    debug_assert_eq!(matrix.nrows(), matrix.ncols());
+    if matrix
+        .as_slice()
+        .chunks_exact(matrix.nrows().max(1))
+        .enumerate()
+        .all(|(column, values)| {
+            values[column..]
+                .iter()
+                .fold(true, |valid, value| valid & value.storage_is_finite())
+        })
+    {
+        Ok(())
+    } else {
+        Err(Error::new(
+            ErrorKind::NonFinite,
+            "Cholesky factorization produced a nonfinite value",
+        ))
+    }
+}
+/// Pivoted LU/QR rank uses the triangular diagonal of length min(rows, columns).
+/// Packed factors may be rectangular; nalgebra's `diagonal` requires a square
+/// matrix. Indexing the actual factor diagonal preserves the square-case fold.
+fn factor_rank<R: Field>(matrix: &DMatrix<R>, relative: R::RealField) -> (usize, R::RealField)
+where
+    R::RealField: Copy,
+{
+    let length = matrix.nrows().min(matrix.ncols());
+    let largest = (0..length).fold(R::dimension(0), |largest, index| {
+        largest.max(matrix[(index, index)].modulus())
+    });
+    let threshold = largest * relative;
+    let rank = (0..length)
+        .filter(|&index| matrix[(index, index)].modulus() > threshold)
+        .count();
+    (rank, threshold)
+}
 fn is_hermitian<R: Field>(matrix: &DMatrix<R>) -> bool {
     matrix.is_square()
         && (0..matrix.nrows()).all(|row| {
@@ -435,16 +486,7 @@ where
                     let factor = FullPivLU::new(original.clone());
                     let u = factor.lu_internal();
                     finite(u, "LU factorization").map_err(failure)?;
-                    let largest = u
-                        .diagonal()
-                        .iter()
-                        .fold(R::dimension(0), |a, b| a.max(b.modulus()));
-                    let threshold = largest * relative;
-                    let rank = u
-                        .diagonal()
-                        .iter()
-                        .filter(|value| value.modulus() > threshold)
-                        .count();
+                    let (rank, threshold) = factor_rank(u, relative);
                     (Factor::Lu(factor), rank, threshold)
                 }
                 Method::Qr => {
@@ -456,16 +498,7 @@ where
                     // work; extraction and solve validate their actual outputs.
                     finite(factor.col_piv_qr_internal(), "QR Householder coefficients")
                         .map_err(failure)?;
-                    let largest = upper
-                        .diagonal()
-                        .iter()
-                        .fold(R::dimension(0), |a, b| a.max(b.modulus()));
-                    let threshold = largest * relative;
-                    let rank = upper
-                        .diagonal()
-                        .iter()
-                        .filter(|value| value.modulus() > threshold)
-                        .count();
+                    let (rank, threshold) = factor_rank(&upper, relative);
                     (Factor::Qr(factor), rank, threshold)
                 }
                 Method::Cholesky => {
@@ -475,9 +508,7 @@ where
                             "matrix is not positive definite in the selected precision",
                         ))
                     })?;
-                    // Upper entries are unchanged finite source values; validating
-                    // the borrowed packed owner also covers every lower factor.
-                    finite(factor.l_dirty(), "Cholesky factorization").map_err(failure)?;
+                    finite_cholesky(factor.l_dirty()).map_err(failure)?;
                     (Factor::Cholesky(factor), rows, R::dimension(0))
                 }
                 Method::Svd => {
@@ -633,6 +664,10 @@ where
         payload: Arc::new(NativeFactor::<R> { owner }),
     })
 }
+
+#[cfg(test)]
+#[path = "validation_tests.rs"]
+mod validation_tests;
 /// Runtime dispatch remains outside factorization and solve loops.
 pub(crate) fn factorize(
     context: &KernelContext<'_>,
@@ -655,12 +690,7 @@ pub(crate) fn factorize(
                 length,
             ))
         });
-        let kernel = crate::preparation::device::select(
-            &source.metadata,
-            std::slice::from_ref(&source.metadata),
-            gpu,
-            cpu,
-        );
+        let kernel = crate::preparation::device::select(&source.metadata, gpu, cpu);
         return Ok(kernel(context, &[source])?
             .run_snapshot::<FactorValue>()?
             .clone());
@@ -687,21 +717,41 @@ pub(super) fn publish<R: Field>(
     matrix: DMatrix<R>,
 ) -> staged_compute::Result<ResidentStorage> {
     finite(&matrix, "linear algebra result").map_err(failure)?;
-    publish_validated(context, output, matrix)
+    publish_validated(context, output, matrix, None)
 }
 /// Caller established finiteness in its own checked numerical path.
 fn publish_validated<R: Field>(
     context: &KernelContext<'_>,
     output: &ObjectMetadata,
     matrix: DMatrix<R>,
+    matching_source: Option<&ResidentStorage>,
 ) -> staged_compute::Result<ResidentStorage> {
     let columns = matrix.ncols();
     if output.storage == crate::object::Storage::Dense && (matrix.nrows() == 1 || columns == 1) {
+        // A single row or column has the same logical and backend order. Adopt
+        // its independent owned vector after admission instead of copying it.
+        #[cfg(feature = "cpu")]
+        {
+            if let Some(source) = matching_source {
+                return ResidentStorage::native_owned_with_matching_layout::<R>(
+                    context,
+                    &output.axes,
+                    source,
+                    || Ok(matrix.data.into()),
+                );
+            }
+            return ResidentStorage::native_owned::<R>(context, &output.axes, || {
+                Ok(matrix.data.into())
+            });
+        }
+        #[cfg(not(feature = "cpu"))]
         return ResidentStorage::native::<R>(context, &output.axes, |values| {
             values.extend_from_slice(matrix.as_slice());
             Ok(())
         });
     }
+    #[cfg(not(feature = "cpu"))]
+    let _ = matching_source;
     crate::preparation::produce_values::<R>(context, output.storage, &output.axes, |ordinal| {
         Ok(matrix[(ordinal / columns, ordinal % columns)])
     })
@@ -1078,7 +1128,7 @@ where
                 "solution failed the scaled residual or least-squares stationarity check",
             )));
         }
-        publish_validated::<R>(context, output, result)
+        publish_validated::<R>(context, output, result, Some(&rhs.storage))
     }
 }
 /// Executes a factor observation without exposing backend handles or source aliases.
@@ -1134,11 +1184,8 @@ impl crate::object::Primitive for SolvePrimitive {
         super::cuda::one_shot(
             output,
             inputs,
-            FactorMetadata {
-                source: inputs[0].clone(),
-                method: self.method,
-                maximum_iterations: self.maximum_iterations,
-            },
+            self.method,
+            self.maximum_iterations,
             self.least_squares,
         )
     }

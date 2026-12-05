@@ -26,9 +26,10 @@ pub(crate) fn device<D: Domain>(
     definition: ObjectDefinition<D>,
     context: &ExecutionContext,
 ) -> staged_compute::Result<staged_compute::Instance<ResidentValue>> {
-    let graph = graph::bind(&[CapturedObject::new(definition)]).unwrap();
+    let graph = graph::bind(&[CapturedObject::new(definition)])
+        .map_err(crate::preparation::general::failure)?;
     let output = graph.metadata[0].clone();
-    let program = GeneralPlan::compile(&graph).unwrap();
+    let program = GeneralPlan::compile(&graph).map_err(crate::preparation::general::failure)?;
     let source = Input::deferred(output, move |context| {
         let value = program.initialize(context)?.pop().unwrap();
         assert!(

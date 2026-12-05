@@ -182,42 +182,65 @@ fn measure<R: Element, const DESTINATION: u8>(length: usize) {
     );
     drop(reference);
 
-    let repetitions = 131_072_usize.div_ceil(length).max(1);
+    // Equal warm-up and a shared calibrated batch keep sub-nanosecond facade
+    // comparisons from depending on startup transitions or short timer windows.
+    // All three variants use identical allocations, repetitions and nine trials.
+    let mut run_variant = |variant, repetitions| match variant {
+        0 => {
+            for _ in 0..repetitions {
+                reference_on_same_buffers::<R, false>(
+                    black_box(&native_left),
+                    black_box(&native_right),
+                    black_box(&mut destination),
+                );
+            }
+        }
+        1 => {
+            for _ in 0..repetitions {
+                reference_on_same_buffers::<R, true>(
+                    black_box(&native_left),
+                    black_box(&native_right),
+                    black_box(&mut destination),
+                );
+            }
+        }
+        2 => {
+            for _ in 0..repetitions {
+                facade_kernel::<R, DESTINATION>(
+                    black_box(&native_left),
+                    black_box(&native_right),
+                    black_box(&mut destination),
+                );
+            }
+        }
+        _ => unreachable!(),
+    };
+    let mut repetitions = 131_072_usize.div_ceil(length).max(1);
+    let warmup_started = Instant::now();
+    while warmup_started.elapsed() < std::time::Duration::from_millis(20) {
+        for variant in 0..3 {
+            run_variant(variant, repetitions);
+        }
+    }
+    let warmup_ns = warmup_started.elapsed().as_nanos();
+    let calibration_min_ns = loop {
+        let mut minimum = u128::MAX;
+        for variant in 0..3 {
+            let started = Instant::now();
+            run_variant(variant, repetitions);
+            minimum = minimum.min(started.elapsed().as_nanos());
+        }
+        if minimum >= 5_000_000 {
+            break minimum;
+        }
+        repetitions = repetitions.checked_mul(2).expect("bounded calibration");
+    };
     let mut samples = [Vec::new(), Vec::new(), Vec::new()];
     for trial in 0..9 {
         for offset in 0..3 {
             let variant = (trial + offset) % 3;
             let started = Instant::now();
-            match variant {
-                0 => {
-                    for _ in 0..repetitions {
-                        reference_on_same_buffers::<R, false>(
-                            black_box(&native_left),
-                            black_box(&native_right),
-                            black_box(&mut destination),
-                        );
-                    }
-                }
-                1 => {
-                    for _ in 0..repetitions {
-                        reference_on_same_buffers::<R, true>(
-                            black_box(&native_left),
-                            black_box(&native_right),
-                            black_box(&mut destination),
-                        );
-                    }
-                }
-                2 => {
-                    for _ in 0..repetitions {
-                        facade_kernel::<R, DESTINATION>(
-                            black_box(&native_left),
-                            black_box(&native_right),
-                            black_box(&mut destination),
-                        );
-                    }
-                }
-                _ => unreachable!(),
-            }
+            run_variant(variant, repetitions);
             samples[variant]
                 .push(started.elapsed().as_secs_f64() * 1e9 / (repetitions * length) as f64);
         }
@@ -235,7 +258,7 @@ fn measure<R: Element, const DESTINATION: u8>(length: usize) {
         _ => unreachable!(),
     };
     println!(
-        "{{\"representation\":\"{}\",\"length\":{},\"destination\":\"{}\",\"setup_ns\":{},\"pip_unchecked_ns_per_element\":{},\"checked_kernel_ns_per_element\":{},\"staged_ns_per_element\":{},\"staged_to_pip\":{},\"staged_to_checked\":{},\"facade_budget_pass\":{},\"samples\":{:?}}}",
+        "{{\"representation\":\"{}\",\"length\":{},\"destination\":\"{}\",\"setup_ns\":{},\"warmup_ns\":{warmup_ns},\"calibration_min_ns\":{calibration_min_ns},\"repetitions\":{repetitions},\"pip_unchecked_ns_per_element\":{},\"checked_kernel_ns_per_element\":{},\"staged_ns_per_element\":{},\"staged_to_pip\":{},\"staged_to_checked\":{},\"facade_budget_pass\":{},\"samples\":{:?}}}",
         std::any::type_name::<R>(),
         length,
         mode,

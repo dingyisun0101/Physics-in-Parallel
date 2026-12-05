@@ -55,7 +55,7 @@ pub(super) fn try_product<R: Element>(
         return None;
     }
     let inner = contracted[0];
-    let zero = R::parse_literal("0").expect("sealed numerical zero");
+    let zero = R::storage_default();
     if left == [0, 1] && right == [1] && axes.len() == 1 {
         if let (Some(a), Some(b)) = (a.contiguous(), b.contiguous()) {
             return Some((|| {
@@ -203,7 +203,7 @@ fn inline_sparse_product<R: Element>(
     b: &[(usize, R)],
 ) -> staged_compute::Result<ResidentStorage> {
     let columns = axes[1].len();
-    let zero = R::parse_literal("0").map_err(failure)?;
+    let zero = R::storage_default();
     let mut indices = [0usize; 3 * INLINE_SPARSE_AXIS + 1];
     let mut row_values = [zero; INLINE_SPARSE_AXIS];
     let (right_rows, tail) = indices[..inner + 1 + 2 * columns].split_at_mut(inner + 1);
@@ -237,12 +237,17 @@ fn sparse_product<R: Element>(
 ) -> staged_compute::Result<ResidentStorage> {
     let columns = axes[1].len();
     let length = crate::domain::validate_axes(axes).map_err(failure)?;
-    let zero = R::parse_literal("0").map_err(failure)?;
-    for (ordinal, _) in b {
-        work.right_rows[ordinal / columns + 1] += 1;
-    }
-    for row in 1..work.right_rows.len() {
-        work.right_rows[row] += work.right_rows[row - 1];
+    let zero = R::storage_default();
+    // Canonical ordinals are sorted. Build the same CSR prefixes with one
+    // forward scan, retaining empty rows and avoiding per-entry division.
+    work.right_rows[0] = 0;
+    let mut right_position = 0;
+    for row in 0..inner {
+        let end = (row + 1) * columns;
+        while right_position < b.len() && b[right_position].0 < end {
+            right_position += 1;
+        }
+        work.right_rows[row + 1] = right_position;
     }
     let mut position = 0;
     produce_native!(R, context, storage, axes, |values| {

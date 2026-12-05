@@ -65,6 +65,11 @@ pub(crate) trait Arithmetic: Representation {
     fn normal_square_bounds(_: Self, _: Self) -> bool {
         false
     }
+    /// A conservative complete-input range can prove every native square finite.
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    fn finite_square_bounds(_: Self, _: Self) -> bool {
+        false
+    }
     fn subtraction(self, right: Self) -> Result<Self>;
     fn multiplication(self, right: Self) -> Result<Self>;
     fn division(self, _: Self) -> Result<Self> {
@@ -146,11 +151,22 @@ macro_rules! unsigned {($($kind:ty),*)=>{$(
     }
 )*};}
 unsigned!(u8, u16, u32, u64, u128, usize);
-macro_rules! real {($($kind:ty => $binary:ident,$unary:ident);*)=>{$(
+macro_rules! real {($($kind:ty, $bits:ty => $binary:ident,$unary:ident);*)=>{$(
     impl Arithmetic for $kind {
         const VALIDATE_REAL_BATCH: bool = true;
         #[cfg(all(feature="tensor",feature="cpu"))]
         fn normal_square_bounds(minimum:Self,maximum:Self)->bool{let lower=<$kind>::MIN_POSITIVE.sqrt();(minimum==0.0&&maximum==0.0)||minimum>=lower||maximum<=-lower}
+
+        // 2^((MAX_EXP-2)/2) squares exactly to a finite power of two. Construct
+        // this conservative native threshold from its exponent, without probing
+        // overflow, changing the floating environment, or using an f64 hub.
+        #[cfg(all(feature="tensor",feature="cpu"))]
+        fn finite_square_bounds(minimum:Self,maximum:Self)->bool {
+            let power=(<$kind>::MAX_EXP-2)/2;
+            let bias=<$kind>::MAX_EXP-1;
+            let limit=<$kind>::from_bits(((power+bias) as $bits) << (<$kind>::MANTISSA_DIGITS-1));
+            minimum.abs()<=limit && maximum.abs()<=limit
+        }
 
         #[cfg(all(feature="tensor",feature="cpu"))]
         fn real_product_batch(left:&[Self],right:&[Self],scalar:Option<Self>,output:&mut Vec<Self>)->Option<bool>{super::cpu_bulk::$binary::<{crate::object::BinaryArithmetic::Multiplication as u8},true>(left,right,scalar,output,true)}
@@ -219,7 +235,7 @@ macro_rules! real {($($kind:ty => $binary:ident,$unary:ident);*)=>{$(
         fn nearest_integer(self)->Result<Self>{Ok(self.round_ties_even())}
     }
 )*};}
-real!(f32 => f32_binary,f32_unary; f64 => f64_binary,f64_unary);
+real!(f32, u32 => f32_binary,f32_unary; f64, u64 => f64_binary,f64_unary);
 macro_rules! complex {($($component:ty),*)=>{$(
     impl Arithmetic for ComplexValue<$component> {
         #[cfg(all(feature="tensor",feature="cpu"))]

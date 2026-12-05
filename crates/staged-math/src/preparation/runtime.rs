@@ -62,7 +62,38 @@ impl ResidentStorage {
         axes: &[crate::domain::Axis],
         fill: impl FnOnce(&mut Vec<R>) -> staged_compute::Result<()>,
     ) -> staged_compute::Result<Self> {
-        let layout = Arc::new(Layout::dense(axes));
+        Self::native_with_layout(context, Arc::new(Layout::dense(axes)), fill)
+    }
+    /// Reuses only a canonical source's immutable geometry. Numerical storage,
+    /// admission, authority and lifetime remain independent for every result.
+    pub(crate) fn native_with_matching_layout<R: Element>(
+        context: &KernelContext<'_>,
+        axes: &[crate::domain::Axis],
+        source: &Self,
+        fill: impl FnOnce(&mut Vec<R>) -> staged_compute::Result<()>,
+    ) -> staged_compute::Result<Self> {
+        let layout = Self::matching_dense_layout::<R>(axes, source);
+        Self::native_with_layout(context, layout, fill)
+    }
+    /// Sharing addresses is independent of the producer's numerical algorithm;
+    /// the complete canonical proof excludes prefixes and selected aliases.
+    fn matching_dense_layout<R: Element>(
+        axes: &[crate::domain::Axis],
+        source: &Self,
+    ) -> Arc<Layout> {
+        let payload: &dyn std::any::Any = source.payload.as_ref();
+        payload
+            .downcast_ref::<NativeValue<R>>()
+            .filter(|source| source.layout.is_canonical_dense(axes))
+            .map(|source| Arc::clone(&source.layout))
+            .unwrap_or_else(|| Arc::new(Layout::dense(axes)))
+    }
+    /// Publishes a fresh admitted owner with an already proved immutable mapping.
+    fn native_with_layout<R: Element>(
+        context: &KernelContext<'_>,
+        layout: Arc<Layout>,
+        fill: impl FnOnce(&mut Vec<R>) -> staged_compute::Result<()>,
+    ) -> staged_compute::Result<Self> {
         let owner = allocate(context, layout.len(), fill)?;
         Ok(Self {
             payload: Box::new(NativeValue::<R> {
@@ -81,6 +112,30 @@ impl ResidentStorage {
         produce: impl FnOnce() -> staged_compute::Result<Vec<R>>,
     ) -> staged_compute::Result<Self> {
         let layout = Arc::new(Layout::dense(axes));
+        Self::native_owned_with_layout(context, layout, produce)
+    }
+    /// Adopts independent validated values while sharing only matching immutable
+    /// geometry. The producer is called after admission; no source values alias.
+    #[cfg(all(feature = "algorithms", feature = "cpu"))]
+    pub(crate) fn native_owned_with_matching_layout<R: Element>(
+        context: &KernelContext<'_>,
+        axes: &[crate::domain::Axis],
+        source: &Self,
+        produce: impl FnOnce() -> staged_compute::Result<Vec<R>>,
+    ) -> staged_compute::Result<Self> {
+        Self::native_owned_with_layout(
+            context,
+            Self::matching_dense_layout::<R>(axes, source),
+            produce,
+        )
+    }
+    /// Both owned-vector entry points preserve cardinality and prior admission.
+    #[cfg(all(feature = "algorithms", feature = "cpu"))]
+    fn native_owned_with_layout<R: Element>(
+        context: &KernelContext<'_>,
+        layout: Arc<Layout>,
+        produce: impl FnOnce() -> staged_compute::Result<Vec<R>>,
+    ) -> staged_compute::Result<Self> {
         let length = layout.len();
         let bytes = length
             .checked_mul(std::mem::size_of::<R>())
@@ -985,6 +1040,15 @@ where
         {
             context.host(&value.owner)?.facts.seed_square_range();
         }
+        #[cfg(all(feature = "tensor", feature = "cpu"))]
+        if matches!(
+            instruction.kind,
+            CompiledKind::Constant { .. } | CompiledKind::Native { .. }
+        ) && value.layout.is_canonical_dense(&instruction.axes)
+            && value.bounds.is_some_and(R::finite_square_facts)
+        {
+            context.host(&value.owner)?.facts.seed_finite_square_range();
+        }
         values.push(Some(value));
     }
     Ok(values)
@@ -1161,9 +1225,10 @@ pub(super) fn read_values<'a, R: 'static>(
     context: &KernelContext<'_>,
     owner: &'a HostAllocation<NativeData<R>>,
 ) -> staged_compute::Result<RwLockReadGuard<'a, Vec<R>>> {
+    let native = context.host(owner)?;
     #[cfg(feature = "cuda")]
-    context.host(owner)?.synchronize(context)?;
-    context.host(owner)?.values.read().map_err(|_| {
+    native.synchronize(context)?;
+    native.values.read().map_err(|_| {
         staged_compute::Error::new(
             Phase::Execution,
             "native storage lock was poisoned by a failed write",
@@ -1303,6 +1368,13 @@ impl<R: crate::scalar::Representation> ReadValues<'_, R> {
             |base| base + ordinal,
         );
         self.physical(position)
+    }
+    /// Initialization proved every complete-owner square finite. A selected
+    /// read is a subset, so it retains the proof while its data guard is held.
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    pub(super) fn squares_are_known_finite(&self) -> bool {
+        self.native_facts
+            .is_some_and(|facts| facts.squares_are_known_finite())
     }
     /// Qualification belongs to the entire owner, so a qualified owner safely
     /// covers all its views. An unqualified owner keeps per-view repair available.

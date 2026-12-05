@@ -1,0 +1,62 @@
+[2026-12-04 23:05:44.863 Other 357425] Startup
+[2026-12-04 23:05:44.863 Other 357425] Connecting to control daemon on socket: /tmp/staged-gpu-mps-foos0kdu/pipes/control
+[2026-12-04 23:05:44.863 Other 357425] Initializing server process
+[2026-12-04 23:05:44.906 Server 357425] Creating server context on device 0 (NVIDIA GeForce RTX 4090)
+[2026-12-04 23:05:44.944 Server 357425] Created anonymous shared memory region mps.shm.1000.357425
+[2026-12-04 23:05:44.944 Server 357425] CUDA MPS Server for Linux/Unix. Binary version: 13000
+[2026-12-04 23:05:44.944 Server 357425] Display Driver version: 580
+[2026-12-04 23:05:44.944 Server 357425] Active Threads Percentage set to 30.0
+[2026-12-04 23:05:44.944 Server 357425] Device pinned memory limit for device 0 set to 0x180000000 bytes
+[2026-12-04 23:05:44.944 Server 357425] Server Priority set to 0
+[2026-12-04 23:05:44.944 Server 357425] Server has started
+[2026-12-04 23:05:44.944 Server 357425] Received new client request for {PID: -2147483648, Context ID: 1}
+[2026-12-04 23:05:44.944 Server 357425] Client {PID: 357423, Context ID: 0} connected
+[2026-12-04 23:05:44.944 Server 357425] Creating worker thread for client {PID: 357423, Context ID: 0}
+[2026-12-04 23:05:44.950 Server 357425] Received new client request for {PID: 357423, Context ID: 0}
+[2026-12-04 23:05:44.950 Server 357425] Client {PID: 357423, Context ID: 1} connected
+[2026-12-04 23:05:44.950 Server 357425] Creating worker thread for client {PID: 357423, Context ID: 1}
+[2026-12-04 23:05:44.950 Server 357425] Device NVIDIA GeForce RTX 4090 (uuid GPU-6553936f-ee05-c6af-4b7e-90d0698f2a27) is associated
+[2026-12-04 23:05:44.950 Server 357425] Status of client {PID: 357423, Context ID: 1} is ACTIVE
+[2026-12-04 23:05:45.016 Server 357425] Server failed to recevie command with status 806, assuming client {PID: 357423, Context ID: 1} exit
+[2026-12-04 23:05:45.016 Server 357425] Client {PID: 357423, Context ID: 1} exiting. Number of active client contexts is 0.
+[2026-12-04 23:05:45.020 Server 357425] Server failed to recevie command with status 806, assuming client {PID: 357423, Context ID: 0} exit
+[2026-12-04 23:05:45.020 Server 357425] Client process 357423 disconnected
+[2026-12-04 23:12:23.938 Server 357425] Received new client request for {PID: 0, Context ID: 1}
+[2026-12-04 23:12:23.938 Server 357425] Creating worker thread for client {PID: 359550, Context ID: 0}
+[2026-12-04 23:12:23.938 Server 357425] Client {PID: 359550, Context ID: 0} connected
+[2026-12-04 23:12:23.967 Server 357425] Received new client request for {PID: 359550, Context ID: 0}
+[2026-12-04 23:12:23.967 Server 357425] Creating worker thread for client {PID: 359550, Context ID: 1}
+[2026-12-04 23:12:23.967 Server 357425] Client {PID: 359550, Context ID: 1} connected
+[2026-12-04 23:12:23.967 Server 357425] Device NVIDIA GeForce RTX 4090 (uuid GPU-6553936f-ee05-c6af-4b7e-90d0698f2a27) is associated
+[2026-12-04 23:12:23.967 Server 357425] Status of client {PID: 359550, Context ID: 1} is ACTIVE
+[2026-12-04 23:13:39.067 Server 357425] Server failed to recevie command with status 806, assuming client {PID: 359550, Context ID: 1} exit
+[2026-12-04 23:13:39.067 Server 357425] Client {PID: 359550, Context ID: 1} exiting. Number of active client contexts is 0.
+[2026-12-04 23:13:39.084 Server 357425] Server failed to recevie command with status 806, assuming client {PID: 359550, Context ID: 0} exit
+[2026-12-04 23:13:39.084 Server 357425] Client process 359550 disconnected
+[2026-12-04 23:13:39.136 Server 357425] Received new client request for {PID: 359550, Context ID: 1}
+[2026-12-04 23:13:39.136 Server 357425] Client {PID: 359860, Context ID: 0} connected
+[2026-12-04 23:13:39.136 Server 357425] Creating worker thread for client {PID: 359860, Context ID: 0}
+[2026-12-04 23:13:39.162 Server 357425] Received new client request for {PID: 359860, Context ID: 0}
+[2026-12-04 23:13:39.162 Server 357425] Client {PID: 359860, Context ID: 1} connected
+[2026-12-04 23:13:39.162 Server 357425] Creating worker thread for client {PID: 359860, Context ID: 1}
+[2026-12-04 23:13:39.162 Server 357425] Device NVIDIA GeForce RTX 4090 (uuid GPU-6553936f-ee05-c6af-4b7e-90d0698f2a27) is associated
+[2026-12-04 23:13:39.162 Server 357425] Status of client {PID: 359860, Context ID: 1} is ACTIVE
+[2026-12-04 23:13:43.558 Server 357425] Server failed to recevie command with status 806, assuming client {PID: 359860, Context ID: 1} exit
+[2026-12-04 23:13:43.558 Server 357425] Client {PID: 359860, Context ID: 1} exiting. Number of active client contexts is 0.
+[2026-12-04 23:13:43.567 Server 357425] Server failed to recevie command with status 806, assuming client {PID: 359860, Context ID: 0} exit
+[2026-12-04 23:13:43.567 Server 357425] Client process 359860 disconnected
+[2026-12-04 23:13:43.599 Server 357425] Received new client request for {PID: 359860, Context ID: 1}
+[2026-12-04 23:13:43.599 Server 357425] Creating worker thread for client {PID: 359894, Context ID: 0}
+[2026-12-04 23:13:43.599 Server 357425] Client {PID: 359894, Context ID: 0} connected
+[2026-12-04 23:13:43.607 Server 357425] Received new client request for {PID: 359894, Context ID: 0}
+[2026-12-04 23:13:43.607 Server 357425] Creating worker thread for client {PID: 359894, Context ID: 1}
+[2026-12-04 23:13:43.607 Server 357425] Client {PID: 359894, Context ID: 1} connected
+[2026-12-04 23:13:43.607 Server 357425] Device NVIDIA GeForce RTX 4090 (uuid GPU-6553936f-ee05-c6af-4b7e-90d0698f2a27) is associated
+[2026-12-04 23:13:43.607 Server 357425] Status of client {PID: 359894, Context ID: 1} is ACTIVE
+[2026-12-04 23:13:56.022 Server 357425] Server failed to recevie command with status 806, assuming client {PID: 359894, Context ID: 1} exit
+[2026-12-04 23:13:56.022 Server 357425] Client {PID: 359894, Context ID: 1} exiting. Number of active client contexts is 0.
+[2026-12-04 23:13:56.033 Server 357425] Server failed to recevie command with status 806, assuming client {PID: 359894, Context ID: 0} exit
+[2026-12-04 23:13:56.033 Server 357425] Client process 359894 disconnected
+[2026-12-04 23:13:56.084 Server 357425] Server has been notified to shutdown
+[2026-12-04 23:13:56.084 Server 357425] Waiting for current clients to finish
+[2026-12-04 23:13:56.084 Server 357425] Exiting

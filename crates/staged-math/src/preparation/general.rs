@@ -349,7 +349,6 @@ fn lower_builtin(
         if let Some(gpu) = gpu {
             return Ok(super::cuda_select(
                 output,
-                inputs,
                 gpu,
                 lower_native_builtin(instruction, output)?,
             ));

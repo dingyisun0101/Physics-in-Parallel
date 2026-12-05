@@ -552,3 +552,301 @@ spills between unrolled sum groups; an isolated native slice fold removes those
 spills while preserving every addition's order. [Before/after code-generation evidence](qualification/readiness-development/compact-sum-codegen/after.json)
 and both measurements remain available. All 19 frozen assets were verified before
 and after each run; no historical numerical producer was rerun.
+
+
+## Completed refactor before CUDA expansion
+
+# CPU and mixed performance qualification before expansion
+
+The final full CPU and mixed rounds pass every declared budget: 1,122 CPU cases
+and 1,130 mixed cases, with zero misses. Their runtime hashes match the final
+correctness and integration gates in [readiness](READINESS.md). All raw samples,
+source archives and resource receipts are retained beside each report.
+
+| Mode | Round 1: inventory | Round 2: correction | Round 3: final full corpus |
+| --- | --- | --- | --- |
+| CPU | [972 cases, 157 misses](qualification/performance-rounds/cpu/round-1/20261204T045808804974Z/report.json) | [972 cases, 43 misses](qualification/performance-rounds/cpu/round-2/20261204T060122217208Z/report.json) | [1,122 cases, zero misses](qualification/performance-rounds/cpu/round-3/20261204T123607968636Z/report.json) |
+| Mixed | [980 cases, 94 misses](qualification/performance-rounds/mixed/round-1/20261204T052927309780Z/report.json) | [980 cases, 46 misses](qualification/performance-rounds/mixed/round-2/20261204T064038499781Z/report.json) | [1,130 cases, zero misses](qualification/performance-rounds/mixed/round-3/20261204T130033902715Z/report.json) |
+
+The final corpus adds 60 tensor-layout and 90 general-operation cases to the
+initial inventory. Failed intermediate final-round attempts remain archived;
+passing later attempts does not remove earlier observations. The
+[historical performance record](PERFORMANCE-HISTORY.md) preserves earlier ledgers,
+localized gaps and controller timing qualifications.
+
+## Comparisons and acceptance
+
+Complete-call comparisons use at most **1.25 times the matched reference median
+plus 1,000 ns**. Native scalar operations use **1.10 times plus 0.5 ns**.
+The existing native-facade, collection and GPU ledgers retain their own fixed
+allowances. These thresholds were fixed before measurement and were not widened.
+Tiny complete calls can therefore pass while costing hundreds of nanoseconds
+more than a direct native expression; a passing gate does not mean identical
+latency or a 1.25 ratio at every size. Per-case ratios remain in the reports.
+
+References include unchanged current PiP, ordered checked/unchecked native loops,
+Vec and nalgebra where their operation/allocation contracts match. Comparisons
+retain reduction-order distinctions. Timing uses one pinned CPU, native selected
+precision, release builds, rotated samples and complete operation costs. The
+source/archive and raw-sample audit recomputes medians and acceptance without
+rerunning historical measurements.
+
+| Family | CPU cases | Mixed cases |
+| --- | ---: | ---: |
+| Native scalar operations | 157 | 157 |
+| Broad arithmetic, factors and scientific operations | 507 | 507 |
+| Scientific native interoperability | 24 | 24 |
+| Structured actions | 12 | 12 |
+| General inner products | 20 | 20 |
+| Compact reductions | 12 | 12 |
+| Packed initialization and copies | 24 | 24 |
+| Object collections | 24 | 24 |
+| Native facade | 192 | 192 |
+| Tensor layouts | 60 | 60 |
+| General operations and multiple axes | 90 | 90 |
+| Automatic device placement | 0 | 8 |
+
+The eight device-placement cases use f32/f64 at 1, 4,096, 1,048,576 and 8,388,608
+entries. The two largest cases actually reside on CUDA; six smaller cases select
+CPU. Real initialization/addition/ordered sum form the qualified CUDA subset.
+Other operations use CPU placement in mixed mode; no GPU linalg or FFT result is
+inferred. The verified device partition is 38/128 SMs and 6 GiB memory, with
+successful teardown. Host work is capped at nine CPU equivalents and 8 GiB RAM.
+
+## Interpretation
+
+This finite corpus now meets the agreed “roughly on par” gate. It is not a proof
+for arbitrary data, shapes, hardware or all possible algorithms. Sparse
+factorization uses explicit dense workspace; a native sparse factor provider is
+not measured here. Startup/preparation, reusable execution and observation are
+recorded separately where the ledger defines them.
+
+The [final downstream controller report](qualification/downstream/20261205T005353695594Z/report.json) retains timing/RSS
+alongside 36 exact compatibility checks. Its ratios against stored historical
+runs remain diagnostic because host conditions differ. No old producer was
+rebuilt. Use matched primitive measurements to assess these kernel changes;
+full physics-model throughput claims need a separately controlled study.
+
+
+## CUDA expansion optimization evidence and retained failures
+
+The [first expansion CPU attempt](qualification/performance-rounds/cpu/round-1/20261205T041303190197Z/report.json)
+retains four misses among 1,122 cases. A
+[focused correction attempt](qualification/cuda-expansion/optimization/cpu/20261205T043837675615Z/report.json)
+retains one borderline collection miss among 531 cases. Corrections remove
+redundant host access, mirror bookkeeping and a transient-owner read lock, and
+skip CUDA preparation in CPU environments. Typed numerical loops and acceptance
+budgets are unchanged. The [first mixed attempt](qualification/performance-rounds/mixed/round-1/20261205T053045028882Z/report.json)
+retains eight misses among 1,130 cases. The dispatcher now queries admitted device
+presence without rebuilding hardware diagnostics, reads cached library flags
+without allocating reports, and returns the native CPU path when the existing
+cost model already proves it cheaper. Residency-sensitive and GPU-bound work
+retains full placement checks. A subsequent [focused mixed attempt](qualification/cuda-expansion/optimization/mixed/20261205T060541718218Z/report.json)
+passed all 507 broad and 90 general cases but retained one collection miss with a
+shared timing transition across variants. Collection measurements now perform a
+balanced warm-up of at least 20 ms before recording the nine rotated trials; its
+actual duration is retained and audited for every profile. This changes neither
+timed operations nor budgets, and does not attribute the transition to an
+unmeasured hardware cause. A [later full mixed attempt](qualification/performance-rounds/mixed/round-1/20261205T063456512999Z/report.json)
+retained three f64 pointwise misses at 65,536 entries. Immediate pointwise calls now
+construct an accelerator alternative only after the same cost model can select it;
+metadata and the native controller are validated first, and resident or stale-mirror
+inputs retain coherent execution. The [next focused attempt](qualification/cuda-expansion/optimization/mixed/20261205T070545045200Z/report.json)
+retained eight f32 misses. [CPU/mixed diagnostics](qualification/cuda-expansion/diagnosis/20261205T073508591921Z/report.json)
+show no GPU transfers or launches in those calls, fast CPU execution, and sensitivity
+to the surrounding fixture; the allocation-history hypothesis is not established.
+Derived CPU results now borrow one immutable context-owned placement diagnostic
+instead of allocating a report string on every call. The complete passing rounds above qualify those corrections;
+earlier attempts remain archived. A [later CPU round](qualification/performance-rounds/cpu/round-1/20261205T080802586403Z/report.json)
+retained one single-element native-facade miss of about 0.014 ns. Five
+[unchanged-executable diagnostic repetitions](qualification/cuda-expansion/diagnosis/20261205T082621133025Z/report.json)
+placed isolated misses on different integer types, with three runs passing all
+192 cases. Native-facade measurements now warm all three variants equally for
+at least 20 ms, then calibrate a shared repetition count until each variant's
+batch lasts at least 5 ms. All nine rotated samples, actual calibration duration
+and shared count are retained. The equal-storage references and the 1.10-times-checked-plus-0.5-ns allowance
+remain unchanged. The [calibrated CPU attempt](qualification/performance-rounds/cpu/round-1/20261205T082923062896Z/report.json)
+then exposed 36 reproducible integer singleton misses while the other 1,086 cases
+passed. [Generated-code inspection](qualification/cuda-expansion/diagnosis/20261205T083631587140Z/report.json)
+identified success-path register saves and an error-result stack frame absent
+from the direct checked loop. An initial cold-function variant retained the same generated bookkeeping and
+failed both diagnostic repetitions; its [failed evidence](qualification/cuda-expansion/diagnosis/20261205T084159093319Z/report.json)
+is preserved. The successful correction forces inlining of the small integer
+option-to-result bridge and diagnostic constructor, allowing constant propagation
+to eliminate the ambiguous error-result continuation and six-register save sequence.
+[Scalar-only diagnostics](qualification/cuda-expansion/diagnosis/20261205T084344895782Z/report.json)
+pass all 48 singleton combinations in both predeclared repetitions. This changes no numerical
+rule, accepted value, failure category or message. The [second CPU round](qualification/performance-rounds/cpu/round-2/20261205T093256982698Z/report.json)
+later retained two 65,536-entry f64 scalar-action misses of approximately 64 ns and
+43 ns (under 0.7% above their fixed allowances). Pointwise arithmetic and copies
+now share only proved canonical immutable geometry; each result still creates its
+own admitted numerical owner and authority state. This removes six small geometry
+allocations for an ordinary dense result. Prefixes, permuted/reversed regions and
+other noncanonical mappings construct fresh result geometry; scalar and empty
+owners are covered by a dedicated proof test, and independent value ownership has
+a public regression check. These geometry changes leave numerical loops,
+representations, storage policy and acceptance budgets unchanged. A
+[later complete CPU attempt](qualification/performance-rounds/cpu/round-1/20261205T100604048805Z/report.json)
+retained two f64 scalar-action misses despite the passing geometry candidate.
+[Controlled loop experiments](qualification/cuda-expansion/diagnosis/20261205T103604478876Z/report.json)
+compared identical allocations at multiple offsets and sizes; an
+[independent validation](qualification/cuda-expansion/diagnosis/20261205T103818887395Z/report.json)
+confirmed the address-based 128/256-bit choice and vector/tail finite-status cases.
+The CPU now uses native SSE2 for selected f64 scalar actions and squares when
+output storage is 128-bit aligned but not 256-bit aligned; other AVX2 paths remain.
+Its exponent maximum detects exactly the same infinite/NaN results without
+changing any numerical operation or rounding. A typed mathematical identity also
+replaces parsing the literal zero on every scalar division. Native bits, signed
+zeros, subnormals, invalid candidates, append offsets and tails have regression
+checks. Acceptance limits and source-matched complete-call comparisons are unchanged.
+The final complete correctness, device, integration and performance rounds qualify
+the combined corrections. The [first alignment candidate](qualification/cuda-expansion/optimization/cpu/20261205T104910572165Z/report.json)
+passed both scalar actions with more than 2 microseconds of margin but retained
+one f64 squared-magnitude miss. [Square-loop comparisons](qualification/cuda-expansion/diagnosis/20261205T105934222037Z/report.json)
+retain the direct width/checker experiment. Complete native initialization ranges
+now seed a conservative finite-square proof, avoiding redundant checks only when
+the represented input range establishes safety. No new range scan is added;
+normal-square/norm qualification stays separate. Native and actual-device write
+regressions require proof invalidation and the same overflow errors. The [historical record](PERFORMANCE-HISTORY.md)
+retains the preceding refactor's three rounds and earlier localized gaps.
+
+
+## Mixed sparse solve result publication
+
+The [first complete mixed attempt after finite-square qualification](qualification/performance-rounds/mixed/round-1/20261205T120945391976Z/report.json)
+passed 1,129 of 1,130 cases. The sparse f64 positive-definite solve at dimension
+32 missed its unchanged allowance by about 57 ns. The full CPU round and three
+broad CPU candidates before it passed, but did not establish this mixed result.
+The next correction moves unsupported-storage checks ahead of owned CUDA factor
+metadata construction. Validated single-row/column native factor results and
+solutions now adopt the backend-owned vector under prior admission, eliminating
+a second vector allocation and copy. Matching complete RHS geometry can be
+shared through the existing canonical-layout proof; numerical owners and their
+caches remain independent. Other layouts and multi-column packing retain their
+existing conversion paths. A public regression writes a solution and requires
+its RHS to remain unchanged. Every numerical check, workspace/admission rule,
+representation and performance threshold remains in force. The initial focused
+build used an unavailable VecStorage method; its failed log is retained before
+the supported ownership conversion was checked against pinned nalgebra source.
+
+
+## Subsequent solve controls and rectangular correctness
+
+The [next mixed candidate](qualification/cuda-expansion/optimization/mixed/20261205T123333368224Z/report.json)
+passed the corrected sparse positive-definite solve but retained a dimension-32
+f64 sparse least-squares miss. Seven of nine matched trials met the allowance;
+a large shared timing transition affected both implementations. This is retained
+as a failed median comparison, without deleting samples or relaxing its budget.
+Two [unchanged-binary core controls](qualification/cuda-expansion/diagnosis/20261205T123648289670Z/report.json)
+did not repeat the least-squares miss. Core 0 passed all 507 cases; core 4 retained
+a positive-definite-solve miss. Scheduler/frequency observations do not establish
+the cause of the original timing transition. No global CPU governor or other
+application's affinity was changed.
+
+[Controlled packing and validation probes](qualification/cuda-expansion/diagnosis/20261205T124058195082Z/report.json)
+measured nine alternating native f64 samples on both physical cores. Grouped
+sparse row packing removes repeated integer division; lower-triangle validation
+avoids checking the unchanged finite upper half of pinned nalgebra Cholesky.
+Every newly computed lower coefficient is still checked, for both real and both
+complex precisions. Numerical arithmetic is unchanged.
+
+The rectangular sparse-packing regression exposed an existing LU rank-diagnostic
+panic from nalgebra's square-only diagonal accessor. LU and QR rank diagnostics
+now walk the first min(rows, columns) diagonal entries. Square-case arithmetic
+and thresholds are unchanged. Dense/sparse rectangular factors with empty rows,
+wide/tall rank cases and every lower-coefficient nonfinite position are checked.
+Original failed static and performance attempts remain archived. The current
+complete rounds in PERFORMANCE.md qualify the final combined runtime.
+
+
+## Sparse matrix-product preparation and row prefixes
+
+The [next full mixed attempt](qualification/performance-rounds/mixed/round-1/20261205T133756116302Z/report.json)
+passed 1,129 of 1,130 cases. Sparse f32 matrix multiplication at dimension 32
+missed by approximately 140 ns; all solve cases passed. Sparse-output products
+now reject ineligible CUDA alternatives before probing three providers. Typed
+canonical zero is constructed directly instead of repeatedly parsing its literal.
+Right CSR row prefixes use one ordered forward scan, eliminating per-entry
+integer division without changing any product, summation or publication order.
+A rectangular regression includes empty right rows and a signed-zero entry;
+existing cancellation, signed-zero and tight-admission cases remain in force.
+The initial independent-feature check caught a now CPU-only unused import; that
+failed static receipt remains retained before the import configuration was fixed.
+
+The [focused matrix-product matrix](qualification/cuda-expansion/diagnosis/20261205T135100708368Z/report.json)
+passed 128 fixed-budget comparisons: two independent repetitions, native f32/f64,
+dense/sparse, dimensions 16/32/64/96, CPU/mixed and physical cores 0/4. Every
+numerical output matched its native reference exactly. Complete final rounds,
+not these focused measurements, determine the current readiness gate.
+
+
+## Native double sign-bit batches
+
+The [subsequent full CPU attempt](qualification/performance-rounds/cpu/round-1/20261205T141458817710Z/report.json)
+retained two 65,536-entry dense f64 misses: negation by about 114 ns and absolute
+value by about 109 ns. All other 1,120 cases passed. The original fixed medians
+and all nine samples remain retained. A [controlled width probe](qualification/cuda-expansion/diagnosis/20261205T143921664213Z/report.json)
+compared identical buffers across three lengths, sixteen offset combinations,
+nine rotated samples and physical cores 0/4. In the selected 128-bit-aligned,
+non-256-bit-aligned regime SSE2 negation/absolute-value execution took roughly
+71–81% of AVX2 time. Copy showed no useful improvement and remains unchanged.
+The existing alignment-aware route now also covers those two exact sign-bit
+operations. Native f64 bits, signed zeros, subnormals, NaN payloads, pair/tail
+positions and checked/unchecked finite status are verified. The static checkpoint
+[passes](qualification/cuda-expansion/diagnosis/20261205T144128799867Z/report.json).
+No representation, arithmetic rounding, result ownership or threshold changed.
+
+
+## Dense matrix actions and independent output geometry
+
+The [next complete mixed attempt](qualification/performance-rounds/mixed/round-1/20261205T153215106197Z/report.json)
+passed 1,129 of 1,130 cases. The f32 dense basis combination at dimension 96
+missed its unchanged allowance by approximately 0.27 ns. Five predeclared
+[unchanged-executable controls](qualification/cuda-expansion/diagnosis/20261205T154135153273Z/report.json)
+retained small matrix-action/basis misses in four processes, so the median miss
+was not dismissed as noise. The native dense product/action provider now
+constructs the sealed representation's canonical zero directly and shares only
+proved matching immutable geometry. Result values, admission and authority stay
+independent. Rectangular and noncanonical layouts use fresh geometry; a public
+regression mutates the basis result and verifies unchanged coefficients and the
+correct target coordinate axis. No multiplication, accumulation, validation,
+representation or allowance changed. Complete final rounds qualify this source.
+
+
+## Contiguous full complex Fourier result storage
+
+The [following mixed general-operation control](qualification/cuda-expansion/optimization/mixed/20261205T155556646452Z/report.json)
+passed both corrected matrix-action cases and retained one f32 length-16 inverse
+complex Fourier miss. All nine samples are preserved, including the shared
+reference/staged timing transition; no unmeasured hardware cause is asserted.
+Contiguous dense complex batches now transform directly inside their fresh
+admitted result buffer. This removes a second signal allocation and copy while
+using the identical native plan, per-batch order, scaling and finite checks.
+Scratch remains separately admitted. Other layouts and explicit storage formats
+retain the existing gather/scatter path. Canonical typed zero replaces two literal
+parses, and only proved immutable result geometry is shared. Both precisions,
+all normalizations and lengths, middle-axis batches, empty batches, failures and
+source independence are covered by the existing public regressions. Performance
+thresholds and numerical tolerances are unchanged.
+
+
+## Retained CPU timing transition and fixed-core final protocol
+
+The first two complete CPU/mixed pairs passed on core 0. The [third CPU round](qualification/performance-rounds/cpu/round-3/20261205T170037936077Z/report.json)
+retained three f32 dimension 96 coordinate-family misses. The matrix-action
+reference shifted from approximately 486 ns to 919 ns while staged calls shifted
+from 1434 ns to 2546 ns. All samples remain retained. The completed resource
+receipt records no CPU-quota throttling or memory exhaustion. The cause is
+unresolved; timing ratios alone do not establish a clock, thermal or scheduler
+cause. Six predeclared [unchanged-executable CPU controls](qualification/cuda-expansion/diagnosis/20261205T170651282145Z/report.json)
+passed all 540 comparisons in balanced core order 0/4/4/0/0/4. Read-only observation
+recorded loaded frequencies around 5.3/5.2 GHz respectively.
+
+A fresh three-pair complete final campaign was then declared on one fixed
+physical core 4, with a low-rate observer on core 8 recording frequency and CPU
+activity throughout. No system governor, global affinity or numerical source
+was changed. All nine samples and original thresholds apply; observation data
+never select or discard measurements. The current complete rounds and aggregate
+qualify that explicit configuration. The failed core 0 round remains evidence
+of the limits of a fixed absolute allowance across uncontrolled timing changes,
+not a universal performance claim or a resolved hardware diagnosis.

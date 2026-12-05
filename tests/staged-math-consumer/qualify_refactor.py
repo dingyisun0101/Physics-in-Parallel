@@ -100,5 +100,7 @@ for name, command, suite in commands:
         incremental_cleanup.extend(qualification.prune_test_incremental(suite))
         if suite != 'staged_math':
             incremental_cleanup.extend(qualification.prune_test_incremental('staged_math'))
+report['all_passed'] = report['all_passed'] and report['source_unchanged_during_run']
+(evidence / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
 (evidence / 'cleanup.json').write_text(json.dumps({'executables': cleanup, 'incremental': incremental_cleanup}, indent=2) + '\n')
 raise SystemExit(0 if report['all_passed'] else 1)

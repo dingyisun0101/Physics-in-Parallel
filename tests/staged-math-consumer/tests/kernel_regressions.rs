@@ -790,6 +790,74 @@ fn sparse_streams_and_matrix_products_preserve_zero_signs_and_ordered_cancellati
                     8 as $kind, 8 as $kind, 8 as $kind, 8 as $kind
                 ]
             );
+            // CSR prefixes retain empty rows in a rectangular right operand.
+            let left_rectangular = Matrix::from_initializer(
+                Axis::with_length(2).unwrap(),
+                Axis::with_length(5).unwrap(),
+                input::native_values(vec![
+                    1 as $kind,
+                    -1 as $kind,
+                    2 as $kind,
+                    0 as $kind,
+                    0 as $kind,
+                    0 as $kind,
+                    0 as $kind,
+                    0 as $kind,
+                    0 as $kind,
+                    3 as $kind,
+                ]),
+            )
+            .unwrap()
+            .with_storage(Storage::Sparse)
+            .unwrap()
+            .initialize(&context)
+            .unwrap();
+            let right_rectangular = Matrix::from_initializer(
+                Axis::with_length(5).unwrap(),
+                Axis::with_length(3).unwrap(),
+                input::native_values(vec![
+                    1 as $kind,
+                    0 as $kind,
+                    -0.0 as $kind,
+                    0 as $kind,
+                    0 as $kind,
+                    0 as $kind,
+                    2 as $kind,
+                    0 as $kind,
+                    4 as $kind,
+                    0 as $kind,
+                    0 as $kind,
+                    0 as $kind,
+                    0 as $kind,
+                    5 as $kind,
+                    0 as $kind,
+                ]),
+            )
+            .unwrap()
+            .with_storage(Storage::Sparse)
+            .unwrap()
+            .initialize(&context)
+            .unwrap();
+            let rectangular_product = (&left_rectangular)
+                .write_result_to(NewObject)
+                .matrix_multiplication(&right_rectangular)
+                .unwrap();
+            assert_eq!(
+                rectangular_product
+                    .observe()
+                    .unwrap()
+                    .native_values::<$kind>()
+                    .unwrap(),
+                &[
+                    5 as $kind,
+                    0 as $kind,
+                    8 as $kind,
+                    0 as $kind,
+                    15 as $kind,
+                    0 as $kind
+                ]
+            );
+            drop((left_rectangular, right_rectangular, rectangular_product));
             drop((
                 source,
                 copied,
@@ -1603,6 +1671,67 @@ fn rectangular_diagonal_owners_report_the_index_set_requirement() {
                         .contains("row and column index sets must agree")
                 );
             }
+        }};
+    }
+    check!(f32);
+    check!(f64);
+}
+
+#[test]
+fn initialization_square_proofs_never_survive_native_writes() {
+    let context = ExecutionContext::cpu().unwrap();
+    macro_rules! check {
+        ($representation:ty) => {{
+            let mut values = Tensor::from_initializer(
+                [Axis::with_length(65).unwrap()],
+                input::native_values(vec![2 as $representation; 65]),
+            )
+            .unwrap()
+            .initialize(&context)
+            .unwrap();
+            let squares = (&values)
+                .write_result_to(NewObject)
+                .squared_magnitude()
+                .unwrap();
+            assert_eq!(
+                squares
+                    .observe()
+                    .unwrap()
+                    .native_values::<$representation>()
+                    .unwrap(),
+                &[4 as $representation; 65]
+            );
+            values
+                .write_native_values(&[<$representation>::MAX; 65])
+                .unwrap();
+            let error = (&values)
+                .write_result_to(NewObject)
+                .squared_magnitude()
+                .err()
+                .expect("overflow must not be hidden by an initialization proof");
+            assert_eq!(error.kind(), ErrorKind::Overflow);
+            assert_eq!(
+                values
+                    .observe()
+                    .unwrap()
+                    .native_values::<$representation>()
+                    .unwrap(),
+                &[<$representation>::MAX; 65]
+            );
+            values
+                .write_native_values(&[<$representation>::from_bits(1); 65])
+                .unwrap();
+            let tiny = (&values)
+                .write_result_to(NewObject)
+                .squared_magnitude()
+                .unwrap();
+            assert_eq!(
+                tiny.observe()
+                    .unwrap()
+                    .native_values::<$representation>()
+                    .unwrap(),
+                &[0 as $representation; 65]
+            );
         }};
     }
     check!(f32);

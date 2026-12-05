@@ -1,0 +1,164 @@
+{
+  "scope": "Five predeclared independent repetitions of the unchanged native facade executable after a 0.014 ns gate miss; no numerical source or budget changes. Diagnostic only.",
+  "executable_sha256": "65c702bed02484eafa0ed919f44e403da15d7fe3a02a209595409a82f6b4a830",
+  "runs": [
+    {
+      "exit_code": 0,
+      "cases": 192,
+      "misses": [
+        {
+          "representation": "u64",
+          "length": 1,
+          "destination": "existing_destination",
+          "setup_ns": 313,
+          "pip_unchecked_ns_per_element": 1.13238525390625,
+          "checked_kernel_ns_per_element": 1.1318893432617188,
+          "staged_ns_per_element": 1.8861083984375002,
+          "staged_to_pip": 1.6656066404355092,
+          "staged_to_checked": 1.666336386737576,
+          "facade_budget_pass": false,
+          "samples": [
+            [
+              1.13238525390625,
+              1.1320724487304688,
+              1.132049560546875,
+              1.3417510986328125,
+              1.1429443359375,
+              1.1319961547851562,
+              1.1648483276367188,
+              1.1319961547851562,
+              1.1443557739257812
+            ],
+            [
+              1.1652984619140625,
+              1.1541366577148438,
+              1.1318893432617188,
+              1.1318588256835938,
+              1.1317367553710938,
+              1.1318817138671875,
+              1.1319122314453125,
+              1.1320266723632812,
+              1.1318588256835938
+            ],
+            [
+              1.6980438232421875,
+              1.6978530883789062,
+              1.7069854736328125,
+              1.6981124877929688,
+              1.8861083984375002,
+              1.8865890502929688,
+              1.9337234497070312,
+              1.8862609863281252,
+              1.8865127563476562
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "exit_code": 0,
+      "cases": 192,
+      "misses": [
+        {
+          "representation": "u128",
+          "length": 1,
+          "destination": "existing_destination",
+          "setup_ns": 737,
+          "pip_unchecked_ns_per_element": 1.2265548706054688,
+          "checked_kernel_ns_per_element": 1.3206710815429688,
+          "staged_ns_per_element": 2.0315933227539062,
+          "staged_to_pip": 1.6563411645424746,
+          "staged_to_checked": 1.5383037844520315,
+          "facade_budget_pass": false,
+          "samples": [
+            [
+              1.2269363403320312,
+              1.2263565063476562,
+              1.2261962890625,
+              1.2265625,
+              1.2375717163085938,
+              1.2261962890625,
+              1.2265548706054688,
+              1.2264328002929688,
+              1.251922607421875
+            ],
+            [
+              1.3206710815429688,
+              1.3207778930664062,
+              1.3206024169921875,
+              1.3332290649414062,
+              1.3205337524414062,
+              1.320587158203125,
+              1.3204116821289062,
+              1.3206863403320312,
+              1.320770263671875
+            ],
+            [
+              1.8086624145507812,
+              2.045684814453125,
+              2.0566253662109375,
+              2.0592422485351562,
+              2.0544204711914062,
+              2.0315933227539062,
+              1.8682708740234377,
+              1.79388427734375,
+              1.8040390014648438
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "exit_code": 0,
+      "cases": 192,
+      "misses": []
+    },
+    {
+      "exit_code": 0,
+      "cases": 192,
+      "misses": []
+    },
+    {
+      "exit_code": 0,
+      "cases": 192,
+      "misses": []
+    }
+  ],
+  "resource_limits": {
+    "policy": "one active task job; verified physical CPU/RAM ceiling; record actual mixed placement",
+    "resource_fraction": 0.3,
+    "command": [
+      "python3",
+      "/tmp/staged_native_facade_repetition.py"
+    ],
+    "visible_cpu_count": 32,
+    "physical_memory_bytes": 32881119232,
+    "allowed_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cpu_equivalents": 9,
+    "memory_limit_bytes": 8589934592,
+    "verified": {
+      "cpu.max": [
+        900000,
+        100000
+      ],
+      "memory.max": 8589934592,
+      "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261205T082621050501Z.scope"
+    },
+    "exit_code": 0,
+    "usage": {
+      "cpu.stat": "usage_usec 8292491\nuser_usec 6477478\nsystem_usec 1815013\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 83\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+      "memory.peak": "103780352",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    }
+  }
+}

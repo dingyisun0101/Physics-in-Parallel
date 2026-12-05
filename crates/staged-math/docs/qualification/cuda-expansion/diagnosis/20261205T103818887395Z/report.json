@@ -1,0 +1,162 @@
+{
+  "scope": "Predeclared same-allocation native f64 loop experiment: 14 source offsets x8 destination prefixes x2 operations at65536 entries plus4x4x2 profiles each at4096 and1048576 entries; nine rotated samples of six variants; independent validation of the preselected alignment rule, plus vector/tail finite-status edge cases. Isolates vector/checker/output-borrow effects; not a complete-call qualification round.",
+  "variants": [
+    "original AVX2 Vec/float check",
+    "AVX2 Vec/max exponent check",
+    "AVX2 spare-capacity-slice/max exponent check",
+    "SSE4.1 spare-capacity-slice/max exponent check",
+    "SSE2 spare-capacity-slice/16-bit max exponent check",
+    "SSE2 if destination16mod32, otherwise original AVX2"
+  ],
+  "cases": 288,
+  "exit_code": 0,
+  "source_sha256": "5432805da4f95d89c378c0ff2704abaedc699c2d9c56b1e55669c7b40d4cc4ed",
+  "comparisons": {
+    "checked_addition": [
+      {
+        "variant": 0,
+        "median_ratio": 1.0,
+        "min_ratio": 1.0,
+        "max_ratio": 1.0
+      },
+      {
+        "variant": 1,
+        "median_ratio": 1.0339446928305336,
+        "min_ratio": 0.9741197376771736,
+        "max_ratio": 1.067819758641994
+      },
+      {
+        "variant": 2,
+        "median_ratio": 1.0342085082830639,
+        "min_ratio": 0.9727962767082716,
+        "max_ratio": 1.0704831231733072
+      },
+      {
+        "variant": 3,
+        "median_ratio": 1.1268256765583597,
+        "min_ratio": 0.7758916644318127,
+        "max_ratio": 1.3360571571106608
+      },
+      {
+        "variant": 4,
+        "median_ratio": 1.1272944736579318,
+        "min_ratio": 0.7590198565012254,
+        "max_ratio": 1.3157258736229207
+      },
+      {
+        "variant": 5,
+        "median_ratio": 1.0105721935077732,
+        "min_ratio": 0.7715914388032125,
+        "max_ratio": 1.0278021578398993
+      }
+    ],
+    "exact_scale_half": [
+      {
+        "variant": 0,
+        "median_ratio": 1.0,
+        "min_ratio": 1.0,
+        "max_ratio": 1.0
+      },
+      {
+        "variant": 1,
+        "median_ratio": 0.9995525057623653,
+        "min_ratio": 0.9650924197248382,
+        "max_ratio": 1.0064838405483283
+      },
+      {
+        "variant": 2,
+        "median_ratio": 0.9992794084259526,
+        "min_ratio": 0.9368696479948367,
+        "max_ratio": 1.02471624752903
+      },
+      {
+        "variant": 3,
+        "median_ratio": 1.1159439695342455,
+        "min_ratio": 0.7770994619688452,
+        "max_ratio": 1.3829594489408814
+      },
+      {
+        "variant": 4,
+        "median_ratio": 1.1137953675251109,
+        "min_ratio": 0.7766835276596316,
+        "max_ratio": 1.3816586939929114
+      },
+      {
+        "variant": 5,
+        "median_ratio": 1.0036946387562793,
+        "min_ratio": 0.7769518723752532,
+        "max_ratio": 1.026300546989033
+      }
+    ]
+  },
+  "all_passed": true,
+  "resource_limits": {
+    "policy": "one active task job; verified physical CPU/RAM ceiling; record actual mixed placement",
+    "resource_fraction": 0.3,
+    "command": [
+      "python3",
+      "/tmp/staged-f64-kernels/run.py"
+    ],
+    "visible_cpu_count": 32,
+    "physical_memory_bytes": 32881119232,
+    "allowed_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cpu_equivalents": 9,
+    "memory_limit_bytes": 8589934592,
+    "verified": {
+      "cpu.max": [
+        900000,
+        100000
+      ],
+      "memory.max": 8589934592,
+      "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261205T103818820274Z.scope"
+    },
+    "exit_code": 0,
+    "usage": {
+      "cpu.stat": "usage_usec 17906364\nuser_usec 17771459\nsystem_usec 134904\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 179\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+      "memory.peak": "67399680",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    }
+  },
+  "routed_by_length": {
+    "(4096, 'checked_addition')": {
+      "cases": 16,
+      "median_ratio": 0.999908709539715,
+      "max_ratio": 1.0035552123140836
+    },
+    "(4096, 'exact_scale_half')": {
+      "cases": 16,
+      "median_ratio": 0.9992206842695216,
+      "max_ratio": 1.006591078504453
+    },
+    "(65536, 'checked_addition')": {
+      "cases": 112,
+      "median_ratio": 1.0135025586093662,
+      "max_ratio": 1.0278021578398993
+    },
+    "(65536, 'exact_scale_half')": {
+      "cases": 112,
+      "median_ratio": 1.0036946387562793,
+      "max_ratio": 1.026300546989033
+    },
+    "(1048576, 'checked_addition')": {
+      "cases": 16,
+      "median_ratio": 1.0044319314011623,
+      "max_ratio": 1.008885705224248
+    },
+    "(1048576, 'exact_scale_half')": {
+      "cases": 16,
+      "median_ratio": 1.0094409064451595,
+      "max_ratio": 1.015809502148472
+    }
+  }
+}

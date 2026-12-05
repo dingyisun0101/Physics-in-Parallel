@@ -61,3 +61,6 @@ pub(in crate::preparation) mod measurement;
 compile_error!(
     "the CUDA backend requires a 64-bit little-endian host; CPU-only mathematical features remain available"
 );
+
+#[cfg(feature = "tensor")]
+pub(super) use execution::host_pointwise_is_cheaper;

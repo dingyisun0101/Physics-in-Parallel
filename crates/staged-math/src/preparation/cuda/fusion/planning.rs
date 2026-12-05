@@ -137,11 +137,7 @@ impl FusionPlan {
             }
             let gpu = execution::gpu(&metadata[end], stages.clone());
             let cpu = cpu(stages, cpu_kernels);
-            let input_metadata = dependencies
-                .iter()
-                .map(|&source| metadata[source].clone())
-                .collect::<Vec<_>>();
-            let kernel = super::super::execution::select(&metadata[end], &input_metadata, gpu, cpu);
+            let kernel = super::super::execution::select(&metadata[end], gpu, cpu);
             for &node in &nodes {
                 covered[node] = true;
             }

@@ -51,6 +51,27 @@ fn integer_and_boolean_operations_keep_native_widths() {
         &[true, false]
     );
     drop(state);
+    let left = input::native_values(vec![false, false, true, true])
+        .into_definition(Arc::from([axis(4)]))
+        .unwrap();
+    let right = input::native_values(vec![false, true, false, true])
+        .into_definition(Arc::from([axis(4)]))
+        .unwrap();
+    for (operation, expected) in [
+        (BinaryArithmetic::Conjunction, [false, false, false, true]),
+        (BinaryArithmetic::Disjunction, [false, true, true, true]),
+    ] {
+        let state = device(left.binary(&right, operation, false).unwrap(), &context).unwrap();
+        assert_eq!(
+            state
+                .observe()
+                .unwrap()
+                .values
+                .native_values::<bool>()
+                .unwrap(),
+            &expected
+        );
+    }
     assert_eq!(context.resident_bytes(), 0);
 }
 #[test]
@@ -119,6 +140,31 @@ fn complex_arithmetic_and_conjugation_keep_component_precision() {
             }
             drop(observed);
             drop(state);
+            for operation in [UnaryArithmetic::Negation, UnaryArithmetic::SquareRoot] {
+                let state = device(source.unary(operation).unwrap(), &context).unwrap();
+                let observed = state.observe().unwrap();
+                for (&actual, &value) in observed
+                    .values
+                    .native_values::<ComplexValue<$r>>()
+                    .unwrap()
+                    .iter()
+                    .zip(&values)
+                {
+                    let expected = if matches!(operation, UnaryArithmetic::Negation) {
+                        -value
+                    } else {
+                        value.sqrt()
+                    };
+                    let tolerance = 128 as $r * <$r>::EPSILON;
+                    assert!(
+                        (actual.re - expected.re).abs()
+                            <= tolerance * (1 as $r + expected.re.abs())
+                            && (actual.im - expected.im).abs()
+                                <= tolerance * (1 as $r + expected.im.abs()),
+                        "{operation:?}: {actual:?} vs {expected:?}"
+                    );
+                }
+            }
         }};
     }
     check!(f32);

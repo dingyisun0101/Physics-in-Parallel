@@ -235,6 +235,43 @@ impl Layout {
             length: stride,
         }
     }
+    /// A pointwise result may share immutable addressing only when it describes
+    /// a fresh dense owner completely. Noncanonical prefixes, permutations and
+    /// selections require a new result layout.
+    pub(super) fn is_canonical_dense(&self, axes: &[Axis]) -> bool {
+        #[cfg(feature = "tensor")]
+        if self.owner_lengths != self.lengths {
+            return false;
+        }
+        self.base == 0
+            && self.lengths.len() == axes.len()
+            && self
+                .lengths
+                .iter()
+                .zip(axes)
+                .all(|(length, axis)| *length == axis.len())
+            && self.arguments.len() == self.lengths.len()
+            && self
+                .arguments
+                .iter()
+                .enumerate()
+                .all(|(index, argument)| index == *argument)
+            && self.regions.len() == self.lengths.len()
+            && self
+                .regions
+                .iter()
+                .zip(&self.lengths)
+                .all(|(region, length)| {
+                    region.first == 0
+                        && region.step == 1
+                        && !region.reversed
+                        && region.length == *length
+                })
+            && self.reversed.len() == self.lengths.len()
+            && self.strides.len() == self.lengths.len()
+            && self.reversed.iter().all(|reversed| !reversed)
+            && self.contiguous_range() == Some(0..self.length)
+    }
     /// Proves a complete owner borrow, excluding contiguous prefixes and selected aliases.
     #[cfg(feature = "sparse")]
     pub(super) fn is_complete_owner(&self) -> bool {

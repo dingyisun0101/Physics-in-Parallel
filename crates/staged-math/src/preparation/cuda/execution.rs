@@ -5,6 +5,12 @@ use staged_compute::{
     CudaLibrary, ExecutionProfile, ExecutionTarget, ImplementationEstimate, ScalarFormat,
 };
 use std::time::Duration;
+/// Conservative first-use setup of a newly prepared numerical provider, in seconds.
+const COLD_PROVIDER_SETUP_SECONDS: f64 = 0.050;
+/// Existing checked device dispatch floor, before transfer or numerical work.
+const CHECKED_DISPATCH_SECONDS: f64 = 0.000075;
+/// The default native pointwise provider rate, in scalar operations per second.
+const POINTWISE_CPU_OPERATIONS_PER_SECOND: f64 = 5e9;
 /// A lowered numerical provider carries its runtime prerequisites and workload.
 /// The execution layer owns placement; the primitive owns mathematical work.
 pub(crate) struct PreparedCudaPrimitive {
@@ -27,7 +33,7 @@ impl From<PreparedPrimitive> for PreparedCudaPrimitive {
             workspace_bytes: 0,
             warmed: std::sync::atomic::AtomicBool::new(false),
             serial_terms: 0,
-            cpu_operations_per_second: 5e9,
+            cpu_operations_per_second: POINTWISE_CPU_OPERATIONS_PER_SECOND,
         }
     }
 }
@@ -99,7 +105,6 @@ impl PreparedCudaPrimitive {
 /// residency and crossings. A GPU-bound parent region retains its selected target.
 pub(crate) fn select(
     output: &ObjectMetadata,
-    inputs: &[ObjectMetadata],
     gpu: PreparedCudaPrimitive,
     cpu: PreparedPrimitive,
 ) -> PreparedPrimitive {
@@ -108,18 +113,8 @@ pub(crate) fn select(
         .axes
         .iter()
         .fold(width, |n, a| n.saturating_mul(a.len()));
-    let source_bytes = inputs
-        .iter()
-        .map(|m| {
-            m.axes
-                .iter()
-                .fold(native_format(m.representation).0, |n, a| {
-                    n.saturating_mul(a.len())
-                })
-        })
-        .fold(0usize, usize::saturating_add);
     Box::new(move |context, values: &[&ResidentValue]| {
-        if context.gpu_capabilities().is_none() {
+        if context.gpu_payload_limit().is_none() {
             return cpu(context, values);
         }
         let mut crossings = 0usize;
@@ -139,9 +134,28 @@ pub(crate) fn select(
             crossings = crossings.saturating_add(upload);
             cpu_crossings = cpu_crossings.saturating_add(download);
         }
-        if bytes.saturating_add(source_bytes) < 16_384
-            && cpu_crossings == 0
+        let source_bytes = actual_source_bytes;
+        let cold = if gpu.warmed.load(std::sync::atomic::Ordering::Acquire) {
+            0.0
+        } else {
+            COLD_PROVIDER_SETUP_SECONDS
+        };
+        let traffic = bytes.saturating_add(source_bytes) as f64;
+        let cpu_seconds = estimated_cpu_seconds(
+            width,
+            bytes,
+            source_bytes,
+            gpu.operations_per_output,
+            gpu.cpu_operations_per_second,
+            cpu_crossings,
+        );
+        let dispatch_floor = cold + CHECKED_DISPATCH_SECONDS;
+        // This is the same cost model's dominance proof, before allocating its
+        // full placement report. Host-current operands need no restoration; a
+        // GPU-bound parent or a device payload still follows the complete path.
+        if cpu_crossings == 0
             && context.target() == ExecutionTarget::Cpu
+            && cpu_seconds <= dispatch_floor
             && values
                 .iter()
                 .all(|value| value.storage.payload.device_read().is_none())
@@ -155,25 +169,11 @@ pub(crate) fn select(
         {
             return cpu(context, values);
         }
-        let source_bytes = actual_source_bytes;
-        let cold = if gpu.warmed.load(std::sync::atomic::Ordering::Acquire) {
-            0.0
-        } else {
-            0.050
-        };
-        let traffic = bytes.saturating_add(source_bytes) as f64;
-        // The bounded hot-array measurements exceed 50 GB/s for native fields;
-        // use a lower streaming rate once the footprint leaves that small regime.
-        let cpu_bandwidth = if traffic <= 8.0 * 1024.0 * 1024.0 {
-            50e9
-        } else {
-            20e9
-        };
         let profile=ExecutionProfile::Portable(ImplementationEstimate{
-            cpu:Duration::from_secs_f64((traffic/cpu_bandwidth).max(bytes as f64 / width as f64 * gpu.operations_per_output as f64 / gpu.cpu_operations_per_second)+cpu_crossings as f64/8e9),
+            cpu:Duration::from_secs_f64(cpu_seconds),
             // Include one complete observation conservatively when future consumers
             // are unknown. Retained device inputs still avoid repeated uploads.
-            gpu:Duration::from_secs_f64(cold+0.000075+(traffic/100e9).max(gpu.serial_terms as f64/2e8)+crossings as f64/8e9+bytes as f64/8e9),
+            gpu:Duration::from_secs_f64(dispatch_floor+(traffic/100e9).max(gpu.serial_terms as f64/2e8)+crossings as f64/8e9+bytes as f64/8e9),
             gpu_memory_bytes:bytes.saturating_mul(3).saturating_add(source_bytes.saturating_mul(2).max(crossings)).saturating_add(gpu.workspace_bytes).saturating_add(4096),
             formats:vec![format,ScalarFormat::Uint32],
             provenance:"conservative primitive model: 50 ms first-provider setup, 75 us checked dispatch, 50 GB/s small-footprint or 20 GB/s streaming CPU traffic, 100 GB/s GPU traffic, 8 GB/s physical-owner crossings and one full result observation; completed provider reuse removes setup; ordered lanes limited to 200 million terms/s".into(),
@@ -192,6 +192,97 @@ pub(crate) fn select(
             context.on_cpu(|context| cpu(context, values))
         }
     })
+}
+
+/// A fresh ready pointwise provider has the default work/rate and starts cold.
+/// Prove the same CPU choice before constructing its device closure. No direct
+/// device value or stale host mirror is eligible for this preparation shortcut.
+#[cfg(feature = "tensor")]
+pub(in crate::preparation) fn host_pointwise_is_cheaper(
+    context: &staged_compute::KernelContext<'_>,
+    output: &ObjectMetadata,
+    values: &[&ResidentValue],
+) -> staged_compute::Result<bool> {
+    if context.target() != ExecutionTarget::Cpu
+        || !matches!(output.representation, "f32" | "f64")
+        || values.iter().any(|value| {
+            value.metadata.representation != output.representation
+                || value.storage.payload.device_read().is_some()
+        })
+    {
+        return Ok(false);
+    }
+    let width = native_format(output.representation).0;
+    let bytes = output
+        .axes
+        .iter()
+        .fold(width, |n, axis| n.saturating_mul(axis.len()));
+    let mut source_bytes = 0usize;
+    for value in values {
+        let logical = value
+            .metadata
+            .axes
+            .iter()
+            .fold(width, |n, axis| n.saturating_mul(axis.len()));
+        if !match output.representation {
+            "f32" => host_mirror_current::<f32>(context, value)?,
+            "f64" => host_mirror_current::<f64>(context, value)?,
+            _ => unreachable!("pointwise host proof admitted only native real fields"),
+        } {
+            return Ok(false);
+        }
+        source_bytes = source_bytes.saturating_add(logical);
+    }
+    Ok(estimated_cpu_seconds(
+        width,
+        bytes,
+        source_bytes,
+        1,
+        POINTWISE_CPU_OPERATIONS_PER_SECOND,
+        0,
+    ) <= COLD_PROVIDER_SETUP_SECONDS + CHECKED_DISPATCH_SECONDS)
+}
+
+/// Native real owners expose mirror authority without locking a device cache or
+/// reading numerical entries. The actual CPU borrow rechecks coherence later.
+#[cfg(feature = "tensor")]
+fn host_mirror_current<R: 'static>(
+    context: &staged_compute::KernelContext<'_>,
+    value: &ResidentValue,
+) -> staged_compute::Result<bool> {
+    let Some((owner, _)) = value.storage.payload.native_read() else {
+        return Ok(false);
+    };
+    let Some(owner) = owner.downcast_ref::<std::sync::Arc<
+        staged_compute::HostAllocation<crate::preparation::native_data::NativeData<R>>,
+    >>() else {
+        return Ok(false);
+    };
+    Ok(context.host(owner)?.host_is_current())
+}
+
+/// Shared CPU estimate in seconds for placement and immediate preparation. Rates
+/// describe backend costs only and never affect numerical values or precision.
+#[inline]
+fn estimated_cpu_seconds(
+    width: usize,
+    bytes: usize,
+    source_bytes: usize,
+    operations_per_output: usize,
+    operations_per_second: f64,
+    restoration_bytes: usize,
+) -> f64 {
+    let traffic = bytes.saturating_add(source_bytes) as f64;
+    // Qualified hot native fields exceed 50 GB/s; use the streaming rate once
+    // their footprint leaves the bounded small-array regime.
+    let bandwidth = if traffic <= 8.0 * 1024.0 * 1024.0 {
+        50e9
+    } else {
+        20e9
+    };
+    (traffic / bandwidth)
+        .max(bytes as f64 / width as f64 * operations_per_output as f64 / operations_per_second)
+        + restoration_bytes as f64 / 8e9
 }
 
 /// Storage widths are part of the closed mathematical registry; opaque 128-bit

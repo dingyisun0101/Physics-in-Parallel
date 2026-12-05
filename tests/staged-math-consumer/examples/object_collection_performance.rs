@@ -143,6 +143,23 @@ fn measure<R: Element>(length: usize, steps: usize) {
     drop((independent, reference, expected));
     assert_eq!(context.resident_bytes(), 0);
     let repetitions = 65_536_usize.div_ceil(length * steps).max(1);
+    // Give every complete-call variant the same steady-state warm-up before
+    // short timing windows. Otherwise a shared timing transition can straddle
+    // different variants' median samples in the rotated nine-trial sequence.
+    let warmup_started = Instant::now();
+    while warmup_started.elapsed() < std::time::Duration::from_millis(20) {
+        drop(black_box(pip_initialize(
+            black_box(&source),
+            black_box(steps),
+        )));
+        drop(black_box((
+            black_box(&independent_values).initialize().unwrap(),
+            black_box(&independent_count).initialize().unwrap(),
+            black_box(&independent_active).initialize().unwrap(),
+        )));
+        drop(black_box(black_box(&prepared).initialize().unwrap()));
+    }
+    let warmup_ns = warmup_started.elapsed().as_nanos();
     let mut samples = [Vec::new(), Vec::new(), Vec::new()];
     for trial in 0..9 {
         for offset in 0..3 {
@@ -182,7 +199,7 @@ fn measure<R: Element>(length: usize, steps: usize) {
         .all(|value| *value <= warm_ns[0] * 1.20 + 2000.0);
     let collection_budget = warm_ns[2] <= warm_ns[1] * 1.10 + 100.0;
     println!(
-        "{{\"representation\":\"{}\",\"length\":{length},\"steps\":{steps},\"construction_ns\":{construction_ns},\"independent_preparation_ns\":{independent_preparation_ns},\"collection_preparation_ns\":{collection_preparation_ns},\"first_collection_ns\":{first_collection_ns},\"first_independent_ns\":{first_independent_ns},\"observation_ns\":{observation_ns},\"warm_ns\":{warm_ns:?},\"pip_budget_pass\":{pip_budget},\"collection_budget_pass\":{collection_budget},\"resident_payload_bytes\":{},\"samples\":{samples:?}}}",
+        "{{\"representation\":\"{}\",\"length\":{length},\"steps\":{steps},\"construction_ns\":{construction_ns},\"independent_preparation_ns\":{independent_preparation_ns},\"collection_preparation_ns\":{collection_preparation_ns},\"first_collection_ns\":{first_collection_ns},\"first_independent_ns\":{first_independent_ns},\"observation_ns\":{observation_ns},\"warm_ns\":{warm_ns:?},\"warmup_ns\":{warmup_ns},\"pip_budget_pass\":{pip_budget},\"collection_budget_pass\":{collection_budget},\"resident_payload_bytes\":{},\"samples\":{samples:?}}}",
         std::any::type_name::<R>(),
         length * std::mem::size_of::<R>() + 2
     );

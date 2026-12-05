@@ -54,10 +54,11 @@ pub(in crate::algorithm::linear_algebra::backend) fn prepare(
 pub(in crate::algorithm::linear_algebra::backend) fn one_shot(
     output: &ObjectMetadata,
     inputs: &[ObjectMetadata],
-    metadata: FactorMetadata,
+    method: Method,
+    maximum_iterations: usize,
     least_squares: bool,
 ) -> Result<Option<PreparedCudaPrimitive>> {
-    if metadata.method != Method::Cholesky
+    if method != Method::Cholesky
         || least_squares
         || inputs.iter().any(|i| i.storage != Storage::Dense)
         || output.storage != Storage::Dense
@@ -65,6 +66,13 @@ pub(in crate::algorithm::linear_algebra::backend) fn one_shot(
     {
         return Ok(None);
     }
+    // Unsupported storage/algorithms retain CPU execution without constructing
+    // owned CUDA factor metadata on every immediate solve.
+    let metadata = FactorMetadata {
+        source: inputs[0].clone(),
+        method,
+        maximum_iterations,
+    };
     let expected = output.clone();
     let n = inputs[0].axes[0].len();
     macro_rules! select {($($r:ty),*)=>{$(if output.representation==std::any::type_name::<$r>() {

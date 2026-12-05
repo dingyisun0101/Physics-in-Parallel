@@ -36,6 +36,7 @@ impl<R> NativeData<R> {
     /// Brings the host mirror current only when a preceding GPU write requires it.
     /// The read check is once per owner borrow, outside every numerical loop.
     #[cfg(feature = "cuda")]
+    #[inline]
     pub(super) fn synchronize(
         &self,
         context: &staged_compute::KernelContext<'_>,
@@ -46,6 +47,19 @@ impl<R> NativeData<R> {
         if !self.host_stale.load(std::sync::atomic::Ordering::Acquire) {
             return Ok(());
         }
+        self.restore_host(context)
+    }
+    /// The uncommon device-to-host transition does not enlarge CPU borrow paths.
+    #[cfg(feature = "cuda")]
+    #[cold]
+    #[inline(never)]
+    fn restore_host(
+        &self,
+        context: &staged_compute::KernelContext<'_>,
+    ) -> staged_compute::Result<()>
+    where
+        R: 'static,
+    {
         let mut values = self.values.write().map_err(|_| {
             staged_compute::Error::new(
                 staged_compute::Phase::Execution,
@@ -85,10 +99,9 @@ impl<R> NativeData<R> {
     #[cfg(feature = "cpu")]
     pub(super) fn invalidate(&self) {
         #[cfg(feature = "cuda")]
-        self.host_stale
-            .store(false, std::sync::atomic::Ordering::Release);
-        #[cfg(feature = "cuda")]
         if let Some(cache) = self.device.get() {
+            self.host_stale
+                .store(false, std::sync::atomic::Ordering::Release);
             *cache
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner) = None;
@@ -105,6 +118,8 @@ pub(super) struct NumericalFacts {
     populated: AtomicU8,
     /// Unchecked, qualified, or requiring a scaled norm. Read under a data guard.
     normal_squares: AtomicU8,
+    /// Every square is finite, proved from the complete initialization range.
+    finite_squares: AtomicU8,
     #[cfg(feature = "algorithms")]
     norm_ready: AtomicU8,
     #[cfg(feature = "algorithms")]
@@ -136,6 +151,7 @@ impl NumericalFacts {
         Self {
             populated: AtomicU8::new(UNCHECKED),
             normal_squares: AtomicU8::new(UNCHECKED),
+            finite_squares: AtomicU8::new(UNCHECKED),
             #[cfg(feature = "algorithms")]
             norm_ready: AtomicU8::new(UNCHECKED),
             #[cfg(feature = "algorithms")]
@@ -159,6 +175,7 @@ impl NumericalFacts {
         }
         self.populated.store(UNCHECKED, Ordering::Release);
         self.normal_squares.store(UNCHECKED, Ordering::Release);
+        self.finite_squares.store(UNCHECKED, Ordering::Release);
         #[cfg(feature = "algorithms")]
         {
             self.norm_ready.store(UNCHECKED, Ordering::Release);
@@ -172,6 +189,15 @@ impl NumericalFacts {
     pub(super) fn seed_square_range(&self) {
         self.populated.store(QUALIFIED, Ordering::Release);
         self.normal_squares.store(QUALIFIED, Ordering::Release);
+    }
+    /// Seed only before publication from a complete immutable native input range.
+    pub(super) fn seed_finite_square_range(&self) {
+        self.populated.store(QUALIFIED, Ordering::Release);
+        self.finite_squares.store(QUALIFIED, Ordering::Release);
+    }
+    /// The caller retains a read guard; this universal fact also covers subsets.
+    pub(super) fn squares_are_known_finite(&self) -> bool {
+        self.finite_squares.load(Ordering::Acquire) == QUALIFIED
     }
     /// The caller holds an owner read guard over the complete native payload.
     /// Concurrent readers may compute the same fact; writers cannot intervene.

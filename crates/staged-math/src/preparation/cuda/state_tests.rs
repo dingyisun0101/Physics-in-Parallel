@@ -53,6 +53,28 @@ fn native_owner_device_writes_preserve_unselected_values_and_cpu_edits() {
                 before,
                 "device assignment must not read back numerical state"
             );
+            // The ready pointwise path sees a host owner whose current values
+            // live on CUDA. Deferred alternative construction must still restore
+            // its authoritative GPU edits before any selected native execution.
+            {
+                let metadata = destination.metadata();
+                let negated = crate::preparation::ready::unary(
+                    &destination,
+                    &metadata,
+                    metadata.clone(),
+                    crate::preparation::operations::UnaryPrimitive(UnaryArithmetic::Negation),
+                )
+                .unwrap();
+                assert_eq!(
+                    negated
+                        .observe()
+                        .unwrap()
+                        .values
+                        .native_values::<$r>()
+                        .unwrap(),
+                    &[-10., -7., -30., -8.]
+                );
+            }
             assert_eq!(
                 destination
                     .observe()
@@ -87,6 +109,48 @@ fn native_owner_device_writes_preserve_unselected_values_and_cpu_edits() {
                     .unwrap(),
                 &[1., 7., 30., 8.]
             );
+            // A complete-input square proof must not survive a device write.
+            let mut bounded = input::native_values(vec![2 as $r; 4])
+                .into_definition(Arc::clone(&axes))
+                .unwrap()
+                .prepare(&context)
+                .unwrap()
+                .compute
+                .initialize()
+                .unwrap();
+            let large = input::native_values(vec![<$r>::MAX; 4])
+                .into_definition(Arc::clone(&axes))
+                .unwrap();
+            let large =
+                device(large.unary(UnaryArithmetic::Conjugation).unwrap(), &context).unwrap();
+            bounded
+                .edit_using(&large, |scope, target, source| {
+                    source
+                        .storage
+                        .copy_into(scope, &target.storage, &source.metadata)
+                })
+                .unwrap();
+            let metadata = bounded.metadata();
+            let error = crate::preparation::ready::unary(
+                &bounded,
+                &metadata,
+                metadata.clone(),
+                crate::preparation::operations::UnaryPrimitive(UnaryArithmetic::SquaredMagnitude),
+            )
+            .err()
+            .expect("a GPU write must invalidate the native square proof");
+            assert_eq!(error.kind(), crate::ErrorKind::Overflow);
+            assert_eq!(
+                bounded
+                    .observe()
+                    .unwrap()
+                    .values
+                    .native_values::<$r>()
+                    .unwrap(),
+                &[<$r>::MAX; 4]
+            );
+            drop(large);
+            drop(bounded);
             drop(result);
             drop(destination);
         }};

@@ -1,0 +1,5 @@
+{
+  "scope": "Diagnosis only, not a final correctness or performance gate. Same compiled numerical runtime as optimization/mixed/20261205T070545045200Z. The reduced fixture reports zero GPU launches/transfers and CPU-only residency. CPU full corpus passed all507cases; reduced mixed48passed; traced full mixed retained one f64 squared-magnitude miss. No repeated large-mapping pattern was observed. An allocation/cache-history explanation remains a hypothesis, not a measured hardware cause.",
+  "runtime_reference": "../../optimization/mixed/20261205T070545045200Z/report.json",
+  "source_sha256": "5b7dedffb512c4a683e5b7e6d90c5e4637be5a2bdb7f5c01802849b3635d49b0"
+}

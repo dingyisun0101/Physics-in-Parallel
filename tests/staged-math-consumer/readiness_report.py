@@ -42,6 +42,7 @@ def runtime_files():
     paths = [ROOT / 'Cargo.toml', ROOT / 'Cargo.lock']
     for folder in ['crates/staged-math', 'crates/staged-compute', 'vendor/cubecl-cpu']:
         paths.extend(path for path in (ROOT / folder).rglob('*') if path.is_file()
+                     and 'qualification' not in path.parts
                      and ('src' in path.relative_to(ROOT / folder).parts
                           or path.name in ['Cargo.toml', 'Cargo.lock', 'build.rs'])
                      and path.suffix in ['.rs', '.toml', '.lock'])
@@ -70,6 +71,24 @@ def verify_partition(report):
     assert device['partitioned_probe']['multiprocessors'] <= 0.30 * device['unpartitioned_probe']['multiprocessors']
 
 
+def verify_core_control(path, report):
+    """Verify the fixed final measurement setup without filtering any timing samples."""
+    assert report['physical_control_cpu'] == 4 and report['observer_cpu'] == 8
+    assert report['observer_interval_seconds'] == 0.1
+    assert digest(path.parent / 'measurement-controller.py') == report['measurement_controller_sha256']
+    assert {4, 8}.issubset(report['resource_limits']['allowed_cpus'])
+    observations = json.loads(gzip.decompress((path.parent / 'core-observations.json.gz').read_bytes()))
+    assert len(observations) > 100
+    times = [sample['monotonic'] for sample in observations]
+    assert all(right > left for left, right in zip(times, times[1:]))
+    assert times[-1] - times[0] >= 0.95 * sum(command['seconds'] for command in report['commands'])
+    for sample in observations:
+        assert set(sample['frequencies_khz']) == {'0', '4'}
+        assert all(int(frequency) > 0 for frequency in sample['frequencies_khz'].values())
+        assert len(sample['cpu_stat']) == 2
+        assert [line.split()[0] for line in sample['cpu_stat']] == ['cpu0', 'cpu4']
+
+
 def verify_archive(path, report, hashes, archive_name='sources.tar.gz'):
     """Match qualified runtime against both the report and its archived source bytes."""
     with tarfile.open(path.parent / archive_name, 'r:gz') as archive:
@@ -79,9 +98,9 @@ def verify_archive(path, report, hashes, archive_name='sources.tar.gz'):
             assert hashlib.sha256(archive.extractfile(name).read()).hexdigest() == sha, (path, name)
 
 
-def verify_performance(path, report, mode):
+def verify_performance(path, report, mode, round=3):
     """Recompute medians, fixed budgets and complete family identities from raw samples."""
-    assert report['round'] == 3 and report['mode'] == mode
+    assert report['round']==round and report['mode']==mode
     assert report['all_families_completed'] and not report['partial_family_selection']
     assert not report['budget_misses']
     assert report['complete_call_budget'] == {'relative': 1.25, 'absolute_ns': 1000}
@@ -102,10 +121,20 @@ def verify_performance(path, report, mode):
             assert measurement['budget'] == budget
             assert staged <= reference * budget['relative'] + budget['absolute_ns']
         elif measurement:
+            if case['family'] == 'object_collection_performance':
+                assert measurement['warmup_ns'] >= 20_000_000
             assert all(len(values) == 9 and all(math.isfinite(x) and x > 0 for x in values) for values in measurement['samples'])
             medians = [statistics.median(values) for values in measurement['samples']]
             if 'warm_ns' in measurement:
                 assert medians == measurement['warm_ns']
+                assert all(value <= 1.2 * medians[0] + 2000 for value in medians[1:])
+                assert medians[2] <= 1.1 * medians[1] + 100
+            if case['family'] == 'native_performance':
+                assert measurement['warmup_ns'] >= 20_000_000
+                assert measurement['calibration_min_ns'] >= 5_000_000
+                assert measurement['repetitions'] > 0
+                assert medians == [measurement[k] for k in ['pip_unchecked_ns_per_element', 'checked_kernel_ns_per_element', 'staged_ns_per_element']]
+                assert medians[2] <= 1.1 * medians[1] + 0.5
             assert all(value for key, value in measurement.items() if key.endswith('_pass') and isinstance(value, bool))
         else:
             assert all(value['passed'] for value in case['comparisons'].values())
@@ -168,10 +197,12 @@ def verify_consumers(downstream_path, report):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--reports', type=Path, required=True, help='JSON map of seven completed final gate paths, relative to repository root')
+    parser.add_argument('--reports', type=Path, required=True, help='JSON map of thirteen completed final gate paths, relative to repository root')
     args = parser.parse_args()
     paths = {name: ROOT / path for name, path in json.loads(args.reports.read_text()).items()}
-    assert set(paths) == {'performance_cpu', 'performance_mixed', 'cpu_correctness', 'public_docs', 'gpu', 'downstream', 'workflow'}
+    canonical={'performance_cpu', 'performance_mixed', 'cpu_correctness', 'public_docs', 'gpu', 'downstream', 'workflow'}
+    rounds={f'performance_{mode}_round_{round}' for mode in ['cpu','mixed'] for round in [1,2,3]}
+    assert set(paths)==canonical|rounds
     reports = {name: json.loads(path.read_text()) for name, path in paths.items()}
     hashes = {str(path.relative_to(ROOT)): digest(path) for path in runtime_files()}
     included = {}
@@ -193,8 +224,27 @@ def main():
             if name in ['performance_cpu', 'performance_mixed', 'gpu']:
                 assert len(captured_includes) == len(included)
         if name.startswith('performance_'):
-            verify_performance(paths[name], report, name.removeprefix('performance_'))
+            verify_core_control(paths[name], report)
+            mode=name.split('_')[1]
+            verify_performance(paths[name],report,mode,int(name.rsplit('_',1)[1]) if '_round_' in name else 3)
     verify_partition(reports['gpu'])
+    samples=reports['gpu']['measurements'];assert len(samples)==180
+    profile_keys=set()
+    observed=set()
+    for sample in samples:
+        profile=(sample['operation'],sample['representation'],sample['entries'])
+        profile_keys.add(profile);identity=(*profile,sample['round'],sample['includes_observation']);assert identity not in observed;observed.add(identity)
+        assert sample['forced_provider'] and sample['gpu_launches']>0
+        assert sample['round'] in [1,2,3]
+        for key in ['cpu_samples_ns','gpu_samples_ns']:
+            assert len(sample[key])==9 and all(math.isfinite(value) and value>0 for value in sample[key])
+    assert len(profile_keys)==30 and len(observed)==len(profile_keys)*3*2
+    for mode in ['cpu','mixed']:
+        for round in [1,2,3]:
+            assert reports[f'performance_{mode}_round_{round}']['all_passed']
+    # A provider comparison does not claim that automatic placement chose GPU,
+    # and upload/observation costs remain explicit in the raw measurements.
+
     commands = {command['name']: command for command in reports['gpu']['commands']}
     assert all(commands[name]['passed'] > 0 and commands[name]['failed'] == commands[name]['ignored'] == 0 for name in ['compute-device', 'compute-consumer', 'math-device', 'math-public-mixed'])
     assert reports['cpu_correctness']['consumer_suite_selection']['all_available']
@@ -212,11 +262,11 @@ def main():
     assert digest(ROOT / 'tests/migration/baselines/manifest.json') == BASELINE
     api = json.loads((ROOT / 'tests/staged-math-consumer/public_api_catalog.json').read_text())
     counts = {'cpu_tests': sum(command.get('passed', 0) for command in reports['cpu_correctness']['commands']), 'gpu_suite_tests': sum(command.get('passed', 0) for command in reports['gpu']['commands']), 'downstream_exact': 36, 'performance_cpu': len(reports['performance_cpu']['cases']), 'performance_mixed': len(reports['performance_mixed']['cases']), 'exports': len(api['items']), 'own_signatures': sum(len(signatures) for item in api['items'].values() for signatures in item['methods'].values()), 'ergonomics_round_three': ergonomic[-1]['passed']}
-    assert counts == {'cpu_tests': 422, 'gpu_suite_tests': 46, 'downstream_exact': 36, 'performance_cpu': 1122, 'performance_mixed': 1130, 'exports': 220, 'own_signatures': 4609, 'ergonomics_round_three': 173}, counts
+    assert counts == {'cpu_tests': 426, 'gpu_suite_tests': 73, 'downstream_exact': 36, 'performance_cpu': 1122, 'performance_mixed': 1130, 'exports': 223, 'own_signatures': 4620, 'ergonomics_round_three': 173}, counts
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
     directory = EVIDENCE / 'readiness' / stamp
     directory.mkdir(parents=True)
-    report = {'format': 'staged.final-campaign.v1', 'all_passed': True, 'runtime_sha256': hashes, 'included_document_sha256': included, 'counts': counts, 'gates': {name: {'report': str(path.relative_to(ROOT)), 'sha256': digest(path)} for name, path in paths.items()}, 'ergonomics': [{'report': str(path.relative_to(ROOT)), 'sha256': digest(path)} for path in ergonomic_paths], 'baseline_manifest_sha256': BASELINE, 'frozen_verification': verification.stdout, 'scope': 'Approved refactor, three downstream ergonomics rounds, three CPU and three mixed performance rounds, complete final CPU and real-device integration gates', 'limits': 'Finite declared corpus, not universal parity. CUDA real initialization/addition/ordered sum only; other math uses CPU placement. Native sparse factorization, physics migration, publication and main merge excluded.'}
+    report = {'format': 'staged.final-campaign.v1', 'all_passed': True, 'runtime_sha256': hashes, 'included_document_sha256': included, 'counts': counts, 'gates': {name: {'report': str(path.relative_to(ROOT)), 'sha256': digest(path)} for name, path in paths.items()}, 'ergonomics': [{'report': str(path.relative_to(ROOT)), 'sha256': digest(path)} for path in ergonomic_paths], 'baseline_manifest_sha256': BASELINE, 'frozen_verification': verification.stdout, 'scope': 'CUDA expansion: full CPU and actual-device correctness/integration, 36 frozen comparisons, three complete CPU and mixed performance rounds, plus three forced-provider rounds for 30 representation/operation profiles', 'provider_measurement_records':180,'provider_profiles':30,'performance_measurement_core':4,'read_only_observer_core':8,'limits': 'Finite declared corpus, not universal parity. CUDA supports the algorithm/storage/representation combinations listed in GPU.md. Unsupported combinations retain the native CPU implementation. Forced provider timings do not claim automatic placement or universal GPU speedup. Native sparse factorization, physics migration, publication and main merge excluded.'}
     (directory / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
     shutil.copyfile(__file__, directory / 'runner.py')
     shutil.copyfile(args.reports, directory / 'reports.json')

@@ -13,6 +13,8 @@ pub(crate) use snapshot::RunSnapshot;
 mod arithmetic;
 #[cfg(feature = "cpu")]
 mod cpu_bulk;
+#[cfg(all(feature = "cpu", target_arch = "x86_64"))]
+mod cpu_bulk_sse2;
 #[cfg(feature = "transforms")]
 pub(crate) use arithmetic::Arithmetic as KernelArithmetic;
 #[cfg(feature = "tensor")]
@@ -116,6 +118,8 @@ mod graph;
 mod inference_tests;
 mod instruction;
 mod layout;
+#[cfg(all(test, feature = "cpu", feature = "tensor"))]
+mod layout_tests;
 mod placement;
 mod plan;
 mod ready;

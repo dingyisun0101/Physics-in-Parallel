@@ -61,6 +61,8 @@ pub(crate) struct Inner {
     pub(crate) gpu: Option<Arc<crate::backend::Cuda>>,
     /// Granted capacity and optional buffer-byte limit.
     pub(crate) resources: CpuResources,
+    /// Immutable CPU-controller diagnostics, allocated only when explicitly queried.
+    cpu_placement: std::sync::OnceLock<crate::PlacementReport>,
     /// Shared accounting retained independently by every allocated buffer.
     pub(crate) memory: Arc<Memory>,
     /// External admission guard retained until every context owner drops.
@@ -106,6 +108,7 @@ impl ExecutionContext {
                     #[cfg(feature = "cuda")]
                     gpu: None,
                     resources,
+                    cpu_placement: std::sync::OnceLock::new(),
                     memory,
                     _lease: lease,
                     cpu,
@@ -125,6 +128,14 @@ impl ExecutionContext {
     /// Returns the actual accepted CPU allocation, not a worker-thread count.
     pub fn resources(&self) -> &CpuResources {
         &self.inner.resources
+    }
+
+    /// CPU controller choice depends only on this immutable environment. Derived
+    /// values borrow this report instead of allocating the same diagnostic string.
+    pub(super) fn cpu_placement_report(&self) -> &crate::PlacementReport {
+        self.inner
+            .cpu_placement
+            .get_or_init(|| self.placement_for(crate::ExecutionProfile::Cpu))
     }
 
     /// Returns charged payload bytes of live buffers and typed CPU allocations.

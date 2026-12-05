@@ -41,6 +41,10 @@ fn differently_labelled_frames_transform_and_recover_coordinates_in_each_real_pr
         let prepared=basis.prepare(&context).unwrap();let ready=prepared.initialize().unwrap();assert_eq!(ready.diagnostics().unwrap().numerical_rank,Some(2));
         let coefficients=coefficients.initialize(&context).unwrap();let vector=(&ready).write_result_to(NewObject).linear_combination(&coefficients).unwrap();
         let recovered=(&ready).write_result_to(NewObject).coordinates_in_basis(&vector).unwrap();for (&actual,expected) in recovered.observe().unwrap().native_values::<$native>().unwrap().iter().zip([2 as $native,4 as $native]) {assert!((actual-expected).abs()<64 as $native*<$native>::EPSILON);}
+        let mut independent=(&ready).write_result_to(NewObject).linear_combination(&coefficients).unwrap();
+        assert_eq!(independent.component_axis(),target.coordinate_axis());
+        independent.write_native_values(&[0 as $native;2]).unwrap();
+        assert_eq!(coefficients.observe().unwrap().native_values::<$native>().unwrap(),[2 as $native,4 as $native]);
         let mut destination=source.vector(input::native_values(vec![0 as $native;2])).unwrap().initialize(&context).unwrap();
         (&ready).write_result_to(&mut destination).coordinates_in_basis(&vector).unwrap();assert_eq!(destination.observe().unwrap().native_values::<$native>().unwrap(),recovered.observe().unwrap().native_values::<$native>().unwrap());
         assert_eq!(ready.try_clone_as::<f64>().unwrap().generating_map().source_space(),&source);

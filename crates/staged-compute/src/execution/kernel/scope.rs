@@ -38,6 +38,11 @@ impl<'a> KernelContext<'a> {
     /// Live values keep their buffers; weak write tracking still invalidates live
     /// writable aliases if a later operation in this scope fails.
     pub fn complete_pending(&self) -> Result<()> {
+        // Native host work has nothing to synchronize or release. Keep this
+        // frequent graph-boundary check outside the larger completion routine.
+        if self.launched.get() == 0 && self.pending.borrow().is_empty() {
+            return Ok(());
+        }
         self.finish()?;
         self.pending.borrow_mut().clear();
         self.launched.set(0);

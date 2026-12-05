@@ -1,0 +1,118 @@
+{
+  "scope": "Current mathematical library build passed; focused diagnostic harness stopped before numerical samples because Cargo reports host and target serde_json feature variants. Retained harness failure; no runtime numerical test failed.",
+  "all_passed": false,
+  "failure": "ambiguous serde_json artifact selection (two feature sets)",
+  "resource_limits": {
+    "policy": "one active task job; verified physical CPU/RAM ceiling; record actual mixed placement",
+    "resource_fraction": 0.3,
+    "command": [
+      "python3",
+      "/tmp/staged_gpu_partition.py",
+      "--record",
+      "/tmp/staged-solve-target-partition.json",
+      "--",
+      "python3",
+      "/tmp/staged-solve-target/run.py"
+    ],
+    "visible_cpu_count": 32,
+    "physical_memory_bytes": 32881119232,
+    "allowed_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cpu_equivalents": 9,
+    "memory_limit_bytes": 8589934592,
+    "verified": {
+      "cpu.max": [
+        900000,
+        100000
+      ],
+      "memory.max": 8589934592,
+      "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261205T125019646124Z.scope"
+    },
+    "exit_code": 1,
+    "usage": {
+      "cpu.stat": "usage_usec 241934427\nuser_usec 238498648\nsystem_usec 3435778\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 2436\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+      "memory.peak": "6611070976",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    }
+  },
+  "gpu_partition": {
+    "runner_sha256": "0db762ea76d95e74585c6903c7db4c898c92c6dd73a29a903885c6fbe59f3b4d",
+    "format": "staged.verified-gpu-partition.v1",
+    "command": [
+      "python3",
+      "/tmp/staged-solve-target/run.py"
+    ],
+    "max_active_thread_percentage": 30,
+    "max_device_memory_bytes": 6442450944,
+    "started": 1796475019.7261496,
+    "executed": true,
+    "all_passed": false,
+    "private_control_directory": "/tmp/staged-gpu-mps-e3i5ejlq",
+    "hardware": {
+      "uuid": "GPU-6553936f-ee05-c6af-4b7e-90d0698f2a27",
+      "name": "NVIDIA GeForce RTX 4090",
+      "driver": "580.178.04",
+      "memory_bytes": 25757220864
+    },
+    "unpartitioned_probe": {
+      "multiprocessors": 128,
+      "visible_memory_bytes": 25247481856,
+      "free_memory_bytes": 23376035840
+    },
+    "control": [
+      {
+        "request": "set_default_active_thread_percentage 30",
+        "exit_code": 0,
+        "stdout": "30.0\n",
+        "stderr": ""
+      },
+      {
+        "request": "set_default_device_pinned_mem_limit 0 6G",
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "request": "get_server_list",
+        "exit_code": 0,
+        "stdout": "556604\n",
+        "stderr": ""
+      },
+      {
+        "request": "get_active_thread_percentage 556604",
+        "exit_code": 0,
+        "stdout": "30.0\n",
+        "stderr": ""
+      },
+      {
+        "request": "get_device_pinned_mem_limit 556604 0",
+        "exit_code": 0,
+        "stdout": "6G\n",
+        "stderr": ""
+      }
+    ],
+    "partitioned_probe": {
+      "multiprocessors": 38,
+      "visible_memory_bytes": 25247481856,
+      "free_memory_bytes": 6306171280
+    },
+    "observed_multiprocessor_fraction": 0.296875,
+    "partition_verified": true,
+    "exit_code": 1,
+    "shutdown": {
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "finished": 1796475264.7294545
+  }
+}

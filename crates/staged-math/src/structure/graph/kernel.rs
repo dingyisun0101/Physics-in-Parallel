@@ -292,7 +292,7 @@ impl<R: Element + GraphWeight> GraphPayload for Native<R> {
                             apply_native(&owner, context, inputs[1], &expected, operation)
                         });
                         e.insert(Arc::new(crate::preparation::device::select(
-                            output, &inputs, gpu, cpu,
+                            output, gpu, cpu,
                         )));
                     }
                 }

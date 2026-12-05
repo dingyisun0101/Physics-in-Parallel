@@ -144,7 +144,13 @@ pub(super) fn f32_unary<const OP: u8>(
     {
         // SAFETY: runtime feature detection establishes AVX2. The private kernel
         // initializes at most the proved capacity and reads only source slices.
-        return Some(unsafe { f32_unary_avx2::<OP>(source, output, check) });
+        return Some(unsafe {
+            if check {
+                f32_unary_avx2::<OP, true>(source, output, check)
+            } else {
+                f32_unary_avx2::<OP, false>(source, output, check)
+            }
+        });
     }
     let _ = (source, output, check);
     None
@@ -153,12 +159,17 @@ pub(super) fn f32_unary<const OP: u8>(
 /// caller proves capacity, lengths, unique output and AVX2 availability.
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "avx2")]
-unsafe fn f32_unary_avx2<const OP: u8>(source: &[f32], output: &mut Vec<f32>, check: bool) -> bool {
+unsafe fn f32_unary_avx2<const OP: u8, const CHECK: bool>(
+    source: &[f32],
+    output: &mut Vec<f32>,
+    _check: bool,
+) -> bool {
     use std::arch::x86_64::*;
     // SAFETY: each full chunk lies inside the source slice and spare output
     // allocation. Source/output cannot alias through these safe input borrows.
     // f32/f64 admit every initialized bit pattern, including failed candidates.
     unsafe {
+        let check = CHECK;
         let mut valid = _mm256_castsi256_ps(_mm256_set1_epi32(-1));
         let infinity = _mm256_set1_ps(f32::INFINITY);
         let sign = _mm256_set1_ps(-0.0);
@@ -226,6 +237,14 @@ pub(super) fn f64_binary<const OP: u8, const ZERO_PREFIX: bool>(
         && (scalar.is_some() || right.len() == source.len())
         && std::arch::is_x86_feature_detected!("avx2")
     {
+        if let Some(value) = scalar
+            && OP != B::Division as u8
+            && super::cpu_bulk_sse2::prefers_output(output.as_ptr().wrapping_add(output.len()))
+        {
+            return Some(super::cpu_bulk_sse2::scalar_binary::<OP, ZERO_PREFIX>(
+                source, value, output, check,
+            ));
+        }
         // SAFETY: runtime feature detection establishes AVX2. The private kernel
         // initializes at most the proved capacity and reads only source slices.
         return Some(unsafe {
@@ -350,9 +369,22 @@ pub(super) fn f64_unary<const OP: u8>(
         && output.capacity() >= source.len()
         && std::arch::is_x86_feature_detected!("avx2")
     {
+        if (OP == U::SquaredMagnitude as u8
+            || OP == U::Negation as u8
+            || OP == U::AbsoluteValue as u8)
+            && super::cpu_bulk_sse2::prefers_output(output.as_ptr())
+        {
+            return Some(super::cpu_bulk_sse2::unary::<OP>(source, output, check));
+        }
         // SAFETY: runtime feature detection establishes AVX2. The private kernel
         // initializes at most the proved capacity and reads only source slices.
-        return Some(unsafe { f64_unary_avx2::<OP>(source, output, check) });
+        return Some(unsafe {
+            if check {
+                f64_unary_avx2::<OP, true>(source, output, check)
+            } else {
+                f64_unary_avx2::<OP, false>(source, output, check)
+            }
+        });
     }
     let _ = (source, output, check);
     None
@@ -361,12 +393,17 @@ pub(super) fn f64_unary<const OP: u8>(
 /// caller proves capacity, lengths, unique output and AVX2 availability.
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "avx2")]
-unsafe fn f64_unary_avx2<const OP: u8>(source: &[f64], output: &mut Vec<f64>, check: bool) -> bool {
+unsafe fn f64_unary_avx2<const OP: u8, const CHECK: bool>(
+    source: &[f64],
+    output: &mut Vec<f64>,
+    _check: bool,
+) -> bool {
     use std::arch::x86_64::*;
     // SAFETY: each full chunk lies inside the source slice and spare output
     // allocation. Source/output cannot alias through these safe input borrows.
     // f32/f64 admit every initialized bit pattern, including failed candidates.
     unsafe {
+        let check = CHECK;
         let mut valid = _mm256_castsi256_pd(_mm256_set1_epi64x(-1));
         let infinity = _mm256_set1_pd(f64::INFINITY);
         let sign = _mm256_set1_pd(-0.0);

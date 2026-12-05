@@ -10,7 +10,9 @@ pub struct Instance<T: Value> {
     /// Resource and binding owner retained for the complete live instance.
     context: crate::ExecutionContext,
     bindings: crate::Bindings,
-    placement: crate::PlacementReport,
+    /// Prepared roots retain their planned report; derived CPU controllers use
+    /// the environment's shared immutable diagnostic on demand.
+    placement: Option<crate::PlacementReport>,
     /// A primitive that corrupts immutable metadata cannot publish further data.
     valid: bool,
 }
@@ -22,7 +24,7 @@ impl<T: Value> Instance<T> {
             value,
             context: prepared.graph.context.clone(),
             bindings: prepared.graph.bindings.clone(),
-            placement: prepared.placement_report().clone(),
+            placement: Some(prepared.placement_report().clone()),
             valid: true,
         }
     }
@@ -41,7 +43,7 @@ impl<T: Value> Instance<T> {
         self.ensure_valid()?;
         let target = match observation.execution() {
             crate::ObservationExecution::Cpu => crate::ExecutionTarget::Cpu,
-            crate::ObservationExecution::Resident => self.placement.target,
+            crate::ObservationExecution::Resident => self.placement_report().target,
         };
         self.context.scope_on(
             target,
@@ -62,7 +64,9 @@ impl<T: Value> Instance<T> {
     /// A controller may dispatch admitted suboperations; actual GPU callbacks and
     /// transfers are reported by `execution_context().report()`.
     pub fn placement_report(&self) -> &crate::PlacementReport {
-        &self.placement
+        self.placement
+            .as_ref()
+            .unwrap_or_else(|| self.context.cpu_placement_report())
     }
     /// Borrows the admitted environment without permitting rebinding of this value.
     pub fn execution_context(&self) -> &crate::ExecutionContext {
@@ -112,7 +116,7 @@ impl<T: Value> Instance<T> {
             value,
             context: self.context.clone(),
             bindings: crate::Bindings::new(),
-            placement: self.context.placement_for(crate::ExecutionProfile::Cpu),
+            placement: None,
             valid: true,
         })
     }
@@ -152,7 +156,7 @@ impl<T: Value> Instance<T> {
             value,
             context: self.context.clone(),
             bindings: crate::Bindings::new(),
-            placement: self.context.placement_for(crate::ExecutionProfile::Cpu),
+            placement: None,
             valid: true,
         })
     }

@@ -1,0 +1,55 @@
+[2026-12-05 04:36:48.084 Control 547635] Starting control daemon using socket /tmp/staged-gpu-mps-5gd1ed6i/pipes/control
+[2026-12-05 04:36:48.084 Control 547635] To connect CUDA applications to this daemon, set env CUDA_MPS_PIPE_DIRECTORY=/tmp/staged-gpu-mps-5gd1ed6i/pipes
+[2026-12-05 04:36:48.084 Control 547635] CUDA MPS Control binary version: 13000
+[2026-12-05 04:36:48.085 Control 547635] Accepting connection...
+[2026-12-05 04:36:48.085 Control 547635] NEW UI
+[2026-12-05 04:36:48.085 Control 547635] Cmd:set_default_active_thread_percentage 30
+[2026-12-05 04:36:48.085 Control 547635] 30.0
+[2026-12-05 04:36:48.085 Control 547635] UI closed
+[2026-12-05 04:36:48.086 Control 547635] Accepting connection...
+[2026-12-05 04:36:48.086 Control 547635] NEW UI
+[2026-12-05 04:36:48.086 Control 547635] Cmd:set_default_device_pinned_mem_limit 0 6G
+[2026-12-05 04:36:48.086 Control 547635] set_default_device_pinned_mem_limit 0 6G.
+[2026-12-05 04:36:48.086 Control 547635] UI closed
+[2026-12-05 04:36:48.111 Control 547635] Accepting connection...
+[2026-12-05 04:36:48.111 Control 547635] User did not send valid credentials
+[2026-12-05 04:36:48.111 Control 547635] Accepting connection...
+[2026-12-05 04:36:48.111 Control 547635] NEW CLIENT 547641 from user 1000: Server is not ready, push client to pending list
+[2026-12-05 04:36:48.111 Control 547643] Starting new server 547643 for user 1000
+[2026-12-05 04:36:48.112 Control 547635] Accepting connection...
+[2026-12-05 04:36:48.195 Control 547635] NEW SERVER 547643: Ready
+[2026-12-05 04:36:48.201 Control 547635] Accepting connection...
+[2026-12-05 04:36:48.201 Control 547635] NEW CLIENT 547641 from user 1000: Server already exists
+[2026-12-05 04:36:48.272 Control 547635] Accepting connection...
+[2026-12-05 04:36:48.272 Control 547635] NEW UI
+[2026-12-05 04:36:48.272 Control 547635] Cmd:get_server_list
+[2026-12-05 04:36:48.272 Control 547635] 547643
+[2026-12-05 04:36:48.272 Control 547635] UI closed
+[2026-12-05 04:36:48.273 Control 547635] Accepting connection...
+[2026-12-05 04:36:48.273 Control 547635] NEW UI
+[2026-12-05 04:36:48.273 Control 547635] Cmd:get_active_thread_percentage 547643
+[2026-12-05 04:36:48.273 Control 547635] 30.0
+[2026-12-05 04:36:48.273 Control 547635] UI closed
+[2026-12-05 04:36:48.274 Control 547635] Accepting connection...
+[2026-12-05 04:36:48.274 Control 547635] NEW UI
+[2026-12-05 04:36:48.274 Control 547635] Cmd:get_device_pinned_mem_limit 547643 0
+[2026-12-05 04:36:48.274 Control 547635] 6G
+[2026-12-05 04:36:48.274 Control 547635] UI closed
+[2026-12-05 04:36:48.296 Control 547635] Accepting connection...
+[2026-12-05 04:36:48.296 Control 547635] User did not send valid credentials
+[2026-12-05 04:36:48.296 Control 547635] Accepting connection...
+[2026-12-05 04:36:48.296 Control 547635] NEW CLIENT 547662 from user 1000: Server already exists
+[2026-12-05 04:36:48.302 Control 547635] Accepting connection...
+[2026-12-05 04:36:48.302 Control 547635] NEW CLIENT 547662 from user 1000: Server already exists
+[2026-12-05 04:38:02.438 Control 547635] Accepting connection...
+[2026-12-05 04:38:02.438 Control 547635] User did not send valid credentials
+[2026-12-05 04:38:02.438 Control 547635] Accepting connection...
+[2026-12-05 04:38:02.438 Control 547635] NEW CLIENT 548026 from user 1000: Server already exists
+[2026-12-05 04:38:02.464 Control 547635] Accepting connection...
+[2026-12-05 04:38:02.464 Control 547635] NEW CLIENT 548026 from user 1000: Server already exists
+[2026-12-05 04:39:17.571 Control 547635] Accepting connection...
+[2026-12-05 04:39:17.571 Control 547635] NEW UI
+[2026-12-05 04:39:17.571 Control 547635] Cmd:quit
+[2026-12-05 04:39:17.571 Control 547635] Try shutting down server 547643, backoff is disabled
+[2026-12-05 04:39:17.649 Control 547635] Server 547643 exited with status 0
+[2026-12-05 04:39:17.649 Control 547635] Exit with status 0

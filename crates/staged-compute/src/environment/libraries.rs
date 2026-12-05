@@ -23,25 +23,24 @@ pub struct CudaLibraryStatus {
     pub name: &'static str,
 }
 impl ExecutionContext {
+    /// The execution path reads cached capability flags without allocating a report.
+    #[cfg(feature = "cuda")]
+    pub(crate) fn cuda_library_available(&self, library: CudaLibrary) -> bool {
+        self.inner.gpu.is_some()
+            && availability()[match library {
+                CudaLibrary::Blas => 0,
+                CudaLibrary::Solver => 1,
+                CudaLibrary::Fourier => 2,
+                CudaLibrary::Sparse => 3,
+            }]
+    }
     /// Inspects optional numerical runtimes only when a GPU is already admitted.
     /// CPU contexts return an empty list and never load any CUDA library.
     /// Availability does not imply every operation/format has a qualified provider.
     pub fn cuda_libraries(&self) -> Vec<CudaLibraryStatus> {
         #[cfg(feature = "cuda")]
         if self.inner.gpu.is_some() {
-            static AVAILABLE: std::sync::OnceLock<[bool; 4]> = std::sync::OnceLock::new();
-            let flags = AVAILABLE.get_or_init(|| {
-                // SAFETY: these probes only open/close the native dynamic libraries;
-                // no symbols are called and no device address is accessed.
-                unsafe {
-                    [
-                        cudarc::cublas::sys::is_culib_present(),
-                        cudarc::cusolver::sys::is_culib_present(),
-                        cudarc::cufft::sys::is_culib_present(),
-                        cudarc::cusparse::sys::is_culib_present(),
-                    ]
-                }
-            });
+            let flags = availability();
             return [
                 (CudaLibrary::Blas, "cuBLAS"),
                 (CudaLibrary::Solver, "cuSOLVER"),
@@ -59,4 +58,22 @@ impl ExecutionContext {
         }
         Vec::new()
     }
+}
+
+/// One process-level probe shared by diagnostic reports and allocation-free dispatch.
+#[cfg(feature = "cuda")]
+fn availability() -> &'static [bool; 4] {
+    static AVAILABLE: std::sync::OnceLock<[bool; 4]> = std::sync::OnceLock::new();
+    AVAILABLE.get_or_init(|| {
+        // SAFETY: these probes only open/close the native dynamic libraries;
+        // no symbols are called and no device address is accessed.
+        unsafe {
+            [
+                cudarc::cublas::sys::is_culib_present(),
+                cudarc::cusolver::sys::is_culib_present(),
+                cudarc::cufft::sys::is_culib_present(),
+                cudarc::cusparse::sys::is_culib_present(),
+            ]
+        }
+    })
 }

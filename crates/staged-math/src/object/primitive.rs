@@ -114,7 +114,7 @@ pub(crate) trait Primitive: Send + Sync + std::fmt::Debug {
         let cpu = self.lower(output, inputs)?;
         #[cfg(feature = "cuda")]
         if let Some(gpu) = self.cuda_lower(output, inputs)? {
-            return Ok(crate::preparation::cuda_select(output, inputs, gpu, cpu));
+            return Ok(crate::preparation::cuda_select(output, gpu, cpu));
         }
         Ok(cpu)
     }
@@ -133,7 +133,7 @@ pub(crate) trait Primitive: Send + Sync + std::fmt::Debug {
     ) -> Result<Option<crate::preparation::PreparedCudaPrimitive>> {
         Ok(None)
     }
-    /// Lowers validated metadata; never call this directly instead of `prepare`.
+    /// Lowers only inside a preparation entry point after domain validation.
     fn lower(
         &self,
         output: &ObjectMetadata,

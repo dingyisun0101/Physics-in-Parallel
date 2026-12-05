@@ -1,0 +1,5 @@
+{
+  "scope": "Generated-code inspection after balanced calibrated native facade round. 36 integer singleton misses; all other 1086 cases passed.",
+  "performance_report": "../../../performance-rounds/cpu/round-1/20261205T082923062896Z/report.json",
+  "finding": "The wrapper loop saves six callee-saved registers and reserves an error-result stack frame on success. The equivalent checked kernel has no success-path stack frame. An outlined overflow closure leaves a potentially successful result arm after the overflow branch; error construction should be a cold Error-only leaf."
+}

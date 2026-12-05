@@ -459,10 +459,9 @@ pub(super) fn transfer_cost(
                     },
                 )));
             }
-            let values = data.values.read().map_err(|_| {
-                staged_compute::Error::new(Phase::Execution, "native device input lock is poisoned")
-            })?;
-            Ok(Some((values.len() * size_of::<R>(), 0)))
+            // Native owners charge their immutable physical span. Traffic
+            // estimation needs no numerical read or additional value lock.
+            Ok(Some((owner.byte_len(), 0)))
         }
         macro_rules! native {($($r:ty),*)=>{$(if value.metadata.representation==std::any::type_name::<$r>() {if let Some((upload,download))=cost::<$r>(context,owner)? {return Ok((logical,upload,download));}})*};}
         native!(

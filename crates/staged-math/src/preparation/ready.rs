@@ -35,13 +35,22 @@ pub(crate) fn unary(
             "unary result lifetime bounds require another representation; explicitly convert before execution",
         ));
     }
-    let kernel = operation.prepare(&output, std::slice::from_ref(input))?;
+    super::validate_primitive_domains(&operation, &output, std::slice::from_ref(input))?;
+    let native = operation.lower(&output, std::slice::from_ref(input))?;
     let expected = output.clone();
     source
         .derive(output, move |context, value| {
+            let storage = execute_ready(
+                context,
+                &operation,
+                &expected,
+                std::slice::from_ref(input),
+                &[value],
+                native,
+            )?;
             Ok(ResidentValue {
                 metadata: expected,
-                storage: kernel(context, &[value])?,
+                storage,
             })
         })
         .map_err(execution_error)
@@ -88,12 +97,22 @@ pub(crate) fn binary(
             "result lifetime bounds require a wider representation; explicitly convert the operands before execution",
         ));
     }
-    let kernel = operation.prepare(&output, &[left_metadata.clone(), right_metadata.clone()])?;
+    let inputs = [left_metadata.clone(), right_metadata.clone()];
+    super::validate_primitive_domains(&operation, &output, &inputs)?;
+    let native = operation.lower(&output, &inputs)?;
     let expected = output.clone();
     left.derive_with(right, output, move |context, left, right| {
+        let storage = execute_ready(
+            context,
+            &operation,
+            &expected,
+            &inputs,
+            &[left, right],
+            native,
+        )?;
         Ok(ResidentValue {
             metadata: expected,
-            storage: kernel(context, &[left, right])?,
+            storage,
         })
     })
     .map_err(execution_error)
@@ -132,4 +151,38 @@ pub(crate) fn assign(
         ErrorKind::Unsupported,
         "ready writes require the CPU backend",
     ))
+}
+
+/// Metadata and the CPU closure have already been validated. Construct a fresh
+/// accelerator alternative only when its existing model can select it. Native
+/// host pointwise calls avoid device preparation; resident data and other
+/// numerical families retain the complete checked dispatcher.
+fn execute_ready(
+    context: &staged_compute::KernelContext<'_>,
+    operation: &impl Primitive,
+    output: &ObjectMetadata,
+    input_metadata: &[ObjectMetadata],
+    values: &[&ResidentValue],
+    native: crate::object::PreparedPrimitive,
+) -> staged_compute::Result<super::runtime::ResidentStorage> {
+    #[cfg(feature = "cuda")]
+    if context.gpu_payload_limit().is_some() {
+        #[cfg(feature = "tensor")]
+        if operation.elementwise().is_some()
+            && super::cuda::host_pointwise_is_cheaper(context, output, values)?
+        {
+            return native(context, values);
+        }
+        if let Some(device) = operation
+            .cuda_lower(output, input_metadata)
+            .map_err(|error| {
+                staged_compute::Error::caused_by(staged_compute::Phase::Execution, error)
+            })?
+        {
+            return super::cuda_select(output, device, native)(context, values);
+        }
+    }
+    #[cfg(not(feature = "cuda"))]
+    let _ = (operation, output, input_metadata);
+    native(context, values)
 }

@@ -14,6 +14,11 @@ impl KernelContext<'_> {
     pub fn gpu_capabilities(&self) -> Option<crate::DeviceCapabilities> {
         self.context.gpu_capabilities()
     }
+    /// Returns the admitted device payload limit without constructing diagnostics.
+    /// `None` denotes no GPU; `Some(0)` denotes a zero-byte payload limit.
+    pub fn gpu_payload_limit(&self) -> Option<usize> {
+        self.context.gpu_payload_limit()
+    }
     /// Tests whether the complete logical buffer has a current replica on a target.
     /// The result is an observation of residency, not a request to move data.
     pub fn buffer_is_resident(&self, buffer: &Buffer, target: ExecutionTarget) -> Result<bool> {
@@ -306,9 +311,6 @@ impl KernelContext<'_> {
 impl KernelContext<'_> {
     /// Whether an optional numerical CUDA library is loadable in this GPU context.
     pub fn cuda_library_available(&self, library: crate::CudaLibrary) -> bool {
-        self.context
-            .cuda_libraries()
-            .iter()
-            .any(|status| status.library == library && status.available)
+        self.context.cuda_library_available(library)
     }
 }

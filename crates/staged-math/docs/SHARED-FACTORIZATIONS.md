@@ -52,7 +52,12 @@ operator representation. Invalid coefficients and exact-conversion failures
 are reported during numerical initialization. Backend factor arrays are never
 the wire format.
 
-Current decomposition providers remain dense CPU f32/f64 and corresponding
-Complex components. Dense/sparse workspace permission and broader performance
-qualification are separate pending contracts. CUDA compilation does not imply a
-GPU factorization provider.
+Decompositions preserve native f32/f64 and corresponding Complex components.
+The CPU providers cover the documented algorithms. Mixed mode additionally has
+qualified dense real/complex CUDA Cholesky construction and repeated solves;
+LU, QR, SVD and eigen/Schur algorithms retain their CPU implementations. Sparse
+inputs can require explicitly admitted dense working storage. See
+[working storage](WORKING-STORAGE.md), [GPU coverage](GPU.md) and
+[performance qualification](PERFORMANCE.md) for the current combinations and
+measured limits. Compilation or library availability alone does not establish
+that a GPU factorization executed.

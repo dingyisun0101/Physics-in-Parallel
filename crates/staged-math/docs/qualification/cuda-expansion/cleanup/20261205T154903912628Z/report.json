@@ -1,0 +1,18 @@
+{
+  "scope": "Completed focused checks only; disposable debug executables and incremental cache. Sources, SDK, release cache, frozen assets and numerical evidence preserved.",
+  "removed": [
+    {
+      "path": "target/staged-build/debug/deps/kernel_regressions-5d1dc3c5378db2bc",
+      "bytes": 627044816
+    },
+    {
+      "path": "target/staged-build/debug/deps/coordinates-66f99d607d5f31e6",
+      "bytes": 822737800
+    },
+    {
+      "path": "target/staged-build/debug/incremental",
+      "bytes": 3268716603
+    }
+  ],
+  "bytes": 4718499219
+}

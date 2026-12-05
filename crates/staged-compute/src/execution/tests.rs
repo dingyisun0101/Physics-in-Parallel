@@ -46,11 +46,29 @@ fn immediate_edits_keep_bindings_and_reject_metadata_corruption() {
         .unwrap()
         .initialize()
         .unwrap();
+    let derived = state.derive(1, |_, value| Ok(value.clone())).unwrap();
+    let combined = state
+        .derive_with(&derived, 1, |_, left, right| {
+            Ok(Bound {
+                descriptor: 1,
+                value: left.value + right.value,
+            })
+        })
+        .unwrap();
+    for report in [derived.placement_report(), combined.placement_report()] {
+        assert_eq!(report.target, ExecutionTarget::Cpu);
+        assert_eq!(
+            report.reason,
+            environment.placement_for(ExecutionProfile::Cpu).reason
+        );
+    }
+    assert_eq!(combined.observe().unwrap(), 4);
     state.edit_with(Change(false)).unwrap();
     assert_eq!(state.observe().unwrap(), 9);
     assert!(state.edit_with(Change(true)).is_err());
     assert!(state.observe().is_err());
     assert!(state.edit_with(Change(false)).is_err());
+    assert_eq!(derived.observe().unwrap(), 2);
 }
 
 /// Completed scopes release dead allocations and reject unavailable targets.

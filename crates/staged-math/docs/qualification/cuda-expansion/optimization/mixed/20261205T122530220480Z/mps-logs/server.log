@@ -1,0 +1,38 @@
+[2026-12-05 04:25:30.044 Other 543228] Startup
+[2026-12-05 04:25:30.044 Other 543228] Connecting to control daemon on socket: /tmp/staged-gpu-mps-yhmrkk9a/pipes/control
+[2026-12-05 04:25:30.044 Other 543228] Initializing server process
+[2026-12-05 04:25:30.087 Server 543228] Creating server context on device 0 (NVIDIA GeForce RTX 4090)
+[2026-12-05 04:25:30.120 Server 543228] Created anonymous shared memory region mps.shm.1000.543228
+[2026-12-05 04:25:30.120 Server 543228] CUDA MPS Server for Linux/Unix. Binary version: 13000
+[2026-12-05 04:25:30.120 Server 543228] Display Driver version: 580
+[2026-12-05 04:25:30.120 Server 543228] Active Threads Percentage set to 30.0
+[2026-12-05 04:25:30.120 Server 543228] Device pinned memory limit for device 0 set to 0x180000000 bytes
+[2026-12-05 04:25:30.120 Server 543228] Server Priority set to 0
+[2026-12-05 04:25:30.120 Server 543228] Server has started
+[2026-12-05 04:25:30.120 Server 543228] Received new client request for {PID: -2147483648, Context ID: 1}
+[2026-12-05 04:25:30.120 Server 543228] Client {PID: 543226, Context ID: 0} connected
+[2026-12-05 04:25:30.120 Server 543228] Creating worker thread for client {PID: 543226, Context ID: 0}
+[2026-12-05 04:25:30.126 Server 543228] Received new client request for {PID: 543226, Context ID: 0}
+[2026-12-05 04:25:30.126 Server 543228] Client {PID: 543226, Context ID: 1} connected
+[2026-12-05 04:25:30.126 Server 543228] Creating worker thread for client {PID: 543226, Context ID: 1}
+[2026-12-05 04:25:30.126 Server 543228] Device NVIDIA GeForce RTX 4090 (uuid GPU-6553936f-ee05-c6af-4b7e-90d0698f2a27) is associated
+[2026-12-05 04:25:30.126 Server 543228] Status of client {PID: 543226, Context ID: 1} is ACTIVE
+[2026-12-05 04:25:30.191 Server 543228] Server failed to recevie command with status 806, assuming client {PID: 543226, Context ID: 1} exit
+[2026-12-05 04:25:30.191 Server 543228] Client {PID: 543226, Context ID: 1} exiting. Number of active client contexts is 0.
+[2026-12-05 04:25:30.195 Server 543228] Server failed to recevie command with status 806, assuming client {PID: 543226, Context ID: 0} exit
+[2026-12-05 04:25:30.195 Server 543228] Client process 543226 disconnected
+[2026-12-05 04:32:17.938 Server 543228] Received new client request for {PID: 0, Context ID: 1}
+[2026-12-05 04:32:17.938 Server 543228] Client {PID: 545763, Context ID: 0} connected
+[2026-12-05 04:32:17.938 Server 543228] Creating worker thread for client {PID: 545763, Context ID: 0}
+[2026-12-05 04:32:17.958 Server 543228] Received new client request for {PID: 545763, Context ID: 0}
+[2026-12-05 04:32:17.958 Server 543228] Client {PID: 545763, Context ID: 1} connected
+[2026-12-05 04:32:17.958 Server 543228] Creating worker thread for client {PID: 545763, Context ID: 1}
+[2026-12-05 04:32:17.958 Server 543228] Device NVIDIA GeForce RTX 4090 (uuid GPU-6553936f-ee05-c6af-4b7e-90d0698f2a27) is associated
+[2026-12-05 04:32:17.958 Server 543228] Status of client {PID: 545763, Context ID: 1} is ACTIVE
+[2026-12-05 04:33:32.527 Server 543228] Server failed to recevie command with status 806, assuming client {PID: 545763, Context ID: 1} exit
+[2026-12-05 04:33:32.527 Server 543228] Client {PID: 545763, Context ID: 1} exiting. Number of active client contexts is 0.
+[2026-12-05 04:33:32.544 Server 543228] Server failed to recevie command with status 806, assuming client {PID: 545763, Context ID: 0} exit
+[2026-12-05 04:33:32.544 Server 543228] Client process 545763 disconnected
+[2026-12-05 04:33:32.656 Server 543228] Server has been notified to shutdown
+[2026-12-05 04:33:32.656 Server 543228] Waiting for current clients to finish
+[2026-12-05 04:33:32.656 Server 543228] Exiting

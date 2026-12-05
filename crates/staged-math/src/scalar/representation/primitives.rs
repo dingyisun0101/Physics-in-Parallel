@@ -143,8 +143,12 @@ sign!(signed; i8,i16,i32,i64,i128,isize);
 sign!(unsigned; u8,u16,u32,u64,u128,usize);
 
 /// Shared allocation-free successful path for checked integer arithmetic.
+#[inline(always)]
 fn overflow<T>(result: Option<T>, operation: &'static str) -> Result<T> {
-    result.ok_or_else(|| Error::new(ErrorKind::Overflow, operation))
+    match result {
+        Some(value) => Ok(value),
+        None => Err(Error::new(ErrorKind::Overflow, operation)),
+    }
 }
 
 /// Supplies identical semantics for every primitive integer representation.

@@ -93,6 +93,19 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
             .unwrap()
             .is_empty()
     );
+    // A fresh dense result may reuse immutable geometry but must own its values.
+    let full = source.initialize(&context).unwrap();
+    let mut negated = (&full).write_result_to(NewObject).negation().unwrap();
+    assert_eq!(negated.axes(), full.axes());
+    assert_eq!(
+        negated.observe().unwrap().native_values::<f32>().unwrap(),
+        &(0..20).map(|entry| -(entry as f32)).collect::<Vec<_>>()
+    );
+    negated.write_native_values(&[99_f32; 20]).unwrap();
+    assert_eq!(
+        full.observe().unwrap().native_values::<f32>().unwrap(),
+        &(0..20).map(|entry| entry as f32).collect::<Vec<_>>()
+    );
 }
 
 #[test]

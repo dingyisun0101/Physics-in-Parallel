@@ -63,7 +63,7 @@ fn retained_lu_cholesky_and_deferred_solve_preserve_values_and_reuse_factors() {
     assert_eq!(factors.diagnostics().unwrap().numerical_rank, Some(2));
     let b_state = b.initialize(&environment).unwrap();
     for _ in 0..2 {
-        let x = (&factors)
+        let mut x = (&factors)
             .write_result_to(NewObject)
             .linear_solve(&b_state)
             .unwrap();
@@ -71,6 +71,12 @@ fn retained_lu_cholesky_and_deferred_solve_preserve_values_and_reuse_factors() {
             x.observe().unwrap().native_values::<f64>().unwrap(),
             &[1. / 11., 7. / 11.],
             1e-14,
+        );
+        // A solver may reuse immutable RHS geometry, never its numerical owner.
+        x.write_native_values(&[0_f64; 2]).unwrap();
+        assert_eq!(
+            b_state.observe().unwrap().native_values::<f64>().unwrap(),
+            &[1., 2.]
         );
     }
     let lazy = (&definition)
@@ -184,6 +190,58 @@ fn retained_lu_cholesky_and_deferred_solve_preserve_values_and_reuse_factors() {
         indefinite.initialize(&environment).err().unwrap().kind(),
         ErrorKind::Domain
     );
+    #[cfg(feature = "sparse")]
+    {
+        // Rectangular packing must retain empty logical rows and column order.
+        let operator = matrix(
+            vec![1., 0., 2., 0., 0., 0., 0., 3., 0., 0., 0., 0., 4., 0., 5.],
+            5,
+            3,
+        );
+        let sparse = operator
+            .clone()
+            .with_storage(staged_math::tensor::Storage::Sparse)
+            .unwrap();
+        let dense = (&operator)
+            .write_result_to(NewObject)
+            .lu_factorization()
+            .unwrap()
+            .initialize(&environment)
+            .unwrap();
+        let sparse = (&sparse)
+            .write_result_to(NewObject)
+            .with_dense_workspace()
+            .lu_factorization()
+            .unwrap()
+            .initialize(&environment)
+            .unwrap();
+        macro_rules! same_component {
+            ($method:ident) => {
+                assert_eq!(
+                    (&dense)
+                        .write_result_to(NewObject)
+                        .$method()
+                        .unwrap()
+                        .observe()
+                        .unwrap()
+                        .native_values::<f64>()
+                        .unwrap(),
+                    (&sparse)
+                        .write_result_to(NewObject)
+                        .$method()
+                        .unwrap()
+                        .observe()
+                        .unwrap()
+                        .native_values::<f64>()
+                        .unwrap()
+                );
+            };
+        }
+        same_component!(lower_triangular_factor);
+        same_component!(upper_triangular_factor);
+        same_component!(row_permutation);
+        same_component!(column_permutation);
+    }
 }
 #[test]
 fn qr_svd_and_spectral_factors_reconstruct_independent_references() {

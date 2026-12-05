@@ -24,10 +24,7 @@ where
     let output = output.clone();
     let cached_plan = Mutex::new(None::<CachedPlan<R>>);
     Ok(Box::new(move |context, inputs| {
-        let zero = ComplexValue::new(
-            R::parse_literal("0").map_err(failure)?,
-            R::parse_literal("0").map_err(failure)?,
-        );
+        let zero = ComplexValue::new(R::storage_default(), R::storage_default());
         if cardinality == 0 {
             return crate::preparation::produce_values(
                 context,
@@ -57,6 +54,42 @@ where
         };
         let plan = context.host(&plan)?;
         let scratch_length = plan.scratch_length(operation.inverse);
+        let source = inputs[0].storage.read::<ComplexValue<R>>(context)?;
+        let contiguous = source.contiguous();
+        if output.storage == Storage::Dense
+            && inner == 1
+            && let Some(contiguous) = contiguous
+        {
+            // The fresh admitted result is the transform's private signal buffer.
+            // Each batch keeps the same native plan, scaling and finite checks;
+            // no source values alias the destructive transform or its scratch.
+            let scratch_bytes = scratch_length
+                .checked_mul(size_of::<ComplexValue<R>>())
+                .ok_or_else(|| {
+                    failure(Error::new(
+                        ErrorKind::Overflow,
+                        "complex Fourier workspace admission overflows",
+                    ))
+                })?;
+            let _workspace =
+                crate::preparation::host_allocation(context, scratch_bytes, || Ok(()))?;
+            let mut scratch = vec![zero; scratch_length];
+            return crate::preparation::runtime::ResidentStorage::native_with_matching_layout::<
+                ComplexValue<R>,
+            >(context, &output.axes, &inputs[0].storage, |values| {
+                values.extend_from_slice(contiguous);
+                for signal in values.chunks_exact_mut(operation.length) {
+                    plan.transform(
+                        signal,
+                        &mut scratch,
+                        operation.normalization,
+                        operation.inverse,
+                    )
+                    .map_err(failure)?;
+                }
+                Ok(())
+            });
+        }
         let workspace_bytes = operation
             .length
             .checked_add(scratch_length)
@@ -70,8 +103,6 @@ where
         let _workspace = crate::preparation::host_allocation(context, workspace_bytes, || Ok(()))?;
         let mut signal = vec![zero; operation.length];
         let mut scratch = vec![zero; scratch_length];
-        let source = inputs[0].storage.read::<ComplexValue<R>>(context)?;
-        let contiguous = source.contiguous();
         let mut fill = |values: &mut Vec<ComplexValue<R>>| -> staged_compute::Result<()> {
             values.resize(cardinality, zero);
             for batch in 0..outer {
@@ -111,11 +142,9 @@ where
             Ok(())
         };
         if output.storage == Storage::Dense {
-            crate::preparation::runtime::ResidentStorage::native::<ComplexValue<R>>(
-                context,
-                &output.axes,
-                fill,
-            )
+            crate::preparation::runtime::ResidentStorage::native_with_matching_layout::<
+                ComplexValue<R>,
+            >(context, &output.axes, &inputs[0].storage, fill)
         } else {
             let pending_bytes = cardinality
                 .checked_mul(size_of::<ComplexValue<R>>())

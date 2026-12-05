@@ -1,0 +1,18 @@
+{
+  "scope": "Completed focused Fourier checks only; disposable debug executables and incremental cache. Sources, SDK, release cache, frozen assets and evidence preserved.",
+  "removed": [
+    {
+      "path": "target/staged-build/debug/deps/complex_fourier-0a255b9e1d874f0e",
+      "bytes": 819452744
+    },
+    {
+      "path": "target/staged-build/debug/deps/kernel_regressions-5d1dc3c5378db2bc",
+      "bytes": 627056144
+    },
+    {
+      "path": "target/staged-build/debug/incremental",
+      "bytes": 2268866737
+    }
+  ],
+  "bytes": 3715375625
+}
