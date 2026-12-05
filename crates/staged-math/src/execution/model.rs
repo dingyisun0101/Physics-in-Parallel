@@ -32,24 +32,24 @@ pub trait MathematicalModel {
     }
 
     /// Validates all sources, aliases and future updates together without filling numbers.
-    fn prepare_from(
+    fn prepare_from<'source>(
         &self,
-        inputs: impl ModelInputSource<Self::Inputs>,
+        inputs: impl Into<ModelInputSource<'source, Self::Inputs>>,
         context: &ExecutionContext,
     ) -> Result<PreparedStatefulObjectCollection>
     where
         Self: Sized,
     {
         self.computation()
-            .prepare_from(inputs.initializers_for(self)?, context)
+            .prepare_from(inputs.into().initializers_for(self)?, context)
     }
 
     /// Materializes one independent run only after all required inputs bind successfully.
     /// A failed initialization releases partial numerical owners; external callback
     /// or filesystem effects are outside this numerical-state guarantee.
-    fn initialize_from(
+    fn initialize_from<'source>(
         &self,
-        inputs: impl ModelInputSource<Self::Inputs>,
+        inputs: impl Into<ModelInputSource<'source, Self::Inputs>>,
         context: &ExecutionContext,
     ) -> Result<StatefulObjectCollectionState>
     where

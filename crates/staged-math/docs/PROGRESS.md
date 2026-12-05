@@ -8,7 +8,14 @@ from historical checkpoints. No publication or physics migration is implied.
 
 ## Current completion
 
-The approved CUDA expansion, prior refactor, three downstream ergonomics rounds and three performance
+The [API reduction follow-up](../../../docs/STAGED-API-REDUCTION.md) implements
+small confirmed reductions and records the next consolidation candidates. Current
+public inventory is 219 exports / 4,452 own signatures, retaining 104 mathematical
+operations. Its [focused checks](qualification/ergonomics-surface/20261205T202422535608Z/summary.json)
+do not claim another full performance/device campaign. The accepted replacement
+lifecycle names are not yet implemented.
+
+At `114c9b4`, the approved CUDA expansion, prior refactor, three downstream ergonomics rounds and three performance
 rounds in each of CPU and mixed modes are complete. The final finite corpus has
 zero budget misses (1,122 CPU / 1,130 mixed). Complete CPU correctness passes
 426 tests, actual-device qualification passes 73 tests, and all 36 frozen

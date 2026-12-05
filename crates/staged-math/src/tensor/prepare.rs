@@ -1,5 +1,5 @@
 use super::{Tensor, TensorState};
-pub use crate::preparation::{BindingReport, ObjectBinding};
+use crate::preparation::BindingReport;
 use crate::{Result, execution::ExecutionContext, preparation::InferredPreparedObject};
 
 /// Reusable tensor preparation with fixed per-object numerical bindings.

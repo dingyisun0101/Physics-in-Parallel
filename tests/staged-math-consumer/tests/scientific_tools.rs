@@ -299,7 +299,7 @@ fn indexed_initializers_are_deferred_replayable_and_native_precision() {
     let prepared = definition.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
     let expected = (0..12)
-        .map(|i| -2f32 + 5. * random.unit_f32(7, coordinates.stream, i / 3, i % 3, 0))
+        .map(|i| -2f32 + 5. * random.unit_as::<f32>(7, coordinates.stream, i / 3, i % 3, 0))
         .collect::<Vec<_>>();
     assert_eq!(
         prepared
@@ -322,7 +322,7 @@ fn indexed_initializers_are_deferred_replayable_and_native_precision() {
         expected
     );
     let expected = (0..12)
-        .map(|i| -2f64 + 5. * random.unit_f64(7, coordinates.stream, i / 3, i % 3, 0))
+        .map(|i| -2f64 + 5. * random.unit_as::<f64>(7, coordinates.stream, i / 3, i % 3, 0))
         .collect::<Vec<_>>();
     assert_eq!(
         definition
@@ -344,7 +344,7 @@ fn indexed_initializers_are_deferred_replayable_and_native_precision() {
     )
     .unwrap();
     let expected = (0..12)
-        .map(|i| 2f32 + 0.5 * random.standard_normal_f32(7, coordinates.stream, i / 3, i % 3))
+        .map(|i| 2f32 + 0.5 * random.standard_normal_as::<f32>(7, coordinates.stream, i / 3, i % 3))
         .collect::<Vec<_>>();
     assert_eq!(
         normal
@@ -379,7 +379,7 @@ fn bernoulli_supports_every_numerical_width_and_boolean_without_casts() {
     let context = ExecutionContext::cpu().unwrap();
     let coordinates = RandomCoordinates::new(0, 124);
     let expected = (0..20)
-        .map(|item| rng().unit_f32(0, 124, item, 0, 0) < 0.25)
+        .map(|item| rng().unit_as::<f32>(0, 124, item, 0, 0) < 0.25)
         .collect::<Vec<_>>();
     macro_rules! check {($($native:ty),*)=>{$(
         let definition=Tensor::from_initializer([axis(20)],IndexedBernoulli::new(rng(), coordinates).probability(real!(0.25))).unwrap().with_representation::<$native>().unwrap();
@@ -510,7 +510,7 @@ fn retained_random_coordinates_follow_authoritative_counters_and_checkpoint_rest
             original.execute().unwrap();
             let step = if ordered { completed } else { completed - 1 };
             let expected = (0..8)
-                .map(|item| rng().unit_f32(step, 771, item, 0, 0))
+                .map(|item| rng().unit_as::<f32>(step, 771, item, 0, 0))
                 .collect::<Vec<_>>();
             assert_eq!(
                 original
@@ -569,21 +569,24 @@ fn indexed_identity_matches_unchanged_pip_in_both_precisions() {
             for item in 0..100 {
                 for component in 0..3 {
                     assert_eq!(
-                        new.unit_f32(step, stream, item, component, 0).to_bits(),
+                        new.unit_as::<f32>(step, stream, item, component, 0)
+                            .to_bits(),
                         old.unit_f32(step, stream, item, component, 0).to_bits()
                     );
                     assert_eq!(
-                        new.unit_f64(step, stream, item, component, 0).to_bits(),
+                        new.unit_as::<f64>(step, stream, item, component, 0)
+                            .to_bits(),
                         old.unit_f64(step, stream, item, component, 0).to_bits()
                     );
                     assert_eq!(
-                        new.standard_normal_f32(step, stream, item, component)
+                        new.standard_normal_as::<f32>(step, stream, item, component)
                             .to_bits(),
                         old.standard_normal_f32(step, stream, item, component)
                             .to_bits()
                     );
                     assert_eq!(
-                        new.standard_normal(step, stream, item, component).to_bits(),
+                        new.standard_normal_as::<f64>(step, stream, item, component)
+                            .to_bits(),
                         old.standard_normal(step, stream, item, component).to_bits()
                     );
                     assert_eq!(

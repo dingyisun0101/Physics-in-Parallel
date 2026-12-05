@@ -1,0 +1,19 @@
+{
+  "executables": [
+    {
+      "path": "target/staged-build/debug/deps/dses_simulator-bdc68dca9de4faa8",
+      "bytes_removed": 325685560,
+      "sha256": "b41a9348c77c0f05d60a4fb789b7c9b2cac4a20bb0e4a1e592d74f3b0c635e85",
+      "reason": "completed focused test executable; source and test receipts retained"
+    },
+    {
+      "path": "target/staged-build/debug/deps/scalar_sources-0fb08f5a8a021360",
+      "bytes_removed": 440559560,
+      "sha256": "158c895e1d38a551dbf166551d53e4c392e9397bacd1a23511847289422fd067",
+      "reason": "completed focused test executable; source and test receipts retained"
+    }
+  ],
+  "other_cleanup_reports": [
+    "crates/staged-math/docs/qualification/refactor-foundation/20261205T203428444993Z/cleanup.json"
+  ]
+}

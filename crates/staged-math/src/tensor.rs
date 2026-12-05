@@ -40,7 +40,7 @@ pub use crate::domain::{Axis, Index, IndexSet, Selection};
 pub use crate::object::Storage;
 pub use definition::{Tensor, TensorUpdate, TensorViewMut};
 pub use matrix::{Matrix, MatrixObservation, MatrixState, MatrixUpdate, PreparedMatrix};
-pub use prepare::{BindingReport, ObjectBinding, PreparedTensor};
+pub use prepare::PreparedTensor;
 pub use state::{ReadyTensorView, ReadyTensorViewMut, TensorObservation, TensorState};
 pub use stored_entries::StoredEntry;
 pub use vector::{PreparedVector, Vector, VectorObservation, VectorState, VectorUpdate};

@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "scope": "Automatic API review and implemented small reductions; proposed lifecycle/view/conversion changes are not runtime APIs",
+  "public_api": {
+    "exports_before": 223,
+    "exports_after": 219,
+    "own_signatures_before": 4620,
+    "own_signatures_after": 4452,
+    "mathematical_operations": 104,
+    "remaining_candidate_method_slots": 97
+  },
+  "all_feature_public_docs": "passed",
+  "cpu_doctests": 89,
+  "dses_precision_regression": "passed with established local PiP patch",
+  "first_cpu_gate": "all 68 tests and all commands passed; source gate invalidated by API-REVIEW.md edit; retained as an unsuccessful attempt",
+  "prior_failed_attempts": [
+    "First docs preflight used the default Cargo cache in offline mode; corrected to the established staged cache.",
+    "First DSES command resolved the published legacy PiP alpha; corrected to the established local test-branch patch."
+  ],
+  "source_manifest": {
+    "runtime_sources_sha256": "3a1d3575c566219fc00abf98af7a8684125f2ca802771723063d97ec497fc63b"
+  },
+  "full_performance_or_gpu_rerun": false,
+  "focused_cpu_gate": {
+    "report": "crates/staged-math/docs/qualification/refactor-foundation/20261205T203428444993Z/report.json",
+    "passed_tests": 68,
+    "source_unchanged_during_run": true,
+    "selected_consumer_suites": 6,
+    "available_consumer_suites": 70
+  },
+  "math_operation_surface_unchanged": true,
+  "frozen_baseline_manifest_unchanged": true,
+  "frozen_assets": 19,
+  "system_resource_ceiling": 0.3,
+  "additional_disposable_bytes_removed": 766245120,
+  "final_public_documentation": "passed with -D warnings after final tutorial wording",
+  "public_documentation_resource_receipt": "public-docs-final-limits.json"
+}

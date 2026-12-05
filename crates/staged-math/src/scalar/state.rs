@@ -1,7 +1,7 @@
 mod consuming;
 mod operations;
 use super::{Representation, Scalar};
-pub use crate::preparation::{BindingReport, ObjectBinding};
+use crate::preparation::BindingReport;
 use crate::{
     Result,
     execution::ExecutionContext,

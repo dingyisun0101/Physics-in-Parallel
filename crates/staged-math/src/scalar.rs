@@ -49,4 +49,4 @@ pub use policy::{Finite, Ieee754Propagation, NonFinitePolicy};
 pub use representation::{IntegerArithmetic, Representation, ScalarArithmetic, ScalarDivision};
 pub use rounding::{BooleanLogic, RealRounding};
 #[cfg(feature = "deferred")]
-pub use state::{BindingReport, ObjectBinding, PreparedScalar, ScalarObservation, ScalarState};
+pub use state::{PreparedScalar, ScalarObservation, ScalarState};

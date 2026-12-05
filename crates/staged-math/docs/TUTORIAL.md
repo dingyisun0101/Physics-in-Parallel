@@ -1,9 +1,10 @@
 # staged-math tutorial
 
-The accepted API refactor is in progress. This guide documents the implemented
-surface; [the execution record](REFACTOR-EXECUTION.md) lists unfinished review
-requirements. Earlier readiness and performance receipts describe their recorded
-source snapshots, rather than qualification of the complete refactor.
+This guide documents the implemented test-branch surface. The
+[API reduction review](../../../docs/STAGED-API-REDUCTION.md) distinguishes the
+latest cleanup from proposed lifecycle changes. The
+[execution record](REFACTOR-EXECUTION.md) preserves the completed earlier campaign;
+qualification receipts apply to their recorded source snapshots.
 
 See [mathematical handles and numerical binding](HANDLE-INFERENCE.md) for plain
 object signatures, domain inference, distant initialization and fixed ready types.
@@ -173,7 +174,8 @@ not force a wider type. Ready objects keep their existing representation;
 if the sum's proven range needs more width, explicitly clone or convert the
 source before summing. The library never widens a ready source silently.
 
-All object roles use `from_initializer` or its synonym `define`. Tensor takes
+All object roles accept `InitializerRecipe` through `from_initializer`. Its
+`define` method is the recipe extension contract, not a second object constructor. Tensor takes
 an ordered list of axes; Vector takes one component axis; Matrix takes row then
 column axes. Recipes compose by building ordinary mathematical definitions.
 
@@ -841,8 +843,9 @@ Each supplied counter replaces the fixed `iteration` coordinate and must fit u64
 without a floating conversion.
 
 `RandomReal` is a sealed native f32/f64 capability for interoperability.
-`unit_as`, `standard_normal_as`, the explicit `unit_f32/f64` and normal methods,
-and `uniform_index` use indexed coordinates directly. Integer target sampling
+`unit_as::<R>`, `standard_normal_as::<R>` and `uniform_index` use indexed
+coordinates directly. One generic method serves each distribution at both native
+precisions; there are no separate precision-named entry points. Integer target sampling
 uses rejection, avoiding floating scaling. `domain(name)` is stable FNV-1a over
 the exact UTF-8 name; it is neither cryptographic nor collision-free. Applications
 own fully qualified purpose names and their reserved-domain registry.
@@ -1303,8 +1306,9 @@ are needed. With `serde`, `ModelInputSchema` registers stable semantic keys and
 `capture_from` creates an immutable `ModelInputBatch`. Canonical batches load
 through `prepare_model_inputs_from(source)` into the same model startup call;
 the model's Rust input-structure type is inferred. A loaded batch's `into_source`
-avoids repeated I/O. `ModelInputSource` adapts ordinary input structures
-statically. Per-input conversion requests remain explicit, and schema keys are
+avoids repeated I/O. `ModelInputSource` accepts ordinary input structures and
+canonical sources through `From`; callers pass either directly to model startup.
+It adds no adapter method to input values. Per-input conversion requests remain explicit, and schema keys are
 separate from optional human names. The lesson demonstrates the complete path.
 
 ## 17. Reference and verification

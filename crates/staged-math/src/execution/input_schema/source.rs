@@ -2,7 +2,7 @@
 use super::ModelInputBatch;
 use crate::{
     Error, ErrorKind, Result,
-    execution::{Initializers, MathematicalModel, ModelInputSource},
+    execution::{Initializers, MathematicalModel},
     input::EncodedObject,
     object::InferredDefinition,
     scalar::Representation,
@@ -68,8 +68,10 @@ impl<Inputs> PreparedModelInputSource<'_, Inputs> {
         Ok(self)
     }
 }
-impl<Inputs> ModelInputSource<Inputs> for PreparedModelInputSource<'_, Inputs> {
-    fn initializers_for<Model: MathematicalModel<Inputs = Inputs> + ?Sized>(
+impl<Inputs> PreparedModelInputSource<'_, Inputs> {
+    pub(in crate::execution) fn initializers_for<
+        Model: MathematicalModel<Inputs = Inputs> + ?Sized,
+    >(
         self,
         model: &Model,
     ) -> Result<Initializers> {

@@ -120,7 +120,7 @@ impl NeighborGraph {
 }
 impl PreparedNeighborGraph {
     /// Borrows the weights' actual binding report; graph cache execution is CPU.
-    pub fn binding_report(&self) -> &crate::tensor::BindingReport {
+    pub fn binding_report(&self) -> &crate::execution::BindingReport {
         self.source.binding_report()
     }
     /// Fills weights once, compiles the cache, and drops the temporary source owner.

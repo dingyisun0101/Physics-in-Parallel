@@ -179,7 +179,7 @@ macro_rules! ranked_container {
         }
         impl $prepared {
             /// Borrows all selected bindings before numerical initialization.
-            pub fn binding_report(&self) -> &crate::tensor::BindingReport {
+            pub fn binding_report(&self) -> &crate::execution::BindingReport {
                 self.tensor.binding_report()
             }
             /// Initializes an independent owner without rebinding representation.

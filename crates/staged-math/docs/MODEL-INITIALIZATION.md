@@ -106,10 +106,13 @@ declarations remain unchanged, so another task can supply a fresh source set.
 `initialize_from`. These calls retain the supplied inputs alongside requested
 outputs. Labels remain optional, and meaningful mathematical labels are encouraged.
 
-`ModelInputSource<Inputs>` supplies the same startup method for ordinary Rust
-input structures and canonical batches. The ordinary adapter remains unchanged.
-It is statically selected before numerical execution and adds no per-entry type
-wrapper. Generic startup methods require a sized model; describing methods remain
+`ModelInputSource<'source, Inputs>` is one source value for ordinary Rust input
+structures and canonical batches. `From` conversions let callers pass either
+directly to the existing model startup method; no wrapping call is needed.
+The source alternative is resolved before numerical execution and adds no
+per-entry type wrapper. Input association is internal to model preparation,
+rather than a public `initializers_for` method inherited by every Rust value.
+Generic startup methods require a sized model; describing methods remain
 available through a model trait object.
 
 With `serde`, register a `ModelInputSchema` through `input_schema` when canonical

@@ -74,7 +74,7 @@ impl SampledIndex {
 }
 impl PreparedSampledIndex {
     /// Explains admitted dependency bindings; the ordinal carrier is an internal implementation detail.
-    pub fn binding_report(&self) -> &crate::scalar::BindingReport {
+    pub fn binding_report(&self) -> &crate::execution::BindingReport {
         self.ordinal.binding_report()
     }
     /// Initializes an independent result; repeated equal indexed requests deliberately replay their draw.

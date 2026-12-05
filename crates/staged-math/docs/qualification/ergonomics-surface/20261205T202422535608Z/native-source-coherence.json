@@ -1,0 +1,11 @@
+{
+  "scope": "Minimal Rust coherence probe only; no native-source API change implemented",
+  "command": [
+    "rustc",
+    "+1.97.0",
+    "--crate-name",
+    "staged_ergo_native_from_probe",
+    "native-source-coherence.rs"
+  ],
+  "exit_code": 0
+}

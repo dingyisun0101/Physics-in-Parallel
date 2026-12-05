@@ -213,19 +213,19 @@ impl IndexedRng {
     }
 
     /// Maps one random coordinate to a uniform floating-point value in `[0, 1)`.
-    pub fn unit_f64(self, step: u64, domain: u64, item: u64, component: u64, draw: u64) -> f64 {
+    fn unit_f64(self, step: u64, domain: u64, item: u64, component: u64, draw: u64) -> f64 {
         const SCALE: f64 = 1.0 / ((1_u64 << 53) as f64);
         ((self.indexed_word(step, domain, item, component, draw) >> 11) as f64) * SCALE
     }
 
     /// Maps the high 24 bits of the same indexed word into `[0, 1)` in f32.
-    pub fn unit_f32(self, step: u64, domain: u64, item: u64, component: u64, draw: u64) -> f32 {
+    fn unit_f32(self, step: u64, domain: u64, item: u64, component: u64, draw: u64) -> f32 {
         ((self.indexed_word(step, domain, item, component, draw) >> 40) as f32)
             * (1.0 / (1_u32 << 24) as f32)
     }
 
     /// Native single-precision Box-Muller mapping on the same indexed coordinates.
-    pub fn standard_normal_f32(self, step: u64, domain: u64, item: u64, component: u64) -> f32 {
+    fn standard_normal_f32(self, step: u64, domain: u64, item: u64, component: u64) -> f32 {
         let word = self.indexed_word(step, domain, item, component, 0) >> 41;
         let u1 = (word as f32 + 0.5) / (1_u32 << 23) as f32;
         let u2 = self.unit_f32(step, domain, item, component, 1);
@@ -285,7 +285,7 @@ impl IndexedRng {
     }
 
     /// Returns one deterministic standard-normal sample via Box-Muller.
-    pub fn standard_normal(self, step: u64, domain: u64, item: u64, component: u64) -> f64 {
+    fn standard_normal(self, step: u64, domain: u64, item: u64, component: u64) -> f64 {
         const DENOMINATOR: f64 = (1_u64 << 53) as f64;
         let word = self.indexed_word(step, domain, item, component, 0) >> 11;
         let u1 = ((word as f64) + 0.5) / DENOMINATOR;

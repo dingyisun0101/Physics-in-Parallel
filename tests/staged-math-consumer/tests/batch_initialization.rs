@@ -49,6 +49,43 @@ impl MathematicalModel for Accumulation {
 }
 
 #[test]
+fn model_source_accepts_borrowed_configuration_without_extending_its_lifetime_into_the_run() {
+    struct BorrowedConfiguration<'inputs> {
+        model: Accumulation,
+        configuration: std::marker::PhantomData<&'inputs str>,
+    }
+    impl<'inputs> MathematicalModel for BorrowedConfiguration<'inputs> {
+        type Inputs = (&'inputs str, &'inputs str);
+        fn computation(&self) -> &UpdatePlan {
+            &self.model.computation
+        }
+        fn initializers_from(&self, (total, increment): Self::Inputs) -> Result<Initializers> {
+            Initializers::new()
+                .with_initializer(&self.model.total, Scalar::from_real_decimal(total)?)?
+                .with_initializer(&self.model.increment, Scalar::from_real_decimal(increment)?)
+        }
+    }
+    let model = BorrowedConfiguration {
+        model: Accumulation::declare().unwrap(),
+        configuration: std::marker::PhantomData,
+    };
+    let total = model.model.total.clone();
+    let initial_total = String::from("12.5");
+    let increment = String::from("0.25");
+    let context = ExecutionContext::cpu().unwrap();
+    let mut run = model
+        .initialize_from((initial_total.as_str(), increment.as_str()), &context)
+        .unwrap();
+    drop(model);
+    drop((initial_total, increment));
+    run.execute().unwrap();
+    assert_eq!(
+        run.observe(&total).unwrap().native_value::<f32>().unwrap(),
+        12.75_f32
+    );
+}
+
+#[test]
 fn one_model_accepts_complete_sources_far_after_declaration_and_independent_dtypes() {
     let model = Accumulation::declare().unwrap();
     let context = ExecutionContext::cpu().unwrap();

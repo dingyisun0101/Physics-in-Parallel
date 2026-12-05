@@ -1,0 +1,24 @@
+//! Scalar expressions compose as initializer recipes just as tensor expressions do.
+use crate::{
+    Error, ErrorKind, Result, domain::Axis, initialization::InitializerRecipe, scalar::Scalar,
+};
+
+impl InitializerRecipe<Scalar> for Scalar {
+    /// Retains the expression and requests independent values without selecting precision.
+    fn define(self, axes: &[Axis]) -> Result<Scalar> {
+        if !axes.is_empty() {
+            return Err(Error::new(
+                ErrorKind::Indices,
+                "a scalar expression initializer requires no axes",
+            ));
+        }
+        Ok(Scalar::from_definition(self.definition.independent_copy()?))
+    }
+}
+
+impl InitializerRecipe<Scalar> for &Scalar {
+    /// Borrowing the recipe retains its dependencies without aliasing initialized values.
+    fn define(self, axes: &[Axis]) -> Result<Scalar> {
+        self.clone().define(axes)
+    }
+}

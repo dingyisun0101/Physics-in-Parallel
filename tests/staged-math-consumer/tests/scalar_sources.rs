@@ -7,6 +7,67 @@ use staged_math::{
 };
 
 #[test]
+fn scalar_expression_recipes_support_late_input_and_independent_owners() {
+    let context = ExecutionContext::cpu().unwrap();
+    let declaration = Scalar::declare().unwrap();
+    let measured_distance = staged_math::real!(12.5);
+    let calibration_offset = staged_math::real!(0.25);
+    let corrected_distance = (&measured_distance)
+        .write_result_to(NewObject)
+        .scalar_addition(&calibration_offset)
+        .unwrap();
+    let prepared = declaration
+        .prepare_from(&corrected_distance, &context)
+        .unwrap();
+    assert_eq!(context.resident_bytes(), 0);
+    let mut first_owner = prepared.initialize().unwrap();
+    let second_owner = prepared.initialize().unwrap();
+    first_owner.write_native_value(99_f32).unwrap();
+    assert_eq!(
+        second_owner
+            .observe()
+            .unwrap()
+            .native_value::<f32>()
+            .unwrap(),
+        12.75_f32
+    );
+    let owned_recipe = declaration
+        .initialize_from(corrected_distance, &context)
+        .unwrap();
+    assert_eq!(
+        owned_recipe
+            .observe()
+            .unwrap()
+            .native_value::<f32>()
+            .unwrap(),
+        12.75_f32
+    );
+}
+
+#[test]
+fn scalar_expression_recipes_preserve_precision_and_signed_zero_without_silent_casts() {
+    let context = ExecutionContext::cpu().unwrap();
+    let source = Scalar::from_initializer(input::native_value(-0_f64)).unwrap();
+    let declaration = Scalar::declare().unwrap();
+    let ready = declaration.initialize_from(&source, &context).unwrap();
+    assert_eq!(ready.representation_name(), "f64");
+    assert_eq!(
+        ready
+            .observe()
+            .unwrap()
+            .native_value::<f64>()
+            .unwrap()
+            .to_bits(),
+        (-0_f64).to_bits()
+    );
+    let narrow = declaration.with_representation::<f32>().unwrap();
+    assert_eq!(
+        narrow.prepare_from(source, &context).err().unwrap().kind(),
+        ErrorKind::Representation
+    );
+}
+
+#[test]
 fn decimal_sources_retain_exact_tokens_and_bind_directly_to_the_selected_precision() {
     let context = ExecutionContext::cpu().unwrap();
     let source = Scalar::from_real_decimal(String::from("-0.0")).unwrap();

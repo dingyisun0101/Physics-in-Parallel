@@ -1,7 +1,15 @@
 # Mathematical crate readiness
 
-The approved CUDA expansion is complete on `codex/scalar-preparation-test`.
-The [final aggregate](qualification/readiness/20261205T174834486881Z/report.json) verifies the current runtime
+The [API ergonomics follow-up](../../../docs/STAGED-API-REDUCTION.md) removes
+duplicate exports/RNG entry points, makes model-source association private and
+allows Scalar expressions to compose as initializer recipes. Its
+[focused evidence](qualification/ergonomics-surface/20261205T202422535608Z/summary.json)
+is separate from the earlier full numerical/device/performance qualification.
+The accepted `set_initializer`/`materialize` lifecycle remains a proposal.
+
+The approved CUDA expansion completed at `114c9b4` on
+`codex/scalar-preparation-test`. The
+[final aggregate](qualification/readiness/20261205T174834486881Z/report.json) verifies that recorded runtime
 against source archives, completed resource receipts, raw samples and unchanged
 frozen references. The earlier three-phase refactor remains qualified in its
 [historical aggregate](qualification/readiness/20261205T010053073326Z/report.json).
@@ -16,15 +24,17 @@ frozen references. The earlier three-phase refactor remains qualified in its
 | Frozen downstream compatibility | 36 exact comparisons; f32/f64, workers 1/4 | [Report](qualification/downstream/20261205T174235182114Z/report.json) |
 | Workflow integration | Exact engine/socket/admission/recording test in both precisions | [Report](qualification/workflow-final/20261205T174634131606Z/report.json) |
 
-The public [tutorial](TUTORIAL.md) and [API index](PUBLIC-API.md) cover 223 exports
-and 4,620 own signatures. Independent scalar-only, deferred, tensor, algorithm,
+The current public [tutorial](TUTORIAL.md) and [API index](PUBLIC-API.md) cover 219 exports
+and 4,452 own signatures. Independent scalar-only, deferred, tensor, algorithm,
 sparse, structure, formulation, transform, random-stream and Serde configurations
 pass. Lower layers do not depend on physics or Workflow. Definitions infer domains,
 bind a representation once per owner, reject silent conversions and require
 explicit ownership/result choices. Optional labels are encouraged.
 
 The three downstream ergonomics rounds remain applicable: 28, 93 and 173 cases.
-Their application sources remain unchanged, as verified by the final aggregate.
+Their application sources were unchanged at that final aggregate. The API
+follow-up updates three DSES test calls to generic sampling methods; production
+scientific algorithms remain unchanged.
 The last round discloses two pre-existing ignored extended/campaign tests, separate
 from the zero-skip actual-device suite. [Execution](REFACTOR-EXECUTION.md) retains
 the round records.

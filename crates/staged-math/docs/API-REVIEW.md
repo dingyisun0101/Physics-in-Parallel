@@ -2124,3 +2124,42 @@ Standing system-resource cap is 20%; preserve baseline assets and periodically
 remove disposable artifacts. No source implementation or new numerical/
 performance testing occurred in this review. The two review documents are the
 only working-tree additions at this checkpoint.
+
+## 2026-12-05: scalar walkthrough and automatic API reduction review
+
+The walkthrough restarted from the qualified `114c9b4` surface. The first
+numbered examples covered deferred Real literals, Integer lifetime bounds,
+late Scalar inputs and native `ScalarValue`. The user accepted the first three
+examples, then returned to the distinction between early and late initialization.
+The original 379-entry count was exports plus operations, not independent API
+concepts. Preserve these comments when rebuilding the remaining sequence.
+
+Recorded decisions:
+
+- Use the same declaration for early and late source attachment. The time a
+  recipe becomes available does not determine when numerical execution happens.
+- Attaching a recipe should mutate the existing declaration in place and return
+  `Result<()>`. Do not require reassignment of a replacement handle. Preserve
+  identity already referenced by equations.
+- The accepted concise spelling is `set_initializer(...)`.
+- Replace separate stored-source and supplied-source materialization methods
+  with one `materialize(execution_context, optional_initializer)` method.
+  `None` uses the stored recipe; `Some` supplies this run's recipe. Missing or
+  duplicate sources error. A supplied recipe does not mutate the declaration.
+- Keep preparation available for diagnostics and reuse. Initialization source
+  selection must use a concrete boundary that keeps an ordinary unannotated
+  `None` usable in Rust; do not require representation labels to fix inference.
+- An early recipe is still deferred. Native `ScalarValue<R>` has a distinct
+  already-represented, allocation-free contract that a uniform grammar must
+  preserve.
+- Before continuing manual examples, perform an automatic ergonomics pass to
+  reduce the public API using merging, removal and composition. The resource
+  ceiling is now the user-authorized 30%, superseding the earlier review's 20%.
+
+The [automatic review](../../../docs/STAGED-API-REDUCTION.md) separates implemented
+small reductions from larger consolidation proposals. It also records an error
+in the earlier scalar snippet: the old implementation did not accept Scalar
+expressions as initializer recipes. The correction now gives owned and borrowed
+Scalar expressions the same independent-owner recipe semantics as tensors,
+without changing existing numerical kernels. `set_initializer` and `materialize`
+are recorded design decisions, not yet current library exports.

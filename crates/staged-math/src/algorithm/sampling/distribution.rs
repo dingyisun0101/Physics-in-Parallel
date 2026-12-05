@@ -119,7 +119,7 @@ impl WeightedDistribution {
 }
 impl PreparedWeightedDistribution {
     /// Explains the selected input bindings; summary capacity remains an internal algorithm binding.
-    pub fn binding_report(&self) -> &crate::scalar::BindingReport {
+    pub fn binding_report(&self) -> &crate::execution::BindingReport {
         &self.snapshot.report
     }
     /// Initializes independent weights and cache; source writes after this point cannot alter this owner.

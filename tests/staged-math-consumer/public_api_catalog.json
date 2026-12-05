@@ -24,9 +24,6 @@
         "method.fmt": [
           "impl Debug for LabelError :: fn fmt(&self, f: &mut Formatter<'_>) -> Result",
           "impl Display for LabelError :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -64,9 +61,6 @@
         ],
         "method.fmt": [
           "impl<L: Debug> Debug for LabelChange<L> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -89,9 +83,6 @@
         ],
         "method.from_labels": [
           "impl<L: PrimInt, C: PrimInt> NativeCountedLabels<L, C> :: pub fn from_labels( labels: Vec<L>, categories: usize, ) -> Result<Self, LabelError>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.into_parts": [
           "impl<L: PrimInt, C: PrimInt> NativeCountedLabels<L, C> :: pub fn into_parts(self) -> (Vec<L>, Vec<C>)"
@@ -136,9 +127,6 @@
         "method.initialize": [
           "impl Basis :: pub fn initialize(&self, context: &ExecutionContext) -> Result<BasisState>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.prepare": [
           "impl Basis :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedBasis>"
         ],
@@ -169,9 +157,6 @@
         ],
         "method.generating_map": [
           "impl BasisState :: pub fn generating_map(&self) -> &LinearMapState"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.prepare_serialization_to": [
           "impl BasisState :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
@@ -207,9 +192,6 @@
         "method.initialize": [
           "impl LinearMap :: pub fn initialize(&self, context: &ExecutionContext) -> Result<LinearMapState>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.new": [
           "impl LinearMap :: pub fn new( source: CoordinateSpace, target: CoordinateSpace, coefficients: &Matrix, ) -> Result<Self>"
         ],
@@ -244,9 +226,6 @@
         "method.coefficients": [
           "impl LinearMapState :: pub fn coefficients(&self) -> &MatrixState"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.prepare_serialization_to": [
           "impl LinearMapState :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
@@ -277,9 +256,6 @@
         ],
         "method.initialize": [
           "impl PreparedBasis :: pub fn initialize(&self) -> Result<BasisState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -293,9 +269,6 @@
         ],
         "method.initialize": [
           "impl PreparedLinearMap :: pub fn initialize(&self) -> Result<LinearMapState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -316,9 +289,6 @@
         ],
         "method.fmt": [
           "impl Debug for FourierNormalization :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -329,9 +299,6 @@
       "methods": {
         "method.discrete_fourier_transform": [
           "impl<R: FourierReal> ForwardFourierWorkspace<'_, R> :: pub fn discrete_fourier_transform( self, normalization: FourierNormalization, ) -> Result<()>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -340,9 +307,6 @@
       "declaration": "pub struct InverseFourierWorkspace<'a, R: FourierReal> { /* private fields */ }",
       "fields_and_variants": [],
       "methods": {
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.inverse_discrete_fourier_transform": [
           "impl<R: FourierReal> InverseFourierWorkspace<'_, R> :: pub fn inverse_discrete_fourier_transform( self, normalization: FourierNormalization, ) -> Result<()>"
         ]
@@ -364,9 +328,6 @@
         ],
         "method.forward_scratch_length": [
           "impl<R: FourierReal> NativeRealFourierPlan<R> :: pub fn forward_scratch_length(&self) -> usize"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.inverse_scratch": [
           "impl<R: FourierReal> NativeRealFourierPlan<R> :: pub fn inverse_scratch(&self) -> Vec<ComplexValue<R>>"
@@ -425,9 +386,6 @@
         ],
         "method.fmt": [
           "impl<R: Debug> Debug for NativeDistribution<R> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -446,9 +404,6 @@
         ],
         "method.fmt": [
           "impl Debug for RandomStreamLayout :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -470,9 +425,6 @@
         "method.fmt": [
           "impl Debug for RngError :: fn fmt(&self, f: &mut Formatter<'_>) -> Result",
           "impl Display for RngError :: fn fmt(&self, formatter: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -506,9 +458,6 @@
         ],
         "method.hash": [
           "impl Hash for RngMethod :: fn hash<__H: Hasher>(&self, state: &mut __H)"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.name": [
           "impl RngMethod :: pub const fn name(self) -> &'static str"
@@ -571,9 +520,6 @@
         "method.fmt": [
           "impl Debug for IndexedBernoulli :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.new": [
           "impl IndexedBernoulli :: pub fn new(random: IndexedRng, coordinates: RandomCoordinates) -> Self"
         ],
@@ -601,9 +547,6 @@
         ],
         "method.fmt": [
           "impl Debug for IndexedNormal :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.mean": [
           "impl IndexedNormal :: pub fn mean(self, mean: Scalar) -> Self"
@@ -639,9 +582,6 @@
         "method.hash": [
           "impl Hash for IndexedRng :: fn hash<__H: Hasher>(&self, state: &mut __H)"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.new": [
           "impl IndexedRng :: pub fn new(rng: ResolvedRng) -> Result<Self, RngError>"
         ],
@@ -651,26 +591,14 @@
         "method.serialize": [
           "impl Serialize for IndexedRng :: fn serialize<__S>(&self, __serializer: __S) -> Result<__S::Ok, __S::Error>where __S: Serializer,"
         ],
-        "method.standard_normal": [
-          "impl IndexedRng :: pub fn standard_normal( self, step: u64, domain: u64, item: u64, component: u64, ) -> f64"
-        ],
         "method.standard_normal_as": [
           "impl IndexedRng :: pub fn standard_normal_as<F: RandomReal>( self, step: u64, domain: u64, item: u64, component: u64, ) -> F"
-        ],
-        "method.standard_normal_f32": [
-          "impl IndexedRng :: pub fn standard_normal_f32( self, step: u64, domain: u64, item: u64, component: u64, ) -> f32"
         ],
         "method.uniform_index": [
           "impl IndexedRng :: pub fn uniform_index( self, step: u64, domain: u64, item: u64, component: u64, upper: usize, ) -> Option<usize>"
         ],
         "method.unit_as": [
           "impl IndexedRng :: pub fn unit_as<F: RandomReal>( self, step: u64, domain: u64, item: u64, component: u64, draw: u64, ) -> F"
-        ],
-        "method.unit_f32": [
-          "impl IndexedRng :: pub fn unit_f32( self, step: u64, domain: u64, item: u64, component: u64, draw: u64, ) -> f32"
-        ],
-        "method.unit_f64": [
-          "impl IndexedRng :: pub fn unit_f64( self, step: u64, domain: u64, item: u64, component: u64, draw: u64, ) -> f64"
         ]
       }
     },
@@ -690,9 +618,6 @@
         ],
         "method.fmt": [
           "impl Debug for IndexedUniform :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.maximum": [
           "impl IndexedUniform :: pub fn maximum(self, maximum: Scalar) -> Self"
@@ -721,9 +646,6 @@
         ],
         "method.fill_slice": [
           "impl<R: RandomSample> NativeRandomStream<R> :: pub fn fill_slice(&mut self, values: &mut [R]) -> Result<()>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.layout": [
           "impl<R: RandomSample> NativeRandomStream<R> :: pub fn layout(&self) -> RandomStreamLayout"
@@ -757,9 +679,6 @@
         ],
         "method.fmt": [
           "impl Debug for RandomCoordinates :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.new": [
           "impl RandomCoordinates :: pub const fn new(iteration: u64, stream: u64) -> Self"
@@ -798,9 +717,6 @@
         "method.hash": [
           "impl Hash for ResolvedRng :: fn hash<__H: Hasher>(&self, state: &mut __H)"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.method": [
           "impl ResolvedRng :: pub const fn method(self) -> RngMethod"
         ],
@@ -829,9 +745,6 @@
           "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
           "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.probability": [
           "impl SeededBernoulli :: pub fn probability(self, probability: Scalar) -> Self"
         ]
@@ -850,9 +763,6 @@
           "impl InitializerRecipe<Tensor> for SeededNormal :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
           "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.mean": [
           "impl SeededNormal :: pub fn mean(self, value: Scalar) -> Self"
@@ -876,9 +786,6 @@
           "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
           "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.maximum": [
           "impl SeededUniform :: pub fn maximum(self, value: Scalar) -> Self"
         ],
@@ -900,9 +807,6 @@
           "impl InitializerRecipe<Tensor> for SeededUniformInteger :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
           "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.maximum": [
           "impl SeededUniformInteger :: pub fn maximum(self, value: Scalar) -> Self"
@@ -929,9 +833,6 @@
       "declaration": "pub struct DistributionObservation { /* private fields */ }",
       "fields_and_variants": [],
       "methods": {
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.summary": [
           "impl DistributionObservation :: pub fn summary(&self) -> &DistributionSummary"
         ],
@@ -958,9 +859,6 @@
         ],
         "method.fmt": [
           "impl Debug for DistributionSummary :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -977,9 +875,6 @@
         ],
         "method.fmt": [
           "impl<C: Debug + PrimInt> Debug for NativeWeightedIndex<C> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.is_empty": [
           "impl<C: PrimInt> NativeWeightedIndex<C> :: pub fn is_empty(&self) -> bool"
@@ -1029,9 +924,6 @@
         ],
         "method.initialize": [
           "impl PreparedSampledIndex :: pub fn initialize(&self) -> Result<SampledIndexState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -1045,9 +937,6 @@
         ],
         "method.initialize": [
           "impl PreparedWeightedDistribution :: pub fn initialize(&self) -> Result<WeightedDistributionState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -1068,9 +957,6 @@
         "method.initialize": [
           "impl SampledIndex :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<SampledIndexState>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.item_axis": [
           "impl SampledIndex :: pub fn item_axis(&self) -> &Axis"
         ],
@@ -1087,9 +973,6 @@
       "declaration": "pub struct SampledIndexState { /* private fields */ }",
       "fields_and_variants": [],
       "methods": {
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.item_axis": [
           "impl SampledIndexState :: pub fn item_axis(&self) -> &Axis"
         ],
@@ -1126,9 +1009,6 @@
         "method.hash": [
           "impl Hash for SamplingCoordinates :: fn hash<__H: Hasher>(&self, state: &mut __H)"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.serialize": [
           "impl Serialize for SamplingCoordinates :: fn serialize<__S>(&self, __serializer: __S) -> Result<__S::Ok, __S::Error>where __S: Serializer,"
         ]
@@ -1156,9 +1036,6 @@
         ],
         "method.initialize": [
           "impl WeightedDistribution :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<WeightedDistributionState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.item_axis": [
           "impl WeightedDistribution :: pub fn item_axis(&self) -> &Axis"
@@ -1190,9 +1067,6 @@
         ],
         "method.execution_context": [
           "impl WeightedDistributionState :: pub fn execution_context(&self) -> &ExecutionContext"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.item_axis": [
           "impl WeightedDistributionState :: pub fn item_axis(&self) -> &Axis"
@@ -1233,9 +1107,6 @@
         ],
         "method.fmt": [
           "impl Debug for CholeskyFactorization :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -1259,9 +1130,6 @@
           "impl DenseWorkspaceWriter<&MatrixState, NewObject> :: pub fn hermitian_eigendecomposition( self, ) -> Result<FactorizationState<HermitianEigendecomposition>>",
           "impl DenseWorkspaceWriter<Matrix, NewObject> :: pub fn hermitian_eigendecomposition( self, ) -> Result<Factorization<HermitianEigendecomposition>, Box<OperationFailure<Matrix>>>",
           "impl DenseWorkspaceWriter<MatrixState, NewObject> :: pub fn hermitian_eigendecomposition( self, ) -> Result<FactorizationState<HermitianEigendecomposition>, Box<OperationFailure<MatrixState>>>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.least_squares": [
           "impl DenseWorkspaceWriter<&Matrix, &mut Matrix> :: pub fn least_squares(self, right: &Matrix) -> Result<MatrixUpdate>",
@@ -1365,9 +1233,6 @@
         ],
         "method.fmt": [
           "impl Debug for FactorSummary :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -1387,9 +1252,6 @@
         ],
         "method.initialize": [
           "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn initialize( &self, environment: &ExecutionContext, ) -> Result<FactorizationState<A>>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.prepare": [
           "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn prepare( &self, environment: &ExecutionContext, ) -> Result<PreparedFactorization<A>>"
@@ -1422,9 +1284,6 @@
         "method.diagnostics": [
           "impl<A: FactorizationAlgorithm> FactorizationState<A> :: pub fn diagnostics(&self) -> Result<FactorSummary>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.prepare_serialization_to": [
           "impl<A: FactorizationAlgorithm> FactorizationState<A> :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
@@ -1449,9 +1308,6 @@
         ],
         "method.fmt": [
           "impl Debug for GeneralEigendecomposition :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -1465,9 +1321,6 @@
         ],
         "method.fmt": [
           "impl Debug for HermitianEigendecomposition :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -1481,9 +1334,6 @@
         ],
         "method.fmt": [
           "impl Debug for HouseholderQr :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -1497,9 +1347,6 @@
         ],
         "method.fmt": [
           "impl Debug for PivotedLu :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -1513,9 +1360,6 @@
         ],
         "method.initialize": [
           "impl<A: FactorizationAlgorithm> PreparedFactorization<A> :: pub fn initialize(&self) -> Result<FactorizationState<A>>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -1529,9 +1373,6 @@
         ],
         "method.fmt": [
           "impl Debug for SchurDecomposition :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -1545,9 +1386,6 @@
         ],
         "method.fmt": [
           "impl Debug for SingularValueDecomposition :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -1613,9 +1451,6 @@
           "impl From<u64> for AxisSelector :: fn from(position: u64) -> Self",
           "impl From<u8> for AxisSelector :: fn from(position: u8) -> Self",
           "impl From<usize> for AxisSelector :: fn from(position: usize) -> Self"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -1647,9 +1482,6 @@
           "impl From<u32> for Index :: fn from(value: u32) -> Self",
           "impl From<u64> for Index :: fn from(value: u64) -> Self",
           "impl From<u8> for Index :: fn from(value: u8) -> Self"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -1678,9 +1510,6 @@
         ],
         "method.fmt": [
           "impl Debug for IndexSet :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.is_empty": [
           "impl IndexSet :: pub fn is_empty(&self) -> bool"
@@ -1712,9 +1541,6 @@
         ],
         "method.index_set": [
           "impl Axis :: pub fn index_set(&self) -> &IndexSet"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.is_empty": [
           "impl Axis :: pub fn is_empty(&self) -> bool"
@@ -1764,9 +1590,6 @@
         ],
         "method.fmt": [
           "impl Debug for Boolean :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -1928,9 +1751,6 @@
         ],
         "method.fmt": [
           "impl Debug for Complex :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -1978,9 +1798,6 @@
         ],
         "method.fmt": [
           "impl Debug for Integer :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -2154,9 +1971,6 @@
         ],
         "method.fmt": [
           "impl Debug for Real :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -2176,9 +1990,6 @@
         ],
         "method.fmt": [
           "impl Debug for Selection :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.new": [
           "impl Selection :: pub fn new() -> Self"
@@ -2253,9 +2064,6 @@
         ],
         "method.fmt": [
           "impl Debug for ErrorKind :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -2283,9 +2091,6 @@
         ],
         "method.fmt": [
           "impl Debug for CudaLibrary :: fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -2315,9 +2120,6 @@
         ],
         "method.hash": [
           "impl Hash for DeviceId :: fn hash<__H>(&self, state: &mut __H)where __H: Hasher,"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -2340,9 +2142,6 @@
         ],
         "method.fmt": [
           "impl Debug for ExecutionMode :: fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -2365,9 +2164,6 @@
         ],
         "method.fmt": [
           "impl Debug for ExecutionTarget :: fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -2392,9 +2188,6 @@
         ],
         "method.fmt": [
           "impl Debug for BindingReport :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -2413,9 +2206,6 @@
         "method.fmt": [
           "impl Debug for ComputeEnvironment :: fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error>",
           "impl Display for ComputeEnvironment :: fn fmt(&self, formatter: &mut Formatter<'_>) -> Result<(), Error>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.inspect": [
           "impl ComputeEnvironment :: pub fn inspect() -> ComputeEnvironment"
@@ -2438,9 +2228,6 @@
         ],
         "method.fmt": [
           "impl Debug for CpuResources :: fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.memory_limit": [
           "impl CpuResources :: pub fn memory_limit(&self) -> Option<usize>"
@@ -2467,9 +2254,6 @@
         ],
         "method.fmt": [
           "impl Debug for CudaLibraryStatus :: fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -2498,9 +2282,6 @@
         ],
         "method.gpu_payload_limit": [
           "impl ExecutionContext :: pub fn gpu_payload_limit(&self) -> Option<usize>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.mixed": [
           "impl ExecutionContext :: pub fn mixed() -> Result<ExecutionContext, Error>"
@@ -2541,9 +2322,6 @@
         ],
         "method.fmt": [
           "impl Debug for ExecutionReport :: fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -2557,9 +2335,6 @@
         ],
         "method.default": [
           "impl Default for Initializers :: fn default() -> Initializers"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.new": [
           "impl Initializers :: pub fn new() -> Self"
@@ -2576,9 +2351,6 @@
       "methods": {
         "method.clone": [
           "impl Clone for ModelInputBatch :: fn clone(&self) -> ModelInputBatch"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.input_keys": [
           "impl ModelInputBatch :: pub fn input_keys(&self) -> impl ExactSizeIterator<Item = &str>"
@@ -2608,9 +2380,6 @@
         "method.clone": [
           "impl Clone for ModelInputSchema :: fn clone(&self) -> ModelInputSchema"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.initializers_from": [
           "impl ModelInputSchema :: pub fn initializers_from(&self, batch: &ModelInputBatch) -> Result<Initializers>"
         ],
@@ -2625,6 +2394,17 @@
         ],
         "method.with_input": [
           "impl ModelInputSchema :: pub fn with_input<Object: ModelInputObject>( self, key: impl Into<String>, object: &Object, ) -> Result<Self>"
+        ]
+      }
+    },
+    "execution/struct.ModelInputSource.html": {
+      "chapter": "16. Model declarations and late batch inputs",
+      "declaration": "pub struct ModelInputSource<'source, Inputs> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.from": [
+          "impl<'source, Inputs> From<PreparedModelInputSource<'source, Inputs>> for ModelInputSource<'source, Inputs> :: fn from(source: PreparedModelInputSource<'source, Inputs>) -> Self",
+          "impl<Inputs> From<Inputs> for ModelInputSource<'_, Inputs> :: fn from(inputs: Inputs) -> Self"
         ]
       }
     },
@@ -2648,9 +2428,6 @@
         ],
         "method.fmt": [
           "impl Debug for ObjectBinding :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -2670,9 +2447,6 @@
         ],
         "method.initialize_from": [
           "impl ObjectCollection :: pub fn initialize_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<ObjectCollectionState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.new": [
           "impl ObjectCollection :: pub fn new() -> Self"
@@ -2695,9 +2469,6 @@
       "methods": {
         "method.binding_report": [
           "impl ObjectCollectionState :: pub fn binding_report(&self) -> &BindingReport"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.observe": [
           "impl ObjectCollectionState :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>"
@@ -2723,9 +2494,6 @@
         ],
         "method.fmt": [
           "impl Debug for OperationPlacement :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -2745,9 +2513,6 @@
         ],
         "method.fmt": [
           "impl Debug for PlacementReport :: fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -2756,9 +2521,8 @@
       "declaration": "pub struct PreparedModelInputSource<'a, Inputs> { /* private fields */ }",
       "fields_and_variants": [],
       "methods": {
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,",
-          "impl<Inputs> ModelInputSource<Inputs> for PreparedModelInputSource<'_, Inputs> :: fn initializers_for<Model: MathematicalModel<Inputs = Inputs> + ?Sized>( self, model: &Model, ) -> Result<Initializers>"
+        "method.from": [
+          "impl<'source, Inputs> From<PreparedModelInputSource<'source, Inputs>> for ModelInputSource<'source, Inputs> :: fn from(source: PreparedModelInputSource<'source, Inputs>) -> Self"
         ],
         "method.with_conversion_for": [
           "impl<Inputs> PreparedModelInputSource<'_, Inputs> :: pub fn with_conversion_for<R: Representation>( self, key: impl Into<String>, ) -> Result<Self>"
@@ -2779,9 +2543,6 @@
         "method.initialize": [
           "impl PreparedObjectCollection :: pub fn initialize(&self) -> Result<ObjectCollectionState>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.representation_of": [
           "impl PreparedObjectCollection :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
         ]
@@ -2797,9 +2558,6 @@
         ],
         "method.initialize": [
           "impl PreparedStatefulObjectCollection :: pub fn initialize(&self) -> Result<StatefulObjectCollectionState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.representation_of": [
           "impl PreparedStatefulObjectCollection :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
@@ -2819,9 +2577,6 @@
         ],
         "method.initialize": [
           "impl<Observation> PreparedUpdate<Observation> :: pub fn initialize(&self) -> Result<UpdateState<Observation>>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -2844,9 +2599,6 @@
         ],
         "method.from_parts": [
           "impl StateCheckpoint :: pub fn from_parts( schema_version: u32, program_revision: impl Into<String>, completed_steps: u64, owner_objects: Vec<EncodedObject>, ) -> Result<Self>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.owner_objects": [
           "impl StateCheckpoint :: pub fn owner_objects(&self) -> &[EncodedObject]"
@@ -2879,9 +2631,6 @@
         "method.initialize_from": [
           "impl StatefulObjectCollection :: pub fn initialize_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.prepare": [
           "impl StatefulObjectCollection :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>"
         ],
@@ -2907,9 +2656,6 @@
         "method.execute": [
           "impl StatefulObjectCollectionState :: pub fn execute(&mut self) -> Result<()>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.is_failed": [
           "impl StatefulObjectCollectionState :: pub fn is_failed(&self) -> bool"
         ],
@@ -2934,9 +2680,6 @@
           "impl From<ScalarUpdate> for Update :: fn from(update: ScalarUpdate) -> Self",
           "impl From<TensorUpdate> for Update :: fn from(update: TensorUpdate) -> Self",
           "impl From<VectorUpdate> for Update :: fn from(update: VectorUpdate) -> Self"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -2956,9 +2699,6 @@
         ],
         "method.initialize_from": [
           "impl UpdatePlan :: pub fn initialize_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.ordered": [
           "impl UpdatePlan :: pub fn ordered(updates: impl UpdateSequence) -> Self"
@@ -2991,9 +2731,6 @@
         "method.execute": [
           "impl<Observation> UpdateState<Observation> :: pub fn execute(&mut self) -> Result<()>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.is_failed": [
           "impl<Observation> UpdateState<Observation> :: pub fn is_failed(&self) -> bool"
         ],
@@ -3025,9 +2762,6 @@
         ],
         "method.fmt": [
           "impl Debug for WorkingStorageRequirement :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -3048,20 +2782,20 @@
     },
     "execution/trait.MathematicalModel.html": {
       "chapter": "16. Model declarations and late batch inputs",
-      "declaration": "pub trait MathematicalModel { type Inputs; // Required methods fn computation(&self) -> &UpdatePlan; fn initializers_from(&self, inputs: Self::Inputs) -> Result<Initializers>; // Provided methods fn input_schema(&self) -> Result<ModelInputSchema> { ... } fn prepare_from( &self, inputs: impl ModelInputSource<Self::Inputs>, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection> where Self: Sized { ... } fn initialize_from( &self, inputs: impl ModelInputSource<Self::Inputs>, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState> where Self: Sized { ... } }",
+      "declaration": "pub trait MathematicalModel { type Inputs; // Required methods fn computation(&self) -> &UpdatePlan; fn initializers_from(&self, inputs: Self::Inputs) -> Result<Initializers>; // Provided methods fn input_schema(&self) -> Result<ModelInputSchema> { ... } fn prepare_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection> where Self: Sized { ... } fn initialize_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState> where Self: Sized { ... } }",
       "fields_and_variants": [],
       "methods": {
         "associatedtype.Inputs": [
           " :: type Inputs"
         ],
         "method.initialize_from": [
-          " :: fn initialize_from( &self, inputs: impl ModelInputSource<Self::Inputs>, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>where Self: Sized,"
+          " :: fn initialize_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>where Self: Sized,"
         ],
         "method.input_schema": [
           " :: fn input_schema(&self) -> Result<ModelInputSchema>"
         ],
         "method.prepare_from": [
-          " :: fn prepare_from( &self, inputs: impl ModelInputSource<Self::Inputs>, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>where Self: Sized,"
+          " :: fn prepare_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>where Self: Sized,"
         ],
         "tymethod.computation": [
           " :: fn computation(&self) -> &UpdatePlan"
@@ -3093,16 +2827,6 @@
       "declaration": "pub trait ModelInputObject: InputSchemaObject { }",
       "fields_and_variants": [],
       "methods": {}
-    },
-    "execution/trait.ModelInputSource.html": {
-      "chapter": "16. Model declarations and late batch inputs",
-      "declaration": "pub trait ModelInputSource<Inputs>: Sized { // Required method fn initializers_for<Model: MathematicalModel<Inputs = Inputs> + ?Sized>( self, model: &Model, ) -> Result<Initializers>; }",
-      "fields_and_variants": [],
-      "methods": {
-        "tymethod.initializers_for": [
-          " :: fn initializers_for<Model: MathematicalModel<Inputs = Inputs> + ?Sized>( self, model: &Model, ) -> Result<Initializers>"
-        ]
-      }
     },
     "execution/trait.UpdateSequence.html": {
       "chapter": "5. Preparation, environment and joint binding",
@@ -3141,9 +2865,6 @@
         ],
         "method.initialize_from": [
           "impl Field :: pub fn initialize_from( &self, source: impl InitializerRecipe<Tensor>, context: &ExecutionContext, ) -> Result<FieldState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.on_lattice": [
           "impl Field :: pub fn on_lattice(topology: CartesianLattice) -> FieldBuilder"
@@ -3185,9 +2906,6 @@
         "method.declare": [
           "impl FieldBuilder :: pub fn declare(self) -> Result<Field>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.with_component_axes": [
           "impl FieldBuilder :: pub fn with_component_axes(self, axes: impl IntoIterator<Item = Axis>) -> Self"
         ],
@@ -3203,9 +2921,6 @@
       "methods": {
         "associatedtype.Writer": [
           "impl<Destination> WriteResultTo<Destination> for FieldState :: type Writer = ResultWriter<FieldState, Destination>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.observe": [
           "impl FieldState :: pub fn observe(&self) -> Result<TensorObservation>"
@@ -3243,9 +2958,6 @@
         ],
         "method.initialize": [
           "impl PreparedField :: pub fn initialize(&self) -> Result<FieldState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -3315,9 +3027,6 @@
         ],
         "method.fmt": [
           "impl Debug for ArithmeticProgression :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -3336,9 +3045,6 @@
         ],
         "method.fmt": [
           "impl<Recipe: Debug> Debug for CanonicalEntries<Recipe> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -3352,9 +3058,6 @@
           "impl<R: Representation, F> InitializerRecipe<Tensor> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
           "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -3377,9 +3080,6 @@
         ],
         "method.from": [
           "impl<R: EncodedRepresentation> From<EncodedInput<R>> for Initializer :: fn from(source: EncodedInput<R>) -> Self"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -3393,9 +3093,6 @@
         ],
         "method.fmt": [
           "impl<Object: Debug> Debug for ObjectBuilder<Object> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.with_initializer": [
           "impl<Object: Declarable> ObjectBuilder<Object> :: pub fn with_initializer( self, recipe: impl InitializerRecipe<Object>, ) -> Result<Object>"
@@ -3461,9 +3158,6 @@
         "method.fmt": [
           "impl Debug for SourceRepresentation :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.serialize": [
           "impl Serialize for SourceRepresentation :: fn serialize<__S>(&self, __serializer: __S) -> Result<__S::Ok, __S::Error>where __S: Serializer,"
         ]
@@ -3518,9 +3212,6 @@
         ],
         "method.from": [
           "impl<R: EncodedRepresentation> From<EncodedInput<R>> for Initializer :: fn from(source: EncodedInput<R>) -> Self"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.is_empty": [
           "impl<R: EncodedRepresentation> EncodedInput<R> :: pub fn is_empty(&self) -> bool"
@@ -3586,9 +3277,6 @@
         "method.from_sparse_parts": [
           "impl EncodedObject :: pub fn from_sparse_parts( source_representation: SourceRepresentation, axes: impl IntoIterator<Item = Axis>, integer_bounds: Option<IntegerBounds>, bytes: impl Into<Arc<[u8]>>, ) -> Result<Self>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.integer_bounds": [
           "impl EncodedObject :: pub fn integer_bounds(&self) -> Option<&IntegerBounds>"
         ],
@@ -3633,9 +3321,6 @@
         ],
         "method.fmt": [
           "impl<R: Debug + Representation> Debug for NativeEntries<R> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -3717,27 +3402,6 @@
       "declaration": "macro_rules! real { ($value:literal) => { ... }; }",
       "fields_and_variants": [],
       "methods": {}
-    },
-    "scalar/struct.BindingReport.html": {
-      "chapter": "5. Preparation, environment and joint binding",
-      "declaration": "pub struct BindingReport { pub objects: Vec<ObjectBinding>, pub outputs: Vec<usize>, pub operations: Vec<OperationPlacement>, pub placements: Vec<PlacementReport>, }",
-      "fields_and_variants": [
-        "structfield.objects",
-        "structfield.operations",
-        "structfield.outputs",
-        "structfield.placements"
-      ],
-      "methods": {
-        "method.clone": [
-          "impl Clone for BindingReport :: fn clone(&self) -> BindingReport"
-        ],
-        "method.fmt": [
-          "impl Debug for BindingReport :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ]
-      }
     },
     "scalar/struct.ComplexValue.html": {
       "chapter": "2. Scalar-only programs",
@@ -3991,9 +3655,6 @@
           "impl ScalarArithmetic for ComplexValue<f32> :: fn ieee_subtraction(self, right: Self) -> Result<Self>",
           "impl ScalarArithmetic for ComplexValue<f64> :: fn ieee_subtraction(self, right: Self) -> Result<Self>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.magnitude": [
           "impl ScalarMagnitude for ComplexValue<f32> :: fn magnitude(self) -> Result<Self::Real>",
           "impl ScalarMagnitude for ComplexValue<f64> :: fn magnitude(self) -> Result<Self::Real>"
@@ -4044,9 +3705,6 @@
         ],
         "method.fmt": [
           "impl Debug for Finite :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -4066,9 +3724,6 @@
         ],
         "method.fmt": [
           "impl Debug for Ieee754Propagation :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -4095,9 +3750,6 @@
         "method.inclusive": [
           "impl IntegerBounds :: pub fn inclusive<R: IntegerArithmetic>(range: RangeInclusive<R>) -> Result<Self>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.representation_name": [
           "impl IntegerBounds :: pub fn representation_name(&self) -> &'static str"
         ],
@@ -4117,37 +3769,8 @@
         "method.fmt": [
           "impl Debug for Literal :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.token": [
           "impl Literal :: pub fn token(&self) -> &str"
-        ]
-      }
-    },
-    "scalar/struct.ObjectBinding.html": {
-      "chapter": "5. Preparation, environment and joint binding",
-      "declaration": "pub struct ObjectBinding { pub object: usize, pub component: usize, pub domain: &'static str, pub representation: &'static str, pub storage: &'static str, pub axes: Arc<[Axis]>, pub integer_bounds: Option<IntegerBounds>, pub intermediate_integer_bounds: Option<IntegerBounds>, pub working_storage: Option<WorkingStorageRequirement>, }",
-      "fields_and_variants": [
-        "structfield.axes",
-        "structfield.component",
-        "structfield.domain",
-        "structfield.integer_bounds",
-        "structfield.intermediate_integer_bounds",
-        "structfield.object",
-        "structfield.representation",
-        "structfield.storage",
-        "structfield.working_storage"
-      ],
-      "methods": {
-        "method.clone": [
-          "impl Clone for ObjectBinding :: fn clone(&self) -> ObjectBinding"
-        ],
-        "method.fmt": [
-          "impl Debug for ObjectBinding :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -4161,9 +3784,6 @@
         ],
         "method.initialize": [
           "impl PreparedScalar :: pub fn initialize(&self) -> Result<ScalarState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -4188,9 +3808,11 @@
           "impl Scalar :: pub fn declare() -> Result<Self>"
         ],
         "method.define": [
+          "impl InitializerRecipe<Scalar> for &Scalar :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for IndexedBernoulli :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for IndexedNormal :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for IndexedUniform :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+          "impl InitializerRecipe<Scalar> for Scalar :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for SeededBernoulli :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for SeededNormal :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for SeededUniform :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
@@ -4221,9 +3843,6 @@
         ],
         "method.initialize_from": [
           "impl Scalar :: pub fn initialize_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<ScalarState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.literal_descriptor": [
           "impl Scalar :: pub fn literal_descriptor(&self) -> Option<&Literal>"
@@ -4265,9 +3884,6 @@
         "method.fmt": [
           "impl Debug for ScalarObservation :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.native_value": [
           "impl ScalarObservation :: pub fn native_value<R: Representation>(&self) -> Result<R>"
         ],
@@ -4295,9 +3911,6 @@
         ],
         "method.from_cartesian": [
           "impl ScalarState :: pub fn from_cartesian( real: &ScalarState, imaginary: &ScalarState, ) -> Result<Self>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.integer_bounds": [
           "impl ScalarState :: pub fn integer_bounds(&self) -> Option<&IntegerBounds>"
@@ -4351,9 +3964,6 @@
         "method.initialize": [
           "impl ScalarUpdate :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<UpdateState<ScalarObservation>>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.prepare": [
           "impl ScalarUpdate :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedUpdate<ScalarObservation>>"
         ],
@@ -4385,9 +3995,6 @@
         "method.imaginary_unit": [
           "impl ScalarValue<ComplexValue<f32>> :: pub fn imaginary_unit() -> Self",
           "impl ScalarValue<ComplexValue<f64>> :: pub fn imaginary_unit() -> Self"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.multiplicative_identity": [
           "impl<R: ScalarArithmetic> ScalarValue<R> :: pub fn multiplicative_identity() -> Self"
@@ -5360,9 +4967,6 @@
         "method.execute": [
           "impl<'a, Object> PreparedDeserialization<'a, Object> :: pub fn execute(self) -> Result<Object>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.with_conversion_to": [
           "impl PreparedDeserialization<'_, Basis> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
           "impl PreparedDeserialization<'_, Field> :: pub fn with_conversion_to<R: Representation>(self) -> Result<Self>",
@@ -5398,9 +5002,6 @@
       "methods": {
         "method.execute": [
           "impl<'a> PreparedSerialization<'a> :: pub fn execute(self) -> Result<()>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -5416,9 +5017,6 @@
           "impl From<&str> for SerializationDestination<'_> :: fn from(path: &str) -> Self",
           "impl From<PathBuf> for SerializationDestination<'_> :: fn from(path: PathBuf) -> Self",
           "impl From<String> for SerializationDestination<'_> :: fn from(path: String) -> Self"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -5435,9 +5033,6 @@
           "impl From<PathBuf> for SerializationSource<'_> :: fn from(path: PathBuf) -> Self",
           "impl From<String> for SerializationSource<'_> :: fn from(path: String) -> Self"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.with_maximum_bytes": [
           "impl SerializationSource<'_> :: pub fn with_maximum_bytes(self, bytes: u64) -> Self"
         ]
@@ -5447,11 +5042,7 @@
       "chapter": "6. Explicit ownership, destinations and errors",
       "declaration": "pub struct CodomainDestination<Destination, D: Domain> { /* private fields */ }",
       "fields_and_variants": [],
-      "methods": {
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ]
-      }
+      "methods": {}
     },
     "struct.Error.html": {
       "chapter": "6. Explicit ownership, destinations and errors",
@@ -5472,9 +5063,6 @@
           "impl From<Error> for Error :: fn from(error: Error) -> Self",
           "impl<Source> From<Box<OperationFailure<Source>>> for Error :: fn from(failure: Box<OperationFailure<Source>>) -> Self",
           "impl<Source> From<OperationFailure<Source>> for Error :: fn from(failure: OperationFailure<Source>) -> Self"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.kind": [
           "impl Error :: pub fn kind(&self) -> ErrorKind"
@@ -5497,9 +5085,6 @@
         ],
         "method.fmt": [
           "impl Debug for NewObject :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -5517,9 +5102,6 @@
         ],
         "method.from": [
           "impl<Source> From<OperationFailure<Source>> for Error :: fn from(failure: OperationFailure<Source>) -> Self"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.into_source": [
           "impl<Source> OperationFailure<Source> :: pub fn into_source(self) -> Source"
@@ -6545,9 +6127,6 @@
           "impl ResultWriter<TensorState, NewObject> :: pub fn independent_copy( self, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
           "impl ResultWriter<Vector, NewObject> :: pub fn independent_copy(self) -> Result<Vector, Box<OperationFailure<Vector>>>",
           "impl ResultWriter<VectorState, NewObject> :: pub fn independent_copy( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.inverse_discrete_fourier_transform": [
           "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn inverse_discrete_fourier_transform( self, axis: impl Into<AxisSelector>, result_axis: Axis, normalization: FourierNormalization, ) -> Result<MatrixUpdate>",
@@ -7659,9 +7238,6 @@
         ],
         "method.fmt": [
           "impl Debug for ThisObject :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -7693,9 +7269,6 @@
         "method.fmt": [
           "impl Debug for SpatialIndexError :: fn fmt(&self, f: &mut Formatter<'_>) -> Result",
           "impl Display for SpatialIndexError :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -7718,9 +7291,6 @@
         ],
         "method.fmt": [
           "impl Debug for CartesianLattice :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.mathematical_indices": [
           "impl CartesianLattice :: pub fn mathematical_indices(&self, ordinal: usize) -> Result<Vec<Index>>"
@@ -7777,9 +7347,6 @@
         "method.fmt": [
           "impl Debug for CoordinateSpace :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.new": [
           "impl CoordinateSpace :: pub fn new(coordinates: Axis) -> Self"
         ],
@@ -7816,9 +7383,6 @@
         ],
         "method.fmt": [
           "impl<W: Debug + GraphWeight> Debug for NativeNeighborGraph<W> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.mean_selected_into": [
           "impl<W: GraphWeight> NativeNeighborGraph<W> :: pub fn mean_selected_into<S>( &self, states: &[S], output: &mut [W], selected: impl Fn(&S) -> bool, ) -> Result<()>where W: ScalarDivision,"
@@ -7869,9 +7433,6 @@
         "method.for_each_candidate_pair": [
           "impl<F: SpatialReal> NativeSpatialIndex<F> :: pub fn for_each_candidate_pair<G>(&self, f: G)where G: FnMut(usize, usize),"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.logical_cell_count": [
           "impl<F: SpatialReal> NativeSpatialIndex<F> :: pub fn logical_cell_count(&self) -> usize"
         ],
@@ -7921,9 +7482,6 @@
         "method.initialize_from": [
           "impl NeighborGraph :: pub fn initialize_from( &self, source: impl InitializerRecipe<Tensor>, context: &ExecutionContext, ) -> Result<NeighborGraphState>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.node_axis": [
           "impl NeighborGraph :: pub fn node_axis(&self) -> &Axis"
         ],
@@ -7958,9 +7516,6 @@
         "method.fmt": [
           "impl Debug for NeighborGraphBuilder :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.with_edges": [
           "impl NeighborGraphBuilder :: pub fn with_edges<I: Into<Index>>( self, edges: impl IntoIterator<Item = [I; 2]>, ) -> Result<Self>"
         ],
@@ -7979,9 +7534,6 @@
         ],
         "method.edge_count": [
           "impl NeighborGraphState :: pub fn edge_count(&self) -> usize"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.node_axis": [
           "impl NeighborGraphState :: pub fn node_axis(&self) -> &Axis"
@@ -8019,9 +7571,6 @@
         ],
         "method.initialize": [
           "impl PreparedNeighborGraph :: pub fn initialize(&self) -> Result<NeighborGraphState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -8035,9 +7584,6 @@
         ],
         "method.initialize": [
           "impl PreparedSpatialIndex :: pub fn initialize(&self) -> Result<SpatialIndexState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -8054,9 +7600,6 @@
         ],
         "method.initialize": [
           "impl SpatialIndex :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<SpatialIndexState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.new": [
           "impl SpatialIndex :: pub fn new( positions: &Tensor, minimum: &Vector, maximum: &Vector, cell_width: &Scalar, ) -> Result<Self>"
@@ -8082,9 +7625,6 @@
       "methods": {
         "method.component_axis": [
           "impl SpatialIndexState :: pub fn component_axis(&self) -> &Axis"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.observe_candidate_pairs": [
           "impl SpatialIndexState :: pub fn observe_candidate_pairs(&self) -> Result<Vec<[Index; 2]>>"
@@ -8148,32 +7688,8 @@
         "method.fmt": [
           "impl Debug for Storage :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.name": [
           "impl Storage :: pub fn name(self) -> &'static str"
-        ]
-      }
-    },
-    "tensor/struct.BindingReport.html": {
-      "chapter": "4. Mathematical indices and borrowed views",
-      "declaration": "pub struct BindingReport { pub objects: Vec<ObjectBinding>, pub outputs: Vec<usize>, pub operations: Vec<OperationPlacement>, pub placements: Vec<PlacementReport>, }",
-      "fields_and_variants": [
-        "structfield.objects",
-        "structfield.operations",
-        "structfield.outputs",
-        "structfield.placements"
-      ],
-      "methods": {
-        "method.clone": [
-          "impl Clone for BindingReport :: fn clone(&self) -> BindingReport"
-        ],
-        "method.fmt": [
-          "impl Debug for BindingReport :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -8226,9 +7742,6 @@
         ],
         "method.initialize_from": [
           "impl Matrix :: pub fn initialize_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<MatrixState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.into_tensor": [
           "impl Matrix :: pub fn into_tensor(self) -> Tensor"
@@ -8303,9 +7816,6 @@
         "method.for_each_stored_entry": [
           "impl MatrixObservation :: pub fn for_each_stored_entry<R: Representation>( &self, visitor: impl FnMut(&[Index], R) -> Result<()>, ) -> Result<()>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.integer_bounds": [
           "impl MatrixObservation :: pub fn integer_bounds(&self) -> Option<&IntegerBounds>"
         ],
@@ -8357,9 +7867,6 @@
         ],
         "method.execution_context": [
           "impl MatrixState :: pub fn execution_context(&self) -> Result<ExecutionContext>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.integer_bounds": [
           "impl MatrixState :: pub fn integer_bounds(&self) -> Option<&IntegerBounds>"
@@ -8443,40 +7950,11 @@
         "method.initialize": [
           "impl MatrixUpdate :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<UpdateState<MatrixObservation>>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.prepare": [
           "impl MatrixUpdate :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedUpdate<MatrixObservation>>"
         ],
         "method.value_axes": [
           "impl MatrixUpdate :: pub fn value_axes(&self) -> &[Axis]"
-        ]
-      }
-    },
-    "tensor/struct.ObjectBinding.html": {
-      "chapter": "4. Mathematical indices and borrowed views",
-      "declaration": "pub struct ObjectBinding { pub object: usize, pub component: usize, pub domain: &'static str, pub representation: &'static str, pub storage: &'static str, pub axes: Arc<[Axis]>, pub integer_bounds: Option<IntegerBounds>, pub intermediate_integer_bounds: Option<IntegerBounds>, pub working_storage: Option<WorkingStorageRequirement>, }",
-      "fields_and_variants": [
-        "structfield.axes",
-        "structfield.component",
-        "structfield.domain",
-        "structfield.integer_bounds",
-        "structfield.intermediate_integer_bounds",
-        "structfield.object",
-        "structfield.representation",
-        "structfield.storage",
-        "structfield.working_storage"
-      ],
-      "methods": {
-        "method.clone": [
-          "impl Clone for ObjectBinding :: fn clone(&self) -> ObjectBinding"
-        ],
-        "method.fmt": [
-          "impl Debug for ObjectBinding :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -8490,9 +7968,6 @@
         ],
         "method.initialize": [
           "impl PreparedMatrix :: pub fn initialize(&self) -> Result<MatrixState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -8506,9 +7981,6 @@
         ],
         "method.initialize": [
           "impl PreparedTensor :: pub fn initialize(&self) -> Result<TensorState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -8522,9 +7994,6 @@
         ],
         "method.initialize": [
           "impl PreparedVector :: pub fn initialize(&self) -> Result<VectorState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ]
       }
     },
@@ -8535,9 +8004,6 @@
       "methods": {
         "method.axes": [
           "impl ReadyTensorView<'_> :: pub fn axes(&self) -> &[Axis]"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.observe": [
           "impl ReadyTensorView<'_> :: pub fn observe(&self) -> Result<TensorObservation>"
@@ -8560,9 +8026,6 @@
       "methods": {
         "method.axes": [
           "impl ReadyTensorViewMut<'_> :: pub fn axes(&self) -> &[Axis]"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.observe": [
           "impl ReadyTensorViewMut<'_> :: pub fn observe(&self) -> Result<TensorObservation>"
@@ -8591,9 +8054,6 @@
         ],
         "method.indices": [
           "impl<R: Representation> StoredEntry<R> :: pub fn indices(&self) -> &[Index]"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.native_value": [
           "impl<R: Representation> StoredEntry<R> :: pub fn native_value(&self) -> R"
@@ -8656,9 +8116,6 @@
         ],
         "method.initialize_from": [
           "impl Tensor :: pub fn initialize_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<TensorState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.on_axes": [
           "impl Tensor :: pub fn on_axes(axes: impl IntoIterator<Item = Axis>) -> ObjectBuilder<Self>"
@@ -8724,9 +8181,6 @@
         "method.for_each_stored_entry": [
           "impl TensorObservation :: pub fn for_each_stored_entry<R: Representation>( &self, visitor: impl FnMut(&[Index], R) -> Result<()>, ) -> Result<()>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.integer_bounds": [
           "impl TensorObservation :: pub fn integer_bounds(&self) -> Option<&IntegerBounds>"
         ],
@@ -8769,9 +8223,6 @@
         ],
         "method.execution_context": [
           "impl TensorState :: pub fn execution_context(&self) -> Result<ExecutionContext>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.integer_bounds": [
           "impl TensorState :: pub fn integer_bounds(&self) -> Option<&IntegerBounds>"
@@ -8849,9 +8300,6 @@
         "method.initialize": [
           "impl TensorUpdate :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<UpdateState<TensorObservation>>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.prepare": [
           "impl TensorUpdate :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedUpdate<TensorObservation>>"
         ],
@@ -8864,11 +8312,7 @@
       "chapter": "4. Mathematical indices and borrowed views",
       "declaration": "pub struct TensorViewMut<'a> { /* private fields */ }",
       "fields_and_variants": [],
-      "methods": {
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ]
-      }
+      "methods": {}
     },
     "tensor/struct.Vector.html": {
       "chapter": "4. Mathematical indices and borrowed views",
@@ -8919,9 +8363,6 @@
         ],
         "method.initialize_from": [
           "impl Vector :: pub fn initialize_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<VectorState>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.into_tensor": [
           "impl Vector :: pub fn into_tensor(self) -> Tensor"
@@ -8993,9 +8434,6 @@
         "method.for_each_stored_entry": [
           "impl VectorObservation :: pub fn for_each_stored_entry<R: Representation>( &self, visitor: impl FnMut(&[Index], R) -> Result<()>, ) -> Result<()>"
         ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
-        ],
         "method.integer_bounds": [
           "impl VectorObservation :: pub fn integer_bounds(&self) -> Option<&IntegerBounds>"
         ],
@@ -9044,9 +8482,6 @@
         ],
         "method.execution_context": [
           "impl VectorState :: pub fn execution_context(&self) -> Result<ExecutionContext>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.integer_bounds": [
           "impl VectorState :: pub fn integer_bounds(&self) -> Option<&IntegerBounds>"
@@ -9126,9 +8561,6 @@
         ],
         "method.initialize": [
           "impl VectorUpdate :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<UpdateState<VectorObservation>>"
-        ],
-        "method.initializers_for": [
-          "impl<Inputs> ModelInputSource<Inputs> for Inputs :: fn initializers_for<Model>(self, model: &Model) -> Result<Initializers, Error>where Model: MathematicalModel<Inputs = Inputs> + ?Sized,"
         ],
         "method.prepare": [
           "impl VectorUpdate :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedUpdate<VectorObservation>>"

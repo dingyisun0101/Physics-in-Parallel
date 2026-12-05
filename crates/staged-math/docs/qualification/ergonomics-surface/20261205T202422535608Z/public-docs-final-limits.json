@@ -1,0 +1,45 @@
+{
+  "policy": "one active task job; verified physical CPU/RAM ceiling; record actual mixed placement",
+  "resource_fraction": 0.3,
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "doc",
+    "--offline",
+    "-p",
+    "staged-compute",
+    "-p",
+    "staged-math",
+    "--all-features",
+    "--no-deps"
+  ],
+  "visible_cpu_count": 32,
+  "physical_memory_bytes": 32881119232,
+  "allowed_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "cpu_equivalents": 9,
+  "memory_limit_bytes": 8589934592,
+  "verified": {
+    "cpu.max": [
+      900000,
+      100000
+    ],
+    "memory.max": 8589934592,
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261205T204051980478Z.scope"
+  },
+  "exit_code": 0,
+  "usage": {
+    "cpu.stat": "usage_usec 5734590\nuser_usec 5131002\nsystem_usec 603588\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 59\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+    "memory.peak": "1438285824",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+  }
+}

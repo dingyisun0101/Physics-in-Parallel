@@ -197,7 +197,7 @@ impl<A: FactorizationAlgorithm> Factorization<A> {
 }
 impl<A: FactorizationAlgorithm> PreparedFactorization<A> {
     /// Borrows selected source and dependency bindings without filling values.
-    pub fn binding_report(&self) -> &crate::tensor::BindingReport {
+    pub fn binding_report(&self) -> &crate::execution::BindingReport {
         &self.snapshot.report
     }
     /// Factorizes an independent launch; repeated solves subsequently reuse these factors.
