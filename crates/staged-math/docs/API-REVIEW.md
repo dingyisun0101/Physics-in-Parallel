@@ -2163,3 +2163,11 @@ expressions as initializer recipes. The correction now gives owned and borrowed
 Scalar expressions the same independent-owner recipe semantics as tensors,
 without changing existing numerical kernels. `set_initializer` and `materialize`
 are recorded design decisions, not yet current library exports.
+
+The user subsequently requested a fresh audit. The
+[second audit](../../../docs/STAGED-API-AUDIT.md) supersedes the first pass's
+remaining-merger recommendations. It prioritizes the unfinished accepted
+lifecycle, incomplete conversion effects and exposed backend types; it rejects
+removal counts as a success criterion. Its source and usage findings are review
+recommendations, not additional user approvals. The manual walkthrough remains
+paused at the scalar initialization discussion, with all comments preserved.

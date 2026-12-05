@@ -1,0 +1,2421 @@
+{
+  "algorithm/categorical/enum.LabelError.html": {
+    "family": "algorithm/categorical",
+    "declaration": "pub enum LabelError { EmptyCategories, LabelOutOfRange, SiteOutOfRange { site: usize, sites: usize, }, CountOverflow, CountUnderflow, CountMismatch { category: usize, }, }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "algorithm/categorical/fn.label_counts.html": {
+    "family": "algorithm/categorical",
+    "declaration": "pub fn label_counts<L: PrimInt, C: PrimInt>( labels: &[L], categories: usize, ) -> Result<Vec<C>, LabelError>",
+    "method_names": []
+  },
+  "algorithm/categorical/fn.replace_label.html": {
+    "family": "algorithm/categorical",
+    "declaration": "pub fn replace_label<L: PrimInt, C: PrimInt>( label: &mut L, replacement: L, counts: &mut [C], ) -> Result<Option<LabelChange<L>>, LabelError>",
+    "method_names": []
+  },
+  "algorithm/categorical/fn.validate_label_counts.html": {
+    "family": "algorithm/categorical",
+    "declaration": "pub fn validate_label_counts<L: PrimInt, C: PrimInt>( labels: &[L], counts: &[C], ) -> Result<(), LabelError>",
+    "method_names": []
+  },
+  "algorithm/categorical/struct.LabelChange.html": {
+    "family": "algorithm/categorical",
+    "declaration": "pub struct LabelChange<L> { pub previous: L, pub current: L, }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "algorithm/categorical/struct.NativeCountedLabels.html": {
+    "family": "algorithm/categorical",
+    "declaration": "pub struct NativeCountedLabels<L = usize, C = usize> { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "counts",
+      "eq",
+      "fmt",
+      "from_labels",
+      "into_parts",
+      "labels",
+      "new",
+      "replace",
+      "try_clone_as",
+      "try_into_representation"
+    ]
+  },
+  "algorithm/coordinates/struct.Basis.html": {
+    "family": "algorithm/coordinates",
+    "declaration": "pub struct Basis { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "fmt",
+      "from_linear_map",
+      "generating_map",
+      "initialize",
+      "prepare",
+      "prepare_deserialization_from",
+      "with_dense_workspace",
+      "with_representation",
+      "write_result_to"
+    ]
+  },
+  "algorithm/coordinates/struct.BasisState.html": {
+    "family": "algorithm/coordinates",
+    "declaration": "pub struct BasisState { /* private fields */ }",
+    "method_names": [
+      "diagnostics",
+      "generating_map",
+      "prepare_serialization_to",
+      "try_clone_as",
+      "try_into_representation",
+      "write_result_to"
+    ]
+  },
+  "algorithm/coordinates/struct.LinearMap.html": {
+    "family": "algorithm/coordinates",
+    "declaration": "pub struct LinearMap { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "coefficients",
+      "fmt",
+      "initialize",
+      "new",
+      "prepare",
+      "prepare_deserialization_from",
+      "source_space",
+      "target_space",
+      "with_representation",
+      "write_result_to"
+    ]
+  },
+  "algorithm/coordinates/struct.LinearMapState.html": {
+    "family": "algorithm/coordinates",
+    "declaration": "pub struct LinearMapState { /* private fields */ }",
+    "method_names": [
+      "coefficients",
+      "prepare_serialization_to",
+      "source_space",
+      "target_space",
+      "try_clone_as",
+      "try_into_representation",
+      "write_result_to"
+    ]
+  },
+  "algorithm/coordinates/struct.PreparedBasis.html": {
+    "family": "algorithm/coordinates",
+    "declaration": "pub struct PreparedBasis { /* private fields */ }",
+    "method_names": [
+      "binding_report",
+      "initialize"
+    ]
+  },
+  "algorithm/coordinates/struct.PreparedLinearMap.html": {
+    "family": "algorithm/coordinates",
+    "declaration": "pub struct PreparedLinearMap { /* private fields */ }",
+    "method_names": [
+      "binding_report",
+      "initialize"
+    ]
+  },
+  "algorithm/fourier/enum.FourierNormalization.html": {
+    "family": "algorithm/fourier",
+    "declaration": "pub enum FourierNormalization { Unnormalized, Inverse, Unitary, }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "algorithm/fourier/struct.ForwardFourierWorkspace.html": {
+    "family": "algorithm/fourier",
+    "declaration": "pub struct ForwardFourierWorkspace<'a, R: FourierReal> { /* private fields */ }",
+    "method_names": [
+      "discrete_fourier_transform"
+    ]
+  },
+  "algorithm/fourier/struct.InverseFourierWorkspace.html": {
+    "family": "algorithm/fourier",
+    "declaration": "pub struct InverseFourierWorkspace<'a, R: FourierReal> { /* private fields */ }",
+    "method_names": [
+      "inverse_discrete_fourier_transform"
+    ]
+  },
+  "algorithm/fourier/struct.NativeRealFourierPlan.html": {
+    "family": "algorithm/fourier",
+    "declaration": "pub struct NativeRealFourierPlan<R: FourierReal> { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "complex_to_real_workspace",
+      "forward_scratch",
+      "forward_scratch_length",
+      "inverse_scratch",
+      "inverse_scratch_length",
+      "new",
+      "real_to_complex_workspace",
+      "signal_length",
+      "spectrum_length",
+      "zeroed_signal",
+      "zeroed_spectrum"
+    ]
+  },
+  "algorithm/fourier/trait.FourierReal.html": {
+    "family": "algorithm/fourier",
+    "declaration": "pub trait FourierReal: Representation<Domain = Real> + Native { }",
+    "method_names": []
+  },
+  "algorithm/random/enum.NativeDistribution.html": {
+    "family": "algorithm/random",
+    "declaration": "pub enum NativeDistribution<R> { Uniform { minimum: R, maximum: R, }, Normal { mean: R, standard_deviation: R, }, UniformInteger { minimum: R, maximum: R, }, Bernoulli { probability: f64, }, }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "algorithm/random/enum.RandomStreamLayout.html": {
+    "family": "algorithm/random",
+    "declaration": "pub enum RandomStreamLayout { PipVersion1, }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "algorithm/random/enum.RngError.html": {
+    "family": "algorithm/random",
+    "declaration": "#[non_exhaustive]pub enum RngError { UnsupportedMethod { component: &'static str, method: RngMethod, }, }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "algorithm/random/enum.RngMethod.html": {
+    "family": "algorithm/random",
+    "declaration": "pub enum RngMethod { IndexedSplitMix64, Pcg64, Pcg64Mcg, SmallRng, ChaCha8, ChaCha12, ChaCha20, }",
+    "method_names": [
+      "clone",
+      "deserialize",
+      "eq",
+      "fmt",
+      "from_name",
+      "hash",
+      "name",
+      "seed_encoding",
+      "serialize",
+      "version"
+    ]
+  },
+  "algorithm/random/fn.domain.html": {
+    "family": "algorithm/random",
+    "declaration": "pub const fn domain(name: &str) -> u64",
+    "method_names": []
+  },
+  "algorithm/random/fn.seeded_bernoulli.html": {
+    "family": "algorithm/random",
+    "declaration": "pub fn seeded_bernoulli(identity: ResolvedRng) -> SeededBernoulli",
+    "method_names": []
+  },
+  "algorithm/random/fn.seeded_normal.html": {
+    "family": "algorithm/random",
+    "declaration": "pub fn seeded_normal(identity: ResolvedRng) -> SeededNormal",
+    "method_names": []
+  },
+  "algorithm/random/fn.seeded_uniform.html": {
+    "family": "algorithm/random",
+    "declaration": "pub fn seeded_uniform(identity: ResolvedRng) -> SeededUniform",
+    "method_names": []
+  },
+  "algorithm/random/fn.seeded_uniform_integer.html": {
+    "family": "algorithm/random",
+    "declaration": "pub fn seeded_uniform_integer(identity: ResolvedRng) -> SeededUniformInteger",
+    "method_names": []
+  },
+  "algorithm/random/struct.IndexedBernoulli.html": {
+    "family": "algorithm/random",
+    "declaration": "pub struct IndexedBernoulli { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "define",
+      "fmt",
+      "new",
+      "probability",
+      "with_iteration_counter"
+    ]
+  },
+  "algorithm/random/struct.IndexedNormal.html": {
+    "family": "algorithm/random",
+    "declaration": "pub struct IndexedNormal { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "define",
+      "fmt",
+      "mean",
+      "new",
+      "standard_deviation",
+      "with_iteration_counter"
+    ]
+  },
+  "algorithm/random/struct.IndexedRng.html": {
+    "family": "algorithm/random",
+    "declaration": "pub struct IndexedRng(/* private fields */);",
+    "method_names": [
+      "clone",
+      "deserialize",
+      "eq",
+      "fmt",
+      "hash",
+      "new",
+      "resolved_rng",
+      "serialize",
+      "standard_normal_as",
+      "uniform_index",
+      "unit_as"
+    ]
+  },
+  "algorithm/random/struct.IndexedUniform.html": {
+    "family": "algorithm/random",
+    "declaration": "pub struct IndexedUniform { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "define",
+      "fmt",
+      "maximum",
+      "minimum",
+      "new",
+      "with_iteration_counter"
+    ]
+  },
+  "algorithm/random/struct.NativeRandomStream.html": {
+    "family": "algorithm/random",
+    "declaration": "pub struct NativeRandomStream<R: RandomSample> { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "distribution",
+      "fill_slice",
+      "layout",
+      "new",
+      "resolved_rng",
+      "set_distribution"
+    ]
+  },
+  "algorithm/random/struct.RandomCoordinates.html": {
+    "family": "algorithm/random",
+    "declaration": "pub struct RandomCoordinates { pub iteration: u64, pub stream: u64, pub first_item: u64, pub components: usize, }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt",
+      "new",
+      "with_components"
+    ]
+  },
+  "algorithm/random/struct.ResolvedRng.html": {
+    "family": "algorithm/random",
+    "declaration": "pub struct ResolvedRng { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "deserialize",
+      "encode_seed",
+      "ensure_supported",
+      "eq",
+      "fmt",
+      "from_entropy",
+      "hash",
+      "method",
+      "new",
+      "seed",
+      "serialize"
+    ]
+  },
+  "algorithm/random/struct.SeededBernoulli.html": {
+    "family": "algorithm/random",
+    "declaration": "pub struct SeededBernoulli { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "define",
+      "probability"
+    ]
+  },
+  "algorithm/random/struct.SeededNormal.html": {
+    "family": "algorithm/random",
+    "declaration": "pub struct SeededNormal { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "define",
+      "mean",
+      "standard_deviation"
+    ]
+  },
+  "algorithm/random/struct.SeededUniform.html": {
+    "family": "algorithm/random",
+    "declaration": "pub struct SeededUniform { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "define",
+      "maximum",
+      "minimum"
+    ]
+  },
+  "algorithm/random/struct.SeededUniformInteger.html": {
+    "family": "algorithm/random",
+    "declaration": "pub struct SeededUniformInteger { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "define",
+      "maximum",
+      "minimum"
+    ]
+  },
+  "algorithm/random/trait.RandomReal.html": {
+    "family": "algorithm/random",
+    "declaration": "pub trait RandomReal: Representation<Domain = Real> + Random { }",
+    "method_names": []
+  },
+  "algorithm/random/trait.RandomSample.html": {
+    "family": "algorithm/random",
+    "declaration": "pub trait RandomSample: Representation + Sample { }",
+    "method_names": []
+  },
+  "algorithm/sampling/struct.DistributionObservation.html": {
+    "family": "algorithm/sampling",
+    "declaration": "pub struct DistributionObservation { /* private fields */ }",
+    "method_names": [
+      "summary",
+      "weights"
+    ]
+  },
+  "algorithm/sampling/struct.DistributionSummary.html": {
+    "family": "algorithm/sampling",
+    "declaration": "pub struct DistributionSummary { pub items: usize, pub weight_representation: &'static str, pub summary_representation: &'static str, pub total_weight: u128, }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "algorithm/sampling/struct.NativeWeightedIndex.html": {
+    "family": "algorithm/sampling",
+    "declaration": "pub struct NativeWeightedIndex<C: PrimInt = usize> { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt",
+      "is_empty",
+      "len",
+      "new",
+      "select",
+      "select_excluding",
+      "set_weight",
+      "total",
+      "transfer_weight",
+      "weight",
+      "weighted_sampling",
+      "weighted_sampling_excluding",
+      "weights"
+    ]
+  },
+  "algorithm/sampling/struct.PreparedSampledIndex.html": {
+    "family": "algorithm/sampling",
+    "declaration": "pub struct PreparedSampledIndex { /* private fields */ }",
+    "method_names": [
+      "binding_report",
+      "initialize"
+    ]
+  },
+  "algorithm/sampling/struct.PreparedWeightedDistribution.html": {
+    "family": "algorithm/sampling",
+    "declaration": "pub struct PreparedWeightedDistribution { /* private fields */ }",
+    "method_names": [
+      "binding_report",
+      "initialize"
+    ]
+  },
+  "algorithm/sampling/struct.SampledIndex.html": {
+    "family": "algorithm/sampling",
+    "declaration": "pub struct SampledIndex { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "fmt",
+      "initialize",
+      "item_axis",
+      "prepare",
+      "prepare_deserialization_from"
+    ]
+  },
+  "algorithm/sampling/struct.SampledIndexState.html": {
+    "family": "algorithm/sampling",
+    "declaration": "pub struct SampledIndexState { /* private fields */ }",
+    "method_names": [
+      "item_axis",
+      "observe",
+      "prepare_serialization_to"
+    ]
+  },
+  "algorithm/sampling/struct.SamplingCoordinates.html": {
+    "family": "algorithm/sampling",
+    "declaration": "pub struct SamplingCoordinates { pub iteration: u64, pub stream: u64, pub item: u64, pub component: u64, }",
+    "method_names": [
+      "clone",
+      "deserialize",
+      "eq",
+      "fmt",
+      "hash",
+      "serialize"
+    ]
+  },
+  "algorithm/sampling/struct.WeightedDistribution.html": {
+    "family": "algorithm/sampling",
+    "declaration": "pub struct WeightedDistribution { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "fmt",
+      "from_weights",
+      "initialize",
+      "item_axis",
+      "prepare",
+      "prepare_deserialization_from",
+      "with_representation",
+      "with_total_bounds",
+      "write_result_to"
+    ]
+  },
+  "algorithm/sampling/struct.WeightedDistributionState.html": {
+    "family": "algorithm/sampling",
+    "declaration": "pub struct WeightedDistributionState { /* private fields */ }",
+    "method_names": [
+      "execution_context",
+      "item_axis",
+      "observe",
+      "prepare_serialization_to",
+      "total_bounds",
+      "try_clone",
+      "try_clone_as",
+      "try_clone_exact_as",
+      "try_into_representation",
+      "write_result_to"
+    ]
+  },
+  "algorithm/struct.CholeskyFactorization.html": {
+    "family": "algorithm",
+    "declaration": "pub struct CholeskyFactorization;",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "algorithm/struct.DenseWorkspaceWriter.html": {
+    "family": "algorithm",
+    "declaration": "pub struct DenseWorkspaceWriter<Source, Destination> { /* private fields */ }",
+    "method_names": [
+      "cholesky_factorization",
+      "eigendecomposition",
+      "hermitian_eigendecomposition",
+      "least_squares",
+      "linear_solve",
+      "lower_triangular_solve",
+      "lu_factorization",
+      "positive_definite_solve",
+      "qr_factorization",
+      "schur_decomposition",
+      "singular_value_decomposition",
+      "upper_triangular_solve"
+    ]
+  },
+  "algorithm/struct.FactorSummary.html": {
+    "family": "algorithm",
+    "declaration": "pub struct FactorSummary { pub algorithm: &'static str, pub rows: usize, pub columns: usize, pub numerical_rank: Option<usize>, pub representation: &'static str, }",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "algorithm/struct.Factorization.html": {
+    "family": "algorithm",
+    "declaration": "pub struct Factorization<A: FactorizationAlgorithm> { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "fmt",
+      "initialize",
+      "prepare",
+      "prepare_deserialization_from",
+      "with_dense_workspace",
+      "with_maximum_iterations",
+      "with_representation",
+      "write_result_to"
+    ]
+  },
+  "algorithm/struct.FactorizationState.html": {
+    "family": "algorithm",
+    "declaration": "pub struct FactorizationState<A: FactorizationAlgorithm> { /* private fields */ }",
+    "method_names": [
+      "diagnostics",
+      "prepare_serialization_to",
+      "representation_name",
+      "source_axes",
+      "write_result_to"
+    ]
+  },
+  "algorithm/struct.GeneralEigendecomposition.html": {
+    "family": "algorithm",
+    "declaration": "pub struct GeneralEigendecomposition;",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "algorithm/struct.HermitianEigendecomposition.html": {
+    "family": "algorithm",
+    "declaration": "pub struct HermitianEigendecomposition;",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "algorithm/struct.HouseholderQr.html": {
+    "family": "algorithm",
+    "declaration": "pub struct HouseholderQr;",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "algorithm/struct.PivotedLu.html": {
+    "family": "algorithm",
+    "declaration": "pub struct PivotedLu;",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "algorithm/struct.PreparedFactorization.html": {
+    "family": "algorithm",
+    "declaration": "pub struct PreparedFactorization<A: FactorizationAlgorithm> { /* private fields */ }",
+    "method_names": [
+      "binding_report",
+      "initialize"
+    ]
+  },
+  "algorithm/struct.SchurDecomposition.html": {
+    "family": "algorithm",
+    "declaration": "pub struct SchurDecomposition;",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "algorithm/struct.SingularValueDecomposition.html": {
+    "family": "algorithm",
+    "declaration": "pub struct SingularValueDecomposition;",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "algorithm/trait.FactorizationAlgorithm.html": {
+    "family": "algorithm",
+    "declaration": "pub trait FactorizationAlgorithm: Algorithm + Copy + Send + Sync + 'static { }",
+    "method_names": []
+  },
+  "algorithm/trait.InitializedLinearSystemRightHandSide.html": {
+    "family": "algorithm",
+    "declaration": "pub trait InitializedLinearSystemRightHandSide: Initialized + Sized { }",
+    "method_names": []
+  },
+  "algorithm/trait.LeastSquaresSolver.html": {
+    "family": "algorithm",
+    "declaration": "pub trait LeastSquaresSolver: FactorizationAlgorithm + LeastSquares { }",
+    "method_names": []
+  },
+  "algorithm/trait.LinearSystemRightHandSide.html": {
+    "family": "algorithm",
+    "declaration": "pub trait LinearSystemRightHandSide: Defined + Sized { }",
+    "method_names": []
+  },
+  "algorithm/trait.LinearSystemSolver.html": {
+    "family": "algorithm",
+    "declaration": "pub trait LinearSystemSolver: FactorizationAlgorithm + SystemSolver { }",
+    "method_names": []
+  },
+  "domain/enum.AxisSelector.html": {
+    "family": "domain",
+    "declaration": "pub enum AxisSelector { Name(Arc<str>), Position(i128), }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt",
+      "from"
+    ]
+  },
+  "domain/enum.Index.html": {
+    "family": "domain",
+    "declaration": "pub enum Index { Integer(i128), Label(Arc<str>), }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt",
+      "from"
+    ]
+  },
+  "domain/enum.IndexSet.html": {
+    "family": "domain",
+    "declaration": "pub enum IndexSet { Integers { first: i128, length: usize, }, ArithmeticProgression { first: i128, step: i128, length: usize, }, Labels(Arc<[Arc<str>]>), }",
+    "method_names": [
+      "clone",
+      "deserialize",
+      "eq",
+      "fmt",
+      "is_empty",
+      "len",
+      "serialize"
+    ]
+  },
+  "domain/struct.Axis.html": {
+    "family": "domain",
+    "declaration": "pub struct Axis { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "deserialize",
+      "eq",
+      "fmt",
+      "index_set",
+      "is_empty",
+      "len",
+      "name",
+      "serialize",
+      "with_index_progression",
+      "with_integer_indices",
+      "with_labels",
+      "with_length",
+      "with_name",
+      "without_name"
+    ]
+  },
+  "domain/struct.Boolean.html": {
+    "family": "domain",
+    "declaration": "pub struct Boolean;",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "domain/struct.Complex.html": {
+    "family": "domain",
+    "declaration": "pub struct Complex;",
+    "method_names": [
+      "clone",
+      "embed",
+      "embed_in_domain",
+      "eq",
+      "fmt"
+    ]
+  },
+  "domain/struct.Integer.html": {
+    "family": "domain",
+    "declaration": "pub struct Integer;",
+    "method_names": [
+      "clone",
+      "embed_in_domain",
+      "eq",
+      "fmt"
+    ]
+  },
+  "domain/struct.Real.html": {
+    "family": "domain",
+    "declaration": "pub struct Real;",
+    "method_names": [
+      "clone",
+      "embed",
+      "embed_in_domain",
+      "eq",
+      "fmt"
+    ]
+  },
+  "domain/struct.Selection.html": {
+    "family": "domain",
+    "declaration": "pub struct Selection { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "default",
+      "fix_index",
+      "fmt",
+      "new",
+      "select_progression",
+      "select_range"
+    ]
+  },
+  "domain/trait.Domain.html": {
+    "family": "domain",
+    "declaration": "pub trait Domain: Sealed + Copy + Send + Sync + 'static { const NAME: &'static str; }",
+    "method_names": []
+  },
+  "domain/trait.EmbedsInto.html": {
+    "family": "domain",
+    "declaration": "pub trait EmbedsInto<Target: NumericDomain>: NumericDomain { }",
+    "method_names": []
+  },
+  "domain/trait.FieldDomain.html": {
+    "family": "domain",
+    "declaration": "pub trait FieldDomain: NumericDomain + EmbedsInto<Complex> { }",
+    "method_names": []
+  },
+  "domain/trait.NumericDomain.html": {
+    "family": "domain",
+    "declaration": "pub trait NumericDomain: Domain { }",
+    "method_names": []
+  },
+  "domain/trait.OrderedNumericDomain.html": {
+    "family": "domain",
+    "declaration": "pub trait OrderedNumericDomain: NumericDomain { }",
+    "method_names": []
+  },
+  "enum.ErrorKind.html": {
+    "family": "root",
+    "declaration": "pub enum ErrorKind { Domain, Overflow, NonFinite, Indices, Representation, Inexact, Aliasing, Unsupported, Workspace, Execution, }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "execution/constant.STATE_CHECKPOINT_SCHEMA_VERSION.html": {
+    "family": "execution",
+    "declaration": "pub const STATE_CHECKPOINT_SCHEMA_VERSION: u32 = 1;",
+    "method_names": []
+  },
+  "execution/enum.CudaLibrary.html": {
+    "family": "execution",
+    "declaration": "pub enum CudaLibrary { Blas, Solver, Fourier, Sparse, }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "execution/enum.DeviceId.html": {
+    "family": "execution",
+    "declaration": "pub enum DeviceId { Cpu, Cuda([u8; 16]), }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt",
+      "from_str",
+      "hash"
+    ]
+  },
+  "execution/enum.ExecutionMode.html": {
+    "family": "execution",
+    "declaration": "pub enum ExecutionMode { Cpu, Mixed, }",
+    "method_names": [
+      "clone",
+      "default",
+      "eq",
+      "fmt"
+    ]
+  },
+  "execution/enum.ExecutionTarget.html": {
+    "family": "execution",
+    "declaration": "pub enum ExecutionTarget { Cpu, Gpu, }",
+    "method_names": [
+      "clone",
+      "default",
+      "eq",
+      "fmt"
+    ]
+  },
+  "execution/fn.prepare_model_inputs_from.html": {
+    "family": "execution",
+    "declaration": "pub fn prepare_model_inputs_from<'a, Inputs>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedModelInputSource<'a, Inputs>>",
+    "method_names": []
+  },
+  "execution/struct.BindingReport.html": {
+    "family": "execution",
+    "declaration": "pub struct BindingReport { pub objects: Vec<ObjectBinding>, pub outputs: Vec<usize>, pub operations: Vec<OperationPlacement>, pub placements: Vec<PlacementReport>, }",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "execution/struct.ComputeEnvironment.html": {
+    "family": "execution",
+    "declaration": "pub struct ComputeEnvironment { pub cpu: CpuInfo, pub cuda: BackendStatus, pub gpus: Vec<GpuInfo>, }",
+    "method_names": [
+      "clone",
+      "fmt",
+      "inspect"
+    ]
+  },
+  "execution/struct.CpuResources.html": {
+    "family": "execution",
+    "declaration": "pub struct CpuResources { /* private fields */ }",
+    "method_names": [
+      "capacity",
+      "clone",
+      "exclusive",
+      "fmt",
+      "memory_limit",
+      "process",
+      "with_memory_limit"
+    ]
+  },
+  "execution/struct.CudaLibraryStatus.html": {
+    "family": "execution",
+    "declaration": "pub struct CudaLibraryStatus { pub library: CudaLibrary, pub available: bool, pub name: &'static str, }",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "execution/struct.ExecutionContext.html": {
+    "family": "execution",
+    "declaration": "pub struct ExecutionContext { /* private fields */ }",
+    "method_names": [
+      "builder",
+      "clone",
+      "cpu",
+      "cpu_with_resources",
+      "cuda_libraries",
+      "gpu_capabilities",
+      "gpu_payload_limit",
+      "mixed",
+      "placement_for",
+      "report",
+      "resident_bytes",
+      "resources",
+      "verify"
+    ]
+  },
+  "execution/struct.ExecutionReport.html": {
+    "family": "execution",
+    "declaration": "pub struct ExecutionReport { pub transfers: TransferReport, pub gpu_launches: u64, pub mode: ExecutionMode, pub cpu_capacity: usize, pub gpu: Option<DeviceId>, pub gpu_diagnostic: Option<BackendDiagnostic>, pub cpu_resident_bytes: usize, pub gpu_resident_bytes: usize, }",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "execution/struct.Initializers.html": {
+    "family": "execution",
+    "declaration": "pub struct Initializers { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "default",
+      "new",
+      "with_initializer"
+    ]
+  },
+  "execution/struct.ModelInputBatch.html": {
+    "family": "execution",
+    "declaration": "pub struct ModelInputBatch { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "input_keys",
+      "into_source",
+      "prepare_deserialization_from",
+      "prepare_serialization_to",
+      "revision"
+    ]
+  },
+  "execution/struct.ModelInputSchema.html": {
+    "family": "execution",
+    "declaration": "pub struct ModelInputSchema { /* private fields */ }",
+    "method_names": [
+      "capture_from",
+      "clone",
+      "initializers_from",
+      "input_keys",
+      "new",
+      "revision",
+      "with_input"
+    ]
+  },
+  "execution/struct.ModelInputSource.html": {
+    "family": "execution",
+    "declaration": "pub struct ModelInputSource<'source, Inputs> { /* private fields */ }",
+    "method_names": [
+      "from"
+    ]
+  },
+  "execution/struct.ObjectBinding.html": {
+    "family": "execution",
+    "declaration": "pub struct ObjectBinding { pub object: usize, pub component: usize, pub domain: &'static str, pub representation: &'static str, pub storage: &'static str, pub axes: Arc<[Axis]>, pub integer_bounds: Option<IntegerBounds>, pub intermediate_integer_bounds: Option<IntegerBounds>, pub working_storage: Option<WorkingStorageRequirement>, }",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "execution/struct.ObjectCollection.html": {
+    "family": "execution",
+    "declaration": "pub struct ObjectCollection { /* private fields */ }",
+    "method_names": [
+      "default",
+      "include",
+      "initialize",
+      "initialize_from",
+      "new",
+      "prepare",
+      "prepare_from",
+      "with_transition"
+    ]
+  },
+  "execution/struct.ObjectCollectionState.html": {
+    "family": "execution",
+    "declaration": "pub struct ObjectCollectionState { /* private fields */ }",
+    "method_names": [
+      "binding_report",
+      "observe",
+      "representation_of"
+    ]
+  },
+  "execution/struct.OperationPlacement.html": {
+    "family": "execution",
+    "declaration": "pub struct OperationPlacement { pub object: usize, pub operation: &'static str, pub gpu_implementation: bool, pub gpu_available: bool, pub reason: String, }",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "execution/struct.PlacementReport.html": {
+    "family": "execution",
+    "declaration": "pub struct PlacementReport { pub target: ExecutionTarget, pub reason: String, pub estimated_cpu: Duration, pub estimated_gpu: Duration, pub estimate_sources: Vec<String>, }",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "execution/struct.PreparedModelInputSource.html": {
+    "family": "execution",
+    "declaration": "pub struct PreparedModelInputSource<'a, Inputs> { /* private fields */ }",
+    "method_names": [
+      "from",
+      "with_conversion_for",
+      "with_exact_conversion_for"
+    ]
+  },
+  "execution/struct.PreparedObjectCollection.html": {
+    "family": "execution",
+    "declaration": "pub struct PreparedObjectCollection { /* private fields */ }",
+    "method_names": [
+      "binding_report",
+      "initialize",
+      "representation_of"
+    ]
+  },
+  "execution/struct.PreparedStatefulObjectCollection.html": {
+    "family": "execution",
+    "declaration": "pub struct PreparedStatefulObjectCollection { /* private fields */ }",
+    "method_names": [
+      "binding_report",
+      "initialize",
+      "representation_of",
+      "restore"
+    ]
+  },
+  "execution/struct.PreparedUpdate.html": {
+    "family": "execution",
+    "declaration": "pub struct PreparedUpdate<Observation> { /* private fields */ }",
+    "method_names": [
+      "binding_report",
+      "initialize"
+    ]
+  },
+  "execution/struct.StateCheckpoint.html": {
+    "family": "execution",
+    "declaration": "pub struct StateCheckpoint { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "completed_steps",
+      "deserialize",
+      "fmt",
+      "from_parts",
+      "owner_objects",
+      "prepare_deserialization_from",
+      "prepare_serialization_to",
+      "program_revision",
+      "schema_version",
+      "serialize"
+    ]
+  },
+  "execution/struct.StatefulObjectCollection.html": {
+    "family": "execution",
+    "declaration": "pub struct StatefulObjectCollection { /* private fields */ }",
+    "method_names": [
+      "initialize",
+      "initialize_from",
+      "prepare",
+      "prepare_from"
+    ]
+  },
+  "execution/struct.StatefulObjectCollectionState.html": {
+    "family": "execution",
+    "declaration": "pub struct StatefulObjectCollectionState { /* private fields */ }",
+    "method_names": [
+      "binding_report",
+      "checkpoint",
+      "completed_steps",
+      "execute",
+      "is_failed",
+      "observe",
+      "representation_of"
+    ]
+  },
+  "execution/struct.Update.html": {
+    "family": "execution",
+    "declaration": "pub struct Update { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "from"
+    ]
+  },
+  "execution/struct.UpdatePlan.html": {
+    "family": "execution",
+    "declaration": "pub struct UpdatePlan { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "include",
+      "initialize",
+      "initialize_from",
+      "ordered",
+      "prepare",
+      "prepare_from",
+      "retain",
+      "simultaneous"
+    ]
+  },
+  "execution/struct.UpdateState.html": {
+    "family": "execution",
+    "declaration": "pub struct UpdateState<Observation> { /* private fields */ }",
+    "method_names": [
+      "binding_report",
+      "completed_steps",
+      "execute",
+      "is_failed",
+      "observe",
+      "observe_object"
+    ]
+  },
+  "execution/struct.WorkingStorageRequirement.html": {
+    "family": "execution",
+    "declaration": "pub struct WorkingStorageRequirement { pub operation: &'static str, pub storage: &'static str, pub retained_bytes: usize, pub temporary_bytes: usize, pub explicit_choice_required: bool, pub explicit_choice_supplied: bool, }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "execution/trait.InitializableObject.html": {
+    "family": "execution",
+    "declaration": "pub trait InitializableObject: MathematicalObject { type InitialValues: MathematicalObject; }",
+    "method_names": []
+  },
+  "execution/trait.MathematicalModel.html": {
+    "family": "execution",
+    "declaration": "pub trait MathematicalModel { type Inputs; // Required methods fn computation(&self) -> &UpdatePlan; fn initializers_from(&self, inputs: Self::Inputs) -> Result<Initializers>; // Provided methods fn input_schema(&self) -> Result<ModelInputSchema> { ... } fn prepare_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection> where Self: Sized { ... } fn initialize_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState> where Self: Sized { ... } }",
+    "method_names": [
+      "initialize_from",
+      "input_schema",
+      "prepare_from"
+    ]
+  },
+  "execution/trait.MathematicalObject.html": {
+    "family": "execution",
+    "declaration": "pub trait MathematicalObject: Sealed { type Observation; }",
+    "method_names": []
+  },
+  "execution/trait.ModelInputObject.html": {
+    "family": "execution",
+    "declaration": "pub trait ModelInputObject: InputSchemaObject { }",
+    "method_names": []
+  },
+  "execution/trait.UpdateSequence.html": {
+    "family": "execution",
+    "declaration": "pub trait UpdateSequence: Sequence { }",
+    "method_names": []
+  },
+  "formulation/struct.Field.html": {
+    "family": "formulation",
+    "declaration": "pub struct Field { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "fmt",
+      "from_initializer",
+      "from_tensor",
+      "initialize",
+      "initialize_from",
+      "on_lattice",
+      "prepare",
+      "prepare_deserialization_from",
+      "prepare_from",
+      "topology",
+      "values",
+      "with_integer_bounds",
+      "with_representation",
+      "with_storage",
+      "write_result_to"
+    ]
+  },
+  "formulation/struct.FieldBuilder.html": {
+    "family": "formulation",
+    "declaration": "pub struct FieldBuilder { /* private fields */ }",
+    "method_names": [
+      "declare",
+      "with_component_axes",
+      "with_initializer"
+    ]
+  },
+  "formulation/struct.FieldState.html": {
+    "family": "formulation",
+    "declaration": "pub struct FieldState { /* private fields */ }",
+    "method_names": [
+      "observe",
+      "prepare_serialization_to",
+      "storage",
+      "topology",
+      "try_clone_as",
+      "try_into_representation",
+      "values",
+      "write_result_to"
+    ]
+  },
+  "formulation/struct.PreparedField.html": {
+    "family": "formulation",
+    "declaration": "pub struct PreparedField { /* private fields */ }",
+    "method_names": [
+      "binding_report",
+      "initialize"
+    ]
+  },
+  "initialization/fn.arithmetic_progression.html": {
+    "family": "initialization",
+    "declaration": "pub fn arithmetic_progression() -> ArithmeticProgression",
+    "method_names": []
+  },
+  "initialization/fn.canonical_entries.html": {
+    "family": "initialization",
+    "declaration": "pub fn canonical_entries<Recipe>( storage: Storage, recipe: Recipe, ) -> CanonicalEntries<Recipe>",
+    "method_names": []
+  },
+  "initialization/fn.constant.html": {
+    "family": "initialization",
+    "declaration": "pub fn constant(value: Scalar) -> Initializer",
+    "method_names": []
+  },
+  "initialization/fn.generated_native.html": {
+    "family": "initialization",
+    "declaration": "pub fn generated_native<R: Representation, F>( function: F, ) -> GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static,",
+    "method_names": []
+  },
+  "initialization/fn.identity_matrix.html": {
+    "family": "initialization",
+    "declaration": "pub fn identity_matrix() -> Initializer",
+    "method_names": []
+  },
+  "initialization/fn.ones.html": {
+    "family": "initialization",
+    "declaration": "pub fn ones() -> Initializer",
+    "method_names": []
+  },
+  "initialization/fn.zeros.html": {
+    "family": "initialization",
+    "declaration": "pub fn zeros() -> Initializer",
+    "method_names": []
+  },
+  "initialization/struct.ArithmeticProgression.html": {
+    "family": "initialization",
+    "declaration": "pub struct ArithmeticProgression { /* private fields */ }",
+    "method_names": [
+      "along_axis",
+      "clone",
+      "common_difference",
+      "define",
+      "first_term",
+      "fmt"
+    ]
+  },
+  "initialization/struct.CanonicalEntries.html": {
+    "family": "initialization",
+    "declaration": "pub struct CanonicalEntries<Recipe> { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "define",
+      "fmt"
+    ]
+  },
+  "initialization/struct.GeneratedNative.html": {
+    "family": "initialization",
+    "declaration": "pub struct GeneratedNative<R: Representation, F> { /* private fields */ }",
+    "method_names": [
+      "define"
+    ]
+  },
+  "initialization/struct.Initializer.html": {
+    "family": "initialization",
+    "declaration": "pub struct Initializer { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "define",
+      "fmt",
+      "from"
+    ]
+  },
+  "initialization/struct.ObjectBuilder.html": {
+    "family": "initialization",
+    "declaration": "pub struct ObjectBuilder<Object> { /* private fields */ }",
+    "method_names": [
+      "declare",
+      "fmt",
+      "with_initializer"
+    ]
+  },
+  "initialization/trait.InitializerRecipe.html": {
+    "family": "initialization",
+    "declaration": "pub trait InitializerRecipe<Object>: Sized { // Required method fn define(self, axes: &[Axis]) -> Result<Object>; }",
+    "method_names": []
+  },
+  "input/constant.ENCODED_OBJECT_SCHEMA_VERSION.html": {
+    "family": "input",
+    "declaration": "pub const ENCODED_OBJECT_SCHEMA_VERSION: u32 = 4;",
+    "method_names": []
+  },
+  "input/enum.SourceRepresentation.html": {
+    "family": "input",
+    "declaration": "pub enum SourceRepresentation { Show 17 variants I8, I16, I32, I64, I128, U8, U16, U32, U64, U128, F32, F64, Complex32, Complex64, Boolean, Isize { bytes: u8, }, Usize { bytes: u8, }, }",
+    "method_names": [
+      "clone",
+      "deserialize",
+      "domain_name",
+      "element_bytes",
+      "eq",
+      "fmt",
+      "serialize"
+    ]
+  },
+  "input/fn.encoded_values.html": {
+    "family": "input",
+    "declaration": "pub fn encoded_values<R: EncodedRepresentation>( bytes: impl Into<Arc<[u8]>>, ) -> Result<EncodedInput<R>>",
+    "method_names": []
+  },
+  "input/fn.native_entries.html": {
+    "family": "input",
+    "declaration": "pub fn native_entries<R: Representation>( entries: Vec<(Vec<Index>, R)>, ) -> NativeEntries<R>",
+    "method_names": []
+  },
+  "input/fn.native_value.html": {
+    "family": "input",
+    "declaration": "pub fn native_value<R: Representation>(value: R) -> Initializer",
+    "method_names": []
+  },
+  "input/fn.native_values.html": {
+    "family": "input",
+    "declaration": "pub fn native_values<R: Representation>(values: Vec<R>) -> Initializer",
+    "method_names": []
+  },
+  "input/struct.EncodedInput.html": {
+    "family": "input",
+    "declaration": "pub struct EncodedInput<R: EncodedRepresentation> { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "convert_as",
+      "convert_exact_as",
+      "define",
+      "fmt",
+      "from",
+      "is_empty",
+      "len"
+    ]
+  },
+  "input/struct.EncodedObject.html": {
+    "family": "input",
+    "declaration": "pub struct EncodedObject { /* private fields */ }",
+    "method_names": [
+      "axes",
+      "clone",
+      "compact_storage",
+      "converted_matrix_definition",
+      "converted_scalar_definition",
+      "converted_tensor_definition",
+      "converted_vector_definition",
+      "deserialize",
+      "encoded_bytes",
+      "exactly_converted_matrix_definition",
+      "exactly_converted_scalar_definition",
+      "exactly_converted_tensor_definition",
+      "exactly_converted_vector_definition",
+      "fmt",
+      "from_compact_parts",
+      "from_parts",
+      "from_sparse_parts",
+      "integer_bounds",
+      "is_sparse",
+      "matrix_definition",
+      "scalar_definition",
+      "schema_version",
+      "serialize",
+      "source_representation",
+      "tensor_definition",
+      "vector_definition"
+    ]
+  },
+  "input/struct.NativeEntries.html": {
+    "family": "input",
+    "declaration": "pub struct NativeEntries<R: Representation> { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "define",
+      "fmt"
+    ]
+  },
+  "input/trait.EncodedRepresentation.html": {
+    "family": "input",
+    "declaration": "pub trait EncodedRepresentation: Representation { const ELEMENT_BYTES: usize; // Required methods fn decode_element(bytes: &[u8]) -> Result<Self>; fn encode_element(self, output: &mut [u8]) -> Result<()>; }",
+    "method_names": [
+      "decode_element",
+      "encode_element"
+    ]
+  },
+  "macro.integer.html": {
+    "family": "root",
+    "declaration": "macro_rules! integer { ($value:literal) => { ... }; }",
+    "method_names": []
+  },
+  "macro.real.html": {
+    "family": "root",
+    "declaration": "macro_rules! real { ($value:literal) => { ... }; }",
+    "method_names": []
+  },
+  "scalar/struct.ComplexValue.html": {
+    "family": "scalar",
+    "declaration": "#[repr(C)]pub struct ComplexValue<T> { pub re: T, pub im: T, }",
+    "method_names": [
+      "addition",
+      "additive_identity",
+      "conjugation",
+      "convert_explicitly",
+      "decode_element",
+      "division",
+      "embed",
+      "embed_in_domain",
+      "encode_element",
+      "ieee_addition",
+      "ieee_conjugation",
+      "ieee_division",
+      "ieee_multiplication",
+      "ieee_negation",
+      "ieee_square_root",
+      "ieee_subtraction",
+      "magnitude",
+      "multiplication",
+      "multiplicative_identity",
+      "negation",
+      "square_root",
+      "subtraction",
+      "validate",
+      "validate_ieee"
+    ]
+  },
+  "scalar/struct.Finite.html": {
+    "family": "scalar",
+    "declaration": "pub struct Finite;",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "scalar/struct.Ieee754Propagation.html": {
+    "family": "scalar",
+    "declaration": "pub struct Ieee754Propagation;",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "scalar/struct.IntegerBounds.html": {
+    "family": "scalar",
+    "declaration": "pub struct IntegerBounds { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "contains",
+      "deserialize",
+      "eq",
+      "fmt",
+      "inclusive",
+      "representation_name",
+      "serialize"
+    ]
+  },
+  "scalar/struct.Literal.html": {
+    "family": "scalar",
+    "declaration": "pub struct Literal { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "fmt",
+      "token"
+    ]
+  },
+  "scalar/struct.PreparedScalar.html": {
+    "family": "scalar",
+    "declaration": "pub struct PreparedScalar { /* private fields */ }",
+    "method_names": [
+      "binding_report",
+      "initialize"
+    ]
+  },
+  "scalar/struct.Scalar.html": {
+    "family": "scalar",
+    "declaration": "pub struct Scalar { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "declare",
+      "define",
+      "fmt",
+      "from_cartesian",
+      "from_initializer",
+      "from_integer_decimal",
+      "from_real_decimal",
+      "imaginary_unit",
+      "initialize",
+      "initialize_from",
+      "literal_descriptor",
+      "prepare",
+      "prepare_deserialization_from",
+      "prepare_from",
+      "with_domain",
+      "with_integer_bounds",
+      "with_representation",
+      "write_result_to"
+    ]
+  },
+  "scalar/struct.ScalarObservation.html": {
+    "family": "scalar",
+    "declaration": "pub struct ScalarObservation { /* private fields */ }",
+    "method_names": [
+      "byte_len",
+      "encoded_object",
+      "fmt",
+      "native_value",
+      "prepare_serialization_to",
+      "representation_name"
+    ]
+  },
+  "scalar/struct.ScalarState.html": {
+    "family": "scalar",
+    "declaration": "pub struct ScalarState { /* private fields */ }",
+    "method_names": [
+      "encoded_object",
+      "execution_context",
+      "from_cartesian",
+      "integer_bounds",
+      "observe",
+      "prepare_serialization_to",
+      "representation_name",
+      "try_clone",
+      "try_clone_as",
+      "try_clone_exact_as",
+      "try_into_representation",
+      "write_native_value",
+      "write_result_to"
+    ]
+  },
+  "scalar/struct.ScalarUpdate.html": {
+    "family": "scalar",
+    "declaration": "pub struct ScalarUpdate { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "destination",
+      "fmt",
+      "from",
+      "initialize",
+      "prepare",
+      "values"
+    ]
+  },
+  "scalar/struct.ScalarValue.html": {
+    "family": "scalar",
+    "declaration": "pub struct ScalarValue<R: Representation, P: NonFinitePolicy = Finite> { /* private fields */ }",
+    "method_names": [
+      "additive_identity",
+      "clone",
+      "eq",
+      "fmt",
+      "imaginary_unit",
+      "multiplicative_identity",
+      "native_value",
+      "try_clone_as",
+      "try_clone_exact_as",
+      "try_from_native",
+      "try_from_native_with_policy",
+      "try_into_representation",
+      "write_result_to"
+    ]
+  },
+  "scalar/trait.BooleanLogic.html": {
+    "family": "scalar",
+    "declaration": "pub trait BooleanLogic: Representation<Domain = Boolean> { // Required methods fn conjunction(self, right: Self) -> Result<Self>; fn disjunction(self, right: Self) -> Result<Self>; fn negation(self) -> Result<Self>; }",
+    "method_names": [
+      "conjunction",
+      "disjunction",
+      "negation"
+    ]
+  },
+  "scalar/trait.DomainArithmetic.html": {
+    "family": "scalar",
+    "declaration": "pub trait DomainArithmetic<Right: Representation, D: Domain>: Representation { type Output: Representation<Domain = D> + ScalarArithmetic; // Required method fn embed(self, right: Right) -> Result<(Self::Output, Self::Output)>; }",
+    "method_names": [
+      "embed"
+    ]
+  },
+  "scalar/trait.ExplicitConversion.html": {
+    "family": "scalar",
+    "declaration": "pub trait ExplicitConversion<Source: Representation>: Representation { // Required method fn convert_explicitly(source: Source) -> Result<Self>; }",
+    "method_names": [
+      "convert_explicitly"
+    ]
+  },
+  "scalar/trait.IntegerArithmetic.html": {
+    "family": "scalar",
+    "declaration": "pub trait IntegerArithmetic: ScalarArithmetic { // Required methods fn floor_division(self, right: Self) -> Result<Self>; fn euclidean_division(self, right: Self) -> Result<Self>; fn euclidean_remainder(self, right: Self) -> Result<Self>; }",
+    "method_names": [
+      "euclidean_division",
+      "euclidean_remainder",
+      "floor_division"
+    ]
+  },
+  "scalar/trait.NonFinitePolicy.html": {
+    "family": "scalar",
+    "declaration": "pub trait NonFinitePolicy: Sealed + Copy + Debug + PartialEq { const PROPAGATE_NONFINITE: bool; }",
+    "method_names": []
+  },
+  "scalar/trait.RealRounding.html": {
+    "family": "scalar",
+    "declaration": "pub trait RealRounding: Representation<Domain = Real> { // Required methods fn floor(self) -> Result<Self>; fn ieee_floor(self) -> Result<Self>; fn ceiling(self) -> Result<Self>; fn ieee_ceiling(self) -> Result<Self>; fn truncation(self) -> Result<Self>; fn ieee_truncation(self) -> Result<Self>; fn nearest_integer(self) -> Result<Self>; fn ieee_nearest_integer(self) -> Result<Self>; }",
+    "method_names": [
+      "ceiling",
+      "floor",
+      "ieee_ceiling",
+      "ieee_floor",
+      "ieee_nearest_integer",
+      "ieee_truncation",
+      "nearest_integer",
+      "truncation"
+    ]
+  },
+  "scalar/trait.Representation.html": {
+    "family": "scalar",
+    "declaration": "pub trait Representation: Sealed + Copy + Debug + PartialEq + Send + Sync + 'static { type Domain: Domain; // Required method fn validate(self) -> Result<()>; // Provided method fn validate_ieee(self) -> Result<()> { ... } }",
+    "method_names": [
+      "validate",
+      "validate_ieee"
+    ]
+  },
+  "scalar/trait.ScalarAbsoluteValue.html": {
+    "family": "scalar",
+    "declaration": "pub trait ScalarAbsoluteValue: ScalarArithmetic + AbsoluteValueKernel { // Provided methods fn squared_magnitude(self) -> Result<Self> { ... } fn ieee_squared_magnitude(self) -> Result<Self> { ... } fn absolute_value(self) -> Result<Self> { ... } fn ieee_absolute_value(self) -> Result<Self> { ... } }",
+    "method_names": [
+      "absolute_value",
+      "ieee_absolute_value",
+      "ieee_squared_magnitude",
+      "squared_magnitude"
+    ]
+  },
+  "scalar/trait.ScalarArithmetic.html": {
+    "family": "scalar",
+    "declaration": "pub trait ScalarArithmetic: Representation + ArithmeticKernel { // Provided methods fn additive_identity() -> Self { ... } fn multiplicative_identity() -> Self { ... } fn negation(self) -> Result<Self> { ... } fn conjugation(self) -> Result<Self> { ... } fn ieee_negation(self) -> Result<Self> { ... } fn ieee_conjugation(self) -> Result<Self> { ... } fn addition(self, right: Self) -> Result<Self> { ... } fn subtraction(self, right: Self) -> Result<Self> { ... } fn multiplication(self, right: Self) -> Result<Self> { ... } fn ieee_addition(self, right: Self) -> Result<Self> { ... } fn ieee_subtraction(self, right: Self) -> Result<Self> { ... } fn ieee_multiplication(self, right: Self) -> Result<Self> { ... } }",
+    "method_names": [
+      "addition",
+      "additive_identity",
+      "conjugation",
+      "ieee_addition",
+      "ieee_conjugation",
+      "ieee_multiplication",
+      "ieee_negation",
+      "ieee_subtraction",
+      "multiplication",
+      "multiplicative_identity",
+      "negation",
+      "subtraction"
+    ]
+  },
+  "scalar/trait.ScalarDivision.html": {
+    "family": "scalar",
+    "declaration": "pub trait ScalarDivision: ScalarArithmetic + DivisionKernel { // Provided methods fn division(self, right: Self) -> Result<Self> { ... } fn ieee_division(self, right: Self) -> Result<Self> { ... } }",
+    "method_names": [
+      "division",
+      "ieee_division"
+    ]
+  },
+  "scalar/trait.ScalarEmbedding.html": {
+    "family": "scalar",
+    "declaration": "pub trait ScalarEmbedding<D: NumericDomain>: ScalarArithmetic { type Output: ScalarArithmetic<Domain = D>; // Required method fn embed_in_domain(self) -> Result<Self::Output>; }",
+    "method_names": [
+      "embed_in_domain"
+    ]
+  },
+  "scalar/trait.ScalarMagnitude.html": {
+    "family": "scalar",
+    "declaration": "pub trait ScalarMagnitude: ScalarArithmetic + MagnitudeKernel<Self::Real> { type Real: ScalarArithmetic<Domain = Real>; // Provided method fn magnitude(self) -> Result<Self::Real> { ... } }",
+    "method_names": [
+      "magnitude"
+    ]
+  },
+  "scalar/trait.ScalarSquareRoot.html": {
+    "family": "scalar",
+    "declaration": "pub trait ScalarSquareRoot: ScalarDivision + SquareRootKernel { // Provided methods fn square_root(self) -> Result<Self> { ... } fn ieee_square_root(self) -> Result<Self> { ... } }",
+    "method_names": [
+      "ieee_square_root",
+      "square_root"
+    ]
+  },
+  "serialization/fn.reader.html": {
+    "family": "serialization",
+    "declaration": "pub fn reader<'a>(reader: impl Read + Send + 'a) -> SerializationSource<'a>",
+    "method_names": []
+  },
+  "serialization/fn.writer.html": {
+    "family": "serialization",
+    "declaration": "pub fn writer<'a>( writer: impl Write + Send + 'a, ) -> SerializationDestination<'a>",
+    "method_names": []
+  },
+  "serialization/struct.PreparedDeserialization.html": {
+    "family": "serialization",
+    "declaration": "pub struct PreparedDeserialization<'a, Object> { /* private fields */ }",
+    "method_names": [
+      "define",
+      "execute",
+      "with_conversion_to",
+      "with_exact_conversion_to"
+    ]
+  },
+  "serialization/struct.PreparedSerialization.html": {
+    "family": "serialization",
+    "declaration": "pub struct PreparedSerialization<'a> { /* private fields */ }",
+    "method_names": [
+      "execute"
+    ]
+  },
+  "serialization/struct.SerializationDestination.html": {
+    "family": "serialization",
+    "declaration": "pub struct SerializationDestination<'a> { /* private fields */ }",
+    "method_names": [
+      "from"
+    ]
+  },
+  "serialization/struct.SerializationSource.html": {
+    "family": "serialization",
+    "declaration": "pub struct SerializationSource<'a> { /* private fields */ }",
+    "method_names": [
+      "from",
+      "with_maximum_bytes"
+    ]
+  },
+  "struct.CodomainDestination.html": {
+    "family": "root",
+    "declaration": "pub struct CodomainDestination<Destination, D: Domain> { /* private fields */ }",
+    "method_names": []
+  },
+  "struct.Error.html": {
+    "family": "root",
+    "declaration": "pub struct Error { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt",
+      "from",
+      "kind",
+      "new"
+    ]
+  },
+  "struct.NewObject.html": {
+    "family": "root",
+    "declaration": "pub struct NewObject;",
+    "method_names": [
+      "clone",
+      "codomain",
+      "fmt"
+    ]
+  },
+  "struct.OperationFailure.html": {
+    "family": "root",
+    "declaration": "pub struct OperationFailure<Source> { /* private fields */ }",
+    "method_names": [
+      "error",
+      "fmt",
+      "from",
+      "into_source",
+      "source"
+    ]
+  },
+  "struct.ResultWriter.html": {
+    "family": "root",
+    "declaration": "pub struct ResultWriter<Source, Destination> { /* private fields */ }",
+    "method_names": [
+      "absolute_value",
+      "assignment",
+      "axis_euclidean_normalization",
+      "axis_euclidean_norms",
+      "axis_permutation",
+      "axis_reindexing",
+      "axis_renaming",
+      "axis_scalar_multiplication",
+      "axis_squared_euclidean_norms",
+      "axis_summation",
+      "batched_contraction",
+      "bilinear_inner_product",
+      "binary_entrywise_mapping",
+      "binary_function_application",
+      "broadcasting",
+      "category_counts",
+      "ceiling",
+      "cholesky_factorization",
+      "column_permutation",
+      "conjugation",
+      "constant_assignment",
+      "contraction",
+      "conversion",
+      "coordinates_in_basis",
+      "cross_product",
+      "degree_normalized_selected_neighborhood_summation",
+      "discrete_fourier_transform",
+      "domain_embedding",
+      "eigendecomposition",
+      "eigenvalues",
+      "eigenvectors",
+      "entrywise_division",
+      "entrywise_mapping",
+      "euclidean_division",
+      "euclidean_norm",
+      "euclidean_normalization",
+      "euclidean_remainder",
+      "exact_conversion",
+      "exterior_product",
+      "field_addition",
+      "field_assignment",
+      "field_subtraction",
+      "floor",
+      "floor_division",
+      "frobenius_norm",
+      "frobenius_normalization",
+      "function_application",
+      "hadamard_product",
+      "hermitian_eigendecomposition",
+      "hermitian_inner_product",
+      "hermitian_transpose",
+      "independent_copy",
+      "inverse_discrete_fourier_transform",
+      "least_squares",
+      "left_singular_vectors",
+      "linear_combination",
+      "linear_solve",
+      "linear_transformation",
+      "logical_conjunction",
+      "logical_disjunction",
+      "logical_negation",
+      "lower_triangular_factor",
+      "lower_triangular_solve",
+      "lu_factorization",
+      "matrix_multiplication",
+      "matrix_vector_multiplication",
+      "maximum_absolute_magnitude",
+      "nearest_integer",
+      "negation",
+      "orthonormal_column_factor",
+      "positive_definite_solve",
+      "qr_factorization",
+      "right_singular_vectors_adjoint",
+      "row_permutation",
+      "scalar_addition",
+      "scalar_division",
+      "scalar_multiplication",
+      "scalar_subtraction",
+      "schur_decomposition",
+      "schur_form",
+      "schur_vectors",
+      "selected_neighborhood_summation",
+      "singular_value_decomposition",
+      "singular_values",
+      "square_root",
+      "squared_euclidean_norm",
+      "squared_frobenius_norm",
+      "squared_magnitude",
+      "storage_conversion",
+      "summation",
+      "tensor_addition",
+      "tensor_product",
+      "tensor_subtraction",
+      "trace",
+      "transpose",
+      "truncation",
+      "upper_triangular_factor",
+      "upper_triangular_solve",
+      "weight_replacement",
+      "weight_transfer",
+      "weight_vector",
+      "weighted_neighborhood_summation",
+      "weighted_sampling",
+      "weighted_sampling_excluding",
+      "with_dense_workspace"
+    ]
+  },
+  "struct.ThisObject.html": {
+    "family": "root",
+    "declaration": "pub struct ThisObject;",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "structure/enum.SpatialIndexError.html": {
+    "family": "structure",
+    "declaration": "pub enum SpatialIndexError { Capacity { context: &'static str, }, NonfinitePosition { index: usize, }, InvalidCellWidth { cell_width: f64, }, InvalidBounds { axis: usize, min: f64, max: f64, }, InvalidPositionShape { expected_len: usize, got_len: usize, }, }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "structure/struct.CartesianLattice.html": {
+    "family": "structure",
+    "declaration": "pub struct CartesianLattice { /* private fields */ }",
+    "method_names": [
+      "axes",
+      "clone",
+      "deserialize",
+      "field",
+      "fmt",
+      "mathematical_indices",
+      "native_ordinal",
+      "new",
+      "periodic",
+      "periodic_axes",
+      "prepare_deserialization_from",
+      "prepare_serialization_to",
+      "serialize",
+      "site_count",
+      "translated_indices"
+    ]
+  },
+  "structure/struct.CoordinateSpace.html": {
+    "family": "structure",
+    "declaration": "pub struct CoordinateSpace { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "coordinate_axis",
+      "deserialize",
+      "dimension",
+      "eq",
+      "fmt",
+      "new",
+      "prepare_deserialization_from",
+      "prepare_serialization_to",
+      "serialize",
+      "vector"
+    ]
+  },
+  "structure/struct.NativeNeighborGraph.html": {
+    "family": "structure",
+    "declaration": "pub struct NativeNeighborGraph<W: GraphWeight = f32> { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "degree",
+      "edge_count",
+      "edges",
+      "fmt",
+      "mean_selected_into",
+      "new",
+      "node_count",
+      "sum_selected_into",
+      "try_clone_as",
+      "weighted_sum_into"
+    ]
+  },
+  "structure/struct.NativeSpatialIndex.html": {
+    "family": "structure",
+    "declaration": "pub struct NativeSpatialIndex<F: SpatialReal = f32> { /* private fields */ }",
+    "method_names": [
+      "cell_width",
+      "cells_per_axis",
+      "clear",
+      "clone",
+      "collect_candidate_pairs",
+      "dimension",
+      "fmt",
+      "for_each_candidate_pair",
+      "logical_cell_count",
+      "max",
+      "min",
+      "new",
+      "point_count",
+      "rebuild"
+    ]
+  },
+  "structure/struct.NeighborGraph.html": {
+    "family": "structure",
+    "declaration": "pub struct NeighborGraph { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "edge_count",
+      "fmt",
+      "from_initializer",
+      "from_ordinal_initializer",
+      "initialize",
+      "initialize_from",
+      "node_axis",
+      "on_nodes",
+      "prepare",
+      "prepare_deserialization_from",
+      "prepare_from",
+      "with_representation",
+      "write_result_to"
+    ]
+  },
+  "structure/struct.NeighborGraphBuilder.html": {
+    "family": "structure",
+    "declaration": "pub struct NeighborGraphBuilder { /* private fields */ }",
+    "method_names": [
+      "declare",
+      "fmt",
+      "with_edges",
+      "with_initializer"
+    ]
+  },
+  "structure/struct.NeighborGraphState.html": {
+    "family": "structure",
+    "declaration": "pub struct NeighborGraphState { /* private fields */ }",
+    "method_names": [
+      "edge_count",
+      "node_axis",
+      "prepare_serialization_to",
+      "representation_name",
+      "try_clone_as",
+      "try_clone_native",
+      "try_into_representation",
+      "weight_values",
+      "write_result_to"
+    ]
+  },
+  "structure/struct.PreparedNeighborGraph.html": {
+    "family": "structure",
+    "declaration": "pub struct PreparedNeighborGraph { /* private fields */ }",
+    "method_names": [
+      "binding_report",
+      "initialize"
+    ]
+  },
+  "structure/struct.PreparedSpatialIndex.html": {
+    "family": "structure",
+    "declaration": "pub struct PreparedSpatialIndex { /* private fields */ }",
+    "method_names": [
+      "binding_report",
+      "initialize"
+    ]
+  },
+  "structure/struct.SpatialIndex.html": {
+    "family": "structure",
+    "declaration": "pub struct SpatialIndex { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "component_axis",
+      "initialize",
+      "new",
+      "point_axis",
+      "prepare",
+      "prepare_deserialization_from",
+      "with_representation"
+    ]
+  },
+  "structure/struct.SpatialIndexState.html": {
+    "family": "structure",
+    "declaration": "pub struct SpatialIndexState { /* private fields */ }",
+    "method_names": [
+      "component_axis",
+      "observe_candidate_pairs",
+      "observe_positions",
+      "point_axis",
+      "prepare_serialization_to",
+      "representation_name",
+      "try_clone_as",
+      "try_into_representation"
+    ]
+  },
+  "structure/trait.GraphWeight.html": {
+    "family": "structure",
+    "declaration": "pub trait GraphWeight: Representation + ScalarArithmetic + Num + NumCast + Weight { }",
+    "method_names": []
+  },
+  "structure/trait.SpatialReal.html": {
+    "family": "structure",
+    "declaration": "pub trait SpatialReal: Representation<Domain = Real> + ScalarArithmetic + Num + NumCast + PartialOrd + Coordinate { }",
+    "method_names": []
+  },
+  "tensor/enum.Storage.html": {
+    "family": "tensor",
+    "declaration": "pub enum Storage { Dense, Sparse, Diagonal, UpperTriangular, StrictUpperTriangular, LowerTriangular, StrictLowerTriangular, Symmetric, Antisymmetric, }",
+    "method_names": [
+      "clone",
+      "default",
+      "eq",
+      "fmt",
+      "name"
+    ]
+  },
+  "tensor/struct.Matrix.html": {
+    "family": "tensor",
+    "declaration": "pub struct Matrix { /* private fields */ }",
+    "method_names": [
+      "as_tensor",
+      "axes",
+      "clone",
+      "column_axis",
+      "define",
+      "element_view",
+      "fmt",
+      "from_initializer",
+      "from_tensor",
+      "initialize",
+      "initialize_from",
+      "into_tensor",
+      "on_axes",
+      "prepare",
+      "prepare_deserialization_from",
+      "prepare_from",
+      "reindexed_view",
+      "renamed_view",
+      "row_axis",
+      "view",
+      "view_mut",
+      "with_domain",
+      "with_integer_bounds",
+      "with_representation",
+      "with_storage",
+      "write_result_to"
+    ]
+  },
+  "tensor/struct.MatrixObservation.html": {
+    "family": "tensor",
+    "declaration": "pub struct MatrixObservation { /* private fields */ }",
+    "method_names": [
+      "as_tensor",
+      "axes",
+      "byte_len",
+      "column_axis",
+      "encoded_object",
+      "fmt",
+      "for_each_stored_entry",
+      "integer_bounds",
+      "into_tensor",
+      "native_value_at",
+      "native_values",
+      "prepare_serialization_to",
+      "representation_name",
+      "row_axis",
+      "stored_entries",
+      "stored_entry_count"
+    ]
+  },
+  "tensor/struct.MatrixState.html": {
+    "family": "tensor",
+    "declaration": "pub struct MatrixState { /* private fields */ }",
+    "method_names": [
+      "as_tensor",
+      "axes",
+      "column_axis",
+      "encoded_object",
+      "execution_context",
+      "integer_bounds",
+      "into_tensor",
+      "observe",
+      "observe_element",
+      "prepare_serialization_to",
+      "representation_name",
+      "row_axis",
+      "split_views_mut",
+      "storage",
+      "try_clone",
+      "try_clone_as",
+      "try_clone_exact_as",
+      "try_clone_with_storage",
+      "try_into_representation",
+      "try_into_storage",
+      "view",
+      "view_mut",
+      "write_native_element",
+      "write_native_values",
+      "write_result_to"
+    ]
+  },
+  "tensor/struct.MatrixUpdate.html": {
+    "family": "tensor",
+    "declaration": "pub struct MatrixUpdate { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "destination_axes",
+      "fmt",
+      "from",
+      "initialize",
+      "prepare",
+      "value_axes"
+    ]
+  },
+  "tensor/struct.PreparedMatrix.html": {
+    "family": "tensor",
+    "declaration": "pub struct PreparedMatrix { /* private fields */ }",
+    "method_names": [
+      "binding_report",
+      "initialize"
+    ]
+  },
+  "tensor/struct.PreparedTensor.html": {
+    "family": "tensor",
+    "declaration": "pub struct PreparedTensor { /* private fields */ }",
+    "method_names": [
+      "binding_report",
+      "initialize"
+    ]
+  },
+  "tensor/struct.PreparedVector.html": {
+    "family": "tensor",
+    "declaration": "pub struct PreparedVector { /* private fields */ }",
+    "method_names": [
+      "binding_report",
+      "initialize"
+    ]
+  },
+  "tensor/struct.ReadyTensorView.html": {
+    "family": "tensor",
+    "declaration": "pub struct ReadyTensorView<'a> { /* private fields */ }",
+    "method_names": [
+      "axes",
+      "observe",
+      "representation_name",
+      "try_clone",
+      "try_clone_as"
+    ]
+  },
+  "tensor/struct.ReadyTensorViewMut.html": {
+    "family": "tensor",
+    "declaration": "pub struct ReadyTensorViewMut<'a> { /* private fields */ }",
+    "method_names": [
+      "axes",
+      "observe",
+      "representation_name",
+      "try_clone",
+      "write_native_values"
+    ]
+  },
+  "tensor/struct.StoredEntry.html": {
+    "family": "tensor",
+    "declaration": "pub struct StoredEntry<R: Representation> { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "fmt",
+      "indices",
+      "native_value"
+    ]
+  },
+  "tensor/struct.Tensor.html": {
+    "family": "tensor",
+    "declaration": "pub struct Tensor { /* private fields */ }",
+    "method_names": [
+      "axes",
+      "clone",
+      "define",
+      "element_view",
+      "fmt",
+      "from_initializer",
+      "initialize",
+      "initialize_from",
+      "on_axes",
+      "permuted_view",
+      "prepare",
+      "prepare_deserialization_from",
+      "prepare_from",
+      "reindexed_view",
+      "renamed_view",
+      "view",
+      "view_mut",
+      "with_domain",
+      "with_integer_bounds",
+      "with_representation",
+      "with_storage",
+      "write_result_to"
+    ]
+  },
+  "tensor/struct.TensorObservation.html": {
+    "family": "tensor",
+    "declaration": "pub struct TensorObservation { /* private fields */ }",
+    "method_names": [
+      "axes",
+      "byte_len",
+      "encoded_object",
+      "fmt",
+      "for_each_stored_entry",
+      "integer_bounds",
+      "native_value_at",
+      "native_values",
+      "prepare_serialization_to",
+      "representation_name",
+      "storage",
+      "stored_entries",
+      "stored_entry_count"
+    ]
+  },
+  "tensor/struct.TensorState.html": {
+    "family": "tensor",
+    "declaration": "pub struct TensorState { /* private fields */ }",
+    "method_names": [
+      "axes",
+      "encoded_object",
+      "execution_context",
+      "integer_bounds",
+      "observe",
+      "observe_element",
+      "prepare_serialization_to",
+      "representation_name",
+      "split_views_mut",
+      "storage",
+      "try_clone",
+      "try_clone_as",
+      "try_clone_exact_as",
+      "try_clone_with_storage",
+      "try_into_representation",
+      "try_into_storage",
+      "view",
+      "view_mut",
+      "write_native_element",
+      "write_native_values",
+      "write_result_to"
+    ]
+  },
+  "tensor/struct.TensorUpdate.html": {
+    "family": "tensor",
+    "declaration": "pub struct TensorUpdate { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "destination_axes",
+      "fmt",
+      "from",
+      "initialize",
+      "prepare",
+      "value_axes"
+    ]
+  },
+  "tensor/struct.TensorViewMut.html": {
+    "family": "tensor",
+    "declaration": "pub struct TensorViewMut<'a> { /* private fields */ }",
+    "method_names": []
+  },
+  "tensor/struct.Vector.html": {
+    "family": "tensor",
+    "declaration": "pub struct Vector { /* private fields */ }",
+    "method_names": [
+      "as_tensor",
+      "axes",
+      "clone",
+      "component_axis",
+      "define",
+      "element_view",
+      "fmt",
+      "from_initializer",
+      "from_tensor",
+      "initialize",
+      "initialize_from",
+      "into_tensor",
+      "on_axis",
+      "prepare",
+      "prepare_deserialization_from",
+      "prepare_from",
+      "reindexed_view",
+      "renamed_view",
+      "view",
+      "view_mut",
+      "with_domain",
+      "with_integer_bounds",
+      "with_representation",
+      "with_storage",
+      "write_result_to"
+    ]
+  },
+  "tensor/struct.VectorObservation.html": {
+    "family": "tensor",
+    "declaration": "pub struct VectorObservation { /* private fields */ }",
+    "method_names": [
+      "as_tensor",
+      "axes",
+      "byte_len",
+      "component_axis",
+      "encoded_object",
+      "fmt",
+      "for_each_stored_entry",
+      "integer_bounds",
+      "into_tensor",
+      "native_value_at",
+      "native_values",
+      "prepare_serialization_to",
+      "representation_name",
+      "stored_entries",
+      "stored_entry_count"
+    ]
+  },
+  "tensor/struct.VectorState.html": {
+    "family": "tensor",
+    "declaration": "pub struct VectorState { /* private fields */ }",
+    "method_names": [
+      "as_tensor",
+      "axes",
+      "component_axis",
+      "encoded_object",
+      "execution_context",
+      "integer_bounds",
+      "into_tensor",
+      "observe",
+      "observe_element",
+      "prepare_serialization_to",
+      "representation_name",
+      "split_views_mut",
+      "storage",
+      "try_clone",
+      "try_clone_as",
+      "try_clone_exact_as",
+      "try_clone_with_storage",
+      "try_into_representation",
+      "try_into_storage",
+      "view",
+      "view_mut",
+      "write_native_element",
+      "write_native_values",
+      "write_result_to"
+    ]
+  },
+  "tensor/struct.VectorUpdate.html": {
+    "family": "tensor",
+    "declaration": "pub struct VectorUpdate { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "destination_axes",
+      "fmt",
+      "from",
+      "initialize",
+      "prepare",
+      "value_axes"
+    ]
+  },
+  "trait.WriteResultTo.html": {
+    "family": "root",
+    "declaration": "pub trait WriteResultTo<Destination>: Sized { type Writer; // Required method fn write_result_to(self, destination: Destination) -> Self::Writer; }",
+    "method_names": [
+      "write_result_to"
+    ]
+  },
+  "type.Result.html": {
+    "family": "root",
+    "declaration": "pub type Result<T> = Result<T, Error>;pub enum Result<T> { Ok(T), Err(Error), }",
+    "method_names": []
+  }
+}

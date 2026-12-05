@@ -1,0 +1,25 @@
+error[E0308]: mismatched types
+ --> /home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/crates/staged-math/docs/qualification/api-audit/20261205T205826Z/canonical_conversion.rs:5:30
+  |
+5 | fn main() { materialize(Some(Scalar)); }
+  |                         ---- ^^^^^^ expected `Source`, found `Scalar`
+  |                         |
+  |                         arguments to this enum variant are incorrect
+  |
+help: the type constructed contains `Scalar` due to the type of the argument passed
+ --> /home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/crates/staged-math/docs/qualification/api-audit/20261205T205826Z/canonical_conversion.rs:5:25
+  |
+5 | fn main() { materialize(Some(Scalar)); }
+  |                         ^^^^^------^
+  |                              |
+  |                              this argument influences the type of `Some`
+note: tuple variant defined here
+ --> /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/option.rs:605:4
+help: call `Into::into` on this expression to convert `Scalar` into `Source`
+  |
+5 | fn main() { materialize(Some(Scalar.into())); }
+  |                                    +++++++
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0308`.

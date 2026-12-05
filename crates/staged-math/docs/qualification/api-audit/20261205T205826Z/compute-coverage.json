@@ -1,0 +1,459 @@
+{
+  "constant.VERSION.html": {
+    "declaration": "pub const VERSION: &str = \"0.1.0\";",
+    "method_names": []
+  },
+  "enum.BackendDiagnostic.html": {
+    "declaration": "pub enum BackendDiagnostic { NotBuilt, DriverUnavailable, DriverFailure(String), NoDevice, RequestedDeviceUnavailable(DeviceId), InitializationFailure(String), }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "enum.BackendStatus.html": {
+    "declaration": "pub enum BackendStatus { Detected, Unavailable(BackendDiagnostic), }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "enum.BufferAccessMode.html": {
+    "declaration": "pub enum BufferAccessMode { Read, Modify, Overwrite, }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "enum.CudaLibrary.html": {
+    "declaration": "pub enum CudaLibrary { Blas, Solver, Fourier, Sparse, }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "enum.DeviceId.html": {
+    "declaration": "pub enum DeviceId { Cpu, Cuda([u8; 16]), }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt",
+      "from_str",
+      "hash"
+    ]
+  },
+  "enum.ExecutionMode.html": {
+    "declaration": "pub enum ExecutionMode { Cpu, Mixed, }",
+    "method_names": [
+      "clone",
+      "default",
+      "eq",
+      "fmt"
+    ]
+  },
+  "enum.ExecutionProfile.html": {
+    "declaration": "pub enum ExecutionProfile { Cpu, Control, Portable(ImplementationEstimate), }",
+    "method_names": [
+      "clone",
+      "default",
+      "fmt"
+    ]
+  },
+  "enum.ExecutionTarget.html": {
+    "declaration": "pub enum ExecutionTarget { Cpu, Gpu, }",
+    "method_names": [
+      "clone",
+      "default",
+      "eq",
+      "fmt"
+    ]
+  },
+  "enum.ObservationExecution.html": {
+    "declaration": "pub enum ObservationExecution { Cpu, Resident, }",
+    "method_names": [
+      "clone",
+      "default",
+      "eq",
+      "fmt"
+    ]
+  },
+  "enum.Phase.html": {
+    "declaration": "pub enum Phase { Definition, Preparation, Initialization, Execution, Observation, Resource, Backend, }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "enum.ScalarFormat.html": {
+    "declaration": "pub enum ScalarFormat { Int8, Int16, Int32, Int64, Uint8, Uint16, Uint32, Uint64, Float32, Float64, }",
+    "method_names": [
+      "clone",
+      "eq",
+      "fmt"
+    ]
+  },
+  "struct.Bindings.html": {
+    "declaration": "pub struct Bindings { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "default",
+      "get",
+      "new",
+      "with"
+    ]
+  },
+  "struct.Buffer.html": {
+    "declaration": "pub struct Buffer { /* private fields */ }",
+    "method_names": [
+      "byte_len",
+      "clone",
+      "fmt"
+    ]
+  },
+  "struct.BufferAccess.html": {
+    "declaration": "pub struct BufferAccess<'a> { /* private fields */ }",
+    "method_names": [
+      "buffer",
+      "byte_range",
+      "mode",
+      "modify",
+      "overwrite",
+      "read"
+    ]
+  },
+  "struct.ComputeEnvironment.html": {
+    "declaration": "pub struct ComputeEnvironment { pub cpu: CpuInfo, pub cuda: BackendStatus, pub gpus: Vec<GpuInfo>, }",
+    "method_names": [
+      "clone",
+      "fmt",
+      "inspect"
+    ]
+  },
+  "struct.CpuInfo.html": {
+    "declaration": "pub struct CpuInfo { pub architecture: &'static str, pub capacity: Option<usize>, pub backend_built: bool, pub diagnostic: Option<String>, }",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "struct.CpuResources.html": {
+    "declaration": "pub struct CpuResources { /* private fields */ }",
+    "method_names": [
+      "capacity",
+      "clone",
+      "exclusive",
+      "fmt",
+      "memory_limit",
+      "process",
+      "with_memory_limit"
+    ]
+  },
+  "struct.CpuScope.html": {
+    "declaration": "pub struct CpuScope<'scope, 'env>where 'env: 'scope,{ /* private fields */ }",
+    "method_names": []
+  },
+  "struct.CudaLibraryStatus.html": {
+    "declaration": "pub struct CudaLibraryStatus { pub library: CudaLibrary, pub available: bool, pub name: &'static str, }",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "struct.Definition.html": {
+    "declaration": "pub struct Definition<T: Value> { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "initialize",
+      "initialize_with",
+      "input",
+      "prepare",
+      "prepare_with",
+      "then",
+      "with_transition",
+      "zip"
+    ]
+  },
+  "struct.DeviceCapabilities.html": {
+    "declaration": "pub struct DeviceCapabilities { pub device: DeviceId, pub scalar_formats: Vec<ScalarFormat>, pub max_workgroup_size: u32, pub max_shared_memory_bytes: usize, }",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "struct.DeviceVerification.html": {
+    "declaration": "pub struct DeviceVerification { pub device: DeviceId, pub operation: &'static str, }",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "struct.Error.html": {
+    "declaration": "pub struct Error { /* private fields */ }",
+    "method_names": [
+      "caused_by",
+      "fmt",
+      "in_operation",
+      "new",
+      "operation",
+      "phase",
+      "source"
+    ]
+  },
+  "struct.ExecutionContext.html": {
+    "declaration": "pub struct ExecutionContext { /* private fields */ }",
+    "method_names": [
+      "builder",
+      "clone",
+      "cpu",
+      "cpu_with_resources",
+      "cuda_libraries",
+      "gpu_capabilities",
+      "gpu_payload_limit",
+      "mixed",
+      "placement_for",
+      "report",
+      "resident_bytes",
+      "resources",
+      "verify"
+    ]
+  },
+  "struct.ExecutionContextBuilder.html": {
+    "declaration": "pub struct ExecutionContextBuilder { /* private fields */ }",
+    "method_names": [
+      "build",
+      "cpu_resources",
+      "default",
+      "gpu_device",
+      "gpu_memory_limit_bytes",
+      "mode",
+      "require_gpu",
+      "resource_lease"
+    ]
+  },
+  "struct.ExecutionReport.html": {
+    "declaration": "pub struct ExecutionReport { pub transfers: TransferReport, pub gpu_launches: u64, pub mode: ExecutionMode, pub cpu_capacity: usize, pub gpu: Option<DeviceId>, pub gpu_diagnostic: Option<BackendDiagnostic>, pub cpu_resident_bytes: usize, pub gpu_resident_bytes: usize, }",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "struct.GpuInfo.html": {
+    "declaration": "pub struct GpuInfo { pub id: DeviceId, pub name: String, pub memory_bytes: usize, pub compute_capability: (u32, u32), pub driver_api_version: i32, /* private fields */ }",
+    "method_names": [
+      "clone",
+      "fmt",
+      "id"
+    ]
+  },
+  "struct.Host.html": {
+    "declaration": "pub struct Host<T: Clone + Send + Sync + 'static> { /* private fields */ }",
+    "method_names": [
+      "buffers",
+      "clone",
+      "fmt",
+      "get",
+      "metadata",
+      "new",
+      "observe"
+    ]
+  },
+  "struct.HostAllocation.html": {
+    "declaration": "pub struct HostAllocation<T> { /* private fields */ }",
+    "method_names": [
+      "byte_len"
+    ]
+  },
+  "struct.ImplementationEstimate.html": {
+    "declaration": "pub struct ImplementationEstimate { pub cpu: Duration, pub gpu: Duration, pub gpu_memory_bytes: usize, pub formats: Vec<ScalarFormat>, pub provenance: String, }",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "struct.Input.html": {
+    "declaration": "pub struct Input<T: Value> { /* private fields */ }",
+    "method_names": [
+      "deferred",
+      "owned",
+      "with_execution"
+    ]
+  },
+  "struct.Instance.html": {
+    "declaration": "pub struct Instance<T: Value> { /* private fields */ }",
+    "method_names": [
+      "binding",
+      "derive",
+      "derive_with",
+      "edit_using",
+      "edit_with",
+      "execution_context",
+      "metadata",
+      "observe",
+      "observe_with",
+      "placement_report"
+    ]
+  },
+  "struct.KernelContext.html": {
+    "declaration": "pub struct KernelContext<'a> { /* private fields */ }",
+    "method_names": [
+      "allocate",
+      "allocate_host",
+      "buffer_is_resident",
+      "complete_pending",
+      "cpu_scope",
+      "cuda_library_available",
+      "edit_range",
+      "gpu_capabilities",
+      "gpu_payload_limit",
+      "host",
+      "host_mut",
+      "launch",
+      "launch_access",
+      "launch_cuda_access",
+      "on_cpu",
+      "on_target",
+      "placement_for",
+      "read",
+      "read_range",
+      "target",
+      "upload",
+      "write_range"
+    ]
+  },
+  "struct.PlacementReport.html": {
+    "declaration": "pub struct PlacementReport { pub target: ExecutionTarget, pub reason: String, pub estimated_cpu: Duration, pub estimated_gpu: Duration, pub estimate_sources: Vec<String>, }",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "struct.PrepareContext.html": {
+    "declaration": "pub struct PrepareContext<'a> { /* private fields */ }",
+    "method_names": [
+      "binding",
+      "gpu_capabilities",
+      "resources"
+    ]
+  },
+  "struct.Prepared.html": {
+    "declaration": "pub struct Prepared<T: Value> { /* private fields */ }",
+    "method_names": [
+      "binding",
+      "clone",
+      "initialize",
+      "placement_report"
+    ]
+  },
+  "struct.PreparedOperation.html": {
+    "declaration": "pub struct PreparedOperation<I: Value, O: Value> { /* private fields */ }",
+    "method_names": [
+      "new",
+      "with_execution"
+    ]
+  },
+  "struct.PreparedState.html": {
+    "declaration": "pub struct PreparedState<T: Value> { /* private fields */ }",
+    "method_names": [
+      "binding",
+      "clone",
+      "initialize",
+      "placement_report",
+      "restore"
+    ]
+  },
+  "struct.PreparedTransition.html": {
+    "declaration": "pub struct PreparedTransition<T: Value> { /* private fields */ }",
+    "method_names": [
+      "execute",
+      "new",
+      "with_execution"
+    ]
+  },
+  "struct.Requirements.html": {
+    "declaration": "pub struct Requirements { /* private fields */ }",
+    "method_names": [
+      "default",
+      "provide_default",
+      "require"
+    ]
+  },
+  "struct.StatefulDefinition.html": {
+    "declaration": "pub struct StatefulDefinition<T: Value> { /* private fields */ }",
+    "method_names": [
+      "clone",
+      "initialize",
+      "initialize_with",
+      "prepare",
+      "prepare_with"
+    ]
+  },
+  "struct.StatefulInstance.html": {
+    "declaration": "pub struct StatefulInstance<T: Value> { /* private fields */ }",
+    "method_names": [
+      "binding",
+      "completed_steps",
+      "execute",
+      "is_failed",
+      "observe",
+      "observe_with",
+      "placement_report"
+    ]
+  },
+  "struct.TransferReport.html": {
+    "declaration": "pub struct TransferReport { pub uploads: u64, pub upload_bytes: u64, pub downloads: u64, pub download_bytes: u64, pub cache_hits: u64, pub synchronization_ns: u64, }",
+    "method_names": [
+      "clone",
+      "default",
+      "fmt"
+    ]
+  },
+  "struct.VerificationReport.html": {
+    "declaration": "pub struct VerificationReport { pub devices: Vec<DeviceVerification>, }",
+    "method_names": [
+      "clone",
+      "fmt"
+    ]
+  },
+  "trait.Edit.html": {
+    "declaration": "pub trait Edit<T: Value> { type Output; // Required method fn edit( self, context: &KernelContext<'_>, value: &mut T, ) -> Result<Self::Output>; }",
+    "method_names": []
+  },
+  "trait.Observation.html": {
+    "declaration": "pub trait Observation<T: Value> { type Output: Send + 'static; // Required method fn observe( &self, context: &KernelContext<'_>, value: &T, ) -> Result<Self::Output>; // Provided method fn execution(&self) -> ObservationExecution { ... } }",
+    "method_names": [
+      "execution"
+    ]
+  },
+  "trait.Operation.html": {
+    "declaration": "pub trait Operation<I: Value>: Send + Sync + 'static { type Output: Value; // Required methods fn name(&self) -> &str; fn prepare( &self, context: &PrepareContext<'_>, input: &I::Metadata, ) -> Result<PreparedOperation<I, Self::Output>>; // Provided method fn requirements(&self, _: &mut Requirements) -> Result<()> { ... } }",
+    "method_names": [
+      "requirements"
+    ]
+  },
+  "trait.ResourceLease.html": {
+    "declaration": "pub trait ResourceLease: Send + Sync + 'static { }",
+    "method_names": []
+  },
+  "trait.Transition.html": {
+    "declaration": "pub trait Transition<T: Value>: Send + Sync + 'static { // Required methods fn name(&self) -> &str; fn prepare( &self, context: &PrepareContext<'_>, metadata: &T::Metadata, ) -> Result<PreparedTransition<T>>; // Provided method fn requirements(&self, _: &mut Requirements) -> Result<()> { ... } }",
+    "method_names": [
+      "requirements"
+    ]
+  },
+  "trait.Value.html": {
+    "declaration": "pub trait Value: Send + Sync + 'static { type Metadata: Clone + PartialEq + Send + Sync + 'static; type Snapshot: Send + 'static; // Required methods fn metadata(&self) -> Self::Metadata; fn buffers(&self) -> Vec<Buffer>; fn observe(&self, context: &KernelContext<'_>) -> Result<Self::Snapshot>; }",
+    "method_names": [
+      "buffers",
+      "metadata",
+      "observe"
+    ]
+  },
+  "type.Result.html": {
+    "declaration": "pub type Result<T> = Result<T, Error>;pub enum Result<T> { Ok(T), Err(Error), }",
+    "method_names": []
+  }
+}
