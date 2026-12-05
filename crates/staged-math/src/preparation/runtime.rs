@@ -1,4 +1,5 @@
 use super::diagnostic::at_entry;
+use super::native_data::NativeData;
 use super::value::{NativeSnapshot, ObjectMetadata, ResidentValue};
 use super::{
     compiled::{CompiledKind, Program},
@@ -10,16 +11,19 @@ use super::{
 use crate::domain::{Axis, ResolvedSelection};
 use crate::scalar::ComplexValue;
 use staged_compute::{HostAllocation, KernelContext, Phase};
-use std::sync::{Arc, RwLock, RwLockReadGuard};
+#[cfg(any(feature = "sparse", feature = "tensor"))]
+use std::sync::RwLock;
+use std::sync::{Arc, RwLockReadGuard};
 
 /// One launch's owned native array and its regular logical view.
 pub(super) struct NativeValue<R: Element> {
     /// Allocation/admission shared only by explicit views within this launch.
-    pub(super) owner: Arc<HostAllocation<RwLock<Vec<R>>>>,
+    pub(super) owner: Arc<HostAllocation<NativeData<R>>>,
     /// Root or view addressing selected before numerical loops.
     pub(super) layout: Arc<Layout>,
-    /// Initialization-local range; a view may conservatively inherit its owner.
-    bounds: Option<R::Bounds>,
+    /// Initialization-local range shared only with transient owner reuse;
+    /// a view may conservatively inherit its owner's range.
+    pub(super) bounds: Option<R::Bounds>,
 }
 
 /// Native CPU storage remains specialized by representation outside element loops.
@@ -68,6 +72,39 @@ impl ResidentStorage {
             }),
         })
     }
+    /// Adopts one already validated backend-produced vector under prior admission.
+    /// Unlike `native`, the producer owns allocation and initializes every entry.
+    #[cfg(all(feature = "algorithms", feature = "cpu"))]
+    pub(crate) fn native_owned<R: Element>(
+        context: &KernelContext<'_>,
+        axes: &[crate::domain::Axis],
+        produce: impl FnOnce() -> staged_compute::Result<Vec<R>>,
+    ) -> staged_compute::Result<Self> {
+        let layout = Arc::new(Layout::dense(axes));
+        let length = layout.len();
+        let bytes = length
+            .checked_mul(std::mem::size_of::<R>())
+            .ok_or_else(|| {
+                staged_compute::Error::new(Phase::Resource, "dense payload byte count overflow")
+            })?;
+        let owner = Arc::new(context.allocate_host(bytes, || {
+            let values = produce()?;
+            if values.len() != length {
+                return Err(staged_compute::Error::new(
+                    Phase::Execution,
+                    "native producer returned the wrong logical cardinality",
+                ));
+            }
+            Ok(NativeData::new(values))
+        })?);
+        Ok(Self {
+            payload: Box::new(NativeValue::<R> {
+                owner,
+                layout,
+                bounds: None,
+            }),
+        })
+    }
     /// Adopts a custom typed fill through one closed-registry dispatch, without copying values.
     /// The caller publishes only values validated under the finite scalar contract.
     pub(crate) fn generated<R: crate::scalar::Representation>(
@@ -79,7 +116,7 @@ impl ResidentStorage {
         let owner = allocate(context, layout.len(), fill)?;
         let erased: Box<dyn std::any::Any> = Box::new(owner);
         macro_rules! dispatch { ($($kind:ty),*) => {$(if std::any::TypeId::of::<R>() == std::any::TypeId::of::<$kind>() {
-            let owner = *erased.downcast::<Arc<HostAllocation<RwLock<Vec<$kind>>>>>().map_err(|_| staged_compute::Error::new(Phase::Execution,"native fill registry mismatch"))?;
+            let owner = *erased.downcast::<Arc<HostAllocation<NativeData<$kind>>>>().map_err(|_| staged_compute::Error::new(Phase::Execution,"native fill registry mismatch"))?;
             return Ok(Self { payload: Box::new(NativeValue::<$kind> { owner,layout,bounds: None }) });
         })*}; }
         dispatch!(
@@ -112,11 +149,14 @@ impl ResidentStorage {
         context: &KernelContext<'_>,
     ) -> staged_compute::Result<ReadValues<'_, R>> {
         if let Some((owner, layout)) = self.payload.native_read()
-            && let Some(owner) = owner.downcast_ref::<Arc<HostAllocation<RwLock<Vec<R>>>>>()
+            && let Some(owner) = owner.downcast_ref::<Arc<HostAllocation<NativeData<R>>>>()
         {
             return Ok(ReadValues {
                 data: ReadData::Borrowed(read_values(context, owner)?),
                 layout: Some(layout),
+                linear_base: layout.contiguous_range().map(|range| range.start),
+                #[cfg(all(feature = "tensor", feature = "cpu"))]
+                native_facts: Some(&context.host(owner)?.facts),
             });
         }
         #[cfg(feature = "sparse")]
@@ -129,6 +169,9 @@ impl ResidentStorage {
                     staged_compute::Error::new(Phase::Execution, "sparse storage lock was poisoned")
                 })?),
                 layout: Some(layout),
+                linear_base: layout.contiguous_range().map(|range| range.start),
+                #[cfg(all(feature = "tensor", feature = "cpu"))]
+                native_facts: None,
             });
         }
         #[cfg(feature = "tensor")]
@@ -144,6 +187,9 @@ impl ResidentStorage {
                     )
                 })?),
                 layout: Some(layout),
+                linear_base: layout.contiguous_range().map(|range| range.start),
+                #[cfg(all(feature = "tensor", feature = "cpu"))]
+                native_facts: None,
             });
         }
         #[cfg(feature = "cpu")]
@@ -170,6 +216,9 @@ impl ResidentStorage {
                 _reservation: reservation,
             },
             layout: None,
+            linear_base: Some(0),
+            #[cfg(all(feature = "tensor", feature = "cpu"))]
+            native_facts: None,
         })
     }
     /// Makes a metadata-only alias of an already validated selection.
@@ -242,12 +291,14 @@ impl ResidentStorage {
                         "result cardinality differs from destination",
                     )));
                 }
-                let mut output = context.host(&target.owner)?.write().map_err(|_| {
+                let target_data = context.host(&target.owner)?;
+                let mut output = target_data.values.write().map_err(|_| {
                     staged_compute::Error::new(
                         Phase::Execution,
                         "destination allocation lock was poisoned",
                     )
                 })?;
+                target_data.invalidate();
                 if let (Some(range), Some(source)) =
                     (target.layout.contiguous_range(), values.contiguous())
                 {
@@ -479,12 +530,14 @@ impl<R: Element> NativeValue<R> {
                 "write cardinality differs from destination",
             )));
         }
-        let mut destination = context.host(&self.owner)?.write().map_err(|_| {
+        let native = context.host(&self.owner)?;
+        let mut destination = native.values.write().map_err(|_| {
             staged_compute::Error::new(
                 Phase::Execution,
                 "native storage lock was poisoned by a failed write",
             )
         })?;
+        native.invalidate();
         if let Some(range) = layout.contiguous_range() {
             destination[range].copy_from_slice(source);
         } else {
@@ -578,7 +631,7 @@ fn allocate<R>(
     context: &KernelContext<'_>,
     length: usize,
     fill: impl FnOnce(&mut Vec<R>) -> staged_compute::Result<()>,
-) -> staged_compute::Result<Arc<HostAllocation<RwLock<Vec<R>>>>> {
+) -> staged_compute::Result<Arc<HostAllocation<NativeData<R>>>> {
     let bytes = length
         .checked_mul(std::mem::size_of::<R>())
         .ok_or_else(|| {
@@ -595,7 +648,7 @@ fn allocate<R>(
                     "native kernel produced a payload with the wrong logical cardinality",
                 ));
             }
-            Ok(RwLock::new(values))
+            Ok(NativeData::new(values))
         })?))
     }
     #[cfg(not(feature = "cpu"))]
@@ -606,6 +659,30 @@ fn allocate<R>(
             "native dense initialization requires the cpu feature",
         ))
     }
+}
+
+/// Uses the native zero allocator only for an exact canonical-zero constant;
+/// all other constants retain their own represented bits and ordinary fallible fill.
+fn allocate_constant<R: Element>(
+    context: &KernelContext<'_>,
+    length: usize,
+    value: R,
+) -> staged_compute::Result<Arc<HostAllocation<NativeData<R>>>> {
+    #[cfg(all(feature = "cpu", feature = "tensor"))]
+    if value.is_storage_default() {
+        let bytes = length
+            .checked_mul(std::mem::size_of::<R>())
+            .ok_or_else(|| {
+                staged_compute::Error::new(Phase::Resource, "constant payload size overflow")
+            })?;
+        return Ok(Arc::new(context.allocate_host(bytes, || {
+            Ok(NativeData::new(super::zeroed::values::<R>(length)?))
+        })?));
+    }
+    allocate(context, length, |values| {
+        values.resize(length, value);
+        Ok(())
+    })
 }
 
 /// Evaluates compiled instructions; each arithmetic loop has one concrete R.
@@ -620,235 +697,240 @@ where
     for (index, instruction) in program.instructions.iter().enumerate() {
         let layout = Arc::clone(&instruction.layout);
         let length = layout.len();
-        let value = match &instruction.kind {
-            CompiledKind::Constant { token, value } => {
-                let constant = value
-                    .get_or_init(|| R::parse_literal(token))
-                    .clone()
-                    .map_err(|error| {
+        #[cfg(feature = "cpu")]
+        let reused = super::reuse::addition(context, program, index, &mut values)?;
+        #[cfg(not(feature = "cpu"))]
+        let reused: Option<NativeValue<R>> = None;
+        let value = if let Some(reused) = reused {
+            reused
+        } else {
+            match &instruction.kind {
+                CompiledKind::Constant { token, value } => {
+                    let constant = value
+                        .get_or_init(|| R::parse_literal(token))
+                        .clone()
+                        .map_err(|error| {
+                            numerical_error(at_entry::<R>(
+                                error,
+                                instruction.object,
+                                "constant initialization",
+                                0,
+                                &[],
+                            ))
+                        })?;
+                    NativeValue {
+                        owner: allocate_constant(context, length, constant)?,
+                        layout,
+                        bounds: Some(R::singleton(constant)),
+                    }
+                }
+                CompiledKind::Native {
+                    values: source,
+                    facts,
+                } => {
+                    let mut bounds = None;
+                    let owner = allocate(context, length, |output| {
+                        let source = source.get().map_err(numerical_error)?;
+                        // The source is immutable and R/policy are fixed for this plan.
+                        // Cache facts, never a mutable resident allocation or resource lease.
+                        bounds = facts
+                            .get_or_init(|| {
+                                let mut bounds: Option<R::Bounds> = None;
+                                for (entry, value) in source.iter().enumerate() {
+                                    value.validate().map_err(|error| {
+                                        at_entry::<R>(
+                                            error,
+                                            instruction.object,
+                                            "native initialization",
+                                            entry,
+                                            &instruction.axes,
+                                        )
+                                    })?;
+                                    match &mut bounds {
+                                        Some(bounds) => R::include(bounds, *value),
+                                        None => bounds = Some(R::singleton(*value)),
+                                    }
+                                }
+                                Ok(bounds)
+                            })
+                            .clone()
+                            .map_err(numerical_error)?;
+                        output.extend_from_slice(source);
+                        Ok(())
+                    })?;
+                    NativeValue {
+                        owner,
+                        layout,
+                        bounds,
+                    }
+                }
+                CompiledKind::Addition(left, right) => {
+                    let left = values[*left]
+                        .as_ref()
+                        .expect("compiled operand is still live");
+                    let right = values[*right]
+                        .as_ref()
+                        .expect("compiled operand is still live");
+                    let left_values = read_values(context, &left.owner)?;
+                    let right_values = read_values(context, &right.owner)?;
+                    let contiguous = left
+                        .layout
+                        .contiguous_range()
+                        .zip(right.layout.contiguous_range());
+                    let bounds = left
+                        .bounds
+                        .zip(right.bounds)
+                        .and_then(|(left, right)| R::addition_bounds(left, right));
+                    let owner = allocate(context, length, |output| {
+                        if let Some((left, right)) = contiguous {
+                            if bounds.is_some() {
+                                output.extend(
+                                    left_values[left]
+                                        .iter()
+                                        .zip(&right_values[right])
+                                        .map(|(left, right)| left.native_addition(*right)),
+                                );
+                                return Ok(());
+                            }
+                            for (entry, (left, right)) in left_values[left]
+                                .iter()
+                                .zip(&right_values[right])
+                                .enumerate()
+                            {
+                                output.push(left.checked_addition(*right).map_err(|error| {
+                                    numerical_error(at_entry::<R>(
+                                        error,
+                                        instruction.object,
+                                        "tensor/scalar addition",
+                                        entry,
+                                        &instruction.axes,
+                                    ))
+                                })?);
+                            }
+                            return Ok(());
+                        }
+                        for (entry, (left_position, right_position)) in left
+                            .layout
+                            .positions()
+                            .zip(right.layout.positions())
+                            .enumerate()
+                        {
+                            let left = left_values[left_position];
+                            let right = right_values[right_position];
+                            output.push(if bounds.is_some() {
+                                left.native_addition(right)
+                            } else {
+                                left.checked_addition(right).map_err(|error| {
+                                    numerical_error(at_entry::<R>(
+                                        error,
+                                        instruction.object,
+                                        "tensor/scalar addition",
+                                        entry,
+                                        &instruction.axes,
+                                    ))
+                                })?
+                            });
+                        }
+                        Ok(())
+                    })?;
+                    NativeValue {
+                        owner,
+                        layout,
+                        bounds,
+                    }
+                }
+                #[cfg(feature = "tensor")]
+                CompiledKind::View(source) => {
+                    let source_value = values[*source]
+                        .as_ref()
+                        .expect("compiled view source is still live");
+                    NativeValue {
+                        owner: Arc::clone(&source_value.owner),
+                        layout,
+                        bounds: source_value.bounds,
+                    }
+                }
+                CompiledKind::Broadcast(source) => {
+                    let source = values[*source]
+                        .as_ref()
+                        .expect("compiled scalar source is live");
+                    let source_values = read_values(context, &source.owner)?;
+                    let constant = source_values[source.layout.position(0)];
+                    NativeValue {
+                        owner: allocate(context, length, |output| {
+                            output.resize(length, constant);
+                            Ok(())
+                        })?,
+                        layout,
+                        bounds: source.bounds,
+                    }
+                }
+                #[cfg(feature = "tensor")]
+                CompiledKind::Sum(source) => {
+                    let source_axes = &program.instructions[*source].axes;
+                    let source = values[*source]
+                        .as_ref()
+                        .expect("compiled reduction source is live");
+                    let entries = read_values(context, &source.owner)?;
+                    let zero = R::parse_literal("0").map_err(numerical_error)?;
+                    let mut sum = zero;
+                    let integer_proof = source.bounds.and_then(|bounds| {
+                        R::integer_summation_bounds(bounds, source.layout.len(), zero)
+                    });
+                    let entry_error = |error, entry| {
                         numerical_error(at_entry::<R>(
                             error,
                             instruction.object,
-                            "constant initialization",
-                            0,
-                            &[],
+                            "summation partial sum",
+                            entry,
+                            source_axes,
                         ))
-                    })?;
-                NativeValue {
-                    owner: allocate(context, length, |output| {
-                        output.resize(length, constant);
-                        Ok(())
-                    })?,
-                    layout,
-                    bounds: Some(R::singleton(constant)),
-                }
-            }
-            CompiledKind::Native {
-                values: source,
-                facts,
-            } => {
-                let mut bounds = None;
-                let owner = allocate(context, length, |output| {
-                    let source = source.get().map_err(numerical_error)?;
-                    // The source is immutable and R/policy are fixed for this plan.
-                    // Cache facts, never a mutable resident allocation or resource lease.
-                    bounds = facts
-                        .get_or_init(|| {
-                            let mut bounds: Option<R::Bounds> = None;
-                            for (entry, value) in source.iter().enumerate() {
-                                value.validate().map_err(|error| {
-                                    at_entry::<R>(
-                                        error,
-                                        instruction.object,
-                                        "native initialization",
-                                        entry,
-                                        &instruction.axes,
-                                    )
-                                })?;
-                                match &mut bounds {
-                                    Some(bounds) => R::include(bounds, *value),
-                                    None => bounds = Some(R::singleton(*value)),
-                                }
+                    };
+                    if R::SUM_CHECK_AT_END || integer_proof.is_some() {
+                        if let Some(range) = source.layout.contiguous_range() {
+                            for value in &entries[range] {
+                                sum = sum.native_addition(*value);
                             }
-                            Ok(bounds)
-                        })
-                        .clone()
-                        .map_err(numerical_error)?;
-                    output.extend_from_slice(source);
-                    Ok(())
-                })?;
-                NativeValue {
-                    owner,
-                    layout,
-                    bounds,
-                }
-            }
-            CompiledKind::Addition(left, right) => {
-                let left = values[*left]
-                    .as_ref()
-                    .expect("compiled operand is still live");
-                let right = values[*right]
-                    .as_ref()
-                    .expect("compiled operand is still live");
-                let left_values = read_values(context, &left.owner)?;
-                let right_values = read_values(context, &right.owner)?;
-                let contiguous = left
-                    .layout
-                    .contiguous_range()
-                    .zip(right.layout.contiguous_range());
-                let bounds = left
-                    .bounds
-                    .zip(right.bounds)
-                    .and_then(|(left, right)| R::addition_bounds(left, right));
-                let owner = allocate(context, length, |output| {
-                    if let Some((left, right)) = contiguous {
-                        if bounds.is_some() {
-                            output.extend(
-                                left_values[left]
-                                    .iter()
-                                    .zip(&right_values[right])
-                                    .map(|(left, right)| left.native_addition(*right)),
-                            );
-                            return Ok(());
-                        }
-                        for (entry, (left, right)) in left_values[left]
-                            .iter()
-                            .zip(&right_values[right])
-                            .enumerate()
-                        {
-                            output.push(left.checked_addition(*right).map_err(|error| {
-                                numerical_error(at_entry::<R>(
-                                    error,
-                                    instruction.object,
-                                    "tensor/scalar addition",
-                                    entry,
-                                    &instruction.axes,
-                                ))
-                            })?);
-                        }
-                        return Ok(());
-                    }
-                    for (entry, (left_position, right_position)) in left
-                        .layout
-                        .positions()
-                        .zip(right.layout.positions())
-                        .enumerate()
-                    {
-                        let left = left_values[left_position];
-                        let right = right_values[right_position];
-                        output.push(if bounds.is_some() {
-                            left.native_addition(right)
                         } else {
-                            left.checked_addition(right).map_err(|error| {
-                                numerical_error(at_entry::<R>(
-                                    error,
-                                    instruction.object,
-                                    "tensor/scalar addition",
-                                    entry,
-                                    &instruction.axes,
-                                ))
-                            })?
-                        });
-                    }
-                    Ok(())
-                })?;
-                NativeValue {
-                    owner,
-                    layout,
-                    bounds,
-                }
-            }
-            #[cfg(feature = "tensor")]
-            CompiledKind::View(source) => {
-                let source_value = values[*source]
-                    .as_ref()
-                    .expect("compiled view source is still live");
-                NativeValue {
-                    owner: Arc::clone(&source_value.owner),
-                    layout,
-                    bounds: source_value.bounds,
-                }
-            }
-            CompiledKind::Broadcast(source) => {
-                let source = values[*source]
-                    .as_ref()
-                    .expect("compiled scalar source is live");
-                let source_values = read_values(context, &source.owner)?;
-                let constant = source_values[source.layout.position(0)];
-                NativeValue {
-                    owner: allocate(context, length, |output| {
-                        output.resize(length, constant);
-                        Ok(())
-                    })?,
-                    layout,
-                    bounds: source.bounds,
-                }
-            }
-            #[cfg(feature = "tensor")]
-            CompiledKind::Sum(source) => {
-                let source_axes = &program.instructions[*source].axes;
-                let source = values[*source]
-                    .as_ref()
-                    .expect("compiled reduction source is live");
-                let entries = read_values(context, &source.owner)?;
-                let zero = R::parse_literal("0").map_err(numerical_error)?;
-                let mut sum = zero;
-                let integer_proof = source.bounds.and_then(|bounds| {
-                    R::integer_summation_bounds(bounds, source.layout.len(), zero)
-                });
-                let entry_error = |error, entry| {
-                    numerical_error(at_entry::<R>(
-                        error,
-                        instruction.object,
-                        "summation partial sum",
-                        entry,
-                        source_axes,
-                    ))
-                };
-                if R::SUM_CHECK_AT_END || integer_proof.is_some() {
-                    if let Some(range) = source.layout.contiguous_range() {
-                        for value in &entries[range] {
-                            sum = sum.native_addition(*value);
+                            for position in source.layout.positions() {
+                                sum = sum.native_addition(entries[position]);
+                            }
+                        }
+                        if sum.validate().is_err() {
+                            // Nonfinite addition-only partials cannot become finite again.
+                            // Replay only a failed fold to locate its first unsafe entry.
+                            let mut partial = zero;
+                            for (entry, position) in source.layout.positions().enumerate() {
+                                partial = partial
+                                    .checked_addition(entries[position])
+                                    .map_err(|error| entry_error(error, entry))?;
+                            }
+                            return Err(numerical_error(crate::Error::new(
+                                crate::ErrorKind::Overflow,
+                                "summation result is nonfinite",
+                            )));
+                        }
+                    } else if let Some(range) = source.layout.contiguous_range() {
+                        for (entry, value) in entries[range].iter().enumerate() {
+                            sum = sum
+                                .checked_addition(*value)
+                                .map_err(|error| entry_error(error, entry))?;
                         }
                     } else {
-                        for position in source.layout.positions() {
-                            sum = sum.native_addition(entries[position]);
-                        }
-                    }
-                    if sum.validate().is_err() {
-                        // Nonfinite addition-only partials cannot become finite again.
-                        // Replay only a failed fold to locate its first unsafe entry.
-                        let mut partial = zero;
                         for (entry, position) in source.layout.positions().enumerate() {
-                            partial = partial
+                            sum = sum
                                 .checked_addition(entries[position])
                                 .map_err(|error| entry_error(error, entry))?;
                         }
-                        return Err(numerical_error(crate::Error::new(
-                            crate::ErrorKind::Overflow,
-                            "summation result is nonfinite",
-                        )));
                     }
-                } else if let Some(range) = source.layout.contiguous_range() {
-                    for (entry, value) in entries[range].iter().enumerate() {
-                        sum = sum
-                            .checked_addition(*value)
-                            .map_err(|error| entry_error(error, entry))?;
+                    NativeValue {
+                        owner: allocate(context, 1, |output| {
+                            output.push(sum);
+                            Ok(())
+                        })?,
+                        layout,
+                        bounds: Some(R::singleton(sum)),
                     }
-                } else {
-                    for (entry, position) in source.layout.positions().enumerate() {
-                        sum = sum
-                            .checked_addition(entries[position])
-                            .map_err(|error| entry_error(error, entry))?;
-                    }
-                }
-                NativeValue {
-                    owner: allocate(context, 1, |output| {
-                        output.push(sum);
-                        Ok(())
-                    })?,
-                    layout,
-                    bounds: Some(R::singleton(sum)),
                 }
             }
         };
@@ -881,6 +963,14 @@ where
         for source in &program.release_after[index] {
             values[*source] = None;
         }
+        #[cfg(all(feature = "tensor", feature = "cpu"))]
+        if matches!(
+            instruction.kind,
+            CompiledKind::Constant { .. } | CompiledKind::Native { .. }
+        ) && value.bounds.is_some_and(R::normal_square_facts)
+        {
+            context.host(&value.owner)?.facts.seed_square_range();
+        }
         values.push(Some(value));
     }
     Ok(values)
@@ -908,6 +998,18 @@ pub(super) fn evaluate_source<R: Element>(
 ) -> staged_compute::Result<ResidentStorage> {
     if storage != crate::object::Storage::Dense {
         let instruction = &program.instructions[0];
+        #[cfg(all(feature = "cpu", feature = "tensor"))]
+        if storage.is_packed()
+            && let CompiledKind::Constant { token, value } = &instruction.kind
+        {
+            let constant = value
+                .get_or_init(|| R::parse_literal(token))
+                .clone()
+                .map_err(numerical_error)?;
+            if constant.is_storage_default() {
+                return super::packed::produce_zeroed::<R>(context, storage, &instruction.axes);
+            }
+        }
         return produce_native!(R, context, storage, &instruction.axes, |output| {
             match &instruction.kind {
                 CompiledKind::Constant { token, value } => {
@@ -952,7 +1054,7 @@ pub(super) fn evaluate_source<R: Element>(
 }
 
 /// Preserves numerical cause text while compute reports the failed lifecycle phase.
-fn numerical_error(error: crate::Error) -> staged_compute::Error {
+pub(super) fn numerical_error(error: crate::Error) -> staged_compute::Error {
     staged_compute::Error::caused_by(Phase::Initialization, error)
 }
 
@@ -1043,9 +1145,9 @@ fn compiled_component<R: Element>(
 /// Locks one admitted native allocation outside numerical loops.
 pub(super) fn read_values<'a, R>(
     context: &KernelContext<'_>,
-    owner: &'a HostAllocation<RwLock<Vec<R>>>,
+    owner: &'a HostAllocation<NativeData<R>>,
 ) -> staged_compute::Result<RwLockReadGuard<'a, Vec<R>>> {
-    context.host(owner)?.read().map_err(|_| {
+    context.host(owner)?.values.read().map_err(|_| {
         staged_compute::Error::new(
             Phase::Execution,
             "native storage lock was poisoned by a failed write",
@@ -1057,6 +1159,12 @@ pub(super) fn read_values<'a, R>(
 pub(crate) struct ReadValues<'a, R: crate::scalar::Representation> {
     data: ReadData<'a, R>,
     layout: Option<&'a Layout>,
+    /// A once-proved direct logical mapping; aliases with gaps/reversal retain
+    /// the prepared coordinate map. The numeric representation is unchanged.
+    linear_base: Option<usize>,
+    /// Facts share the native owner, and are inspected only while its read guard is held.
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    native_facts: Option<&'a super::native_data::NumericalFacts>,
 }
 enum ReadData<'a, R> {
     #[cfg(feature = "tensor")]
@@ -1108,7 +1216,7 @@ impl<R: crate::scalar::Representation> ReadValues<'_, R> {
     }
     /// Borrows sorted sparse entries only for a complete identity-order owner.
     /// Views continue using their checked logical traversal.
-    #[cfg(all(feature = "sparse", feature = "algorithms"))]
+    #[cfg(feature = "sparse")]
     pub(crate) fn sparse_full(&self) -> Option<&[(usize, R)]> {
         let ReadData::Sparse(data) = &self.data else {
             return None;
@@ -1124,7 +1232,21 @@ impl<R: crate::scalar::Representation> ReadValues<'_, R> {
             .layout
             .map(Layout::positions)
             .unwrap_or_else(|| super::layout::PositionIterator::linear(0, self.len()));
-        positions.map(|position| self.physical(position))
+        // Canonical sparse owners are already sorted. A monotone cursor makes
+        // sequential logical traversal O(length + stored entries), rather than
+        // performing a binary search for every implicit or explicit value.
+        #[cfg(feature = "sparse")]
+        let mut sparse = self.sparse_full().map(|entries| entries.iter().peekable());
+        positions.map(move |position| {
+            #[cfg(feature = "sparse")]
+            if let Some(entries) = sparse.as_mut() {
+                if entries.peek().is_some_and(|(index, _)| *index == position) {
+                    return entries.next().expect("peeked sparse entry").1;
+                }
+                return R::storage_default();
+            }
+            self.physical(position)
+        })
     }
     /// Logical cardinality is independent of stored sparse entries.
     pub(crate) fn len(&self) -> usize {
@@ -1155,11 +1277,146 @@ impl<R: crate::scalar::Representation> ReadValues<'_, R> {
         }
     }
     /// Reads one logical ordinal without a cast or an intermediate array.
+    #[inline]
     pub(crate) fn get(&self, ordinal: usize) -> R {
-        self.physical(
-            self.layout
-                .map_or(ordinal, |layout| layout.position(ordinal)),
-        )
+        let position = self.linear_base.map_or_else(
+            || {
+                self.layout
+                    .map_or(ordinal, |layout| layout.position(ordinal))
+            },
+            |base| base + ordinal,
+        );
+        self.physical(position)
+    }
+    /// Qualification belongs to the entire owner, so a qualified owner safely
+    /// covers all its views. An unqualified owner keeps per-view repair available.
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    pub(super) fn normal_squares_qualified(&self, qualify: impl Fn(R) -> bool) -> bool {
+        let values = match &self.data {
+            ReadData::Borrowed(values) => values.as_slice(),
+            ReadData::Owned { values, .. } => values.as_slice(),
+            _ => return false,
+        };
+        if let Some(facts) = self.native_facts {
+            facts.normal_squares(values, qualify)
+        } else {
+            values
+                .iter()
+                .fold(true, |valid, value| valid & qualify(*value))
+        }
+    }
+    /// Scalar diagnostic caching is valid only for complete identity-order owners.
+    #[cfg(all(feature = "tensor", feature = "cpu", feature = "algorithms"))]
+    fn full_owner_facts(&self) -> Option<&super::native_data::NumericalFacts> {
+        match &self.data {
+            ReadData::Borrowed(values) => self.native_facts.filter(|_| {
+                self.layout
+                    .is_none_or(|layout| layout.contiguous_range() == Some(0..values.len()))
+            }),
+            #[cfg(feature = "sparse")]
+            ReadData::Sparse(data) => self
+                .layout
+                .filter(|layout| layout.is_complete_owner())
+                .map(|_| data.numerical_facts()),
+            ReadData::Packed(data) => self
+                .layout
+                .filter(|layout| layout.contiguous_range() == Some(0..data.support().logical_len()))
+                .map(|_| data.numerical_facts()),
+            _ => None,
+        }
+    }
+    /// Structural facts are eligible only while the complete owner is read-locked.
+    #[cfg(all(feature = "algorithms", feature = "cpu"))]
+    pub(crate) fn matrix_structure_bits(&self) -> Option<u8> {
+        #[cfg(feature = "cpu")]
+        {
+            self.full_owner_facts()?.structure()
+        }
+        #[cfg(not(feature = "cpu"))]
+        {
+            None
+        }
+    }
+    /// Keeps classification with its unchanged complete owner; subset views cannot seed it.
+    #[cfg(all(feature = "algorithms", feature = "cpu"))]
+    pub(crate) fn remember_matrix_structure(&self, bits: u8, lower: usize, upper: usize) {
+        #[cfg(feature = "cpu")]
+        if let Some(facts) = self.full_owner_facts() {
+            facts.remember_structure(bits, lower, upper);
+        }
+        #[cfg(not(feature = "cpu"))]
+        let _ = bits;
+    }
+    /// Complete-owner index bounds, synchronized with the structural proof.
+    #[cfg(all(feature = "algorithms", feature = "cpu"))]
+    pub(crate) fn matrix_bandwidth(&self) -> Option<(usize, usize)> {
+        self.full_owner_facts()?.bandwidth()
+    }
+    /// Qualification includes exact zero signs; false keeps ordinary native packing.
+    #[cfg(feature = "algorithms")]
+    pub(crate) fn exact_matrix_symmetry(&self) -> Option<bool> {
+        #[cfg(feature = "cpu")]
+        {
+            self.full_owner_facts()?.exact_symmetry()
+        }
+        #[cfg(not(feature = "cpu"))]
+        {
+            None
+        }
+    }
+    /// Stores exact symmetry only under the same complete-owner read guard.
+    #[cfg(feature = "algorithms")]
+    pub(crate) fn remember_exact_matrix_symmetry(&self, value: bool) {
+        #[cfg(feature = "cpu")]
+        if let Some(facts) = self.full_owner_facts() {
+            facts.remember_exact_symmetry(value);
+        }
+        #[cfg(not(feature = "cpu"))]
+        let _ = value;
+    }
+    /// Mathematical Hermiticity is separate from the exact native packing proof.
+    #[cfg(feature = "algorithms")]
+    pub(crate) fn matrix_hermiticity(&self) -> Option<bool> {
+        #[cfg(feature = "cpu")]
+        {
+            self.full_owner_facts()?.hermitian()
+        }
+        #[cfg(not(feature = "cpu"))]
+        {
+            None
+        }
+    }
+    /// A complete-owner read guard protects qualification and publication together.
+    #[cfg(feature = "algorithms")]
+    pub(crate) fn remember_matrix_hermiticity(&self, value: bool) {
+        #[cfg(feature = "cpu")]
+        if let Some(facts) = self.full_owner_facts() {
+            facts.remember_hermitian(value);
+        }
+        #[cfg(not(feature = "cpu"))]
+        let _ = value;
+    }
+    /// The real component type is selected by the caller, never inferred from bits.
+    #[cfg(feature = "algorithms")]
+    pub(crate) fn frobenius_norm_bits(&self) -> Option<u64> {
+        #[cfg(feature = "cpu")]
+        {
+            self.full_owner_facts()?.norm_bits()
+        }
+        #[cfg(not(feature = "cpu"))]
+        {
+            None
+        }
+    }
+    /// Called before releasing the source read guard, so no stale result can be cached.
+    #[cfg(feature = "algorithms")]
+    pub(crate) fn remember_frobenius_norm(&self, bits: u64) {
+        #[cfg(feature = "cpu")]
+        if let Some(facts) = self.full_owner_facts() {
+            facts.remember_norm(bits);
+        }
+        #[cfg(not(feature = "cpu"))]
+        let _ = bits;
     }
     /// Dense kernels obtain their original native slice outside the entry loop.
     pub(crate) fn contiguous(&self) -> Option<&[R]> {
@@ -1175,5 +1432,24 @@ impl<R: crate::scalar::Representation> ReadValues<'_, R> {
             Some(layout) => layout.contiguous_range().map(|range| &values[range]),
             None => Some(values),
         }
+    }
+    /// Copies regular dense aliases in native slice blocks, preserving logical
+    /// order and exact bits without per-entry storage dispatch or division.
+    #[cfg(feature = "cpu")]
+    pub(super) fn append_dense_blocks(&self, output: &mut Vec<R>) -> bool {
+        let values = match &self.data {
+            ReadData::Borrowed(values) => values.as_slice(),
+            ReadData::Owned { values, .. } => values.as_slice(),
+            #[cfg(feature = "sparse")]
+            ReadData::Sparse(_) => return false,
+            #[cfg(feature = "tensor")]
+            ReadData::Packed(_) => return false,
+        };
+        if let Some(layout) = self.layout {
+            layout.append_blocks(values, output);
+        } else {
+            output.extend_from_slice(values);
+        }
+        true
     }
 }

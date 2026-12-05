@@ -1,10 +1,10 @@
 //! Bounded single-core pairings; setup and numerical policy are reported separately.
+#[path = "support/context.rs"]
+mod benchmark_context;
 use physics_in_parallel::math::{Backend, Tensor as PipTensor};
 use serde_json::{Value, json};
 use staged_math::{
-    NewObject, WriteResultTo,
-    execution::ExecutionContext,
-    input,
+    NewObject, WriteResultTo, input,
     scalar::Scalar,
     tensor::{Axis, Tensor},
 };
@@ -29,7 +29,7 @@ fn measure(mut operation: impl FnMut(), target: u64, maximum: u64) -> Value {
 /// Concrete instantiations keep the reference arithmetic and staged representation identical.
 macro_rules! profile {($native:ty,$entries:expr,$ledger:ident,$results:ident)=>{{
     let entries=$entries;
-    let context=ExecutionContext::cpu().unwrap();
+    let context=benchmark_context::benchmark_context();
     let left_values=vec![2 as $native;entries];
     let right_values=vec![3 as $native;entries];
     let expected=(6*entries) as $native;

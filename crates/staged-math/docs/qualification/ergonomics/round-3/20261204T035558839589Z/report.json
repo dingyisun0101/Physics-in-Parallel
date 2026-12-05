@@ -1,0 +1,102 @@
+{
+  "format": "staged.downstream-ergonomics-round.v1",
+  "round": 3,
+  "focus": "Whole application lifecycle, persistence, restoration, errors and integration",
+  "applications": {
+    "OmniFluid": {
+      "source_sha256": {
+        "Cargo.lock": "dfa9d9aab1c162376e202ecc7967031715702424b025e55b9d129761ff21b452",
+        "Cargo.toml": "a46a023768fb2e1058b8097a9fb5482241ac100eaf54db2127271a901404b8f0",
+        "PIP-MIGRATION.md": "54dc55ede5d7ba4c17abe879ea4a3580749f16153849c76deae4b79c9b4d5b89",
+        "examples/mask_probe.rs": "3dea1513a1790a73c467c210ec185c5e4aa683fc12f9c90b5d358ae79a2f5aa2",
+        "src/boundary.rs": "6c8eebc8c8e6c36186d11303daa9953b2ab7e45a6291e7127bb3c5449cfcd93d",
+        "src/config.rs": "8d529f7f22af32ca2a5ee518ea906b4ca00f981f0c0f5bf6bba84ad761931577",
+        "src/error.rs": "ec69df2b550d24f2e44a60d389163c0a700c280b2dc598e536af7a6ad840a970",
+        "src/lib.rs": "3ef0de2050fbeaa9a71613e26cccc2192cfeaa2f82daf038571b48902eaef2f8",
+        "src/main.rs": "944ca89793d918c72b1fc78ebff82a4873b3e7def40cd5113726e759b7300db3",
+        "src/mask/config.rs": "bf78401e452e63ca6d0cf0543ac2ae1dab488787e6e6f9a90c78d5872e4863ac",
+        "src/mask/empty.rs": "a94c220b0aa4b973cb7ff0dbe380a8d2ae13ba9c1b2f1e15944978a66f428314",
+        "src/mask/error.rs": "9c2de6f0ddc2dce1b0236158c98f407af1650a29809cba9916a685b04f341ef7",
+        "src/mask/factory.rs": "82bd00e38730e6863f884ef3dcbd25bd6f5bba03b65ded3e9b6653df13832dbb",
+        "src/mask/field.rs": "01206dd95497eacc3e9e9d713e1245e843f33806888312315b9fd819a0d13e4b",
+        "src/mask/geometry.rs": "9e4664e8f1251a3e87d345bad29290a34d1f13f63f1f5782c1a12e0876adc7b5",
+        "src/mask/group.rs": "da9fde742f70dd4904e209875c295fb0df326fb29fc7aa6ae2c7b960030e5110",
+        "src/mask/group_config.rs": "d50635b938ab46fb380ac3094f707a1a667376ff71cf7728697db3715f413b78",
+        "src/mask/interface.rs": "e464d49ae005a0b158562fd74f91d8d5143325c108e4c9793755960ac08b1fb6",
+        "src/mask/legacy_engine.rs": "9243378cfac69b0de589f97affae36668f3d4f95394f3d3d9a95ed642ac2f71f",
+        "src/mask/mapping.rs": "466e3e20914a6eedd122218f954625e4e1058a55f3ec2fe4409c7d93423c5186",
+        "src/mask/mod.rs": "b873b9f7f75aa0045d1555231e2dec3f952eae34606cffe480dbaa26d866557c",
+        "src/mask/modulation.rs": "7d50aefdc43d33953cddbf29a822607b18760d78e47a1fce2bb2a3b48af395b7",
+        "src/mask/render.rs": "9f98be8510971dc7dbd6f38df3e84d3610534f580080066fb86b0fd1f48fd6e4",
+        "src/mask/source.rs": "0a41535611f2073baef4ef5e95076ce790ee7a5108ee18fd270a655dddeba0f2",
+        "src/mask/temporal.rs": "0854e4de81a5781c783cb69415a4626195237b1362164c905f535083f5bbb8f4",
+        "src/mask/timing.rs": "a6fc03b020638fdb339393bf1721c041312013129f4c03b2611eb7cd40558ec3",
+        "src/numerics.rs": "52a17d7b9b2ac5cc4e368577f2759b935b66a8996bbf0f17f847b284b7ed7002",
+        "src/physics/archive_dynamics.rs": "df964e33bb2f6bd768a074608d565795e2befc7c7d47cbfcb3a266985ec9789f",
+        "src/physics/mask_coupling.rs": "4f84e7f0a3dd1f345e0e8ec790dc48f49cf4a094cc5aa9242c2c12a1c375e02e",
+        "src/physics/verification_restart.rs": "6ca02d3b18c4630df5851559c20b0bce39ab1a98ab0ccab3bc6bd1bffd4b60b8",
+        "src/physics.rs": "2fea5e9daee6a6c4795fcb8bb0415e35db08ba9e7cd758ab4b4127041b0bdff4",
+        "src/workflow.rs": "bdf6e03744af32560c92519ea130c2b4f0a243eff45f4a7e91be628dc1c7164f",
+        "tests/field_mask.rs": "08554724a73dd3d8a6b7c349d901c048bd13820c4e069ac476748d4443bf2550",
+        "tests/initialization_config.rs": "83b3f03b4e600bade285b1b40742a06129d7bed00d277489535732ef0e5de878",
+        "tests/instance_config.rs": "ec03e404138940aac33ca4b34e507c1f54a429a53ae915f2fe4126fa197babcf",
+        "tests/mask_groups.rs": "f48bf810b1054d280edcc12b9ed77fd8be90a83e7827ed1e9d8b2b6957d5b999",
+        "tests/mask_render.rs": "86f6549112591ab69908fdece7a79a4e0102bd623996c69e77e0f43ab62c9e13",
+        "tests/workflow_run.rs": "016e8399b4f888339805215b93ed7f4b425a60868bad9c98cdfc9e5a13dce936",
+        "validation/Cargo.lock": "506ec8ba5c89df16e03e680e54955ac56b4123cf18c6b9cf5819623063d3348d",
+        "validation/Cargo.toml": "417b221555b621f5d06b92f05667eecbd60183e5969e1e4d42dcdb36dd21922e",
+        "validation/src/bin/archive_noise_fixture.rs": "214736dfccc01c451e434e2145e284158bd1c54d9240c71a2e5d0cf416cf8edd",
+        "validation/src/lib.rs": "09f0c3b8ee83802a4e4ae2b8af572950a891f3a893483a767b514294e0cb59d5",
+        "validation/tests/common/mod.rs": "e76cbf842d4dde3342b02770f6f6f96be1f7e8776ac0911f595457207e5162d1",
+        "validation/tests/langevin.rs": "e0f3cab000960c1a099f3981bd411929fbb23762ed7ac08f9f8a08ba50288962",
+        "validation/tests/mechanics.rs": "adedd4af6d3905ec0c8709ef1f0101fe66f8c34f71fdf979af7ac34ea3ae3b02",
+        "validation/tests/result_output/mod.rs": "bec25c3405e7983c8a8553cae3076922cbd7f5ee36fd98fae0cf1588c01941f5",
+        "validation/tests/static_analytic_masks.rs": "26efbacdcb6376ecc69581ecac1a2db85fe012327557895a8585d594621a5875",
+        "validation/tests/workflow_contract.rs": "bf9f022e4dadffb4226686a0a37b8086916db42437be6e0358cd0bb5dabd512f",
+        "validation/tests/workflow_support/mod.rs": "6e3abf85ff2a141186a3ab028c9dbdc54dc293971dbbb3ccbb134c3e5a33d6aa"
+      },
+      "commands": [
+        {
+          "name": "format",
+          "command": [
+            "cargo",
+            "+1.97.0",
+            "fmt",
+            "--all",
+            "--check"
+          ],
+          "exit_code": 0,
+          "seconds": 0.6956879879871849,
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "name": "strict-clippy",
+          "command": [
+            "cargo",
+            "+1.97.0",
+            "--config",
+            "patch.crates-io.physics_in_parallel.path=\"/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel\"",
+            "clippy",
+            "--offline",
+            "--workspace",
+            "--all-targets",
+            "-j1",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "exit_code": 101,
+          "seconds": 2.558767392009031,
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        }
+      ]
+    }
+  },
+  "all_passed": false,
+  "resource_record": "/tmp/staged-ergo-round3-limits.json",
+  "baseline_before": "b213aba570586bf50e3c7f7c05beb68aa67fcf062bbac33993f4af22c3fc5dc3"
+}

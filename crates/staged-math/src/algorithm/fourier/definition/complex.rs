@@ -45,7 +45,12 @@ where
                 *cached = Some(Arc::new(crate::preparation::host_allocation(
                     context,
                     bytes,
-                    || Ok(super::super::native::complex_plan::<R>(operation.length)),
+                    || {
+                        Ok(super::super::native::complex_plan::<R>(
+                            operation.length,
+                            operation.inverse,
+                        ))
+                    },
                 )?));
             }
             Arc::clone(cached.as_ref().expect("initialized complex Fourier plan"))
@@ -71,7 +76,13 @@ where
             values.resize(cardinality, zero);
             for batch in 0..outer {
                 for lane in 0..inner {
-                    if let Some(contiguous) = contiguous {
+                    if inner == 1
+                        && let Some(contiguous) = contiguous
+                    {
+                        signal.copy_from_slice(
+                            &contiguous[batch * operation.length..(batch + 1) * operation.length],
+                        );
+                    } else if let Some(contiguous) = contiguous {
                         for (sample, value) in signal.iter_mut().enumerate() {
                             *value = contiguous[(batch * operation.length + sample) * inner + lane];
                         }
@@ -87,8 +98,13 @@ where
                         operation.inverse,
                     )
                     .map_err(failure)?;
-                    for (sample, &value) in signal.iter().enumerate() {
-                        values[(batch * operation.length + sample) * inner + lane] = value;
+                    if inner == 1 {
+                        values[batch * operation.length..(batch + 1) * operation.length]
+                            .copy_from_slice(&signal);
+                    } else {
+                        for (sample, &value) in signal.iter().enumerate() {
+                            values[(batch * operation.length + sample) * inner + lane] = value;
+                        }
                     }
                 }
             }

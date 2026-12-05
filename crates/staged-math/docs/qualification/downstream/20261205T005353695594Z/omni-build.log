@@ -1,0 +1,23 @@
+     Locking 17 packages to latest Rust 1.97 compatible versions
+      Adding bytemuck v1.25.2
+      Adding glam v0.30.10
+      Adding glam v0.31.1
+      Adding glam v0.32.1
+      Adding glam v0.33.12
+      Adding matrixmultiply v0.3.11
+      Adding nalgebra v0.35.0
+      Adding num-bigint v0.4.8
+      Adding num-integer v0.1.47
+      Adding num-rational v0.4.2
+      Adding physics_in_parallel v4.2.0-alpha (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261205T005353695594Z/Physics-in-Parallel)
+      Adding rawpointer v0.2.1
+      Adding safe_arch v1.2.0
+      Adding simba v0.10.2
+      Adding staged-compute v0.1.0 (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261205T005353695594Z/Physics-in-Parallel/crates/staged-compute)
+      Adding staged-math v0.1.0 (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261205T005353695594Z/Physics-in-Parallel/crates/staged-math)
+      Adding wide v1.7.1
+   Compiling staged-compute v0.1.0 (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261205T005353695594Z/Physics-in-Parallel/crates/staged-compute)
+   Compiling staged-math v0.1.0 (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261205T005353695594Z/Physics-in-Parallel/crates/staged-math)
+   Compiling physics_in_parallel v4.2.0-alpha (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261205T005353695594Z/Physics-in-Parallel)
+   Compiling omnifluid v0.1.0 (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261205T005353695594Z/OmniFluid)
+    Finished `release` profile [optimized] target(s) in 1m 10s

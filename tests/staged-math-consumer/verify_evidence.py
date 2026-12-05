@@ -65,20 +65,45 @@ def verify(family, third_key, third_ledger_key, budget_flag):
 
 
 def verify_gpu():
-    """GPU evidence requires actual hardware runs; skipped tests cannot substitute."""
+    """Require the completed serial actual-device suite and its enforced partition."""
+    import readiness_report as current
     base = EVIDENCE / "gpu-foundation"
     path = base / json.loads((base / "latest.json").read_text())["report"]
     report = json.loads(path.read_text())
-    assert report["all_commands_passed"] and report["source_unchanged_during_run"]
-    assert report["hardware"].strip()
-    results = {result["name"]: result for result in report["results"]}
+    assert report["format"] == "staged.real-device-serial.v1"
+    assert report["all_passed"] and report["source_unchanged_during_run"]
+    current.verify_limits(report)
+    current.verify_partition(report)
+    commands = {command["name"]: command for command in report["commands"]}
     for name in ["compute-device", "compute-consumer", "math-device", "math-public-mixed"]:
-        result = results[name]
-        assert result["passed"] > 0 and result["failed"] == 0 and result["ignored"] == 0, name
-    with tarfile.open(path.parent / "source.tar.gz") as archive:
-        for name, digest in report["source_sha256"].items():
-            assert hashlib.sha256(archive.extractfile(name).read()).hexdigest() == digest, name
-    print("GPU foundation: real-device checks, zero hardware-test skips and source archive verified")
+        result = commands[name]
+        assert result["passed"] > 0 and result["failed"] == result["ignored"] == result["exit_code"] == 0
+    with tarfile.open(path.parent / "sources.tar.gz") as archive:
+        for name, sha in report["source_sha256"].items():
+            assert hashlib.sha256(archive.extractfile(name).read()).hexdigest() == sha, name
+    print("GPU foundation: actual-device suite, zero skips, enforced partition and archived sources verified")
+
+
+def verify_current_campaign():
+    """Recheck current runtime and all final gate receipts without rerunning measurements."""
+    import readiness_report as current
+    base = EVIDENCE / "readiness"
+    path = base / json.loads((base / "latest.json").read_text())["report"]
+    aggregate = json.loads(path.read_text())
+    assert aggregate["format"] == "staged.final-campaign.v1" and aggregate["all_passed"]
+    hashes = {str(path.relative_to(ROOT)): current.digest(path) for path in current.runtime_files()}
+    assert hashes == aggregate["runtime_sha256"]
+    for name, sha in aggregate["included_document_sha256"].items():
+        assert current.digest(ROOT / name) == sha, name
+    for name, gate in aggregate["gates"].items():
+        report_path = ROOT / gate["report"]
+        assert current.digest(report_path) == gate["sha256"]
+        report = json.loads(report_path.read_text())
+        assert report["all_passed"]
+        current.verify_limits(report)
+        if name.startswith("performance_"):
+            current.verify_performance(report_path, report, name.removeprefix("performance_"))
+    print("Final campaign: current runtime, seven final gates, 2,252 performance cases and raw samples verified")
 
 
 def verify_native_crates():
@@ -131,3 +156,4 @@ if __name__ == "__main__":
     verify("mixed", "steps", "steps", "all_declared_budgets_passed")
     verify_native_crates()
     verify_gpu()
+    verify_current_campaign()

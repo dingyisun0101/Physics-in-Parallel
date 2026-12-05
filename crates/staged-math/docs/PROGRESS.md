@@ -6,10 +6,21 @@ from historical checkpoints. No publication or physics migration is implied.
 
 <a id="active-completion-round"></a>
 
-## Qualified handoff to physics
+## Current completion
+
+The approved refactor, three downstream ergonomics rounds and three performance
+rounds in each of CPU and mixed modes are complete. The final finite corpus has
+zero budget misses (1,122 CPU / 1,130 mixed). Complete CPU correctness passes
+422 tests, actual-device qualification passes 46 tests, and all 36 frozen
+downstream comparisons are exact. See [readiness](READINESS.md),
+[execution](REFACTOR-EXECUTION.md), [performance](PERFORMANCE.md) and
+[downstream changes](DOWNSTREAM-CHANGES.md) for current evidence and limits.
+All entries below are historical checkpoints.
+
+## Historical qualification before the API refactor
 
 The [aggregate readiness report](qualification/readiness/20261202T092949442454Z/report.json)
-passes all required gates for unchanged current runtime sources:
+passed all required gates for the runtime sources at that checkpoint:
 
 - [435 test/documentation cases across 93 commands](qualification/algebra/20261202T084624020724Z/report.json), including independent features/layers, strict Clippy, Workflow, CUDA compilation and CPU execution with CUDA enabled. Feature counts overlap; no GPU device work ran.
 - [24 matched scientific-tool profiles, 432 samples](qualification/scientific-tools/20261202T085731270358Z/report.json), all passing their unchanged predeclared budgets.
@@ -202,7 +213,7 @@ A supplementary CUDA-enabled strict Clippy run and CPU-only mode test pass;
 this checkpoint launches no GPU work under the resource ceiling. Kernel CPU/RAM
 limits were verified before each job; the full CPU gate peaked at 6.66 GiB, with
 no memory-limit or OOM events. Sources stayed unchanged throughout qualification.
-The [bounded inner-product comparison](PERFORMANCE.md#fused-cpu-inner-products)
+The [bounded inner-product comparison](PERFORMANCE-HISTORY.md#fused-cpu-inner-products)
 places four large real profiles within 0.6% of PiP medians; tiny lifecycle costs
 and faster nalgebra reductions remain explicit limitations. This qualifies this
 operation group, not the full math milestone or downstream applications.
@@ -593,7 +604,7 @@ Mapped mathematical meaning is separate from complete support qualification;
 structured canonical storage and random initialization remain explicit gaps.
 Stored-entry traversal is now mapped with its focused consumer evidence.
 
-The [native CPU crate comparison](PERFORMANCE.md#native-cpu-crates) covers 28
+The [native CPU crate comparison](PERFORMANCE-HISTORY.md#native-cpu-crates) covers 28
 exactly checked allocating/preallocated case profiles against pinned ndarray,
 nalgebra and native Vec references. All million-entry and eight-million-entry
 allocating cases are within 2.1% of both crate medians on one core. Tiny prepared
@@ -611,13 +622,13 @@ relative gap; the report includes absolute latency rather than claiming parity.
 Preparation selects typed controllers once, caches validation of immutable input
 and compiles last-use releases instead of retaining every intermediate array.
 
-The separately retained [container comparison](PERFORMANCE.md#ranked-container-comparison)
+The separately retained [container comparison](PERFORMANCE-HISTORY.md#ranked-container-comparison)
 ran all 72 declared cases with PiP, Tensor, Vector and Matrix variants. Both the
 existing full-initialization budget and the stricter wrapper/Tensor budget pass.
 The source archive, exact case identities, raw samples and original budget ledger
 are independently checked without rerunning historical measurements.
 
-The [joint-object comparison](PERFORMANCE.md#joint-object-initialization) covers
+The [joint-object comparison](PERFORMANCE-HISTORY.md#joint-object-initialization) covers
 24 cases with mixed real, bounded integer and Boolean objects. Joint preparation
 meets the declared PiP and separate-owner budgets; joint/separate median time
 ratios range from 0.798 to 1.008. A tiny collection still takes about 0.462 µs,

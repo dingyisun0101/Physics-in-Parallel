@@ -20,7 +20,15 @@ gradual underflow and signed zero. Rounding methods retain the Real domain;
 same component precision and its documented component formula. This is a finite
 precision numerical contract, not exact real arithmetic or a universal guarantee
 about a scientific model's conditioning. No reassociation, wider accumulation or
-different reduction order is silently substituted.
+different reduction order is silently substituted. The documented native dense
+matrix product and matrix–vector provider uses nalgebra's blocked/vectorized
+field algorithm, including its reduction order. These provider-backed products
+are deterministic for a fixed implementation and representation; they do not
+promise bit equality with a scalar left fold. Integer products, general tensor
+contractions, and the summation operation retain their checked logical fold.
+Sparse matrix products retain increasing contracted-index accumulation order.
+Scientific comparisons across these matrix algorithms use method-appropriate
+floating tolerances, without widening the representation.
 
 Finite Real/Complex inputs and outputs are the default. Raw checked capability
 methods validate inputs too. A private operand proof lets validated scalar
@@ -143,7 +151,9 @@ never silently choose dense storage by occupancy. Current sparse CPU fills strea
 indexed entries; an explicit full host slice observation may materialize a dense
 independent cache. Compressed encoding uses stored entries directly. Sparse
 results and dense results use the same mathematical ordering and failure rules.
-Dense factorization providers require an explicit dense input conversion.
+Dense factorization providers on sparse or compact sources require the explicit
+`.with_dense_workspace()` choice. This reports and admits temporary dense working
+arrays; it preserves the source owner's declared storage.
 
 ## Intrinsic real result destinations
 
@@ -155,3 +165,30 @@ width, without a provisional f32 computation. The original owner is unchanged;
 this does not permit arithmetic to cast an existing field operand. Native values,
 scalar-only execution and containers follow the same rule. Matrix entry norms
 are Frobenius norms, distinct from spectral/operator norms.
+
+## Qualified norm algorithms
+
+Euclidean/Frobenius norms of contiguous/canonical entries use balanced native
+sums of squared components in blocks of at most 256 entries, with eight partial
+sums per block and a logarithmic merge. Other sparse/view traversal retains its
+logical positive-term order. The direct algorithm applies only when the final
+sum is normal and finite and every nonzero component has a normal square.
+The component-range proof prevents losing a large population of individually
+underflowing contributions behind one normal term. Other inputs use the
+scaled recurrence in bounded blocks with a logarithmic merge tree, so
+intermediate range loss cannot force a false zero or infinity when a represented
+norm remains available. Bounded blocks also prevent a long binary32 accumulation
+from stalling at the mantissa count limit. Short contiguous axis vectors use a
+qualified same-precision native positive sum; long ones use bounded sums. Squared norms return the
+qualified squared sum directly. Whole-vector normalization divides by the qualified norm at ordinary scales,
+using reciprocal multiplication only when a power-of-two proof establishes
+identical rounding. Extreme scales retain component scaling. These are explicitly qualified algorithms in the bound precision; they
+can round differently from one another. They do not change the ordered summation
+operation or widen the representation. Numerical tests cover independent dyadic
+answers, signed zeros, subnormal and near-overflow cases.
+
+Triangular substitution and solve diagnostics may exploit a proved narrow
+bandwidth. Such kernels skip only mathematical zeros, operate in the selected
+component precision and retain the same residual or stationarity threshold.
+They do not convert Dense/Sparse owners. Structural and Hermiticity proofs are
+owner-local, excluded from persistence and invalidated by every committed write.

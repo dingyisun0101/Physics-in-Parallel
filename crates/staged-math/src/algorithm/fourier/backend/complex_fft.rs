@@ -21,30 +21,31 @@ pub(in crate::algorithm::fourier) trait Plan<R>: Send + Sync {
 struct Backend<R: rustfft::FftNum> {
     /// Signal cardinality validated before planning.
     length: usize,
-    /// Negative-exponent transform.
-    forward: Arc<dyn rustfft::Fft<R>>,
-    /// Positive-exponent transform.
-    inverse: Arc<dyn rustfft::Fft<R>>,
+    /// The requested direction is fixed once; an unused inverse plan is not built.
+    transform: Arc<dyn rustfft::Fft<R>>,
+    /// Scaling and execution must agree with the planned exponent sign.
+    inverse: bool,
 }
 
 pub(in crate::algorithm::fourier) fn plan<R: rustfft::FftNum + num_traits::Float>(
     length: usize,
+    inverse: bool,
 ) -> Arc<dyn Plan<R>> {
     let mut planner = rustfft::FftPlanner::<R>::new();
     Arc::new(Backend {
         length,
-        forward: planner.plan_fft_forward(length),
-        inverse: planner.plan_fft_inverse(length),
+        transform: if inverse {
+            planner.plan_fft_inverse(length)
+        } else {
+            planner.plan_fft_forward(length)
+        },
+        inverse,
     })
 }
 
 impl<R: rustfft::FftNum + num_traits::Float> Plan<R> for Backend<R> {
-    fn scratch_length(&self, inverse: bool) -> usize {
-        if inverse {
-            self.inverse.get_inplace_scratch_len()
-        } else {
-            self.forward.get_inplace_scratch_len()
-        }
+    fn scratch_length(&self, _inverse: bool) -> usize {
+        self.transform.get_inplace_scratch_len()
     }
     fn transform(
         &self,
@@ -53,7 +54,10 @@ impl<R: rustfft::FftNum + num_traits::Float> Plan<R> for Backend<R> {
         normalization: FourierNormalization,
         inverse: bool,
     ) -> Result<()> {
-        if values.len() != self.length || scratch.len() < self.scratch_length(inverse) {
+        if inverse != self.inverse
+            || values.len() != self.length
+            || scratch.len() < self.scratch_length(inverse)
+        {
             return Err(Error::new(
                 ErrorKind::Indices,
                 "complex Fourier workspace has an incompatible signal or scratch length",
@@ -69,12 +73,7 @@ impl<R: rustfft::FftNum + num_traits::Float> Plan<R> for Backend<R> {
             ));
         }
         let scale = native::sealed::scale::<R>(self.length, normalization, inverse)?;
-        let transform = if inverse {
-            &self.inverse
-        } else {
-            &self.forward
-        };
-        transform.process_with_scratch(values, scratch);
+        self.transform.process_with_scratch(values, scratch);
         if scale != R::one() {
             for value in values.iter_mut() {
                 *value = *value * scale;

@@ -171,7 +171,12 @@ pub(in crate::preparation) fn produce<R: Representation>(
                 .try_reserve_exact(support.stored_len())
                 .map_err(|error| staged_compute::Error::caused_by(Phase::Resource, error))?;
             let mut output = PackedOutput {
-                data: PackedData { values, support },
+                data: PackedData {
+                    values,
+                    support,
+                    all_default: false,
+                    facts: crate::preparation::native_data::NumericalFacts::new(),
+                },
                 axes,
                 storage,
                 next: 0,
@@ -263,4 +268,36 @@ pub(in crate::preparation) fn map_structural_zeros<R: Representation>(
         }
         Ok(())
     }))
+}
+
+/// Canonical positive-zero initialization can use lazy OS zero pages while
+/// retaining a concrete contiguous native owner and its full resource charge.
+#[cfg(feature = "cpu")]
+pub(in crate::preparation) fn produce_zeroed<R: Representation>(
+    context: &KernelContext<'_>,
+    storage: Storage,
+    axes: &[Axis],
+) -> staged_compute::Result<ResidentStorage> {
+    use std::sync::{Arc, RwLock};
+    let support = PackedLayout::new(storage, axes).map_err(crate::preparation::general::failure)?;
+    let bytes = support
+        .stored_len()
+        .checked_mul(std::mem::size_of::<R>())
+        .ok_or_else(|| {
+            staged_compute::Error::new(Phase::Resource, "compact zero payload size overflow")
+        })?;
+    let owner = Arc::new(context.allocate_host(bytes, || {
+        Ok(RwLock::new(PackedData {
+            values: crate::preparation::zeroed::values::<R>(support.stored_len())?,
+            support,
+            all_default: true,
+            facts: crate::preparation::native_data::NumericalFacts::new(),
+        }))
+    })?);
+    Ok(ResidentStorage::from_payload(PackedValue::new(
+        owner,
+        Layout::dense(axes),
+        storage,
+        axes.into(),
+    )))
 }

@@ -19,15 +19,26 @@ pub(super) struct SparseData<R> {
     pub(super) entries: Vec<(usize, R)>,
     /// Capacity bytes include index/value tuple padding, excluding allocator metadata.
     _reservation: Option<HostAllocation<()>>,
+    #[cfg(feature = "cpu")]
+    pub(super) facts: super::native_data::NumericalFacts,
 }
 impl<R> SparseData<R> {
+    /// Access requires the sparse owner's read guard; commit replaces or invalidates facts.
+    #[cfg(feature = "cpu")]
+    pub(super) fn numerical_facts(&self) -> &super::native_data::NumericalFacts {
+        &self.facts
+    }
+
     fn new() -> Self {
         Self {
             entries: Vec::new(),
             _reservation: None,
+            #[cfg(feature = "cpu")]
+            facts: super::native_data::NumericalFacts::new(),
         }
     }
     /// Admits a complete replacement capacity while the previous charge is held.
+    #[inline]
     fn reserve(
         &mut self,
         context: &KernelContext<'_>,
@@ -36,6 +47,12 @@ impl<R> SparseData<R> {
         if minimum <= self.entries.capacity() {
             return Ok(());
         }
+        self.grow(context, minimum)
+    }
+    /// Allocating growth stays outside the common already-admitted append path.
+    #[cold]
+    #[inline(never)]
+    fn grow(&mut self, context: &KernelContext<'_>, minimum: usize) -> staged_compute::Result<()> {
         let capacity = minimum.max(self.entries.capacity().checked_mul(2).unwrap_or(minimum));
         let bytes = capacity
             .checked_mul(std::mem::size_of::<(usize, R)>())
@@ -73,6 +90,10 @@ pub(super) struct SparseOutput<'a, 'context, R: Representation> {
     next: usize,
 }
 impl<R: Representation> OutputEntries<R> for SparseOutput<'_, '_, R> {
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    fn reserve_hint(&mut self, entries: usize) {
+        let _ = self.data.reserve(self.context, entries.min(self.length));
+    }
     fn push_checked(&mut self, value: R) -> staged_compute::Result<()> {
         if self.next >= self.length {
             return Err(staged_compute::Error::new(
@@ -170,6 +191,49 @@ pub(super) fn produce<R: Representation>(
         ))
     }
 }
+/// Builds a known-cardinality canonical sparse owner with one reservation.
+/// The private producer proves sorted unique original ordinals and canonical
+/// nondefault values; source copies retain that existing proof without rescanning.
+/// Mappings filter canonical positive zeros before publication. Signed-zero
+/// records and the complete admitted allocation capacity remain owned together.
+#[cfg(feature = "cpu")]
+pub(super) fn produce_sorted<R: Representation>(
+    context: &KernelContext<'_>,
+    axes: &[Axis],
+    count: usize,
+    fill: impl FnOnce(&mut Vec<(usize, R)>) -> staged_compute::Result<()>,
+) -> staged_compute::Result<ResidentStorage> {
+    let bytes = count
+        .checked_mul(std::mem::size_of::<(usize, R)>())
+        .ok_or_else(|| {
+            staged_compute::Error::new(Phase::Resource, "sparse canonical capacity overflow")
+        })?;
+    let reservation = context.allocate_host(bytes, || Ok(()))?;
+    let layout = Arc::new(Layout::dense(axes));
+    let mut entries = Vec::new();
+    entries
+        .try_reserve_exact(count)
+        .map_err(|error| staged_compute::Error::caused_by(Phase::Resource, error))?;
+    fill(&mut entries)?;
+    debug_assert!(entries.len() <= count);
+    debug_assert!(
+        entries
+            .iter()
+            .all(|(ordinal, value)| *ordinal < layout.len() && !value.is_storage_default())
+    );
+    debug_assert!(entries.windows(2).all(|pair| pair[0].0 < pair[1].0));
+    let data = SparseData {
+        entries,
+        _reservation: Some(reservation),
+        facts: super::native_data::NumericalFacts::new(),
+    };
+    let owner = Arc::new(context.allocate_host(0, || Ok(RwLock::new(data)))?);
+    Ok(ResidentStorage::from_payload(SparseValue::<R> {
+        owner,
+        layout,
+    }))
+}
+
 /// Views share one authoritative sparse allocation and its admission lease.
 #[cfg(feature = "cpu")]
 pub(super) struct SparseValue<R: Representation> {
@@ -256,6 +320,7 @@ impl<R: Representation> SparseValue<R> {
                 .entries
                 .binary_search_by_key(&position, |(index, _)| *index)
             {
+                current.facts.invalidate();
                 if value.is_storage_default() {
                     current.entries.remove(entry);
                 } else {

@@ -1,10 +1,10 @@
 //! Single-core complete-call comparisons for independent diagonal mathematical values.
+#[path = "support/context.rs"]
+mod benchmark_context;
 use physics_in_parallel::advanced::DiagonalMatrix;
 use serde_json::{Value, json};
 use staged_math::{
-    NewObject, WriteResultTo,
-    execution::ExecutionContext,
-    initialization, input, real,
+    NewObject, WriteResultTo, initialization, input, real,
     tensor::{Axis, Matrix, Storage, Vector},
 };
 use std::{hint::black_box, time::Instant};
@@ -27,7 +27,7 @@ fn measure(mut operation: impl FnMut(), target: u64, maximum: u64) -> Value {
 /// Each instantiation retains one native precision throughout construction, kernels and references.
 macro_rules! profile {($native:ty,$entries:expr,$ledger:ident,$profiles:ident)=>{{
     let entries=$entries;
-    let context=ExecutionContext::cpu().unwrap();
+    let context=benchmark_context::benchmark_context();
     let row=Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("row")).unwrap();
     let matrix=Matrix::from_initializer(row.clone(),row.with_name("column").unwrap(),initialization::canonical_entries(Storage::Diagonal,initialization::constant(real!(2)))).unwrap().with_representation::<$native>().unwrap().initialize(&context).unwrap();
     let vector=Vector::from_initializer(row,input::native_values(vec![3 as $native;entries])).unwrap().initialize(&context).unwrap();

@@ -28,14 +28,20 @@ pub(super) mod sealed {
     /// Private static backend factory and scaling arithmetic.
     pub(super) trait Native: Sized {
         fn plan(length: usize) -> Arc<dyn Plan<Self>>;
-        fn complex_plan(length: usize) -> Arc<dyn super::super::backend::complex_fft::Plan<Self>>;
+        fn complex_plan(
+            length: usize,
+            inverse: bool,
+        ) -> Arc<dyn super::super::backend::complex_fft::Plan<Self>>;
         fn scale(length: usize, normalization: FourierNormalization, inverse: bool)
         -> Result<Self>;
         fn native_zero() -> Self;
     }
     impl Native for f32 {
-        fn complex_plan(length: usize) -> Arc<dyn super::super::backend::complex_fft::Plan<Self>> {
-            super::super::backend::complex_fft::plan::<Self>(length)
+        fn complex_plan(
+            length: usize,
+            inverse: bool,
+        ) -> Arc<dyn super::super::backend::complex_fft::Plan<Self>> {
+            super::super::backend::complex_fft::plan::<Self>(length, inverse)
         }
         fn plan(length: usize) -> Arc<dyn Plan<Self>> {
             Arc::new(Backend::<Self>::new(length))
@@ -52,8 +58,11 @@ pub(super) mod sealed {
         }
     }
     impl Native for f64 {
-        fn complex_plan(length: usize) -> Arc<dyn super::super::backend::complex_fft::Plan<Self>> {
-            super::super::backend::complex_fft::plan::<Self>(length)
+        fn complex_plan(
+            length: usize,
+            inverse: bool,
+        ) -> Arc<dyn super::super::backend::complex_fft::Plan<Self>> {
+            super::super::backend::complex_fft::plan::<Self>(length, inverse)
         }
         fn plan(length: usize) -> Arc<dyn Plan<Self>> {
             Arc::new(Backend::<Self>::new(length))
@@ -111,8 +120,9 @@ impl FourierReal for f64 {}
 /// Factory dispatch stays at the precision boundary and returns only an internal plan.
 pub(super) fn complex_plan<R: FourierReal>(
     length: usize,
+    inverse: bool,
 ) -> Arc<dyn super::backend::complex_fft::Plan<R>> {
-    R::complex_plan(length)
+    R::complex_plan(length, inverse)
 }
 pub(super) trait Plan<R>: Send + Sync {
     fn forward_scratch(&self) -> usize;

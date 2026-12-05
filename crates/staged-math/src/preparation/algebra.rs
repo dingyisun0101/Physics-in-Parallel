@@ -89,11 +89,10 @@ impl Primitive for ProductPrimitive {
         output: &ObjectMetadata,
         inputs: &[ObjectMetadata],
     ) -> Result<PreparedPrimitive> {
-        if self.left == [0, 2]
-            && self.right == [2, 1]
+        if ((self.left == [0, 2] && self.right == [2, 1] && output.axes.len() == 2)
+            || (self.left == [0, 1] && self.right == [1] && output.axes.len() == 1))
             && self.contracted.len() == 1
             && !self.conjugate_left
-            && output.axes.len() == 2
             && let Some(provider) = self.native
             && let Some(kernel) = provider(output, inputs)
         {
@@ -125,29 +124,128 @@ impl Primitive for ProductPrimitive {
     }
 }
 /// Computes row-major logical strides once, including empty dimensions.
-fn strides(lengths: &[usize]) -> Vec<usize> {
-    let mut stride = 1usize;
-    let mut result = vec![0; lengths.len()];
-    for axis in (0..lengths.len()).rev() {
-        result[axis] = stride;
-        stride = stride.saturating_mul(lengths[axis]);
-    }
-    result
-}
-fn offset(
-    ordinal: usize,
-    lengths: &[usize],
-    strides: &[usize],
-    input: &[usize],
-    input_strides: &[usize],
-) -> usize {
-    input
-        .iter()
-        .zip(input_strides)
-        .map(|(slot, stride)| ((ordinal / strides[*slot]) % lengths[*slot]) * stride)
-        .sum()
-}
+/// Matrix-shaped signatures do not need general Cartesian stride vectors.
+/// Storage-specific kernels and logical aliases share this fixed typed closure.
 fn product<R: Element>(
+    output: &ObjectMetadata,
+    operation: &ProductPrimitive,
+) -> Result<PreparedPrimitive> {
+    #[cfg(feature = "cpu")]
+    if !operation.conjugate_left && operation.contracted.len() == 1 {
+        let matrix =
+            operation.left == [0, 2] && operation.right == [2, 1] && output.axes.len() == 2;
+        let vector = operation.left == [0, 1] && operation.right == [1] && output.axes.len() == 1;
+        if matrix || vector {
+            let output = output.clone();
+            let inner = operation.contracted[0];
+            let rows = output.axes[0].len();
+            let columns = if matrix { output.axes[1].len() } else { 1 };
+            let length = crate::domain::validate_axes(&output.axes)?;
+            return Ok(Box::new(move |context, inputs| {
+                let zero = R::parse_literal("0").map_err(failure)?;
+                if length == 0 || inner == 0 {
+                    return produce_native!(R, context, output.storage, &output.axes, |values| {
+                        values.resize_checked(length, zero)?;
+                        Ok(())
+                    });
+                }
+                let a = inputs[0].storage.read::<R>(context)?;
+                let b = inputs[1].storage.read::<R>(context)?;
+                let (left, right): (&[usize], &[usize]) = if matrix {
+                    (&[0, 2], &[2, 1])
+                } else {
+                    (&[0, 1], &[1])
+                };
+                if let Some(result) = super::packed::product::try_product(
+                    context,
+                    &output.axes,
+                    output.storage,
+                    left,
+                    right,
+                    &[inner],
+                    &a,
+                    &b,
+                ) {
+                    return result;
+                }
+                if let Some(result) = super::matrix_kernel::try_product(
+                    context,
+                    &output.axes,
+                    output.storage,
+                    left,
+                    right,
+                    &[inner],
+                    &a,
+                    &b,
+                ) {
+                    return result;
+                }
+                // Arbitrary regular aliases use the same logical matrix order,
+                // without allocating generic free/contracted stride machinery.
+                produce_native!(R, context, output.storage, &output.axes, |values| {
+                    for row in 0..rows {
+                        for column in 0..columns {
+                            let mut sum = zero;
+                            for term in 0..inner {
+                                sum = super::matrix_kernel::accumulate(
+                                    sum,
+                                    a.get(row * inner + term),
+                                    b.get(if matrix {
+                                        term * columns + column
+                                    } else {
+                                        term
+                                    }),
+                                )
+                                .map_err(failure)?;
+                            }
+                            values.push_checked(super::matrix_kernel::checked_result(
+                                sum,
+                                row * columns + column,
+                                &output.axes,
+                            )?)?;
+                        }
+                    }
+                    Ok(())
+                })
+            }));
+        }
+    }
+    #[cfg(feature = "cpu")]
+    if let Some(shape) = super::contraction_shape::ContractionShape::new(output, operation) {
+        let output = output.clone();
+        return Ok(Box::new(move |context, inputs| {
+            let a = inputs[0].storage.read::<R>(context)?;
+            let b = inputs[1].storage.read::<R>(context)?;
+            if output.storage == crate::object::Storage::Dense
+                && let (Some(a), Some(b)) = (a.contiguous(), b.contiguous())
+            {
+                return super::dense_contraction::product(context, &output.axes, a, b, shape);
+            }
+            let zero = R::parse_literal("0").map_err(failure)?;
+            produce_native!(R, context, output.storage, &output.axes, |values| {
+                for batch in 0..shape.batches {
+                    for row in 0..shape.rows {
+                        for column in 0..shape.columns {
+                            let mut sum = zero;
+                            for term in 0..shape.inner {
+                                let a = a.get((batch * shape.rows + row) * shape.inner + term);
+                                let b =
+                                    b.get((batch * shape.inner + term) * shape.columns + column);
+                                sum = sum
+                                    .checked_addition(a.multiplication(b).map_err(failure)?)
+                                    .map_err(failure)?;
+                            }
+                            values.push_checked(sum)?;
+                        }
+                    }
+                }
+                Ok(())
+            })
+        }));
+    }
+    general_product::<R>(output, operation)
+}
+fn general_product<R: Element>(
     output: &ObjectMetadata,
     operation: &ProductPrimitive,
 ) -> Result<PreparedPrimitive> {
@@ -169,18 +267,32 @@ fn product<R: Element>(
                 )
             })?
     };
-    let lengths = free.iter().chain(&contraction).copied().collect::<Vec<_>>();
-    let all_strides = strides(&lengths);
     let left = operation.left.clone();
     let right = operation.right.clone();
     let conjugate = operation.conjugate_left;
-    let left_lengths = left.iter().map(|slot| lengths[*slot]).collect::<Vec<_>>();
-    let left_strides = strides(&left_lengths);
-    let right_lengths = right.iter().map(|slot| lengths[*slot]).collect::<Vec<_>>();
-    let right_strides = strides(&right_lengths);
+    let plan = super::index_iteration::IndexPlan::new(&free, &contraction, &left, &right)?;
     Ok(Box::new(move |context, inputs| {
+        if output_len == 0 || contraction_len == 0 {
+            return produce_native!(R, context, storage, &axes, |values| {
+                values.resize_checked(output_len, R::parse_literal("0").map_err(failure)?)?;
+                Ok(())
+            });
+        }
         let a = inputs[0].storage.read::<R>(context)?;
         let b = inputs[1].storage.read::<R>(context)?;
+        #[cfg(feature = "cpu")]
+        if !conjugate
+            && contraction.is_empty()
+            && super::dense_algebra::dense(storage)
+            && left.iter().copied().eq(0..left.len())
+            && right
+                .iter()
+                .copied()
+                .eq(left.len()..left.len() + right.len())
+            && let (Some(a), Some(b)) = (a.contiguous(), b.contiguous())
+        {
+            return super::dense_algebra::tensor_product(context, &axes, a, b);
+        }
         #[cfg(feature = "cpu")]
         if !conjugate
             && let Some(result) = super::packed::product::try_product(
@@ -196,36 +308,41 @@ fn product<R: Element>(
         {
             return result;
         }
+        #[cfg(feature = "cpu")]
+        if !conjugate
+            && let Some(result) = super::matrix_kernel::try_product(
+                context,
+                &axes,
+                storage,
+                &left,
+                &right,
+                &contraction,
+                &a,
+                &b,
+            )
+        {
+            return result;
+        }
         produce_native!(R, context, storage, &axes, |values| {
-            for output in 0..output_len {
-                let mut sum = R::parse_literal("0").map_err(failure)?;
-                for contracted in 0..contraction_len {
-                    let ordinal = output * contraction_len + contracted;
-                    let av = a.get(offset(
-                        ordinal,
-                        &lengths,
-                        &all_strides,
-                        &left,
-                        &left_strides,
-                    ));
-                    let av = if conjugate {
-                        av.conjugation().map_err(failure)?
-                    } else {
-                        av
-                    };
-                    let bv = b.get(offset(
-                        ordinal,
-                        &lengths,
-                        &all_strides,
-                        &right,
-                        &right_strides,
-                    ));
-                    let term = av.multiplication(bv).map_err(failure)?;
-                    sum = sum.checked_addition(term).map_err(failure)?;
-                }
-                values.push_checked(sum)?;
+            if let (Some(a), Some(b)) = (a.contiguous(), b.contiguous()) {
+                plan.product::<R, _>(
+                    |index| a[index],
+                    |index| b[index],
+                    output_len,
+                    conjugate,
+                    &axes,
+                    values,
+                )
+            } else {
+                plan.product::<R, _>(
+                    |index| a.get(index),
+                    |index| b.get(index),
+                    output_len,
+                    conjugate,
+                    &axes,
+                    values,
+                )
             }
-            Ok(())
         })
     }))
 }
@@ -357,20 +474,41 @@ fn reduction<R: Element>(
         .chain(&operation.reduced)
         .copied()
         .collect::<Vec<_>>();
-    let lengths = order
-        .iter()
-        .map(|axis| input.axes[*axis].len())
-        .collect::<Vec<_>>();
-    let all_strides = strides(&lengths);
     let mut inverse = vec![0; order.len()];
     for (slot, source) in order.iter().enumerate() {
         inverse[*source] = slot;
     }
-    let input_strides = strides(&input.axes.iter().map(|a| a.len()).collect::<Vec<_>>());
+    let free_lengths = axes
+        .iter()
+        .map(crate::domain::Axis::len)
+        .collect::<Vec<_>>();
+    let contracted_lengths = operation
+        .reduced
+        .iter()
+        .map(|axis| input.axes[*axis].len())
+        .collect::<Vec<_>>();
+    let plan =
+        super::index_iteration::IndexPlan::new(&free_lengths, &contracted_lengths, &inverse, &[])?;
     let input_axes = input.axes.clone();
+    #[cfg(feature = "cpu")]
+    let suffix = operation
+        .reduced
+        .last()
+        .filter(|_| {
+            operation
+                .reduced
+                .windows(2)
+                .all(|pair| pair[1] == pair[0] + 1)
+        })
+        .and_then(|last| {
+            input.axes[last + 1..]
+                .iter()
+                .try_fold(1usize, |n, axis| n.checked_mul(axis.len()))
+        });
     let complete = operation.retained.is_empty();
     #[cfg(feature = "cpu")]
     let diagonal_axis = input.axes.len() == 2 && operation.reduced.len() == 1;
+    #[cfg(feature = "cpu")]
     let reduced = if output_len == 0
         || operation
             .reduced
@@ -394,6 +532,23 @@ fn reduction<R: Element>(
     };
     Ok(Box::new(move |context, inputs| {
         let source = inputs[0].storage.read::<R>(context)?;
+        #[cfg(feature = "cpu")]
+        if !complete
+            && output_len > 0
+            && suffix.is_some()
+            && super::dense_algebra::dense(storage)
+            && let Some(source) = source.contiguous()
+        {
+            return super::dense_algebra::reduction(
+                context,
+                &axes,
+                &input_axes,
+                source,
+                output_len,
+                reduced,
+                suffix.expect("consecutive contracted arguments"),
+            );
+        }
         produce_native!(R, context, storage, &axes, |values| {
             if complete {
                 values.push_checked(super::fold::summation(&source, &input_axes)?)?;
@@ -412,28 +567,11 @@ fn reduction<R: Element>(
                 }
                 return Ok(());
             }
-            for output in 0..output_len {
-                let mut sum = R::parse_literal("0").map_err(failure)?;
-                for entry in 0..reduced {
-                    let ordinal = offset(
-                        output * reduced + entry,
-                        &lengths,
-                        &all_strides,
-                        &inverse,
-                        &input_strides,
-                    );
-                    sum = sum.checked_addition(source.get(ordinal)).map_err(|error| {
-                        failure(super::diagnostic::at_local_entry::<R>(
-                            error,
-                            "summation partial sum",
-                            ordinal,
-                            &input_axes,
-                        ))
-                    })?;
-                }
-                values.push_checked(sum)?;
+            if let Some(source) = source.contiguous() {
+                plan.dense_summation::<R, _>(source, output_len, &input_axes, values)
+            } else {
+                plan.summation::<R, _>(|index| source.get(index), output_len, &input_axes, values)
             }
-            Ok(())
         })
     }))
 }
@@ -484,24 +622,41 @@ fn broadcast<R: Element>(output: &ObjectMetadata, slots: &[usize]) -> Result<Pre
     let axes = output.axes.clone();
     let storage = output.storage;
     let lengths = axes.iter().map(|a| a.len()).collect::<Vec<_>>();
-    let all_strides = strides(&lengths);
-    let source_lengths = slots.iter().map(|slot| lengths[*slot]).collect::<Vec<_>>();
-    let source_strides = strides(&source_lengths);
-    let slots = slots.to_vec();
+    let plan = super::index_iteration::IndexPlan::new(&lengths, &[], slots, &[])?;
     let length = crate::domain::validate_axes(&axes)?;
+    #[cfg(feature = "cpu")]
+    let consecutive = slots.windows(2).all(|pair| pair[1] == pair[0] + 1);
+    #[cfg(feature = "cpu")]
+    let prefix = if consecutive && length != 0 {
+        lengths[..slots.first().copied().unwrap_or(0)]
+            .iter()
+            .product()
+    } else {
+        0
+    };
+    #[cfg(feature = "cpu")]
+    let suffix = if consecutive && length != 0 {
+        lengths[slots.last().map_or(0, |slot| slot + 1)..]
+            .iter()
+            .product()
+    } else {
+        0
+    };
     Ok(Box::new(move |context, inputs| {
         let source = inputs[0].storage.read::<R>(context)?;
+        #[cfg(feature = "cpu")]
+        if consecutive
+            && super::dense_algebra::dense(storage)
+            && let Some(source) = source.contiguous()
+        {
+            return super::dense_algebra::broadcast(context, &axes, source, prefix, suffix);
+        }
         produce_native!(R, context, storage, &axes, |values| {
-            for ordinal in 0..length {
-                values.push_checked(source.get(offset(
-                    ordinal,
-                    &lengths,
-                    &all_strides,
-                    &slots,
-                    &source_strides,
-                )))?;
+            if let Some(source) = source.contiguous() {
+                plan.broadcasting(|index| source[index], length, values)
+            } else {
+                plan.broadcasting(|index| source.get(index), length, values)
             }
-            Ok(())
         })
     }))
 }

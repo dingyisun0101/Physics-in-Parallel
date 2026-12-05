@@ -22,6 +22,8 @@ mod inner_product;
 mod matrix;
 #[cfg(feature = "algorithms")]
 mod native_product;
+#[cfg(feature = "algorithms")]
+mod native_transpose;
 #[cfg(feature = "serde")]
 mod persistence;
 mod prepare;

@@ -1,0 +1,41 @@
+{
+  "policy": "one active task job; verified physical CPU/RAM ceiling; record actual mixed placement",
+  "resource_fraction": 0.3,
+  "command": [
+    "env",
+    "CARGO_HOME=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-cargo-home",
+    "CARGO_TARGET_DIR=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build",
+    "python3",
+    "-c",
+    "import subprocess; subprocess.run([\"python3\",\"/tmp/staged_consolidate_docs.py\",\"crates/staged-math/docs/qualification/readiness/20261205T010053073326Z/report.json\"],check=True); subprocess.run([\"python3\",\"/tmp/staged_consolidation_checks.py\"],check=True); subprocess.run([\"python3\",\"tests/staged-math-consumer/cleanup_readiness.py\"],check=True)"
+  ],
+  "visible_cpu_count": 32,
+  "physical_memory_bytes": 32881119232,
+  "allowed_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "cpu_equivalents": 9,
+  "memory_limit_bytes": 8589934592,
+  "verified": {
+    "cpu.max": [
+      900000,
+      100000
+    ],
+    "memory.max": 8589934592,
+    "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261205T010114060924Z.scope"
+  },
+  "exit_code": 0,
+  "usage": {
+    "cpu.stat": "usage_usec 3094878\nuser_usec 2711522\nsystem_usec 383356\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 31\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+    "memory.peak": "88481792",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+  }
+}

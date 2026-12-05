@@ -1,7 +1,8 @@
 //! Mathematical domains, explicit result destinations and fixed native values.
 //!
 //! The default build contains scalar arithmetic only, with no execution runtime.
-//! Deferred and tensor APIs are being implemented in qualified phases.
+//! Optional layers provide deferred definitions, tensors and scientific tools.
+//! Their supported operations and qualified execution paths are documented below.
 #![doc = include_str!("../docs/NATIVE-PROOFS.md")]
 #![doc = include_str!("../docs/TUTORIAL.md")]
 #![doc = include_str!("../docs/HANDLE-INFERENCE.md")]

@@ -1,0 +1,23 @@
+{
+  "DSES-simulator": {
+    "branch": "codex/pip-primitives-test",
+    "before": "02385d8d71bff5cb1ba1139a519777def0c4bf25",
+    "commit": "bafa1599fa9801239adf428a349605f2ff8b80f4",
+    "remote_verified": true,
+    "clean": true
+  },
+  "OmniFluid": {
+    "branch": "codex/pip-primitives-test",
+    "before": "19c8b6c85600614888377c444c7e6fcdf5747789",
+    "commit": "73511d0b1f85d928d1b0cfc551e9b41b6b11a322",
+    "remote_verified": true,
+    "clean": true
+  },
+  "fandong": {
+    "branch": "codex/pip-primitives-test",
+    "before": "51bc716c71df7e7060a0512ecb776ba34cf7d688",
+    "commit": "ff6f54d9507f442fa94df857de3045141d43ec37",
+    "remote_verified": true,
+    "clean": true
+  }
+}

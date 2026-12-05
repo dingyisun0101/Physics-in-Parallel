@@ -46,6 +46,19 @@ retains C too. The opaque holder permits independent ecosystems to use different
 widths; it does not introduce a per-event type branch. Counts, event order,
 exclusion, accepted transitions and random coordinates remain exact.
 
+Each weighted draw supplies its coordinates explicitly; the count representation
+already belongs to the cache:
+
+```rust,ignore
+let coordinates = SamplingCoordinates {
+    iteration: sweep,
+    stream: DOMAIN_EFFECTIVE_TARGET,
+    item: pair as u64,
+    component: 0,
+};
+weighted_taxa.weighted_sampling_excluding(&self.rng, coordinates, source)
+```
+
 Ring statistics also remove their direct RealFFT dependency. Reused native plans
 and workspaces now belong to our public API:
 
@@ -61,8 +74,7 @@ f32/f64 FFT buffers bind from the ring's existing numerical requirement. The
 12-digit default observable requirement still selects f64; six digits selects
 native f32. No numerical array is routed through f64 merely to use the backend.
 
-Sources: sibling `DSES-simulator/src/replacement.rs`, `src/ring.rs`,
-`src/numerics.rs` and `PIP-MIGRATION.md`.
+Sources: [DSES commit bafa159](https://github.com/dingyisun0101/DSES-simulator/commit/bafa1599fa9801239adf428a349605f2ff8b80f4), especially `src/replacement.rs`, `src/ring.rs` and `src/numerics.rs`.
 
 ## OmniFluid: one native real component across physics and mathematical randomness
 
@@ -77,17 +89,17 @@ impl ModelReal for f32 {}
 impl ModelReal for f64 {}
 ```
 
-Previously these sites called the physical owner's indexed RNG helpers. They now
-use the mathematical sampler directly in the model's already selected type:
+The procedural mask sampler now names the mathematical random coordinates and
+samples directly in the model's selected type:
 
 ```rust,ignore
 NoiseDistributionConfig::Uniform { minimum, maximum } => {
     *minimum + (*maximum - *minimum)
-        * rng.unit_as::<F>(step, domain, item, 0, 0)
+        * random.unit_as::<F>(iteration, stream, sample_identity, 0, 0)
 }
 NoiseDistributionConfig::Normal { mean, standard_deviation } => {
     *mean + *standard_deviation
-        * rng.standard_normal_as::<F>(step, domain, item, 0)
+        * random.standard_normal_as::<F>(iteration, stream, sample_identity, 0)
 }
 ```
 
@@ -97,8 +109,7 @@ method support. Type selection stays at preparation; the loops have no dtype tag
 or f64 sampling hub. Purpose domains, item/component coordinates, native formulas,
 physical force/integrator order and persistent thermostat state are unchanged.
 
-Sources: sibling `OmniFluid/src/numerics.rs`, `src/physics.rs`,
-`src/mask/modulation.rs` and `PIP-REPRESENTATION-MIGRATION.md`.
+Sources: [OmniFluid commit 73511d0](https://github.com/dingyisun0101/OmniFluid/commit/73511d0b1f85d928d1b0cfc551e9b41b6b11a322), especially `src/numerics.rs`, `src/physics.rs` and `src/mask/modulation.rs`.
 
 ## Fandong: graph and cell machinery move behind the mathematical boundary
 
@@ -106,11 +117,11 @@ Previously the graph used PiP's prepared neighborhood and neighbor-list tools.
 The application now imports the mathematical owners:
 
 ```rust,ignore
-use staged_math::structure::NativeNeighborGraph as NeighborGraph;
+use staged_math::structure::{NativeNeighborGraph, NativeSpatialIndex};
 
-let mut candidates = staged_math::structure::NativeSpatialIndex::new(
-    &minimum, &maximum, cell_width,
-)?;
+let mut candidates =
+    NativeSpatialIndex::new(&domain.min(), &domain.max(), rule.maximum_range)?;
+candidates.rebuild(values, count)?;
 ```
 
 The model's scientific update remains short and unchanged:
@@ -130,8 +141,7 @@ same additions exactly. Nonperiodic cell candidates still undergo application
 geometry/edge-law filtering. Strict thresholds, simultaneous commits, stable node
 IDs and the separate exact integer Ising engine remain application science.
 
-Sources: sibling `fandong/core/src/graph.rs`, `src/system.rs`, `src/lib.rs` and
-`PIP-MIGRATION.md`.
+Sources: [fandong commit ff6f54d](https://github.com/dingyisun0101/fandong/commit/ff6f54d9507f442fa94df857de3045141d43ec37), especially `core/src/graph.rs`, `core/src/system.rs` and `core/src/lib.rs`.
 
 ## Reproducibility boundary
 

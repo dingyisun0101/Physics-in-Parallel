@@ -1,0 +1,6 @@
+{
+  "source_report": "crates/staged-math/docs/qualification/performance-affected/cpu/round-3/20261204T115322245530Z/report.json",
+  "finding": "Ordered reduction accumulator is stored to and reloaded from stack between coalesced blocks in the large output/error closure. Addressing changes left timing unchanged. Isolate the same fold from that closure without reassociation.",
+  "binary": "target/staged-build/release/examples/general_operation_performance",
+  "addresses": "0x2dd2470..0x2dd8440"
+}

@@ -1,4 +1,6 @@
 //! Compare ranked public APIs with general tensors and allocating PiP work.
+#[path = "support/context.rs"]
+mod benchmark_context;
 use physics_in_parallel::math::{Backend, Tensor as PipTensor, scalar::Scalar as PipScalar};
 use staged_math::{
     NewObject, WriteResultTo,
@@ -105,14 +107,11 @@ where
 {
     let source: Vec<_> = (0..length).map(R::sample).collect();
     let initializer = input::native_values(source.clone());
-    let context = ExecutionContext::builder()
-        .cpu_resources(
-            CpuResources::process()
-                .unwrap()
-                .with_memory_limit(3 * length * std::mem::size_of::<R>()),
-        )
-        .build()
-        .unwrap();
+    let context = benchmark_context::with_resources(
+        CpuResources::process()
+            .unwrap()
+            .with_memory_limit(3 * length * std::mem::size_of::<R>()),
+    );
     let mut construction_ns = Vec::new();
     let mut preparation_ns = Vec::new();
     macro_rules! prepare {

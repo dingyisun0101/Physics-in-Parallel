@@ -98,9 +98,18 @@ where
             let mut pending = vec![R::parse_literal("0").map_err(failure)?; cardinality];
             for batch in 0..outer {
                 for lane in 0..inner {
-                    for (frequency, value) in spectrum.iter_mut().enumerate() {
-                        *value =
-                            input.get((batch * plan.spectrum_length() + frequency) * inner + lane);
+                    if inner == 1
+                        && let Some(input) = input.contiguous()
+                    {
+                        spectrum.copy_from_slice(
+                            &input[batch * plan.spectrum_length()
+                                ..(batch + 1) * plan.spectrum_length()],
+                        );
+                    } else {
+                        for (frequency, value) in spectrum.iter_mut().enumerate() {
+                            *value = input
+                                .get((batch * plan.spectrum_length() + frequency) * inner + lane);
+                        }
                     }
                     plan.complex_to_real_workspace(&mut spectrum, &mut real, &mut scratch)
                         .inverse_discrete_fourier_transform(operation.normalization)
@@ -110,9 +119,7 @@ where
                     }
                 }
             }
-            crate::preparation::produce_values(context, output.storage, &output.axes, |ordinal| {
-                Ok(pending[ordinal])
-            })
+            publish(context, &output, &pending)
         } else {
             let input = inputs[0].storage.read::<R>(context)?;
             let cardinality = crate::domain::validate_axes(&output.axes).map_err(failure)?;
@@ -134,8 +141,16 @@ where
             ];
             for batch in 0..outer {
                 for lane in 0..inner {
-                    for (sample, value) in real.iter_mut().enumerate() {
-                        *value = input.get((batch * operation.length + sample) * inner + lane);
+                    if inner == 1
+                        && let Some(input) = input.contiguous()
+                    {
+                        real.copy_from_slice(
+                            &input[batch * operation.length..(batch + 1) * operation.length],
+                        );
+                    } else {
+                        for (sample, value) in real.iter_mut().enumerate() {
+                            *value = input.get((batch * operation.length + sample) * inner + lane);
+                        }
                     }
                     plan.real_to_complex_workspace(&mut real, &mut spectrum, &mut scratch)
                         .discrete_fourier_transform(operation.normalization)
@@ -156,9 +171,7 @@ where
                     }
                 }
             }
-            crate::preparation::produce_values(context, output.storage, &output.axes, |ordinal| {
-                Ok(pending[ordinal])
-            })
+            publish(context, &output, &pending)
         }
     }))
 }

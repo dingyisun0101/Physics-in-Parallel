@@ -184,11 +184,16 @@ macro_rules! integer {
             }
         }
         impl IntegerArithmetic for $representation {
+            #[inline]
             fn floor_division(self, right: Self) -> Result<Self> {
-                let quotient = self.euclidean_division(right)?;
-                let remainder = self.euclidean_remainder(right)?;
-                if right.negative() && remainder != 0 { overflow(quotient.checked_sub(1), "integer floor division overflow") }
-                else { Ok(quotient) }
+                if right == 0 { return Err(Error::new(ErrorKind::Domain, "integer division by zero")); }
+                let quotient = overflow(self.checked_div(right), "integer division overflow")?;
+                // The successful checked quotient proves that this remainder
+                // has neither a zero divisor nor an unrepresentable MIN/-1 pair.
+                let remainder = self % right;
+                if remainder != 0 && remainder.negative() != right.negative() {
+                    overflow(quotient.checked_sub(1), "integer floor division overflow")
+                } else { Ok(quotient) }
             }
             fn euclidean_division(self, right: Self) -> Result<Self> {
                 if right == 0 { return Err(Error::new(ErrorKind::Domain, "integer division by zero")); }
@@ -213,7 +218,10 @@ macro_rules! real {
             #[cfg(feature="tensor")] fn is_storage_default(&self)->bool { self.to_bits() == 0 }
             #[cfg(feature="tensor")] fn storage_inverse(self)->Result<Self> {Ok(-self)}
             #[cfg(feature="tensor")] fn same_storage_value(self,right:Self)->bool {self.to_bits()==right.to_bits()}
-            #[cfg(feature="tensor")] #[inline] fn storage_is_finite(self)->bool {self.is_finite()}
+            #[cfg(feature="tensor")] #[inline] fn storage_is_finite(self)->bool {
+                let exponent_mask = <$representation>::INFINITY.to_bits();
+                self.to_bits() & exponent_mask != exponent_mask
+            }
         }
         impl Representation for $representation {
             type Domain = Real;

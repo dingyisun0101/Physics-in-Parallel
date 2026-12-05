@@ -1,6 +1,8 @@
 //! Shared first-binding compiler and lifecycle, independent of public math layers.
 #[macro_use]
 mod output;
+#[cfg(all(feature = "sparse", feature = "algorithms", feature = "cpu"))]
+pub(crate) use output::produce_sparse_canonical;
 #[cfg(any(feature = "algorithms", feature = "structures"))]
 pub(crate) use output::produce_values;
 mod allocation;
@@ -9,6 +11,8 @@ mod snapshot;
 #[cfg(feature = "algorithms")]
 pub(crate) use snapshot::RunSnapshot;
 mod arithmetic;
+#[cfg(feature = "cpu")]
+mod cpu_bulk;
 #[cfg(feature = "transforms")]
 pub(crate) use arithmetic::Arithmetic as KernelArithmetic;
 #[cfg(feature = "tensor")]
@@ -35,12 +39,27 @@ mod sparse;
 #[cfg(any(feature = "algorithms", feature = "structures"))]
 pub(crate) use allocation::host_allocation;
 pub(crate) use constants::{CartesianComponents, ImaginaryUnit};
+#[cfg(all(feature = "tensor", feature = "cpu"))]
+mod dense_metric;
 mod metric;
+mod scaled_norm;
 pub(crate) use metric::MetricPrimitive;
 #[cfg(feature = "tensor")]
 pub(crate) use metric::{AxisMetric, Normalization};
+#[cfg(feature = "algorithms")]
+pub(crate) use scaled_norm::{norm_f32 as stable_f32_norm, norm_f64 as stable_f64_norm};
 #[cfg(feature = "tensor")]
 mod algebra;
+#[cfg(all(feature = "tensor", feature = "cpu"))]
+mod contraction_shape;
+#[cfg(all(feature = "tensor", feature = "cpu"))]
+mod dense_algebra;
+#[cfg(all(feature = "tensor", feature = "cpu"))]
+mod dense_contraction;
+#[cfg(feature = "tensor")]
+mod index_iteration;
+#[cfg(all(feature = "tensor", feature = "cpu"))]
+mod matrix_kernel;
 #[cfg(feature = "tensor")]
 mod vector;
 #[cfg(feature = "tensor")]
@@ -99,7 +118,12 @@ mod plan;
 mod ready;
 mod resolve;
 pub(crate) use resolve::representation_domain;
+mod native_data;
+#[cfg(feature = "cpu")]
+mod reuse;
 pub(crate) mod runtime;
+#[cfg(all(feature = "cpu", feature = "tensor"))]
+mod zeroed;
 pub(crate) use ready::{assign as ready_assign, binary as ready_binary, unary as ready_unary};
 mod storage;
 mod write;

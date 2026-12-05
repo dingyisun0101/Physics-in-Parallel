@@ -1,0 +1,9 @@
+{
+  "performance_cpu": "crates/staged-math/docs/qualification/performance-rounds/cpu/round-3/20261204T123607968636Z/report.json",
+  "performance_mixed": "crates/staged-math/docs/qualification/performance-rounds/mixed/round-3/20261204T130033902715Z/report.json",
+  "cpu_correctness": "crates/staged-math/docs/qualification/refactor-foundation/20261204T130619209165Z/report.json",
+  "public_docs": "crates/staged-math/docs/qualification/refactor-final/20261205T010020723713Z/report.json",
+  "gpu": "crates/staged-math/docs/qualification/gpu-foundation/20261205T004841899014Z/report.json",
+  "downstream": "crates/staged-math/docs/qualification/downstream/20261205T005353695594Z/report.json",
+  "workflow": "crates/staged-math/docs/qualification/workflow-final/20261205T005740857376Z/report.json"
+}

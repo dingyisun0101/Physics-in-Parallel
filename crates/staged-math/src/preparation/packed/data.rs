@@ -10,8 +10,22 @@ pub(in crate::preparation) struct PackedData<R> {
     pub(super) values: Vec<R>,
     /// Immutable mapping between logical positions and canonical addresses.
     pub(super) support: PackedLayout,
+    /// A constructor-only proof that every canonical entry is positive zero or
+    /// false. Any successful write invalidates it conservatively before commit.
+    #[cfg(feature = "cpu")]
+    pub(super) all_default: bool,
+    #[cfg(feature = "cpu")]
+    pub(super) facts: crate::preparation::native_data::NumericalFacts,
 }
 impl<R: Representation> PackedData<R> {
+    /// Read-guard access to owner-local facts; writes invalidate them at commit.
+    #[cfg(feature = "cpu")]
+    pub(in crate::preparation) fn numerical_facts(
+        &self,
+    ) -> &crate::preparation::native_data::NumericalFacts {
+        &self.facts
+    }
+
     /// Other preparation modules may inspect the fixed support but cannot replace it.
     #[cfg(feature = "cpu")]
     pub(in crate::preparation) fn support(&self) -> PackedLayout {

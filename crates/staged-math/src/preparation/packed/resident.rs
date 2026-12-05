@@ -49,6 +49,11 @@ impl<R: Representation> PackedValue<R> {
         {
             return None;
         }
+        if source.all_default {
+            // Recreate the exact canonical bits in an independent concrete owner;
+            // no shared zero buffer or delayed numeric fill is introduced.
+            return Some(super::produce_zeroed::<R>(context, storage, axes));
+        }
         Some(super::produce(context, storage, axes, |output| {
             output.data.values.extend_from_slice(&source.values);
             output.next = support.logical_len();
@@ -178,6 +183,10 @@ impl<R: Representation> PackedValue<R> {
                 check_background(value, position, self.storage, &self.owner_axes)?;
             }
         }
+        // Validation above is transactional. Invalidate the constructor proof
+        // only at commit, including writes performed through selected aliases.
+        data.facts.invalidate();
+        data.all_default = false;
         for (position, value) in layout.positions().zip(source()) {
             if let Some(address) = data.support.address(position) {
                 data.values[address] = value;

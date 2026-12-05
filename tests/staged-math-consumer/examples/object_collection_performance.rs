@@ -1,9 +1,11 @@
 //! Compare joint preparation with independent owners and equivalent PiP work.
+#[path = "support/context.rs"]
+mod benchmark_context;
 use physics_in_parallel::math::{Backend, Tensor as PipTensor, scalar::Scalar as PipScalar};
 use staged_math::{
     NewObject, WriteResultTo,
     domain::Real,
-    execution::{CpuResources, ExecutionContext, ObjectCollection},
+    execution::{CpuResources, ObjectCollection},
     input, integer,
     scalar::{IntegerBounds, Representation, Scalar, ScalarArithmetic},
     tensor::{Axis, Tensor},
@@ -34,14 +36,11 @@ fn median(values: &[f64]) -> f64 {
 }
 fn measure<R: Element>(length: usize, steps: usize) {
     let source: Vec<_> = (0..length).map(R::sample).collect();
-    let context = ExecutionContext::builder()
-        .cpu_resources(
-            CpuResources::process()
-                .unwrap()
-                .with_memory_limit(3 * length * std::mem::size_of::<R>() + 2),
-        )
-        .build()
-        .unwrap();
+    let context = benchmark_context::with_resources(
+        CpuResources::process()
+            .unwrap()
+            .with_memory_limit(3 * length * std::mem::size_of::<R>() + 2),
+    );
     let started = Instant::now();
     let initial = Tensor::from_initializer(
         [Axis::with_length(length)

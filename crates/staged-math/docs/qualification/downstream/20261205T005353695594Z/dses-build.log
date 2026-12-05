@@ -1,0 +1,14 @@
+     Locking 8 packages to latest Rust 1.97 compatible versions
+      Adding glam v0.33.12
+      Adding nalgebra v0.35.0
+      Adding physics_in_parallel v4.2.0-alpha (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261205T005353695594Z/Physics-in-Parallel)
+      Adding safe_arch v1.2.0
+      Adding simba v0.10.2
+      Adding staged-compute v0.1.0 (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261205T005353695594Z/Physics-in-Parallel/crates/staged-compute)
+      Adding staged-math v0.1.0 (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261205T005353695594Z/Physics-in-Parallel/crates/staged-math)
+      Adding wide v1.7.1
+   Compiling physics_in_parallel v4.2.0-alpha (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261205T005353695594Z/Physics-in-Parallel)
+   Compiling staged-math v0.1.0 (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261205T005353695594Z/Physics-in-Parallel/crates/staged-math)
+   Compiling ecological-state-toolkit v0.17.0
+   Compiling dses_simulator v0.18.0 (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261205T005353695594Z/DSES-simulator)
+    Finished `release` profile [optimized] target(s) in 1m 28s

@@ -1,4 +1,4 @@
 {
-  "report": "20261202T092949442454Z/report.json",
-  "scope": "declared finite mathematical CPU API, independent features/layers, public docs, Workflow, matched scientific primitive performance, full downstream regressions and three exact frozen candidates"
+  "report": "20261205T010053073326Z/report.json",
+  "all_passed": true
 }

@@ -456,7 +456,7 @@ impl ResultWriter<&Tensor, crate::destination::CodomainDestination<NewObject, Re
 pub(crate) fn product_provider() -> Option<crate::preparation::NativeProduct> {
     #[cfg(feature = "algorithms")]
     {
-        Some(super::native_product::matrix_product)
+        Some(super::native_product::matrix_contraction)
     }
     #[cfg(not(feature = "algorithms"))]
     {

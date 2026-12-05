@@ -113,6 +113,14 @@ impl ResultWriter<&TensorState, NewObject> {
             .iter()
             .map(|axis| self.source.axes()[*axis].clone())
             .collect();
+        #[cfg(feature = "algorithms")]
+        if order == [1, 0] && !self.source.storage().is_packed() {
+            return self.source.derived(
+                axes,
+                self.source.representation_name(),
+                super::native_transpose::Transpose { conjugate: false },
+            );
+        }
         let alias = self.source.derived(
             axes,
             self.source.representation_name(),
@@ -144,26 +152,58 @@ fn axis(axes: &[Axis], selector: impl Into<crate::domain::AxisSelector>) -> Resu
 impl ResultWriter<&MatrixState, NewObject> {
     /// Copies the transpose with the original row and column labels exchanged.
     pub fn transpose(self) -> Result<MatrixState> {
-        Ok(MatrixState {
-            tensor: ResultWriter {
-                source: &self.source.tensor,
-                destination: NewObject,
-            }
-            .axis_permutation([2_usize, 1_usize])?,
-        })
+        #[cfg(feature = "algorithms")]
+        {
+            Ok(MatrixState {
+                tensor: self.source.tensor.derived(
+                    vec![
+                        self.source.column_axis().clone(),
+                        self.source.row_axis().clone(),
+                    ],
+                    self.source.tensor.representation_name(),
+                    super::native_transpose::Transpose { conjugate: false },
+                )?,
+            })
+        }
+        #[cfg(not(feature = "algorithms"))]
+        {
+            Ok(MatrixState {
+                tensor: ResultWriter {
+                    source: &self.source.tensor,
+                    destination: NewObject,
+                }
+                .axis_permutation([2_usize, 1_usize])?,
+            })
+        }
     }
 }
 impl ResultWriter<&MatrixState, NewObject> {
     /// Conjugates and transposes into an independent matrix.
     pub fn hermitian_transpose(self) -> Result<MatrixState> {
-        let transposed = self.transpose()?;
-        Ok(MatrixState {
-            tensor: ResultWriter {
-                source: &transposed.tensor,
-                destination: NewObject,
-            }
-            .conjugation()?,
-        })
+        #[cfg(feature = "algorithms")]
+        {
+            Ok(MatrixState {
+                tensor: self.source.tensor.derived(
+                    vec![
+                        self.source.column_axis().clone(),
+                        self.source.row_axis().clone(),
+                    ],
+                    self.source.tensor.representation_name(),
+                    super::native_transpose::Transpose { conjugate: true },
+                )?,
+            })
+        }
+        #[cfg(not(feature = "algorithms"))]
+        {
+            let transposed = self.transpose()?;
+            Ok(MatrixState {
+                tensor: ResultWriter {
+                    source: &transposed.tensor,
+                    destination: NewObject,
+                }
+                .conjugation()?,
+            })
+        }
     }
     /// Applies a ready matrix to matching vector component indices.
     pub fn matrix_vector_multiplication(self, right: &VectorState) -> Result<VectorState> {

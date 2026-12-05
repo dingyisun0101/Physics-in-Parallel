@@ -1,0 +1,17 @@
+{
+  "scope": "Retained partial live GPU qualification. Actual context partition and queried 6GiB allocation cap were verified. Child stopped after link failures from disposable debug executables exhausting disk space.",
+  "controller_scan_limitation": "The executed runner used non-POSIX regex in pgrep. It did not fail closed on discovery errors. A corrected future runner validates discovery status and memory-limit response; this original execution remains unchanged.",
+  "qualified_gpu_commands": [
+    "compute-device",
+    "compute-consumer",
+    "scalar-cuda-build",
+    "math-device"
+  ],
+  "not_qualified": [
+    "complete public automatic mixed tests",
+    "full CPU consumer with CUDA",
+    "final CUDA checks"
+  ],
+  "replacement_runner": "/tmp/staged_gpu_partition_v2.py",
+  "replacement_runner_sha256": "0db762ea76d95e74585c6903c7db4c898c92c6dd73a29a903885c6fbe59f3b4d"
+}

@@ -12,6 +12,7 @@ macro_rules! produce_generated {
 /// Shared expansion keeps the concrete dense factory unchanged.
 macro_rules! produce_storage {
     ($factory:ident, $kind:ty, $context:expr, $storage:expr, $axes:expr, |$values:ident| $body:block) => {{
+        #[allow(unused_imports, reason = "some typed fills delegate all entry methods")]
         use crate::preparation::output::OutputEntries as _;
         #[cfg(feature = "tensor")]
         if $storage.is_packed() {
@@ -48,6 +49,11 @@ macro_rules! produce_storage {
 
 /// Small output protocol shared by macro-expanded, statically distinct fills.
 pub(super) trait OutputEntries<R: Copy> {
+    /// Optional sparse capacity hint, never a correctness or admission condition.
+    /// Failure leaves streaming growth available; other formats already admit
+    /// their exact capacity and ignore this optimization.
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    fn reserve_hint(&mut self, _entries: usize) {}
     /// Appends the next logical entry after any necessary resource admission.
     fn push_checked(&mut self, value: R) -> staged_compute::Result<()>;
     /// Fills a logical prefix, allowing an implicit sparse zero background.
@@ -118,4 +124,17 @@ pub(crate) fn produce_values<R: super::element::Element>(
         }
         Ok(())
     })
+}
+
+/// Publishes canonical, validated sorted sparse records without a dense intermediary.
+/// The tensor owner supplies a known stored-capacity upper bound and proves index
+/// uniqueness and canonical zero handling before committing its private result.
+#[cfg(all(feature = "sparse", feature = "algorithms", feature = "cpu"))]
+pub(crate) fn produce_sparse_canonical<R: super::element::Element>(
+    context: &staged_compute::KernelContext<'_>,
+    axes: &[crate::domain::Axis],
+    count: usize,
+    fill: impl FnOnce(&mut Vec<(usize, R)>) -> staged_compute::Result<()>,
+) -> staged_compute::Result<super::runtime::ResidentStorage> {
+    super::sparse::produce_sorted::<R>(context, axes, count, fill)
 }

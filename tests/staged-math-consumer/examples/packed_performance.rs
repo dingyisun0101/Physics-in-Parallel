@@ -1,8 +1,9 @@
 //! Bounded compact lifecycle comparison; matched zero and nonzero canonical fixtures.
+#[path = "support/context.rs"]
+mod benchmark_context;
 use physics_in_parallel::advanced::DiagonalMatrix as PipDiagonal;
 use serde_json::{Value, json};
 use staged_math::{
-    execution::ExecutionContext,
     initialization,
     tensor::{Axis, Index, Storage, Tensor},
 };
@@ -26,7 +27,7 @@ fn measure(mut operation: impl FnMut(), target: u64, maximum: u64) -> Value {
 /// Uses the exact same precision, canonical cardinality and lifetime in each pairing.
 macro_rules! profile { ($r:ty,$entries:expr,$fixture:expr,$ledger:ident,$profiles:ident) => {{
     let entries=$entries;
-    let context=ExecutionContext::cpu().unwrap();
+    let context=benchmark_context::benchmark_context();
     let start=Instant::now();
     let definition=Tensor::from_initializer([Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("row")).unwrap(),Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("column")).unwrap()],initialization::zeros()).unwrap().with_storage(Storage::Diagonal).unwrap().with_representation::<$r>().unwrap();
     let construction=start.elapsed().as_nanos();

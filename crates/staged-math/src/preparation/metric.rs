@@ -9,26 +9,127 @@ use crate::{
     scalar::ComplexValue,
 };
 /// Real arithmetic needed by a stable scaled Euclidean norm.
-trait Component: Element + PartialOrd {
+pub(super) trait Component: Element + PartialOrd {
     fn zero() -> Self;
     fn one() -> Self;
     fn sqrt(self) -> Self;
     fn unchecked_ratio(self, right: Self) -> Self;
+    /// Scaled operands are bounded by one and the sum by logical cardinality.
+    fn bounded_product(self, right: Self) -> Self;
+    fn is_normal(self) -> bool;
 }
 macro_rules! components{($($r:ty),*)=>{$(impl Component for $r{
-    fn zero()->Self{0.0}fn one()->Self{1.0}fn sqrt(self)->Self{self.sqrt()}fn unchecked_ratio(self,right:Self)->Self{self/right}
+    fn zero()->Self{0.0}fn one()->Self{1.0}fn sqrt(self)->Self{self.sqrt()}fn unchecked_ratio(self,right:Self)->Self{self/right}fn bounded_product(self,right:Self)->Self{self*right}fn is_normal(self)->bool{self.is_normal()}
 })*};}
 components!(f32, f64);
 /// The codomain is the source's real component, never an intermediate f64.
-trait Metric: Element {
+pub(super) trait Metric: Element {
     type Real: Component;
     fn magnitude(self) -> Result<Self::Real>;
+    /// Positive terms cannot hide overflow. A normal final sum qualifies the
+    /// ordinary ordered norm; exceptional scales retain the scaled algorithm.
+    fn squared_candidate(self) -> Self::Real;
+    fn safe_square_source(self) -> bool;
 }
 macro_rules! metrics{($($r:ty),*)=>{$(
-    impl Metric for $r{type Real=$r;fn magnitude(self)->Result<$r>{crate::scalar::validated_magnitude(self)}}
-    impl Metric for ComplexValue<$r>{type Real=$r;fn magnitude(self)->Result<$r>{crate::scalar::validated_magnitude(self)}}
+    impl Metric for $r{type Real=$r;fn magnitude(self)->Result<$r>{Ok(self.abs())}fn squared_candidate(self)->$r{self*self}fn safe_square_source(self)->bool{let bits=self.abs().to_bits();(bits==0) | (bits>=<$r>::MIN_POSITIVE.sqrt().to_bits())}}
+    impl Metric for ComplexValue<$r>{type Real=$r;fn magnitude(self)->Result<$r>{crate::scalar::validated_magnitude(self)}fn squared_candidate(self)->$r{self.re*self.re+self.im*self.im}fn safe_square_source(self)->bool{let lower=<$r>::MIN_POSITIVE.sqrt().to_bits();let re=self.re.abs().to_bits();let im=self.im.abs().to_bits();((re==0)|(re>=lower)) & ((im==0)|(im>=lower))}}
 )*};}
 metrics!(f32, f64);
+/// Visits actual entries for reductions where implicit positive zeros are
+/// neutral, retaining their original order and reflected-entry multiplicity.
+fn visit_metric_entries<R: Element>(
+    source: &super::runtime::ReadValues<'_, R>,
+    mut visit: impl FnMut(R) -> staged_compute::Result<()>,
+) -> staged_compute::Result<()> {
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    if let Some((_, entries)) = source.canonical_full() {
+        for value in entries {
+            visit(*value)?;
+        }
+        return Ok(());
+    }
+    #[cfg(feature = "sparse")]
+    if let Some(entries) = source.sparse_full() {
+        for (_, value) in entries {
+            visit(*value)?;
+        }
+        return Ok(());
+    }
+    if let Some(entries) = source.contiguous() {
+        for value in entries {
+            visit(*value)?;
+        }
+    } else {
+        for value in source.iter() {
+            visit(value)?;
+        }
+    }
+    Ok(())
+}
+
+/// Balanced positive accumulation uses blocks of at most 256 entries and eight
+/// independent lanes per block. A logarithmic merge bounds rounding growth for
+/// long f32 vectors; ordered summation and inner products are unchanged.
+#[inline(never)]
+pub(super) fn squared_slice<R: Metric>(entries: &[R]) -> R::Real {
+    if entries.len() > 256 {
+        let middle = (entries.len() / 2 / 8) * 8;
+        return squared_slice(&entries[..middle])
+            .native_addition(squared_slice(&entries[middle..]));
+    }
+    let mut sums = [R::Real::zero(); 8];
+    let mut chunks = entries.chunks_exact(8);
+    for chunk in &mut chunks {
+        for lane in 0..8 {
+            sums[lane] = sums[lane].native_addition(chunk[lane].squared_candidate());
+        }
+    }
+    let a = sums[0]
+        .native_addition(sums[1])
+        .native_addition(sums[2].native_addition(sums[3]));
+    let b = sums[4]
+        .native_addition(sums[5])
+        .native_addition(sums[6].native_addition(sums[7]));
+    chunks
+        .remainder()
+        .iter()
+        .fold(a.native_addition(b), |sum, value| {
+            sum.native_addition(value.squared_candidate())
+        })
+}
+/// Ordinary scales use a balanced same-precision sum. Nonfinite/subnormal/zero
+/// sums or individually underflowing squares defer to robust scaling.
+fn direct_squared_norm<R: Metric>(
+    source: &super::runtime::ReadValues<'_, R>,
+) -> staged_compute::Result<Option<R::Real>> {
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    if let Some((_, entries)) = source.canonical_full() {
+        let squared = squared_slice(entries);
+        return Ok((squared.is_normal()
+            && entries
+                .iter()
+                .fold(true, |safe, value| safe & value.safe_square_source()))
+        .then_some(squared));
+    }
+    if let Some(entries) = source.contiguous() {
+        let squared = squared_slice(entries);
+        return Ok((squared.is_normal()
+            && entries
+                .iter()
+                .fold(true, |safe, value| safe & value.safe_square_source()))
+        .then_some(squared));
+    }
+    let mut squared = R::Real::zero();
+    let mut safe = true;
+    visit_metric_entries(source, |value| {
+        squared = squared.native_addition(value.squared_candidate());
+        safe &= value.safe_square_source();
+        Ok(())
+    })?;
+    Ok((safe && squared.is_normal()).then_some(squared))
+}
+
 /// Entrywise magnitude or a full real-valued metric reduction.
 #[derive(Debug)]
 pub(crate) struct MetricPrimitive {
@@ -101,7 +202,16 @@ fn metric<R: Metric>(
     let maximum = operation.maximum;
     Ok(Box::new(move |context, inputs| {
         let source = inputs[0].storage.read::<R>(context)?;
+        let direct = if reduction && !maximum {
+            direct_squared_norm(&source)?
+        } else {
+            None
+        };
         produce_native!(R::Real, context, storage, &axes, |values| {
+            if let Some(sum) = direct {
+                values.push_checked(if squared { sum } else { sum.sqrt() })?;
+                return Ok(());
+            }
             if !reduction {
                 for value in source.iter() {
                     let magnitude = value.magnitude().map_err(failure)?;
@@ -113,38 +223,22 @@ fn metric<R: Metric>(
                 }
             } else {
                 let mut scale = R::Real::zero();
-                let mut sum = R::Real::one();
-                for value in source.iter() {
+                let mut accumulator = super::scaled_norm::ScaledNorm::new();
+                visit_metric_entries(&source, |value| {
                     let magnitude = value.magnitude().map_err(failure)?;
                     if maximum {
                         if magnitude > scale {
                             scale = magnitude;
                         }
-                        continue;
+                    } else {
+                        accumulator.push(magnitude).map_err(failure)?;
                     }
-                    if magnitude != R::Real::zero() {
-                        if scale < magnitude {
-                            let ratio = scale.unchecked_ratio(magnitude);
-                            sum = R::Real::one()
-                                .checked_addition(
-                                    sum.multiplication(ratio)
-                                        .and_then(|v| v.multiplication(ratio))
-                                        .map_err(failure)?,
-                                )
-                                .map_err(failure)?;
-                            scale = magnitude;
-                        } else {
-                            let ratio = magnitude.unchecked_ratio(scale);
-                            sum = sum
-                                .checked_addition(ratio.multiplication(ratio).map_err(failure)?)
-                                .map_err(failure)?;
-                        }
-                    }
-                }
+                    Ok(())
+                })?;
                 let result = if maximum {
                     scale
                 } else {
-                    let norm = scale.multiplication(sum.sqrt()).map_err(failure)?;
+                    let norm = accumulator.finish().map_err(failure)?;
                     if squared {
                         norm.multiplication(norm).map_err(failure)?
                     } else {
@@ -261,36 +355,31 @@ fn axis_metric<R: Metric>(
     };
     Ok(Box::new(move |context, inputs| {
         let source = inputs[0].storage.read::<R>(context)?;
+        #[cfg(feature = "cpu")]
+        if stride == 1
+            && storage == crate::object::Storage::Dense
+            && let Some(values) = source.contiguous()
+        {
+            let qualified = source.normal_squares_qualified(R::safe_square_source);
+            return super::dense_metric::norms(
+                context, &axes, values, components, squared, qualified,
+            );
+        }
         produce_native!(R::Real, context, storage, &axes, |values| {
             for vector in 0..vectors {
                 let base = vector / stride * (components * stride) + vector % stride;
-                let mut scale = R::Real::zero();
-                let mut sum = R::Real::one();
+                let mut accumulator = super::scaled_norm::ScaledNorm::new();
                 for component in 0..components {
-                    let magnitude = source
-                        .get(base + component * stride)
-                        .magnitude()
+                    accumulator
+                        .push(
+                            source
+                                .get(base + component * stride)
+                                .magnitude()
+                                .map_err(failure)?,
+                        )
                         .map_err(failure)?;
-                    if magnitude != R::Real::zero() {
-                        if scale < magnitude {
-                            let ratio = scale.unchecked_ratio(magnitude);
-                            sum = R::Real::one()
-                                .checked_addition(
-                                    sum.multiplication(ratio)
-                                        .and_then(|v| v.multiplication(ratio))
-                                        .map_err(failure)?,
-                                )
-                                .map_err(failure)?;
-                            scale = magnitude;
-                        } else {
-                            let ratio = magnitude.unchecked_ratio(scale);
-                            sum = sum
-                                .checked_addition(ratio.multiplication(ratio).map_err(failure)?)
-                                .map_err(failure)?;
-                        }
-                    }
                 }
-                let norm = scale.multiplication(sum.sqrt()).map_err(failure)?;
+                let norm = accumulator.finish().map_err(failure)?;
                 values.push_checked(if squared {
                     norm.multiplication(norm).map_err(failure)?
                 } else {
@@ -333,14 +422,23 @@ impl Primitive for Normalization {
     }
 }
 #[cfg(feature = "tensor")]
-trait Normalizable: Metric {
+pub(super) trait Normalizable: Metric {
     fn component_scale(self) -> Self::Real;
     fn divide_real(self, scale: Self::Real) -> Result<Self>;
+    /// The full-vector normalization proves positive finite scales and bounded
+    /// components before this infallible loop; callers validate the norm once.
+    fn divide_bounded(self, scale: Self::Real) -> Self;
+    fn multiply_bounded(self, scale: Self::Real) -> Self;
+    /// A real native divisor permits the same SIMD division as pointwise real
+    /// arithmetic. Complex component division retains the portable typed loop.
+    fn native_real_divisor(_: Self::Real) -> Option<Self> {
+        None
+    }
 }
 #[cfg(feature = "tensor")]
 macro_rules! normalizable{($($r:ty),*)=>{$(
-    impl Normalizable for $r{fn component_scale(self)->$r{self.abs()}fn divide_real(self,scale:$r)->Result<Self>{crate::scalar::validated_division(self,scale)}}
-    impl Normalizable for ComplexValue<$r>{fn component_scale(self)->$r{self.re.abs().max(self.im.abs())}fn divide_real(self,scale:$r)->Result<Self>{let result=Self::new(self.re/scale,self.im/scale);result.validate()?;Ok(result)}}
+    impl Normalizable for $r{fn native_real_divisor(value:$r)->Option<Self>{Some(value)}fn component_scale(self)->$r{self.abs()}fn divide_real(self,scale:$r)->Result<Self>{crate::scalar::validated_division(self,scale)}fn divide_bounded(self,scale:$r)->Self{self/scale}fn multiply_bounded(self,scale:$r)->Self{self*scale}}
+    impl Normalizable for ComplexValue<$r>{fn component_scale(self)->$r{self.re.abs().max(self.im.abs())}fn divide_real(self,scale:$r)->Result<Self>{let result=Self::new(self.re/scale,self.im/scale);result.validate()?;Ok(result)}fn divide_bounded(self,scale:$r)->Self{Self::new(self.re/scale,self.im/scale)}fn multiply_bounded(self,scale:$r)->Self{Self::new(self.re*scale,self.im*scale)}}
 )*};}
 #[cfg(feature = "tensor")]
 normalizable!(f32, f64);
@@ -373,6 +471,165 @@ fn normalize<R: Normalizable>(
     };
     Ok(Box::new(move |context, inputs| {
         let source = inputs[0].storage.read::<R>(context)?;
+        #[cfg(feature = "cpu")]
+        if axis.is_some()
+            && stride == 1
+            && storage == crate::object::Storage::Dense
+            && let Some(source) = source.contiguous()
+        {
+            return super::dense_metric::normalize(context, &axes, source, components, vectors);
+        }
+
+        if axis.is_none() {
+            if let Some(sum) = direct_squared_norm(&source)? {
+                let norm = sum.sqrt();
+                let exact_reciprocal = norm.exact_real_reciprocal();
+                // Power-of-two reciprocal multiplication is exactly native
+                // division. Other norms retain correctly rounded division.
+                let normalize = |value: R| {
+                    if let Some(reciprocal) = exact_reciprocal {
+                        value.multiply_bounded(reciprocal)
+                    } else {
+                        value.divide_bounded(norm)
+                    }
+                };
+                if storage == crate::object::Storage::Dense
+                    && let Some(source) = source.contiguous()
+                {
+                    return super::runtime::ResidentStorage::native::<R>(
+                        context,
+                        &axes,
+                        |values| {
+                            if let Some(divisor) = R::native_real_divisor(norm) {
+                                use crate::object::BinaryArithmetic as B;
+                                let batch =
+                                    if let Some(reciprocal) = divisor.exact_real_reciprocal() {
+                                        R::real_binary_batch::<{ B::Multiplication as u8 }>(
+                                            source,
+                                            &[],
+                                            Some(reciprocal),
+                                            values,
+                                            false,
+                                        )
+                                    } else {
+                                        R::real_binary_batch::<{ B::Division as u8 }>(
+                                            source,
+                                            &[],
+                                            Some(divisor),
+                                            values,
+                                            false,
+                                        )
+                                    };
+                                if batch.is_some() {
+                                    return Ok(());
+                                }
+                            }
+                            if let Some(reciprocal) = exact_reciprocal {
+                                values.extend(
+                                    source
+                                        .iter()
+                                        .map(|value| value.multiply_bounded(reciprocal)),
+                                );
+                            } else {
+                                values
+                                    .extend(source.iter().map(|value| value.divide_bounded(norm)));
+                            }
+                            Ok(())
+                        },
+                    );
+                }
+                #[cfg(feature = "cpu")]
+                if let Some((support, entries)) = source.canonical_full()
+                    && let Some(result) = super::packed::map_canonical(
+                        context,
+                        storage,
+                        &axes,
+                        support,
+                        entries,
+                        |_, value| Ok(normalize(value)),
+                    )
+                {
+                    return result;
+                }
+                #[cfg(feature = "sparse")]
+                if storage == crate::object::Storage::Sparse
+                    && let Some(entries) = source.sparse_full()
+                {
+                    return super::sparse::produce::<R>(context, &axes, |values| {
+                        use super::output::OutputEntries as _;
+                        for (entry, value) in entries {
+                            values.resize_checked(*entry, R::storage_default())?;
+                            values.push_checked(normalize(*value))?;
+                        }
+                        values.resize_checked(length, R::storage_default())
+                    });
+                }
+                return produce_native!(R, context, storage, &axes, |values| {
+                    if let Some(source) = source.contiguous() {
+                        values.extend_checked(source.iter().copied().map(normalize))?;
+                    } else {
+                        values.extend_checked(source.iter().map(normalize))?;
+                    }
+                    Ok(())
+                });
+            }
+            let mut scale = R::Real::zero();
+            visit_metric_entries(&source, |value| {
+                let candidate = value.component_scale();
+                if candidate > scale {
+                    scale = candidate;
+                }
+                Ok(())
+            })?;
+            if scale == R::Real::zero() {
+                return Err(failure(Error::new(
+                    ErrorKind::Domain,
+                    "cannot normalize zero vector at logical vector ordinal 1",
+                )));
+            }
+            let mut accumulator = super::scaled_norm::ScaledNorm::new();
+            visit_metric_entries(&source, |value| {
+                accumulator
+                    .push(value.divide_bounded(scale).magnitude().map_err(failure)?)
+                    .map_err(failure)
+            })?;
+            let norm = accumulator.finish().map_err(failure)?;
+            let normalize = |value: R| value.divide_bounded(scale).divide_bounded(norm);
+            #[cfg(feature = "cpu")]
+            if let Some((support, entries)) = source.canonical_full()
+                && let Some(result) = super::packed::map_canonical(
+                    context,
+                    storage,
+                    &axes,
+                    support,
+                    entries,
+                    |_, value| Ok(normalize(value)),
+                )
+            {
+                return result;
+            }
+            #[cfg(feature = "sparse")]
+            if storage == crate::object::Storage::Sparse
+                && let Some(entries) = source.sparse_full()
+            {
+                return super::sparse::produce::<R>(context, &axes, |values| {
+                    use super::output::OutputEntries as _;
+                    for (entry, value) in entries {
+                        values.resize_checked(*entry, R::storage_default())?;
+                        values.push_checked(normalize(*value))?;
+                    }
+                    values.resize_checked(length, R::storage_default())
+                });
+            }
+            return produce_native!(R, context, storage, &axes, |values| {
+                if let Some(source) = source.contiguous() {
+                    values.extend_checked(source.iter().copied().map(normalize))?;
+                } else {
+                    values.extend_checked(source.iter().map(normalize))?;
+                }
+                Ok(())
+            });
+        }
         produce_native!(R, context, storage, &axes, |values| {
             values.resize_checked(length, R::parse_literal("0").map_err(failure)?)?;
             for vector in 0..vectors {
@@ -393,18 +650,16 @@ fn normalize<R: Normalizable>(
                         ),
                     )));
                 }
-                let mut sum = R::Real::zero();
+                let mut accumulator = super::scaled_norm::ScaledNorm::new();
                 for component in 0..components {
-                    let value = source
+                    let magnitude = source
                         .get(base + component * stride)
                         .divide_real(scale)
+                        .and_then(Metric::magnitude)
                         .map_err(failure)?;
-                    let magnitude = value.magnitude().map_err(failure)?;
-                    sum = sum
-                        .checked_addition(magnitude.multiplication(magnitude).map_err(failure)?)
-                        .map_err(failure)?;
+                    accumulator.push(magnitude).map_err(failure)?;
                 }
-                let norm = sum.sqrt();
+                let norm = accumulator.finish().map_err(failure)?;
                 for component in 0..components {
                     values.set_checked(
                         base + component * stride,

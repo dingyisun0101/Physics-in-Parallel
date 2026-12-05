@@ -19,7 +19,7 @@ formulations = ["structures", "staged-math/formulations"]
 transforms = ["algorithms", "staged-math/transforms"]
 random-streams = ["algorithms", "staged-math/random-streams"]
 performance = ["dep:physics_in_parallel"]
-native-crates = ["performance", "cpu", "dep:ndarray", "dep:nalgebra"]
+native-crates = ["performance", "cpu", "dep:ndarray", "dep:nalgebra", "dep:rustfft"]
 
 [dependencies]
 serde_json = { version = "=1.0.154", features = ["float_roundtrip"], optional = true }
@@ -27,6 +27,7 @@ staged-math = { path = "../../crates/staged-math" }
 physics_in_parallel = { path = "../..", optional = true }
 ndarray = { version = "=0.17.2", default-features = false, features = ["std"], optional = true }
 nalgebra = { version = "=0.35.0", default-features = false, features = ["std"], optional = true }
+rustfft = { version = "=6.4.1", optional = true }
 
 [[example]]
 name = "native_performance"
@@ -71,3 +72,19 @@ required-features = ["native-crates", "serde"]
 [[example]]
 name = "scientific_tool_performance"
 required-features = ["performance", "serde", "algorithms", "structures"]
+
+[[example]]
+name = "broad_operation_performance"
+required-features = ["native-crates", "serde", "algorithms", "sparse", "transforms"]
+
+[[example]]
+name = "native_operation_performance"
+required-features = ["native-crates", "serde"]
+
+[[example]]
+name = "tensor_layout_performance"
+required-features = ["cpu", "serde", "performance"]
+
+[[example]]
+name = "general_operation_performance"
+required-features = ["native-crates", "transforms", "structures", "sparse", "serde"]

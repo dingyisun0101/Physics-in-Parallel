@@ -33,6 +33,12 @@ fn native_summation<R: Element>(source: &ReadValues<'_, R>, zero: R) -> R {
     if let Some((_, entries)) = source.canonical_full() {
         return native_slice_summation(entries, zero);
     }
+    #[cfg(feature = "sparse")]
+    if let Some(entries) = source.sparse_full() {
+        return entries
+            .iter()
+            .fold(zero, |sum, (_, value)| sum.native_addition(*value));
+    }
     if let Some(entries) = source.contiguous() {
         native_slice_summation(entries, zero)
     } else {
@@ -64,6 +70,13 @@ fn checked_summation<R: Element>(
     if let Some((support, entries)) = source.canonical_full() {
         for (ordinal, &entry) in support.positions().zip(entries) {
             accumulate(ordinal, entry)?;
+        }
+        return Ok(sum);
+    }
+    #[cfg(feature = "sparse")]
+    if let Some(entries) = source.sparse_full() {
+        for &(ordinal, value) in entries {
+            accumulate(ordinal, value)?;
         }
         return Ok(sum);
     }

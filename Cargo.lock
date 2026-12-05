@@ -4512,6 +4512,7 @@ dependencies = [
  "nalgebra",
  "ndarray",
  "physics_in_parallel",
+ "rustfft",
  "serde_json",
  "staged-math",
 ]

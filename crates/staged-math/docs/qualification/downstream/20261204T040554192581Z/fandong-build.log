@@ -1,0 +1,8 @@
+     Locking 3 packages to latest Rust 1.97 compatible versions
+      Adding physics_in_parallel v4.2.0-alpha (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261204T040554192581Z/Physics-in-Parallel)
+      Adding staged-compute v0.1.0 (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261204T040554192581Z/Physics-in-Parallel/crates/staged-compute)
+      Adding staged-math v0.1.0 (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261204T040554192581Z/Physics-in-Parallel/crates/staged-math)
+   Compiling staged-math v0.1.0 (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261204T040554192581Z/Physics-in-Parallel/crates/staged-math)
+   Compiling physics_in_parallel v4.2.0-alpha (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261204T040554192581Z/Physics-in-Parallel)
+   Compiling fandong-core v0.1.0 (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-math-downstream/20261204T040554192581Z/fandong/core)
+    Finished `release` profile [optimized] target(s) in 40.66s

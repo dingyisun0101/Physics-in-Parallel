@@ -1,0 +1,6 @@
+{
+  "scope": "completed ELF test executables in the dedicated task debug/deps directory; sources, frozen baselines, dependency libraries and release artifacts preserved",
+  "executables": [],
+  "incremental": [],
+  "running_executables_skipped": []
+}

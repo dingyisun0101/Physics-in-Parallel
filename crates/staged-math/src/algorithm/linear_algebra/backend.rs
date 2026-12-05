@@ -1,6 +1,8 @@
 //! Optional native dense linear algebra; backend types never cross this module.
 mod snapshot;
 mod triangular;
+#[cfg(feature = "cpu")]
+mod triangular_native;
 use crate::preparation::{
     KernelElement as Element, kernel_failure as failure,
     runtime::ResidentStorage,
@@ -20,6 +22,8 @@ pub(in crate::algorithm::linear_algebra) use snapshot::{
 use staged_compute::{HostAllocation, KernelContext, Value};
 use std::sync::Arc;
 pub(super) use triangular::TriangularSolve;
+#[cfg(feature = "cpu")]
+mod matrix_profile;
 mod native;
 pub use native::FactorSummary;
 pub(crate) use native::{

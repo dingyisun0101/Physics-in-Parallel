@@ -1,10 +1,10 @@
 //! Ordered canonical-reference comparisons include complete ready mathematical calls.
+#[path = "support/context.rs"]
+mod benchmark_context;
 use physics_in_parallel::math::{Backend, Tensor as PipTensor};
 use serde_json::{Value, json};
 use staged_math::{
-    NewObject, WriteResultTo,
-    execution::ExecutionContext,
-    initialization,
+    NewObject, WriteResultTo, initialization,
     tensor::{Axis, Storage, Tensor},
 };
 use std::{hint::black_box, time::Instant};
@@ -28,7 +28,7 @@ fn measure(mut operation: impl FnMut(), target: u64, maximum: u64) -> Value {
 /// Each profile retains one concrete precision across all references and staged execution.
 macro_rules! profile {($native:ty,$entries:expr,$ledger:ident,$profiles:ident)=>{{
     let entries=$entries;
-    let context=ExecutionContext::cpu().unwrap();
+    let context=benchmark_context::benchmark_context();
     let row=Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("row")).unwrap();
     let source=Tensor::from_initializer([row.clone(),row.with_name("column").unwrap()],initialization::canonical_entries(Storage::Diagonal,initialization::constant(staged_math::real!(2)))).unwrap().with_representation::<$native>().unwrap().initialize(&context).unwrap();
     let coefficients=vec![2 as $native;entries];

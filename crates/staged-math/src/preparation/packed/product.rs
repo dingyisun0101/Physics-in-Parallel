@@ -60,6 +60,12 @@ fn append_single_products<R: Element>(
             "canonical product input cardinalities differ",
         )));
     }
+    if let Some(valid) = R::real_product_batch(left, right, None, values) {
+        if !valid {
+            validate_single_products(values, axes, position)?;
+        }
+        return Ok(());
+    }
     if R::SINGLE_PRODUCT_CHECK_AT_END {
         let mut finite = true;
         values.extend(

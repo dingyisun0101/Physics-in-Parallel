@@ -1,0 +1,2 @@
+# Raw subprocess output is archival evidence; retain its exact whitespace.
+*.log -whitespace

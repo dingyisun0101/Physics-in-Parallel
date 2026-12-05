@@ -1,0 +1,4 @@
+{
+  "cause": "cargo fmt --all also checked local path dependencies. A newly added, unformatted parent benchmark example caused the fandong format step to fail after OmniFluid and DSES suites had passed. No application or numerical test failed.",
+  "correction": "Format the parent benchmark and restrict the downstream formatting check to the current workspace by omitting --all; continue with fandong and join the unchanged passing application source hashes."
+}

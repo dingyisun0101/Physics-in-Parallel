@@ -1,0 +1,62 @@
+[2026-12-04 00:03:53.087 Other 2235874] Startup
+[2026-12-04 00:03:53.087 Other 2235874] Connecting to control daemon on socket: /tmp/staged-gpu-mps-i5qo1tha/pipes/control
+[2026-12-04 00:03:53.087 Other 2235874] Initializing server process
+[2026-12-04 00:03:53.129 Server 2235874] Creating server context on device 0 (NVIDIA GeForce RTX 4090)
+[2026-12-04 00:03:53.161 Server 2235874] Created anonymous shared memory region mps.shm.1000.2235874
+[2026-12-04 00:03:53.161 Server 2235874] CUDA MPS Server for Linux/Unix. Binary version: 13000
+[2026-12-04 00:03:53.161 Server 2235874] Display Driver version: 580
+[2026-12-04 00:03:53.161 Server 2235874] Active Threads Percentage set to 30.0
+[2026-12-04 00:03:53.161 Server 2235874] Device pinned memory limit for device 0 set to 0x180000000 bytes
+[2026-12-04 00:03:53.161 Server 2235874] Server Priority set to 0
+[2026-12-04 00:03:53.161 Server 2235874] Server has started
+[2026-12-04 00:03:53.161 Server 2235874] Received new client request for {PID: -2147483648, Context ID: 1}
+[2026-12-04 00:03:53.161 Server 2235874] Client {PID: 2235872, Context ID: 0} connected
+[2026-12-04 00:03:53.161 Server 2235874] Creating worker thread for client {PID: 2235872, Context ID: 0}
+[2026-12-04 00:03:53.168 Server 2235874] Received new client request for {PID: 2235872, Context ID: 0}
+[2026-12-04 00:03:53.168 Server 2235874] Client {PID: 2235872, Context ID: 1} connected
+[2026-12-04 00:03:53.168 Server 2235874] Creating worker thread for client {PID: 2235872, Context ID: 1}
+[2026-12-04 00:03:53.168 Server 2235874] Device NVIDIA GeForce RTX 4090 (uuid GPU-6553936f-ee05-c6af-4b7e-90d0698f2a27) is associated
+[2026-12-04 00:03:53.168 Server 2235874] Status of client {PID: 2235872, Context ID: 1} is ACTIVE
+[2026-12-04 00:03:53.234 Server 2235874] Server failed to recevie command with status 806, assuming client {PID: 2235872, Context ID: 1} exit
+[2026-12-04 00:03:53.234 Server 2235874] Client {PID: 2235872, Context ID: 1} exiting. Number of active client contexts is 0.
+[2026-12-04 00:03:53.239 Server 2235874] Server failed to recevie command with status 806, assuming client {PID: 2235872, Context ID: 0} exit
+[2026-12-04 00:03:53.239 Server 2235874] Client process 2235872 disconnected
+[2026-12-04 00:03:53.922 Server 2235874] Received new client request for {PID: 0, Context ID: 1}
+[2026-12-04 00:03:53.922 Server 2235874] Creating worker thread for client {PID: 2235915, Context ID: 0}
+[2026-12-04 00:03:53.922 Server 2235874] Client {PID: 2235915, Context ID: 0} connected
+[2026-12-04 00:03:53.930 Server 2235874] Received new client request for {PID: 2235915, Context ID: 0}
+[2026-12-04 00:03:53.930 Server 2235874] Client {PID: 2235915, Context ID: 1} connected
+[2026-12-04 00:03:53.930 Server 2235874] Creating worker thread for client {PID: 2235915, Context ID: 1}
+[2026-12-04 00:03:53.930 Server 2235874] Device NVIDIA GeForce RTX 4090 (uuid GPU-6553936f-ee05-c6af-4b7e-90d0698f2a27) is associated
+[2026-12-04 00:03:53.930 Server 2235874] Status of client {PID: 2235915, Context ID: 1} is ACTIVE
+[2026-12-04 00:05:08.837 Server 2235874] Server failed to recevie command with status 806, assuming client {PID: 2235915, Context ID: 1} exit
+[2026-12-04 00:05:08.837 Server 2235874] Client {PID: 2235915, Context ID: 1} exiting. Number of active client contexts is 0.
+[2026-12-04 00:05:08.855 Server 2235874] Server failed to recevie command with status 806, assuming client {PID: 2235915, Context ID: 0} exit
+[2026-12-04 00:05:08.855 Server 2235874] Client process 2235915 disconnected
+[2026-12-04 00:05:08.908 Server 2235874] Received new client request for {PID: 2235915, Context ID: 1}
+[2026-12-04 00:05:08.908 Server 2235874] Creating worker thread for client {PID: 2236179, Context ID: 0}
+[2026-12-04 00:05:08.908 Server 2235874] Client {PID: 2236179, Context ID: 0} connected
+[2026-12-04 00:05:08.936 Server 2235874] Received new client request for {PID: 2236179, Context ID: 0}
+[2026-12-04 00:05:08.936 Server 2235874] Creating worker thread for client {PID: 2236179, Context ID: 1}
+[2026-12-04 00:05:08.936 Server 2235874] Client {PID: 2236179, Context ID: 1} connected
+[2026-12-04 00:05:08.936 Server 2235874] Device NVIDIA GeForce RTX 4090 (uuid GPU-6553936f-ee05-c6af-4b7e-90d0698f2a27) is associated
+[2026-12-04 00:05:08.936 Server 2235874] Status of client {PID: 2236179, Context ID: 1} is ACTIVE
+[2026-12-04 00:05:34.392 Server 2235874] Server failed to recevie command with status 806, assuming client {PID: 2236179, Context ID: 1} exit
+[2026-12-04 00:05:34.392 Server 2235874] Client {PID: 2236179, Context ID: 1} exiting. Number of active client contexts is 0.
+[2026-12-04 00:05:34.412 Server 2235874] Server failed to recevie command with status 806, assuming client {PID: 2236179, Context ID: 0} exit
+[2026-12-04 00:05:34.412 Server 2235874] Client process 2236179 disconnected
+[2026-12-04 00:05:34.459 Server 2235874] Received new client request for {PID: 2236179, Context ID: 1}
+[2026-12-04 00:05:34.459 Server 2235874] Creating worker thread for client {PID: 2236273, Context ID: 0}
+[2026-12-04 00:05:34.459 Server 2235874] Client {PID: 2236273, Context ID: 0} connected
+[2026-12-04 00:05:34.486 Server 2235874] Received new client request for {PID: 2236273, Context ID: 0}
+[2026-12-04 00:05:34.486 Server 2235874] Client {PID: 2236273, Context ID: 1} connected
+[2026-12-04 00:05:34.486 Server 2235874] Creating worker thread for client {PID: 2236273, Context ID: 1}
+[2026-12-04 00:05:34.486 Server 2235874] Device NVIDIA GeForce RTX 4090 (uuid GPU-6553936f-ee05-c6af-4b7e-90d0698f2a27) is associated
+[2026-12-04 00:05:34.486 Server 2235874] Status of client {PID: 2236273, Context ID: 1} is ACTIVE
+[2026-12-04 00:05:43.203 Server 2235874] Server failed to recevie command with status 806, assuming client {PID: 2236273, Context ID: 1} exit
+[2026-12-04 00:05:43.203 Server 2235874] Client {PID: 2236273, Context ID: 1} exiting. Number of active client contexts is 0.
+[2026-12-04 00:05:43.214 Server 2235874] Server failed to recevie command with status 806, assuming client {PID: 2236273, Context ID: 0} exit
+[2026-12-04 00:05:43.214 Server 2235874] Client process 2236273 disconnected
+[2026-12-04 00:05:43.263 Server 2235874] Server has been notified to shutdown
+[2026-12-04 00:05:43.263 Server 2235874] Waiting for current clients to finish
+[2026-12-04 00:05:43.263 Server 2235874] Exiting

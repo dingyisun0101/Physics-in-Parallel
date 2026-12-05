@@ -1,0 +1,5 @@
+{
+  "cause": "The qualifier placed --config before the external clippy subcommand. Clippy did not receive the authorized current-source override and selected registry PiP, yielding missing test-branch APIs.",
+  "correction": "Pass --config after each Cargo subcommand. Restore only the qualifier-generated OmniFluid lock mutation from the exact passing round-2 archive; preserve the failed generated lock here.",
+  "restored_lock_sha256": "dfa9d9aab1c162376e202ecc7967031715702424b025e55b9d129761ff21b452"
+}

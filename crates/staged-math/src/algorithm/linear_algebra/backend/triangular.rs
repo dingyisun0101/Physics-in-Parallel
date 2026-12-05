@@ -58,6 +58,12 @@ impl Primitive for TriangularSolve {
 fn lower<R: Field>(output: &ObjectMetadata, upper: bool) -> Result<PreparedPrimitive> {
     let output = output.clone();
     Ok(Box::new(move |context, inputs| {
+        #[cfg(feature = "cpu")]
+        if let Some(result) =
+            super::triangular_native::try_solve::<R>(context, inputs, &output, upper)
+        {
+            return result;
+        }
         if inputs
             .iter()
             .any(|input| input.metadata.storage != crate::object::Storage::Dense)

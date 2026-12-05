@@ -4,6 +4,8 @@ mod output;
 pub(super) use data::PackedData;
 pub(super) use output::produce;
 #[cfg(feature = "cpu")]
+pub(super) use output::produce_zeroed;
+#[cfg(feature = "cpu")]
 pub(super) use output::{check_background, reflection_failure};
 #[cfg(feature = "cpu")]
 pub(super) use output::{map_canonical, map_structural_zeros};

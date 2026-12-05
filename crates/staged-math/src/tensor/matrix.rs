@@ -40,27 +40,69 @@ container_axis!(column_axis, 1, "Borrows the matrix's declared column indices.";
 impl crate::ResultWriter<&Matrix, crate::NewObject> {
     /// Swaps row and column arguments into an independent numerical result.
     pub fn transpose(self) -> Result<Matrix> {
-        use crate::WriteResultTo;
-        let transposed = (&self.source.tensor)
-            .write_result_to(crate::NewObject)
-            .axis_permutation([2_usize, 1_usize])?;
-        Ok(Matrix { tensor: transposed })
+        #[cfg(feature = "algorithms")]
+        {
+            Ok(Matrix {
+                tensor: super::Tensor::from_definition(
+                    crate::object::InferredDefinition::primitive(
+                        vec![
+                            self.source.column_axis().clone(),
+                            self.source.row_axis().clone(),
+                        ]
+                        .into(),
+                        vec![crate::preparation::CapturedObject::new(
+                            self.source.tensor.definition.clone(),
+                        )],
+                        super::native_transpose::Transpose { conjugate: false },
+                    )?,
+                ),
+            })
+        }
+        #[cfg(not(feature = "algorithms"))]
+        {
+            use crate::WriteResultTo;
+            let transposed = (&self.source.tensor)
+                .write_result_to(crate::NewObject)
+                .axis_permutation([2_usize, 1_usize])?;
+            Ok(Matrix { tensor: transposed })
+        }
     }
 }
 impl crate::ResultWriter<&Matrix, crate::NewObject> {
     /// Conjugates while swapping row and column arguments.
     pub fn hermitian_transpose(self) -> Result<Matrix> {
-        use crate::WriteResultTo;
-        let transposed = crate::ResultWriter {
-            source: self.source,
-            destination: crate::NewObject,
+        #[cfg(feature = "algorithms")]
+        {
+            Ok(Matrix {
+                tensor: super::Tensor::from_definition(
+                    crate::object::InferredDefinition::primitive(
+                        vec![
+                            self.source.column_axis().clone(),
+                            self.source.row_axis().clone(),
+                        ]
+                        .into(),
+                        vec![crate::preparation::CapturedObject::new(
+                            self.source.tensor.definition.clone(),
+                        )],
+                        super::native_transpose::Transpose { conjugate: true },
+                    )?,
+                ),
+            })
         }
-        .transpose()?;
-        Ok(Matrix {
-            tensor: (&transposed.tensor)
-                .write_result_to(crate::NewObject)
-                .conjugation()?,
-        })
+        #[cfg(not(feature = "algorithms"))]
+        {
+            use crate::WriteResultTo;
+            let transposed = crate::ResultWriter {
+                source: self.source,
+                destination: crate::NewObject,
+            }
+            .transpose()?;
+            Ok(Matrix {
+                tensor: (&transposed.tensor)
+                    .write_result_to(crate::NewObject)
+                    .conjugation()?,
+            })
+        }
     }
     /// Contracts the left column indices with the right row indices in logical order.
     pub fn matrix_multiplication(self, right: &Matrix) -> Result<Matrix> {
@@ -84,6 +126,8 @@ impl crate::ResultWriter<&Matrix, crate::NewObject> {
         })
     }
     /// Applies a matrix to a vector with the same column/component index set.
+    /// Dense fields use the qualified native CPU product algorithm when enabled;
+    /// its reduction order can differ from the general logical tensor fold.
     pub fn matrix_vector_multiplication(self, right: &super::Vector) -> Result<super::Vector> {
         use crate::WriteResultTo;
         super::Vector::from_tensor(

@@ -1,9 +1,11 @@
 //! Full prepared initialization versus equivalent allocating PiP tensor work.
+#[path = "support/context.rs"]
+mod benchmark_context;
 use physics_in_parallel::math::{Backend, Tensor as PipTensor, scalar::Scalar as PipScalar};
 use staged_math::{
     NewObject, WriteResultTo,
     domain::NumericDomain,
-    execution::{CpuResources, ExecutionContext},
+    execution::CpuResources,
     input,
     scalar::{ComplexValue, Representation, ScalarArithmetic},
     tensor::{Axis, Tensor},
@@ -53,14 +55,11 @@ where
     R::Domain: NumericDomain,
 {
     let source: Vec<_> = (0..length).map(R::sample).collect();
-    let context = ExecutionContext::builder()
-        .cpu_resources(
-            CpuResources::process()
-                .unwrap()
-                .with_memory_limit(3 * length * std::mem::size_of::<R>()),
-        )
-        .build()
-        .unwrap();
+    let context = benchmark_context::with_resources(
+        CpuResources::process()
+            .unwrap()
+            .with_memory_limit(3 * length * std::mem::size_of::<R>()),
+    );
     let construction = Instant::now();
     let initial = Tensor::from_initializer(
         [Axis::with_length(length)

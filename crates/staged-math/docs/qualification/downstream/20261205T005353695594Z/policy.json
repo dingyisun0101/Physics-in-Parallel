@@ -1,0 +1,15 @@
+{
+  "correctness": "exact frozen IEEE/categorical trajectories, replay and large final state",
+  "timing": "same frozen cases and three complete controller trials; historical ratios are diagnostic because host load and resource caps differ",
+  "performance_gate": "roughly comparable representative workload cost; report every material regression for review",
+  "workers": [
+    1,
+    4
+  ],
+  "precisions": [
+    "f32",
+    "f64"
+  ],
+  "old_source_built": false,
+  "baseline_manifest_sha256": "b213aba570586bf50e3c7f7c05beb68aa67fcf062bbac33993f4af22c3fc5dc3"
+}

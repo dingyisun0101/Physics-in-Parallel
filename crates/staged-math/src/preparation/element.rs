@@ -25,6 +25,12 @@ pub(crate) trait Element:
     }
     /// Range facts valid only for this initialization's immutable values.
     type Bounds: Copy + Send + Sync + 'static;
+    /// Initialization-local range facts may seed the owner's guarded norm path.
+    #[cfg(all(feature = "tensor", feature = "cpu"))]
+    fn normal_square_facts(_: Self::Bounds) -> bool {
+        false
+    }
+
     /// Parses directly into the selected representation without an f64 hub.
     fn parse_literal(token: &str) -> Result<Self>;
     /// Range of a known finite value.
@@ -104,6 +110,9 @@ macro_rules! ordered {
             const SINGLE_PRODUCT_CHECK_AT_END:bool=$defer_sum_check;
             type Bounds = Interval<Self>;
             #[cfg(all(feature="tensor",feature="cpu"))]
+            fn normal_square_facts(bounds:Self::Bounds)->bool{let(min,max)=bounds.endpoints();<Self as super::arithmetic::Arithmetic>::normal_square_bounds(min,max)}
+
+            #[cfg(all(feature="tensor",feature="cpu"))]
             #[inline]
             fn product_for_final_validation(self,right:Self)->Result<Self> {
                 if $defer_sum_check {Ok(self*right)} else {super::arithmetic::Arithmetic::multiplication(self,right)}
@@ -141,6 +150,9 @@ macro_rules! complex {
             #[inline]
             fn product_for_final_validation(self,right:Self)->Result<Self> { Ok(self*right) }
             type Bounds = (Interval<$component>, Interval<$component>);
+            #[cfg(all(feature="tensor",feature="cpu"))]
+            fn normal_square_facts(bounds:Self::Bounds)->bool{let(re_min,re_max)=bounds.0.endpoints();let(im_min,im_max)=bounds.1.endpoints();<Self as super::arithmetic::Arithmetic>::normal_square_bounds(Self::new(re_min,im_min),Self::new(re_max,im_max))}
+
             fn parse_literal(token: &str) -> Result<Self> { parse::<$component>(token).map(|real| Self::new(real, 0.0)) }
             fn singleton(value: Self) -> Self::Bounds { (Interval::singleton(value.re), Interval::singleton(value.im)) }
             fn include(bounds: &mut Self::Bounds, value: Self) { bounds.0.include(value.re); bounds.1.include(value.im); }

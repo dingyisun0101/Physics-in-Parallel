@@ -26,6 +26,81 @@ pub(super) struct Layout {
 }
 
 impl Layout {
+    /// Copies exact native values in maximal forward-contiguous trailing blocks.
+    /// Common short blocks and up to two forward outer arguments use constant
+    /// slice lengths and direct nested loops; other regular layouts retain carry
+    /// addressing. The source is the complete prevalidated owning allocation.
+    #[cfg(feature = "cpu")]
+    pub(super) fn append_blocks<R: Copy>(&self, source: &[R], output: &mut Vec<R>) {
+        if self.length == 0 {
+            return;
+        }
+        let mut length = 1;
+        let mut outer = self.lengths.len();
+        for axis in (0..self.lengths.len()).rev() {
+            if self.lengths[axis] > 1 && (self.reversed[axis] || self.strides[axis] != length) {
+                break;
+            }
+            length *= self.lengths[axis];
+            outer = axis;
+        }
+        if outer == 0 {
+            output.extend_from_slice(&source[self.base..self.base + length]);
+            return;
+        }
+        macro_rules! run {
+            ($count:expr) => {
+                self.append_fixed_blocks::<R, $count>(source, output, length, outer)
+            };
+        }
+        match length {
+            1 => run!(1),
+            2 => run!(2),
+            3 => run!(3),
+            4 => run!(4),
+            8 => run!(8),
+            16 => run!(16),
+            32 => run!(32),
+            _ => run!(0),
+        }
+    }
+    /// Constant short block lengths make ordinary copies inlineable; arbitrary
+    /// lengths retain the same exact slice-copy behavior and admission proof.
+    #[cfg(feature = "cpu")]
+    fn append_fixed_blocks<R: Copy, const LENGTH: usize>(
+        &self,
+        source: &[R],
+        output: &mut Vec<R>,
+        length: usize,
+        outer: usize,
+    ) {
+        let length = if LENGTH == 0 { length } else { LENGTH };
+        if outer <= 2 && !self.reversed[..outer].iter().any(|reversed| *reversed) {
+            if outer == 1 {
+                for first in 0..self.lengths[0] {
+                    let start = self.base + first * self.strides[0];
+                    output.extend_from_slice(&source[start..start + length]);
+                }
+            } else {
+                for first in 0..self.lengths[0] {
+                    for second in 0..self.lengths[1] {
+                        let start = self.base + first * self.strides[0] + second * self.strides[1];
+                        output.extend_from_slice(&source[start..start + length]);
+                    }
+                }
+            }
+        } else {
+            let positions = PositionIterator {
+                layout: Some(self),
+                coordinates: vec![0; outer],
+                current: self.base,
+                remaining: self.length / length,
+            };
+            for start in positions {
+                output.extend_from_slice(&source[start..start + length]);
+            }
+        }
+    }
     /// Iterates logical addresses with carry arithmetic rather than per-entry
     /// division. Contiguous layouts use a plain range and allocate no coordinates.
     pub(super) fn positions(&self) -> PositionIterator<'_> {
@@ -95,9 +170,14 @@ impl Layout {
         }
     }
     /// Proves a complete owner borrow, excluding contiguous prefixes and selected aliases.
-    #[cfg(all(feature = "sparse", feature = "algorithms"))]
+    #[cfg(feature = "sparse")]
     pub(super) fn is_complete_owner(&self) -> bool {
-        self.contiguous_range() == Some(0..self.owner_lengths.iter().product())
+        let length = if self.owner_lengths.contains(&0) {
+            0
+        } else {
+            self.owner_lengths.iter().product()
+        };
+        self.contiguous_range() == Some(0..length)
     }
     /// Returns element cardinality; an order-zero scalar has one value.
     pub(super) fn len(&self) -> usize {

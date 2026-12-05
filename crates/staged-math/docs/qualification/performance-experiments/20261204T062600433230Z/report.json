@@ -1,0 +1,29 @@
+{
+  "scope": "Paired native successful finite validation algorithm experiment; f32/f64, 65536 entries, identical precision/allocation/drop and rotated variants. No library source or baseline change.",
+  "commands": [
+    {
+      "command": [
+        "rustc",
+        "+1.97.0",
+        "-O",
+        "-Clto=fat",
+        "-Ccodegen-units=1",
+        "/tmp/staged_finite_experiment.rs",
+        "-o",
+        "/tmp/staged_finite_experiment"
+      ],
+      "exit_code": 0,
+      "seconds": 1.9739849579927977
+    },
+    {
+      "command": [
+        "taskset",
+        "-c",
+        "0",
+        "/tmp/staged_finite_experiment"
+      ],
+      "exit_code": 0,
+      "seconds": 1.8426199409877881
+    }
+  ]
+}

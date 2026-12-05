@@ -77,6 +77,71 @@ fn product<R: Element>(
         let a = inputs[0].storage.read::<R>(context)?;
         let b = inputs[1].storage.read::<R>(context)?;
         produce_native!(R, context, storage, &axes, |values| {
+            if let (Some(a), Some(b)) = (a.contiguous(), b.contiguous()) {
+                match operation {
+                    VectorProduct::Cross => {
+                        for (j, k) in [(1, 2), (2, 0), (0, 1)] {
+                            values.push_checked(
+                                a[j].multiplication(b[k])
+                                    .and_then(|first| {
+                                        a[k].multiplication(b[j])
+                                            .and_then(|second| first.subtraction(second))
+                                    })
+                                    .map_err(failure)?,
+                            )?;
+                        }
+                    }
+                    VectorProduct::Exterior => {
+                        if R::VALIDATE_REAL_BATCH {
+                            let mut valid = true;
+                            for (&ar, &br) in a.iter().zip(b) {
+                                values.extend_checked(a.iter().zip(b).map(|(&ac, &bc)| {
+                                    let first = ar.real_binary_candidate::<{
+                                        crate::object::BinaryArithmetic::Multiplication as u8
+                                    }>(bc);
+                                    let second = ac.real_binary_candidate::<{
+                                        crate::object::BinaryArithmetic::Multiplication as u8
+                                    }>(br);
+                                    let value = first.real_binary_candidate::<{
+                                        crate::object::BinaryArithmetic::Subtraction as u8
+                                    }>(second);
+                                    valid &= value.storage_is_finite();
+                                    value
+                                }))?;
+                            }
+                            if valid {
+                                return Ok(());
+                            }
+                            // Replay in original row/column order for checked
+                            // overflow or domain diagnostics before publication.
+                            for (&ar, &br) in a.iter().zip(b) {
+                                for (&ac, &bc) in a.iter().zip(b) {
+                                    ar.multiplication(bc)
+                                        .and_then(|first| {
+                                            ac.multiplication(br)
+                                                .and_then(|second| first.subtraction(second))
+                                        })
+                                        .map_err(failure)?;
+                                }
+                            }
+                            unreachable!("invalid exterior candidate requires a checked failure");
+                        }
+                        for (&ar, &br) in a.iter().zip(b) {
+                            for (&ac, &bc) in a.iter().zip(b) {
+                                values.push_checked(
+                                    ar.multiplication(bc)
+                                        .and_then(|first| {
+                                            ac.multiplication(br)
+                                                .and_then(|second| first.subtraction(second))
+                                        })
+                                        .map_err(failure)?,
+                                )?;
+                            }
+                        }
+                    }
+                }
+                return Ok(());
+            }
             match operation {
                 VectorProduct::Cross => {
                     for (j, k) in [(1, 2), (2, 0), (0, 1)] {

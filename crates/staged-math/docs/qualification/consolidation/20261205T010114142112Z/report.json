@@ -1,0 +1,847 @@
+{
+  "scope": "Final documentation and evidence-tool consolidation; qualified numerical runtime unchanged; no measurement reruns",
+  "all_passed": true,
+  "commands": [
+    {
+      "name": "python-syntax",
+      "command": [
+        "python3",
+        "-m",
+        "py_compile",
+        "tests/staged-math-consumer/readiness_report.py",
+        "tests/staged-math-consumer/verify_evidence.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.020412843994563445
+    },
+    {
+      "name": "retained-evidence",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/verify_evidence.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3399371169944061
+    },
+    {
+      "name": "boundaries",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/check_boundaries.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.743596667998645
+    },
+    {
+      "name": "public-api",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_public_api.py"
+      ],
+      "exit_code": 0,
+      "seconds": 1.0161577370017767
+    },
+    {
+      "name": "format",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7606909359965357
+    },
+    {
+      "name": "whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.009835308002948295
+    }
+  ],
+  "local_links_checked": [
+    {
+      "document": "READINESS.md",
+      "target": "qualification/readiness/20261205T010053073326Z/report.json"
+    },
+    {
+      "document": "READINESS.md",
+      "target": "qualification/refactor-foundation/20261204T130619209165Z/report.json"
+    },
+    {
+      "document": "READINESS.md",
+      "target": "qualification/refactor-final/20261205T010020723713Z/report.json"
+    },
+    {
+      "document": "READINESS.md",
+      "target": "qualification/gpu-foundation/20261205T004841899014Z/report.json"
+    },
+    {
+      "document": "READINESS.md",
+      "target": "qualification/performance-rounds/cpu/round-3/20261204T123607968636Z/report.json"
+    },
+    {
+      "document": "READINESS.md",
+      "target": "qualification/performance-rounds/mixed/round-3/20261204T130033902715Z/report.json"
+    },
+    {
+      "document": "READINESS.md",
+      "target": "qualification/downstream/20261205T005353695594Z/report.json"
+    },
+    {
+      "document": "READINESS.md",
+      "target": "qualification/workflow-final/20261205T005740857376Z/report.json"
+    },
+    {
+      "document": "READINESS.md",
+      "target": "REFACTOR-EXECUTION.md"
+    },
+    {
+      "document": "READINESS.md",
+      "target": "TUTORIAL.md"
+    },
+    {
+      "document": "READINESS.md",
+      "target": "PUBLIC-API.md"
+    },
+    {
+      "document": "READINESS.md",
+      "target": "PERFORMANCE.md"
+    },
+    {
+      "document": "READINESS.md",
+      "target": "DOWNSTREAM-CHANGES.md"
+    },
+    {
+      "document": "REFACTOR-EXECUTION.md",
+      "target": "qualification/readiness/20261205T010053073326Z/report.json"
+    },
+    {
+      "document": "REFACTOR-EXECUTION.md",
+      "target": "READINESS.md"
+    },
+    {
+      "document": "REFACTOR-EXECUTION.md",
+      "target": "REFACTOR-HISTORY.md"
+    },
+    {
+      "document": "REFACTOR-EXECUTION.md",
+      "target": "TUTORIAL.md"
+    },
+    {
+      "document": "REFACTOR-EXECUTION.md",
+      "target": "qualification/refactor-foundation/20261204T130619209165Z/report.json"
+    },
+    {
+      "document": "REFACTOR-EXECUTION.md",
+      "target": "qualification/refactor-final/20261205T010020723713Z/report.json"
+    },
+    {
+      "document": "REFACTOR-EXECUTION.md",
+      "target": "qualification/gpu-foundation/20261205T004841899014Z/report.json"
+    },
+    {
+      "document": "REFACTOR-EXECUTION.md",
+      "target": "qualification/workflow-final/20261205T005740857376Z/report.json"
+    },
+    {
+      "document": "REFACTOR-EXECUTION.md",
+      "target": "qualification/ergonomics/round-1/20261204T034906848125Z/report.json"
+    },
+    {
+      "document": "REFACTOR-EXECUTION.md",
+      "target": "qualification/ergonomics/round-2/20261204T035258096601Z/report.json"
+    },
+    {
+      "document": "REFACTOR-EXECUTION.md",
+      "target": "qualification/ergonomics/round-3/20261204T040204874297Z/combined-report.json"
+    },
+    {
+      "document": "REFACTOR-EXECUTION.md",
+      "target": "DOWNSTREAM-CHANGES.md"
+    },
+    {
+      "document": "REFACTOR-EXECUTION.md",
+      "target": "qualification/ergonomics/verified-commits.json"
+    },
+    {
+      "document": "REFACTOR-EXECUTION.md",
+      "target": "qualification/downstream/20261205T005353695594Z/report.json"
+    },
+    {
+      "document": "REFACTOR-EXECUTION.md",
+      "target": "PERFORMANCE.md"
+    },
+    {
+      "document": "PERFORMANCE.md",
+      "target": "READINESS.md"
+    },
+    {
+      "document": "PERFORMANCE.md",
+      "target": "qualification/performance-rounds/cpu/round-1/20261204T045808804974Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE.md",
+      "target": "qualification/performance-rounds/cpu/round-2/20261204T060122217208Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE.md",
+      "target": "qualification/performance-rounds/cpu/round-3/20261204T123607968636Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE.md",
+      "target": "qualification/performance-rounds/mixed/round-1/20261204T052927309780Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE.md",
+      "target": "qualification/performance-rounds/mixed/round-2/20261204T064038499781Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE.md",
+      "target": "qualification/performance-rounds/mixed/round-3/20261204T130033902715Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE.md",
+      "target": "PERFORMANCE-HISTORY.md"
+    },
+    {
+      "document": "PERFORMANCE.md",
+      "target": "qualification/downstream/20261205T005353695594Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "READINESS.md"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "PERFORMANCE.md"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/scientific-tools/20261202T085731270358Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "../../../tests/staged-math-consumer/scientific_tool_ledger.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "READINESS.md"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/downstream/20261202T092237193409Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "../../../tests/staged-math-consumer/packed_ledger.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/packed/20261201T221509141545Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/packed/20261201T215811229899Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/packed/20261201T220402000766Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "../../../tests/staged-math-consumer/inner_product_ledger.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/inner-products/20261201T221719695039Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/inner-products/20261201T204554037584Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/inner-products/20261201T220055524956Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/inner-products/20261201T200203773678Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/inner-products/20261201T195335439413Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "../../../docs/STAGED-MATH-RESOURCE-BUDGET.md"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/native-crates/latest.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/native-scalar/latest.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/dense-cpu/latest.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/container-cpu/latest.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/objects-cpu/latest.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/mixed/latest.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "GPU.md"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/structured/20261201T233913723764Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/structured/20261201T232727983096Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/structured/20261201T233149453236Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "../../../tests/staged-math-consumer/compact_reduction_ledger.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/compact-reductions/20261202T041920620557Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/structured/20261202T040300001118Z/report.json"
+    },
+    {
+      "document": "PERFORMANCE-HISTORY.md",
+      "target": "qualification/readiness-development/compact-sum-codegen/after.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "READINESS.md"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "PERFORMANCE.md"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "API-REVIEW.md"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261204T020926355461Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261204T015517817096Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/handle-follow-up/20261204T015838568200Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/weighted-distribution/20261204T021245254614Z/combined-report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "../../../docs/STAGED-MATH-SPARSE-BACKEND.md"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "EXACT-SAMPLING.md"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261203T202454860789Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/handle-follow-up/20261203T202709712584Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/exact-sampling/20261203T203025283262Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261203T165930082331Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261203T165730732245Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261203T164536338259Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261203T165327818924Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/structure-io/20261203T170240070312Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/handle-follow-up/20261203T164702483451Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261203T115835131879Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261203T122211174621Z/combined-report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261203T121505284263Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/handle-follow-up/20261203T122630745013Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261203T113816405944Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/handle-follow-up/20261203T114228407094Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261203T111423933491Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/handle-follow-up/20261203T111845754057Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261203T103652745994Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261203T102357960606Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/handle-follow-up/20261203T104506041893Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261203T090957237795Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/handle-follow-up/20261203T091515946933Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "CANONICAL-ENCODING.md"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261203T084732881010Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/handle-follow-up/20261203T085300379041Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/full-fourier/20261203T085705083406Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261203T073840131947Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/handle-follow-up/20261203T074448130511Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/handle-follow-up/20261203T072049936047Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261203T071505642794Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261203T053317145397Z/report.json"
+    },
+    {
+      "document": "REFACTOR-HISTORY.md",
+      "target": "qualification/refactor-foundation/20261203T062552149953Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "READINESS.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "READINESS.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "REFACTOR-EXECUTION.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "PERFORMANCE.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "DOWNSTREAM-CHANGES.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/readiness/20261202T092949442454Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261202T084624020724Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/scientific-tools/20261202T085731270358Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/downstream-suites/20261202T090758454853Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/downstream/20261202T092237193409Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "READINESS.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "DOWNSTREAM-CHANGES.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261202T041213399872Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/compact-reductions/20261202T041920620557Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/structured/20261202T040300001118Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261202T020417222617Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/structured/20261201T233913723764Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261202T014459572040Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261201T230815658086Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261201T221231182049Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261201T221231182049Z/supplementary-packed-cuda-cpu.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261201T221231182049Z/scalar-cuda-independent.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/packed/20261201T221509141545Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/inner-products/20261201T221719695039Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261201T204339083618Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/inner-products/20261201T204554037584Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261201T203356811314Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261201T200645534175Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "PERFORMANCE-HISTORY.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "PACKED-STORAGE.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "TUTORIAL.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "PUBLIC-API.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "INNER-PRODUCTS.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "INITIALIZATION.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "FILLING-AND-METRICS.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "SPARSE-STORAGE.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "INDEXING.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "DOMAIN-EMBEDDINGS.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261201T084357159474Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/latest.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra-gpu/20261201T080303121376Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261201T115034889058Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra-gpu/20261201T115219773910Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261201T120310595487Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra-gpu/20261201T120455198783Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261201T121442503149Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra-gpu/20261201T121636397583Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261201T123015699279Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261201T124647041306Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra-gpu/20261201T130055836380Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261201T135432178317Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra-gpu/20261201T140103191782Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261201T191512394881Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra-gpu/20261201T192017217694Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra/20261201T193232125259Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/algebra-gpu/20261201T193512246814Z/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "NUMERICAL-CONTRACT.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "COVERAGE.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "qualification/foundation/report.json"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "../../../docs/STAGED-MATH-RESOURCE-BUDGET.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "../../../docs/STAGED-MATH-PIP-API-MAP.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "PERFORMANCE-HISTORY.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "PERFORMANCE.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "PERFORMANCE-HISTORY.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "PERFORMANCE-HISTORY.md"
+    },
+    {
+      "document": "PROGRESS.md",
+      "target": "GPU.md"
+    },
+    {
+      "document": "COVERAGE.md",
+      "target": "NUMERICAL-CONTRACT.md"
+    },
+    {
+      "document": "COVERAGE.md",
+      "target": "qualification/gpu-foundation/latest.json"
+    },
+    {
+      "document": "COVERAGE.md",
+      "target": "READINESS.md"
+    },
+    {
+      "document": "COVERAGE.md",
+      "target": "PACKED-STORAGE.md"
+    },
+    {
+      "document": "COVERAGE.md",
+      "target": "PERFORMANCE.md"
+    },
+    {
+      "document": "COVERAGE.md",
+      "target": "../../../docs/STAGED-MATH-PIP-API-MAP.md"
+    },
+    {
+      "document": "COVERAGE.md",
+      "target": "PERFORMANCE.md"
+    },
+    {
+      "document": "COVERAGE.md",
+      "target": "READINESS.md"
+    },
+    {
+      "document": "DOWNSTREAM-CHANGES.md",
+      "target": "READINESS.md"
+    }
+  ],
+  "resource_limits": {
+    "policy": "one active task job; verified physical CPU/RAM ceiling; record actual mixed placement",
+    "resource_fraction": 0.3,
+    "command": [
+      "env",
+      "CARGO_HOME=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-cargo-home",
+      "CARGO_TARGET_DIR=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build",
+      "python3",
+      "-c",
+      "import subprocess; subprocess.run([\"python3\",\"/tmp/staged_consolidate_docs.py\",\"crates/staged-math/docs/qualification/readiness/20261205T010053073326Z/report.json\"],check=True); subprocess.run([\"python3\",\"/tmp/staged_consolidation_checks.py\"],check=True); subprocess.run([\"python3\",\"tests/staged-math-consumer/cleanup_readiness.py\"],check=True)"
+    ],
+    "visible_cpu_count": 32,
+    "physical_memory_bytes": 32881119232,
+    "allowed_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cpu_equivalents": 9,
+    "memory_limit_bytes": 8589934592,
+    "verified": {
+      "cpu.max": [
+        900000,
+        100000
+      ],
+      "memory.max": 8589934592,
+      "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261205T010114060924Z.scope"
+    },
+    "exit_code": 0,
+    "usage": {
+      "cpu.stat": "usage_usec 3094878\nuser_usec 2711522\nsystem_usec 383356\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 31\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+      "memory.peak": "88481792",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    }
+  },
+  "final_prose_review": "Corrected stale coverage/pending wording and marked earlier progress as historical; existing link targets unchanged."
+}
