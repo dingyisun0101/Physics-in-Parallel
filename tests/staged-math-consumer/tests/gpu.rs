@@ -20,7 +20,7 @@ fn cpu_mode_with_cuda_compiled_never_initializes_a_gpu() {
     );
     assert_eq!(
         prepared
-            .initialize()
+            .materialize()
             .unwrap()
             .observe()
             .unwrap()
@@ -41,14 +41,17 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
         .unwrap();
     macro_rules! check {
         ($kind:ty) => {{
-            let initial = Matrix::from_initializer(
+            let initial = Matrix::declare(
                 Axis::with_length(2)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
                     .unwrap(),
                 Axis::with_length(4_194_304)
                     .and_then(|declared_axis| declared_axis.with_name("column"))
                     .unwrap(),
-                initialization::constant(real!(0.25).with_representation::<$kind>().unwrap()),
+                Some(
+                    (initialization::constant(real!(0.25).with_representation::<$kind>().unwrap()))
+                        .into(),
+                ),
             )
             .unwrap();
             let mut calculated = initial.clone();
@@ -72,21 +75,27 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
                 .write_result_to(NewObject)
                 .scalar_multiplication(&real!(3.0))
                 .unwrap();
-            let progression = staged_math::tensor::Vector::from_initializer(
+            let progression = staged_math::tensor::Vector::declare(
                 Axis::with_labels(["start", "middle", "end"])
                     .and_then(|declared_axis| declared_axis.with_name("term"))
                     .unwrap(),
-                initialization::arithmetic_progression()
-                    .first_term(real!(2).with_representation::<$kind>().unwrap())
-                    .common_difference(real!(0.5)),
+                Some(
+                    (initialization::arithmetic_progression()
+                        .first_term(real!(2).with_representation::<$kind>().unwrap())
+                        .common_difference(real!(0.5)))
+                    .into(),
+                ),
             )
             .unwrap();
             #[cfg(feature = "sparse")]
-            let sparse_temperature = staged_math::tensor::Tensor::from_initializer(
+            let sparse_temperature = staged_math::tensor::Tensor::declare(
                 [Axis::with_length(3)
                     .and_then(|declared_axis| declared_axis.with_name("site"))
                     .unwrap()],
-                staged_math::input::native_entries(vec![(vec![2.into()], 1.5 as $kind)]),
+                Some(
+                    (staged_math::input::native_entries(vec![(vec![2.into()], 1.5 as $kind)]))
+                        .into(),
+                ),
             )
             .unwrap();
             let definitions = ObjectCollection::new()
@@ -115,8 +124,8 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
             );
             assert_eq!(prepared.representation_of(&count).unwrap(), "u8");
             assert_eq!(context.resident_bytes(), 0);
-            let first_state = prepared.initialize().unwrap();
-            let second_state = prepared.initialize().unwrap();
+            let first_state = prepared.materialize().unwrap();
+            let second_state = prepared.materialize().unwrap();
             assert_eq!(
                 context.report().gpu_resident_bytes,
                 4 * 8_388_608 * size_of::<$kind>()
@@ -199,9 +208,9 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
             );
             drop((first_state, second_state));
             assert_eq!(context.resident_bytes(), 0);
-            let invalid = staged_math::scalar::Scalar::from_initializer(
-                staged_math::input::native_value(f32::NAN),
-            )
+            let invalid = staged_math::scalar::Scalar::declare(Some(
+                (staged_math::input::native_value(f32::NAN)).into(),
+            ))
             .unwrap();
             let failing = ObjectCollection::new()
                 .include(&calculated_entry)
@@ -213,7 +222,7 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
                 ExecutionTarget::Gpu
             );
             assert_eq!(
-                failing.initialize().err().unwrap().kind(),
+                failing.materialize().err().unwrap().kind(),
                 staged_math::ErrorKind::NonFinite
             );
             assert_eq!(context.resident_bytes(), 0);
@@ -249,14 +258,19 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
         .unwrap();
     macro_rules! check {
         ($native:ty) => {{
-            let initial = Matrix::from_initializer(
+            let initial = Matrix::declare(
                 Axis::with_length(2)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
                     .unwrap(),
                 Axis::with_length(4_194_304)
                     .and_then(|declared_axis| declared_axis.with_name("column"))
                     .unwrap(),
-                initialization::constant(real!(0.25).with_representation::<$native>().unwrap()),
+                Some(
+                    (initialization::constant(
+                        real!(0.25).with_representation::<$native>().unwrap(),
+                    ))
+                    .into(),
+                ),
             )
             .unwrap();
             let mut calculation = initial.clone();
@@ -271,7 +285,7 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                 prepared.binding_report().placements[0].target,
                 ExecutionTarget::Gpu
             );
-            let mut state = prepared.initialize().unwrap();
+            let mut state = prepared.materialize().unwrap();
             let selected = Selection::new()
                 .fix_index("row", 1)
                 .unwrap()
@@ -368,7 +382,7 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
             let restored = encoded
                 .tensor_definition()
                 .unwrap()
-                .initialize(&context)
+                .materialize(&context)
                 .unwrap();
             assert_eq!(restored.axes(), encoded.axes());
             assert_eq!(
@@ -409,7 +423,7 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
             let restored_strided = encoded_strided
                 .tensor_definition()
                 .unwrap()
-                .initialize(&context)
+                .materialize(&context)
                 .unwrap();
             assert_eq!(restored_strided.axes(), encoded_strided.axes());
             assert_eq!(
@@ -438,11 +452,11 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                 6 as $native
             );
             {
-                let fill_value = staged_math::scalar::Scalar::from_initializer(
-                    staged_math::input::native_value(2 as $native),
-                )
+                let fill_value = staged_math::scalar::Scalar::declare(Some(
+                    (staged_math::input::native_value(2 as $native)).into(),
+                ))
                 .unwrap()
-                .initialize(&context)
+                .materialize(&context)
                 .unwrap();
                 let region = Selection::new()
                     .fix_index("row", 1)
@@ -463,12 +477,12 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                         .unwrap(),
                     &[2 as $native, 2 as $native]
                 );
-                let scales = staged_math::tensor::Tensor::from_initializer(
+                let scales = staged_math::tensor::Tensor::declare(
                     [],
-                    staged_math::input::native_values(vec![3 as $native]),
+                    Some((staged_math::input::native_values(vec![3 as $native])).into()),
                 )
                 .unwrap()
-                .initialize(&context)
+                .materialize(&context)
                 .unwrap();
                 (&mut state.view_mut(region.clone()).unwrap())
                     .write_result_to(ThisObject)

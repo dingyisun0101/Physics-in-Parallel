@@ -1,0 +1,2235 @@
+{
+  "scope": "staged-math all-feature public exports and each distinct ResultWriter operation, plus staged-compute root exports; overloads, standard trait methods and helpers grouped with their owner",
+  "total": 372,
+  "presented": 3,
+  "entries": [
+    {
+      "kind": "math_export",
+      "item": "macro.real.html",
+      "tutorial_chapter": "3. Definitions, initializers and source data",
+      "index": 1
+    },
+    {
+      "kind": "math_export",
+      "item": "macro.integer.html",
+      "tutorial_chapter": "3. Definitions, initializers and source data",
+      "index": 2
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/struct.Scalar.html",
+      "tutorial_chapter": "3. Definitions, initializers and source data",
+      "index": 3,
+      "previously_presented_methods": [
+        "Scalar::declare",
+        "Scalar::from_real_decimal",
+        "Scalar::initialize_from",
+        "ScalarState::observe",
+        "ScalarObservation::native_value"
+      ],
+      "current_methods": [
+        "Scalar::declare",
+        "Scalar::set_initializer",
+        "Scalar::materialize",
+        "Scalar::from_real_decimal",
+        "ScalarState::observe",
+        "ScalarObservation::native_value"
+      ]
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/struct.ScalarValue.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 4,
+      "demonstrated_methods": [
+        "ScalarValue::try_from_native",
+        "WriteResultTo::write_result_to",
+        "ResultWriter::scalar_addition",
+        "ScalarValue::native_value"
+      ]
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/categorical/enum.LabelError.html",
+      "tutorial_chapter": "12. Categorical state and exact weighted selection",
+      "index": 5
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/categorical/fn.label_counts.html",
+      "tutorial_chapter": "12. Categorical state and exact weighted selection",
+      "index": 6
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/categorical/fn.replace_label.html",
+      "tutorial_chapter": "12. Categorical state and exact weighted selection",
+      "index": 7
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/categorical/fn.validate_label_counts.html",
+      "tutorial_chapter": "12. Categorical state and exact weighted selection",
+      "index": 8
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/categorical/struct.LabelChange.html",
+      "tutorial_chapter": "12. Categorical state and exact weighted selection",
+      "index": 9
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/categorical/struct.NativeCountedLabels.html",
+      "tutorial_chapter": "12. Categorical state and exact weighted selection",
+      "index": 10
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/coordinates/struct.Basis.html",
+      "tutorial_chapter": "14. Coordinate maps and numerical bases",
+      "index": 11
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/coordinates/struct.BasisState.html",
+      "tutorial_chapter": "14. Coordinate maps and numerical bases",
+      "index": 12
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/coordinates/struct.LinearMap.html",
+      "tutorial_chapter": "14. Coordinate maps and numerical bases",
+      "index": 13
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/coordinates/struct.LinearMapState.html",
+      "tutorial_chapter": "14. Coordinate maps and numerical bases",
+      "index": 14
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/coordinates/struct.PreparedBasis.html",
+      "tutorial_chapter": "14. Coordinate maps and numerical bases",
+      "index": 15
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/coordinates/struct.PreparedLinearMap.html",
+      "tutorial_chapter": "14. Coordinate maps and numerical bases",
+      "index": 16
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/fourier/enum.FourierNormalization.html",
+      "tutorial_chapter": "15. Explicit Fourier transforms",
+      "index": 17
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/fourier/struct.ForwardFourierWorkspace.html",
+      "tutorial_chapter": "15. Explicit Fourier transforms",
+      "index": 18
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/fourier/struct.InverseFourierWorkspace.html",
+      "tutorial_chapter": "15. Explicit Fourier transforms",
+      "index": 19
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/fourier/struct.NativeRealFourierPlan.html",
+      "tutorial_chapter": "15. Explicit Fourier transforms",
+      "index": 20
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/fourier/trait.FourierReal.html",
+      "tutorial_chapter": "15. Explicit Fourier transforms",
+      "index": 21
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/enum.NativeDistribution.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 22
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/enum.RandomStreamLayout.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 23
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/enum.RngError.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 24
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/enum.RngMethod.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 25
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/fn.domain.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 26
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/fn.seeded_bernoulli.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 27
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/fn.seeded_normal.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 28
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/fn.seeded_uniform.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 29
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/fn.seeded_uniform_integer.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 30
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/struct.IndexedBernoulli.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 31
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/struct.IndexedNormal.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 32
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/struct.IndexedRng.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 33
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/struct.IndexedUniform.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 34
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/struct.NativeRandomStream.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 35
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/struct.RandomCoordinates.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 36
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/struct.ResolvedRng.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 37
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/struct.SeededBernoulli.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 38
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/struct.SeededNormal.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 39
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/struct.SeededUniform.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 40
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/struct.SeededUniformInteger.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 41
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/trait.RandomReal.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 42
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/random/trait.RandomSample.html",
+      "tutorial_chapter": "11. Random initialization and reproducible streams",
+      "index": 43
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/sampling/struct.DistributionObservation.html",
+      "tutorial_chapter": "12. Categorical state and exact weighted selection",
+      "index": 44
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/sampling/struct.DistributionSummary.html",
+      "tutorial_chapter": "12. Categorical state and exact weighted selection",
+      "index": 45
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/sampling/struct.NativeWeightedIndex.html",
+      "tutorial_chapter": "12. Categorical state and exact weighted selection",
+      "index": 46
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/sampling/struct.PreparedSampledIndex.html",
+      "tutorial_chapter": "12. Categorical state and exact weighted selection",
+      "index": 47
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/sampling/struct.PreparedWeightedDistribution.html",
+      "tutorial_chapter": "12. Categorical state and exact weighted selection",
+      "index": 48
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/sampling/struct.SampledIndex.html",
+      "tutorial_chapter": "12. Categorical state and exact weighted selection",
+      "index": 49
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/sampling/struct.SampledIndexState.html",
+      "tutorial_chapter": "12. Categorical state and exact weighted selection",
+      "index": 50
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/sampling/struct.SamplingCoordinates.html",
+      "tutorial_chapter": "12. Categorical state and exact weighted selection",
+      "index": 51
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/sampling/struct.WeightedDistribution.html",
+      "tutorial_chapter": "12. Categorical state and exact weighted selection",
+      "index": 52
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/sampling/struct.WeightedDistributionState.html",
+      "tutorial_chapter": "12. Categorical state and exact weighted selection",
+      "index": 53
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/struct.CholeskyFactorization.html",
+      "tutorial_chapter": "8. Dense linear algebra and reusable factorizations",
+      "index": 54
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/struct.DenseWorkspaceWriter.html",
+      "tutorial_chapter": "8. Dense linear algebra and reusable factorizations",
+      "index": 55
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/struct.FactorSummary.html",
+      "tutorial_chapter": "8. Dense linear algebra and reusable factorizations",
+      "index": 56
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/struct.Factorization.html",
+      "tutorial_chapter": "8. Dense linear algebra and reusable factorizations",
+      "index": 57
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/struct.FactorizationState.html",
+      "tutorial_chapter": "8. Dense linear algebra and reusable factorizations",
+      "index": 58
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/struct.GeneralEigendecomposition.html",
+      "tutorial_chapter": "8. Dense linear algebra and reusable factorizations",
+      "index": 59
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/struct.HermitianEigendecomposition.html",
+      "tutorial_chapter": "8. Dense linear algebra and reusable factorizations",
+      "index": 60
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/struct.HouseholderQr.html",
+      "tutorial_chapter": "8. Dense linear algebra and reusable factorizations",
+      "index": 61
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/struct.PivotedLu.html",
+      "tutorial_chapter": "8. Dense linear algebra and reusable factorizations",
+      "index": 62
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/struct.PreparedFactorization.html",
+      "tutorial_chapter": "8. Dense linear algebra and reusable factorizations",
+      "index": 63
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/struct.SchurDecomposition.html",
+      "tutorial_chapter": "8. Dense linear algebra and reusable factorizations",
+      "index": 64
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/struct.SingularValueDecomposition.html",
+      "tutorial_chapter": "8. Dense linear algebra and reusable factorizations",
+      "index": 65
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/trait.FactorizationAlgorithm.html",
+      "tutorial_chapter": "8. Dense linear algebra and reusable factorizations",
+      "index": 66
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/trait.InitializedLinearSystemRightHandSide.html",
+      "tutorial_chapter": "8. Dense linear algebra and reusable factorizations",
+      "index": 67
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/trait.LeastSquaresSolver.html",
+      "tutorial_chapter": "8. Dense linear algebra and reusable factorizations",
+      "index": 68
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/trait.LinearSystemRightHandSide.html",
+      "tutorial_chapter": "8. Dense linear algebra and reusable factorizations",
+      "index": 69
+    },
+    {
+      "kind": "math_export",
+      "item": "algorithm/trait.LinearSystemSolver.html",
+      "tutorial_chapter": "8. Dense linear algebra and reusable factorizations",
+      "index": 70
+    },
+    {
+      "kind": "math_export",
+      "item": "domain/enum.AxisSelector.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 71
+    },
+    {
+      "kind": "math_export",
+      "item": "domain/enum.Index.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 72
+    },
+    {
+      "kind": "math_export",
+      "item": "domain/enum.IndexSet.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 73
+    },
+    {
+      "kind": "math_export",
+      "item": "domain/struct.Axis.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 74
+    },
+    {
+      "kind": "math_export",
+      "item": "domain/struct.Boolean.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 75
+    },
+    {
+      "kind": "math_export",
+      "item": "domain/struct.Complex.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 76
+    },
+    {
+      "kind": "math_export",
+      "item": "domain/struct.Integer.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 77
+    },
+    {
+      "kind": "math_export",
+      "item": "domain/struct.Real.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 78
+    },
+    {
+      "kind": "math_export",
+      "item": "domain/struct.Selection.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 79
+    },
+    {
+      "kind": "math_export",
+      "item": "domain/trait.Domain.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 80
+    },
+    {
+      "kind": "math_export",
+      "item": "domain/trait.EmbedsInto.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 81
+    },
+    {
+      "kind": "math_export",
+      "item": "domain/trait.FieldDomain.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 82
+    },
+    {
+      "kind": "math_export",
+      "item": "domain/trait.NumericDomain.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 83
+    },
+    {
+      "kind": "math_export",
+      "item": "domain/trait.OrderedNumericDomain.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 84
+    },
+    {
+      "kind": "math_export",
+      "item": "enum.ErrorKind.html",
+      "tutorial_chapter": "6. Explicit ownership, destinations and errors",
+      "index": 85
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/constant.STATE_CHECKPOINT_SCHEMA_VERSION.html",
+      "tutorial_chapter": "10. Retained execution and orchestration boundaries",
+      "index": 86
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/enum.CudaLibrary.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 87
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/enum.DeviceId.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 88
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/enum.ExecutionMode.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 89
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/enum.ExecutionTarget.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 90
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/fn.prepare_model_inputs_from.html",
+      "tutorial_chapter": "16. Model declarations and late batch inputs",
+      "index": 91
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.BindingReport.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 92
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.ComputeEnvironment.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 93
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.CpuResources.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 94
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.CudaLibraryStatus.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 95
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.ExecutionContext.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 96
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.ExecutionReport.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 97
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.Initializers.html",
+      "tutorial_chapter": "16. Model declarations and late batch inputs",
+      "index": 98
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.ModelInputBatch.html",
+      "tutorial_chapter": "16. Model declarations and late batch inputs",
+      "index": 99
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.ModelInputSchema.html",
+      "tutorial_chapter": "16. Model declarations and late batch inputs",
+      "index": 100
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.ObjectBinding.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 101
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.ObjectCollection.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 102
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.ObjectCollectionState.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 103
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.OperationPlacement.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 104
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.PlacementReport.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 105
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.PreparedModelInputSource.html",
+      "tutorial_chapter": "16. Model declarations and late batch inputs",
+      "index": 106
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.PreparedObjectCollection.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 107
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.PreparedStatefulObjectCollection.html",
+      "tutorial_chapter": "10. Retained execution and orchestration boundaries",
+      "index": 108
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.PreparedUpdate.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 109
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.StateCheckpoint.html",
+      "tutorial_chapter": "10. Retained execution and orchestration boundaries",
+      "index": 110
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.StatefulObjectCollection.html",
+      "tutorial_chapter": "10. Retained execution and orchestration boundaries",
+      "index": 111
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.StatefulObjectCollectionState.html",
+      "tutorial_chapter": "10. Retained execution and orchestration boundaries",
+      "index": 112
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.Update.html",
+      "tutorial_chapter": "10. Retained execution and orchestration boundaries",
+      "index": 113
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.UpdatePlan.html",
+      "tutorial_chapter": "10. Retained execution and orchestration boundaries",
+      "index": 114
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.UpdateState.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 115
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.WorkingStorageRequirement.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 116
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/trait.InitializableObject.html",
+      "tutorial_chapter": "16. Model declarations and late batch inputs",
+      "index": 117
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/trait.MathematicalModel.html",
+      "tutorial_chapter": "16. Model declarations and late batch inputs",
+      "index": 118
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/trait.MathematicalObject.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 119
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/trait.ModelInputObject.html",
+      "tutorial_chapter": "16. Model declarations and late batch inputs",
+      "index": 120
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/struct.ModelInputSource.html",
+      "tutorial_chapter": "16. Model declarations and late batch inputs",
+      "index": 121
+    },
+    {
+      "kind": "math_export",
+      "item": "execution/trait.UpdateSequence.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 122
+    },
+    {
+      "kind": "math_export",
+      "item": "formulation/struct.Field.html",
+      "tutorial_chapter": "13. Topologies, fields and neighborhood structures",
+      "index": 123
+    },
+    {
+      "kind": "math_export",
+      "item": "formulation/struct.FieldState.html",
+      "tutorial_chapter": "13. Topologies, fields and neighborhood structures",
+      "index": 124
+    },
+    {
+      "kind": "math_export",
+      "item": "formulation/struct.PreparedField.html",
+      "tutorial_chapter": "13. Topologies, fields and neighborhood structures",
+      "index": 125
+    },
+    {
+      "kind": "math_export",
+      "item": "initialization/fn.arithmetic_progression.html",
+      "tutorial_chapter": "3. Definitions, initializers and source data",
+      "index": 126
+    },
+    {
+      "kind": "math_export",
+      "item": "initialization/fn.canonical_entries.html",
+      "tutorial_chapter": "3. Definitions, initializers and source data",
+      "index": 127
+    },
+    {
+      "kind": "math_export",
+      "item": "initialization/fn.constant.html",
+      "tutorial_chapter": "3. Definitions, initializers and source data",
+      "index": 128
+    },
+    {
+      "kind": "math_export",
+      "item": "initialization/fn.generated_native.html",
+      "tutorial_chapter": "3. Definitions, initializers and source data",
+      "index": 129
+    },
+    {
+      "kind": "math_export",
+      "item": "initialization/fn.identity_matrix.html",
+      "tutorial_chapter": "3. Definitions, initializers and source data",
+      "index": 130
+    },
+    {
+      "kind": "math_export",
+      "item": "initialization/fn.ones.html",
+      "tutorial_chapter": "3. Definitions, initializers and source data",
+      "index": 131
+    },
+    {
+      "kind": "math_export",
+      "item": "initialization/fn.zeros.html",
+      "tutorial_chapter": "3. Definitions, initializers and source data",
+      "index": 132
+    },
+    {
+      "kind": "math_export",
+      "item": "initialization/struct.ArithmeticProgression.html",
+      "tutorial_chapter": "3. Definitions, initializers and source data",
+      "index": 133
+    },
+    {
+      "kind": "math_export",
+      "item": "initialization/struct.CanonicalEntries.html",
+      "tutorial_chapter": "3. Definitions, initializers and source data",
+      "index": 134
+    },
+    {
+      "kind": "math_export",
+      "item": "initialization/struct.GeneratedNative.html",
+      "tutorial_chapter": "3. Definitions, initializers and source data",
+      "index": 135
+    },
+    {
+      "kind": "math_export",
+      "item": "initialization/struct.Initializer.html",
+      "tutorial_chapter": "3. Definitions, initializers and source data",
+      "index": 136
+    },
+    {
+      "kind": "math_export",
+      "item": "initialization/trait.InitializerRecipe.html",
+      "tutorial_chapter": "3. Definitions, initializers and source data",
+      "index": 137
+    },
+    {
+      "kind": "math_export",
+      "item": "input/constant.ENCODED_OBJECT_SCHEMA_VERSION.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 138
+    },
+    {
+      "kind": "math_export",
+      "item": "input/enum.SourceRepresentation.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 139
+    },
+    {
+      "kind": "math_export",
+      "item": "input/fn.encoded_values.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 140
+    },
+    {
+      "kind": "math_export",
+      "item": "input/fn.native_entries.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 141
+    },
+    {
+      "kind": "math_export",
+      "item": "input/fn.native_value.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 142
+    },
+    {
+      "kind": "math_export",
+      "item": "input/fn.native_values.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 143
+    },
+    {
+      "kind": "math_export",
+      "item": "input/struct.EncodedInput.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 144
+    },
+    {
+      "kind": "math_export",
+      "item": "input/struct.EncodedObject.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 145
+    },
+    {
+      "kind": "math_export",
+      "item": "input/struct.NativeEntries.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 146
+    },
+    {
+      "kind": "math_export",
+      "item": "input/trait.EncodedRepresentation.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 147
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/struct.ComplexValue.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 148
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/struct.Finite.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 149
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/struct.Ieee754Propagation.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 150
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/struct.IntegerBounds.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 151
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/struct.Literal.html",
+      "tutorial_chapter": "3. Definitions, initializers and source data",
+      "index": 152
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/struct.PreparedScalar.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 153
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/struct.ScalarObservation.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 154
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/struct.ScalarState.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 155
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/struct.ScalarUpdate.html",
+      "tutorial_chapter": "5. Preparation, environment and joint binding",
+      "index": 156
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/trait.BooleanLogic.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 157
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/trait.DomainArithmetic.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 158
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/trait.ExplicitConversion.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 159
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/trait.IntegerArithmetic.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 160
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/trait.NonFinitePolicy.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 161
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/trait.RealRounding.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 162
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/trait.Representation.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 163
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/trait.ScalarAbsoluteValue.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 164
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/trait.ScalarArithmetic.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 165
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/trait.ScalarDivision.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 166
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/trait.ScalarEmbedding.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 167
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/trait.ScalarMagnitude.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 168
+    },
+    {
+      "kind": "math_export",
+      "item": "scalar/trait.ScalarSquareRoot.html",
+      "tutorial_chapter": "2. Scalar-only programs",
+      "index": 169
+    },
+    {
+      "kind": "math_export",
+      "item": "serialization/fn.reader.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 170
+    },
+    {
+      "kind": "math_export",
+      "item": "serialization/fn.writer.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 171
+    },
+    {
+      "kind": "math_export",
+      "item": "serialization/struct.PreparedDeserialization.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 172
+    },
+    {
+      "kind": "math_export",
+      "item": "serialization/struct.PreparedSerialization.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 173
+    },
+    {
+      "kind": "math_export",
+      "item": "serialization/struct.SerializationDestination.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 174
+    },
+    {
+      "kind": "math_export",
+      "item": "serialization/struct.SerializationSource.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 175
+    },
+    {
+      "kind": "math_export",
+      "item": "struct.CodomainDestination.html",
+      "tutorial_chapter": "6. Explicit ownership, destinations and errors",
+      "index": 176
+    },
+    {
+      "kind": "math_export",
+      "item": "struct.Error.html",
+      "tutorial_chapter": "6. Explicit ownership, destinations and errors",
+      "index": 177
+    },
+    {
+      "kind": "math_export",
+      "item": "struct.NewObject.html",
+      "tutorial_chapter": "6. Explicit ownership, destinations and errors",
+      "index": 178
+    },
+    {
+      "kind": "math_export",
+      "item": "struct.OperationFailure.html",
+      "tutorial_chapter": "6. Explicit ownership, destinations and errors",
+      "index": 179
+    },
+    {
+      "kind": "math_export",
+      "item": "struct.ResultWriter.html",
+      "tutorial_chapter": "6. Explicit ownership, destinations and errors",
+      "index": 180
+    },
+    {
+      "kind": "math_export",
+      "item": "struct.ThisObject.html",
+      "tutorial_chapter": "6. Explicit ownership, destinations and errors",
+      "index": 181
+    },
+    {
+      "kind": "math_export",
+      "item": "structure/enum.SpatialIndexError.html",
+      "tutorial_chapter": "13. Topologies, fields and neighborhood structures",
+      "index": 182
+    },
+    {
+      "kind": "math_export",
+      "item": "structure/struct.CartesianLattice.html",
+      "tutorial_chapter": "13. Topologies, fields and neighborhood structures",
+      "index": 183
+    },
+    {
+      "kind": "math_export",
+      "item": "structure/struct.CoordinateSpace.html",
+      "tutorial_chapter": "13. Topologies, fields and neighborhood structures",
+      "index": 184
+    },
+    {
+      "kind": "math_export",
+      "item": "structure/struct.NativeNeighborGraph.html",
+      "tutorial_chapter": "13. Topologies, fields and neighborhood structures",
+      "index": 185
+    },
+    {
+      "kind": "math_export",
+      "item": "structure/struct.NativeSpatialIndex.html",
+      "tutorial_chapter": "13. Topologies, fields and neighborhood structures",
+      "index": 186
+    },
+    {
+      "kind": "math_export",
+      "item": "structure/struct.NeighborGraph.html",
+      "tutorial_chapter": "13. Topologies, fields and neighborhood structures",
+      "index": 187
+    },
+    {
+      "kind": "math_export",
+      "item": "structure/struct.NeighborGraphState.html",
+      "tutorial_chapter": "13. Topologies, fields and neighborhood structures",
+      "index": 188
+    },
+    {
+      "kind": "math_export",
+      "item": "structure/struct.PreparedNeighborGraph.html",
+      "tutorial_chapter": "13. Topologies, fields and neighborhood structures",
+      "index": 189
+    },
+    {
+      "kind": "math_export",
+      "item": "structure/struct.PreparedSpatialIndex.html",
+      "tutorial_chapter": "13. Topologies, fields and neighborhood structures",
+      "index": 190
+    },
+    {
+      "kind": "math_export",
+      "item": "structure/struct.SpatialIndex.html",
+      "tutorial_chapter": "13. Topologies, fields and neighborhood structures",
+      "index": 191
+    },
+    {
+      "kind": "math_export",
+      "item": "structure/struct.SpatialIndexState.html",
+      "tutorial_chapter": "13. Topologies, fields and neighborhood structures",
+      "index": 192
+    },
+    {
+      "kind": "math_export",
+      "item": "structure/trait.GraphWeight.html",
+      "tutorial_chapter": "13. Topologies, fields and neighborhood structures",
+      "index": 193
+    },
+    {
+      "kind": "math_export",
+      "item": "structure/trait.SpatialReal.html",
+      "tutorial_chapter": "13. Topologies, fields and neighborhood structures",
+      "index": 194
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/enum.Storage.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 195
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/struct.Matrix.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 196
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/struct.MatrixObservation.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 197
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/struct.MatrixState.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 198
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/struct.MatrixUpdate.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 199
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/struct.PreparedMatrix.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 200
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/struct.PreparedTensor.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 201
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/struct.PreparedVector.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 202
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/struct.ReadyTensorView.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 203
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/struct.ReadyTensorViewMut.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 204
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/struct.StoredEntry.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 205
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/struct.Tensor.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 206
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/struct.TensorObservation.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 207
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/struct.TensorState.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 208
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/struct.TensorUpdate.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 209
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/struct.TensorViewMut.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 210
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/struct.Vector.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 211
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/struct.VectorObservation.html",
+      "tutorial_chapter": "9. Observation, sparse traversal and persistence",
+      "index": 212
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/struct.VectorState.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 213
+    },
+    {
+      "kind": "math_export",
+      "item": "tensor/struct.VectorUpdate.html",
+      "tutorial_chapter": "4. Mathematical indices and borrowed views",
+      "index": 214
+    },
+    {
+      "kind": "math_export",
+      "item": "trait.WriteResultTo.html",
+      "tutorial_chapter": "6. Explicit ownership, destinations and errors",
+      "index": 215
+    },
+    {
+      "kind": "math_export",
+      "item": "type.Result.html",
+      "tutorial_chapter": "6. Explicit ownership, destinations and errors",
+      "index": 216
+    },
+    {
+      "kind": "math_operation",
+      "item": "absolute_value",
+      "index": 217
+    },
+    {
+      "kind": "math_operation",
+      "item": "assignment",
+      "index": 218
+    },
+    {
+      "kind": "math_operation",
+      "item": "axis_euclidean_normalization",
+      "index": 219
+    },
+    {
+      "kind": "math_operation",
+      "item": "axis_euclidean_norms",
+      "index": 220
+    },
+    {
+      "kind": "math_operation",
+      "item": "axis_permutation",
+      "index": 221
+    },
+    {
+      "kind": "math_operation",
+      "item": "axis_reindexing",
+      "index": 222
+    },
+    {
+      "kind": "math_operation",
+      "item": "axis_renaming",
+      "index": 223
+    },
+    {
+      "kind": "math_operation",
+      "item": "axis_scalar_multiplication",
+      "index": 224
+    },
+    {
+      "kind": "math_operation",
+      "item": "axis_squared_euclidean_norms",
+      "index": 225
+    },
+    {
+      "kind": "math_operation",
+      "item": "axis_summation",
+      "index": 226
+    },
+    {
+      "kind": "math_operation",
+      "item": "batched_contraction",
+      "index": 227
+    },
+    {
+      "kind": "math_operation",
+      "item": "bilinear_inner_product",
+      "index": 228
+    },
+    {
+      "kind": "math_operation",
+      "item": "binary_entrywise_mapping",
+      "index": 229
+    },
+    {
+      "kind": "math_operation",
+      "item": "binary_function_application",
+      "index": 230
+    },
+    {
+      "kind": "math_operation",
+      "item": "broadcasting",
+      "index": 231
+    },
+    {
+      "kind": "math_operation",
+      "item": "category_counts",
+      "index": 232
+    },
+    {
+      "kind": "math_operation",
+      "item": "ceiling",
+      "index": 233
+    },
+    {
+      "kind": "math_operation",
+      "item": "cholesky_factorization",
+      "index": 234
+    },
+    {
+      "kind": "math_operation",
+      "item": "column_permutation",
+      "index": 235
+    },
+    {
+      "kind": "math_operation",
+      "item": "conjugation",
+      "index": 236
+    },
+    {
+      "kind": "math_operation",
+      "item": "constant_assignment",
+      "index": 237
+    },
+    {
+      "kind": "math_operation",
+      "item": "contraction",
+      "index": 238
+    },
+    {
+      "kind": "math_operation",
+      "item": "conversion",
+      "index": 239
+    },
+    {
+      "kind": "math_operation",
+      "item": "coordinates_in_basis",
+      "index": 240
+    },
+    {
+      "kind": "math_operation",
+      "item": "cross_product",
+      "index": 241
+    },
+    {
+      "kind": "math_operation",
+      "item": "degree_normalized_selected_neighborhood_summation",
+      "index": 242
+    },
+    {
+      "kind": "math_operation",
+      "item": "discrete_fourier_transform",
+      "index": 243
+    },
+    {
+      "kind": "math_operation",
+      "item": "domain_embedding",
+      "index": 244
+    },
+    {
+      "kind": "math_operation",
+      "item": "eigendecomposition",
+      "index": 245
+    },
+    {
+      "kind": "math_operation",
+      "item": "eigenvalues",
+      "index": 246
+    },
+    {
+      "kind": "math_operation",
+      "item": "eigenvectors",
+      "index": 247
+    },
+    {
+      "kind": "math_operation",
+      "item": "entrywise_division",
+      "index": 248
+    },
+    {
+      "kind": "math_operation",
+      "item": "entrywise_mapping",
+      "index": 249
+    },
+    {
+      "kind": "math_operation",
+      "item": "euclidean_division",
+      "index": 250
+    },
+    {
+      "kind": "math_operation",
+      "item": "euclidean_norm",
+      "index": 251
+    },
+    {
+      "kind": "math_operation",
+      "item": "euclidean_normalization",
+      "index": 252
+    },
+    {
+      "kind": "math_operation",
+      "item": "euclidean_remainder",
+      "index": 253
+    },
+    {
+      "kind": "math_operation",
+      "item": "exact_conversion",
+      "index": 254
+    },
+    {
+      "kind": "math_operation",
+      "item": "exterior_product",
+      "index": 255
+    },
+    {
+      "kind": "math_operation",
+      "item": "field_addition",
+      "index": 256
+    },
+    {
+      "kind": "math_operation",
+      "item": "field_assignment",
+      "index": 257
+    },
+    {
+      "kind": "math_operation",
+      "item": "field_subtraction",
+      "index": 258
+    },
+    {
+      "kind": "math_operation",
+      "item": "floor",
+      "index": 259
+    },
+    {
+      "kind": "math_operation",
+      "item": "floor_division",
+      "index": 260
+    },
+    {
+      "kind": "math_operation",
+      "item": "frobenius_norm",
+      "index": 261
+    },
+    {
+      "kind": "math_operation",
+      "item": "frobenius_normalization",
+      "index": 262
+    },
+    {
+      "kind": "math_operation",
+      "item": "function_application",
+      "index": 263
+    },
+    {
+      "kind": "math_operation",
+      "item": "hadamard_product",
+      "index": 264
+    },
+    {
+      "kind": "math_operation",
+      "item": "hermitian_eigendecomposition",
+      "index": 265
+    },
+    {
+      "kind": "math_operation",
+      "item": "hermitian_inner_product",
+      "index": 266
+    },
+    {
+      "kind": "math_operation",
+      "item": "hermitian_transpose",
+      "index": 267
+    },
+    {
+      "kind": "math_operation",
+      "item": "independent_copy",
+      "index": 268
+    },
+    {
+      "kind": "math_operation",
+      "item": "inverse_discrete_fourier_transform",
+      "index": 269
+    },
+    {
+      "kind": "math_operation",
+      "item": "least_squares",
+      "index": 270
+    },
+    {
+      "kind": "math_operation",
+      "item": "left_singular_vectors",
+      "index": 271
+    },
+    {
+      "kind": "math_operation",
+      "item": "linear_combination",
+      "index": 272
+    },
+    {
+      "kind": "math_operation",
+      "item": "linear_solve",
+      "index": 273
+    },
+    {
+      "kind": "math_operation",
+      "item": "linear_transformation",
+      "index": 274
+    },
+    {
+      "kind": "math_operation",
+      "item": "logical_conjunction",
+      "index": 275
+    },
+    {
+      "kind": "math_operation",
+      "item": "logical_disjunction",
+      "index": 276
+    },
+    {
+      "kind": "math_operation",
+      "item": "logical_negation",
+      "index": 277
+    },
+    {
+      "kind": "math_operation",
+      "item": "lower_triangular_factor",
+      "index": 278
+    },
+    {
+      "kind": "math_operation",
+      "item": "lower_triangular_solve",
+      "index": 279
+    },
+    {
+      "kind": "math_operation",
+      "item": "lu_factorization",
+      "index": 280
+    },
+    {
+      "kind": "math_operation",
+      "item": "matrix_multiplication",
+      "index": 281
+    },
+    {
+      "kind": "math_operation",
+      "item": "matrix_vector_multiplication",
+      "index": 282
+    },
+    {
+      "kind": "math_operation",
+      "item": "maximum_absolute_magnitude",
+      "index": 283
+    },
+    {
+      "kind": "math_operation",
+      "item": "nearest_integer",
+      "index": 284
+    },
+    {
+      "kind": "math_operation",
+      "item": "negation",
+      "index": 285
+    },
+    {
+      "kind": "math_operation",
+      "item": "orthonormal_column_factor",
+      "index": 286
+    },
+    {
+      "kind": "math_operation",
+      "item": "positive_definite_solve",
+      "index": 287
+    },
+    {
+      "kind": "math_operation",
+      "item": "qr_factorization",
+      "index": 288
+    },
+    {
+      "kind": "math_operation",
+      "item": "right_singular_vectors_adjoint",
+      "index": 289
+    },
+    {
+      "kind": "math_operation",
+      "item": "row_permutation",
+      "index": 290
+    },
+    {
+      "kind": "math_operation",
+      "item": "scalar_addition",
+      "index": 291
+    },
+    {
+      "kind": "math_operation",
+      "item": "scalar_division",
+      "index": 292
+    },
+    {
+      "kind": "math_operation",
+      "item": "scalar_multiplication",
+      "index": 293
+    },
+    {
+      "kind": "math_operation",
+      "item": "scalar_subtraction",
+      "index": 294
+    },
+    {
+      "kind": "math_operation",
+      "item": "schur_decomposition",
+      "index": 295
+    },
+    {
+      "kind": "math_operation",
+      "item": "schur_form",
+      "index": 296
+    },
+    {
+      "kind": "math_operation",
+      "item": "schur_vectors",
+      "index": 297
+    },
+    {
+      "kind": "math_operation",
+      "item": "selected_neighborhood_summation",
+      "index": 298
+    },
+    {
+      "kind": "math_operation",
+      "item": "singular_value_decomposition",
+      "index": 299
+    },
+    {
+      "kind": "math_operation",
+      "item": "singular_values",
+      "index": 300
+    },
+    {
+      "kind": "math_operation",
+      "item": "square_root",
+      "index": 301
+    },
+    {
+      "kind": "math_operation",
+      "item": "squared_euclidean_norm",
+      "index": 302
+    },
+    {
+      "kind": "math_operation",
+      "item": "squared_frobenius_norm",
+      "index": 303
+    },
+    {
+      "kind": "math_operation",
+      "item": "squared_magnitude",
+      "index": 304
+    },
+    {
+      "kind": "math_operation",
+      "item": "storage_conversion",
+      "index": 305
+    },
+    {
+      "kind": "math_operation",
+      "item": "summation",
+      "index": 306
+    },
+    {
+      "kind": "math_operation",
+      "item": "tensor_addition",
+      "index": 307
+    },
+    {
+      "kind": "math_operation",
+      "item": "tensor_product",
+      "index": 308
+    },
+    {
+      "kind": "math_operation",
+      "item": "tensor_subtraction",
+      "index": 309
+    },
+    {
+      "kind": "math_operation",
+      "item": "trace",
+      "index": 310
+    },
+    {
+      "kind": "math_operation",
+      "item": "transpose",
+      "index": 311
+    },
+    {
+      "kind": "math_operation",
+      "item": "truncation",
+      "index": 312
+    },
+    {
+      "kind": "math_operation",
+      "item": "upper_triangular_factor",
+      "index": 313
+    },
+    {
+      "kind": "math_operation",
+      "item": "upper_triangular_solve",
+      "index": 314
+    },
+    {
+      "kind": "math_operation",
+      "item": "weight_replacement",
+      "index": 315
+    },
+    {
+      "kind": "math_operation",
+      "item": "weight_transfer",
+      "index": 316
+    },
+    {
+      "kind": "math_operation",
+      "item": "weight_vector",
+      "index": 317
+    },
+    {
+      "kind": "math_operation",
+      "item": "weighted_neighborhood_summation",
+      "index": 318
+    },
+    {
+      "kind": "math_operation",
+      "item": "weighted_sampling",
+      "index": 319
+    },
+    {
+      "kind": "math_operation",
+      "item": "weighted_sampling_excluding",
+      "index": 320
+    },
+    {
+      "kind": "compute_export",
+      "item": "Buffer",
+      "index": 321
+    },
+    {
+      "kind": "compute_export",
+      "item": "HostAllocation",
+      "index": 322
+    },
+    {
+      "kind": "compute_export",
+      "item": "Scope as CpuScope",
+      "index": 323
+    },
+    {
+      "kind": "compute_export",
+      "item": "Definition",
+      "index": 324
+    },
+    {
+      "kind": "compute_export",
+      "item": "Operation",
+      "index": 325
+    },
+    {
+      "kind": "compute_export",
+      "item": "PreparedOperation",
+      "index": 326
+    },
+    {
+      "kind": "compute_export",
+      "item": "PreparedTransition",
+      "index": 327
+    },
+    {
+      "kind": "compute_export",
+      "item": "StatefulDefinition",
+      "index": 328
+    },
+    {
+      "kind": "compute_export",
+      "item": "Transition",
+      "index": 329
+    },
+    {
+      "kind": "compute_export",
+      "item": "BackendDiagnostic",
+      "index": 330
+    },
+    {
+      "kind": "compute_export",
+      "item": "BackendStatus",
+      "index": 331
+    },
+    {
+      "kind": "compute_export",
+      "item": "ComputeEnvironment",
+      "index": 332
+    },
+    {
+      "kind": "compute_export",
+      "item": "CpuInfo",
+      "index": 333
+    },
+    {
+      "kind": "compute_export",
+      "item": "CudaLibrary",
+      "index": 334
+    },
+    {
+      "kind": "compute_export",
+      "item": "CudaLibraryStatus",
+      "index": 335
+    },
+    {
+      "kind": "compute_export",
+      "item": "DeviceId",
+      "index": 336
+    },
+    {
+      "kind": "compute_export",
+      "item": "GpuInfo",
+      "index": 337
+    },
+    {
+      "kind": "compute_export",
+      "item": "Error",
+      "index": 338
+    },
+    {
+      "kind": "compute_export",
+      "item": "Phase",
+      "index": 339
+    },
+    {
+      "kind": "compute_export",
+      "item": "Result",
+      "index": 340
+    },
+    {
+      "kind": "compute_export",
+      "item": "BufferAccess",
+      "index": 341
+    },
+    {
+      "kind": "compute_export",
+      "item": "BufferAccessMode",
+      "index": 342
+    },
+    {
+      "kind": "compute_export",
+      "item": "DeviceVerification",
+      "index": 343
+    },
+    {
+      "kind": "compute_export",
+      "item": "Edit",
+      "index": 344
+    },
+    {
+      "kind": "compute_export",
+      "item": "ExecutionContext",
+      "index": 345
+    },
+    {
+      "kind": "compute_export",
+      "item": "ExecutionContextBuilder",
+      "index": 346
+    },
+    {
+      "kind": "compute_export",
+      "item": "ExecutionMode",
+      "index": 347
+    },
+    {
+      "kind": "compute_export",
+      "item": "ExecutionReport",
+      "index": 348
+    },
+    {
+      "kind": "compute_export",
+      "item": "ExecutionTarget",
+      "index": 349
+    },
+    {
+      "kind": "compute_export",
+      "item": "Host",
+      "index": 350
+    },
+    {
+      "kind": "compute_export",
+      "item": "Instance",
+      "index": 351
+    },
+    {
+      "kind": "compute_export",
+      "item": "KernelContext",
+      "index": 352
+    },
+    {
+      "kind": "compute_export",
+      "item": "Observation",
+      "index": 353
+    },
+    {
+      "kind": "compute_export",
+      "item": "ObservationExecution",
+      "index": 354
+    },
+    {
+      "kind": "compute_export",
+      "item": "StatefulInstance",
+      "index": 355
+    },
+    {
+      "kind": "compute_export",
+      "item": "TransferReport",
+      "index": 356
+    },
+    {
+      "kind": "compute_export",
+      "item": "Value",
+      "index": 357
+    },
+    {
+      "kind": "compute_export",
+      "item": "VerificationReport",
+      "index": 358
+    },
+    {
+      "kind": "compute_export",
+      "item": "Input",
+      "index": 359
+    },
+    {
+      "kind": "compute_export",
+      "item": "Bindings",
+      "index": 360
+    },
+    {
+      "kind": "compute_export",
+      "item": "PrepareContext",
+      "index": 361
+    },
+    {
+      "kind": "compute_export",
+      "item": "Prepared",
+      "index": 362
+    },
+    {
+      "kind": "compute_export",
+      "item": "PreparedState",
+      "index": 363
+    },
+    {
+      "kind": "compute_export",
+      "item": "Requirements",
+      "index": 364
+    },
+    {
+      "kind": "compute_export",
+      "item": "DeviceCapabilities",
+      "index": 365
+    },
+    {
+      "kind": "compute_export",
+      "item": "ExecutionProfile",
+      "index": 366
+    },
+    {
+      "kind": "compute_export",
+      "item": "ImplementationEstimate",
+      "index": 367
+    },
+    {
+      "kind": "compute_export",
+      "item": "PlacementReport",
+      "index": 368
+    },
+    {
+      "kind": "compute_export",
+      "item": "ScalarFormat",
+      "index": 369
+    },
+    {
+      "kind": "compute_export",
+      "item": "CpuResources",
+      "index": 370
+    },
+    {
+      "kind": "compute_export",
+      "item": "ResourceLease",
+      "index": 371
+    },
+    {
+      "kind": "compute_export",
+      "item": "VERSION",
+      "index": 372
+    }
+  ],
+  "comments": [
+    {
+      "entry": 2,
+      "user_comment": "ok",
+      "suggestions": []
+    },
+    {
+      "entry": 3,
+      "user_comment": "good",
+      "suggestions": []
+    },
+    {
+      "entry": 3,
+      "user_comment": "rewind: can we directly call something like from_real_decimal after scalar",
+      "suggestions": [
+        "Prefer direct Scalar::from_real_decimal construction when initial input is already available; clarify constructor versus method on a declared object."
+      ]
+    },
+    {
+      "entries": [
+        3,
+        4
+      ],
+      "user_comment": "Combine 3 and 4: use the same ::declare() and differ only in when a value attachment method is called.",
+      "suggestions": [
+        "Unify early and late source attachment behind Scalar::declare() followed by with_initializer(...).",
+        "Keep source attachment distinct from materialization and immediate execution.",
+        "Apply the same attachment grammar to native sources without silently changing their representation."
+      ],
+      "status": "proposed API change; not implemented"
+    },
+    {
+      "entries": [
+        3,
+        4
+      ],
+      "user_comment": "with_initializer should modify the declared object in place rather than return a value.",
+      "suggestions": [
+        "Use attach_initializer(&mut self, recipe) -> Result<()> for in-place attachment to an existing declaration.",
+        "Preserve the declared identity so equations already referencing it receive the attached recipe.",
+        "Retain only the recipe until initialization; do not modify prepared plans or numerical states.",
+        "Reject duplicate attachment rather than replacing an initializer implicitly."
+      ],
+      "status": "proposed API refinement; not implemented"
+    },
+    {
+      "entries": [
+        3,
+        4
+      ],
+      "user_comment": "To distinguish two initializers, maybe initialize_now() versus initialize_from_context()?",
+      "suggestions": [
+        "Distinguish an initializer supplied directly from an initializer obtained from a per-run input context.",
+        "Reserve initialize terminology for numerical materialization; initializer attachment remains deferred.",
+        "Prefer names describing source origin rather than mixing source origin and execution timing."
+      ],
+      "status": "naming discussion; not implemented"
+    },
+    {
+      "entries": [
+        3,
+        4
+      ],
+      "user_comment": "The three actions still need better names; attach_initializer, initialize and initialize_from are vague.",
+      "suggestions": [
+        "Use initialization recipe for deferred instructions and materialize for allocating and filling a numerical owner.",
+        "Proposed names: set_initialization_recipe, materialize_from_stored_recipe, materialize_from_supplied_recipe.",
+        "Retain in-place recipe configuration, independent materialized owners, and errors for duplicate or conflicting initializer sources."
+      ],
+      "status": "naming proposal; awaiting review"
+    },
+    {
+      "entries": [
+        3,
+        4
+      ],
+      "user_comment": "Do materialize_from_stored_recipe and materialize_from_supplied_recipe need to be separate? Why not one method with optional input?",
+      "suggestions": [
+        "Use one materialize(execution_context, optional_initializer) method.",
+        "No supplied initializer means use the stored recipe; error if there is none.",
+        "A supplied initializer is scoped to this materialization and does not mutate the declaration.",
+        "Reject supplying an initializer when one is already stored; do not silently replace it.",
+        "The Rust API needs a concrete optional source type so an unannotated None can be inferred."
+      ],
+      "status": "accepted design; not implemented"
+    },
+    {
+      "entries": [
+        3,
+        4
+      ],
+      "user_comment": "ok. then suggest a more concise name for action 1",
+      "suggestions": [
+        "Shorten set_initialization_recipe to set_initializer; retain &mut self and Result<()> semantics."
+      ],
+      "status": "naming proposal; not implemented"
+    },
+    {
+      "entry": 3,
+      "user_comment": "All mathematical objects use declare with an optional initializer: None leaves the initializer unbound; Some attaches it at declaration. An initially unbound object can be initialized later. Discuss.",
+      "status": "proposal under discussion; does not yet supersede approved materialize optional-source contract",
+      "discussion_points": [
+        "Distinguish absence of a recipe from deferred numerical evaluation; both declaration forms remain numerically lazy.",
+        "Optional recipe at declare may allow materialize(context) without an additional optional source argument.",
+        "Keep stable identity for late attachment and preserve per-run batch inputs without mutating reusable declarations.",
+        "Plain None needs a fixed role-specific source boundary; mathematical structure remains role-specific."
+      ]
+    }
+  ],
+  "highest_presented": 4,
+  "discussion_position": 3,
+  "status": "approved declaration implementation complete; manual walkthrough paused at entry 3",
+  "automatic_review": "docs/STAGED-API-AUDIT.md",
+  "previous_review": "/tmp/staged-api-review-114c9b4.json",
+  "presentation_3": {
+    "status": "new declaration contract implemented and qualified; comments retained for end discussion",
+    "focus": "same declaration, optional in-place deferred source attachment, one materialization method",
+    "format": "one example at a time, wait for comment; collect comments for end discussion"
+  },
+  "review_snapshot_before_implementation": "/tmp/staged-api-review-9e34b6d-before-unified-declaration.json",
+  "review_total_before_implementation": 375,
+  "implementation": {
+    "contract": "declare(structure, Option<Initializer>); set_initializer(recipe); materialize(context); models materialize(inputs, context)",
+    "base_revision": "9e34b6db2ac3deee53bf423cf020b7a7ab1c3230",
+    "user_authorization": "Do it",
+    "qualification": "crates/staged-math/docs/qualification/refactor-foundation/20261205T223820795679Z",
+    "earlier_proposal_status": "Supersedes optional initializer at materialize; historical comments retained unchanged.",
+    "verification": "440 CPU tests; 58 doctests plus 33 compile-fail doctests; strict all-feature Clippy and docs; frozen assets unchanged"
+  },
+  "source_base_commit": "9e34b6db2ac3deee53bf423cf020b7a7ab1c3230",
+  "source_catalog_sha256": "ebccef0841e7f564bb87763901d768eb8eb7f9e4d086889c027feae679307247"
+}

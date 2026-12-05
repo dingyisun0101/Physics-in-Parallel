@@ -11,7 +11,9 @@ pub(crate) use mapping::host_mappings;
 pub(crate) use metric_destinations::metric_owned;
 #[cfg(feature = "tensor")]
 pub(crate) use metric_destinations::metric_supplied;
+mod declaration;
 mod definition;
+pub(crate) use declaration::{Declaration, configuration_snapshot};
 mod embedding;
 pub(crate) use arithmetic::{BinaryArithmetic, UnaryArithmetic};
 pub(crate) use embedding::{embedding_grammar, ready_embedding_grammar};

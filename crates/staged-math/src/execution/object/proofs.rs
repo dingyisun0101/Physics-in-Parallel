@@ -75,7 +75,7 @@ fn contextual_observations_distinguish_identical_ordinals_in_independent_item_se
     let collection = ObjectCollection::new()
         .include(&named)
         .include(&signed)
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert_eq!(collection.observe(&named).unwrap(), Index::from("right"));
     assert_eq!(collection.observe(&signed).unwrap(), Index::from(-1));
@@ -102,7 +102,7 @@ fn retained_observations_keep_structural_context_and_numeric_update_adapters() {
     let program = ObjectCollection::new()
         .include(&selection)
         .with_transition(UpdatePlan::ordered((update,)));
-    let mut state = program.initialize(&context).unwrap();
+    let mut state = program.materialize(&context).unwrap();
     assert_eq!(state.observe(&selection).unwrap(), Index::from("first"));
     state.execute().unwrap();
     assert_eq!(state.observe(&selection).unwrap(), Index::from("second"));

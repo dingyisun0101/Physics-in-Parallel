@@ -9,7 +9,7 @@ also constructs a new factor definition.
 Declaration and preparation perform no numerical decomposition. Initializing a
 result computes each reachable factor identity once for that run. Multiple roots
 must be initialized together through ObjectCollection or a model to share one
-run. Calling `initialize` separately starts independent runs. A ready
+run. Calling `materialize` separately starts independent runs. A ready
 FactorizationState supplies the immediate form when the application wants to
 retain factors and request results later.
 
@@ -22,7 +22,7 @@ vector; Complex source component precision is preserved without a cast.
 
 In retained execution, factors are immutable snapshots of their initialization
 operator. Updating the model's matrix does not mutate or automatically rebuild
-those factors. Explicitly construct and initialize new factors to use a changed
+those factors. Explicitly construct and materialize new factors to use a changed
 operator. Basis coordinates, rank validation and linear combinations share the
 same generating-vector snapshot within one run.
 

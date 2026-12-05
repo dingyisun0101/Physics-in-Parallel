@@ -15,21 +15,29 @@ pairing consists of one product, accumulated from the additive identity.
 
 ```rust
 # #[cfg(all(feature="tensor",feature="cpu"))] {
-use staged_math::{NewObject, WriteResultTo, domain::Real, input};
 use staged_math::execution::ExecutionContext;
 use staged_math::tensor::{Axis, Tensor};
+use staged_math::{NewObject, WriteResultTo, input};
 
 let environment = ExecutionContext::cpu()?;
-let left = Tensor::from_initializer(
-    [Axis::with_length(2).and_then(|declared_axis| declared_axis.with_name("row"))?, Axis::with_labels(["x", "y"]).and_then(|declared_axis| declared_axis.with_name("component"))?],
-    input::native_values(vec![1_f64, 2., 3., 4.]),
+let left = Tensor::declare(
+    [
+        Axis::with_length(2)?.with_name("row")?,
+        Axis::with_labels(["x", "y"])?.with_name("component")?,
+    ],
+    Some(input::native_values(vec![1_f64, 2., 3., 4.])),
 )?;
-let right = Tensor::from_initializer(
-    [Axis::with_length(2).and_then(|declared_axis| declared_axis.with_name("sample"))?, Axis::with_labels(["x", "y"]).and_then(|declared_axis| declared_axis.with_name("direction"))?],
-    input::native_values(vec![2_f64, 3., 4., 5.]),
+let right = Tensor::declare(
+    [
+        Axis::with_length(2)?.with_name("sample")?,
+        Axis::with_labels(["x", "y"])?.with_name("direction")?,
+    ],
+    Some(input::native_values(vec![2_f64, 3., 4., 5.])),
 )?;
-let pairing = (&left).write_result_to(NewObject).bilinear_inner_product(&right)?;
-let pairing = pairing.initialize(&environment)?;
+let pairing = (&left)
+    .write_result_to(NewObject)
+    .bilinear_inner_product(&right)?;
+let pairing = pairing.materialize(&environment)?;
 assert_eq!(pairing.observe()?.native_value::<f64>()?, 40.);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
@@ -71,21 +79,27 @@ Tensor cannot change its frontend role into Scalar in place.
 
 ```rust
 # #[cfg(all(feature="tensor",feature="cpu"))] {
-use staged_math::{NewObject, WriteResultTo, domain::Real, input};
 use staged_math::execution::ExecutionContext;
 use staged_math::scalar::Scalar;
 use staged_math::tensor::{Axis, Vector};
+use staged_math::{NewObject, WriteResultTo, input};
 
 let environment = ExecutionContext::cpu()?;
-let velocity = Vector::from_initializer(
-    Axis::with_labels(["x", "y"]).and_then(|declared_axis| declared_axis.with_name("component"))?, input::native_values(vec![3_f32, 4.]),
-)?.initialize(&environment)?;
-let mut squared_speed = Scalar::from_initializer(input::native_value(0_f32))?
-    .initialize(&environment)?;
-(&velocity).write_result_to(&mut squared_speed).hermitian_inner_product(&velocity)?;
+let velocity = Vector::declare(
+    Axis::with_labels(["x", "y"])?.with_name("component")?,
+    Some(input::native_values(vec![3_f32, 4.])),
+)?
+.materialize(&environment)?;
+let mut squared_speed =
+    Scalar::declare(Some(input::native_value(0_f32)))?.materialize(&environment)?;
+(&velocity)
+    .write_result_to(&mut squared_speed)
+    .hermitian_inner_product(&velocity)?;
 assert_eq!(squared_speed.observe()?.native_value::<f32>()?, 25.);
 let independent = velocity.try_clone()?;
-let pairing = independent.write_result_to(NewObject).bilinear_inner_product(&velocity)?;
+let pairing = independent
+    .write_result_to(NewObject)
+    .bilinear_inner_product(&velocity)?;
 assert_eq!(pairing.observe()?.native_value::<f32>()?, 25.);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())

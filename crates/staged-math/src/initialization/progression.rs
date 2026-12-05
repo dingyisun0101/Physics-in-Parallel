@@ -94,3 +94,9 @@ impl ArithmeticProgression {
         )
     }
 }
+
+impl From<ArithmeticProgression> for super::Initializer {
+    fn from(recipe: ArithmeticProgression) -> Self {
+        Self::composed(move |axes| recipe.clone().definition(axes))
+    }
+}

@@ -15,10 +15,10 @@ fn one_space_admits_an_endomorphism_with_distinct_local_matrix_arguments() {
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
     );
-    let matrix = Matrix::from_initializer(
+    let matrix = Matrix::declare(
         space.coordinate_axis().with_name("row").unwrap(),
         space.coordinate_axis().with_name("column").unwrap(),
-        initialization::identity_matrix(),
+        Some(initialization::identity_matrix()),
     )
     .unwrap();
     let map = LinearMap::new(space.clone(), space.clone(), &matrix).unwrap();
@@ -28,7 +28,7 @@ fn one_space_admits_an_endomorphism_with_distinct_local_matrix_arguments() {
             .write_result_to(NewObject)
             .linear_transformation(&vector)
             .unwrap()
-            .initialize(&ExecutionContext::cpu().unwrap())
+            .materialize(&ExecutionContext::cpu().unwrap())
             .unwrap()
             .observe()
             .unwrap()
@@ -47,10 +47,10 @@ fn independent_maps_and_bases_share_no_mutable_owner_and_consuming_failures_rest
             .and_then(|declared_axis| declared_axis.with_name("coordinate"))
             .unwrap(),
     );
-    let matrix = Matrix::from_initializer(
+    let matrix = Matrix::declare(
         space.coordinate_axis().with_name("row").unwrap(),
         space.coordinate_axis().with_name("column").unwrap(),
-        initialization::identity_matrix(),
+        Some(initialization::identity_matrix()),
     )
     .unwrap();
     let map = LinearMap::new(space.clone(), space.clone(), &matrix).unwrap();
@@ -59,13 +59,13 @@ fn independent_maps_and_bases_share_no_mutable_owner_and_consuming_failures_rest
         .write_result_to(NewObject)
         .independent_copy()
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     let basis_copy = (&basis)
         .write_result_to(NewObject)
         .independent_copy()
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     let basis_copy = (&basis_copy)
         .write_result_to(NewObject)
@@ -74,7 +74,7 @@ fn independent_maps_and_bases_share_no_mutable_owner_and_consuming_failures_rest
     let vector = space
         .vector(initialization::ones())
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert_eq!(
         basis_copy
@@ -94,7 +94,7 @@ fn independent_maps_and_bases_share_no_mutable_owner_and_consuming_failures_rest
     )
     .vector(initialization::ones())
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     let failure = map_copy
         .write_result_to(NewObject)

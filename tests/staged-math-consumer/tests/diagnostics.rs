@@ -19,7 +19,7 @@ fn literal_binding_preserves_nonzero_magnitude_or_explains_the_failed_requiremen
     );
     assert_eq!(
         prepared
-            .initialize()
+            .materialize()
             .unwrap()
             .observe()
             .unwrap()
@@ -41,7 +41,7 @@ fn literal_binding_preserves_nonzero_magnitude_or_explains_the_failed_requiremen
     assert!(unavailable.to_string().contains("underflows"));
     assert_eq!(
         real!(0e-9999)
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -55,13 +55,13 @@ fn literal_binding_preserves_nonzero_magnitude_or_explains_the_failed_requiremen
 #[test]
 fn deferred_scalar_failures_preserve_the_numerical_category_and_operation() {
     let context = ExecutionContext::cpu().unwrap();
-    let maximum = Scalar::from_initializer(input::native_value(f64::MAX)).unwrap();
+    let maximum = Scalar::declare(Some(input::native_value(f64::MAX))).unwrap();
     let total = (&maximum)
         .write_result_to(NewObject)
         .scalar_addition(&maximum)
         .unwrap();
     for _ in 0..2 {
-        let error = total.initialize(&context).err().unwrap();
+        let error = total.materialize(&context).err().unwrap();
         assert_eq!(error.kind(), ErrorKind::Overflow);
         let text = error.to_string();
         for detail in ["addition", "object", "f64", "entry []"] {
@@ -69,9 +69,9 @@ fn deferred_scalar_failures_preserve_the_numerical_category_and_operation() {
         }
         assert_eq!(context.resident_bytes(), 0);
     }
-    let invalid = Scalar::from_initializer(input::native_value(f32::NAN)).unwrap();
+    let invalid = Scalar::declare(Some(input::native_value(f32::NAN))).unwrap();
     assert_eq!(
-        invalid.initialize(&context).err().unwrap().kind(),
+        invalid.materialize(&context).err().unwrap().kind(),
         ErrorKind::NonFinite
     );
 }
@@ -92,16 +92,23 @@ fn deferred_tensor_failures_identify_original_logical_labels_and_partial_sum() {
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
     ];
-    let values = Tensor::from_initializer(
+    let values = Tensor::declare(
         axes,
-        input::native_values(vec![1_f32, 1.0, 1.0, f32::MAX, 1.0, f32::MAX]),
+        Some(input::native_values(vec![
+            1_f32,
+            1.0,
+            1.0,
+            f32::MAX,
+            1.0,
+            f32::MAX,
+        ])),
     )
     .unwrap();
     let component = values
         .view(Selection::new().fix_index("component", "y").unwrap())
         .unwrap();
     let total = (&component).write_result_to(NewObject).summation().unwrap();
-    let error = total.initialize(&context).err().unwrap();
+    let error = total.materialize(&context).err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Overflow);
     assert!(error.to_string().contains("summation partial sum"));
     assert!(error.to_string().contains("site=0"));
@@ -109,19 +116,19 @@ fn deferred_tensor_failures_identify_original_logical_labels_and_partial_sum() {
         .write_result_to(NewObject)
         .tensor_addition(&values)
         .unwrap();
-    let error = combined.initialize(&context).err().unwrap();
+    let error = combined.materialize(&context).err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Overflow);
     assert!(error.to_string().contains("site=-1, component=\"y\""));
-    let invalid = Tensor::from_initializer(
+    let invalid = Tensor::declare(
         [Axis::with_integer_indices(-5..=-3)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        input::native_values(vec![0_i16, 101, 0]),
+        Some(input::native_values(vec![0_i16, 101, 0])),
     )
     .unwrap()
     .with_integer_bounds(IntegerBounds::inclusive(0..=100).unwrap())
     .unwrap();
-    let error = invalid.initialize(&context).err().unwrap();
+    let error = invalid.materialize(&context).err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Domain);
     assert!(error.to_string().contains("site=-4"));
     assert!(error.to_string().contains("101"));
@@ -136,16 +143,16 @@ fn impossible_payload_capacity_returns_an_error_without_publishing_state() {
         tensor::{Axis, Tensor},
     };
     let context = ExecutionContext::cpu().unwrap();
-    let impossible = Tensor::from_initializer(
+    let impossible = Tensor::declare(
         [Axis::with_length(usize::MAX)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        initialization::zeros(),
+        Some(initialization::zeros()),
     )
     .unwrap()
     .with_domain::<staged_math::domain::Boolean>()
     .unwrap();
-    let error = impossible.initialize(&context).err().unwrap();
+    let error = impossible.materialize(&context).err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Execution);
     assert!(error.to_string().contains("Resource"), "{error}");
     assert_eq!(context.resident_bytes(), 0);
@@ -164,8 +171,8 @@ fn general_collection_errors_use_the_report_object_instead_of_a_kernel_local_zer
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()];
     let populations =
-        Tensor::from_initializer(axes.clone(), input::native_values(vec![0_u8, 2])).unwrap();
-    let removals = Tensor::from_initializer(axes, input::native_values(vec![1_u8, 0])).unwrap();
+        Tensor::declare(axes.clone(), Some(input::native_values(vec![0_u8, 2]))).unwrap();
+    let removals = Tensor::declare(axes, Some(input::native_values(vec![1_u8, 0]))).unwrap();
     let result = (&populations)
         .write_result_to(NewObject)
         .tensor_subtraction(&removals)
@@ -177,7 +184,7 @@ fn general_collection_errors_use_the_report_object_instead_of_a_kernel_local_zer
         .unwrap();
     let expected = prepared.binding_report().outputs[1];
     assert!(expected > 0);
-    let error = prepared.initialize().err().unwrap();
+    let error = prepared.materialize().err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Overflow);
     let message = error.to_string();
     for detail in [
@@ -202,11 +209,11 @@ fn general_builtin_sums_and_lifetime_checks_keep_original_coordinates() {
     };
     let context = ExecutionContext::cpu().unwrap();
     let independent = real!(0.25);
-    let source = Tensor::from_initializer(
+    let source = Tensor::declare(
         [Axis::with_index_progression(9, -2, 3)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        input::native_values(vec![f32::MAX, f32::MAX, -f32::MAX]),
+        Some(input::native_values(vec![f32::MAX, f32::MAX, -f32::MAX])),
     )
     .unwrap();
     // A primitive forces the general graph's builtin sum rather than its fast-path compiler.
@@ -221,7 +228,7 @@ fn general_builtin_sums_and_lifetime_checks_keep_original_coordinates() {
         .prepare(&context)
         .unwrap();
     let expected = prepared.binding_report().outputs[1];
-    let error = prepared.initialize().err().unwrap();
+    let error = prepared.materialize().err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Overflow);
     let message = error.to_string();
     assert!(message.contains(&format!("object {expected}")), "{message}");
@@ -230,11 +237,11 @@ fn general_builtin_sums_and_lifetime_checks_keep_original_coordinates() {
         "{message}"
     );
 
-    let source = Tensor::from_initializer(
+    let source = Tensor::declare(
         [Axis::with_integer_indices(-4..=-3)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        input::native_values(vec![0_i16, 5]),
+        Some(input::native_values(vec![0_i16, 5])),
     )
     .unwrap();
     let copy = (&source)
@@ -249,7 +256,7 @@ fn general_builtin_sums_and_lifetime_checks_keep_original_coordinates() {
         .prepare(&context)
         .unwrap();
     let expected = prepared.binding_report().outputs[1];
-    let error = prepared.initialize().err().unwrap();
+    let error = prepared.materialize().err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Domain);
     let message = error.to_string();
     assert!(message.contains(&format!("object {expected}")), "{message}");
@@ -274,9 +281,9 @@ fn retained_error_identifies_the_failing_future_operation_and_poisons_once() {
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap();
     let mut population =
-        Tensor::from_initializer([axis.clone()], input::native_values(vec![120_i8])).unwrap();
+        Tensor::declare([axis.clone()], Some(input::native_values(vec![120_i8]))).unwrap();
     let negative_increment =
-        Tensor::from_initializer([axis], input::native_values(vec![-5_i8])).unwrap();
+        Tensor::declare([axis], Some(input::native_values(vec![-5_i8]))).unwrap();
     let update = (&mut population)
         .write_result_to(ThisObject)
         .tensor_subtraction(&negative_increment)
@@ -287,7 +294,7 @@ fn retained_error_identifies_the_failing_future_operation_and_poisons_once() {
         .with_transition(UpdatePlan::ordered((update,)));
     let prepared = experiment.prepare(&context).unwrap();
     let expected = prepared.binding_report().objects.last().unwrap().object;
-    let mut state = prepared.initialize().unwrap();
+    let mut state = prepared.materialize().unwrap();
     state.execute().unwrap();
     let error = state.execute().unwrap_err();
     assert_eq!(error.kind(), ErrorKind::Overflow);
@@ -314,24 +321,24 @@ fn dense_native_product_and_triangular_errors_retain_the_graph_report_identity()
     };
     let context = ExecutionContext::cpu().unwrap();
     let independent = real!(0.25);
-    let operator = Matrix::from_initializer(
+    let operator = Matrix::declare(
         Axis::with_integer_indices(-1..=-1)
             .and_then(|declared_axis| declared_axis.with_name("equation"))
             .unwrap(),
         Axis::with_labels(["x"])
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        input::native_values(vec![f32::MAX]),
+        Some(input::native_values(vec![f32::MAX])),
     )
     .unwrap();
-    let right = Matrix::from_initializer(
+    let right = Matrix::declare(
         Axis::with_labels(["x"])
             .and_then(|declared_axis| declared_axis.with_name("input"))
             .unwrap(),
         Axis::with_labels(["stress"])
             .and_then(|declared_axis| declared_axis.with_name("response"))
             .unwrap(),
-        input::native_values(vec![2_f32]),
+        Some(input::native_values(vec![2_f32])),
     )
     .unwrap();
     let result = (&operator)
@@ -344,7 +351,7 @@ fn dense_native_product_and_triangular_errors_retain_the_graph_report_identity()
         .prepare(&context)
         .unwrap();
     let expected = prepared.binding_report().outputs[1];
-    let error = prepared.initialize().err().unwrap();
+    let error = prepared.materialize().err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Overflow);
     let message = error.to_string();
     for detail in [
@@ -360,13 +367,13 @@ fn dense_native_product_and_triangular_errors_retain_the_graph_report_identity()
     let equation = Axis::with_integer_indices(-1..=0)
         .and_then(|declared_axis| declared_axis.with_name("equation"))
         .unwrap();
-    let operator = Matrix::from_initializer(
+    let operator = Matrix::declare(
         equation.clone(),
         equation.with_name("unknown").unwrap(),
-        input::native_values(vec![1_f64, 0., 1., 1.]),
+        Some(input::native_values(vec![1_f64, 0., 1., 1.])),
     )
     .unwrap();
-    let right = Vector::from_initializer(equation, input::native_values(vec![1_f64, 1.])).unwrap();
+    let right = Vector::declare(equation, Some(input::native_values(vec![1_f64, 1.]))).unwrap();
     let result = (&operator)
         .write_result_to(NewObject)
         .upper_triangular_solve(&right)
@@ -377,7 +384,7 @@ fn dense_native_product_and_triangular_errors_retain_the_graph_report_identity()
         .prepare(&context)
         .unwrap();
     let expected = prepared.binding_report().outputs[1];
-    let error = prepared.initialize().err().unwrap();
+    let error = prepared.materialize().err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Domain);
     let message = error.to_string();
     for detail in [

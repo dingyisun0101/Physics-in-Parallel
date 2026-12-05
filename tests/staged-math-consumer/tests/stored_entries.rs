@@ -12,17 +12,17 @@ fn all_native_representations_use_mathematical_coordinates_and_include_dense_zer
     let context = ExecutionContext::cpu().unwrap();
     macro_rules! check {
         ($native:ty,$zero:expr,$value:expr) => {{
-            let source = Matrix::from_initializer(
+            let source = Matrix::declare(
                 Axis::with_integer_indices(-1..=0)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
                     .unwrap(),
                 Axis::with_labels(["x", "y"])
                     .and_then(|declared_axis| declared_axis.with_name("component"))
                     .unwrap(),
-                input::native_values(vec![$zero, $value, $value, $zero]),
+                Some((input::native_values(vec![$zero, $value, $value, $zero])).into()),
             )
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .unwrap();
             let observed = source.observe().unwrap();
             let bytes = observed.byte_len();
@@ -86,14 +86,14 @@ fn all_native_representations_use_mathematical_coordinates_and_include_dense_zer
 #[test]
 fn wrong_representation_precedes_callbacks_and_callback_failure_stops_at_exact_prefix() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Vector::from_initializer(
+    let source = Vector::declare(
         Axis::with_length(4)
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        input::native_values(vec![1_u8, 2, 3, 4]),
+        Some(input::native_values(vec![1_u8, 2, 3, 4])),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     let observed = source.observe().unwrap();
     let mut visits = 0;
@@ -127,14 +127,14 @@ fn wrong_representation_precedes_callbacks_and_callback_failure_stops_at_exact_p
 #[test]
 fn empty_and_order_zero_observations_have_exact_traversal_cardinality() {
     let context = ExecutionContext::cpu().unwrap();
-    let empty = Tensor::from_initializer(
+    let empty = Tensor::declare(
         [Axis::with_length(0)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        initialization::zeros(),
+        Some(initialization::zeros()),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap()
     .observe()
     .unwrap();
@@ -145,9 +145,9 @@ fn empty_and_order_zero_observations_have_exact_traversal_cardinality() {
         empty.stored_entries::<f64>().unwrap_err().kind(),
         ErrorKind::Representation
     );
-    let scalar = Tensor::from_initializer([], input::native_values(vec![9_i32]))
+    let scalar = Tensor::declare([], Some(input::native_values(vec![9_i32])))
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap()
         .observe()
         .unwrap();
@@ -162,16 +162,16 @@ fn empty_and_order_zero_observations_have_exact_traversal_cardinality() {
 fn huge_sparse_observation_avoids_dense_cache_for_count_point_and_visits() {
     use staged_math::tensor::Storage;
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::from_initializer(
+    let source = Tensor::declare(
         [Axis::with_length(1_000_000_000)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        input::native_entries(vec![(vec![Index::Integer(999_999_999)], u128::MAX)]),
+        Some((input::native_entries(vec![(vec![Index::Integer(999_999_999)], u128::MAX)])).into()),
     )
     .unwrap()
     .with_storage(Storage::Sparse)
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     let observed = source.observe().unwrap();
     let bytes = observed.byte_len();
@@ -209,7 +209,7 @@ fn dense_sparse_and_strided_permuted_observations_follow_their_local_labels() {
     use staged_math::tensor::Storage;
     let context = ExecutionContext::cpu().unwrap();
     for storage in [Storage::Dense, Storage::Sparse] {
-        let source = Tensor::from_initializer(
+        let source = Tensor::declare(
             [
                 Axis::with_integer_indices(-1..=1)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
@@ -218,7 +218,9 @@ fn dense_sparse_and_strided_permuted_observations_follow_their_local_labels() {
                     .and_then(|declared_axis| declared_axis.with_name("column"))
                     .unwrap(),
             ],
-            input::native_values(vec![0_i16, 1, 0, 2, 3, 0, 4, 0, 0, 5, 0, 6]),
+            Some(input::native_values(vec![
+                0_i16, 1, 0, 2, 3, 0, 4, 0, 0, 5, 0, 6,
+            ])),
         )
         .unwrap()
         .with_storage(storage)
@@ -236,7 +238,7 @@ fn dense_sparse_and_strided_permuted_observations_follow_their_local_labels() {
             .unwrap()
             .renamed_view([("row", "site")])
             .unwrap();
-        let ready = selected.initialize(&context).unwrap();
+        let ready = selected.materialize(&context).unwrap();
         let observed = ready.observe().unwrap();
         let entries = observed.stored_entries::<i16>().unwrap();
         assert_eq!(entries.len(), 4);
@@ -264,21 +266,21 @@ fn sparse_stored_count_includes_signed_zero_and_is_independent_of_dense_cache() 
     use staged_math::tensor::Storage;
     let context = ExecutionContext::cpu().unwrap();
     for storage in [Storage::Dense, Storage::Sparse] {
-        let source = Tensor::from_initializer(
+        let source = Tensor::declare(
             [Axis::with_length(4)
                 .and_then(|declared_axis| declared_axis.with_name("entry"))
                 .unwrap()],
-            input::native_values(vec![
+            Some(input::native_values(vec![
                 ComplexValue::new(0_f64, 0.),
                 ComplexValue::new(-0_f64, 0.),
                 ComplexValue::new(0_f64, -0.),
                 ComplexValue::new(2_f64, 0.),
-            ]),
+            ])),
         )
         .unwrap()
         .with_storage(storage)
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
         let observed = source.observe().unwrap();
         let count = if storage == Storage::Dense { 4 } else { 3 };

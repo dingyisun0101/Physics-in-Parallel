@@ -77,6 +77,6 @@ impl<Object: crate::execution::MathematicalObject> crate::initialization::Initia
             axes,
             crate::execution::object::Sealed::capture(&object).axes(),
         )?;
-        Ok(object)
+        crate::execution::object::Sealed::initializer_with_axes(object, axes)
     }
 }

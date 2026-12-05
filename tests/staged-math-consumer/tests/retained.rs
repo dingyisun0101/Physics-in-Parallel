@@ -37,8 +37,8 @@ fn update_order_is_explicit_and_initialization_is_independent() {
             .prepare(&context)
             .unwrap();
         assert_eq!(prepared.representation_of(&first).unwrap(), "f32");
-        let mut state = prepared.initialize().unwrap();
-        let independent = prepared.initialize().unwrap();
+        let mut state = prepared.materialize().unwrap();
+        let independent = prepared.materialize().unwrap();
         assert_eq!(
             state
                 .observe(&first)
@@ -101,7 +101,7 @@ fn update_order_is_explicit_and_initialization_is_independent() {
 #[test]
 fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_filling() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut values = Tensor::from_initializer(
+    let mut values = Tensor::declare(
         [
             Axis::with_integer_indices(-1..=0)
                 .and_then(|declared_axis| declared_axis.with_name("site"))
@@ -110,14 +110,13 @@ fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_fillin
                 .and_then(|declared_axis| declared_axis.with_name("component"))
                 .unwrap(),
         ],
-        input::native_values(vec![1_f32, 2., 3., 4.]),
+        Some(input::native_values(vec![1_f32, 2., 3., 4.])),
     )
     .unwrap();
     let column = values
         .view(Selection::new().fix_index("component", "y").unwrap())
         .unwrap();
-    let increment =
-        Tensor::from_initializer(column.axes().to_vec(), initialization::ones()).unwrap();
+    let increment = Tensor::declare(column.axes().to_vec(), Some(initialization::ones())).unwrap();
     let mut selected = values
         .view_mut(Selection::new().fix_index("component", "y").unwrap())
         .unwrap();
@@ -132,7 +131,7 @@ fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_fillin
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
-    let mut state = prepared.initialize().unwrap();
+    let mut state = prepared.materialize().unwrap();
     state.execute().unwrap();
     state.execute().unwrap();
     assert_eq!(
@@ -151,8 +150,7 @@ fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_fillin
             .unwrap(),
         &[4., 6.]
     );
-    let increment =
-        Tensor::from_initializer(values.axes().to_vec(), initialization::ones()).unwrap();
+    let increment = Tensor::declare(values.axes().to_vec(), Some(initialization::ones())).unwrap();
     let first = (&mut values)
         .write_result_to(ThisObject)
         .tensor_addition(&increment)
@@ -204,17 +202,20 @@ fn future_updates_participate_in_one_binding_and_failure_poisons_only_that_launc
             .kind(),
         ErrorKind::Representation
     );
-    let mut value = Tensor::from_initializer(
+    let mut value = Tensor::declare(
         [Axis::with_length(1)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        input::native_values(vec![0_u8]),
+        Some(input::native_values(vec![0_u8])),
     )
     .unwrap()
     .with_integer_bounds(IntegerBounds::inclusive(0..=2).unwrap())
     .unwrap();
-    let increment =
-        Tensor::from_initializer(value.axes().to_vec(), input::native_values(vec![1_u8])).unwrap();
+    let increment = Tensor::declare(
+        value.axes().to_vec(),
+        Some(input::native_values(vec![1_u8])),
+    )
+    .unwrap();
     let update = (&mut value)
         .write_result_to(ThisObject)
         .tensor_addition(&increment)
@@ -224,7 +225,7 @@ fn future_updates_participate_in_one_binding_and_failure_poisons_only_that_launc
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
-    let mut state = prepared.initialize().unwrap();
+    let mut state = prepared.materialize().unwrap();
     state.execute().unwrap();
     state.execute().unwrap();
     assert_eq!(
@@ -242,7 +243,7 @@ fn future_updates_participate_in_one_binding_and_failure_poisons_only_that_launc
     assert!(state.execute().is_err());
     assert_eq!(
         prepared
-            .initialize()
+            .materialize()
             .unwrap()
             .observe(&value)
             .unwrap()
@@ -265,7 +266,7 @@ fn future_arithmetic_is_deferred_until_execute_and_simultaneous_values_are_froze
     let mut state = ObjectCollection::new()
         .include(&value)
         .with_transition(UpdatePlan::ordered((update,)))
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert_eq!(
         state
@@ -290,7 +291,7 @@ fn future_arithmetic_is_deferred_until_execute_and_simultaneous_values_are_froze
         .include(&first)
         .include(&second)
         .with_transition(UpdatePlan::simultaneous((first_update, second_update)))
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     swap.execute().unwrap();
     assert_eq!(
@@ -310,11 +311,11 @@ fn future_arithmetic_is_deferred_until_execute_and_simultaneous_values_are_froze
 #[test]
 fn retained_alias_bounds_are_enforced_only_at_their_actual_coordinates() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut values = Tensor::from_initializer(
+    let mut values = Tensor::declare(
         [Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        input::native_values(vec![0_u8, 0]),
+        Some(input::native_values(vec![0_u8, 0])),
     )
     .unwrap()
     .with_integer_bounds(IntegerBounds::inclusive(0..=10).unwrap())
@@ -325,9 +326,11 @@ fn retained_alias_bounds_are_enforced_only_at_their_actual_coordinates() {
         .with_integer_bounds(IntegerBounds::inclusive(0..=1).unwrap())
         .unwrap();
     for (increment, succeeds) in [(vec![0_u8, 5], true), (vec![2_u8, 0], false)] {
-        let increments =
-            Tensor::from_initializer(values.axes().to_vec(), input::native_values(increment))
-                .unwrap();
+        let increments = Tensor::declare(
+            values.axes().to_vec(),
+            Some(input::native_values(increment)),
+        )
+        .unwrap();
         let update = (&mut values)
             .write_result_to(ThisObject)
             .tensor_addition(&increments)
@@ -336,7 +339,7 @@ fn retained_alias_bounds_are_enforced_only_at_their_actual_coordinates() {
             .include(&values)
             .include(&narrow)
             .with_transition(UpdatePlan::ordered((update,)))
-            .initialize(&context)
+            .materialize(&context)
             .unwrap();
         if succeeds {
             state.execute().unwrap();
@@ -366,7 +369,7 @@ fn retained_alias_bounds_are_enforced_only_at_their_actual_coordinates() {
 #[test]
 fn disjoint_simultaneous_regions_and_permuted_aliases_keep_one_owner() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut values = Tensor::from_initializer(
+    let mut values = Tensor::declare(
         [
             Axis::with_length(2)
                 .and_then(|declared_axis| declared_axis.with_name("row"))
@@ -375,7 +378,7 @@ fn disjoint_simultaneous_regions_and_permuted_aliases_keep_one_owner() {
                 .and_then(|declared_axis| declared_axis.with_name("component"))
                 .unwrap(),
         ],
-        input::native_values(vec![1_f32, 2., 3., 4.]),
+        Some(input::native_values(vec![1_f32, 2., 3., 4.])),
     )
     .unwrap();
     let permuted = values.permuted_view(["component", "row"]).unwrap();
@@ -385,7 +388,7 @@ fn disjoint_simultaneous_regions_and_permuted_aliases_keep_one_owner() {
             .view(Selection::new().fix_index("component", name).unwrap())
             .unwrap();
         let increments =
-            Tensor::from_initializer(region.axes().to_vec(), initialization::ones()).unwrap();
+            Tensor::declare(region.axes().to_vec(), Some(initialization::ones())).unwrap();
         let mut view = values
             .view_mut(Selection::new().fix_index("component", name).unwrap())
             .unwrap();
@@ -400,7 +403,7 @@ fn disjoint_simultaneous_regions_and_permuted_aliases_keep_one_owner() {
         .include(&values)
         .include(&permuted)
         .with_transition(updates)
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     state.execute().unwrap();
     assert_eq!(

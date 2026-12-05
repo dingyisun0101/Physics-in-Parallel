@@ -1,0 +1,134 @@
+{
+  "commands": [
+    {
+      "name": "format",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "fmt",
+        "-p",
+        "staged-math",
+        "-p",
+        "staged-math-consumer"
+      ],
+      "exit_code": 0,
+      "seconds": 0.655093597000814
+    },
+    {
+      "name": "all-features-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--all-features",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 12.270948434990714
+    },
+    {
+      "name": "consumer-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math-consumer",
+        "--features",
+        "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 12.403035759998602
+    },
+    {
+      "name": "unified-declaration",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-math-consumer",
+        "--features",
+        "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+        "--test",
+        "unified_declaration"
+      ],
+      "exit_code": 0,
+      "seconds": 56.892923081002664
+    },
+    {
+      "name": "doctests",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--features",
+        "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+        "--doc"
+      ],
+      "exit_code": 0,
+      "seconds": 2.674428979997174
+    },
+    {
+      "name": "public-docs",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "doc",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--all-features",
+        "--no-deps"
+      ],
+      "exit_code": 0,
+      "seconds": 8.22448368401092
+    },
+    {
+      "name": "api-generate",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_public_api.py",
+        "--write"
+      ],
+      "exit_code": 0,
+      "seconds": 1.0416943230084144
+    },
+    {
+      "name": "api-check",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_public_api.py"
+      ],
+      "exit_code": 0,
+      "seconds": 1.052793154012761
+    },
+    {
+      "name": "api-reduction",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/review_api_reduction.py",
+        "--output",
+        "/tmp/staged-declare-preflight/api-surface.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.038387014996260405
+    }
+  ],
+  "all_passed": true
+}

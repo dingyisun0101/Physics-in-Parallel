@@ -4,9 +4,9 @@ Updates own definition identities instead of retaining borrowed callbacks:
 ```
 use staged_math::{domain::Real, initialization, real, tensor::{Axis, Selection, Tensor}, ThisObject, WriteResultTo};
 fn require_owned<T: Send + Sync + 'static>(_: T) {}
-let axis = Axis::with_integer_indices(-2..=2).and_then(|declared_axis| declared_axis.with_name("site"))?;
-let mut state = Tensor::from_initializer([axis.clone()], initialization::zeros())?;
-let increment = Tensor::from_initializer([axis], initialization::constant(real!(0.25)))?;
+let axis = Axis::with_integer_indices(-2..=2)?.with_name("site")?;
+let mut state = Tensor::declare([axis.clone()], Some((initialization::zeros()).into()))?;
+let increment = Tensor::declare([axis], Some((initialization::constant(real!(0.25))).into()))?;
 let update = {
     let mut selected = state.view_mut(Selection::new())?;
     (&mut selected).write_result_to(ThisObject).tensor_addition(&increment)?
@@ -68,12 +68,26 @@ Domains do not change silently during arithmetic:
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{integer, real, initialization, tensor::{Axis, Tensor}, ErrorKind, NewObject, WriteResultTo, execution::ExecutionContext};
+use staged_math::{
+    ErrorKind, NewObject, WriteResultTo,
+    execution::ExecutionContext,
+    initialization, integer, real,
+    tensor::{Axis, Tensor},
+};
 let axis = Axis::with_length(3)?.with_name("site")?;
-let integers = Tensor::on_axes([axis.clone()]).with_initializer(initialization::constant(integer!(0)))?;
-let reals = Tensor::on_axes([axis]).with_initializer(initialization::constant(real!(0)))?;
-let result = (&integers).write_result_to(NewObject).tensor_addition(&reals)?;
-assert_eq!(result.prepare(&ExecutionContext::cpu()?).err().unwrap().kind(), ErrorKind::Domain);
+let integers = Tensor::declare([axis.clone()], Some(initialization::constant(integer!(0))))?;
+let reals = Tensor::declare([axis], Some(initialization::constant(real!(0))))?;
+let result = (&integers)
+    .write_result_to(NewObject)
+    .tensor_addition(&reals)?;
+assert_eq!(
+    result
+        .prepare(&ExecutionContext::cpu()?)
+        .err()
+        .unwrap()
+        .kind(),
+    ErrorKind::Domain
+);
 # }
 # Ok::<(), staged_math::Error>(())
 ```

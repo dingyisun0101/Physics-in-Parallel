@@ -1,6 +1,9 @@
 # staged-math: concrete public API draft
 
-Status: target implementation specification, not a user tutorial. Start with the
+Status: historical API draft. Later domain inference and the approved
+[uniform declaration contract](../crates/staged-math/docs/DECLARATION.md)
+supersede its domain-parameterized handles and construction/lifecycle spellings.
+It preserves the original design discussion; current usage belongs in the
 [current executable tutorial](../crates/staged-math/docs/TUTORIAL.md) and
 [public API index](../crates/staged-math/docs/PUBLIC-API.md) for available APIs. The
 [implemented subset](../crates/staged-math/README.md) has its own coverage and

@@ -1,7 +1,7 @@
 use crate::{execution::object::Sealed, preparation::CapturedObject};
 
 /// One owned assignment recipe; construction and dropping never mutate numbers.
-#[must_use = "initialize this update or include it in an UpdatePlan"]
+#[must_use = "materialize this update or include it in an UpdatePlan"]
 #[derive(Clone)]
 pub struct Update {
     /// Existing mathematical destination, including its alias mapping.
@@ -22,8 +22,8 @@ impl From<crate::scalar::ScalarUpdate> for Update {
 ///
 /// Ordered assignments read earlier writes in this plan. Simultaneous assignments
 /// read the starting state and require pairwise disjoint destination regions.
-/// An execution error poisons the state; initialize or restore a new state.
-#[must_use = "initialize this plan to create a retained run"]
+/// An execution error poisons the state; materialize or restore a new state.
+#[must_use = "materialize this plan to create a retained run"]
 #[derive(Clone)]
 pub struct UpdatePlan {
     pub(crate) simultaneous: bool,
@@ -72,14 +72,7 @@ impl UpdatePlan {
     ) -> crate::Result<super::PreparedStatefulObjectCollection> {
         self.collection().prepare_from(sources, context)
     }
-    /// Initializes all declared inputs together and leaves the transition unexecuted.
-    pub fn initialize_from(
-        &self,
-        sources: super::Initializers,
-        context: &super::ExecutionContext,
-    ) -> crate::Result<super::StatefulObjectCollectionState> {
-        self.prepare_from(sources, context)?.initialize()
-    }
+
     /// Owner capture is shared by ordinary and late-source preparation paths.
     fn collection(&self) -> super::StatefulObjectCollection {
         let mut roots = Vec::with_capacity(self.updates.len() * 2);
@@ -93,11 +86,11 @@ impl UpdatePlan {
         }
     }
     /// Initializes independent starting state; call `execute` to apply this plan once.
-    pub fn initialize(
+    pub fn materialize(
         &self,
         context: &super::ExecutionContext,
     ) -> crate::Result<super::StatefulObjectCollectionState> {
-        self.prepare(context)?.initialize()
+        self.prepare(context)?.materialize()
     }
 }
 

@@ -2,6 +2,7 @@
 #![doc = include_str!("../docs/INITIALIZATION.md")]
 #[cfg(feature = "tensor")]
 mod canonical;
+mod composed;
 mod custom;
 #[cfg(feature = "tensor")]
 pub use canonical::{CanonicalEntries, canonical_entries};
@@ -22,4 +23,4 @@ pub(crate) use source::BoundSource;
 pub(crate) use source::NativeValues;
 mod builder;
 pub(crate) use builder::Declarable;
-pub use builder::ObjectBuilder;
+pub(crate) use builder::ObjectBuilder;

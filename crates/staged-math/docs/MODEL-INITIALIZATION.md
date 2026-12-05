@@ -3,7 +3,7 @@
 A model can store declarations and build its update program long before input
 data arrives. Implement `MathematicalModel` once to associate a complete source
 structure with those declarations. Ordinary startup is one call:
-`model.initialize_from(inputs, &context)`.
+`model.materialize(inputs, &context)`.
 
 ```rust
 # #[cfg(feature="cpu")] {
@@ -24,8 +24,8 @@ struct InitialValues {
 }
 impl Accumulation {
     fn declare() -> Result<Self> {
-        let mut total = Scalar::declare()?;
-        let increment = Scalar::declare()?;
+        let mut total = Scalar::declare(None)?;
+        let increment = Scalar::declare(None)?;
         let update = (&mut total).write_result_to(ThisObject).scalar_addition(&increment)?;
         Ok(Self { total, increment, computation: UpdatePlan::ordered((update,)) })
     }
@@ -54,7 +54,7 @@ let initial_values = InitialValues {
     total: input::native_value(2_f64),
     increment: input::native_value(0.5_f64),
 };
-let mut run = model.initialize_from(initial_values, &context)?;
+let mut run = model.materialize(initial_values, &context)?;
 # #[cfg(feature="serde")]
 let saved_inputs = model.input_schema()?.capture_from(&run)?;
 run.execute()?;
@@ -68,7 +68,7 @@ let reconstructed_model = Accumulation::declare()?;
 let input_source = prepare_model_inputs_from(
     serialization::reader(Cursor::new(encoded_inputs))
 )?;
-let mut independent_run = reconstructed_model.initialize_from(input_source, &context)?;
+let mut independent_run = reconstructed_model.materialize(input_source, &context)?;
 independent_run.execute()?;
 assert_eq!(independent_run.observe(&reconstructed_model.total)?.native_value::<f64>()?, 2.5);
 # }
@@ -82,10 +82,11 @@ The adapter composes recipes using `Initializers::with_initializer`; recipe
 construction and source association perform no numerical filling. Initializer
 authors keep using `InitializerRecipe<Object>`. `InitializableObject::InitialValues`
 selects the recipe's mathematical role: Scalar and ranked containers accept
-their own role, while Field accepts ordinary Tensor recipes for its values.
+their own role, while Field and NeighborGraph accept ordinary Tensor recipes for
+their values and ordered edge weights respectively.
 
 `prepare_from` exposes joint binding diagnostics and a reusable prepared model.
-Each `initialize` on that preparation creates an independent run. Initialization
+Each `materialize` on that preparation creates an independent run. Initialization
 fills each supplied input once. Read-only inputs remain authoritative values
 through subsequent transitions; derived updates read those initialized values.
 Declaring the model, binding sources, and dropping an unexecuted update never
@@ -102,8 +103,8 @@ External callback and filesystem effects retain their own semantics. Model
 declarations remain unchanged, so another task can supply a fresh source set.
 
 `Initializers` is also an advanced facility for `ObjectCollection`,
-`StatefulObjectCollection` and `UpdatePlan`; each provides `prepare_from` and
-`initialize_from`. These calls retain the supplied inputs alongside requested
+`StatefulObjectCollection` and `UpdatePlan`; each provides `prepare_from` followed
+by `materialize()`. These calls retain supplied inputs alongside requested
 outputs. Labels remain optional, and meaningful mathematical labels are encouraged.
 
 `ModelInputSource<'source, Inputs>` is one source value for ordinary Rust input
@@ -130,10 +131,10 @@ future launch. Capture before transitions when the original initial values are
 needed. A batch preserves every input's own dtype and raw bytes; executable
 initializers are not serialized. Its canonical preparation methods read/write
 the complete batch. `prepare_model_inputs_from(path)` retains one endpoint for
-`model.initialize_from(source, context)`; metadata loading and complete schema
+`model.materialize(source, context)`; metadata loading and complete schema
 validation precede numerical filling. The Rust input-structure type is inferred
 by the model call. A previously read batch can use `into_source()` for another
-launch without repeating I/O. Cloned raw batches initialize independent owners.
+launch without repeating I/O. Cloned raw batches materialize independent owners.
 
 An explicit `with_conversion_for::<T>("field")` or
 `with_exact_conversion_for::<T>("field")` on the prepared model source applies

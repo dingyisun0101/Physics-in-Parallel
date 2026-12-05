@@ -12,11 +12,14 @@ use staged_math::{
 struct SquaredEntries;
 impl InitializerRecipe<Tensor> for SquaredEntries {
     fn define(self, axes: &[Axis]) -> Result<Tensor> {
-        let entries = Tensor::from_initializer(
+        let entries = Tensor::declare(
             axes.to_vec(),
-            initialization::arithmetic_progression()
-                .first_term(real!(1))
-                .common_difference(real!(1)),
+            Some(
+                (initialization::arithmetic_progression()
+                    .first_term(real!(1))
+                    .common_difference(real!(1)))
+                .into(),
+            ),
         )?;
         (&entries)
             .write_result_to(NewObject)
@@ -37,19 +40,18 @@ fn canonical_recipes_compose_and_precision_is_selected_only_at_preparation() {
         let axis = Axis::with_integer_indices(-1..=1)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap();
-        let definition = Matrix::from_initializer(
-            axis.clone(),
-            axis.with_name("column").unwrap(),
-            initialization::canonical_entries(storage, SquaredEntries),
-        )
-        .unwrap();
+        let mut definition =
+            Matrix::declare(axis.clone(), axis.with_name("column").unwrap(), None).unwrap();
+        definition
+            .set_initializer(initialization::canonical_entries(storage, SquaredEntries))
+            .unwrap();
         let prepared = definition.prepare(&context).unwrap();
         assert_eq!(context.resident_bytes(), 0);
-        let narrow = prepared.initialize().unwrap();
+        let narrow = prepared.materialize().unwrap();
         let wide = definition
             .with_representation::<f64>()
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .unwrap();
         assert_eq!(narrow.storage(), storage);
         assert_eq!(narrow.representation_name(), "f32");
@@ -96,15 +98,17 @@ fn million_entry_diagonal_uses_compact_work_and_native_input_is_not_cast() {
     let axis = Axis::with_length(1_000_000)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let definition = Matrix::from_initializer(
+    let definition = Matrix::declare(
         axis.clone(),
         axis.with_name("column").unwrap(),
-        initialization::canonical_entries(Storage::Diagonal, initialization::zeros()),
+        Some(
+            (initialization::canonical_entries(Storage::Diagonal, initialization::zeros())).into(),
+        ),
     )
     .unwrap()
     .with_integer_bounds(IntegerBounds::inclusive(0_u8..=7).unwrap())
     .unwrap();
-    let matrix = definition.initialize(&context).unwrap();
+    let matrix = definition.materialize(&context).unwrap();
     assert_eq!(matrix.representation_name(), "u8");
     assert_eq!(context.resident_bytes(), 1_000_000);
     assert_eq!(matrix.observe().unwrap().stored_entry_count(), 1_000_000);
@@ -112,10 +116,16 @@ fn million_entry_diagonal_uses_compact_work_and_native_input_is_not_cast() {
     let axis = Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let definition = Matrix::from_initializer(
+    let definition = Matrix::declare(
         axis.clone(),
         axis.with_name("column").unwrap(),
-        initialization::canonical_entries(Storage::Diagonal, input::native_values(vec![2_i16, 7])),
+        Some(
+            (initialization::canonical_entries(
+                Storage::Diagonal,
+                input::native_values(vec![2_i16, 7]),
+            ))
+            .into(),
+        ),
     )
     .unwrap();
     assert!(
@@ -126,7 +136,7 @@ fn million_entry_diagonal_uses_compact_work_and_native_input_is_not_cast() {
             .prepare(&context)
             .is_err()
     );
-    let matrix = definition.initialize(&context).unwrap();
+    let matrix = definition.materialize(&context).unwrap();
     assert_eq!(
         matrix.observe().unwrap().native_values::<i16>().unwrap(),
         &[2, 0, 0, 7]
@@ -145,44 +155,55 @@ fn canonical_recipe_validates_shape_cardinality_and_empty_support() {
             .unwrap(),
     ];
     assert!(
-        Tensor::from_initializer(
+        Tensor::declare(
             axes.clone(),
-            initialization::canonical_entries(Storage::Dense, initialization::zeros())
-        )
-        .is_err()
-    );
-    assert!(
-        Tensor::from_initializer(
-            axes.clone(),
-            initialization::canonical_entries(Storage::Diagonal, initialization::zeros())
-        )
-        .is_err()
-    );
-    assert!(
-        Tensor::from_initializer(
-            axes.clone(),
-            initialization::canonical_entries(
-                Storage::UpperTriangular,
-                input::native_values(vec![1_f32; 4])
+            Some(
+                (initialization::canonical_entries(Storage::Dense, initialization::zeros())).into()
             )
         )
         .is_err()
     );
-    let matrix = Tensor::from_initializer(
+    assert!(
+        Tensor::declare(
+            axes.clone(),
+            Some(
+                (initialization::canonical_entries(Storage::Diagonal, initialization::zeros()))
+                    .into()
+            )
+        )
+        .is_err()
+    );
+    assert!(
+        Tensor::declare(
+            axes.clone(),
+            Some(
+                (initialization::canonical_entries(
+                    Storage::UpperTriangular,
+                    input::native_values(vec![1_f32; 4])
+                ))
+                .into()
+            )
+        )
+        .is_err()
+    );
+    let matrix = Tensor::declare(
         axes,
-        initialization::canonical_entries(
-            Storage::UpperTriangular,
-            input::native_values(vec![1_f32, 2., 3., 4., 5.]),
+        Some(
+            (initialization::canonical_entries(
+                Storage::UpperTriangular,
+                input::native_values(vec![1_f32, 2., 3., 4., 5.]),
+            ))
+            .into(),
         ),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     assert_eq!(
         matrix.observe().unwrap().native_values::<f32>().unwrap(),
         &[1., 2., 3., 0., 4., 5.]
     );
-    let empty = Tensor::from_initializer(
+    let empty = Tensor::declare(
         [
             Axis::with_length(0)
                 .and_then(|declared_axis| declared_axis.with_name("row"))
@@ -191,10 +212,13 @@ fn canonical_recipe_validates_shape_cardinality_and_empty_support() {
                 .and_then(|declared_axis| declared_axis.with_name("column"))
                 .unwrap(),
         ],
-        initialization::canonical_entries(Storage::LowerTriangular, initialization::ones()),
+        Some(
+            (initialization::canonical_entries(Storage::LowerTriangular, initialization::ones()))
+                .into(),
+        ),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     assert!(
         empty

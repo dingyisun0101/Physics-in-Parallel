@@ -14,17 +14,25 @@ loading values. It never casts a checkpoint to make it fit a prepared program.
 
 ```rust
 # #[cfg(all(feature="cpu",feature="deferred"))] {
-use staged_math::{ThisObject, WriteResultTo, execution::{ExecutionContext,
-    ObjectCollection, UpdatePlan}, input, scalar::Scalar};
+use staged_math::{
+    ThisObject, WriteResultTo,
+    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    input,
+    scalar::Scalar,
+};
 let context = ExecutionContext::cpu()?;
-let mut count = Scalar::from_initializer(input::native_value(1_u16))?;
-let increment = Scalar::from_initializer(input::native_value(2_u16))?;
-let update = (&mut count).write_result_to(ThisObject).scalar_addition(&increment)?;
-let prepared = ObjectCollection::new().include(&count)
-    .with_transition(UpdatePlan::ordered((update,))).prepare(&context)?;
-let mut original = prepared.initialize()?;
+let mut count = Scalar::declare(Some(input::native_value(1_u16)))?;
+let increment = Scalar::declare(Some(input::native_value(2_u16)))?;
+let update = (&mut count)
+    .write_result_to(ThisObject)
+    .scalar_addition(&increment)?;
+let prepared = ObjectCollection::new()
+    .include(&count)
+    .with_transition(UpdatePlan::ordered((update,)))
+    .prepare(&context)?;
+let mut original = prepared.materialize()?;
 original.execute()?;
-let saved = original.checkpoint("count-model:v1",)?;
+let saved = original.checkpoint("count-model:v1")?;
 assert_eq!(saved.completed_steps(), 1);
 let mut restored = prepared.restore(&saved, "count-model:v1")?;
 restored.execute()?;

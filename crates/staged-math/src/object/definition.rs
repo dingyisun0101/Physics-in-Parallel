@@ -39,7 +39,7 @@ pub(crate) struct ObjectNode {
 #[derive(Debug)]
 pub(crate) enum ObjectExpression {
     /// A declared input whose source must be bound before preparation can succeed.
-    Input,
+    Input(super::Declaration),
     /// Exact literal is interpreted directly in the eventual representation.
     Literal(Arc<str>),
     /// Typed immutable input cannot be silently converted.
@@ -101,7 +101,7 @@ impl<D: Domain> ObjectDefinition<D> {
     }
     /// Declares the required mathematical signature without allocating or inventing values.
     pub(crate) fn input(axes: Arc<[Axis]>) -> Result<Self> {
-        Self::new(axes, ObjectExpression::Input)
+        Self::new(axes, ObjectExpression::Input(super::Declaration::default()))
     }
     /// Describes a mathematical primitive without running its numerical lowering.
     pub(crate) fn primitive(

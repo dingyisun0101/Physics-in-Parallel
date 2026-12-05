@@ -29,23 +29,36 @@ onto a structure.
 
 ```rust
 # #[cfg(all(feature="tensor",feature="cpu"))] {
-use staged_math::{domain::Real, execution::ExecutionContext, initialization,
-                  input, tensor::{Axis, Storage, Tensor}};
+use staged_math::{
+    execution::ExecutionContext,
+    initialization, input,
+    tensor::{Axis, Storage, Tensor},
+};
 let context = ExecutionContext::cpu()?;
-let sites = Axis::with_integer_indices(-1..=1).and_then(|declared_axis| declared_axis.with_name("row"))?;
-let definition = Tensor::from_initializer(
-    [sites.clone(), sites.with_name("column")?], initialization::identity_matrix(),
-)?.with_storage(Storage::Diagonal)?.with_representation::<f64>()?;
+let sites = Axis::with_integer_indices(-1..=1)?.with_name("row")?;
+let definition = Tensor::declare(
+    [sites.clone(), sites.with_name("column")?],
+    Some(initialization::identity_matrix()),
+)?
+.with_storage(Storage::Diagonal)?
+.with_representation::<f64>()?;
 let prepared = definition.prepare(&context)?;
 assert_eq!(context.resident_bytes(), 0);
-let mut matrix = prepared.initialize()?;
+let mut matrix = prepared.materialize()?;
 assert_eq!(context.resident_bytes(), 3 * std::mem::size_of::<f64>());
 let observed = matrix.observe()?;
 assert_eq!(observed.stored_entry_count(), 3);
 assert_eq!(observed.stored_entries::<f64>()?[0].native_value(), 1.);
 // A structural error leaves the entire destination unchanged.
-assert!(matrix.write_native_values(&[2_f64, 0., 0., 0., 3., 7., 0., 0., 4.]).is_err());
-assert_eq!(matrix.observe()?.native_values::<f64>()?, &[1.,0.,0.,0.,1.,0.,0.,0.,1.]);
+assert!(
+    matrix
+        .write_native_values(&[2_f64, 0., 0., 0., 3., 7., 0., 0., 4.])
+        .is_err()
+);
+assert_eq!(
+    matrix.observe()?.native_values::<f64>()?,
+    &[1., 0., 0., 0., 1., 0., 0., 0., 1.]
+);
 // Changing storage creates an independent owner; it never rebinds matrix.
 let general = matrix.try_clone_with_storage(Storage::Dense)?;
 assert_eq!(general.storage(), Storage::Dense);
@@ -53,13 +66,13 @@ assert_eq!(matrix.storage(), Storage::Diagonal);
 // Schema three retains the structure and canonical values directly.
 let saved = matrix.encoded_object()?;
 assert_eq!(saved.compact_storage(), Some(Storage::Diagonal));
-let restored = saved.tensor_definition()?.initialize(&context)?;
+let restored = saved.tensor_definition()?.materialize(&context)?;
 assert_eq!(restored.storage(), Storage::Diagonal);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-`zeros` and `identity_matrix` initialize compact payloads without visiting the
+`zeros` and `identity_matrix` materialize compact payloads without visiting the
 implicit background. Full-owner integer lifetime checks validate canonical entries
 and one witness for the constant background, preserving the first failing
 mathematical coordinate. A million-entry diagonal with bounds `0..=7` therefore

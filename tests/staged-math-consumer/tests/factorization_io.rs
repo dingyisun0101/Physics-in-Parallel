@@ -16,11 +16,14 @@ use std::{
     },
 };
 fn identity<R: Representation>() -> Matrix {
-    Matrix::on_axes(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap())
-        .with_initializer(initialization::identity_matrix())
-        .unwrap()
-        .with_representation::<R>()
-        .unwrap()
+    Matrix::declare(
+        Axis::with_length(2).unwrap(),
+        Axis::with_length(2).unwrap(),
+        Some(initialization::identity_matrix()),
+    )
+    .unwrap()
+    .with_representation::<R>()
+    .unwrap()
 }
 fn round_trip<A: FactorizationAlgorithm>(
     factors: Factorization<A>,
@@ -30,7 +33,7 @@ fn round_trip<A: FactorizationAlgorithm>(
     let state = factors
         .with_maximum_iterations(1234)
         .unwrap()
-        .initialize(context)
+        .materialize(context)
         .unwrap();
     let diagnostics = state.diagnostics().unwrap();
     let resident = context.resident_bytes();
@@ -47,7 +50,7 @@ fn round_trip<A: FactorizationAlgorithm>(
     assert_eq!(context.resident_bytes(), resident);
     let prepared = restored.prepare(context).unwrap();
     assert_eq!(context.resident_bytes(), resident);
-    let restored = prepared.initialize().unwrap();
+    let restored = prepared.materialize().unwrap();
     assert_eq!(restored.representation_name(), representation);
     let actual = restored.diagnostics().unwrap();
     assert_eq!(actual.algorithm, diagnostics.algorithm);
@@ -112,14 +115,17 @@ impl Read for CountedReader {
     }
 }
 fn saved_operator(context: &ExecutionContext) -> Vec<u8> {
-    let operator = Matrix::on_axes(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap())
-        .with_initializer(input::native_values(vec![0.1_f64, 0., 0., 2.]))
-        .unwrap();
+    let operator = Matrix::declare(
+        Axis::with_length(2).unwrap(),
+        Axis::with_length(2).unwrap(),
+        Some(input::native_values(vec![0.1_f64, 0., 0., 2.])),
+    )
+    .unwrap();
     let state = operator
         .write_result_to(NewObject)
         .lu_factorization()
         .unwrap()
-        .initialize(context)
+        .materialize(context)
         .unwrap();
     let mut bytes = Vec::new();
     state
@@ -146,7 +152,7 @@ fn loading_defers_io_then_numerical_fill_and_accepts_exactly_one_conversion_targ
     let definition = plan.execute().unwrap();
     assert!(calls.load(Ordering::SeqCst) > 0);
     assert_eq!(context.resident_bytes(), 0);
-    let state = definition.initialize(&context).unwrap();
+    let state = definition.materialize(&context).unwrap();
     assert_eq!(state.representation_name(), "f32");
     drop(state);
     let plan = Factorization::<PivotedLu>::prepare_deserialization_from(reader(Cursor::new(
@@ -158,7 +164,7 @@ fn loading_defers_io_then_numerical_fill_and_accepts_exactly_one_conversion_targ
     let prepared = plan.execute().unwrap().prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
     assert_eq!(
-        prepared.initialize().err().unwrap().kind(),
+        prepared.materialize().err().unwrap().kind(),
         ErrorKind::Inexact
     );
     assert_eq!(context.resident_bytes(), 0);
@@ -227,7 +233,7 @@ fn invalid_algorithms_and_limits_fail_structurally_but_invalid_numbers_wait_for_
         definition.prepare(&context).err().unwrap().kind(),
         ErrorKind::Domain
     );
-    let converted = Factorization::<staged_math::algorithm::GeneralEigendecomposition>::prepare_deserialization_from(reader(Cursor::new(real_eigen))).unwrap().with_conversion_to::<ComplexValue<f64>>().unwrap().execute().unwrap().initialize(&context).unwrap();
+    let converted = Factorization::<staged_math::algorithm::GeneralEigendecomposition>::prepare_deserialization_from(reader(Cursor::new(real_eigen))).unwrap().with_conversion_to::<ComplexValue<f64>>().unwrap().execute().unwrap().materialize(&context).unwrap();
     assert_eq!(
         converted.representation_name(),
         std::any::type_name::<ComplexValue<f64>>()
@@ -243,6 +249,6 @@ fn invalid_algorithms_and_limits_fail_structurally_but_invalid_numbers_wait_for_
             .unwrap();
     let prepared = definition.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
-    assert!(prepared.initialize().is_err());
+    assert!(prepared.materialize().is_err());
     assert_eq!(context.resident_bytes(), 0);
 }

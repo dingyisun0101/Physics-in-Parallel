@@ -145,11 +145,14 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap();
     let identity = ResolvedRng::new(78123, RngMethod::ChaCha12);
-    let definition = Tensor::from_initializer(
+    let definition = Tensor::declare(
         [axis.clone()],
-        seeded_uniform(identity)
-            .minimum(real!(-2))
-            .maximum(real!(3)),
+        Some(
+            (seeded_uniform(identity)
+                .minimum(real!(-2))
+                .maximum(real!(3)))
+            .into(),
+        ),
     )
     .unwrap();
     let prepared = definition.prepare(&context).unwrap();
@@ -168,7 +171,7 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
     for _ in 0..2 {
         assert_eq!(
             prepared
-                .initialize()
+                .materialize()
                 .unwrap()
                 .observe()
                 .unwrap()
@@ -180,14 +183,17 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
     let double = definition
         .with_representation::<f64>()
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert_eq!(double.representation_name(), "f64");
-    let normal = Tensor::from_initializer(
+    let normal = Tensor::declare(
         [axis.clone()],
-        seeded_normal(identity)
-            .mean(real!(2))
-            .standard_deviation(real!(0.5)),
+        Some(
+            (seeded_normal(identity)
+                .mean(real!(2))
+                .standard_deviation(real!(0.5)))
+            .into(),
+        ),
     )
     .unwrap();
     let mut stream = NativeRandomStream::<f32>::new(
@@ -202,7 +208,7 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
     stream.fill_slice(&mut expected).unwrap();
     assert_eq!(
         normal
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -210,38 +216,44 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
             .unwrap(),
         expected
     );
-    let integers = Tensor::from_initializer(
+    let integers = Tensor::declare(
         [axis.clone()],
-        seeded_uniform_integer(identity)
-            .minimum(integer!(0))
-            .maximum(integer!(65535)),
+        Some(
+            (seeded_uniform_integer(identity)
+                .minimum(integer!(0))
+                .maximum(integer!(65535)))
+            .into(),
+        ),
     )
     .unwrap()
     .with_integer_bounds(staged_math::scalar::IntegerBounds::inclusive(0..=65535u32).unwrap())
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     assert_eq!(integers.representation_name(), "u16");
-    let wide = Tensor::from_initializer(
+    let wide = Tensor::declare(
         [axis.clone()],
-        seeded_uniform_integer(identity)
-            .minimum(integer!(0))
-            .maximum(integer!(340282366920938463463374607431768211455)),
+        Some(
+            (seeded_uniform_integer(identity)
+                .minimum(integer!(0))
+                .maximum(integer!(340282366920938463463374607431768211455)))
+            .into(),
+        ),
     )
     .unwrap()
     .with_integer_bounds(staged_math::scalar::IntegerBounds::inclusive(0..=u128::MAX).unwrap())
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     assert_eq!(wide.representation_name(), "u128");
-    let bools = Tensor::from_initializer(
+    let bools = Tensor::declare(
         [axis.clone()],
-        seeded_bernoulli(identity).probability(real!(1)),
+        Some((seeded_bernoulli(identity).probability(real!(1))).into()),
     )
     .unwrap()
     .with_domain::<staged_math::domain::Boolean>()
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     assert!(
         bools
@@ -255,12 +267,12 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
     let empty = Axis::with_length(0)
         .and_then(|declared_axis| declared_axis.with_name("empty"))
         .unwrap();
-    let invalid = Tensor::from_initializer(
+    let invalid = Tensor::declare(
         [empty],
-        seeded_uniform(identity).minimum(real!(2)).maximum(real!(1)),
+        Some((seeded_uniform(identity).minimum(real!(2)).maximum(real!(1))).into()),
     )
     .unwrap();
-    assert!(invalid.initialize(&context).is_err());
+    assert!(invalid.materialize(&context).is_err());
 }
 
 #[test]

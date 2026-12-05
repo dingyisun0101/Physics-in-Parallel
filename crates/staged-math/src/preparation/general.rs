@@ -153,7 +153,7 @@ impl GeneralPlan {
         }
     }
     /// Evaluates dependencies in logical construction order and releases dead owners.
-    pub(super) fn initialize(
+    pub(super) fn materialize(
         &self,
         context: &staged_compute::KernelContext<'_>,
     ) -> staged_compute::Result<Vec<ResidentValue>> {

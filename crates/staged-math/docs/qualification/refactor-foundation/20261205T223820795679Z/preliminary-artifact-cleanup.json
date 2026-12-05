@@ -1,0 +1,20 @@
+[
+  {
+    "path": "crates/staged-math/docs/qualification/refactor-foundation/20261205T223350038564Z/sources.tar.gz",
+    "bytes_removed": 10714089,
+    "sha256": "346ecf8d165a72cd13a64060e87c89a6a67b4dd69360aa93636273e354b2cca1",
+    "reason": "redundant task-created source archive from failed or interrupted preflight qualification; reports, logs and final source archive retained"
+  },
+  {
+    "path": "crates/staged-math/docs/qualification/refactor-foundation/20261205T223415052975Z/sources.tar.gz",
+    "bytes_removed": 10714109,
+    "sha256": "c9e738745d8e97e420bb2b0fde6e00828fd0181dc21fa2901fd30bfc1255e2d4",
+    "reason": "redundant task-created source archive from failed or interrupted preflight qualification; reports, logs and final source archive retained"
+  },
+  {
+    "path": "crates/staged-math/docs/qualification/refactor-foundation/20261205T223457263973Z/sources.tar.gz",
+    "bytes_removed": 10714108,
+    "sha256": "7e564e10fb385e0c0d0624abb92a300288e4107f849097759834bba2b7dde1b2",
+    "reason": "redundant task-created source archive from failed or interrupted preflight qualification; reports, logs and final source archive retained"
+  }
+]

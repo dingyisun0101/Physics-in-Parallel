@@ -3,7 +3,7 @@
 /// Generates ownership-preserving wrappers, never a second numerical implementation.
 macro_rules! ranked_container {
     ($definition:ident, $prepared:ident, $state:ident, $observation:ident, $update:ident, $order:literal) => {
-        /// Immutable mathematical definition with a fixed number of index slots.
+        /// Mathematical definition with fixed index slots and optional write-once initialization.
         #[repr(transparent)]
         #[derive(Clone, Debug)]
         pub struct $definition {
@@ -54,6 +54,14 @@ macro_rules! ranked_container {
             pub fn axes(&self) -> &[crate::domain::Axis] {
                 self.tensor.axes()
             }
+            /// Attaches a deferred recipe in place, preserving the ranked object's shared identity.
+            pub fn set_initializer(&mut self, recipe: impl crate::initialization::InitializerRecipe<Self>) -> crate::Result<()> {
+                let source = recipe.define(self.axes())?;
+                if source.axes() != self.axes() {
+                    return Err(crate::Error::new(crate::ErrorKind::Indices, "initializer returned different logical axes or names from those requested"));
+                }
+                self.tensor.definition.set_initializer(source.tensor.definition)
+            }
             /// Explicitly borrows the general tensor interface without copying data.
             pub fn as_tensor(&self) -> &crate::tensor::Tensor {
                 &self.tensor
@@ -103,20 +111,13 @@ macro_rules! ranked_container {
                 })
             }
             /// Prepares and initializes one independent numerical owner.
-            pub fn initialize(
+            pub fn materialize(
                 &self,
                 context: &crate::execution::ExecutionContext,
             ) -> crate::Result<$state> {
-                self.prepare(context)?.initialize()
+                self.prepare(context)?.materialize()
             }
-            /// Supplies a deferred source at launch without changing the reusable declaration.
-            pub fn initialize_from(
-                &self,
-                source: impl crate::initialization::InitializerRecipe<Self>,
-                context: &crate::execution::ExecutionContext,
-            ) -> crate::Result<$state> {
-                self.prepare_from(source, context)?.initialize()
-            }
+
             /// Binds a late source and reports its requirements without numerical filling.
             pub fn prepare_from(
                 &self,
@@ -129,7 +130,6 @@ macro_rules! ranked_container {
             }
         }
         impl crate::initialization::Declarable for $definition {
-            fn signature(&self) -> &[crate::domain::Axis] { self.axes() }
             fn declare_on_axes(axes: Vec<crate::domain::Axis>) -> crate::Result<Self> {
                 if axes.len() != $order {
                     return Err(crate::Error::new(crate::ErrorKind::Indices,
@@ -150,6 +150,10 @@ macro_rules! ranked_container {
             }
         }
         impl crate::execution::object::Sealed for $definition {
+            #[cfg(feature = "serde")]
+            fn initializer_with_axes(self, axes: &[crate::domain::Axis]) -> crate::Result<Self> {
+                if self.axes() == axes { Ok(self) } else { self.reindexed_view(axes.to_vec()) }
+            }
             fn observation_from(&self, observed: crate::preparation::value::NativeObservation) -> crate::Result<<Self as crate::execution::MathematicalObject>::Observation> {
                 Ok(<Self as crate::execution::object::NumericalObservation>::from_observation(observed))
             }
@@ -183,9 +187,9 @@ macro_rules! ranked_container {
                 self.tensor.binding_report()
             }
             /// Initializes an independent owner without rebinding representation.
-            pub fn initialize(&self) -> crate::Result<$state> {
+            pub fn materialize(&self) -> crate::Result<$state> {
                 Ok($state {
-                    tensor: self.tensor.initialize()?,
+                    tensor: self.tensor.materialize()?,
                 })
             }
         }
@@ -343,7 +347,7 @@ macro_rules! ranked_container {
         }
 
         /// Owned future update; construction or dropping never performs mutation.
-        #[must_use = "initialize this update or group it in an UpdatePlan"]
+        #[must_use = "materialize this update or group it in an UpdatePlan"]
         #[repr(transparent)]
         #[derive(Clone, Debug)]
         pub struct $update {
@@ -357,8 +361,8 @@ macro_rules! ranked_container {
                 crate::execution::prepare_single_update(&destination, self.clone().into(), context)
             }
             /// Initializes independent starting state; `execute` applies the update once.
-            pub fn initialize(&self, context: &crate::execution::ExecutionContext) -> crate::Result<crate::execution::UpdateState<$observation>> {
-                self.prepare(context)?.initialize()
+            pub fn materialize(&self, context: &crate::execution::ExecutionContext) -> crate::Result<crate::execution::UpdateState<$observation>> {
+                self.prepare(context)?.materialize()
             }
         }
         impl From<$update> for crate::execution::Update {

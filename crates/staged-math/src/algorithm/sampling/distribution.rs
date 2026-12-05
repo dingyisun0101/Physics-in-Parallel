@@ -28,6 +28,20 @@ pub struct PreparedWeightedDistribution {
     total_bounds: Option<IntegerBounds>,
 }
 impl WeightedDistribution {
+    /// Declares mathematical items and optional exact Integer weights without building a cache.
+    pub fn declare(
+        items: Axis,
+        initializer: Option<crate::initialization::Initializer>,
+    ) -> Result<Self> {
+        Self::from_weights(&Vector::declare(items, initializer)?)
+    }
+    /// Attaches one deferred weight recipe; existing sampling expressions keep the same dependency.
+    pub fn set_initializer(
+        &mut self,
+        recipe: impl crate::initialization::InitializerRecipe<Vector>,
+    ) -> Result<()> {
+        self.weights.set_initializer(recipe)
+    }
     pub(super) fn total_bound_requirement(&self) -> Option<IntegerBounds> {
         self.total_bounds
     }
@@ -88,11 +102,11 @@ impl WeightedDistribution {
         })
     }
     /// Fills and indexes one independently owned weight snapshot.
-    pub fn initialize(
+    pub fn materialize(
         &self,
         context: &ExecutionContext,
     ) -> Result<super::WeightedDistributionState> {
-        self.prepare(context)?.initialize()
+        self.prepare(context)?.materialize()
     }
     fn sampling(
         &self,
@@ -123,8 +137,8 @@ impl PreparedWeightedDistribution {
         &self.snapshot.report
     }
     /// Initializes independent weights and cache; source writes after this point cannot alter this owner.
-    pub fn initialize(&self) -> Result<super::WeightedDistributionState> {
-        let snapshot = self.snapshot.initialize()?;
+    pub fn materialize(&self) -> Result<super::WeightedDistributionState> {
+        let snapshot = self.snapshot.materialize()?;
         let metadata = CacheMetadata {
             weights: self.snapshot.metadata.clone(),
             total_bounds: super::primitive::total_bounds(

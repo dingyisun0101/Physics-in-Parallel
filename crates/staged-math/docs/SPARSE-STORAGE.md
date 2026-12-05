@@ -1,7 +1,7 @@
 # Dense and sparse storage
 
 Enable `sparse` for indexed storage. This implies `tensor`, but does not add a
-runtime, worker pool or numerical dependency. Add `cpu` to initialize objects.
+runtime, worker pool or numerical dependency. Add `cpu` to materialize objects.
 Scalar-only users keep the default feature set.
 
 Precision and physical storage are independent bindings. `with_representation`
@@ -12,27 +12,36 @@ Independent operands can use different storage while sharing one numerical type.
 
 ```rust
 # #[cfg(all(feature="sparse",feature="cpu"))] {
-use staged_math::{NewObject, WriteResultTo, input};
 use staged_math::execution::ExecutionContext;
 use staged_math::tensor::{Axis, Storage, Tensor};
+use staged_math::{NewObject, WriteResultTo, input};
 
 let environment = ExecutionContext::cpu()?;
-let displacement = Tensor::from_initializer(
-    [Axis::with_integer_indices(-2..=2).and_then(|declared_axis| declared_axis.with_name("site"))?],
-    input::native_entries(vec![(vec![(-1).into()], 3_f32), (vec![2.into()], -0_f32)]),
+let displacement = Tensor::declare(
+    [Axis::with_integer_indices(-2..=2)?.with_name("site")?],
+    Some(
+        input::native_entries(vec![(vec![(-1).into()], 3_f32), (vec![2.into()], -0_f32)])
+            .into(),
+    ),
 )?;
-let mut displacement_state = displacement.initialize(&environment)?;
+let mut displacement_state = displacement.materialize(&environment)?;
 assert_eq!(displacement_state.storage(), Storage::Sparse);
 
 displacement_state.write_native_element([("site", 0.into())], 4_f32)?;
 let dense_copy = displacement_state.try_clone_with_storage(Storage::Dense)?;
 assert_eq!(dense_copy.storage(), Storage::Dense);
-assert_eq!(dense_copy.observe()?.native_values::<f32>()?, &[0., 3., 4., 0., -0.]);
+assert_eq!(
+    dense_copy.observe()?.native_values::<f32>()?,
+    &[0., 3., 4., 0., -0.]
+);
 
 let dense_definition = (&displacement)
     .write_result_to(NewObject)
     .storage_conversion(Storage::Dense)?;
-assert_eq!(dense_definition.initialize(&environment)?.storage(), Storage::Dense);
+assert_eq!(
+    dense_definition.materialize(&environment)?.storage(),
+    Storage::Dense
+);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
@@ -89,21 +98,26 @@ this compressed form; files, atomic saves and checkpoint policy remain external.
 
 ```rust
 # #[cfg(all(feature="sparse",feature="cpu"))] {
-use staged_math::{input, domain::Real};
 use staged_math::execution::ExecutionContext;
+use staged_math::input;
 use staged_math::tensor::{Axis, Storage, Tensor};
 
 let environment = ExecutionContext::cpu()?;
-let temperature = Tensor::from_initializer(
-    [Axis::with_length(1_000_000).and_then(|declared_axis| declared_axis.with_name("site"))?],
-    input::native_entries(vec![(vec![750_000.into()], 2_f32)]),
+let temperature = Tensor::declare(
+    [Axis::with_length(1_000_000)?.with_name("site")?],
+    Some(input::native_entries(vec![(vec![750_000.into()], 2_f32)]).into()),
 )?;
-let state = temperature.initialize(&environment)?;
+let state = temperature.materialize(&environment)?;
 let encoded = state.encoded_object()?;
 assert_eq!(encoded.encoded_bytes().len(), 12);
-let restored = encoded.tensor_definition()?.initialize(&environment)?;
+let restored = encoded.tensor_definition()?.materialize(&environment)?;
 assert_eq!(restored.storage(), Storage::Sparse);
-assert_eq!(restored.observe_element([("site", 750_000.into())])?.native_value::<f32>()?, 2.);
+assert_eq!(
+    restored
+        .observe_element([("site", 750_000.into())])?
+        .native_value::<f32>()?,
+    2.
+);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
@@ -133,17 +147,25 @@ permuted views, rather than exposing allocation offsets.
 
 ```rust
 # #[cfg(all(feature="sparse",feature="cpu"))] {
-use staged_math::{execution::ExecutionContext, input, tensor::{Axis, Index, Tensor}};
+use staged_math::{
+    execution::ExecutionContext,
+    input,
+    tensor::{Axis, Index, Tensor},
+};
 
 let context = ExecutionContext::cpu()?;
-let charge = Tensor::from_initializer(
-    [Axis::with_length(1_000_000_000).and_then(|declared_axis| declared_axis.with_name("site"))?],
-    input::native_entries(vec![(vec![999_999_999.into()], 4_f32)]),
-)?.initialize(&context)?;
+let charge = Tensor::declare(
+    [Axis::with_length(1_000_000_000)?.with_name("site")?],
+    Some(input::native_entries(vec![(vec![999_999_999.into()], 4_f32)]).into()),
+)?
+.materialize(&context)?;
 let observed_charge = charge.observe()?;
 let compressed_bytes = observed_charge.byte_len();
 assert_eq!(observed_charge.stored_entry_count(), 1);
-assert_eq!(observed_charge.native_value_at::<f32>([("site", 1.into())])?, 0.);
+assert_eq!(
+    observed_charge.native_value_at::<f32>([("site", 1.into())])?,
+    0.
+);
 observed_charge.for_each_stored_entry::<f32>(|indices, charge| {
     assert_eq!(indices, &[Index::Integer(999_999_999)]);
     assert_eq!(charge, 4.);

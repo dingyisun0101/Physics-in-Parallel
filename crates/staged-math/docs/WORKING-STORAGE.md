@@ -12,27 +12,42 @@ those arrays on the operation writer or factorization recipe:
 
 ```rust
 # #[cfg(all(feature = "cpu", feature = "algorithms", feature = "sparse"))] {
-use staged_math::{NewObject, WriteResultTo, initialization, input,
-    execution::ExecutionContext, tensor::{Axis, Matrix, Storage, Vector}};
+use staged_math::{
+    NewObject, WriteResultTo,
+    execution::ExecutionContext,
+    initialization, input,
+    tensor::{Axis, Matrix, Storage, Vector},
+};
 let equations = Axis::with_length(3)?.with_name("equation")?;
 let unknowns = equations.clone().with_name("unknown")?;
-let operator = Matrix::on_axes(equations.clone(), unknowns)
-    .with_initializer(initialization::identity_matrix())?
-    .with_storage(Storage::Sparse)?;
-let right_hand_side = Vector::on_axis(equations)
-    .with_initializer(input::native_values(vec![1_f32, 0., 3.]))?;
-let factorization = (&operator).write_result_to(NewObject)
-    .lu_factorization()?.with_dense_workspace()?;
+let operator = Matrix::declare(
+    equations.clone(),
+    unknowns,
+    Some(initialization::identity_matrix()),
+)?
+.with_storage(Storage::Sparse)?;
+let right_hand_side =
+    Vector::declare(equations, Some(input::native_values(vec![1_f32, 0., 3.])))?;
+let factorization = (&operator)
+    .write_result_to(NewObject)
+    .lu_factorization()?
+    .with_dense_workspace()?;
 let environment = ExecutionContext::cpu()?;
 let prepared = factorization.prepare(&environment)?;
-let requirement = prepared.binding_report().objects.iter()
-    .find_map(|object| object.working_storage.as_ref()).unwrap();
+let requirement = prepared
+    .binding_report()
+    .objects
+    .iter()
+    .find_map(|object| object.working_storage.as_ref())
+    .unwrap();
 assert_eq!(requirement.storage, "dense");
 assert!(requirement.explicit_choice_required);
 assert!(requirement.explicit_choice_supplied);
 assert_eq!(environment.resident_bytes(), 0);
-let solution = (&factorization).write_result_to(NewObject)
-    .linear_solve(&right_hand_side)?.initialize(&environment)?;
+let solution = (&factorization)
+    .write_result_to(NewObject)
+    .linear_solve(&right_hand_side)?
+    .materialize(&environment)?;
 assert_eq!(solution.observe()?.native_values::<f32>()?, &[1., 0., 3.]);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())

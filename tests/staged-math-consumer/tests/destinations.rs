@@ -10,7 +10,7 @@ use staged_math::{
 #[test]
 fn ready_products_reductions_and_supplied_destinations_preserve_index_contracts() {
     let context = ExecutionContext::cpu().unwrap();
-    let left = Tensor::from_initializer(
+    let left = Tensor::declare(
         [
             Axis::with_length(2)
                 .and_then(|declared_axis| declared_axis.with_name("row"))
@@ -19,10 +19,10 @@ fn ready_products_reductions_and_supplied_destinations_preserve_index_contracts(
                 .and_then(|declared_axis| declared_axis.with_name("inner"))
                 .unwrap(),
         ],
-        input::native_values(vec![1_f32, 2., 3., 4., 5., 6.]),
+        Some(input::native_values(vec![1_f32, 2., 3., 4., 5., 6.])),
     )
     .unwrap();
-    let right = Tensor::from_initializer(
+    let right = Tensor::declare(
         [
             Axis::with_length(3)
                 .and_then(|declared_axis| declared_axis.with_name("inner"))
@@ -31,20 +31,19 @@ fn ready_products_reductions_and_supplied_destinations_preserve_index_contracts(
                 .and_then(|declared_axis| declared_axis.with_name("column"))
                 .unwrap(),
         ],
-        input::native_values(vec![1_f32, 2., 3., 4., 5., 6.]),
+        Some(input::native_values(vec![1_f32, 2., 3., 4., 5., 6.])),
     )
     .unwrap();
     let product = (&left)
         .write_result_to(NewObject)
         .contraction(&right, [("inner", "inner")])
         .unwrap();
-    let mut destination =
-        Tensor::from_initializer(product.axes().to_vec(), initialization::zeros())
-            .unwrap()
-            .initialize(&context)
-            .unwrap();
-    let left = left.initialize(&context).unwrap();
-    let right = right.initialize(&context).unwrap();
+    let mut destination = Tensor::declare(product.axes().to_vec(), Some(initialization::zeros()))
+        .unwrap()
+        .materialize(&context)
+        .unwrap();
+    let left = left.materialize(&context).unwrap();
+    let right = right.materialize(&context).unwrap();
     (&left)
         .write_result_to(&mut destination)
         .contraction(&right, [("inner", "inner")])
@@ -59,7 +58,7 @@ fn ready_products_reductions_and_supplied_destinations_preserve_index_contracts(
     );
     assert_eq!(
         product
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -140,18 +139,18 @@ fn ready_products_reductions_and_supplied_destinations_preserve_index_contracts(
 #[test]
 fn ranked_ownership_scalar_actions_and_specialized_domains_are_uniform() {
     let context = ExecutionContext::cpu().unwrap();
-    let definition = Matrix::from_initializer(
+    let definition = Matrix::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
-        input::native_values(vec![1_f32, 2., 3., 4.]),
+        Some(input::native_values(vec![1_f32, 2., 3., 4.])),
     )
     .unwrap();
-    let mut matrix = definition.initialize(&context).unwrap();
-    let scale = real!(2.0).initialize(&context).unwrap();
+    let mut matrix = definition.materialize(&context).unwrap();
+    let scale = real!(2.0).materialize(&context).unwrap();
     (&mut matrix)
         .write_result_to(ThisObject)
         .scalar_multiplication(&scale)
@@ -179,21 +178,21 @@ fn ranked_ownership_scalar_actions_and_specialized_domains_are_uniform() {
             .unwrap(),
         &[1., 3., 2., 4.]
     );
-    let mut vector = Vector::from_initializer(
+    let mut vector = Vector::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        input::native_values(vec![i16::MAX, 1]),
+        Some(input::native_values(vec![i16::MAX, 1])),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
-    let increments = Vector::from_initializer(
+    let increments = Vector::declare(
         vector.component_axis().clone(),
-        input::native_values(vec![1_i16, 2]),
+        Some(input::native_values(vec![1_i16, 2])),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     let failure = vector
         .write_result_to(NewObject)
@@ -203,12 +202,12 @@ fn ranked_ownership_scalar_actions_and_specialized_domains_are_uniform() {
     assert_eq!(failure.error().kind(), ErrorKind::Overflow);
     vector = failure.into_source();
     vector.write_native_values(&[8_i16, -8]).unwrap();
-    let divisors = Vector::from_initializer(
+    let divisors = Vector::declare(
         vector.component_axis().clone(),
-        input::native_values(vec![3_i16, 3]),
+        Some(input::native_values(vec![3_i16, 3])),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     let quotient = vector
         .write_result_to(NewObject)
@@ -218,14 +217,14 @@ fn ranked_ownership_scalar_actions_and_specialized_domains_are_uniform() {
         quotient.observe().unwrap().native_values::<i16>().unwrap(),
         &[2, -3]
     );
-    let boolean = Vector::from_initializer(
+    let boolean = Vector::declare(
         Axis::with_labels(["x", "y"])
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        input::native_values(vec![true, false]),
+        Some(input::native_values(vec![true, false])),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     assert_eq!(
         boolean
@@ -244,11 +243,11 @@ fn ranked_ownership_scalar_actions_and_specialized_domains_are_uniform() {
 #[test]
 fn ranked_scalar_actions_and_normalization_attach_to_a_retained_transition() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut vector = Vector::from_initializer(
+    let mut vector = Vector::declare(
         Axis::with_labels(["x", "y"])
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        input::native_values(vec![3_f32, 4.]),
+        Some(input::native_values(vec![3_f32, 4.])),
     )
     .unwrap();
     let scale = real!(2.0);
@@ -263,7 +262,7 @@ fn ranked_scalar_actions_and_normalization_attach_to_a_retained_transition() {
     let mut state = ObjectCollection::new()
         .include(&vector)
         .with_transition(UpdatePlan::ordered((scaling, normalization)))
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     state.execute().unwrap();
     assert_eq!(
@@ -281,7 +280,7 @@ fn ranked_scalar_actions_and_normalization_attach_to_a_retained_transition() {
 fn selected_ready_arithmetic_keeps_the_owner_and_lifetime_bounds() {
     use staged_math::tensor::Selection;
     let context = ExecutionContext::cpu().unwrap();
-    let mut owner = Tensor::from_initializer(
+    let mut owner = Tensor::declare(
         [
             Axis::with_length(2)
                 .and_then(|declared_axis| declared_axis.with_name("row"))
@@ -290,12 +289,12 @@ fn selected_ready_arithmetic_keeps_the_owner_and_lifetime_bounds() {
                 .and_then(|declared_axis| declared_axis.with_name("component"))
                 .unwrap(),
         ],
-        input::native_values(vec![1_f32, 2., 3., 4.]),
+        Some(input::native_values(vec![1_f32, 2., 3., 4.])),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
-    let increment = real!(2.0).initialize(&context).unwrap();
+    let increment = real!(2.0).materialize(&context).unwrap();
     let selection = Selection::new().fix_index("component", "y").unwrap();
     let independent = owner.view(selection.clone()).unwrap().try_clone().unwrap();
     let mut region = owner.view_mut(selection).unwrap();
@@ -316,7 +315,7 @@ fn selected_ready_arithmetic_keeps_the_owner_and_lifetime_bounds() {
             .unwrap(),
         &[2., 4.]
     );
-    let negative = real!(-1.0).initialize(&context).unwrap();
+    let negative = real!(-1.0).materialize(&context).unwrap();
     let mut selected = owner
         .view_mut(Selection::new().fix_index("component", "x").unwrap())
         .unwrap();

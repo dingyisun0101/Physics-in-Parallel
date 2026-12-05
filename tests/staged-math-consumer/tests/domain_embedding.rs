@@ -29,7 +29,7 @@ fn integer_field_results_remain_unbound_until_joint_preparation() {
     assert_eq!(prepared.representation_of(&quotient).unwrap(), "f32");
     assert_eq!(
         prepared
-            .initialize()
+            .materialize()
             .unwrap()
             .observe(&quotient)
             .unwrap()
@@ -39,7 +39,7 @@ fn integer_field_results_remain_unbound_until_joint_preparation() {
     );
     let wide = quotient.with_representation::<f64>().unwrap();
     assert_eq!(
-        wide.initialize(&context)
+        wide.materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -57,7 +57,7 @@ fn integer_field_results_remain_unbound_until_joint_preparation() {
         .unwrap();
     let wide = root.with_representation::<ComplexValue<f64>>().unwrap();
     assert_eq!(
-        wide.initialize(&context)
+        wide.materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -70,7 +70,7 @@ fn integer_field_results_remain_unbound_until_joint_preparation() {
             .write_result_to(NewObject.codomain::<Real>())
             .square_root()
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .err()
             .unwrap()
             .kind(),
@@ -81,14 +81,14 @@ fn integer_field_results_remain_unbound_until_joint_preparation() {
 #[test]
 fn field_component_width_propagates_through_explicit_embeddings_without_rebinding_sources() {
     let context = ExecutionContext::cpu().unwrap();
-    let integer = Scalar::from_initializer(input::native_values(vec![3_i16])).unwrap();
-    let real = Scalar::from_initializer(input::native_values(vec![0.25_f64])).unwrap();
+    let integer = Scalar::declare(Some(input::native_values(vec![3_i16]))).unwrap();
+    let real = Scalar::declare(Some(input::native_values(vec![0.25_f64]))).unwrap();
     let sum = (&integer)
         .write_result_to(NewObject.codomain::<Real>())
         .scalar_addition(&real)
         .unwrap();
     assert_eq!(
-        sum.initialize(&context)
+        sum.materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -105,7 +105,7 @@ fn field_component_width_propagates_through_explicit_embeddings_without_rebindin
         .scalar_addition(&complex)
         .unwrap();
     assert_eq!(
-        sum.initialize(&context)
+        sum.materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -121,8 +121,8 @@ fn field_component_width_propagates_through_explicit_embeddings_without_rebindin
             .is_err()
     );
 
-    let mut real_state = real.initialize(&context).unwrap();
-    let integer_state = integer.initialize(&context).unwrap();
+    let mut real_state = real.materialize(&context).unwrap();
+    let integer_state = integer.materialize(&context).unwrap();
     let sum = (&integer_state)
         .write_result_to(NewObject.codomain::<Real>())
         .scalar_addition(&real_state)
@@ -131,9 +131,9 @@ fn field_component_width_propagates_through_explicit_embeddings_without_rebindin
     real_state.write_native_value(7.5_f64).unwrap();
     assert_eq!(sum.observe().unwrap().native_value::<f64>().unwrap(), 3.25);
     assert_eq!(integer_state.representation_name(), "i16");
-    let narrow = Scalar::from_initializer(input::native_values(vec![1_f32]))
+    let narrow = Scalar::declare(Some(input::native_values(vec![1_f32])))
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert_eq!(
         (&real_state)
@@ -147,9 +147,9 @@ fn field_component_width_propagates_through_explicit_embeddings_without_rebindin
     let failure = integer_state
         .write_result_to(NewObject.codomain::<Real>())
         .scalar_division(
-            &Scalar::from_initializer(input::native_values(vec![0_f64]))
+            &Scalar::declare(Some(input::native_values(vec![0_f64])))
                 .unwrap()
-                .initialize(&context)
+                .materialize(&context)
                 .unwrap(),
         )
         .err()
@@ -174,10 +174,8 @@ fn tensor_embeddings_preserve_labels_and_integer_widths_while_binding_field_resu
     let axes = [Axis::with_integer_indices(-1..=0)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()];
-    let left =
-        Tensor::from_initializer(axes.clone(), input::native_values(vec![3_i128, 5])).unwrap();
-    let right =
-        Tensor::from_initializer(axes.clone(), input::native_values(vec![2_u8, 2])).unwrap();
+    let left = Tensor::declare(axes.clone(), Some(input::native_values(vec![3_i128, 5]))).unwrap();
+    let right = Tensor::declare(axes.clone(), Some(input::native_values(vec![2_u8, 2]))).unwrap();
     let quotient = (&left)
         .write_result_to(NewObject.codomain::<Real>())
         .entrywise_division(&right)
@@ -187,7 +185,7 @@ fn tensor_embeddings_preserve_labels_and_integer_widths_while_binding_field_resu
     assert_eq!(quotient.axes(), &axes);
     assert_eq!(
         quotient
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -195,8 +193,8 @@ fn tensor_embeddings_preserve_labels_and_integer_widths_while_binding_field_resu
             .unwrap(),
         &[1.5, 2.5]
     );
-    let left = left.initialize(&context).unwrap();
-    let right = right.initialize(&context).unwrap();
+    let left = left.materialize(&context).unwrap();
+    let right = right.materialize(&context).unwrap();
     let quotient = left
         .write_result_to(NewObject.codomain::<Real>())
         .entrywise_division(&right)
@@ -212,11 +210,11 @@ fn tensor_embeddings_preserve_labels_and_integer_widths_while_binding_field_resu
 fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
     use staged_math::tensor::{Axis, Matrix, Tensor, Vector};
     let context = ExecutionContext::cpu().unwrap();
-    let vector = Vector::from_initializer(
+    let vector = Vector::declare(
         Axis::with_labels(["x", "y"])
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        input::native_values(vec![3_i16, 4]),
+        Some(input::native_values(vec![3_i16, 4])),
     )
     .unwrap();
     let complex = (&vector)
@@ -227,7 +225,7 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
         .unwrap();
     assert_eq!(
         complex
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -243,7 +241,7 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
         .with_representation::<f64>()
         .unwrap();
     assert_eq!(
-        norm.initialize(&context)
+        norm.materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -251,7 +249,7 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
             .unwrap(),
         5.0
     );
-    let ready = vector.initialize(&context).unwrap();
+    let ready = vector.materialize(&context).unwrap();
     assert_eq!(
         ready
             .as_tensor()
@@ -265,21 +263,21 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
         5.0
     );
 
-    let matrix = Matrix::from_initializer(
+    let matrix = Matrix::declare(
         Axis::with_length(1)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
-        input::native_values(vec![9_u8, 16]),
+        Some(input::native_values(vec![9_u8, 16])),
     )
     .unwrap();
     let root = matrix
         .write_result_to(NewObject.codomain::<Real>())
         .square_root()
         .unwrap();
-    let ready = root.initialize(&context).unwrap();
+    let ready = root.materialize(&context).unwrap();
     assert_eq!(
         ready.observe().unwrap().native_values::<f32>().unwrap(),
         &[3.0, 4.0]
@@ -297,11 +295,11 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
         &[ComplexValue::new(3.0, 0.0), ComplexValue::new(4.0, 0.0)]
     );
 
-    let widest = Tensor::from_initializer(
+    let widest = Tensor::declare(
         [Axis::with_length(1)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
-        input::native_values(vec![u128::MAX]),
+        Some(input::native_values(vec![u128::MAX])),
     )
     .unwrap();
     let norm = (&widest)
@@ -309,13 +307,13 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
         .euclidean_norm()
         .unwrap();
     assert_eq!(
-        norm.clone().initialize(&context).err().unwrap().kind(),
+        norm.clone().materialize(&context).err().unwrap().kind(),
         ErrorKind::Overflow
     );
     assert_eq!(
         norm.with_representation::<f64>()
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -324,11 +322,12 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
         u128::MAX as f64
     );
 
-    let complex =
-        Scalar::from_initializer(input::native_values(vec![ComplexValue::new(3_f64, 4.0)]))
-            .unwrap()
-            .initialize(&context)
-            .unwrap();
+    let complex = Scalar::declare(Some(input::native_values(vec![ComplexValue::new(
+        3_f64, 4.0,
+    )])))
+    .unwrap()
+    .materialize(&context)
+    .unwrap();
     assert_eq!(
         complex
             .write_result_to(NewObject.codomain::<Real>())

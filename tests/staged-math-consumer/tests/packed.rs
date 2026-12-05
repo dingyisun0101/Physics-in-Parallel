@@ -51,18 +51,18 @@ fn compact_owners_cover_every_native_width_without_casts_or_sparse_dependency() 
                         }
                     })
                     .collect::<Vec<$r>>();
-                let definition = Matrix::from_initializer(
+                let definition = Matrix::declare(
                     axes(3, 3)[0].clone(),
                     axes(3, 3)[1].clone(),
-                    input::native_values(values.clone()),
+                    Some((input::native_values(values.clone())).into()),
                 )
                 .unwrap()
                 .with_storage(format)
                 .unwrap();
                 let prepared = definition.prepare(&context).unwrap();
                 assert_eq!(context.resident_bytes(), 0);
-                let mut ready = prepared.initialize().unwrap();
-                let independent = prepared.initialize().unwrap();
+                let mut ready = prepared.materialize().unwrap();
+                let independent = prepared.materialize().unwrap();
                 let count = (0..9)
                     .filter(|position| supported(format, position / 3, position % 3))
                     .count();
@@ -85,7 +85,7 @@ fn compact_owners_cover_every_native_width_without_casts_or_sparse_dependency() 
                     let restored = saved
                         .tensor_definition()
                         .unwrap()
-                        .initialize(&context)
+                        .materialize(&context)
                         .unwrap();
                     assert_eq!(restored.storage(), format);
                     assert_eq!(
@@ -175,12 +175,14 @@ fn rectangular_empty_and_singleton_support_matches_independent_coordinates() {
                     })
                 })
                 .collect::<Vec<_>>();
-            let definition =
-                Tensor::from_initializer(axes(rows, columns), input::native_values(values.clone()))
-                    .unwrap()
-                    .with_storage(format)
-                    .unwrap();
-            let ready = definition.initialize(&context).unwrap();
+            let definition = Tensor::declare(
+                axes(rows, columns),
+                Some(input::native_values(values.clone())),
+            )
+            .unwrap()
+            .with_storage(format)
+            .unwrap();
+            let ready = definition.materialize(&context).unwrap();
             let observation = ready.observe().unwrap();
             assert_eq!(observation.native_values::<i32>().unwrap(), values);
             assert_eq!(
@@ -194,11 +196,11 @@ fn rectangular_empty_and_singleton_support_matches_independent_coordinates() {
     }
     for format in FORMATS {
         assert_eq!(
-            Tensor::from_initializer(
+            Tensor::declare(
                 [Axis::with_length(3)
                     .and_then(|declared_axis| declared_axis.with_name("entry"))
                     .unwrap()],
-                initialization::zeros()
+                Some(initialization::zeros())
             )
             .unwrap()
             .with_storage(format)
@@ -210,7 +212,7 @@ fn rectangular_empty_and_singleton_support_matches_independent_coordinates() {
             ErrorKind::Indices
         );
     }
-    let wrong_diagonal = Tensor::from_initializer(axes(2, 3), initialization::zeros())
+    let wrong_diagonal = Tensor::declare(axes(2, 3), Some(initialization::zeros()))
         .unwrap()
         .with_storage(Storage::Diagonal)
         .unwrap();
@@ -223,12 +225,14 @@ fn rectangular_empty_and_singleton_support_matches_independent_coordinates() {
 #[test]
 fn structural_failures_are_transactional_and_include_original_coordinates() {
     let context = ExecutionContext::cpu().unwrap();
-    let definition =
-        Tensor::from_initializer(axes(2, 2), input::native_values(vec![1_f32, 2., 0., 3.]))
-            .unwrap()
-            .with_storage(Storage::UpperTriangular)
-            .unwrap();
-    let mut ready = definition.initialize(&context).unwrap();
+    let definition = Tensor::declare(
+        axes(2, 2),
+        Some(input::native_values(vec![1_f32, 2., 0., 3.])),
+    )
+    .unwrap()
+    .with_storage(Storage::UpperTriangular)
+    .unwrap();
+    let mut ready = definition.materialize(&context).unwrap();
     let error = ready.write_native_values(&[9_f32, 8., 7., 6.]).unwrap_err();
     assert_eq!(error.kind(), ErrorKind::Domain);
     assert!(error.to_string().contains("row=2"), "{error}");
@@ -257,13 +261,15 @@ fn structural_failures_are_transactional_and_include_original_coordinates() {
         ready.observe().unwrap().native_values::<f32>().unwrap()[1].to_bits(),
         (-0_f32).to_bits()
     );
-    let conflicting =
-        Tensor::from_initializer(axes(2, 2), input::native_values(vec![0_f32, 0., -0., 0.]))
-            .unwrap()
-            .with_storage(Storage::UpperTriangular)
-            .unwrap();
+    let conflicting = Tensor::declare(
+        axes(2, 2),
+        Some(input::native_values(vec![0_f32, 0., -0., 0.])),
+    )
+    .unwrap()
+    .with_storage(Storage::UpperTriangular)
+    .unwrap();
     assert_eq!(
-        conflicting.initialize(&context).err().unwrap().kind(),
+        conflicting.materialize(&context).err().unwrap().kind(),
         ErrorKind::Domain
     );
 }
@@ -271,9 +277,9 @@ fn structural_failures_are_transactional_and_include_original_coordinates() {
 #[test]
 fn views_permutations_and_retained_writes_keep_the_original_owner_support() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut definition = Tensor::from_initializer(
+    let mut definition = Tensor::declare(
         axes(3, 3),
-        input::native_values(vec![1_i32, 2, 3, 0, 4, 5, 0, 0, 6]),
+        Some(input::native_values(vec![1_i32, 2, 3, 0, 4, 5, 0, 0, 6])),
     )
     .unwrap()
     .with_storage(Storage::UpperTriangular)
@@ -287,7 +293,7 @@ fn views_permutations_and_retained_writes_keep_the_original_owner_support() {
         .include(&selected)
         .prepare(&context)
         .unwrap()
-        .initialize()
+        .materialize()
         .unwrap();
     assert_eq!(
         collection
@@ -297,9 +303,9 @@ fn views_permutations_and_retained_writes_keep_the_original_owner_support() {
             .unwrap(),
         &[2, 4, 0]
     );
-    let addend = Tensor::from_initializer(
+    let addend = Tensor::declare(
         axes(3, 3),
-        input::native_values(vec![1_i32, 2, 3, 0, 4, 5, 0, 0, 6]),
+        Some(input::native_values(vec![1_i32, 2, 3, 0, 4, 5, 0, 0, 6])),
     )
     .unwrap();
     let update = (&mut definition)
@@ -311,7 +317,7 @@ fn views_permutations_and_retained_writes_keep_the_original_owner_support() {
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
-    let mut run = prepared.initialize().unwrap();
+    let mut run = prepared.materialize().unwrap();
     run.execute().unwrap();
     assert_eq!(
         run.observe(&definition)
@@ -320,7 +326,7 @@ fn views_permutations_and_retained_writes_keep_the_original_owner_support() {
             .unwrap(),
         &[2, 4, 6, 0, 8, 10, 0, 0, 12]
     );
-    let mut ready = definition.initialize(&context).unwrap();
+    let mut ready = definition.materialize(&context).unwrap();
     let mut views = ready
         .split_views_mut([
             Selection::new().fix_index("row", 1).unwrap(),
@@ -339,11 +345,11 @@ fn views_permutations_and_retained_writes_keep_the_original_owner_support() {
 #[test]
 fn a_million_diagonal_entries_do_not_allocate_or_observe_a_trillion_zeros() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut ready = Tensor::from_initializer(axes(1_000_000, 1_000_000), initialization::zeros())
+    let mut ready = Tensor::declare(axes(1_000_000, 1_000_000), Some(initialization::zeros()))
         .unwrap()
         .with_storage(Storage::Diagonal)
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert_eq!(context.resident_bytes(), 4_000_000);
     ready
@@ -396,18 +402,18 @@ fn a_million_diagonal_entries_do_not_allocate_or_observe_a_trillion_zeros() {
 #[test]
 fn algebra_and_destinations_preserve_structure_or_require_an_explicit_conversion() {
     let context = ExecutionContext::cpu().unwrap();
-    let left = Matrix::from_initializer(
+    let left = Matrix::declare(
         axes(2, 2)[0].clone(),
         axes(2, 2)[1].clone(),
-        input::native_values(vec![1_i16, 2, 0, 3]),
+        Some(input::native_values(vec![1_i16, 2, 0, 3])),
     )
     .unwrap()
     .with_storage(Storage::UpperTriangular)
     .unwrap();
-    let right = Matrix::from_initializer(
+    let right = Matrix::declare(
         axes(2, 2)[0].clone(),
         axes(2, 2)[1].clone(),
-        input::native_values(vec![2_i16, 1, 0, 4]),
+        Some(input::native_values(vec![2_i16, 1, 0, 4])),
     )
     .unwrap()
     .with_storage(Storage::UpperTriangular)
@@ -416,14 +422,14 @@ fn algebra_and_destinations_preserve_structure_or_require_an_explicit_conversion
         .write_result_to(NewObject)
         .matrix_multiplication(&right)
         .unwrap();
-    let product = definition.initialize(&context).unwrap();
+    let product = definition.materialize(&context).unwrap();
     assert_eq!(product.storage(), Storage::UpperTriangular);
     assert_eq!(
         product.observe().unwrap().native_values::<i16>().unwrap(),
         &[2, 9, 0, 12]
     );
-    let mut ready_left = left.initialize(&context).unwrap();
-    let ready_right = right.initialize(&context).unwrap();
+    let mut ready_left = left.materialize(&context).unwrap();
+    let ready_right = right.materialize(&context).unwrap();
     let mut destination = product.try_clone_with_storage(Storage::Dense).unwrap();
     (&ready_left)
         .write_result_to(&mut destination)
@@ -451,13 +457,13 @@ fn algebra_and_destinations_preserve_structure_or_require_an_explicit_conversion
             .unwrap(),
         &[2, 9, 0, 12]
     );
-    let general = Matrix::from_initializer(
+    let general = Matrix::declare(
         axes(2, 2)[0].clone(),
         axes(2, 2)[1].clone(),
-        input::native_values(vec![1_i16, 0, 1, 1]),
+        Some(input::native_values(vec![1_i16, 0, 1, 1])),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     assert_eq!(
         (&ready_left)
@@ -490,13 +496,15 @@ fn algebra_and_destinations_preserve_structure_or_require_an_explicit_conversion
 #[test]
 fn explicit_zero_support_does_not_erase_signed_zeros_or_silently_change_persistence() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut ready =
-        Tensor::from_initializer(axes(2, 2), input::native_values(vec![-0_f64, 0., 0., 3.]))
-            .unwrap()
-            .with_storage(Storage::Diagonal)
-            .unwrap()
-            .initialize(&context)
-            .unwrap();
+    let mut ready = Tensor::declare(
+        axes(2, 2),
+        Some(input::native_values(vec![-0_f64, 0., 0., 3.])),
+    )
+    .unwrap()
+    .with_storage(Storage::Diagonal)
+    .unwrap()
+    .materialize(&context)
+    .unwrap();
     let observation = ready.observe().unwrap();
     let entries = observation.stored_entries::<f64>().unwrap();
     assert_eq!(entries.len(), 2);
@@ -509,7 +517,7 @@ fn explicit_zero_support_does_not_erase_signed_zeros_or_silently_change_persiste
     let restored = saved
         .tensor_definition()
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert_eq!(restored.storage(), Storage::Diagonal);
     assert_eq!(
@@ -525,7 +533,7 @@ fn explicit_zero_support_does_not_erase_signed_zeros_or_silently_change_persiste
         .unwrap()
         .with_storage(Storage::Diagonal)
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert_eq!(
         restored.observe().unwrap().native_values::<f64>().unwrap(),
@@ -537,13 +545,13 @@ fn explicit_zero_support_does_not_erase_signed_zeros_or_silently_change_persiste
 fn minimal_integer_binding_checks_canonical_values_and_one_background_witness() {
     use staged_math::scalar::IntegerBounds;
     let context = ExecutionContext::cpu().unwrap();
-    let definition = Tensor::from_initializer(axes(1_000_000, 1_000_000), initialization::zeros())
+    let definition = Tensor::declare(axes(1_000_000, 1_000_000), Some(initialization::zeros()))
         .unwrap()
         .with_integer_bounds(IntegerBounds::inclusive(0..=7).unwrap())
         .unwrap()
         .with_storage(Storage::Diagonal)
         .unwrap();
-    let ready = definition.initialize(&context).unwrap();
+    let ready = definition.materialize(&context).unwrap();
     assert_eq!(ready.representation_name(), "u8");
     assert_eq!(context.resident_bytes(), 1_000_000);
     for format in FORMATS {
@@ -557,13 +565,13 @@ fn minimal_integer_binding_checks_canonical_values_and_one_background_witness() 
                 }
             })
             .collect::<Vec<_>>();
-        let invalid = Tensor::from_initializer(shape, input::native_values(values))
+        let invalid = Tensor::declare(shape, Some(input::native_values(values)))
             .unwrap()
             .with_integer_bounds(IntegerBounds::inclusive(1..=7).unwrap())
             .unwrap()
             .with_storage(format)
             .unwrap();
-        let error = invalid.initialize(&context).err().unwrap();
+        let error = invalid.materialize(&context).err().unwrap();
         assert_eq!(error.kind(), ErrorKind::Domain);
         let expected = match format {
             Storage::Diagonal | Storage::LowerTriangular => "row=1, column=2",
@@ -582,13 +590,13 @@ fn minimal_integer_binding_checks_canonical_values_and_one_background_witness() 
             .collect::<Vec<_>>();
         let first = values.iter().position(|value| *value == 1).unwrap();
         values[first] = 8;
-        let invalid = Tensor::from_initializer(axes(3, 3), input::native_values(values))
+        let invalid = Tensor::declare(axes(3, 3), Some(input::native_values(values)))
             .unwrap()
             .with_integer_bounds(IntegerBounds::inclusive(0..=7).unwrap())
             .unwrap()
             .with_storage(format)
             .unwrap();
-        let error = invalid.initialize(&context).err().unwrap();
+        let error = invalid.materialize(&context).err().unwrap();
         assert_eq!(error.kind(), ErrorKind::Domain);
         assert!(
             error
@@ -604,22 +612,22 @@ fn minimal_integer_binding_checks_canonical_values_and_one_background_witness() 
 fn scalar_and_vector_results_do_not_inherit_matrix_only_support_from_a_borrow() {
     use staged_math::{scalar::Scalar, tensor::Vector};
     let context = ExecutionContext::cpu().unwrap();
-    let matrix = Matrix::from_initializer(
+    let matrix = Matrix::declare(
         axes(2, 2)[0].clone(),
         axes(2, 2)[1].clone(),
-        input::native_values(vec![1_i16, 2, 0, 3]),
+        Some(input::native_values(vec![1_i16, 2, 0, 3])),
     )
     .unwrap()
     .with_storage(Storage::UpperTriangular)
     .unwrap();
     let entry = matrix.element_view(1, 2).unwrap();
-    let increment = Scalar::from_initializer(input::native_value(1_i16)).unwrap();
+    let increment = Scalar::declare(Some(input::native_value(1_i16))).unwrap();
     let sum = (&entry)
         .write_result_to(NewObject)
         .scalar_addition(&increment)
         .unwrap();
     assert_eq!(
-        sum.initialize(&context)
+        sum.materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -627,8 +635,8 @@ fn scalar_and_vector_results_do_not_inherit_matrix_only_support_from_a_borrow() 
             .unwrap(),
         3
     );
-    let ready_entry = entry.initialize(&context).unwrap();
-    let ready_increment = increment.initialize(&context).unwrap();
+    let ready_entry = entry.materialize(&context).unwrap();
+    let ready_increment = increment.materialize(&context).unwrap();
     let ready_sum = (&ready_entry)
         .write_result_to(NewObject)
         .scalar_addition(&ready_increment)
@@ -654,16 +662,16 @@ fn scalar_and_vector_results_do_not_inherit_matrix_only_support_from_a_borrow() 
             .unwrap(),
     )
     .unwrap();
-    let increments = Vector::from_initializer(
+    let increments = Vector::declare(
         row.component_axis().clone(),
-        input::native_values(vec![1_i16, 1]),
+        Some(input::native_values(vec![1_i16, 1])),
     )
     .unwrap();
     let sum = (&row)
         .write_result_to(NewObject)
         .tensor_addition(&increments)
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert_eq!(sum.storage(), Storage::Dense);
     assert_eq!(
@@ -671,7 +679,7 @@ fn scalar_and_vector_results_do_not_inherit_matrix_only_support_from_a_borrow() 
         &[2, 3]
     );
     assert_eq!(
-        matrix.initialize(&context).unwrap().storage(),
+        matrix.materialize(&context).unwrap().storage(),
         Storage::UpperTriangular
     );
 }
@@ -679,17 +687,20 @@ fn scalar_and_vector_results_do_not_inherit_matrix_only_support_from_a_borrow() 
 #[test]
 fn zero_preserving_unary_operations_keep_structural_zeros_and_cast_canonical_entries_only() {
     let context = ExecutionContext::cpu().unwrap();
-    let definition = Tensor::from_initializer(
+    let definition = Tensor::declare(
         axes(1_000_000, 1_000_000),
-        initialization::canonical_entries(
-            Storage::Diagonal,
-            initialization::constant(staged_math::real!(2)),
+        Some(
+            (initialization::canonical_entries(
+                Storage::Diagonal,
+                initialization::constant(staged_math::real!(2)),
+            ))
+            .into(),
         ),
     )
     .unwrap()
     .with_representation::<f64>()
     .unwrap();
-    let source = definition.initialize(&context).unwrap();
+    let source = definition.materialize(&context).unwrap();
     let negated = (&source).write_result_to(NewObject).negation().unwrap();
     assert_eq!(negated.storage(), Storage::Diagonal);
     assert_eq!(
@@ -714,18 +725,21 @@ fn zero_preserving_unary_operations_keep_structural_zeros_and_cast_canonical_ent
     assert_eq!(converted.representation_name(), "f32");
     assert_eq!(context.resident_bytes(), 20_000_000);
     drop((source, negated, converted));
-    let complex = Tensor::from_initializer(
+    let complex = Tensor::declare(
         axes(2, 2),
-        initialization::canonical_entries(
-            Storage::Diagonal,
-            input::native_values(vec![
-                ComplexValue::new(2_f64, 3.),
-                ComplexValue::new(4., -0.),
-            ]),
+        Some(
+            (initialization::canonical_entries(
+                Storage::Diagonal,
+                input::native_values(vec![
+                    ComplexValue::new(2_f64, 3.),
+                    ComplexValue::new(4., -0.),
+                ]),
+            ))
+            .into(),
         ),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     let conjugated = (&complex).write_result_to(NewObject).conjugation().unwrap();
     let values = conjugated.observe().unwrap();

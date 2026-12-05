@@ -74,7 +74,7 @@ pub(crate) struct PreparedCollection {
     pub(crate) bindings: Arc<CollectionBindings>,
 }
 impl PreparedCollection {
-    pub(crate) fn initialize(&self) -> Result<Instance<ResidentObjects>> {
+    pub(crate) fn materialize(&self) -> Result<Instance<ResidentObjects>> {
         self.compute.initialize().map_err(execution_error)
     }
 }
@@ -120,8 +120,8 @@ pub(crate) fn prepare_collection(
     let root_count = metadata.len();
     let input = Input::deferred(metadata, move |context| {
         let mut roots: Vec<Option<ResidentValue>> = (0..root_count).map(|_| None).collect();
-        for (slots, initialize, target) in &components {
-            let values = context.on_target(*target, |context| initialize(context))?;
+        for (slots, materialize, target) in &components {
+            let values = context.on_target(*target, |context| materialize(context))?;
             for (slot, value) in slots.iter().zip(values) {
                 roots[*slot] = Some(value);
             }

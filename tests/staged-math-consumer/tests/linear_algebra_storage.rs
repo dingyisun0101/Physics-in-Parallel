@@ -11,13 +11,16 @@ use staged_math::{
 };
 use std::io::Cursor;
 fn identity<R: Representation>(storage: Storage) -> Matrix {
-    Matrix::on_axes(Axis::with_length(3).unwrap(), Axis::with_length(3).unwrap())
-        .with_initializer(initialization::identity_matrix())
-        .unwrap()
-        .with_representation::<R>()
-        .unwrap()
-        .with_storage(storage)
-        .unwrap()
+    Matrix::declare(
+        Axis::with_length(3).unwrap(),
+        Axis::with_length(3).unwrap(),
+        Some(initialization::identity_matrix()),
+    )
+    .unwrap()
+    .with_representation::<R>()
+    .unwrap()
+    .with_storage(storage)
+    .unwrap()
 }
 fn round_trip<A: FactorizationAlgorithm>(recipe: Factorization<A>, context: &ExecutionContext) {
     assert!(matches!(recipe.prepare(context),Err(error) if error.kind()==ErrorKind::Workspace));
@@ -34,7 +37,7 @@ fn round_trip<A: FactorizationAlgorithm>(recipe: Factorization<A>, context: &Exe
     assert!(requirement.explicit_choice_required && requirement.explicit_choice_supplied);
     assert!(requirement.retained_bytes > 0 && requirement.temporary_bytes > 0);
     assert_eq!(context.resident_bytes(), 0);
-    let state = prepared.initialize().unwrap();
+    let state = prepared.materialize().unwrap();
     let mut bytes = Vec::new();
     state
         .prepare_serialization_to(writer(&mut bytes))
@@ -54,7 +57,7 @@ fn round_trip<A: FactorizationAlgorithm>(recipe: Factorization<A>, context: &Exe
         reloaded.binding_report().objects[reloaded.binding_report().outputs[0]].storage,
         "sparse"
     );
-    let loaded = reloaded.initialize().unwrap();
+    let loaded = reloaded.materialize().unwrap();
     assert_eq!(
         state.diagnostics().unwrap().algorithm,
         loaded.diagnostics().unwrap().algorithm
@@ -105,25 +108,27 @@ fn direct_and_shared_solves_accept_mixed_storage_and_preserve_sparse_destination
     for operator_storage in [Storage::Dense, Storage::Sparse] {
         for rhs_storage in [Storage::Dense, Storage::Sparse] {
             let operator = identity::<f64>(operator_storage);
-            let right = Vector::on_axis(Axis::with_length(3).unwrap())
-                .with_initializer(input::native_values(vec![1., 0., 3.]))
-                .unwrap()
-                .with_storage(rhs_storage)
-                .unwrap();
-            let mut destination = Vector::on_axis(Axis::with_length(3).unwrap())
-                .with_initializer(initialization::zeros())
-                .unwrap()
-                .with_representation::<f64>()
-                .unwrap()
-                .with_storage(Storage::Sparse)
-                .unwrap();
+            let right = Vector::declare(
+                Axis::with_length(3).unwrap(),
+                Some(input::native_values(vec![1., 0., 3.])),
+            )
+            .unwrap()
+            .with_storage(rhs_storage)
+            .unwrap();
+            let mut destination =
+                Vector::declare(Axis::with_length(3).unwrap(), Some(initialization::zeros()))
+                    .unwrap()
+                    .with_representation::<f64>()
+                    .unwrap()
+                    .with_storage(Storage::Sparse)
+                    .unwrap();
             let update = (&operator)
                 .write_result_to(&mut destination)
                 .with_dense_workspace()
                 .linear_solve(&right)
                 .unwrap();
             let prepared = update.prepare(&context).unwrap();
-            let mut run = prepared.initialize().unwrap();
+            let mut run = prepared.materialize().unwrap();
             run.execute().unwrap();
             let result = run.observe().unwrap();
             assert_eq!(result.native_values::<f64>().unwrap(), &[1., 0., 3.]);
@@ -141,7 +146,7 @@ fn direct_and_shared_solves_accept_mixed_storage_and_preserve_sparse_destination
                 .include(&result)
                 .prepare(&context)
                 .unwrap()
-                .initialize()
+                .materialize()
                 .unwrap();
             assert_eq!(
                 run.observe(&result)
@@ -151,9 +156,9 @@ fn direct_and_shared_solves_accept_mixed_storage_and_preserve_sparse_destination
                 &[1., 0., 3.]
             );
             drop(run);
-            let operator = operator.initialize(&context).unwrap();
-            let right = right.initialize(&context).unwrap();
-            let mut destination = destination.initialize(&context).unwrap();
+            let operator = operator.materialize(&context).unwrap();
+            let right = right.materialize(&context).unwrap();
+            let mut destination = destination.materialize(&context).unwrap();
             (&operator)
                 .write_result_to(&mut destination)
                 .with_dense_workspace()
@@ -188,18 +193,23 @@ fn direct_and_shared_solves_accept_mixed_storage_and_preserve_sparse_destination
 #[test]
 fn sparse_triangular_solve_uses_native_storage_and_reports_invalid_structure() {
     let context = ExecutionContext::cpu().unwrap();
-    let operator = Matrix::on_axes(Axis::with_length(3).unwrap(), Axis::with_length(3).unwrap())
-        .with_initializer(input::native_values(vec![
+    let operator = Matrix::declare(
+        Axis::with_length(3).unwrap(),
+        Axis::with_length(3).unwrap(),
+        Some(input::native_values(vec![
             2., 0., 0., 1., 2., 0., 0., 1., 2.,
-        ]))
-        .unwrap()
-        .with_storage(Storage::Sparse)
-        .unwrap();
-    let right = Vector::on_axis(Axis::with_length(3).unwrap())
-        .with_initializer(input::native_values(vec![2., 3., 3.]))
-        .unwrap()
-        .with_storage(Storage::Sparse)
-        .unwrap();
+        ])),
+    )
+    .unwrap()
+    .with_storage(Storage::Sparse)
+    .unwrap();
+    let right = Vector::declare(
+        Axis::with_length(3).unwrap(),
+        Some(input::native_values(vec![2., 3., 3.])),
+    )
+    .unwrap()
+    .with_storage(Storage::Sparse)
+    .unwrap();
     let solution = (&operator)
         .write_result_to(NewObject)
         .lower_triangular_solve(&right)
@@ -214,7 +224,7 @@ fn sparse_triangular_solve_uses_native_storage_and_reports_invalid_structure() {
     );
     assert_eq!(
         prepared
-            .initialize()
+            .materialize()
             .unwrap()
             .observe()
             .unwrap()
@@ -226,14 +236,14 @@ fn sparse_triangular_solve_uses_native_storage_and_reports_invalid_structure() {
         .write_result_to(NewObject)
         .upper_triangular_solve(&right)
         .unwrap();
-    assert!(matches!(bad.initialize(&context),Err(error) if error.kind()==ErrorKind::Domain));
+    assert!(matches!(bad.materialize(&context),Err(error) if error.kind()==ErrorKind::Domain));
     assert_eq!(context.resident_bytes(), 0);
 }
 #[test]
 fn ready_sparse_factor_errors_preserve_sources_and_report_workspace_before_filling() {
     let context = ExecutionContext::cpu().unwrap();
     let matrix = identity::<f32>(Storage::Sparse)
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert!(
         matches!((&matrix).write_result_to(NewObject).lu_factorization(),Err(error) if error.kind()==ErrorKind::Workspace)
@@ -258,10 +268,10 @@ fn sparse_factor_components_and_explicit_sparse_results_match_dense_arithmetic()
         ($operator:ident,$sparse:ident,$kind:ty,$factorization:ident;$($component:ident),+) => {{
             let dense=(&$operator).write_result_to(NewObject).$factorization().unwrap();
             let sparse=(&$sparse).write_result_to(NewObject).with_dense_workspace().$factorization().unwrap();
-            let ready=sparse.initialize(&context).unwrap();
+            let ready=sparse.materialize(&context).unwrap();
             $(
-                let expected=(&dense).write_result_to(NewObject).$component().unwrap().initialize(&context).unwrap().observe().unwrap();
-                let sparse_output=(&sparse).write_result_to(NewObject).$component().unwrap().with_storage(Storage::Sparse).unwrap().initialize(&context).unwrap();
+                let expected=(&dense).write_result_to(NewObject).$component().unwrap().materialize(&context).unwrap().observe().unwrap();
+                let sparse_output=(&sparse).write_result_to(NewObject).$component().unwrap().with_storage(Storage::Sparse).unwrap().materialize(&context).unwrap();
                 assert_eq!(sparse_output.storage(),Storage::Sparse);
                 assert_eq!(sparse_output.observe().unwrap().native_values::<$kind>().unwrap(),expected.native_values::<$kind>().unwrap());
                 let ready_output=(&ready).write_result_to(NewObject).$component().unwrap().observe().unwrap();
@@ -272,7 +282,7 @@ fn sparse_factor_components_and_explicit_sparse_results_match_dense_arithmetic()
     macro_rules! precision {($kind:ty)=>{{
         use staged_math::scalar::ScalarArithmetic;
         let one=<$kind>::multiplicative_identity();let two=one.addition(one).unwrap();let three=two.addition(one).unwrap();let four=two.addition(two).unwrap();
-        let operator=Matrix::on_axes(Axis::with_length(2).unwrap(),Axis::with_length(2).unwrap()).with_initializer(input::native_values(vec![four,one,one,three])).unwrap();
+        let operator=Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap(), Some((input::native_values(vec![four,one,one,three])).into())).unwrap();
         let sparse=operator.clone().with_storage(Storage::Sparse).unwrap();
         compare!(operator,sparse,$kind,lu_factorization;lower_triangular_factor,upper_triangular_factor,row_permutation,column_permutation);
         compare!(operator,sparse,$kind,qr_factorization;orthonormal_column_factor,upper_triangular_factor,column_permutation);
@@ -303,7 +313,7 @@ fn dense_workspace_admission_fails_without_publishing_partial_factors() {
         .unwrap();
     let prepared = recipe.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
-    assert!(matches!(prepared.initialize(),Err(error) if error.kind()==ErrorKind::Execution));
+    assert!(matches!(prepared.materialize(),Err(error) if error.kind()==ErrorKind::Execution));
     assert_eq!(context.resident_bytes(), 0);
 }
 #[cfg(feature = "structures")]
@@ -328,7 +338,7 @@ fn sparse_basis_validation_reports_workspace_and_preserves_generating_storage() 
             .iter()
             .any(|object| object.working_storage.is_some())
     );
-    let state = prepared.initialize().unwrap();
+    let state = prepared.materialize().unwrap();
     assert_eq!(
         state.generating_map().coefficients().storage(),
         Storage::Sparse
@@ -342,7 +352,7 @@ fn sparse_basis_validation_reports_workspace_and_preserves_generating_storage() 
         .unwrap();
     assert_eq!(
         coordinates
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .observe()
             .unwrap()

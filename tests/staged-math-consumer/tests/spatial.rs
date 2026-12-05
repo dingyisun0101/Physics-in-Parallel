@@ -55,31 +55,34 @@ fn deferred_spatial_inputs_bind_and_initialize_once_with_mathematical_pair_label
     let calls = Arc::new(AtomicUsize::new(0));
     let counted = Arc::clone(&calls);
     let axes = axes(3);
-    let positions = Tensor::from_initializer(
+    let positions = Tensor::declare(
         axes.clone(),
-        input::native_values(vec![0f32, 0., 0.5, 0.5, 3.5, 3.5]),
+        Some(input::native_values(vec![0f32, 0., 0.5, 0.5, 3.5, 3.5])),
     )
     .unwrap();
-    let minimum = Vector::from_initializer(axes[1].clone(), initialization::zeros()).unwrap();
+    let minimum = Vector::declare(axes[1].clone(), Some(initialization::zeros())).unwrap();
     let maximum =
-        Vector::from_initializer(axes[1].clone(), initialization::constant(real!(4))).unwrap();
-    let width = Scalar::from_initializer(initialization::generated_native(move |_| {
-        counted.fetch_add(1, Ordering::SeqCst);
-        staged_math::scalar::ScalarValue::try_from_native(1f32)
-    }))
+        Vector::declare(axes[1].clone(), Some(initialization::constant(real!(4)))).unwrap();
+    let width = Scalar::declare(Some(
+        (initialization::generated_native(move |_| {
+            counted.fetch_add(1, Ordering::SeqCst);
+            staged_math::scalar::ScalarValue::try_from_native(1f32)
+        }))
+        .into(),
+    ))
     .unwrap();
     let definition = SpatialIndex::new(&positions, &minimum, &maximum, &width).unwrap();
     let prepared = definition.prepare(&context).unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     assert_eq!(context.resident_bytes(), 0);
-    let first = prepared.initialize().unwrap();
+    let first = prepared.materialize().unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 1);
     assert_eq!(first.representation_name(), "f32");
     assert_eq!(
         first.observe_candidate_pairs().unwrap(),
         [[Index::from(-1), Index::from(0)]]
     );
-    let second = prepared.initialize().unwrap();
+    let second = prepared.materialize().unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 2);
     assert_eq!(
         second.observe_candidate_pairs().unwrap(),
@@ -120,10 +123,10 @@ fn precision_conflicts_invalid_geometry_empty_points_and_admission_are_explicit(
     let context = ExecutionContext::cpu().unwrap();
     let axes = axes(3);
     let positions =
-        Tensor::from_initializer(axes.clone(), input::native_values(vec![0f32; 6])).unwrap();
-    let minimum = Vector::from_initializer(axes[1].clone(), initialization::zeros()).unwrap();
-    let maximum = Vector::from_initializer(axes[1].clone(), initialization::ones()).unwrap();
-    let double = Scalar::from_initializer(input::native_value(1f64)).unwrap();
+        Tensor::declare(axes.clone(), Some(input::native_values(vec![0f32; 6]))).unwrap();
+    let minimum = Vector::declare(axes[1].clone(), Some(initialization::zeros())).unwrap();
+    let maximum = Vector::declare(axes[1].clone(), Some(initialization::ones())).unwrap();
+    let double = Scalar::declare(Some(input::native_value(1f64))).unwrap();
     assert!(
         SpatialIndex::new(&positions, &minimum, &maximum, &double)
             .unwrap()
@@ -133,7 +136,7 @@ fn precision_conflicts_invalid_geometry_empty_points_and_admission_are_explicit(
     assert!(
         SpatialIndex::new(&positions, &minimum, &minimum, &real!(1))
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .is_err()
     );
     assert_eq!(context.resident_bytes(), 0);
@@ -143,10 +146,10 @@ fn precision_conflicts_invalid_geometry_empty_points_and_admission_are_explicit(
             .unwrap(),
         axes[1].clone(),
     ];
-    let empty = Tensor::from_initializer(empty_axes, initialization::zeros()).unwrap();
+    let empty = Tensor::declare(empty_axes, Some(initialization::zeros())).unwrap();
     let empty = SpatialIndex::new(&empty, &minimum, &maximum, &real!(1))
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert!(empty.observe_candidate_pairs().unwrap().is_empty());
     drop(empty);
@@ -157,7 +160,7 @@ fn precision_conflicts_invalid_geometry_empty_points_and_admission_are_explicit(
     assert!(
         SpatialIndex::new(&positions, &minimum, &maximum, &real!(1))
             .unwrap()
-            .initialize(&small)
+            .materialize(&small)
             .is_err()
     );
     assert_eq!(small.resident_bytes(), 0);

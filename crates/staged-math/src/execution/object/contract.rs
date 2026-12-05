@@ -3,6 +3,16 @@ use crate::preparation::{CapturedObject, ObjectRequirements};
 
 /// Private implementation contract; consumers cannot invent graph identities.
 pub(crate) trait Sealed {
+    /// Canonical input adapters preserve requested local names after checking ordered index sets.
+    /// Numerical tensor roles override this metadata-only normalization; other roles retain context.
+    #[cfg(feature = "serde")]
+    fn initializer_with_axes(self, axes: &[crate::domain::Axis]) -> crate::Result<Self>
+    where
+        Self: Sized,
+    {
+        crate::domain::compatible_axes(axes, self.capture().axes())?;
+        Ok(self)
+    }
     /// Reconstructs this definition's mathematical observation, including nonnumerical role context.
     /// Scalar/container adapters ignore `self`; structural results can use retained indices or topology.
     fn observation_from(

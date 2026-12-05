@@ -10,6 +10,8 @@ pub struct Initializer {
 /// Built-in initialization meanings lowered after representation binding.
 #[derive(Clone, Debug)]
 pub(crate) enum InitializerKind {
+    /// Role-specific graph composition, resolved once when axes become available.
+    Composed(super::composed::ComposedInitializer),
     /// Mathematical identity on two equal logical index sets.
     #[cfg(feature = "tensor")]
     IdentityMatrix,
@@ -32,6 +34,7 @@ impl Initializer {
         use crate::object::{InferredDefinition, ObjectExpression};
         self.validate_length(crate::domain::validate_axes(&axes)?)?;
         let expression = match self.kind {
+            InitializerKind::Composed(recipe) => return recipe.define(&axes),
             #[cfg(feature = "tensor")]
             InitializerKind::IdentityMatrix => {
                 if axes.len() != 2 || axes[0].index_set() != axes[1].index_set() {

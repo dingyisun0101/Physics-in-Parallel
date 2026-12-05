@@ -36,6 +36,53 @@ macro_rules! ranked_expression {
 }
 ranked_expression!(Vector, Matrix);
 
+macro_rules! canonical_expression {
+    ($($object:ty),*) => {$ (
+        impl From<$object> for crate::initialization::Initializer {
+            fn from(source: $object) -> Self {
+                Self::composed(move |axes| {
+                    Ok(<$object as InitializerRecipe<Tensor>>::define(source.clone(), axes)?.definition)
+                })
+            }
+        }
+        impl From<&$object> for crate::initialization::Initializer {
+            fn from(source: &$object) -> Self { source.clone().into() }
+        }
+    )*};
+}
+canonical_expression!(Tensor, Vector, Matrix);
+
+impl<R: crate::input::EncodedRepresentation> InitializerRecipe<Tensor>
+    for crate::input::EncodedInput<R>
+{
+    fn define(self, axes: &[Axis]) -> Result<Tensor> {
+        InitializerRecipe::define(crate::initialization::Initializer::from(self), axes)
+    }
+}
+
+#[cfg(feature = "sparse")]
+impl<R: crate::scalar::Representation> From<crate::input::NativeEntries<R>>
+    for crate::initialization::Initializer
+{
+    fn from(recipe: crate::input::NativeEntries<R>) -> Self {
+        Self::composed(move |axes| {
+            Ok(InitializerRecipe::<Tensor>::define(recipe.clone(), axes)?.definition)
+        })
+    }
+}
+
+impl<Recipe> From<crate::initialization::CanonicalEntries<Recipe>>
+    for crate::initialization::Initializer
+where
+    Recipe: InitializerRecipe<Tensor> + Clone + Send + Sync + 'static,
+{
+    fn from(recipe: crate::initialization::CanonicalEntries<Recipe>) -> Self {
+        Self::composed(move |axes| {
+            Ok(InitializerRecipe::<Tensor>::define(recipe.clone(), axes)?.definition)
+        })
+    }
+}
+
 impl InitializerRecipe<Tensor> for ArithmeticProgression {
     fn define(self, axes: &[Axis]) -> Result<Tensor> {
         Ok(Tensor::from_definition(self.definition(axes)?))

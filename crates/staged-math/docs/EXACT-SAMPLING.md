@@ -11,25 +11,33 @@ never share mutable selection state.
 
 ```rust
 # #[cfg(all(feature="algorithms",feature="cpu"))] {
-use staged_math::{NewObject, WriteResultTo,
-    algorithm::{random::{IndexedRng, ResolvedRng, RngMethod, domain},
-                sampling::{SamplingCoordinates, WeightedDistribution}},
-    execution::ExecutionContext, input, tensor::{Axis, Vector}};
-let categories = Axis::with_labels(["west", "east", "north"])?
-    .with_name("category")?;
+use staged_math::{
+    NewObject, WriteResultTo,
+    algorithm::{
+        random::{IndexedRng, ResolvedRng, RngMethod, domain},
+        sampling::{SamplingCoordinates, WeightedDistribution},
+    },
+    execution::ExecutionContext,
+    input,
+    tensor::{Axis, Vector},
+};
+let categories = Axis::with_labels(["west", "east", "north"])?.with_name("category")?;
 // This native input is the representation boundary; the Vector has no domain/dtype label.
-let category_counts = Vector::on_axis(categories)
-    .with_initializer(input::native_values(vec![2_u8, 1, 1]))?;
+let category_counts =
+    Vector::declare(categories, Some(input::native_values(vec![2_u8, 1, 1])))?;
 let distribution = WeightedDistribution::from_weights(&category_counts)?;
 let indexed_random = IndexedRng::new(ResolvedRng::new(731, RngMethod::IndexedSplitMix64))?;
 let selection_coordinates = SamplingCoordinates {
-    iteration: 0, stream: domain("example.population.selection.v1"),
-    item: 0, component: 0,
+    iteration: 0,
+    stream: domain("example.population.selection.v1"),
+    item: 0,
+    component: 0,
 };
-let selected_category = (&distribution).write_result_to(NewObject)
+let selected_category = (&distribution)
+    .write_result_to(NewObject)
     .weighted_sampling(&indexed_random, selection_coordinates)?;
 let execution_context = ExecutionContext::cpu()?;
-let selected_category_state = selected_category.initialize(&execution_context)?;
+let selected_category_state = selected_category.materialize(&execution_context)?;
 let category_index = selected_category_state.observe()?;
 let known_categories = ["west", "east", "north"].map(staged_math::domain::Index::from);
 assert!(known_categories.contains(&category_index));
@@ -38,7 +46,7 @@ assert!(known_categories.contains(&category_index));
 ```
 
 `SampledIndex` is a structural mathematical result. `prepare` resolves its
-sampling dependency; `PreparedSampledIndex::initialize` creates an independent
+sampling dependency; `PreparedSampledIndex::materialize` creates an independent
 result, and `SampledIndexState::observe` returns `Index`, including a supplied
 string label or signed index. Its numerical ordinal carrier stays private.
 `item_axis` explains its possible values. A joint `ObjectCollection` can include
@@ -67,19 +75,28 @@ A consuming failure returns the original owner in `OperationFailure`.
 
 ```rust
 # #[cfg(all(feature="algorithms",feature="cpu"))] {
-use staged_math::{NewObject, ThisObject, WriteResultTo,
-    algorithm::sampling::WeightedDistribution, execution::ExecutionContext,
-    input, scalar::Scalar, tensor::{Axis, Vector}};
+use staged_math::{
+    NewObject, ThisObject, WriteResultTo,
+    algorithm::sampling::WeightedDistribution,
+    execution::ExecutionContext,
+    input,
+    scalar::Scalar,
+    tensor::{Axis, Vector},
+};
 let execution_context = ExecutionContext::cpu()?;
-let weights = Vector::on_axis(Axis::with_labels(["west", "east", "north"])?)
-    .with_initializer(input::native_values(vec![2_u8, 1, 1]))?;
+let weights = Vector::declare(
+    Axis::with_labels(["west", "east", "north"])?,
+    Some(input::native_values(vec![2_u8, 1, 1])),
+)?;
 let distribution = WeightedDistribution::from_weights(&weights)?;
-let mut distribution_state = distribution.initialize(&execution_context)?;
-let unit_weight = Scalar::from_initializer(input::native_value(1_u8))?
-    .initialize(&execution_context)?;
-(&mut distribution_state).write_result_to(ThisObject)
+let mut distribution_state = distribution.materialize(&execution_context)?;
+let unit_weight =
+    Scalar::declare(Some(input::native_value(1_u8)))?.materialize(&execution_context)?;
+(&mut distribution_state)
+    .write_result_to(ThisObject)
     .weight_transfer("west", "north", &unit_weight)?;
-let independent_distribution = (&distribution_state).write_result_to(NewObject)
+let independent_distribution = (&distribution_state)
+    .write_result_to(NewObject)
     .weight_replacement("east", &unit_weight)?;
 assert_eq!(distribution_state.observe()?.total_weight, 4);
 assert_eq!(independent_distribution.observe()?.total_weight, 4);
@@ -136,19 +153,30 @@ new weight binding.
 
 ```rust
 # #[cfg(all(feature="algorithms",feature="cpu",feature="serde"))] {
+use staged_math::{
+    algorithm::sampling::WeightedDistribution,
+    execution::ExecutionContext,
+    input,
+    serialization::{reader, writer},
+    tensor::{Axis, Vector},
+};
 use std::io::Cursor;
-use staged_math::{algorithm::sampling::WeightedDistribution,
-    execution::ExecutionContext, input, serialization::{reader, writer}, tensor::{Axis, Vector}};
 let execution_context = ExecutionContext::cpu()?;
-let weights = Vector::on_axis(Axis::with_length(2)?)
-    .with_initializer(input::native_values(vec![2_u8, 1]))?;
-let distribution_state = WeightedDistribution::from_weights(&weights)?
-    .initialize(&execution_context)?;
+let weights = Vector::declare(
+    Axis::with_length(2)?,
+    Some(input::native_values(vec![2_u8, 1])),
+)?;
+let distribution_state =
+    WeightedDistribution::from_weights(&weights)?.materialize(&execution_context)?;
 let mut canonical_bytes = Vec::new();
-distribution_state.prepare_serialization_to(writer(&mut canonical_bytes))?.execute()?;
-let restored_definition = WeightedDistribution::prepare_deserialization_from(
-    reader(Cursor::new(canonical_bytes)))?.with_exact_conversion_to::<u16>()?.execute()?;
-let restored_state = restored_definition.initialize(&execution_context)?;
+distribution_state
+    .prepare_serialization_to(writer(&mut canonical_bytes))?
+    .execute()?;
+let restored_definition =
+    WeightedDistribution::prepare_deserialization_from(reader(Cursor::new(canonical_bytes)))?
+        .with_exact_conversion_to::<u16>()?
+        .execute()?;
+let restored_state = restored_definition.materialize(&execution_context)?;
 assert_eq!(restored_state.observe()?.weight_representation, "u16");
 assert_eq!(restored_state.observe()?.total_weight, 3);
 # }
@@ -198,7 +226,9 @@ let selection_coordinates = SamplingCoordinates {
     component: 0,
 };
 let selected_item_ordinal = native_sampling_index.weighted_sampling_excluding(
-    &indexed_random, selection_coordinates, 0,
+    &indexed_random,
+    selection_coordinates,
+    0,
 )?;
 assert!(selected_item_ordinal == 1 || selected_item_ordinal == 2);
 assert_eq!(native_sampling_index.weights(), &population_weights);

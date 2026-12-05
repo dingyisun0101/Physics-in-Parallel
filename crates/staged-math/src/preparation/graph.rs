@@ -41,6 +41,7 @@ pub(super) fn bind_with_equalities(
     equalities: &[(CapturedObject, CapturedObject)],
     force_general: bool,
 ) -> Result<BoundGraph> {
+    let configuration = crate::object::configuration_snapshot();
     if roots.is_empty() {
         return Err(Error::new(
             ErrorKind::Domain,
@@ -72,6 +73,8 @@ pub(super) fn bind_with_equalities(
             ))
         })
         .collect::<Result<Vec<_>>>()?;
+    // Instructions own their captured sources; subsequent attachment cannot change this plan.
+    drop(configuration);
     let instructions = &mut collector.instructions;
     super::storage::resolve(instructions)?;
     let mut parents: Vec<_> = (0..instructions.len()).collect();

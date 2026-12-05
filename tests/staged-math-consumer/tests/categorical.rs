@@ -17,34 +17,34 @@ fn label_and_count_widths_are_independent_and_default_counts_are_minimal() {
         .and_then(|declared_axis| declared_axis.with_name("category"))
         .unwrap();
     macro_rules! labels {($($native:ty),*)=>{$({
-        let field=Tensor::from_initializer([sites.clone()],input::native_values(vec![1 as $native,3 as $native,2 as $native,3 as $native,1 as $native,3 as $native])).unwrap();
+        let field=Tensor::declare([sites.clone()], Some((input::native_values(vec![1 as $native,3 as $native,2 as $native,3 as $native,1 as $native,3 as $native])).into())).unwrap();
         let counts=(&field).write_result_to(NewObject).category_counts(categories.clone()).unwrap();
-        assert_eq!(counts.initialize(&context).unwrap().representation_name(),"u8");
-        let field=field.initialize(&context).unwrap();assert_eq!((&field).write_result_to(NewObject).category_counts(categories.clone()).unwrap().observe().unwrap().native_values::<u8>().unwrap(),[2,1,3]);
+        assert_eq!(counts.materialize(&context).unwrap().representation_name(),"u8");
+        let field=field.materialize(&context).unwrap();assert_eq!((&field).write_result_to(NewObject).category_counts(categories.clone()).unwrap().observe().unwrap().native_values::<u8>().unwrap(),[2,1,3]);
     })*};}
     labels!(
         i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize
     );
-    let field = Tensor::from_initializer(
+    let field = Tensor::declare(
         [sites.clone()],
-        input::native_values(vec![1u128, 3, 2, 3, 1, 3]),
+        Some(input::native_values(vec![1u128, 3, 2, 3, 1, 3])),
     )
     .unwrap();
     macro_rules! counts {($($native:ty),*)=>{$({
-        let counts=(&field).write_result_to(NewObject).category_counts(categories.clone()).unwrap().with_representation::<$native>().unwrap().initialize(&context).unwrap();
+        let counts=(&field).write_result_to(NewObject).category_counts(categories.clone()).unwrap().with_representation::<$native>().unwrap().materialize(&context).unwrap();
         assert_eq!(counts.observe().unwrap().native_values::<$native>().unwrap(),[2 as $native,1 as $native,3 as $native]);
-        let mut destination=Vector::from_initializer(categories.clone(),initialization::zeros()).unwrap().with_representation::<$native>().unwrap().initialize(&context).unwrap();
-        (&field.initialize(&context).unwrap()).write_result_to(&mut destination).category_counts(categories.clone()).unwrap();
+        let mut destination=Vector::declare(categories.clone(), Some((initialization::zeros()).into())).unwrap().with_representation::<$native>().unwrap().materialize(&context).unwrap();
+        (&field.materialize(&context).unwrap()).write_result_to(&mut destination).category_counts(categories.clone()).unwrap();
         assert_eq!(destination.observe().unwrap().native_values::<$native>().unwrap(),[2 as $native,1 as $native,3 as $native]);
     })*};}
     counts!(
         i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize
     );
-    let large = Tensor::from_initializer(
+    let large = Tensor::declare(
         [Axis::with_length(256)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        initialization::constant(staged_math::integer!(1)),
+        Some(initialization::constant(staged_math::integer!(1))),
     )
     .unwrap()
     .with_integer_bounds(IntegerBounds::inclusive(1..=1).unwrap())
@@ -54,7 +54,7 @@ fn label_and_count_widths_are_independent_and_default_counts_are_minimal() {
             .write_result_to(NewObject)
             .category_counts(categories)
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .representation_name(),
         "u16"
@@ -66,14 +66,14 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
     let categories = Axis::with_index_progression(2, -2, 3)
         .and_then(|declared_axis| declared_axis.with_name("category"))
         .unwrap();
-    let field = Tensor::from_initializer(
+    let field = Tensor::declare(
         [Axis::with_integer_indices(-2..=1)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        input::native_values(vec![-2i16, 2, 0, -2]),
+        Some(input::native_values(vec![-2i16, 2, 0, -2])),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     let counts = (&field)
         .write_result_to(NewObject)
@@ -84,18 +84,18 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
         [1, 1, 2]
     );
     let mut destination =
-        Vector::from_initializer(categories.clone(), input::native_values(vec![9u8; 3]))
+        Vector::declare(categories.clone(), Some(input::native_values(vec![9u8; 3])))
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .unwrap();
-    let invalid = Tensor::from_initializer(
+    let invalid = Tensor::declare(
         [Axis::with_integer_indices(-4..=-4)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        input::native_values(vec![1i16]),
+        Some(input::native_values(vec![1i16])),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     let error = (&invalid)
         .write_result_to(&mut destination)
@@ -120,11 +120,11 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
         original.observe().unwrap().native_values::<i16>().unwrap(),
         [1]
     );
-    let empty = Tensor::from_initializer(
+    let empty = Tensor::declare(
         [Axis::with_length(0)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        initialization::zeros(),
+        Some(initialization::zeros()),
     )
     .unwrap()
     .with_integer_bounds(IntegerBounds::inclusive(0..=0).unwrap())
@@ -134,7 +134,7 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
             .write_result_to(NewObject)
             .category_counts(categories)
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -152,14 +152,14 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
             )
             .is_err()
     );
-    let overflow = Tensor::from_initializer(
+    let overflow = Tensor::declare(
         [Axis::with_length(1)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        input::native_values(vec![u128::MAX]),
+        Some(input::native_values(vec![u128::MAX])),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     assert!(
         (&overflow)
@@ -183,17 +183,17 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
 #[test]
 fn retained_histograms_replay_without_widening_or_converting_the_label_object() {
     let context = ExecutionContext::cpu().unwrap();
-    let field = Tensor::from_initializer(
+    let field = Tensor::declare(
         [Axis::with_length(4)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        input::native_values(vec![1i16, 2, 2, 1]),
+        Some(input::native_values(vec![1i16, 2, 2, 1])),
     )
     .unwrap();
     let categories = Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("category"))
         .unwrap();
-    let mut counts = Vector::from_initializer(categories.clone(), initialization::zeros())
+    let mut counts = Vector::declare(categories.clone(), Some(initialization::zeros()))
         .unwrap()
         .with_integer_bounds(IntegerBounds::inclusive(0..=4).unwrap())
         .unwrap();
@@ -207,7 +207,7 @@ fn retained_histograms_replay_without_widening_or_converting_the_label_object() 
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
-    let mut state = prepared.initialize().unwrap();
+    let mut state = prepared.materialize().unwrap();
     state.execute().unwrap();
     assert_eq!(
         state

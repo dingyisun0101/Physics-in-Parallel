@@ -22,25 +22,27 @@ macro_rules! profile {
         let component = axis(8, "component");
         let left_values = vec![2.0 as $r; length];
         let right_values = vec![4.0 as $r; 8];
-        let left =
-            Tensor::from_initializer([row.clone()], input::native_values(left_values.clone()))
-                .unwrap()
-                .initialize(&context)
-                .unwrap();
-        let right = Tensor::from_initializer(
-            [component.clone()],
-            input::native_values(right_values.clone()),
+        let left = Tensor::declare(
+            [row.clone()],
+            Some((input::native_values(left_values.clone())).into()),
         )
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
+        .unwrap();
+        let right = Tensor::declare(
+            [component.clone()],
+            Some((input::native_values(right_values.clone())).into()),
+        )
+        .unwrap()
+        .materialize(&context)
         .unwrap();
         let values = vec![2.0 as $r; length * 8];
-        let source = Tensor::from_initializer(
+        let source = Tensor::declare(
             [row.clone(), component.clone()],
-            input::native_values(values.clone()),
+            Some((input::native_values(values.clone())).into()),
         )
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
         let actual = (&left)
             .write_result_to(NewObject)
@@ -305,13 +307,13 @@ macro_rules! small {
         let n = $n;
         let context = benchmark_context::benchmark_context();
         let values = vec![2.0 as $r; n * n];
-        let matrix = Matrix::from_initializer(
+        let matrix = Matrix::declare(
             axis(n, "row"),
             axis(n, "column"),
-            input::native_values(values.clone()),
+            Some((input::native_values(values.clone())).into()),
         )
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
         paired(
             "trace",
@@ -328,14 +330,20 @@ macro_rules! small {
         );
         let a = vec![2.0 as $r; n];
         let b = vec![4.0 as $r; n];
-        let left = Vector::from_initializer(axis(n, "component"), input::native_values(a.clone()))
-            .unwrap()
-            .initialize(&context)
-            .unwrap();
-        let right = Vector::from_initializer(axis(n, "component"), input::native_values(b.clone()))
-            .unwrap()
-            .initialize(&context)
-            .unwrap();
+        let left = Vector::declare(
+            axis(n, "component"),
+            Some((input::native_values(a.clone())).into()),
+        )
+        .unwrap()
+        .materialize(&context)
+        .unwrap();
+        let right = Vector::declare(
+            axis(n, "component"),
+            Some((input::native_values(b.clone())).into()),
+        )
+        .unwrap()
+        .materialize(&context)
+        .unwrap();
         paired(
             "exterior_product",
             stringify!($r),

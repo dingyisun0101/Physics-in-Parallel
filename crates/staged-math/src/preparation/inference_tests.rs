@@ -200,7 +200,7 @@ fn shared_late_source_does_not_alias_distinct_declared_owners() {
     };
     let plan = crate::execution::UpdatePlan::ordered((update,));
     let prepared = super::prepare_retained(&roots, &plan, &context).unwrap();
-    let mut state = prepared.initialize().unwrap();
+    let mut state = prepared.materialize().unwrap();
     state.execute().unwrap();
     let changed = state.observe_with(super::RootObservation(0)).unwrap();
     let unchanged = state.observe_with(super::RootObservation(1)).unwrap();
@@ -339,7 +339,7 @@ fn resolved_graph_still_executes_homogeneous_native_kernels() {
             .representation,
         "i16"
     );
-    let observed = prepared.initialize().unwrap().observe().unwrap();
+    let observed = prepared.materialize().unwrap().observe().unwrap();
     assert_eq!(observed.values.native_values::<i16>().unwrap(), &[17]);
     assert!(observed.values.native_values::<f32>().is_err());
 }

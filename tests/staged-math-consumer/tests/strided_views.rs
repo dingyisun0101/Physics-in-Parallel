@@ -10,7 +10,7 @@ use staged_math::{
 #[test]
 fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_labels() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::from_initializer(
+    let source = Tensor::declare(
         [
             Axis::with_integer_indices(-2..=2)
                 .and_then(|declared_axis| declared_axis.with_name("row"))
@@ -19,7 +19,9 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
                 .and_then(|declared_axis| declared_axis.with_name("column"))
                 .unwrap(),
         ],
-        input::native_values((0..20).map(|entry| entry as f32).collect()),
+        Some(input::native_values(
+            (0..20).map(|entry| entry as f32).collect(),
+        )),
     )
     .unwrap();
     let selected = source
@@ -32,7 +34,7 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
         )
         .unwrap();
     let prepared = selected.prepare(&context).unwrap();
-    let ready = prepared.initialize().unwrap();
+    let ready = prepared.materialize().unwrap();
     assert_eq!(
         ready.observe().unwrap().native_values::<f32>().unwrap(),
         &[17., 19., 9., 11., 1., 3.]
@@ -52,7 +54,7 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
         .unwrap();
     assert_eq!(
         nested
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -62,7 +64,7 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
     );
     let sum = (&nested).write_result_to(NewObject).summation().unwrap();
     assert_eq!(
-        sum.initialize(&context)
+        sum.materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -85,7 +87,7 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
         .unwrap();
     assert!(
         empty
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -94,7 +96,7 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
             .is_empty()
     );
     // A fresh dense result may reuse immutable geometry but must own its values.
-    let full = source.initialize(&context).unwrap();
+    let full = source.materialize(&context).unwrap();
     let mut negated = (&full).write_result_to(NewObject).negation().unwrap();
     assert_eq!(negated.axes(), full.axes());
     assert_eq!(
@@ -111,14 +113,14 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
 #[test]
 fn interleaved_mutable_selections_are_exactly_disjoint_and_writes_follow_declared_order() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::from_initializer(
+    let source = Tensor::declare(
         [Axis::with_length(8)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        initialization::zeros(),
+        Some(initialization::zeros()),
     )
     .unwrap();
-    let mut ready = source.initialize(&context).unwrap();
+    let mut ready = source.materialize(&context).unwrap();
     let odd = Selection::new()
         .select_progression("site", 1, 2, 4)
         .unwrap();
@@ -173,11 +175,11 @@ fn interleaved_mutable_selections_are_exactly_disjoint_and_writes_follow_declare
 #[test]
 fn retained_progressions_enforce_actual_membership_and_permanent_alias_bounds() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::from_initializer(
+    let source = Tensor::declare(
         [Axis::with_length(8)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        initialization::zeros(),
+        Some(initialization::zeros()),
     )
     .unwrap()
     .with_integer_bounds(IntegerBounds::inclusive(0..=9).unwrap())
@@ -198,9 +200,9 @@ fn retained_progressions_enforce_actual_membership_and_permanent_alias_bounds() 
                 .unwrap(),
         )
         .unwrap();
-    let increment = Tensor::from_initializer(
+    let increment = Tensor::declare(
         even.axes().to_vec(),
-        initialization::constant(staged_math::integer!(2)),
+        Some(initialization::constant(staged_math::integer!(2))),
     )
     .unwrap();
     let update = (&mut even)
@@ -214,7 +216,7 @@ fn retained_progressions_enforce_actual_membership_and_permanent_alias_bounds() 
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
-    let mut state = prepared.initialize().unwrap();
+    let mut state = prepared.materialize().unwrap();
     for _ in 0..3 {
         state.execute().unwrap();
     }
@@ -264,23 +266,26 @@ fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
             .is_err()
     );
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::from_initializer(
+    let source = Tensor::declare(
         [Axis::with_index_progression(i128::MIN, i128::MAX, 3)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        initialization::generated_native(|indices| {
-            let Index::Integer(site) = indices[0] else {
-                unreachable!()
-            };
-            ScalarValue::try_from_native(site)
-        }),
+        Some(
+            (initialization::generated_native(|indices| {
+                let Index::Integer(site) = indices[0] else {
+                    unreachable!()
+                };
+                ScalarValue::try_from_native(site)
+            }))
+            .into(),
+        ),
     )
     .unwrap();
     let last = source
         .view(Selection::new().fix_index("site", i128::MAX - 1).unwrap())
         .unwrap();
     assert_eq!(
-        last.initialize(&context)
+        last.materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -288,11 +293,11 @@ fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
             .unwrap(),
         &[i128::MAX - 1]
     );
-    let gaps = Tensor::from_initializer(
+    let gaps = Tensor::declare(
         [Axis::with_index_progression(1, 2, 4)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        initialization::zeros(),
+        Some(initialization::zeros()),
     )
     .unwrap();
     assert!(
@@ -315,11 +320,11 @@ fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
         gaps.view(Selection::new().fix_index("site", 2).unwrap())
             .is_err()
     );
-    let exceptional = Tensor::from_initializer(
+    let exceptional = Tensor::declare(
         [Axis::with_length(4)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        input::native_values(vec![0_f32, f32::MAX, 0., f32::MAX]),
+        Some(input::native_values(vec![0_f32, f32::MAX, 0., f32::MAX])),
     )
     .unwrap();
     let selected = exceptional
@@ -333,7 +338,7 @@ fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
         .write_result_to(NewObject)
         .tensor_addition(&selected)
         .unwrap();
-    let error = invalid.initialize(&context).err().unwrap();
+    let error = invalid.materialize(&context).err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Overflow);
     assert!(error.to_string().contains("site=4"), "{error}");
 }
@@ -343,14 +348,14 @@ fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
 fn progression_encoding_preserves_direction_full_width_steps_and_current_values() {
     use staged_math::input::EncodedObject;
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::from_initializer(
+    let source = Tensor::declare(
         [Axis::with_index_progression(i128::MIN, i128::MAX, 3)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        input::native_values(vec![1_i16, 2, 3]),
+        Some(input::native_values(vec![1_i16, 2, 3])),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     let encoded = source.encoded_object().unwrap();
     let text = serde_json::to_string(&encoded).unwrap();
@@ -362,7 +367,7 @@ fn progression_encoding_preserves_direction_full_width_steps_and_current_values(
         restored
             .tensor_definition()
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .observe()
             .unwrap()

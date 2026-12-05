@@ -1,4 +1,4 @@
-//! Deferred canonical file/stream I/O; numerical values still initialize through compute.
+//! Deferred canonical file/stream I/O; numerical values still materialize through compute.
 mod endpoint;
 mod error;
 mod operation;

@@ -50,11 +50,22 @@ Mathematical domains do not change implicitly, even before representation bindin
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{integer, real, ErrorKind, NewObject, WriteResultTo, execution::ExecutionContext};
+use staged_math::{
+    ErrorKind, NewObject, WriteResultTo, execution::ExecutionContext, integer, real,
+};
 let count = integer!(2);
 let length = real!(3.0);
-let result = (&count).write_result_to(NewObject).scalar_addition(&length)?;
-assert_eq!(result.prepare(&ExecutionContext::cpu()?).err().unwrap().kind(), ErrorKind::Domain);
+let result = (&count)
+    .write_result_to(NewObject)
+    .scalar_addition(&length)?;
+assert_eq!(
+    result
+        .prepare(&ExecutionContext::cpu()?)
+        .err()
+        .unwrap()
+        .kind(),
+    ErrorKind::Domain
+);
 # }
 # Ok::<(), staged_math::Error>(())
 ```
@@ -78,12 +89,19 @@ Existing Real/Complex input widths still require an explicit conversion to chang
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{WriteResultTo,input,scalar::Scalar,execution::ExecutionContext};
-let environment=ExecutionContext::cpu()?;
-let exact_count=Scalar::from_initializer(input::native_value(u128::MAX))?.initialize(&environment)?;
-let mut magnitude=Scalar::from_initializer(input::native_value(0_f64))?.initialize(&environment)?;
-(&exact_count).write_result_to(&mut magnitude).absolute_value()?;
-assert_eq!(magnitude.observe()?.native_value::<f64>()?,u128::MAX as f64);
+use staged_math::{WriteResultTo, execution::ExecutionContext, input, scalar::Scalar};
+let environment = ExecutionContext::cpu()?;
+let exact_count =
+    Scalar::declare(Some(input::native_value(u128::MAX)))?.materialize(&environment)?;
+let mut magnitude =
+    Scalar::declare(Some(input::native_value(0_f64)))?.materialize(&environment)?;
+(&exact_count)
+    .write_result_to(&mut magnitude)
+    .absolute_value()?;
+assert_eq!(
+    magnitude.observe()?.native_value::<f64>()?,
+    u128::MAX as f64
+);
 # }
 # Ok::<(),Box<dyn std::error::Error>>(())
 ```

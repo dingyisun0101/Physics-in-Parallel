@@ -42,11 +42,11 @@ fn measure<R: Element>(length: usize, steps: usize) {
             .with_memory_limit(3 * length * std::mem::size_of::<R>() + 2),
     );
     let started = Instant::now();
-    let initial = Tensor::from_initializer(
+    let initial = Tensor::declare(
         [Axis::with_length(length)
             .and_then(|declared_axis| declared_axis.with_name("sample"))
             .unwrap()],
-        input::native_values(source.clone()),
+        Some(input::native_values(source.clone())),
     )
     .unwrap();
     let mut values = initial.clone();
@@ -59,7 +59,7 @@ fn measure<R: Element>(length: usize, steps: usize) {
     let count = integer!(7)
         .with_integer_bounds(IntegerBounds::inclusive(0..=100).unwrap())
         .unwrap();
-    let active = Scalar::from_initializer(input::native_value(true)).unwrap();
+    let active = Scalar::declare(Some(input::native_value(true))).unwrap();
     let definitions = ObjectCollection::new()
         .include(&values)
         .include(&count)
@@ -83,7 +83,7 @@ fn measure<R: Element>(length: usize, steps: usize) {
     let reference = pip_initialize(&source, steps);
     let expected: Vec<_> = reference.0.values().collect();
     let started = Instant::now();
-    let state = prepared.initialize().unwrap();
+    let state = prepared.materialize().unwrap();
     let first_collection_ns = started.elapsed().as_nanos();
     let started = Instant::now();
     let observed = state.observe(&values).unwrap();
@@ -108,9 +108,9 @@ fn measure<R: Element>(length: usize, steps: usize) {
     drop((state, observed));
     let started = Instant::now();
     let independent = (
-        independent_values.initialize().unwrap(),
-        independent_count.initialize().unwrap(),
-        independent_active.initialize().unwrap(),
+        independent_values.materialize().unwrap(),
+        independent_count.materialize().unwrap(),
+        independent_active.materialize().unwrap(),
     );
     let first_independent_ns = started.elapsed().as_nanos();
     assert_eq!(
@@ -153,11 +153,11 @@ fn measure<R: Element>(length: usize, steps: usize) {
             black_box(steps),
         )));
         drop(black_box((
-            black_box(&independent_values).initialize().unwrap(),
-            black_box(&independent_count).initialize().unwrap(),
-            black_box(&independent_active).initialize().unwrap(),
+            black_box(&independent_values).materialize().unwrap(),
+            black_box(&independent_count).materialize().unwrap(),
+            black_box(&independent_active).materialize().unwrap(),
         )));
-        drop(black_box(black_box(&prepared).initialize().unwrap()));
+        drop(black_box(black_box(&prepared).materialize().unwrap()));
     }
     let warmup_ns = warmup_started.elapsed().as_nanos();
     let mut samples = [Vec::new(), Vec::new(), Vec::new()];
@@ -177,15 +177,15 @@ fn measure<R: Element>(length: usize, steps: usize) {
                 1 => {
                     for _ in 0..repetitions {
                         drop(black_box((
-                            black_box(&independent_values).initialize().unwrap(),
-                            black_box(&independent_count).initialize().unwrap(),
-                            black_box(&independent_active).initialize().unwrap(),
+                            black_box(&independent_values).materialize().unwrap(),
+                            black_box(&independent_count).materialize().unwrap(),
+                            black_box(&independent_active).materialize().unwrap(),
                         )));
                     }
                 }
                 2 => {
                     for _ in 0..repetitions {
-                        drop(black_box(black_box(&prepared).initialize().unwrap()));
+                        drop(black_box(black_box(&prepared).materialize().unwrap()));
                     }
                 }
                 _ => unreachable!(),

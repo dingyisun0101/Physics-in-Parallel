@@ -17,12 +17,15 @@ fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
         let axis = Axis::with_length(length)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap();
-        let diagonal = Matrix::from_initializer(
+        let diagonal = Matrix::declare(
             axis.clone(),
             axis.with_name("column").unwrap(),
-            initialization::canonical_entries(
-                Storage::Diagonal,
-                initialization::constant(coefficient.clone()),
+            Some(
+                (initialization::canonical_entries(
+                    Storage::Diagonal,
+                    initialization::constant(coefficient.clone()),
+                ))
+                .into(),
             ),
         )
         .unwrap();
@@ -30,7 +33,7 @@ fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
             .write_result_to(NewObject)
             .matrix_multiplication(&diagonal)
             .unwrap();
-        let initialized = square.initialize(&context).unwrap();
+        let initialized = square.materialize(&context).unwrap();
         assert_eq!(initialized.representation_name(), "u8");
         assert!(
             initialized
@@ -45,9 +48,9 @@ fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
         square
             .with_representation::<u8>()
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .unwrap();
-        let values = diagonal.initialize(&context).unwrap();
+        let values = diagonal.materialize(&context).unwrap();
         assert_eq!(values.representation_name(), "u8");
         let square = (&values)
             .write_result_to(NewObject)
@@ -55,19 +58,19 @@ fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
             .unwrap();
         assert_eq!(square.representation_name(), "u8");
         let vector =
-            Vector::from_initializer(axis, initialization::constant(coefficient.clone())).unwrap();
+            Vector::declare(axis, Some(initialization::constant(coefficient.clone()))).unwrap();
         let action = (&diagonal)
             .write_result_to(NewObject)
             .matrix_vector_multiplication(&vector)
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .unwrap();
         assert_eq!(action.representation_name(), "u8");
         assert_eq!(
             action.observe().unwrap().native_values::<u8>().unwrap(),
             vec![49; length]
         );
-        let vector = vector.initialize(&context).unwrap();
+        let vector = vector.materialize(&context).unwrap();
         let action = (&values)
             .write_result_to(NewObject)
             .matrix_vector_multiplication(&vector)
@@ -86,34 +89,37 @@ fn diagonal_width_proofs_distinguish_right_operand_from_complete_pairing() {
     let axis = Axis::with_length(6)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let diagonal = Matrix::from_initializer(
+    let diagonal = Matrix::declare(
         axis.clone(),
         axis.with_name("column").unwrap(),
-        initialization::canonical_entries(
-            Storage::Diagonal,
-            initialization::constant(coefficient.clone()),
+        Some(
+            (initialization::canonical_entries(
+                Storage::Diagonal,
+                initialization::constant(coefficient.clone()),
+            ))
+            .into(),
         ),
     )
     .unwrap();
-    let dense = Matrix::from_initializer(
+    let dense = Matrix::declare(
         axis.clone(),
         axis.with_name("column").unwrap(),
-        initialization::constant(coefficient),
+        Some(initialization::constant(coefficient)),
     )
     .unwrap();
     let product = (&dense)
         .write_result_to(NewObject)
         .matrix_multiplication(&diagonal)
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert_eq!(product.representation_name(), "u8");
     assert_eq!(
         product.observe().unwrap().native_values::<u8>().unwrap(),
         &[49; 36]
     );
-    let values = dense.initialize(&context).unwrap();
-    let diagonal_values = diagonal.initialize(&context).unwrap();
+    let values = dense.materialize(&context).unwrap();
+    let diagonal_values = diagonal.materialize(&context).unwrap();
     let product = (&values)
         .write_result_to(NewObject)
         .matrix_multiplication(&diagonal_values)
@@ -128,7 +134,7 @@ fn diagonal_width_proofs_distinguish_right_operand_from_complete_pairing() {
         .write_result_to(NewObject)
         .contraction(diagonal.as_tensor(), [("row", "row"), ("column", "column")])
         .unwrap();
-    let result = pairing.initialize(&context).unwrap();
+    let result = pairing.materialize(&context).unwrap();
     assert_eq!(
         result.observe().unwrap().native_values::<u16>().unwrap(),
         &[294]
@@ -155,20 +161,23 @@ fn compact_products_match_independent_logical_references_and_vector_actions() {
         let axis = Axis::with_integer_indices(-1..=2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap();
-        let definition = Matrix::from_initializer(
+        let definition = Matrix::declare(
             axis.clone(),
             axis.with_name("column").unwrap(),
-            initialization::canonical_entries(
-                storage,
-                initialization::arithmetic_progression()
-                    .first_term(staged_math::real!(1))
-                    .common_difference(staged_math::real!(1)),
+            Some(
+                (initialization::canonical_entries(
+                    storage,
+                    initialization::arithmetic_progression()
+                        .first_term(staged_math::real!(1))
+                        .common_difference(staged_math::real!(1)),
+                ))
+                .into(),
             ),
         )
         .unwrap()
         .with_representation::<f64>()
         .unwrap();
-        let coefficients = definition.initialize(&context).unwrap();
+        let coefficients = definition.materialize(&context).unwrap();
         let dense = coefficients
             .observe()
             .unwrap()
@@ -192,12 +201,12 @@ fn compact_products_match_independent_logical_references_and_vector_actions() {
             expected
         );
         assert_eq!(product.storage(), storage);
-        let vector = Vector::from_initializer(
+        let vector = Vector::declare(
             axis.with_name("component").unwrap(),
-            input::native_values(vec![1_f64, 2., 3., 4.]),
+            Some(input::native_values(vec![1_f64, 2., 3., 4.])),
         )
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
         let action = (&coefficients)
             .write_result_to(NewObject)
@@ -219,25 +228,28 @@ fn million_entry_diagonal_products_and_substitution_do_not_expand_the_operator()
     let axis = Axis::with_length(1_000_000)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let definition = Matrix::from_initializer(
+    let definition = Matrix::declare(
         axis.clone(),
         axis.with_name("column").unwrap(),
-        initialization::canonical_entries(
-            Storage::Diagonal,
-            initialization::constant(staged_math::real!(2)),
+        Some(
+            (initialization::canonical_entries(
+                Storage::Diagonal,
+                initialization::constant(staged_math::real!(2)),
+            ))
+            .into(),
         ),
     )
     .unwrap();
-    let values = definition.initialize(&context).unwrap();
+    let values = definition.materialize(&context).unwrap();
     let product = (&values)
         .write_result_to(NewObject)
         .matrix_multiplication(&values)
         .unwrap();
     assert_eq!(product.storage(), Storage::Diagonal);
     assert_eq!(context.resident_bytes(), 8_000_000);
-    let right = Vector::from_initializer(axis, initialization::ones())
+    let right = Vector::declare(axis, Some(initialization::ones()))
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     let solution = (&values)
         .write_result_to(NewObject)
@@ -287,22 +299,25 @@ fn triangular_solves_cover_compact_rhs_precisions_and_structural_failures() {
                         value(4.),
                     ]
                 };
-                let operator = Matrix::from_initializer(
+                let operator = Matrix::declare(
                     axis.clone(),
                     axis.with_name("unknown").unwrap(),
-                    initialization::canonical_entries(
-                        if upper {
-                            Storage::UpperTriangular
-                        } else {
-                            Storage::LowerTriangular
-                        },
-                        input::native_values(entries),
+                    Some(
+                        (initialization::canonical_entries(
+                            if upper {
+                                Storage::UpperTriangular
+                            } else {
+                                Storage::LowerTriangular
+                            },
+                            input::native_values(entries),
+                        ))
+                        .into(),
                     ),
                 )
                 .unwrap();
                 let expected = [value(1.), value(2.), value(3.)];
                 let dense = operator
-                    .initialize(&context)
+                    .materialize(&context)
                     .unwrap()
                     .observe()
                     .unwrap()
@@ -316,7 +331,8 @@ fn triangular_solves_cover_compact_rhs_precisions_and_structural_failures() {
                         })
                     })
                     .collect();
-                let right = Vector::from_initializer(axis, input::native_values(rhs)).unwrap();
+                let right =
+                    Vector::declare(axis, Some((input::native_values(rhs)).into())).unwrap();
                 let solution = if upper {
                     (&operator)
                         .write_result_to(NewObject)
@@ -327,7 +343,7 @@ fn triangular_solves_cover_compact_rhs_precisions_and_structural_failures() {
                         .lower_triangular_solve(&right)
                 }
                 .unwrap()
-                .initialize(&context)
+                .materialize(&context)
                 .unwrap();
                 for (actual, expected) in solution
                     .observe()
@@ -359,21 +375,21 @@ fn triangular_solves_cover_compact_rhs_precisions_and_structural_failures() {
     let axis = Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let singular = Matrix::from_initializer(
+    let singular = Matrix::declare(
         axis.clone(),
         axis.with_name("column").unwrap(),
-        initialization::zeros(),
+        Some(initialization::zeros()),
     )
     .unwrap()
     .with_storage(Storage::StrictUpperTriangular)
     .unwrap();
-    let right = Vector::from_initializer(axis, initialization::ones()).unwrap();
+    let right = Vector::declare(axis, Some(initialization::ones())).unwrap();
     let solve = (&singular)
         .write_result_to(NewObject)
         .upper_triangular_solve(&right)
         .unwrap();
     assert_eq!(
-        solve.initialize(&context).err().unwrap().kind(),
+        solve.materialize(&context).err().unwrap().kind(),
         ErrorKind::Domain
     );
     assert_eq!(context.resident_bytes(), 0);
@@ -387,20 +403,23 @@ fn direct_canonical_products_validate_overflow_and_preserve_ordered_zero_bits() 
             let row = Axis::with_length(1)
                 .and_then(|declared_axis| declared_axis.with_name("row"))
                 .unwrap();
-            let operator = Matrix::from_initializer(
+            let operator = Matrix::declare(
                 row.clone(),
                 row.with_name("column").unwrap(),
-                initialization::canonical_entries(
-                    Storage::Diagonal,
-                    input::native_values(vec![$maximum]),
+                Some(
+                    (initialization::canonical_entries(
+                        Storage::Diagonal,
+                        input::native_values(vec![$maximum]),
+                    ))
+                    .into(),
                 ),
             )
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .unwrap();
-            let two = Vector::from_initializer(row, input::native_values(vec![2 as $native]))
+            let two = Vector::declare(row, Some((input::native_values(vec![2 as $native])).into()))
                 .unwrap()
-                .initialize(&context)
+                .materialize(&context)
                 .unwrap();
             let error = (&operator)
                 .write_result_to(NewObject)
@@ -434,17 +453,23 @@ fn direct_canonical_products_validate_overflow_and_preserve_ordered_zero_bits() 
     let row = Axis::with_length(1)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let operator = Matrix::from_initializer(
+    let operator = Matrix::declare(
         row.clone(),
         row.with_name("column").unwrap(),
-        initialization::canonical_entries(Storage::Diagonal, input::native_values(vec![-0_f64])),
+        Some(
+            (initialization::canonical_entries(
+                Storage::Diagonal,
+                input::native_values(vec![-0_f64]),
+            ))
+            .into(),
+        ),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
-    let one = Vector::from_initializer(row, input::native_values(vec![1_f64]))
+    let one = Vector::declare(row, Some(input::native_values(vec![1_f64])))
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     let result = (&operator)
         .write_result_to(NewObject)

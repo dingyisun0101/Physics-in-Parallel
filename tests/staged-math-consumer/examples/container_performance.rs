@@ -32,7 +32,7 @@ complex!(f32, f64);
 trait Plan<R: Element> {
     type State;
     type Observation;
-    fn initialize(&self) -> Self::State;
+    fn materialize(&self) -> Self::State;
     fn observe(state: &Self::State) -> Self::Observation;
     fn values(observed: &Self::Observation) -> &[R];
 }
@@ -44,8 +44,8 @@ macro_rules! plan {
         {
             type State = $state;
             type Observation = $observation;
-            fn initialize(&self) -> Self::State {
-                self.initialize().unwrap()
+            fn materialize(&self) -> Self::State {
+                self.materialize().unwrap()
             }
             fn observe(state: &Self::State) -> Self::Observation {
                 state.observe().unwrap()
@@ -76,7 +76,7 @@ fn first_launch<R: Element, P: Plan<R>>(
     context: &ExecutionContext,
 ) -> [u128; 2] {
     let started = Instant::now();
-    let state = plan.initialize();
+    let state = plan.materialize();
     let initialization_ns = started.elapsed().as_nanos();
     let started = Instant::now();
     let observed = P::observe(&state);
@@ -91,7 +91,7 @@ fn first_launch<R: Element, P: Plan<R>>(
 #[inline(never)]
 fn repeated_launch<R: Element, P: Plan<R>>(plan: &P, repetitions: usize) {
     for _ in 0..repetitions {
-        drop(black_box(black_box(plan).initialize()));
+        drop(black_box(black_box(plan).materialize()));
     }
 }
 
@@ -133,32 +133,32 @@ where
         }};
     }
     let tensor = prepare!(
-        Tensor::from_initializer(
+        Tensor::declare(
             [Axis::with_length(length)
                 .and_then(|declared_axis| declared_axis.with_name("sample"))
                 .unwrap()],
-            initializer.clone()
+            Some(initializer.clone())
         )
         .unwrap()
     );
     let vector = prepare!(
-        Vector::from_initializer(
+        Vector::declare(
             Axis::with_length(length)
                 .and_then(|declared_axis| declared_axis.with_name("sample"))
                 .unwrap(),
-            initializer.clone()
+            Some(initializer.clone())
         )
         .unwrap()
     );
     let matrix = prepare!(
-        Matrix::from_initializer(
+        Matrix::declare(
             Axis::with_length(1)
                 .and_then(|declared_axis| declared_axis.with_name("row"))
                 .unwrap(),
             Axis::with_length(length)
                 .and_then(|declared_axis| declared_axis.with_name("sample"))
                 .unwrap(),
-            initializer
+            Some(initializer)
         )
         .unwrap()
     );

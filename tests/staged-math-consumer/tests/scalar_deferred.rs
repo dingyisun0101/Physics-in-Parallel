@@ -26,8 +26,8 @@ fn deferred_scalars_bind_once_and_initialize_independently_without_tensors() {
             .iter()
             .all(|object| object.representation == "f32" && object.axes.is_empty())
     );
-    let first = prepared.initialize().unwrap();
-    let second = prepared.initialize().unwrap();
+    let first = prepared.materialize().unwrap();
+    let second = prepared.materialize().unwrap();
     assert_eq!(context.resident_bytes(), 8);
     assert_eq!(
         first.observe().unwrap().native_value::<f32>().unwrap(),
@@ -40,7 +40,7 @@ fn deferred_scalars_bind_once_and_initialize_independently_without_tensors() {
     let double = combined
         .with_representation::<f64>()
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert_eq!(double.representation_name(), "f64");
     assert_eq!(
@@ -59,10 +59,10 @@ fn scalar_integer_bounds_and_typed_inputs_use_the_same_rules_as_containers() {
         .write_result_to(NewObject)
         .scalar_addition(&count)
         .unwrap();
-    let state = total.initialize(&context).unwrap();
+    let state = total.materialize(&context).unwrap();
     assert_eq!(state.representation_name(), "u16");
     assert_eq!(state.observe().unwrap().native_value::<u16>().unwrap(), 200);
-    let existing = Scalar::from_initializer(input::native_value(-0_f64)).unwrap();
+    let existing = Scalar::declare(Some(input::native_value(-0_f64))).unwrap();
     assert!(
         existing
             .clone()
@@ -73,7 +73,7 @@ fn scalar_integer_bounds_and_typed_inputs_use_the_same_rules_as_containers() {
     );
     assert_eq!(
         existing
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -82,7 +82,7 @@ fn scalar_integer_bounds_and_typed_inputs_use_the_same_rules_as_containers() {
             .to_bits(),
         (-0_f64).to_bits()
     );
-    let invalid = Scalar::from_initializer(initialization::constant(integer!(20)))
+    let invalid = Scalar::declare(Some(initialization::constant(integer!(20))))
         .unwrap()
         .with_integer_bounds(IntegerBounds::inclusive(0..=10).unwrap())
         .unwrap()
@@ -90,7 +90,7 @@ fn scalar_integer_bounds_and_typed_inputs_use_the_same_rules_as_containers() {
         .unwrap();
     let before = context.resident_bytes();
     for _ in 0..2 {
-        assert!(invalid.initialize().is_err());
+        assert!(invalid.materialize().is_err());
         assert_eq!(context.resident_bytes(), before);
     }
 }
@@ -104,10 +104,13 @@ fn custom_scalar_callbacks_and_retained_steps_do_not_require_the_tensor_feature(
         scalar::ScalarValue,
     };
     let context = ExecutionContext::cpu().unwrap();
-    let mut scalar = Scalar::from_initializer(initialization::generated_native(|indices| {
-        assert!(indices.is_empty());
-        ScalarValue::try_from_native(2_f32)
-    }))
+    let mut scalar = Scalar::declare(Some(
+        (initialization::generated_native(|indices| {
+            assert!(indices.is_empty());
+            ScalarValue::try_from_native(2_f32)
+        }))
+        .into(),
+    ))
     .unwrap();
     let update = (&mut scalar)
         .write_result_to(ThisObject)
@@ -120,7 +123,7 @@ fn custom_scalar_callbacks_and_retained_steps_do_not_require_the_tensor_feature(
     let mut state = ObjectCollection::new()
         .include(&scalar)
         .with_transition(UpdatePlan::ordered((update,)))
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     state.execute().unwrap();
     state.execute().unwrap();

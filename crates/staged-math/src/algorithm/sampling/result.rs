@@ -68,8 +68,8 @@ impl SampledIndex {
         })
     }
     /// Initializes one independent indexed draw and its numerical dependencies.
-    pub fn initialize(&self, context: &ExecutionContext) -> Result<SampledIndexState> {
-        self.prepare(context)?.initialize()
+    pub fn materialize(&self, context: &ExecutionContext) -> Result<SampledIndexState> {
+        self.prepare(context)?.materialize()
     }
 }
 impl PreparedSampledIndex {
@@ -78,9 +78,9 @@ impl PreparedSampledIndex {
         self.ordinal.binding_report()
     }
     /// Initializes an independent result; repeated equal indexed requests deliberately replay their draw.
-    pub fn initialize(&self) -> Result<SampledIndexState> {
+    pub fn materialize(&self) -> Result<SampledIndexState> {
         Ok(SampledIndexState {
-            ordinal: self.ordinal.initialize()?,
+            ordinal: self.ordinal.materialize()?,
             items: self.items.clone(),
         })
     }

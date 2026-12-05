@@ -10,7 +10,7 @@ use crate::Result;
 /// The application owns its scientific equations and source structure. This
 /// contract supplies joint binding, admitted initialization and independent runs;
 /// it adds no timestep, scheduling policy or backend handle. Implement the two
-/// describing methods once, then call `model.initialize_from(inputs, context)`.
+/// describing methods once, then call `model.materialize(inputs, context)`.
 pub trait MathematicalModel {
     /// Complete per-task input structure; fields can retain arbitrary deferred recipes.
     type Inputs;
@@ -19,7 +19,7 @@ pub trait MathematicalModel {
     fn computation(&self) -> &UpdatePlan;
 
     /// Associates the complete input structure with this model's declarations.
-    /// Compose definitions or retain source data here; do not initialize numerical owners.
+    /// Compose definitions or retain source data here; do not materialize numerical owners.
     fn initializers_from(&self, inputs: Self::Inputs) -> Result<Initializers>;
 
     /// Registers stable input identities for canonical batches; ordinary in-memory startup needs no schema.
@@ -47,7 +47,7 @@ pub trait MathematicalModel {
     /// Materializes one independent run only after all required inputs bind successfully.
     /// A failed initialization releases partial numerical owners; external callback
     /// or filesystem effects are outside this numerical-state guarantee.
-    fn initialize_from<'source>(
+    fn materialize<'source>(
         &self,
         inputs: impl Into<ModelInputSource<'source, Self::Inputs>>,
         context: &ExecutionContext,
@@ -55,6 +55,6 @@ pub trait MathematicalModel {
     where
         Self: Sized,
     {
-        self.prepare_from(inputs, context)?.initialize()
+        self.prepare_from(inputs, context)?.materialize()
     }
 }

@@ -45,6 +45,18 @@ pub(crate) struct CapturedObject {
     sources: Arc<[(CapturedObject, CapturedObject)]>,
 }
 impl CapturedObject {
+    /// Traverses both ordinary dependencies and explicit run-local source associations.
+    pub(crate) fn references_identity(
+        &self,
+        identity: usize,
+        visited: &mut HashSet<usize>,
+    ) -> bool {
+        self.recipe.references_identity(identity, visited)
+            || self
+                .sources
+                .iter()
+                .any(|(_, source)| source.references_identity(identity, visited))
+    }
     /// Schema registration can reject initialized expressions without binding or filling them.
     #[cfg(feature = "serde")]
     pub(crate) fn is_uninitialized_input(&self) -> bool {
@@ -71,7 +83,7 @@ impl CapturedObject {
         if !self.recipe.is_input() {
             return Err(Error::new(
                 ErrorKind::Domain,
-                "initialize_from requires an uninitialized declaration; an existing initializer cannot be overridden",
+                "an initialization source requires an unbound declaration; an existing initializer cannot be overridden",
             ));
         }
         crate::domain::compatible_axes(self.recipe.axes(), source.recipe.axes())?;
@@ -106,12 +118,16 @@ impl CapturedObject {
     }
 }
 trait RootRecipe: Send + Sync {
+    fn references_identity(&self, identity: usize, visited: &mut HashSet<usize>) -> bool;
     fn gather(&self, collector: &mut Collector) -> Result<usize>;
     fn axes(&self) -> &[crate::domain::Axis];
     fn is_input(&self) -> bool;
     fn owner(&self) -> CapturedObject;
 }
 impl<D: Domain> RootRecipe for ObjectDefinition<D> {
+    fn references_identity(&self, identity: usize, visited: &mut HashSet<usize>) -> bool {
+        self.references_identity(identity, visited)
+    }
     fn gather(&self, collector: &mut Collector) -> Result<usize> {
         collector.gather(self)
     }
@@ -119,7 +135,7 @@ impl<D: Domain> RootRecipe for ObjectDefinition<D> {
         self.axes()
     }
     fn is_input(&self) -> bool {
-        matches!(self.node.expression, ObjectExpression::Input)
+        matches!(&self.node.expression, ObjectExpression::Input(declaration) if declaration.source().is_none())
     }
     fn owner(&self) -> CapturedObject {
         match &self.node.expression {
@@ -169,7 +185,22 @@ impl Collector {
             return Ok(index);
         }
         validate_axes(object.axes())?;
-        let kind = if let Some(source) = self.sources.get(&object.key()).cloned() {
+        let stored_source = match &object.node.expression {
+            ObjectExpression::Input(declaration) => declaration.source(),
+            _ => None,
+        };
+        if stored_source.is_some() && self.sources.contains_key(&object.key()) {
+            return Err(Error::new(
+                ErrorKind::Domain,
+                "declaration has both a stored initializer and a run-local initialization source",
+            ));
+        }
+        let source = self
+            .sources
+            .get(&object.key())
+            .cloned()
+            .or_else(|| stored_source.map(|source| CapturedObject::new(source.clone())));
+        let kind = if let Some(source) = source {
             if !self.resolving_sources.insert(object.key()) {
                 return Err(Error::new(
                     ErrorKind::Domain,
@@ -182,7 +213,7 @@ impl Collector {
             InstructionKind::Primitive(Arc::new(super::CopyPrimitive), vec![source_index])
         } else {
             match &object.node.expression {
-                ObjectExpression::Input => {
+                ObjectExpression::Input(_) => {
                     return Err(Error::new(
                         ErrorKind::Domain,
                         format!(

@@ -17,7 +17,7 @@ fn independent_scalar_objects_select_their_own_minimal_representations() {
     let large_count = integer!(1000)
         .with_integer_bounds(IntegerBounds::inclusive(0..=1000).unwrap())
         .unwrap();
-    let active = Scalar::from_initializer(input::native_value(true)).unwrap();
+    let active = Scalar::declare(Some(input::native_value(true))).unwrap();
     let definitions = ObjectCollection::new()
         .include(&temperature)
         .include(&large_value)
@@ -32,8 +32,8 @@ fn independent_scalar_objects_select_their_own_minimal_representations() {
     assert_eq!(prepared.representation_of(&large_count).unwrap(), "u16");
     assert_eq!(prepared.representation_of(&active).unwrap(), "bool");
     assert_eq!(prepared.binding_report().outputs.len(), 5);
-    let first = prepared.initialize().unwrap();
-    let second = prepared.initialize().unwrap();
+    let first = prepared.materialize().unwrap();
+    let second = prepared.materialize().unwrap();
     assert_eq!(context.resident_bytes(), 2 * (4 + 8 + 1 + 2 + 1));
     assert_eq!(
         first
@@ -112,7 +112,7 @@ fn all_alias_constraints_resolve_before_selection_and_never_rebind_ready_values(
             .iter()
             .all(|binding| binding.representation == "f64" && binding.component == 0)
     );
-    let state = prepared.initialize().unwrap();
+    let state = prepared.materialize().unwrap();
     assert_eq!(
         state
             .observe(&source)
@@ -189,7 +189,7 @@ fn late_alias_bounds_participate_in_derived_integer_result_requirements() {
     assert_eq!(prepared.representation_of(&doubled).unwrap(), "u16");
     assert_eq!(
         prepared
-            .initialize()
+            .materialize()
             .unwrap()
             .observe(&doubled)
             .unwrap()
@@ -211,7 +211,7 @@ fn late_alias_bounds_participate_in_derived_integer_result_requirements() {
             .kind(),
         ErrorKind::Domain
     );
-    let state = prepared.initialize().unwrap();
+    let state = prepared.materialize().unwrap();
     assert_eq!(
         state.observe(&different).unwrap_err().kind(),
         ErrorKind::Domain
@@ -232,20 +232,20 @@ fn late_alias_bounds_participate_in_derived_integer_result_requirements() {
 fn any_component_failure_releases_already_initialized_outputs() {
     let context = ExecutionContext::cpu().unwrap();
     let finite = real!(1.0);
-    let invalid = Scalar::from_initializer(input::native_value(f32::NAN)).unwrap();
+    let invalid = Scalar::declare(Some(input::native_value(f32::NAN))).unwrap();
     let prepared = ObjectCollection::new()
         .include(&finite)
         .include(&invalid)
         .prepare(&context)
         .unwrap();
     for _ in 0..2 {
-        let error = prepared.initialize().err().unwrap();
+        let error = prepared.materialize().err().unwrap();
         assert_eq!(error.kind(), ErrorKind::NonFinite);
         assert!(error.to_string().contains("object 1"));
         assert_eq!(context.resident_bytes(), 0);
     }
-    let maximum = Scalar::from_initializer(input::native_value(i8::MAX)).unwrap();
-    let one = Scalar::from_initializer(input::native_value(1_i8)).unwrap();
+    let maximum = Scalar::declare(Some(input::native_value(i8::MAX))).unwrap();
+    let one = Scalar::declare(Some(input::native_value(1_i8))).unwrap();
     let overflow = (&maximum)
         .write_result_to(NewObject)
         .scalar_addition(&one)
@@ -255,7 +255,7 @@ fn any_component_failure_releases_already_initialized_outputs() {
         .include(&overflow)
         .prepare(&context)
         .unwrap();
-    let error = prepared.initialize().err().unwrap();
+    let error = prepared.materialize().err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Overflow);
     assert!(error.to_string().contains("object 3"), "{error}");
     assert_eq!(context.resident_bytes(), 0);
@@ -266,7 +266,7 @@ fn every_native_representation_stays_independent_of_default_real_precision() {
     use staged_math::scalar::{ComplexValue, Representation};
     fn check<R: Representation>(value: R) {
         let context = ExecutionContext::cpu().unwrap();
-        let typed = Scalar::from_initializer(input::native_value(value)).unwrap();
+        let typed = Scalar::declare(Some(input::native_value(value))).unwrap();
         let ordinary_real = real!(0.25);
         let prepared = ObjectCollection::new()
             .include(&typed)
@@ -278,7 +278,7 @@ fn every_native_representation_stays_independent_of_default_real_precision() {
             std::any::type_name::<R>()
         );
         assert_eq!(prepared.representation_of(&ordinary_real).unwrap(), "f32");
-        let state = prepared.initialize().unwrap();
+        let state = prepared.materialize().unwrap();
         assert_eq!(
             state.observe(&typed).unwrap().native_value::<R>().unwrap(),
             value
@@ -313,14 +313,14 @@ fn memory_admission_failure_in_a_later_component_drops_earlier_outputs() {
         .build()
         .unwrap();
     let real_value = real!(1.0);
-    let flag = Scalar::from_initializer(input::native_value(true)).unwrap();
+    let flag = Scalar::declare(Some(input::native_value(true))).unwrap();
     let prepared = ObjectCollection::new()
         .include(&real_value)
         .include(&flag)
         .prepare(&context)
         .unwrap();
     for _ in 0..2 {
-        let error = prepared.initialize().err().unwrap();
+        let error = prepared.materialize().err().unwrap();
         assert_eq!(error.kind(), ErrorKind::Execution);
         assert!(error.to_string().contains("Resource"));
         assert_eq!(context.resident_bytes(), 0);
@@ -346,7 +346,7 @@ fn interleaved_outputs_keep_include_order_while_shared_components_are_evaluated_
         .prepare(&context)
         .unwrap();
     assert_eq!(prepared.binding_report().outputs, [1, 2, 0]);
-    let state = prepared.initialize().unwrap();
+    let state = prepared.materialize().unwrap();
     assert_eq!(
         state
             .observe(&doubled)
@@ -385,14 +385,14 @@ fn roots_sharing_a_component_and_views_retain_one_allocation() {
         )
         .build()
         .unwrap();
-    let matrix = Matrix::from_initializer(
+    let matrix = Matrix::declare(
         Axis::with_integer_indices(-1..=0)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap(),
         Axis::with_labels(["x", "y", "z"])
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        input::native_values(vec![1_f64, 2.0, 4.0, 8.0, 16.0, 32.0]),
+        Some(input::native_values(vec![1_f64, 2.0, 4.0, 8.0, 16.0, 32.0])),
     )
     .unwrap();
     let column = matrix
@@ -410,7 +410,7 @@ fn roots_sharing_a_component_and_views_retain_one_allocation() {
         .unwrap();
     assert_eq!(prepared.binding_report().objects.len(), 3);
     assert_eq!(prepared.binding_report().outputs.len(), 3);
-    let state = prepared.initialize().unwrap();
+    let state = prepared.materialize().unwrap();
     assert_eq!(context.resident_bytes(), 56);
     assert_eq!(
         state
@@ -444,11 +444,11 @@ fn roots_sharing_a_component_and_views_retain_one_allocation() {
             .unwrap(),
         18.0
     );
-    let unrelated = Tensor::from_initializer(
+    let unrelated = Tensor::declare(
         [Axis::with_length(1)
             .and_then(|declared_axis| declared_axis.with_name("sample"))
             .unwrap()],
-        input::native_values(vec![1_f64]),
+        Some(input::native_values(vec![1_f64])),
     )
     .unwrap();
     assert_eq!(

@@ -15,32 +15,43 @@ The same methods describe deferred updates or act on initialized objects.
 
 ```rust
 # #[cfg(all(feature="tensor",feature="cpu"))] {
-use staged_math::{NewObject, ThisObject, WriteResultTo, initialization, input, real};
 use staged_math::domain::Real;
 use staged_math::execution::ExecutionContext;
 use staged_math::tensor::{Axis, Matrix, Vector};
+use staged_math::{NewObject, ThisObject, WriteResultTo, initialization, input, real};
 
 let environment = ExecutionContext::cpu()?;
-let vectors = Matrix::from_initializer(
-    Axis::with_labels(["first", "second"]).and_then(|declared_axis| declared_axis.with_name("sample"))?,
-    Axis::with_labels(["x", "y", "z"]).and_then(|declared_axis| declared_axis.with_name("component"))?,
-    initialization::zeros(),
+let vectors = Matrix::declare(
+    Axis::with_labels(["first", "second"])?.with_name("sample")?,
+    Axis::with_labels(["x", "y", "z"])?.with_name("component")?,
+    Some(initialization::zeros()),
 )?;
-let mut vector_state = vectors.initialize(&environment)?;
-let common_value = real!(3).initialize(&environment)?;
-(&mut vector_state).write_result_to(ThisObject).constant_assignment(&common_value)?;
+let mut vector_state = vectors.materialize(&environment)?;
+let common_value = real!(3).materialize(&environment)?;
+(&mut vector_state)
+    .write_result_to(ThisObject)
+    .constant_assignment(&common_value)?;
 
-let scales = Vector::from_initializer(
-    vector_state.row_axis().clone(), input::native_values(vec![1_f32, 2.]),
-)?.initialize(&environment)?;
-(&mut vector_state).write_result_to(ThisObject)
+let scales = Vector::declare(
+    vector_state.row_axis().clone(),
+    Some(input::native_values(vec![1_f32, 2.])),
+)?
+.materialize(&environment)?;
+(&mut vector_state)
+    .write_result_to(ThisObject)
     .axis_scalar_multiplication("component", &scales)?;
-assert_eq!(vector_state.observe()?.native_values::<f32>()?, &[3., 3., 3., 6., 6., 6.]);
+assert_eq!(
+    vector_state.observe()?.native_values::<f32>()?,
+    &[3., 3., 3., 6., 6., 6.]
+);
 
-let squared_length = (&vector_state).write_result_to(NewObject.codomain::<Real>())
+let squared_length = (&vector_state)
+    .write_result_to(NewObject.codomain::<Real>())
     .squared_frobenius_norm()?;
-assert!((squared_length.observe()?.native_value::<f32>()? - 135.).abs()
-    <= 16. * f32::EPSILON * 135.);
+assert!(
+    (squared_length.observe()?.native_value::<f32>()? - 135.).abs()
+        <= 16. * f32::EPSILON * 135.
+);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
@@ -71,7 +82,9 @@ use staged_math::{WriteResultTo, scalar::ScalarValue};
 
 let exact_count = ScalarValue::try_from_native(u128::MAX)?;
 let mut magnitude = ScalarValue::try_from_native(0_f64)?;
-(&exact_count).write_result_to(&mut magnitude).absolute_value()?;
+(&exact_count)
+    .write_result_to(&mut magnitude)
+    .absolute_value()?;
 assert_eq!(magnitude.native_value(), u128::MAX as f64);
 assert_eq!(exact_count.native_value(), u128::MAX);
 # Ok::<(), staged_math::Error>(())
@@ -79,16 +92,21 @@ assert_eq!(exact_count.native_value(), u128::MAX);
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{WriteResultTo, input, scalar::Scalar};
 use staged_math::execution::ExecutionContext;
+use staged_math::{WriteResultTo, input, scalar::Scalar};
 
 let environment = ExecutionContext::cpu()?;
-let exact_count = Scalar::from_initializer(input::native_value(u128::MAX))?
-    .initialize(&environment)?;
-let mut magnitude = Scalar::from_initializer(input::native_value(0_f64))?
-    .initialize(&environment)?;
-(&exact_count).write_result_to(&mut magnitude).absolute_value()?;
-assert_eq!(magnitude.observe()?.native_value::<f64>()?, u128::MAX as f64);
+let exact_count =
+    Scalar::declare(Some(input::native_value(u128::MAX)))?.materialize(&environment)?;
+let mut magnitude =
+    Scalar::declare(Some(input::native_value(0_f64)))?.materialize(&environment)?;
+(&exact_count)
+    .write_result_to(&mut magnitude)
+    .absolute_value()?;
+assert_eq!(
+    magnitude.observe()?.native_value::<f64>()?,
+    u128::MAX as f64
+);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```

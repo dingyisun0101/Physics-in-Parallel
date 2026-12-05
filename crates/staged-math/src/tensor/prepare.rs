@@ -16,9 +16,9 @@ impl PreparedTensor {
         self.prepared.binding_report()
     }
     /// Initializes an independent numerical owner using the fixed typed controller.
-    pub fn initialize(&self) -> Result<TensorState> {
+    pub fn materialize(&self) -> Result<TensorState> {
         Ok(TensorState {
-            instance: std::sync::RwLock::new(self.prepared.initialize()?),
+            instance: std::sync::RwLock::new(self.prepared.materialize()?),
             metadata: self.prepared.metadata.clone(),
         })
     }
@@ -31,17 +31,10 @@ impl Tensor {
         })
     }
     /// Prepares and initializes one independent tensor owner.
-    pub fn initialize(&self, context: &ExecutionContext) -> Result<TensorState> {
-        self.prepare(context)?.initialize()
+    pub fn materialize(&self, context: &ExecutionContext) -> Result<TensorState> {
+        self.prepare(context)?.materialize()
     }
-    /// Supplies an input recipe at launch; declaration and numerical filling may be far apart.
-    pub fn initialize_from(
-        &self,
-        source: impl crate::initialization::InitializerRecipe<Self>,
-        context: &ExecutionContext,
-    ) -> Result<TensorState> {
-        self.prepare_from(source, context)?.initialize()
-    }
+
     /// Binds a late source and reports its requirements without filling numerical values.
     pub fn prepare_from(
         &self,

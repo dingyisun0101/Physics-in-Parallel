@@ -47,11 +47,11 @@ fn measure<R: Element>(length: usize, additions: usize) {
         .build()
         .unwrap();
     let started = Instant::now();
-    let initial = Tensor::from_initializer(
+    let initial = Tensor::declare(
         [Axis::with_length(length)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
-        initialization::constant(real!(0.25).with_representation::<R>().unwrap()),
+        Some((initialization::constant(real!(0.25).with_representation::<R>().unwrap())).into()),
     )
     .unwrap();
     let mut result = initial.clone();
@@ -82,7 +82,7 @@ fn measure<R: Element>(length: usize, additions: usize) {
     let reference = pip_initialize::<R>(length, additions);
     let expected = reference.get(&[0]).unwrap();
     let started = Instant::now();
-    let cpu_state = cpu_plan.initialize().unwrap();
+    let cpu_state = cpu_plan.materialize().unwrap();
     let cpu_first_ns = started.elapsed().as_nanos();
     let started = Instant::now();
     let cpu_observed = cpu_state.observe().unwrap();
@@ -96,7 +96,7 @@ fn measure<R: Element>(length: usize, additions: usize) {
     );
     drop((cpu_state, cpu_observed, reference));
     let started = Instant::now();
-    let mixed_state = mixed_plan.initialize().unwrap();
+    let mixed_state = mixed_plan.materialize().unwrap();
     let mixed_first_ns = started.elapsed().as_nanos();
     let resident = mixed.report();
     let device = resident.gpu.as_ref().unwrap().to_string();
@@ -121,8 +121,8 @@ fn measure<R: Element>(length: usize, additions: usize) {
                     black_box(length),
                     black_box(additions),
                 ))),
-                1 => drop(black_box(black_box(&cpu_plan).initialize().unwrap())),
-                2 => drop(black_box(black_box(&mixed_plan).initialize().unwrap())),
+                1 => drop(black_box(black_box(&cpu_plan).materialize().unwrap())),
+                2 => drop(black_box(black_box(&mixed_plan).materialize().unwrap())),
                 _ => unreachable!(),
             }
         }

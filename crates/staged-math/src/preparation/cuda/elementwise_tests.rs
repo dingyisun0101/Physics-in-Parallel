@@ -31,7 +31,7 @@ pub(crate) fn device<D: Domain>(
     let output = graph.metadata[0].clone();
     let program = GeneralPlan::compile(&graph).map_err(crate::preparation::general::failure)?;
     let source = Input::deferred(output, move |context| {
-        let value = program.initialize(context)?.pop().unwrap();
+        let value = program.materialize(context)?.pop().unwrap();
         assert!(
             value.storage.payload.device_read().is_some(),
             "a CPU fallback is not a device correctness pass"

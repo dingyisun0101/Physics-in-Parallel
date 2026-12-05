@@ -61,9 +61,9 @@ impl NeighborGraphBuilder {
         let weights = Tensor::from_initializer([self.weight_axis()?], initializer)?;
         self.finish(weights)
     }
-    /// Declares edge weights to supply far later through `prepare_from` or `initialize_from`.
+    /// Declares edge weights to supply later through `set_initializer` or `prepare_from`.
     pub fn declare(self) -> Result<NeighborGraph> {
-        let weights = Tensor::on_axes([self.weight_axis()?]).declare()?;
+        let weights = Tensor::declare([self.weight_axis()?], None)?;
         self.finish(weights)
     }
     /// Both completion routes impose the same numeric-domain rule without changing source identity.

@@ -1,0 +1,8 @@
+[
+  {
+    "path": "target/staged-build/debug/deps/unified_declaration-e415427cebecb8aa",
+    "bytes_removed": 599849704,
+    "sha256": "4b94c493174c807747ae92e3d83a45c4f097dbe0420c011602f142b6032a7368",
+    "reason": "completed focused regression executable; final qualification and sources retained"
+  }
+]

@@ -15,6 +15,8 @@ use std::sync::Arc;
 /// Cell candidates are not distance-filtered and do not implement a physical boundary law.
 #[derive(Clone)]
 pub struct SpatialIndex {
+    /// Original position identity remains available for one-time initialization through this role.
+    positions_source: Tensor,
     positions: Tensor,
     minimum: Vector,
     maximum: Vector,
@@ -34,6 +36,25 @@ pub struct SpatialIndexState {
     metadata: kernel::Metadata,
 }
 impl SpatialIndex {
+    /// Declares point/component axes and geometry with optional deferred position values.
+    pub fn declare(
+        point_axis: Axis,
+        component_axis: Axis,
+        minimum: &Vector,
+        maximum: &Vector,
+        cell_width: &Scalar,
+        initializer: Option<crate::initialization::Initializer>,
+    ) -> Result<Self> {
+        let positions = Tensor::declare([point_axis, component_axis], initializer)?;
+        Self::new(&positions, minimum, maximum, cell_width)
+    }
+    /// Attaches positions while preserving the composite geometry/representation constraints.
+    pub fn set_initializer(
+        &mut self,
+        recipe: impl crate::initialization::InitializerRecipe<Tensor>,
+    ) -> Result<()> {
+        self.positions_source.set_initializer(recipe)
+    }
     /// Declares points and finite rectangular bounds; no precision or cell memberships are chosen.
     pub fn new(
         positions: &Tensor,
@@ -55,6 +76,7 @@ impl SpatialIndex {
             CapturedObject::new(maximum.as_tensor().definition.clone()),
             CapturedObject::new(cell_width.definition.clone()),
         ];
+        let positions_source = positions.clone();
         let positions = Tensor::from_definition(InferredDefinition::primitive(
             positions.axes().to_vec().into(),
             inputs,
@@ -62,6 +84,7 @@ impl SpatialIndex {
         )?)
         .with_domain::<crate::domain::Real>()?;
         Ok(Self {
+            positions_source,
             positions,
             minimum: minimum.clone(),
             maximum: maximum.clone(),
@@ -114,8 +137,8 @@ impl SpatialIndex {
         })
     }
     /// Initializes independently and compiles the admitted index from those same inputs exactly once.
-    pub fn initialize(&self, context: &ExecutionContext) -> Result<SpatialIndexState> {
-        self.prepare(context)?.initialize()
+    pub fn materialize(&self, context: &ExecutionContext) -> Result<SpatialIndexState> {
+        self.prepare(context)?.materialize()
     }
 }
 impl PreparedSpatialIndex {
@@ -124,10 +147,10 @@ impl PreparedSpatialIndex {
         self.source.binding_report()
     }
     /// Creates independent points/cache owners on each launch, without restarting an existing owner.
-    pub fn initialize(&self) -> Result<SpatialIndexState> {
+    pub fn materialize(&self) -> Result<SpatialIndexState> {
         let (source, slots) = self
             .source
-            .initialize()?
+            .materialize()?
             .into_selected_roots(&self.selectors)?;
         let index = kernel::compile(&source, &slots, Arc::clone(&self.axes))?;
         let metadata = index.metadata();

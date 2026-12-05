@@ -118,6 +118,14 @@ impl<R: EncodedRepresentation> From<EncodedInput<R>> for Initializer {
     }
 }
 
+impl<R: EncodedRepresentation> crate::initialization::InitializerRecipe<crate::scalar::Scalar>
+    for EncodedInput<R>
+{
+    fn define(self, axes: &[crate::domain::Axis]) -> Result<crate::scalar::Scalar> {
+        crate::initialization::InitializerRecipe::define(Initializer::from(self), axes)
+    }
+}
+
 /// Fixed-width encodings use native bit patterns and never an intermediate float.
 macro_rules! primitive { ($($kind:ty),*) => {$(impl EncodedRepresentation for $kind {
     const ELEMENT_BYTES: usize = size_of::<Self>();

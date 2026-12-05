@@ -61,11 +61,11 @@ where
             .with_memory_limit(3 * length * std::mem::size_of::<R>()),
     );
     let construction = Instant::now();
-    let initial = Tensor::from_initializer(
+    let initial = Tensor::declare(
         [Axis::with_length(length)
             .and_then(|declared_axis| declared_axis.with_name("sample"))
             .unwrap()],
-        input::native_values(source.clone()),
+        Some(input::native_values(source.clone())),
     )
     .unwrap();
     let mut definition = initial.clone();
@@ -82,7 +82,7 @@ where
     assert_eq!(context.resident_bytes(), 0);
 
     let first = Instant::now();
-    let state = prepared.initialize().unwrap();
+    let state = prepared.materialize().unwrap();
     let first_initialization_ns = first.elapsed().as_nanos();
     let observation = Instant::now();
     let observed = state.observe().unwrap();
@@ -109,7 +109,7 @@ where
                         black_box(steps),
                     )));
                 } else {
-                    drop(black_box(black_box(&prepared).initialize().unwrap()));
+                    drop(black_box(black_box(&prepared).materialize().unwrap()));
                 }
             }
             samples[variant].push(started.elapsed().as_secs_f64() * 1e9 / repetitions as f64);

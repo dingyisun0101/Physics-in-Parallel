@@ -82,9 +82,9 @@ fn deferred_transforms_preserve_axis_labels_precision_borrowing_and_sparse_stora
     let frequency = Axis::with_integer_indices(0..=2)
         .and_then(|declared_axis| declared_axis.with_name("frequency"))
         .unwrap();
-    let signal = Tensor::from_initializer(
+    let signal = Tensor::declare(
         [samples.clone()],
-        input::native_values(vec![1f64, 2., 3., 4., 5.]),
+        Some(input::native_values(vec![1f64, 2., 3., 4., 5.])),
     )
     .unwrap();
     let spectrum = (&signal)
@@ -98,7 +98,7 @@ fn deferred_transforms_preserve_axis_labels_precision_borrowing_and_sparse_stora
     let prepared = restored.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
     let values = prepared
-        .initialize()
+        .materialize()
         .unwrap()
         .observe()
         .unwrap()
@@ -116,14 +116,14 @@ fn deferred_transforms_preserve_axis_labels_precision_borrowing_and_sparse_stora
             .prepare(&context)
             .is_err()
     );
-    let ready = signal.initialize(&context).unwrap();
+    let ready = signal.materialize(&context).unwrap();
     let spectrum_ready = (&ready)
         .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform("time", frequency.clone(), Normalization::Inverse)
         .unwrap();
     assert_eq!(
         spectrum
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -139,11 +139,11 @@ fn deferred_transforms_preserve_axis_labels_precision_borrowing_and_sparse_stora
         ready.observe().unwrap().native_values::<f64>().unwrap(),
         [1., 2., 3., 4., 5.]
     );
-    let mut destination = Tensor::from_initializer([samples.clone()], initialization::zeros())
+    let mut destination = Tensor::declare([samples.clone()], Some(initialization::zeros()))
         .unwrap()
         .with_representation::<f64>()
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     (&spectrum_ready)
         .write_result_to(&mut destination)
@@ -163,7 +163,7 @@ fn deferred_transforms_preserve_axis_labels_precision_borrowing_and_sparse_stora
             .clone()
             .with_storage(Storage::Sparse)
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .unwrap();
         assert_eq!(sparse.storage(), Storage::Sparse);
         assert_eq!(
@@ -201,9 +201,9 @@ fn middle_axis_batches_follow_each_declared_lane_and_fail_transactionally() {
     let values = (0..30)
         .map(|ordinal| ordinal as f32 - 15.)
         .collect::<Vec<_>>();
-    let signal = Tensor::from_initializer(
+    let signal = Tensor::declare(
         [axis("batch", 2), samples.clone(), axis("component", 3)],
-        input::native_values(values.clone()),
+        Some(input::native_values(values.clone())),
     )
     .unwrap();
     let spectrum = (&signal)
@@ -215,7 +215,7 @@ fn middle_axis_batches_follow_each_declared_lane_and_fail_transactionally() {
         .inverse_discrete_fourier_transform("frequency", samples, Normalization::Inverse)
         .unwrap();
     for (actual, expected) in restored
-        .initialize(&context)
+        .materialize(&context)
         .unwrap()
         .observe()
         .unwrap()
@@ -226,22 +226,22 @@ fn middle_axis_batches_follow_each_declared_lane_and_fail_transactionally() {
     {
         assert!((actual - expected).abs() < 2e-5);
     }
-    let invalid = Tensor::from_initializer(
+    let invalid = Tensor::declare(
         [frequencies],
-        input::native_values(vec![
+        Some(input::native_values(vec![
             ComplexValue::new(1f32, 1.),
             ComplexValue::new(0., 0.),
             ComplexValue::new(0., 0.),
-        ]),
+        ])),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     let samples = axis("sample", 5);
     let mut destination =
-        Tensor::from_initializer([samples.clone()], input::native_values(vec![7f32; 5]))
+        Tensor::declare([samples.clone()], Some(input::native_values(vec![7f32; 5])))
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .unwrap();
     assert!(
         (&invalid)
@@ -262,9 +262,9 @@ fn middle_axis_batches_follow_each_declared_lane_and_fail_transactionally() {
 #[test]
 fn prepared_transforms_reuse_only_immutable_plans_and_release_the_cache_with_the_plan() {
     let context = ExecutionContext::cpu().unwrap();
-    let signal = Tensor::from_initializer(
+    let signal = Tensor::declare(
         [axis("sample", 5)],
-        input::native_values(vec![1f32, 2., 3., 4., 5.]),
+        Some(input::native_values(vec![1f32, 2., 3., 4., 5.])),
     )
     .unwrap();
     let spectrum = (&signal)
@@ -273,7 +273,7 @@ fn prepared_transforms_reuse_only_immutable_plans_and_release_the_cache_with_the
         .unwrap();
     let prepared = spectrum.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
-    let first = prepared.initialize().unwrap();
+    let first = prepared.materialize().unwrap();
     let occupied = context.resident_bytes();
     let values = first
         .observe()
@@ -284,7 +284,7 @@ fn prepared_transforms_reuse_only_immutable_plans_and_release_the_cache_with_the
     drop(first);
     let cached = context.resident_bytes();
     assert!(cached > 0 && cached < occupied);
-    let second = prepared.initialize().unwrap();
+    let second = prepared.materialize().unwrap();
     assert_eq!(context.resident_bytes(), occupied);
     assert_eq!(
         second
@@ -303,12 +303,12 @@ fn prepared_transforms_reuse_only_immutable_plans_and_release_the_cache_with_the
 #[test]
 fn consuming_fourier_failure_returns_the_original_domain_and_impossible_lengths_error() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::from_initializer(
+    let source = Tensor::declare(
         [axis("time", 4)],
-        input::native_values(vec![1f32, 2., 3., 4.]),
+        Some(input::native_values(vec![1f32, 2., 3., 4.])),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     let failure = source
         .write_result_to(NewObject.codomain::<Complex>())

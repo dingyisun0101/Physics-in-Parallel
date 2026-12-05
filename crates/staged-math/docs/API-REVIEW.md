@@ -2171,3 +2171,39 @@ lifecycle, incomplete conversion effects and exposed backend types; it rejects
 removal counts as a success criterion. Its source and usage findings are review
 recommendations, not additional user approvals. The manual walkthrough remains
 paused at the scalar initialization discussion, with all comments preserved.
+
+## 2026-12-05: approved uniform declaration and implementation
+
+The user resumed the one-by-one examples at scalar initialization, then proposed
+that every numerical object use `declare` with an optional initializer. None
+leaves the recipe unbound; Some records it immediately; an unbound declaration
+can receive its recipe later. After discussion the user instructed "Do it".
+
+This supersedes the earlier materialize(context, optional_initializer) proposal:
+
+- `declare(structure, Option<Initializer>)` is the common numerical declaration
+  contract; Scalar has no structural arguments. Both forms defer filling.
+- `set_initializer(recipe)` attaches once in place, preserving identity and
+  accepting ordinary custom, one-shot and borrowed InitializerRecipe values.
+- `materialize(context)` creates an independent owner. Prepared plans use
+  argument-free materialize; models use materialize(inputs, context) for one
+  complete run-local batch without mutating reusable declarations.
+- The concrete optional source makes bare None inferable. Canonical built-ins
+  pass directly; expression and other built-in recipes use .into() inside Some.
+  This wraps their description and does not cast numbers. The Rust inference
+  constraint and this spelling were explained before implementation.
+- Declarations reject duplicate attachment, changed signatures and mathematical
+  dependency cycles; preparation snapshots configuration before execution.
+- Root numerical roles include Scalar, Vector, Matrix, Tensor, Field,
+  NeighborGraph, LinearMap, Basis, Factorization, WeightedDistribution and
+  SpatialIndex. Derived expressions keep their mathematical operation methods;
+  native interoperability owners retain immediate explicitly typed contracts.
+- The old public builders, on_axis/on_axes/on_lattice/on_nodes entry points,
+  from_initializer shortcuts and initialize/initialize_from lifecycle spellings
+  are removed. Existing-object role adapters keep deliberate identity sharing.
+  Explicit per-run prepare_from remains available for diagnostics and reuse.
+
+The [declaration contract](DECLARATION.md) is authoritative for the implemented
+grammar. The manual review remains at entry 3 until the user advances; its
+comments are retained for discussion at the end. Source/catalog qualification
+records the actual verification separately from historical performance evidence.

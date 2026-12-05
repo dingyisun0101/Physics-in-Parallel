@@ -15,7 +15,7 @@ impl Literal {
     }
 }
 
-/// Immutable mathematical scalar definition, distinct from a bound native value.
+/// Mathematical scalar definition with stable identity and optional write-once initialization.
 #[derive(Clone, Debug)]
 pub struct Scalar {
     /// Shared numerical identity; the scalar has an order-zero signature.
@@ -24,9 +24,22 @@ pub struct Scalar {
     literal: Option<Literal>,
 }
 impl Scalar {
-    /// Declares a scalar input without selecting precision or inventing an initial value.
-    pub fn declare() -> crate::Result<Self> {
-        crate::initialization::ObjectBuilder::new([]).declare()
+    /// Declares a scalar with an optional deferred recipe; None leaves its source unbound.
+    /// Neither form fills a numerical owner or selects a device.
+    pub fn declare(initializer: Option<crate::initialization::Initializer>) -> crate::Result<Self> {
+        match initializer {
+            Some(initializer) => Self::from_initializer(initializer),
+            None => crate::initialization::ObjectBuilder::new([]).declare(),
+        }
+    }
+    /// Attaches one deferred recipe in place without replacing identity used by earlier equations.
+    /// Duplicate sources, a changed signature or a dependency cycle leave the declaration unchanged.
+    pub fn set_initializer(
+        &mut self,
+        recipe: impl crate::initialization::InitializerRecipe<Self>,
+    ) -> crate::Result<()> {
+        let source = recipe.define(&[])?;
+        self.definition.set_initializer(source.definition)
     }
     /// Retains exact source text without selecting a machine representation.
     pub(crate) fn token<SourceDomain: Domain>(text: &str) -> Self {
@@ -48,7 +61,7 @@ impl Scalar {
         }
     }
     /// Describes initialization without choosing a numerical representation.
-    pub fn from_initializer(
+    pub(crate) fn from_initializer(
         initializer: impl crate::initialization::InitializerRecipe<Self>,
     ) -> crate::Result<Self> {
         initializer.define(&[])
@@ -76,9 +89,6 @@ impl Scalar {
     }
 }
 impl crate::initialization::Declarable for Scalar {
-    fn signature(&self) -> &[crate::domain::Axis] {
-        self.definition.axes()
-    }
     fn declare_on_axes(axes: Vec<crate::domain::Axis>) -> crate::Result<Self> {
         if !axes.is_empty() {
             return Err(crate::Error::new(
@@ -223,9 +233,7 @@ impl<Destination> crate::WriteResultTo<Destination> for Scalar {
     }
 }
 
-impl<Source: Into<crate::initialization::Initializer>>
-    crate::initialization::InitializerRecipe<Scalar> for Source
-{
+impl crate::initialization::InitializerRecipe<Scalar> for crate::initialization::Initializer {
     fn define(self, axes: &[crate::domain::Axis]) -> crate::Result<Scalar> {
         if !axes.is_empty() {
             return Err(crate::Error::new(
@@ -234,7 +242,7 @@ impl<Source: Into<crate::initialization::Initializer>>
             ));
         }
         Ok(Scalar::from_definition(
-            self.into().into_definition(Arc::from([]))?,
+            self.into_definition(Arc::from([]))?,
         ))
     }
 }

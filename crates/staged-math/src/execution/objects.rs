@@ -42,8 +42,8 @@ impl ObjectCollection {
         })
     }
     /// Prepares and initializes one independent collection owner.
-    pub fn initialize(&self, context: &ExecutionContext) -> Result<ObjectCollectionState> {
-        self.prepare(context)?.initialize()
+    pub fn materialize(&self, context: &ExecutionContext) -> Result<ObjectCollectionState> {
+        self.prepare(context)?.materialize()
     }
     /// Jointly binds a whole source set and retains each initialized input once.
     /// The collection and its declarations remain reusable for independent launches.
@@ -55,14 +55,6 @@ impl ObjectCollection {
         let mut roots = self.roots.clone();
         roots.extend(sources.roots);
         Self { roots }.prepare(context)
-    }
-    /// Fills all required inputs together; a failure publishes no partial collection.
-    pub fn initialize_from(
-        &self,
-        sources: super::Initializers,
-        context: &ExecutionContext,
-    ) -> Result<ObjectCollectionState> {
-        self.prepare_from(sources, context)?.initialize()
     }
 }
 
@@ -87,9 +79,9 @@ impl PreparedObjectCollection {
         Ok(self.prepared.bindings.metadata[slot].representation)
     }
     /// Initializes an independent collection; shared dependencies fill once per launch.
-    pub fn initialize(&self) -> Result<ObjectCollectionState> {
+    pub fn materialize(&self) -> Result<ObjectCollectionState> {
         Ok(ObjectCollectionState {
-            instance: self.prepared.initialize()?,
+            instance: self.prepared.materialize()?,
             bindings: Arc::clone(&self.prepared.bindings),
         })
     }

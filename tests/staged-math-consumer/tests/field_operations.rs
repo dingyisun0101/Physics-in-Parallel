@@ -17,10 +17,12 @@ fn lattice(periodic: bool) -> CartesianLattice {
 #[test]
 fn pointwise_fields_keep_lattice_component_axes_and_native_precision() {
     let context = ExecutionContext::cpu().unwrap();
-    let density = Field::on_lattice(lattice(true))
-        .with_component_axes([Axis::with_labels(["x", "y"]).unwrap()])
-        .with_initializer(constant(real!(1.25)))
-        .unwrap();
+    let density = Field::declare(
+        lattice(true),
+        [Axis::with_labels(["x", "y"]).unwrap()],
+        Some(constant(real!(1.25))),
+    )
+    .unwrap();
     let scale = real!(2);
     let scaled = (&density)
         .write_result_to(NewObject)
@@ -28,14 +30,14 @@ fn pointwise_fields_keep_lattice_component_axes_and_native_precision() {
         .unwrap();
     assert_eq!(scaled.topology().periodic_axes(), &[true]);
     assert_eq!(scaled.values().axes(), density.values().axes());
-    let scaled = scaled.initialize(&context).unwrap();
+    let scaled = scaled.materialize(&context).unwrap();
     assert_eq!(
         scaled.observe().unwrap().native_values::<f32>().unwrap(),
         &[2.5; 6]
     );
 
-    let ready = density.initialize(&context).unwrap();
-    let scale = scale.initialize(&context).unwrap();
+    let ready = density.materialize(&context).unwrap();
+    let scale = scale.materialize(&context).unwrap();
     let scaled = ready
         .write_result_to(NewObject)
         .scalar_multiplication(&scale)
@@ -50,12 +52,8 @@ fn pointwise_fields_keep_lattice_component_axes_and_native_precision() {
 #[test]
 fn deferred_field_updates_share_the_tensor_owner_and_execute_once() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut density = Field::on_lattice(lattice(false))
-        .with_initializer(constant(real!(2)))
-        .unwrap();
-    let addition = Field::on_lattice(lattice(false))
-        .with_initializer(constant(real!(3)))
-        .unwrap();
+    let mut density = Field::declare(lattice(false), [], Some(constant(real!(2)))).unwrap();
+    let addition = Field::declare(lattice(false), [], Some(constant(real!(3)))).unwrap();
     let update = (&mut density)
         .write_result_to(ThisObject)
         .field_addition(&addition)
@@ -64,7 +62,7 @@ fn deferred_field_updates_share_the_tensor_owner_and_execute_once() {
         .include(&density)
         .include(density.values())
         .with_transition(UpdatePlan::ordered((update,)))
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert_eq!(
         run.observe(&density)
@@ -86,12 +84,8 @@ fn deferred_field_updates_share_the_tensor_owner_and_execute_once() {
 #[test]
 fn same_axes_with_different_periodicity_cannot_be_combined_or_written() {
     let context = ExecutionContext::cpu().unwrap();
-    let periodic = Field::on_lattice(lattice(true))
-        .with_initializer(constant(real!(2)))
-        .unwrap();
-    let bounded = Field::on_lattice(lattice(false))
-        .with_initializer(constant(real!(3)))
-        .unwrap();
+    let periodic = Field::declare(lattice(true), [], Some(constant(real!(2)))).unwrap();
+    let bounded = Field::declare(lattice(false), [], Some(constant(real!(3)))).unwrap();
     assert!(
         (&periodic)
             .write_result_to(NewObject)
@@ -100,8 +94,8 @@ fn same_axes_with_different_periodicity_cannot_be_combined_or_written() {
     );
     assert_eq!(context.resident_bytes(), 0);
 
-    let periodic = periodic.initialize(&context).unwrap();
-    let mut bounded = bounded.initialize(&context).unwrap();
+    let periodic = periodic.materialize(&context).unwrap();
+    let mut bounded = bounded.materialize(&context).unwrap();
     assert!(
         (&periodic)
             .write_result_to(&mut bounded)
@@ -117,20 +111,17 @@ fn same_axes_with_different_periodicity_cannot_be_combined_or_written() {
 #[test]
 fn supplied_and_consuming_ready_operations_are_transactional() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Field::on_lattice(lattice(true))
-        .with_initializer(constant(real!(2)))
+    let source = Field::declare(lattice(true), [], Some(constant(real!(2))))
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
-    let addition = Field::on_lattice(lattice(true))
-        .with_initializer(constant(real!(3)))
+    let addition = Field::declare(lattice(true), [], Some(constant(real!(3))))
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
-    let mut destination = Field::on_lattice(lattice(true))
-        .with_initializer(constant(real!(7)))
+    let mut destination = Field::declare(lattice(true), [], Some(constant(real!(7))))
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     (&source)
         .write_result_to(&mut destination)
@@ -145,7 +136,7 @@ fn supplied_and_consuming_ready_operations_are_transactional() {
         &[5.; 3]
     );
 
-    let zero = real!(0).initialize(&context).unwrap();
+    let zero = real!(0).materialize(&context).unwrap();
     let failure = destination
         .write_result_to(NewObject)
         .scalar_division(&zero)
@@ -161,14 +152,12 @@ fn supplied_and_consuming_ready_operations_are_transactional() {
 #[test]
 fn explicit_codomain_changes_values_and_retains_the_lattice() {
     let context = ExecutionContext::cpu().unwrap();
-    let negative = Field::on_lattice(lattice(true))
-        .with_initializer(constant(real!(-4)))
-        .unwrap();
+    let negative = Field::declare(lattice(true), [], Some(constant(real!(-4)))).unwrap();
     let root = (&negative)
         .write_result_to(NewObject.codomain::<Complex>())
         .square_root()
         .unwrap();
-    let root = root.initialize(&context).unwrap();
+    let root = root.materialize(&context).unwrap();
     let values = root.observe().unwrap();
     assert_eq!(
         values.native_values::<ComplexValue<f32>>().unwrap(),
@@ -191,19 +180,21 @@ fn optional_local_axis_names_do_not_change_field_domains_or_shared_tensor_identi
     let context = ExecutionContext::cpu().unwrap();
     let site = Axis::with_length(2).unwrap();
     let components = Axis::with_labels(["x", "y"]).unwrap();
-    let values = Tensor::on_axes([
-        site.with_name("point").unwrap(),
-        components.with_name("component").unwrap(),
-    ])
-    .with_initializer(constant(real!(3)))
+    let values = Tensor::declare(
+        [
+            site.with_name("point").unwrap(),
+            components.with_name("component").unwrap(),
+        ],
+        Some(constant(real!(3))),
+    )
     .unwrap();
     let topology = CartesianLattice::new([site.with_name("site").unwrap()], [true]).unwrap();
     let associated = Field::from_tensor(topology, &values).unwrap();
-    let other = Field::on_lattice(
+    let other = Field::declare(
         CartesianLattice::new([site.with_name("cell").unwrap()], [true]).unwrap(),
+        [components.with_name("direction").unwrap()],
+        Some(constant(real!(2))),
     )
-    .with_component_axes([components.with_name("direction").unwrap()])
-    .with_initializer(constant(real!(2)))
     .unwrap();
     let shared = ObjectCollection::new()
         .include(&associated)
@@ -215,14 +206,14 @@ fn optional_local_axis_names_do_not_change_field_domains_or_shared_tensor_identi
         .write_result_to(NewObject)
         .field_addition(&other)
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert_eq!(
         sum.observe().unwrap().native_values::<f32>().unwrap(),
         &[5.; 4]
     );
-    let source = associated.initialize(&context).unwrap();
-    let mut destination = other.initialize(&context).unwrap();
+    let source = associated.materialize(&context).unwrap();
+    let mut destination = other.materialize(&context).unwrap();
     (&source)
         .write_result_to(&mut destination)
         .negation()
@@ -249,7 +240,7 @@ fn optional_local_axis_names_do_not_change_field_domains_or_shared_tensor_identi
         .unwrap()
         .execute()
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
         assert_eq!(restored.topology().axes()[0].name(), Some("site"));
         assert_eq!(restored.values().axes()[0].name(), Some("point"));
@@ -274,8 +265,7 @@ fn optional_local_axis_names_do_not_change_field_domains_or_shared_tensor_identi
 fn field_storage_and_late_preparation_use_the_single_tensor_binding() {
     use staged_math::{input, tensor::Storage};
     let context = ExecutionContext::cpu().unwrap();
-    let declaration = Field::on_lattice(lattice(false))
-        .declare()
+    let declaration = Field::declare(lattice(false), [], None)
         .unwrap()
         .with_storage(Storage::Sparse)
         .unwrap();
@@ -283,7 +273,7 @@ fn field_storage_and_late_preparation_use_the_single_tensor_binding() {
         .prepare_from(input::native_values(vec![0_f32, 2., 0.]), &context)
         .unwrap();
     assert_eq!(context.resident_bytes(), 0);
-    let source = prepared.initialize().unwrap();
+    let source = prepared.materialize().unwrap();
     assert_eq!(source.storage(), Storage::Sparse);
     let result = (&source).write_result_to(NewObject).negation().unwrap();
     assert_eq!(result.storage(), Storage::Sparse);

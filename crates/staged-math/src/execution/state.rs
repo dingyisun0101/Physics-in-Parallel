@@ -21,8 +21,8 @@ impl StatefulObjectCollection {
         })
     }
     /// Prepares and initializes one independent state without executing an update.
-    pub fn initialize(&self, context: &ExecutionContext) -> Result<StatefulObjectCollectionState> {
-        self.prepare(context)?.initialize()
+    pub fn materialize(&self, context: &ExecutionContext) -> Result<StatefulObjectCollectionState> {
+        self.prepare(context)?.materialize()
     }
     /// Resolves the complete source batch and every future update before numerical filling.
     pub fn prepare_from(
@@ -37,14 +37,6 @@ impl StatefulObjectCollection {
             transition: self.transition.clone(),
         }
         .prepare(context)
-    }
-    /// Initializes independent authoritative inputs and state through one admitted run.
-    pub fn initialize_from(
-        &self,
-        sources: super::Initializers,
-        context: &ExecutionContext,
-    ) -> Result<StatefulObjectCollectionState> {
-        self.prepare_from(sources, context)?.initialize()
     }
 }
 
@@ -69,9 +61,9 @@ impl PreparedStatefulObjectCollection {
         Ok(self.prepared.bindings.metadata[slot].representation)
     }
     /// Fills initial state once; subsequent execute calls read this live owner.
-    pub fn initialize(&self) -> Result<StatefulObjectCollectionState> {
+    pub fn materialize(&self) -> Result<StatefulObjectCollectionState> {
         Ok(StatefulObjectCollectionState {
-            instance: self.prepared.initialize()?,
+            instance: self.prepared.materialize()?,
             bindings: Arc::clone(&self.prepared.bindings),
             owner_slots: Arc::clone(&self.prepared.owner_slots),
         })

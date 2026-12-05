@@ -29,17 +29,17 @@ macro_rules! profile { ($r:ty,$entries:expr,$fixture:expr,$ledger:ident,$profile
     let entries=$entries;
     let context=benchmark_context::benchmark_context();
     let start=Instant::now();
-    let definition=Tensor::from_initializer([Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("row")).unwrap(),Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("column")).unwrap()],initialization::zeros()).unwrap().with_storage(Storage::Diagonal).unwrap().with_representation::<$r>().unwrap();
+    let definition=Tensor::declare([Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("row")).unwrap(),Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("column")).unwrap()], Some((initialization::zeros()).into())).unwrap().with_storage(Storage::Diagonal).unwrap().with_representation::<$r>().unwrap();
     let construction=start.elapsed().as_nanos();
     let start=Instant::now();let prepared=definition.prepare(&context).unwrap();let preparation=start.elapsed().as_nanos();
     assert_eq!(context.resident_bytes(),0);
-    let start=Instant::now();let ready=prepared.initialize().unwrap();let first_initialization=start.elapsed().as_nanos();
+    let start=Instant::now();let ready=prepared.materialize().unwrap();let first_initialization=start.elapsed().as_nanos();
     assert_eq!(context.resident_bytes(),entries*std::mem::size_of::<$r>());
     assert_eq!(ready.observe_element([("row",Index::Integer(1)), ("column",Index::Integer(1))]).unwrap().native_value::<$r>().unwrap(),0 as $r);
     let expected=match $fixture { "positive_zero"=>0 as $r,"one"=>1 as $r,_=>panic!("unregistered fixture") };
     let ready=if $fixture=="one" {
         drop(ready);
-        Tensor::from_initializer(definition.axes().to_vec(),initialization::identity_matrix()).unwrap().with_storage(Storage::Diagonal).unwrap().with_representation::<$r>().unwrap().initialize(&context).unwrap()
+        Tensor::declare(definition.axes().to_vec(), Some((initialization::identity_matrix()).into())).unwrap().with_storage(Storage::Diagonal).unwrap().with_representation::<$r>().unwrap().materialize(&context).unwrap()
     } else {ready};
     let native=vec![expected;entries];
     let mut pip=PipDiagonal::<$r>::empty(entries,entries);
@@ -57,7 +57,7 @@ macro_rules! profile { ($r:ty,$entries:expr,$fixture:expr,$ledger:ident,$profile
             let measured=match variant {
                 "vec_initialize" => measure(||{black_box(vec![0 as $r;black_box(entries)]);},target,maximum),
                 "pip_initialize" => measure(||{black_box(PipDiagonal::<$r>::empty(black_box(entries),black_box(entries)));},target,maximum),
-                "staged_initialize" => measure(||{black_box(black_box(&prepared).initialize().unwrap());},target,maximum),
+                "staged_initialize" => measure(||{black_box(black_box(&prepared).materialize().unwrap());},target,maximum),
                 "vec_clone" => measure(||{black_box(black_box(&native).clone());},target,maximum),
                 "pip_clone" => measure(||{black_box(black_box(&pip).clone());},target,maximum),
                 "staged_clone" => measure(||{black_box(black_box(&ready).try_clone().unwrap());},target,maximum),

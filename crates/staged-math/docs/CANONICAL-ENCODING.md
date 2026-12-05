@@ -39,7 +39,8 @@ the corresponding definition type supplies `prepare_deserialization_from(source)
 Both return one-shot operations. Preparation performs no reads or writes; owned
 streams retain their ordinary Rust drop behavior. Saving observes values only at execution.
 Loading retains validated raw sources; the returned definition still initializes
-through compute. Prepared reads can also supply matching `initialize_from` calls.
+through compute. Prepared reads can also attach with `set_initializer`, or supply
+independent per-run plans through `prepare_from`.
 Numerical load plans accept one explicit `with_conversion_to::<T>()` or
 `with_exact_conversion_to::<T>()` request. This also supports foreign pointer-width
 sources through an explicit portable integer conversion. Conversion and exactness
@@ -88,7 +89,7 @@ partial-write behavior on failure. Numerical source owners remain unchanged.
 `ModelInputSchema` also supplies stable whole-model input files. A captured
 `ModelInputBatch` stores semantic field keys, role/structural descriptors and
 canonical numerical sources under a schema revision. `prepare_model_inputs_from`
-loads it through the ordinary model `initialize_from` call. Field association
+loads it through the ordinary model `materialize` call. Field association
 uses semantic keys, never allocation addresses or matching shapes. Generic Serde
 adapters remain available for application containers; executable closures and
 native advancing stream state are outside the canonical numerical snapshot.

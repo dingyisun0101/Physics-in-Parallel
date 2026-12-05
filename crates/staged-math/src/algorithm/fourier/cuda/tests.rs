@@ -49,7 +49,7 @@ fn batched_real_and_complex_fourier_transforms_use_native_plans() {
                         let observed = state.observe().unwrap();
                         let actual = observed.values.native_values::<ComplexValue<$r>>().unwrap();
                         let cpu = spectrum
-                            .initialize(&ExecutionContext::cpu().unwrap())
+                            .materialize(&ExecutionContext::cpu().unwrap())
                             .unwrap()
                             .observe()
                             .unwrap();
@@ -133,7 +133,7 @@ fn complex_fourier_transforms_cover_both_directions_and_all_normalizations() {
                         .unwrap();
                     let state = device(spectrum.definition.clone(), &context).unwrap();
                     let actual = state.observe().unwrap();
-                    let expected = spectrum.initialize(&cpu).unwrap().observe().unwrap();
+                    let expected = spectrum.materialize(&cpu).unwrap().observe().unwrap();
                     let tolerance = 256 as $r * <$r>::EPSILON * length as $r;
                     for (&a, &b) in actual
                         .values

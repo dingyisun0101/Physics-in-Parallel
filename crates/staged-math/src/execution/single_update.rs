@@ -22,9 +22,9 @@ impl<Observation> PreparedUpdate<Observation> {
     }
 
     /// Creates independent starting state; no retained update has executed yet.
-    pub fn initialize(&self) -> Result<UpdateState<Observation>> {
+    pub fn materialize(&self) -> Result<UpdateState<Observation>> {
         Ok(UpdateState {
-            state: self.prepared.initialize()?,
+            state: self.prepared.materialize()?,
             slot: self.slot,
             observation: self.observation,
         })

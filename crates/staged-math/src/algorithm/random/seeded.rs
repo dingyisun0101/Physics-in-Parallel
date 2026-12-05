@@ -318,3 +318,18 @@ fn bernoulli<R: RandomSample + KernelElement>(
         )
     }))
 }
+
+/// Canonical constructor sources retain their mathematical graph and explicit RNG identity.
+macro_rules! canonical_recipe { ($($recipe:ty),*) => {$ (
+    impl From<$recipe> for crate::initialization::Initializer {
+        fn from(recipe: $recipe) -> Self {
+            Self::composed(move |axes| Ok(<$recipe as InitializerRecipe<Tensor>>::define(recipe.clone(), axes)?.definition))
+        }
+    }
+)*}; }
+canonical_recipe!(
+    SeededUniform,
+    SeededNormal,
+    SeededUniformInteger,
+    SeededBernoulli
+);

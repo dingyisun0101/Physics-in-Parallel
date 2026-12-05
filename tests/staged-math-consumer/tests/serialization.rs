@@ -12,16 +12,16 @@ use staged_math::{
 #[test]
 fn serialized_raw_sources_preserve_exact_width_labels_bounds_and_signed_zero() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::from_initializer(
+    let source = Tensor::declare(
         [Axis::with_integer_indices(-1..=0)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        input::native_values(vec![u128::MAX - 1, u128::MAX]),
+        Some(input::native_values(vec![u128::MAX - 1, u128::MAX])),
     )
     .unwrap()
     .with_integer_bounds(IntegerBounds::inclusive((u128::MAX - 1)..=u128::MAX).unwrap())
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     let encoded = source.encoded_object().unwrap();
     let text = serde_json::to_string(&encoded).unwrap();
@@ -33,7 +33,7 @@ fn serialized_raw_sources_preserve_exact_width_labels_bounds_and_signed_zero() {
     let before = context.resident_bytes();
     let prepared = definition.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), before);
-    let restored = prepared.initialize().unwrap();
+    let restored = prepared.materialize().unwrap();
     assert_eq!(restored.axes(), source.axes());
     assert_eq!(restored.integer_bounds(), source.integer_bounds());
     assert_eq!(
@@ -43,7 +43,7 @@ fn serialized_raw_sources_preserve_exact_width_labels_bounds_and_signed_zero() {
     assert_eq!(
         raw.exactly_converted_tensor_definition::<f64>()
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .err()
             .unwrap()
             .kind(),
@@ -68,16 +68,16 @@ fn serialized_raw_sources_preserve_exact_width_labels_bounds_and_signed_zero() {
             .prepare(&context)
             .is_err()
     );
-    let zero = Scalar::from_initializer(input::native_value(-0_f64))
+    let zero = Scalar::declare(Some(input::native_value(-0_f64)))
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     let bytes = serde_json::to_vec(&zero.encoded_object().unwrap()).unwrap();
     let raw: EncodedObject = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(
         raw.scalar_definition()
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -112,7 +112,7 @@ fn malformed_headers_fail_early_and_invalid_values_fail_at_initialization() {
         .unwrap();
     assert_eq!(context.resident_bytes(), 0);
     assert_eq!(
-        plan.initialize().err().unwrap().kind(),
+        plan.materialize().err().unwrap().kind(),
         ErrorKind::NonFinite
     );
     assert_eq!(context.resident_bytes(), 0);
@@ -128,14 +128,14 @@ fn malformed_headers_fail_early_and_invalid_values_fail_at_initialization() {
     let mut duplicate_axes = json.clone();
     duplicate_axes["axes"] = serde_json::json!([json["axes"][0], json["axes"][0]]);
     assert!(serde_json::from_value::<EncodedObject>(duplicate_axes).is_err());
-    let labels = Tensor::from_initializer(
+    let labels = Tensor::declare(
         [Axis::with_labels(["x", "y"])
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap()],
-        input::native_values(vec![1_f32, 2.]),
+        Some(input::native_values(vec![1_f32, 2.])),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap()
     .encoded_object()
     .unwrap();
@@ -156,7 +156,7 @@ fn malformed_headers_fail_early_and_invalid_values_fail_at_initialization() {
         boolean
             .tensor_definition()
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .err()
             .unwrap()
             .kind(),
@@ -190,7 +190,7 @@ fn pointer_width_sources_and_all_registered_representations_have_portable_explic
         source
             .converted_scalar_definition::<i16>()
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -201,9 +201,9 @@ fn pointer_width_sources_and_all_registered_representations_have_portable_explic
     macro_rules! check {
         ($kind:ty,$value:expr) => {{
             let original = $value as $kind;
-            let source = Scalar::from_initializer(input::native_value(original))
+            let source = Scalar::declare(Some((input::native_value(original)).into()))
                 .unwrap()
-                .initialize(&context)
+                .materialize(&context)
                 .unwrap();
             let raw: EncodedObject = serde_json::from_slice(
                 &serde_json::to_vec(&source.encoded_object().unwrap()).unwrap(),
@@ -212,7 +212,7 @@ fn pointer_width_sources_and_all_registered_representations_have_portable_explic
             assert_eq!(
                 raw.scalar_definition()
                     .unwrap()
-                    .initialize(&context)
+                    .materialize(&context)
                     .unwrap()
                     .observe()
                     .unwrap()
@@ -241,9 +241,9 @@ fn pointer_width_sources_and_all_registered_representations_have_portable_explic
         ($component:ty) => {{
             type Native = staged_math::scalar::ComplexValue<$component>;
             let original = Native::new(-0., 1.25);
-            let source = Scalar::from_initializer(input::native_value(original))
+            let source = Scalar::declare(Some((input::native_value(original)).into()))
                 .unwrap()
-                .initialize(&context)
+                .materialize(&context)
                 .unwrap();
             let raw: EncodedObject = serde_json::from_slice(
                 &serde_json::to_vec(&source.encoded_object().unwrap()).unwrap(),
@@ -252,7 +252,7 @@ fn pointer_width_sources_and_all_registered_representations_have_portable_explic
             let value = raw
                 .scalar_definition()
                 .unwrap()
-                .initialize(&context)
+                .materialize(&context)
                 .unwrap()
                 .observe()
                 .unwrap()
@@ -270,14 +270,14 @@ fn pointer_width_sources_and_all_registered_representations_have_portable_explic
 #[test]
 fn full_width_integer_axis_origins_do_not_pass_through_json_numbers() {
     let context = ExecutionContext::cpu().unwrap();
-    let values = Tensor::from_initializer(
+    let values = Tensor::declare(
         [Axis::with_integer_indices(i128::MAX..=i128::MAX)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        input::native_values(vec![1_f32]),
+        Some(input::native_values(vec![1_f32])),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     let encoded = values.encoded_object().unwrap();
     let value = serde_json::to_value(encoded).unwrap();
@@ -290,7 +290,7 @@ fn full_width_integer_axis_origins_do_not_pass_through_json_numbers() {
         encoded
             .tensor_definition()
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .axes(),
         values.axes()

@@ -28,6 +28,30 @@ pub struct LinearMapState {
     pub(super) coefficients: MatrixState,
 }
 impl LinearMap {
+    /// Declares source/target coordinate spaces and optional deferred coefficients.
+    pub fn declare(
+        source: CoordinateSpace,
+        target: CoordinateSpace,
+        initializer: Option<crate::initialization::Initializer>,
+    ) -> Result<Self> {
+        let mut rows = target.coordinate_axis().clone();
+        let mut columns = source.coordinate_axis().clone();
+        // Space names have separate scopes. A shared name cannot identify both
+        // local matrix arguments; preserve both index sets and use positional slots.
+        if rows.name().is_some() && rows.name() == columns.name() {
+            rows = rows.without_name();
+            columns = columns.without_name();
+        }
+        let coefficients = Matrix::declare(rows, columns, initializer)?;
+        Self::new(source, target, &coefficients)
+    }
+    /// Attaches coefficients without changing the map's coordinate roles or shared identity.
+    pub fn set_initializer(
+        &mut self,
+        recipe: impl crate::initialization::InitializerRecipe<Matrix>,
+    ) -> Result<()> {
+        self.coefficients.set_initializer(recipe)
+    }
     /// Declares orientation: rows are target coordinates, columns are source coordinates.
     pub fn new(
         source: CoordinateSpace,
@@ -73,8 +97,8 @@ impl LinearMap {
         })
     }
     /// Initializes an independent numerical map in one representation.
-    pub fn initialize(&self, context: &ExecutionContext) -> Result<LinearMapState> {
-        self.prepare(context)?.initialize()
+    pub fn materialize(&self, context: &ExecutionContext) -> Result<LinearMapState> {
+        self.prepare(context)?.materialize()
     }
 }
 impl PreparedLinearMap {
@@ -83,11 +107,11 @@ impl PreparedLinearMap {
         self.coefficients.binding_report()
     }
     /// Creates independently owned coefficients at each launch.
-    pub fn initialize(&self) -> Result<LinearMapState> {
+    pub fn materialize(&self) -> Result<LinearMapState> {
         Ok(LinearMapState {
             source: self.source.clone(),
             target: self.target.clone(),
-            coefficients: self.coefficients.initialize()?,
+            coefficients: self.coefficients.materialize()?,
         })
     }
 }

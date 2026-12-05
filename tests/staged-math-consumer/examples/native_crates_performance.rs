@@ -27,7 +27,7 @@ impl Element for f64 {
     }
 }
 
-/// Match staged NewObject: initialize once, allocate each intermediate, drop all.
+/// Match staged NewObject: materialize once, allocate each intermediate, drop all.
 #[inline(never)]
 fn pip_launch<R: Element>(length: usize, steps: usize) -> PipTensor<R> {
     let initial =
@@ -164,11 +164,11 @@ fn measure<R: Element>(length: usize, steps: usize) {
     );
     let context = ExecutionContext::cpu().unwrap();
     let started = Instant::now();
-    let initial = Tensor::from_initializer(
+    let initial = Tensor::declare(
         [Axis::with_length(length)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
-        initialization::constant(real!(0.25).with_representation::<R>().unwrap()),
+        Some((initialization::constant(real!(0.25).with_representation::<R>().unwrap())).into()),
     )
     .unwrap();
     let mut definition = initial.clone();
@@ -183,7 +183,7 @@ fn measure<R: Element>(length: usize, steps: usize) {
     let prepared = definition.prepare(&context).unwrap();
     let preparation_ns = started.elapsed().as_nanos();
     let started = Instant::now();
-    let first = prepared.initialize().unwrap();
+    let first = prepared.materialize().unwrap();
     let first_initialization_ns = started.elapsed().as_nanos();
     let started = Instant::now();
     let observed = first.observe().unwrap();
@@ -203,7 +203,7 @@ fn measure<R: Element>(length: usize, steps: usize) {
             let length = black_box(length);
             let steps = black_box(steps);
             match variant {
-                0 => drop(black_box(black_box(&prepared).initialize().unwrap())),
+                0 => drop(black_box(black_box(&prepared).materialize().unwrap())),
                 1 => drop(black_box(pip_launch::<R>(length, steps))),
                 2 => drop(black_box(ndarray_launch::<R>(length, steps))),
                 3 => drop(black_box(nalgebra_launch::<R>(length, steps))),

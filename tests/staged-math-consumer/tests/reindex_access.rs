@@ -10,14 +10,14 @@ use staged_math::{
 #[test]
 fn explicit_axis_renaming_admits_gram_products_without_implicit_alignment() {
     let context = ExecutionContext::cpu().unwrap();
-    let matrix = Matrix::from_initializer(
+    let matrix = Matrix::declare(
         Axis::with_integer_indices(-1..=0)
             .and_then(|declared_axis| declared_axis.with_name("sample"))
             .unwrap(),
         Axis::with_labels(["x", "y"])
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        input::native_values(vec![1_f64, 2., 3., 4.]),
+        Some(input::native_values(vec![1_f64, 2., 3., 4.])),
     )
     .unwrap();
     let transpose = (&matrix)
@@ -32,7 +32,7 @@ fn explicit_axis_renaming_admits_gram_products_without_implicit_alignment() {
         .unwrap();
     assert_eq!(gram.row_axis().name(), Some("sample"));
     assert_eq!(gram.column_axis().name(), Some("dual_sample"));
-    let ready = gram.initialize(&context).unwrap();
+    let ready = gram.materialize(&context).unwrap();
     assert_eq!(
         ready.observe().unwrap().native_values::<f64>().unwrap(),
         &[5., 11., 11., 25.]
@@ -45,7 +45,7 @@ fn explicit_axis_renaming_admits_gram_products_without_implicit_alignment() {
             .unwrap(),
         11.
     );
-    let matrix = matrix.initialize(&context).unwrap();
+    let matrix = matrix.materialize(&context).unwrap();
     let transposed = (&matrix)
         .write_result_to(NewObject)
         .hermitian_transpose()
@@ -74,11 +74,11 @@ fn explicit_axis_renaming_admits_gram_products_without_implicit_alignment() {
 #[test]
 fn reindexing_is_an_explicit_bijection_and_independent_results_preserve_source_metadata() {
     let context = ExecutionContext::cpu().unwrap();
-    let vector = Vector::from_initializer(
+    let vector = Vector::declare(
         Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        input::native_values(vec![1_i16, 2, 3]),
+        Some(input::native_values(vec![1_i16, 2, 3])),
     )
     .unwrap();
     let renamed = vector.renamed_view([("component", "direction")]).unwrap();
@@ -91,7 +91,7 @@ fn reindexing_is_an_explicit_bijection_and_independent_results_preserve_source_m
         reindexed
             .element_view("y")
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -99,7 +99,7 @@ fn reindexing_is_an_explicit_bijection_and_independent_results_preserve_source_m
             .unwrap(),
         2
     );
-    let original = vector.initialize(&context).unwrap();
+    let original = vector.materialize(&context).unwrap();
     let mut copy = (&original)
         .write_result_to(NewObject)
         .axis_reindexing([Axis::with_labels(["x", "y", "z"])
@@ -151,19 +151,19 @@ fn reindexing_is_an_explicit_bijection_and_independent_results_preserve_source_m
 #[test]
 fn element_access_validates_complete_coordinates_and_preserves_failed_writes() {
     let context = ExecutionContext::cpu().unwrap();
-    let matrix = Matrix::from_initializer(
+    let matrix = Matrix::declare(
         Axis::with_integer_indices(-1..=0)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
         Axis::with_labels(["x", "y"])
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        input::native_values(vec![1_i16, 2, 3, 4]),
+        Some(input::native_values(vec![1_i16, 2, 3, 4])),
     )
     .unwrap()
     .with_integer_bounds(IntegerBounds::inclusive(0..=9).unwrap())
     .unwrap();
-    let mut ready = matrix.initialize(&context).unwrap();
+    let mut ready = matrix.materialize(&context).unwrap();
     let before = ready.observe().unwrap();
     assert_eq!(
         ready
@@ -207,12 +207,12 @@ fn element_access_validates_complete_coordinates_and_preserves_failed_writes() {
     ] {
         assert!(observed.native_value_at::<i16>(coordinates).is_err());
     }
-    let scalar = Tensor::from_initializer([], initialization::ones()).unwrap();
+    let scalar = Tensor::declare([], Some(initialization::ones())).unwrap();
     assert_eq!(
         scalar
             .element_view([] as [(&str, Index); 0])
             .unwrap()
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -225,11 +225,11 @@ fn element_access_validates_complete_coordinates_and_preserves_failed_writes() {
 #[test]
 fn reindexed_aliases_retain_original_owner_coordinates_and_type_requirements() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::from_initializer(
+    let source = Tensor::declare(
         [Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        initialization::zeros(),
+        Some(initialization::zeros()),
     )
     .unwrap()
     .with_integer_bounds(IntegerBounds::inclusive(0..=9).unwrap())
@@ -239,9 +239,9 @@ fn reindexed_aliases_retain_original_owner_coordinates_and_type_requirements() {
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap()])
         .unwrap();
-    let increment = Tensor::from_initializer(
+    let increment = Tensor::declare(
         alias.axes().to_vec(),
-        input::native_values(vec![1_u8, 2, 3]),
+        Some(input::native_values(vec![1_u8, 2, 3])),
     )
     .unwrap();
     let update = (&mut alias)
@@ -254,7 +254,7 @@ fn reindexed_aliases_retain_original_owner_coordinates_and_type_requirements() {
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
-    let mut state = prepared.initialize().unwrap();
+    let mut state = prepared.materialize().unwrap();
     state.execute().unwrap();
     state.execute().unwrap();
     assert_eq!(

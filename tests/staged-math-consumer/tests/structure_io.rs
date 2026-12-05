@@ -24,15 +24,15 @@ fn nodes() -> Axis {
         .unwrap()
 }
 fn graph<R: Representation>(weights: Vec<R>) -> NeighborGraph {
-    NeighborGraph::from_initializer(
+    NeighborGraph::declare(
         nodes(),
         [["north", "east"], ["east", "west"]],
-        input::native_values(weights),
+        Some(input::native_values(weights)),
     )
     .unwrap()
 }
 fn graph_round_trip<R: GraphWeight>(weights: Vec<R>, context: &ExecutionContext) {
-    let state = graph(weights).initialize(context).unwrap();
+    let state = graph(weights).materialize(context).unwrap();
     let resident = context.resident_bytes();
     let mut bytes = Vec::new();
     let write = state.prepare_serialization_to(writer(&mut bytes)).unwrap();
@@ -45,7 +45,7 @@ fn graph_round_trip<R: GraphWeight>(weights: Vec<R>, context: &ExecutionContext)
             .unwrap();
     let prepared = definition.prepare(context).unwrap();
     assert_eq!(context.resident_bytes(), resident);
-    let restored = prepared.initialize().unwrap();
+    let restored = prepared.materialize().unwrap();
     assert_eq!(restored.representation_name(), std::any::type_name::<R>());
     assert_eq!(restored.node_axis(), state.node_axis());
     assert_eq!(restored.edge_count(), 2);
@@ -68,9 +68,9 @@ fn graph_round_trip<R: GraphWeight>(weights: Vec<R>, context: &ExecutionContext)
         rewritten, bytes,
         "native bits, edge orientation/order and labels must survive"
     );
-    let selected = Tensor::from_initializer([nodes()], input::native_values(vec![true; 4]))
+    let selected = Tensor::declare([nodes()], Some(input::native_values(vec![true; 4])))
         .unwrap()
-        .initialize(context)
+        .materialize(context)
         .unwrap();
     let expected = (&state)
         .write_result_to(NewObject)
@@ -113,17 +113,20 @@ fn sparse_edge_weights_keep_their_storage_and_lifetime_bounds() {
     use staged_math::{scalar::IntegerBounds, tensor::Storage};
     let context = ExecutionContext::cpu().unwrap();
     let weight_axis = Axis::with_length(2).unwrap().with_name("edge").unwrap();
-    let weights = Tensor::from_initializer([weight_axis], input::native_values(vec![0_u16, 3]))
+    let weights = Tensor::declare([weight_axis], Some(input::native_values(vec![0_u16, 3])))
         .unwrap()
         .with_storage(Storage::Sparse)
         .unwrap()
         .with_integer_bounds(IntegerBounds::inclusive(0..=100).unwrap())
         .unwrap();
-    let original =
-        NeighborGraph::from_initializer(nodes(), [["north", "east"], ["east", "west"]], weights)
-            .unwrap()
-            .initialize(&context)
-            .unwrap();
+    let original = NeighborGraph::declare(
+        nodes(),
+        [["north", "east"], ["east", "west"]],
+        Some((weights).into()),
+    )
+    .unwrap()
+    .materialize(&context)
+    .unwrap();
     let mut bytes = Vec::new();
     original
         .prepare_serialization_to(writer(&mut bytes))
@@ -134,7 +137,7 @@ fn sparse_edge_weights_keep_their_storage_and_lifetime_bounds() {
         .unwrap()
         .execute()
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     let weights = loaded.weight_values().unwrap();
     assert_eq!(weights.storage(), Storage::Sparse);
@@ -171,7 +174,7 @@ impl Read for CountedReader {
 #[test]
 fn graph_reads_and_conversions_are_deferred_and_fixed_once() {
     let context = ExecutionContext::cpu().unwrap();
-    let original = graph(vec![0.1_f64, 2.]).initialize(&context).unwrap();
+    let original = graph(vec![0.1_f64, 2.]).materialize(&context).unwrap();
     let mut bytes = Vec::new();
     original
         .prepare_serialization_to(writer(&mut bytes))
@@ -201,8 +204,8 @@ fn graph_reads_and_conversions_are_deferred_and_fixed_once() {
         ErrorKind::Representation
     );
     let prepared = converted.prepare(&context).unwrap();
-    let first = prepared.initialize().unwrap();
-    let second = prepared.initialize().unwrap();
+    let first = prepared.materialize().unwrap();
+    let second = prepared.materialize().unwrap();
     assert_eq!(first.representation_name(), "f32");
     drop((first, second));
     let exact = NeighborGraph::prepare_deserialization_from(reader(Cursor::new(bytes.clone())))
@@ -212,7 +215,7 @@ fn graph_reads_and_conversions_are_deferred_and_fixed_once() {
         .execute()
         .unwrap();
     assert_eq!(
-        exact.initialize(&context).err().unwrap().kind(),
+        exact.materialize(&context).err().unwrap().kind(),
         ErrorKind::Inexact
     );
     assert_eq!(context.resident_bytes(), 0);
@@ -246,7 +249,7 @@ fn rewrite_header(bytes: &[u8], change: impl FnOnce(&mut serde_json::Value)) -> 
 #[test]
 fn malformed_graph_topology_fails_before_fill_and_bad_weights_fail_at_launch() {
     let context = ExecutionContext::cpu().unwrap();
-    let state = graph(vec![1_f32, 2.]).initialize(&context).unwrap();
+    let state = graph(vec![1_f32, 2.]).materialize(&context).unwrap();
     let mut bytes = Vec::new();
     state
         .prepare_serialization_to(writer(&mut bytes))
@@ -297,7 +300,7 @@ fn malformed_graph_topology_fails_before_fill_and_bad_weights_fail_at_launch() {
     let prepared = loaded.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
     assert_eq!(
-        prepared.initialize().err().unwrap().kind(),
+        prepared.materialize().err().unwrap().kind(),
         ErrorKind::NonFinite
     );
     assert_eq!(context.resident_bytes(), 0);
@@ -316,34 +319,34 @@ fn spatial(wide: bool, empty: bool) -> SpatialIndex {
         .with_name("coordinate")
         .unwrap();
     let positions = if wide {
-        Tensor::from_initializer(
+        Tensor::declare(
             [point, component.clone()],
-            input::native_values(if empty {
+            Some(input::native_values(if empty {
                 vec![]
             } else {
                 vec![-0_f64, 0., 0.5, 0.5, 3.5, 3.5]
-            }),
+            })),
         )
         .unwrap()
     } else {
-        Tensor::from_initializer(
+        Tensor::declare(
             [point, component.clone()],
-            input::native_values(if empty {
+            Some(input::native_values(if empty {
                 vec![]
             } else {
                 vec![-0_f32, 0., 0.5, 0.5, 3.5, 3.5]
-            }),
+            })),
         )
         .unwrap()
     };
-    let minimum = Vector::from_initializer(
+    let minimum = Vector::declare(
         component.clone().with_name("lower bound").unwrap(),
-        initialization::zeros(),
+        Some(initialization::zeros()),
     )
     .unwrap();
-    let maximum = Vector::from_initializer(
+    let maximum = Vector::declare(
         component.with_name("upper bound").unwrap(),
-        initialization::constant(staged_math::real!(4)),
+        Some(initialization::constant(staged_math::real!(4))),
     )
     .unwrap();
     SpatialIndex::new(&positions, &minimum, &maximum, &staged_math::real!(1)).unwrap()
@@ -354,7 +357,7 @@ fn spatial_geometry_positions_names_and_pair_order_round_trip_in_both_precisions
     let context = ExecutionContext::cpu().unwrap();
     for wide in [false, true] {
         for empty in [false, true] {
-            let state = spatial(wide, empty).initialize(&context).unwrap();
+            let state = spatial(wide, empty).materialize(&context).unwrap();
             let expected = if empty {
                 vec![]
             } else {
@@ -373,7 +376,7 @@ fn spatial_geometry_positions_names_and_pair_order_round_trip_in_both_precisions
                     .unwrap();
             let prepared = definition.prepare(&context).unwrap();
             assert_eq!(context.resident_bytes(), resident);
-            let restored = prepared.initialize().unwrap();
+            let restored = prepared.materialize().unwrap();
             assert_eq!(
                 restored.representation_name(),
                 if wide { "f64" } else { "f32" }
@@ -410,7 +413,7 @@ fn spatial_geometry_positions_names_and_pair_order_round_trip_in_both_precisions
 #[test]
 fn spatial_loads_convert_all_four_inputs_explicitly_without_early_reads() {
     let context = ExecutionContext::cpu().unwrap();
-    let state = spatial(true, false).initialize(&context).unwrap();
+    let state = spatial(true, false).materialize(&context).unwrap();
     let mut bytes = Vec::new();
     state
         .prepare_serialization_to(writer(&mut bytes))
@@ -432,8 +435,8 @@ fn spatial_loads_convert_all_four_inputs_explicitly_without_early_reads() {
     assert!(reads.load(Ordering::SeqCst) > 0);
     assert_eq!(context.resident_bytes(), 0);
     let prepared = definition.prepare(&context).unwrap();
-    let first = prepared.initialize().unwrap();
-    let second = prepared.initialize().unwrap();
+    let first = prepared.materialize().unwrap();
+    let second = prepared.materialize().unwrap();
     assert_eq!(first.representation_name(), "f32");
     assert_eq!(first.observe_candidate_pairs().unwrap(), expected);
     assert_eq!(second.observe_candidate_pairs().unwrap(), expected);
@@ -464,7 +467,7 @@ fn spatial_loads_convert_all_four_inputs_explicitly_without_early_reads() {
         .execute()
         .unwrap();
     assert_eq!(
-        exact.initialize(&context).err().unwrap().kind(),
+        exact.materialize(&context).err().unwrap().kind(),
         ErrorKind::Inexact
     );
     let rounded = SpatialIndex::prepare_deserialization_from(reader(Cursor::new(inexact)))
@@ -473,7 +476,7 @@ fn spatial_loads_convert_all_four_inputs_explicitly_without_early_reads() {
         .unwrap()
         .execute()
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert_eq!(rounded.representation_name(), "f32");
     drop(rounded);
@@ -495,7 +498,7 @@ fn spatial_loads_convert_all_four_inputs_explicitly_without_early_reads() {
 #[test]
 fn invalid_spatial_geometry_remains_deferred_and_failures_release_all_inputs() {
     let context = ExecutionContext::cpu().unwrap();
-    let state = spatial(false, false).initialize(&context).unwrap();
+    let state = spatial(false, false).materialize(&context).unwrap();
     let mut bytes = Vec::new();
     state
         .prepare_serialization_to(writer(&mut bytes))
@@ -513,7 +516,7 @@ fn invalid_spatial_geometry_remains_deferred_and_failures_release_all_inputs() {
             .unwrap();
         let prepared = definition.prepare(&context).unwrap();
         assert_eq!(context.resident_bytes(), 0);
-        assert!(prepared.initialize().is_err());
+        assert!(prepared.materialize().is_err());
         assert_eq!(context.resident_bytes(), 0);
     }
     let mut conflict = rewrite_header(&bytes, |header| {
@@ -546,18 +549,18 @@ fn invalid_spatial_geometry_remains_deferred_and_failures_release_all_inputs() {
             .execute()
             .is_err()
     );
-    let integer_positions = Tensor::from_initializer(
+    let integer_positions = Tensor::declare(
         [Axis::with_length(1).unwrap(), Axis::with_length(1).unwrap()],
-        input::native_values(vec![0_i32]),
+        Some(input::native_values(vec![0_i32])),
     )
     .unwrap();
     let bound =
-        Vector::from_initializer(Axis::with_length(1).unwrap(), initialization::zeros()).unwrap();
+        Vector::declare(Axis::with_length(1).unwrap(), Some(initialization::zeros())).unwrap();
     let integer_index = SpatialIndex::new(
         &integer_positions,
         &bound,
         &bound,
-        &Scalar::from_initializer(initialization::ones()).unwrap(),
+        &Scalar::declare(Some(initialization::ones())).unwrap(),
     )
     .unwrap();
     assert_eq!(
@@ -581,13 +584,13 @@ fn anonymous_empty_graphs_round_trip_and_undersized_admission_releases_partial_c
         .build()
         .unwrap();
     for count in [0, 1, 4] {
-        let state = NeighborGraph::from_initializer(
+        let state = NeighborGraph::declare(
             Axis::with_length(count).unwrap(),
             Vec::<[i32; 2]>::new(),
-            initialization::zeros(),
+            Some(initialization::zeros()),
         )
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
         let mut bytes = Vec::new();
         state
@@ -599,9 +602,9 @@ fn anonymous_empty_graphs_round_trip_and_undersized_admission_releases_partial_c
             .unwrap()
             .execute()
             .unwrap();
-        assert!(definition.initialize(&small).is_err());
+        assert!(definition.materialize(&small).is_err());
         assert_eq!(small.resident_bytes(), 0);
-        let restored = definition.initialize(&context).unwrap();
+        let restored = definition.materialize(&context).unwrap();
         assert_eq!(restored.node_axis(), &Axis::with_length(count).unwrap());
         assert_eq!(restored.edge_count(), 0);
         assert!(
@@ -615,7 +618,7 @@ fn anonymous_empty_graphs_round_trip_and_undersized_admission_releases_partial_c
                 .is_empty()
         );
     }
-    let state = spatial(true, false).initialize(&context).unwrap();
+    let state = spatial(true, false).materialize(&context).unwrap();
     let mut bytes = Vec::new();
     state
         .prepare_serialization_to(writer(&mut bytes))
@@ -626,7 +629,7 @@ fn anonymous_empty_graphs_round_trip_and_undersized_admission_releases_partial_c
         .unwrap()
         .execute()
         .unwrap();
-    assert!(definition.initialize(&small).is_err());
+    assert!(definition.materialize(&small).is_err());
     assert_eq!(small.resident_bytes(), 0);
     drop(state);
     assert_eq!(context.resident_bytes(), 0);
@@ -635,11 +638,8 @@ fn anonymous_empty_graphs_round_trip_and_undersized_admission_releases_partial_c
 #[test]
 fn graph_builder_separates_topology_declaration_from_late_batched_weight_filling() {
     let context = ExecutionContext::cpu().unwrap();
-    let declaration = NeighborGraph::on_nodes(Axis::with_length(3).unwrap())
-        .with_edges([[1, 2], [2, 3]])
-        .unwrap()
-        .declare()
-        .unwrap();
+    let declaration =
+        NeighborGraph::declare(Axis::with_length(3).unwrap(), [[1, 2], [2, 3]], None).unwrap();
     assert!(declaration.prepare(&context).is_err());
     assert_eq!(context.resident_bytes(), 0);
     let calls = Arc::new(AtomicUsize::new(0));
@@ -654,14 +654,16 @@ fn graph_builder_separates_topology_declaration_from_late_batched_weight_filling
         )
         .unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
-    let first = prepared.initialize().unwrap();
-    let second = prepared.initialize().unwrap();
+    let first = prepared.materialize().unwrap();
+    let second = prepared.materialize().unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 4);
-    let selected = Tensor::on_axes([Axis::with_length(3).unwrap()])
-        .with_initializer(input::native_values(vec![true; 3]))
-        .unwrap()
-        .initialize(&context)
-        .unwrap();
+    let selected = Tensor::declare(
+        [Axis::with_length(3).unwrap()],
+        Some(input::native_values(vec![true; 3])),
+    )
+    .unwrap()
+    .materialize(&context)
+    .unwrap();
     assert_eq!(
         (&first)
             .write_result_to(NewObject)
@@ -674,20 +676,23 @@ fn graph_builder_separates_topology_declaration_from_late_batched_weight_filling
         [7., 14., 7.]
     );
     let wide = declaration
-        .initialize_from(input::native_values(vec![1_f64, 2.]), &context)
+        .prepare_from(input::native_values(vec![1_f64, 2.]), &context)
+        .and_then(|prepared| prepared.materialize())
         .unwrap();
     assert_eq!(wide.representation_name(), "f64");
     assert_eq!(second.representation_name(), "f32");
-    let no_edges = NeighborGraph::on_nodes(Axis::with_length(2).unwrap())
-        .with_initializer(initialization::zeros())
-        .unwrap()
-        .initialize(&context)
-        .unwrap();
+    let no_edges = NeighborGraph::declare(
+        Axis::with_length(2).unwrap(),
+        [] as [[u32; 2]; 0],
+        Some(initialization::zeros()),
+    )
+    .unwrap()
+    .materialize(&context)
+    .unwrap();
     assert_eq!(no_edges.edge_count(), 0);
     for invalid in [vec![[1, 1]], vec![[1, 4]], vec![[1, 2], [2, 1]]] {
         assert_eq!(
-            NeighborGraph::on_nodes(Axis::with_length(3).unwrap())
-                .with_edges(invalid)
+            NeighborGraph::declare(Axis::with_length(3).unwrap(), invalid, None)
                 .err()
                 .unwrap()
                 .kind(),
@@ -704,22 +709,25 @@ fn spatial_snapshots_preserve_mixed_sparse_and_dense_authoritative_sources() {
     use staged_math::tensor::Storage;
     let context = ExecutionContext::cpu().unwrap();
     let component = Axis::with_labels(["x", "y"]).unwrap();
-    let positions = Tensor::on_axes([Axis::with_length(3).unwrap(), component.clone()])
-        .with_initializer(input::native_values(vec![0_f32, 0., 0.5, 0.5, 3.5, 3.5]))
+    let positions = Tensor::declare(
+        [Axis::with_length(3).unwrap(), component.clone()],
+        Some(input::native_values(vec![0_f32, 0., 0.5, 0.5, 3.5, 3.5])),
+    )
+    .unwrap()
+    .with_storage(Storage::Sparse)
+    .unwrap();
+    let minimum = Vector::declare(component.clone(), Some(initialization::zeros()))
         .unwrap()
         .with_storage(Storage::Sparse)
         .unwrap();
-    let minimum = Vector::on_axis(component.clone())
-        .with_initializer(initialization::zeros())
-        .unwrap()
-        .with_storage(Storage::Sparse)
-        .unwrap();
-    let maximum = Vector::on_axis(component)
-        .with_initializer(initialization::constant(staged_math::real!(4)))
-        .unwrap();
+    let maximum = Vector::declare(
+        component,
+        Some(initialization::constant(staged_math::real!(4))),
+    )
+    .unwrap();
     let state = SpatialIndex::new(&positions, &minimum, &maximum, &staged_math::real!(1))
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     let mut bytes = Vec::new();
     state
@@ -740,7 +748,7 @@ fn spatial_snapshots_preserve_mixed_sparse_and_dense_authoritative_sources() {
         .unwrap()
         .execute()
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert_eq!(
         restored.observe_positions().unwrap().storage(),

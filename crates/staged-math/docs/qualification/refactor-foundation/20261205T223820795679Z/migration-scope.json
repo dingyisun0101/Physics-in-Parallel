@@ -1,0 +1,31 @@
+{
+  "base_revision": "9e34b6db2ac3deee53bf423cf020b7a7ab1c3230",
+  "exports_before": 219,
+  "exports_after": 216,
+  "removed_exports": [
+    "formulation/struct.FieldBuilder.html",
+    "initialization/struct.ObjectBuilder.html",
+    "structure/struct.NeighborGraphBuilder.html"
+  ],
+  "added_exports": [],
+  "declaration_roles": [
+    "Scalar",
+    "Vector",
+    "Matrix",
+    "Tensor",
+    "Field",
+    "NeighborGraph",
+    "LinearMap",
+    "Basis",
+    "Factorization",
+    "WeightedDistribution",
+    "SpatialIndex"
+  ],
+  "gpu_scope": "all-feature/all-target compile and strict Clippy only; no new device execution or performance campaign",
+  "frozen_baseline_scope": "verify existing artifacts only; no baseline producers or expected-value changes",
+  "preliminary_runs": {
+    "20261205T223350038564Z": "stopped on missing sparse feature gate for NativeEntries adapter",
+    "20261205T223415052975Z": "stopped on strict dead-code checks in independent tensor configuration",
+    "20261205T223457263973Z": "intentionally stopped after library tests to finish thin touched module facades; source snapshot remained unchanged during the run"
+  }
+}

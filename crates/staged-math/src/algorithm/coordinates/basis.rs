@@ -28,6 +28,22 @@ pub struct BasisState {
     factors: FactorizationState<HouseholderQr>,
 }
 impl Basis {
+    /// Declares candidate basis vectors from source coordinates into the target space.
+    /// Equal dimensions are checked now; numerical independence is checked at materialization.
+    pub fn declare(
+        source: crate::structure::CoordinateSpace,
+        target: crate::structure::CoordinateSpace,
+        initializer: Option<crate::initialization::Initializer>,
+    ) -> Result<Self> {
+        Self::from_linear_map(&LinearMap::declare(source, target, initializer)?)
+    }
+    /// Attaches generating coefficients; previously constructed coordinate operations retain their identity.
+    pub fn set_initializer(
+        &mut self,
+        recipe: impl crate::initialization::InitializerRecipe<crate::tensor::Matrix>,
+    ) -> Result<()> {
+        self.map.set_initializer(recipe)
+    }
     /// Allows the pivoted-QR rank/coordinate solver to use admitted dense workspace.
     /// Generating vectors keep their original storage and precision.
     pub fn with_dense_workspace(mut self) -> Result<Self> {
@@ -86,8 +102,8 @@ impl Basis {
         })
     }
     /// Manifests vectors and rejects numerical rank deficiency before returning a basis owner.
-    pub fn initialize(&self, context: &ExecutionContext) -> Result<BasisState> {
-        self.prepare(context)?.initialize()
+    pub fn materialize(&self, context: &ExecutionContext) -> Result<BasisState> {
+        self.prepare(context)?.materialize()
     }
 }
 impl PreparedBasis {
@@ -96,8 +112,8 @@ impl PreparedBasis {
         &self.report
     }
     /// Initializes independently, checks rank, and retains the factorization for later coordinates.
-    pub fn initialize(&self) -> Result<BasisState> {
-        BasisState::from_map_with_workspace(self.map.initialize()?, self.dense_workspace)
+    pub fn materialize(&self) -> Result<BasisState> {
+        BasisState::from_map_with_workspace(self.map.materialize()?, self.dense_workspace)
     }
 }
 impl BasisState {

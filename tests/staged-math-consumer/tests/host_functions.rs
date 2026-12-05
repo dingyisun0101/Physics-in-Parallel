@@ -17,7 +17,7 @@ fn indexed_native_initialization_is_deferred_per_launch_and_preserves_labels() {
     let context = ExecutionContext::cpu().unwrap();
     let calls = Arc::new(AtomicUsize::new(0));
     let count = Arc::clone(&calls);
-    let definition = Tensor::from_initializer(
+    let definition = Tensor::declare(
         [
             Axis::with_integer_indices(-1..=1)
                 .and_then(|declared_axis| declared_axis.with_name("site"))
@@ -26,24 +26,27 @@ fn indexed_native_initialization_is_deferred_per_launch_and_preserves_labels() {
                 .and_then(|declared_axis| declared_axis.with_name("component"))
                 .unwrap(),
         ],
-        initialization::generated_native(move |indices| {
-            count.fetch_add(1, Ordering::SeqCst);
-            let Index::Integer(site) = indices[0] else {
-                panic!("integer site label");
-            };
-            let Index::Label(ref component) = indices[1] else {
-                panic!("named component");
-            };
-            ScalarValue::try_from_native(
-                i16::try_from(site).unwrap() + if component.as_ref() == "x" { 10 } else { 20 },
-            )
-        }),
+        Some(
+            (initialization::generated_native(move |indices| {
+                count.fetch_add(1, Ordering::SeqCst);
+                let Index::Integer(site) = indices[0] else {
+                    panic!("integer site label");
+                };
+                let Index::Label(ref component) = indices[1] else {
+                    panic!("named component");
+                };
+                ScalarValue::try_from_native(
+                    i16::try_from(site).unwrap() + if component.as_ref() == "x" { 10 } else { 20 },
+                )
+            }))
+            .into(),
+        ),
     )
     .unwrap();
     let prepared = definition.prepare(&context).unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
-    let mut first = prepared.initialize().unwrap();
-    let second = prepared.initialize().unwrap();
+    let mut first = prepared.materialize().unwrap();
+    let second = prepared.materialize().unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 12);
     assert_eq!(
         first.observe().unwrap().native_values::<i16>().unwrap(),
@@ -64,18 +67,18 @@ fn generic_mapping_preserves_every_supported_width_without_casting() {
     let context = ExecutionContext::cpu().unwrap();
     macro_rules! identity {
         ($kind:ty,$value:expr) => {{
-            let definition = Tensor::from_initializer(
+            let definition = Tensor::declare(
                 [Axis::with_length(2)
                     .and_then(|declared_axis| declared_axis.with_name("entry"))
                     .unwrap()],
-                input::native_values(vec![$value as $kind; 2]),
+                Some((input::native_values(vec![$value as $kind; 2])).into()),
             )
             .unwrap();
             let mapped = (&definition)
                 .write_result_to(NewObject)
                 .entrywise_mapping::<$kind>(Ok)
                 .unwrap();
-            let mut state = mapped.initialize(&context).unwrap();
+            let mut state = mapped.materialize(&context).unwrap();
             (&mut state)
                 .write_result_to(ThisObject)
                 .entrywise_mapping::<$kind>(Ok)
@@ -105,18 +108,18 @@ fn generic_mapping_preserves_every_supported_width_without_casting() {
         ($component:ty) => {{
             type Native = staged_math::scalar::ComplexValue<$component>;
             let original = Native::new(1., 2.);
-            let definition = Tensor::from_initializer(
+            let definition = Tensor::declare(
                 [Axis::with_length(2)
                     .and_then(|declared_axis| declared_axis.with_name("entry"))
                     .unwrap()],
-                input::native_values(vec![original; 2]),
+                Some((input::native_values(vec![original; 2])).into()),
             )
             .unwrap();
             let state = (&definition)
                 .write_result_to(NewObject)
                 .entrywise_mapping::<Native>(Ok)
                 .unwrap()
-                .initialize(&context)
+                .materialize(&context)
                 .unwrap();
             assert_eq!(
                 state.observe().unwrap().native_values::<Native>().unwrap(),
@@ -132,11 +135,11 @@ fn generic_mapping_preserves_every_supported_width_without_casting() {
 #[test]
 fn mapping_respects_binding_failure_preservation_and_retained_execution() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut source = Tensor::from_initializer(
+    let mut source = Tensor::declare(
         [Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
-        input::native_values(vec![2_f32, 3.]),
+        Some(input::native_values(vec![2_f32, 3.])),
     )
     .unwrap();
     let calls = Arc::new(AtomicUsize::new(0));
@@ -156,7 +159,7 @@ fn mapping_respects_binding_failure_preservation_and_retained_execution() {
         .prepare(&context)
         .unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
-    let mut state = prepared.initialize().unwrap();
+    let mut state = prepared.materialize().unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     state.execute().unwrap();
     assert_eq!(
@@ -176,7 +179,7 @@ fn mapping_respects_binding_failure_preservation_and_retained_execution() {
             .unwrap(),
         &[16., 81.]
     );
-    let mut source = source.initialize(&context).unwrap();
+    let mut source = source.materialize(&context).unwrap();
     assert_eq!(
         (&source)
             .write_result_to(NewObject)
@@ -223,31 +226,37 @@ fn generation_respects_admission_empty_shapes_and_numerical_failures() {
         .unwrap();
     let calls = Arc::new(AtomicUsize::new(0));
     let counter = Arc::clone(&calls);
-    let source = Tensor::from_initializer(
+    let source = Tensor::declare(
         [Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
-        initialization::generated_native(move |_| {
-            counter.fetch_add(1, Ordering::SeqCst);
-            ScalarValue::try_from_native(1_f32)
-        }),
+        Some(
+            (initialization::generated_native(move |_| {
+                counter.fetch_add(1, Ordering::SeqCst);
+                ScalarValue::try_from_native(1_f32)
+            }))
+            .into(),
+        ),
     )
     .unwrap();
-    assert!(source.initialize(&context).is_err());
+    assert!(source.materialize(&context).is_err());
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     assert_eq!(context.resident_bytes(), 0);
-    let empty = Tensor::from_initializer(
+    let empty = Tensor::declare(
         [Axis::with_length(0)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
-        initialization::generated_native(|_| -> staged_math::Result<ScalarValue<f32>> {
-            panic!("empty initialization must not invoke its generator")
-        }),
+        Some(
+            (initialization::generated_native(|_| -> staged_math::Result<ScalarValue<f32>> {
+                panic!("empty initialization must not invoke its generator")
+            }))
+            .into(),
+        ),
     )
     .unwrap();
     assert!(
         empty
-            .initialize(&context)
+            .materialize(&context)
             .unwrap()
             .observe()
             .unwrap()

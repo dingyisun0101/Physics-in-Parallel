@@ -6,6 +6,11 @@ first pass's implemented reductions and checks. Its 97 candidate method slots
 are not a removal target; several proposed mergers do not preserve equivalent
 effects or simplify complete user code.
 
+Implementation follow-up: the later
+[uniform declaration contract](../crates/staged-math/docs/DECLARATION.md)
+implements `declare`, `set_initializer` and `materialize`. Lifecycle spellings
+and inventory counts below describe the first-pass revision, not that update.
+
 This is the automatic review requested during the scalar API walkthrough on
 2026-12-05. Its objective is fewer public entry points and fewer construction
 paths, while preserving mathematical meaning, explicit effects, independent

@@ -115,6 +115,9 @@
         "method.clone": [
           "impl Clone for Basis :: fn clone(&self) -> Basis"
         ],
+        "method.declare": [
+          "impl Basis :: pub fn declare( source: CoordinateSpace, target: CoordinateSpace, initializer: Option<Initializer>, ) -> Result<Self>"
+        ],
         "method.fmt": [
           "impl Debug for Basis :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
@@ -124,14 +127,17 @@
         "method.generating_map": [
           "impl Basis :: pub fn generating_map(&self) -> &LinearMap"
         ],
-        "method.initialize": [
-          "impl Basis :: pub fn initialize(&self, context: &ExecutionContext) -> Result<BasisState>"
+        "method.materialize": [
+          "impl Basis :: pub fn materialize(&self, context: &ExecutionContext) -> Result<BasisState>"
         ],
         "method.prepare": [
           "impl Basis :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedBasis>"
         ],
         "method.prepare_deserialization_from": [
           "impl Basis :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
+        "method.set_initializer": [
+          "impl Basis :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Matrix>, ) -> Result<()>"
         ],
         "method.with_dense_workspace": [
           "impl Basis :: pub fn with_dense_workspace(self) -> Result<Self>"
@@ -186,11 +192,14 @@
         "method.coefficients": [
           "impl LinearMap :: pub fn coefficients(&self) -> &Matrix"
         ],
+        "method.declare": [
+          "impl LinearMap :: pub fn declare( source: CoordinateSpace, target: CoordinateSpace, initializer: Option<Initializer>, ) -> Result<Self>"
+        ],
         "method.fmt": [
           "impl Debug for LinearMap :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
-        "method.initialize": [
-          "impl LinearMap :: pub fn initialize(&self, context: &ExecutionContext) -> Result<LinearMapState>"
+        "method.materialize": [
+          "impl LinearMap :: pub fn materialize(&self, context: &ExecutionContext) -> Result<LinearMapState>"
         ],
         "method.new": [
           "impl LinearMap :: pub fn new( source: CoordinateSpace, target: CoordinateSpace, coefficients: &Matrix, ) -> Result<Self>"
@@ -200,6 +209,9 @@
         ],
         "method.prepare_deserialization_from": [
           "impl LinearMap :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
+        "method.set_initializer": [
+          "impl LinearMap :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Matrix>, ) -> Result<()>"
         ],
         "method.source_space": [
           "impl LinearMap :: pub fn source_space(&self) -> &CoordinateSpace"
@@ -254,8 +266,8 @@
         "method.binding_report": [
           "impl PreparedBasis :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.initialize": [
-          "impl PreparedBasis :: pub fn initialize(&self) -> Result<BasisState>"
+        "method.materialize": [
+          "impl PreparedBasis :: pub fn materialize(&self) -> Result<BasisState>"
         ]
       }
     },
@@ -267,8 +279,8 @@
         "method.binding_report": [
           "impl PreparedLinearMap :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.initialize": [
-          "impl PreparedLinearMap :: pub fn initialize(&self) -> Result<LinearMapState>"
+        "method.materialize": [
+          "impl PreparedLinearMap :: pub fn materialize(&self) -> Result<LinearMapState>"
         ]
       }
     },
@@ -520,6 +532,9 @@
         "method.fmt": [
           "impl Debug for IndexedBernoulli :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
+        "method.from": [
+          "impl From<IndexedBernoulli> for Initializer :: fn from(recipe: IndexedBernoulli) -> Self"
+        ],
         "method.new": [
           "impl IndexedBernoulli :: pub fn new(random: IndexedRng, coordinates: RandomCoordinates) -> Self"
         ],
@@ -547,6 +562,9 @@
         ],
         "method.fmt": [
           "impl Debug for IndexedNormal :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.from": [
+          "impl From<IndexedNormal> for Initializer :: fn from(recipe: IndexedNormal) -> Self"
         ],
         "method.mean": [
           "impl IndexedNormal :: pub fn mean(self, mean: Scalar) -> Self"
@@ -618,6 +636,9 @@
         ],
         "method.fmt": [
           "impl Debug for IndexedUniform :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.from": [
+          "impl From<IndexedUniform> for Initializer :: fn from(recipe: IndexedUniform) -> Self"
         ],
         "method.maximum": [
           "impl IndexedUniform :: pub fn maximum(self, maximum: Scalar) -> Self"
@@ -745,6 +766,9 @@
           "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
           "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
         ],
+        "method.from": [
+          "impl From<SeededBernoulli> for Initializer :: fn from(recipe: SeededBernoulli) -> Self"
+        ],
         "method.probability": [
           "impl SeededBernoulli :: pub fn probability(self, probability: Scalar) -> Self"
         ]
@@ -763,6 +787,9 @@
           "impl InitializerRecipe<Tensor> for SeededNormal :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
           "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
+        ],
+        "method.from": [
+          "impl From<SeededNormal> for Initializer :: fn from(recipe: SeededNormal) -> Self"
         ],
         "method.mean": [
           "impl SeededNormal :: pub fn mean(self, value: Scalar) -> Self"
@@ -786,6 +813,9 @@
           "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
           "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
         ],
+        "method.from": [
+          "impl From<SeededUniform> for Initializer :: fn from(recipe: SeededUniform) -> Self"
+        ],
         "method.maximum": [
           "impl SeededUniform :: pub fn maximum(self, value: Scalar) -> Self"
         ],
@@ -807,6 +837,9 @@
           "impl InitializerRecipe<Tensor> for SeededUniformInteger :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
           "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
+        ],
+        "method.from": [
+          "impl From<SeededUniformInteger> for Initializer :: fn from(recipe: SeededUniformInteger) -> Self"
         ],
         "method.maximum": [
           "impl SeededUniformInteger :: pub fn maximum(self, value: Scalar) -> Self"
@@ -922,8 +955,8 @@
         "method.binding_report": [
           "impl PreparedSampledIndex :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.initialize": [
-          "impl PreparedSampledIndex :: pub fn initialize(&self) -> Result<SampledIndexState>"
+        "method.materialize": [
+          "impl PreparedSampledIndex :: pub fn materialize(&self) -> Result<SampledIndexState>"
         ]
       }
     },
@@ -935,8 +968,8 @@
         "method.binding_report": [
           "impl PreparedWeightedDistribution :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.initialize": [
-          "impl PreparedWeightedDistribution :: pub fn initialize(&self) -> Result<WeightedDistributionState>"
+        "method.materialize": [
+          "impl PreparedWeightedDistribution :: pub fn materialize(&self) -> Result<WeightedDistributionState>"
         ]
       }
     },
@@ -954,11 +987,11 @@
         "method.fmt": [
           "impl Debug for SampledIndex :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
-        "method.initialize": [
-          "impl SampledIndex :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<SampledIndexState>"
-        ],
         "method.item_axis": [
           "impl SampledIndex :: pub fn item_axis(&self) -> &Axis"
+        ],
+        "method.materialize": [
+          "impl SampledIndex :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<SampledIndexState>"
         ],
         "method.prepare": [
           "impl SampledIndex :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedSampledIndex>"
@@ -1028,23 +1061,29 @@
         "method.clone": [
           "impl Clone for WeightedDistribution :: fn clone(&self) -> WeightedDistribution"
         ],
+        "method.declare": [
+          "impl WeightedDistribution :: pub fn declare(items: Axis, initializer: Option<Initializer>) -> Result<Self>"
+        ],
         "method.fmt": [
           "impl Debug for WeightedDistribution :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
         "method.from_weights": [
           "impl WeightedDistribution :: pub fn from_weights(weights: &Vector) -> Result<Self>"
         ],
-        "method.initialize": [
-          "impl WeightedDistribution :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<WeightedDistributionState>"
-        ],
         "method.item_axis": [
           "impl WeightedDistribution :: pub fn item_axis(&self) -> &Axis"
+        ],
+        "method.materialize": [
+          "impl WeightedDistribution :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<WeightedDistributionState>"
         ],
         "method.prepare": [
           "impl WeightedDistribution :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedWeightedDistribution>"
         ],
         "method.prepare_deserialization_from": [
           "impl WeightedDistribution :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
+        "method.set_initializer": [
+          "impl WeightedDistribution :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Vector>, ) -> Result<()>"
         ],
         "method.with_representation": [
           "impl WeightedDistribution :: pub fn with_representation<R: Representation>(self) -> Result<Self>"
@@ -1247,17 +1286,23 @@
         "method.clone": [
           "impl<A: Clone + FactorizationAlgorithm> Clone for Factorization<A> :: fn clone(&self) -> Factorization<A>"
         ],
+        "method.declare": [
+          "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn declare( row: Axis, column: Axis, initializer: Option<Initializer>, ) -> Result<Self>"
+        ],
         "method.fmt": [
           "impl<A: Debug + FactorizationAlgorithm> Debug for Factorization<A> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
-        "method.initialize": [
-          "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn initialize( &self, environment: &ExecutionContext, ) -> Result<FactorizationState<A>>"
+        "method.materialize": [
+          "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn materialize( &self, environment: &ExecutionContext, ) -> Result<FactorizationState<A>>"
         ],
         "method.prepare": [
           "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn prepare( &self, environment: &ExecutionContext, ) -> Result<PreparedFactorization<A>>"
         ],
         "method.prepare_deserialization_from": [
           "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
+        "method.set_initializer": [
+          "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Matrix>, ) -> Result<()>"
         ],
         "method.with_dense_workspace": [
           "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn with_dense_workspace(self) -> Result<Self>"
@@ -1358,8 +1403,8 @@
         "method.binding_report": [
           "impl<A: FactorizationAlgorithm> PreparedFactorization<A> :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.initialize": [
-          "impl<A: FactorizationAlgorithm> PreparedFactorization<A> :: pub fn initialize(&self) -> Result<FactorizationState<A>>"
+        "method.materialize": [
+          "impl<A: FactorizationAlgorithm> PreparedFactorization<A> :: pub fn materialize(&self) -> Result<FactorizationState<A>>"
         ]
       }
     },
@@ -2442,11 +2487,8 @@
         "method.include": [
           "impl ObjectCollection :: pub fn include<O: MathematicalObject + ?Sized>(self, object: &O) -> Self"
         ],
-        "method.initialize": [
-          "impl ObjectCollection :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<ObjectCollectionState>"
-        ],
-        "method.initialize_from": [
-          "impl ObjectCollection :: pub fn initialize_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<ObjectCollectionState>"
+        "method.materialize": [
+          "impl ObjectCollection :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<ObjectCollectionState>"
         ],
         "method.new": [
           "impl ObjectCollection :: pub fn new() -> Self"
@@ -2540,8 +2582,8 @@
         "method.binding_report": [
           "impl PreparedObjectCollection :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.initialize": [
-          "impl PreparedObjectCollection :: pub fn initialize(&self) -> Result<ObjectCollectionState>"
+        "method.materialize": [
+          "impl PreparedObjectCollection :: pub fn materialize(&self) -> Result<ObjectCollectionState>"
         ],
         "method.representation_of": [
           "impl PreparedObjectCollection :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
@@ -2556,8 +2598,8 @@
         "method.binding_report": [
           "impl PreparedStatefulObjectCollection :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.initialize": [
-          "impl PreparedStatefulObjectCollection :: pub fn initialize(&self) -> Result<StatefulObjectCollectionState>"
+        "method.materialize": [
+          "impl PreparedStatefulObjectCollection :: pub fn materialize(&self) -> Result<StatefulObjectCollectionState>"
         ],
         "method.representation_of": [
           "impl PreparedStatefulObjectCollection :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
@@ -2575,8 +2617,8 @@
         "method.binding_report": [
           "impl<Observation> PreparedUpdate<Observation> :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.initialize": [
-          "impl<Observation> PreparedUpdate<Observation> :: pub fn initialize(&self) -> Result<UpdateState<Observation>>"
+        "method.materialize": [
+          "impl<Observation> PreparedUpdate<Observation> :: pub fn materialize(&self) -> Result<UpdateState<Observation>>"
         ]
       }
     },
@@ -2625,11 +2667,8 @@
       "declaration": "pub struct StatefulObjectCollection { /* private fields */ }",
       "fields_and_variants": [],
       "methods": {
-        "method.initialize": [
-          "impl StatefulObjectCollection :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>"
-        ],
-        "method.initialize_from": [
-          "impl StatefulObjectCollection :: pub fn initialize_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>"
+        "method.materialize": [
+          "impl StatefulObjectCollection :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>"
         ],
         "method.prepare": [
           "impl StatefulObjectCollection :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>"
@@ -2694,11 +2733,8 @@
         "method.include": [
           "impl UpdatePlan :: pub fn include(self, update: impl Into<Update>) -> Self"
         ],
-        "method.initialize": [
-          "impl UpdatePlan :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>"
-        ],
-        "method.initialize_from": [
-          "impl UpdatePlan :: pub fn initialize_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>"
+        "method.materialize": [
+          "impl UpdatePlan :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>"
         ],
         "method.ordered": [
           "impl UpdatePlan :: pub fn ordered(updates: impl UpdateSequence) -> Self"
@@ -2774,6 +2810,7 @@
           " :: type InitialValues: MathematicalObject",
           "impl InitializableObject for Field :: type InitialValues = Tensor",
           "impl InitializableObject for Matrix :: type InitialValues = Matrix",
+          "impl InitializableObject for NeighborGraph :: type InitialValues = Tensor",
           "impl InitializableObject for Scalar :: type InitialValues = Scalar",
           "impl InitializableObject for Tensor :: type InitialValues = Tensor",
           "impl InitializableObject for Vector :: type InitialValues = Vector"
@@ -2782,17 +2819,17 @@
     },
     "execution/trait.MathematicalModel.html": {
       "chapter": "16. Model declarations and late batch inputs",
-      "declaration": "pub trait MathematicalModel { type Inputs; // Required methods fn computation(&self) -> &UpdatePlan; fn initializers_from(&self, inputs: Self::Inputs) -> Result<Initializers>; // Provided methods fn input_schema(&self) -> Result<ModelInputSchema> { ... } fn prepare_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection> where Self: Sized { ... } fn initialize_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState> where Self: Sized { ... } }",
+      "declaration": "pub trait MathematicalModel { type Inputs; // Required methods fn computation(&self) -> &UpdatePlan; fn initializers_from(&self, inputs: Self::Inputs) -> Result<Initializers>; // Provided methods fn input_schema(&self) -> Result<ModelInputSchema> { ... } fn prepare_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection> where Self: Sized { ... } fn materialize<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState> where Self: Sized { ... } }",
       "fields_and_variants": [],
       "methods": {
         "associatedtype.Inputs": [
           " :: type Inputs"
         ],
-        "method.initialize_from": [
-          " :: fn initialize_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>where Self: Sized,"
-        ],
         "method.input_schema": [
           " :: fn input_schema(&self) -> Result<ModelInputSchema>"
+        ],
+        "method.materialize": [
+          " :: fn materialize<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>where Self: Sized,"
         ],
         "method.prepare_from": [
           " :: fn prepare_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>where Self: Sized,"
@@ -2814,6 +2851,7 @@
           " :: type Observation",
           "impl MathematicalObject for Field :: type Observation = TensorObservation",
           "impl MathematicalObject for Matrix :: type Observation = MatrixObservation",
+          "impl MathematicalObject for NeighborGraph :: type Observation = TensorObservation",
           "impl MathematicalObject for SampledIndex :: type Observation = Index",
           "impl MathematicalObject for Scalar :: type Observation = ScalarObservation",
           "impl MathematicalObject for Tensor :: type Observation = TensorObservation",
@@ -2851,23 +2889,17 @@
         "method.clone": [
           "impl Clone for Field :: fn clone(&self) -> Field"
         ],
+        "method.declare": [
+          "impl Field :: pub fn declare( topology: CartesianLattice, component_axes: impl IntoIterator<Item = Axis>, initializer: Option<Initializer>, ) -> Result<Self>"
+        ],
         "method.fmt": [
           "impl Debug for Field :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.from_initializer": [
-          "impl Field :: pub fn from_initializer( topology: CartesianLattice, initializer: impl InitializerRecipe<Tensor>, ) -> Result<Self>"
         ],
         "method.from_tensor": [
           "impl Field :: pub fn from_tensor(topology: CartesianLattice, values: &Tensor) -> Result<Self>"
         ],
-        "method.initialize": [
-          "impl Field :: pub fn initialize(&self, context: &ExecutionContext) -> Result<FieldState>"
-        ],
-        "method.initialize_from": [
-          "impl Field :: pub fn initialize_from( &self, source: impl InitializerRecipe<Tensor>, context: &ExecutionContext, ) -> Result<FieldState>"
-        ],
-        "method.on_lattice": [
-          "impl Field :: pub fn on_lattice(topology: CartesianLattice) -> FieldBuilder"
+        "method.materialize": [
+          "impl Field :: pub fn materialize(&self, context: &ExecutionContext) -> Result<FieldState>"
         ],
         "method.prepare": [
           "impl Field :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedField>"
@@ -2877,6 +2909,9 @@
         ],
         "method.prepare_from": [
           "impl Field :: pub fn prepare_from( &self, source: impl InitializerRecipe<Tensor>, context: &ExecutionContext, ) -> Result<PreparedField>"
+        ],
+        "method.set_initializer": [
+          "impl Field :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Tensor>, ) -> Result<()>"
         ],
         "method.topology": [
           "impl Field :: pub fn topology(&self) -> &CartesianLattice"
@@ -2895,22 +2930,6 @@
         ],
         "method.write_result_to": [
           "impl<Destination> WriteResultTo<Destination> for Field :: fn write_result_to(self, destination: Destination) -> Self::Writer"
-        ]
-      }
-    },
-    "formulation/struct.FieldBuilder.html": {
-      "chapter": "13. Topologies, fields and neighborhood structures",
-      "declaration": "pub struct FieldBuilder { /* private fields */ }",
-      "fields_and_variants": [],
-      "methods": {
-        "method.declare": [
-          "impl FieldBuilder :: pub fn declare(self) -> Result<Field>"
-        ],
-        "method.with_component_axes": [
-          "impl FieldBuilder :: pub fn with_component_axes(self, axes: impl IntoIterator<Item = Axis>) -> Self"
-        ],
-        "method.with_initializer": [
-          "impl FieldBuilder :: pub fn with_initializer( self, recipe: impl InitializerRecipe<Tensor>, ) -> Result<Field>"
         ]
       }
     },
@@ -2956,8 +2975,8 @@
         "method.binding_report": [
           "impl PreparedField :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.initialize": [
-          "impl PreparedField :: pub fn initialize(&self) -> Result<FieldState>"
+        "method.materialize": [
+          "impl PreparedField :: pub fn materialize(&self) -> Result<FieldState>"
         ]
       }
     },
@@ -3027,6 +3046,9 @@
         ],
         "method.fmt": [
           "impl Debug for ArithmeticProgression :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.from": [
+          "impl From<ArithmeticProgression> for Initializer :: fn from(recipe: ArithmeticProgression) -> Self"
         ]
       }
     },
@@ -3045,6 +3067,9 @@
         ],
         "method.fmt": [
           "impl<Recipe: Debug> Debug for CanonicalEntries<Recipe> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.from": [
+          "impl<Recipe> From<CanonicalEntries<Recipe>> for Initializerwhere Recipe: InitializerRecipe<Tensor> + Clone + Send + Sync + 'static, :: fn from(recipe: CanonicalEntries<Recipe>) -> Self"
         ]
       }
     },
@@ -3058,6 +3083,9 @@
           "impl<R: Representation, F> InitializerRecipe<Tensor> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
           "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
+        ],
+        "method.from": [
+          "impl<R: Representation, F> From<GeneratedNative<R, F>> for Initializerwhere F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn from(recipe: GeneratedNative<R, F>) -> Self"
         ]
       }
     },
@@ -3070,32 +3098,35 @@
           "impl Clone for Initializer :: fn clone(&self) -> Initializer"
         ],
         "method.define": [
+          "impl InitializerRecipe<Scalar> for Initializer :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+          "impl InitializerRecipe<Tensor> for Initializer :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
-          "impl<Source> InitializerRecipe<Scalar> for Sourcewhere Source: Into<Initializer>, :: fn define(self, axes: &[Axis]) -> Result<Scalar, Error>",
-          "impl<Source> InitializerRecipe<Tensor> for Sourcewhere Source: Into<Initializer>, :: fn define(self, axes: &[Axis]) -> Result<Tensor, Error>",
           "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
         ],
         "method.fmt": [
           "impl Debug for Initializer :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
         "method.from": [
-          "impl<R: EncodedRepresentation> From<EncodedInput<R>> for Initializer :: fn from(source: EncodedInput<R>) -> Self"
-        ]
-      }
-    },
-    "initialization/struct.ObjectBuilder.html": {
-      "chapter": "3. Definitions, initializers and source data",
-      "declaration": "pub struct ObjectBuilder<Object> { /* private fields */ }",
-      "fields_and_variants": [],
-      "methods": {
-        "method.declare": [
-          "impl<Object: Declarable> ObjectBuilder<Object> :: pub fn declare(self) -> Result<Object>"
-        ],
-        "method.fmt": [
-          "impl<Object: Debug> Debug for ObjectBuilder<Object> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.with_initializer": [
-          "impl<Object: Declarable> ObjectBuilder<Object> :: pub fn with_initializer( self, recipe: impl InitializerRecipe<Object>, ) -> Result<Object>"
+          "impl From<&Matrix> for Initializer :: fn from(source: &Matrix) -> Self",
+          "impl From<&Scalar> for Initializer :: fn from(source: &Scalar) -> Self",
+          "impl From<&Tensor> for Initializer :: fn from(source: &Tensor) -> Self",
+          "impl From<&Vector> for Initializer :: fn from(source: &Vector) -> Self",
+          "impl From<ArithmeticProgression> for Initializer :: fn from(recipe: ArithmeticProgression) -> Self",
+          "impl From<IndexedBernoulli> for Initializer :: fn from(recipe: IndexedBernoulli) -> Self",
+          "impl From<IndexedNormal> for Initializer :: fn from(recipe: IndexedNormal) -> Self",
+          "impl From<IndexedUniform> for Initializer :: fn from(recipe: IndexedUniform) -> Self",
+          "impl From<Matrix> for Initializer :: fn from(source: Matrix) -> Self",
+          "impl From<Scalar> for Initializer :: fn from(source: Scalar) -> Self",
+          "impl From<SeededBernoulli> for Initializer :: fn from(recipe: SeededBernoulli) -> Self",
+          "impl From<SeededNormal> for Initializer :: fn from(recipe: SeededNormal) -> Self",
+          "impl From<SeededUniform> for Initializer :: fn from(recipe: SeededUniform) -> Self",
+          "impl From<SeededUniformInteger> for Initializer :: fn from(recipe: SeededUniformInteger) -> Self",
+          "impl From<Tensor> for Initializer :: fn from(source: Tensor) -> Self",
+          "impl From<Vector> for Initializer :: fn from(source: Vector) -> Self",
+          "impl<R: EncodedRepresentation> From<EncodedInput<R>> for Initializer :: fn from(source: EncodedInput<R>) -> Self",
+          "impl<R: Representation, F> From<GeneratedNative<R, F>> for Initializerwhere F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn from(recipe: GeneratedNative<R, F>) -> Self",
+          "impl<R: Representation> From<NativeEntries<R>> for Initializer :: fn from(recipe: NativeEntries<R>) -> Self",
+          "impl<Recipe> From<CanonicalEntries<Recipe>> for Initializerwhere Recipe: InitializerRecipe<Tensor> + Clone + Send + Sync + 'static, :: fn from(recipe: CanonicalEntries<Recipe>) -> Self"
         ]
       }
     },
@@ -3202,9 +3233,9 @@
           "impl<R: EncodedRepresentation> EncodedInput<R> :: pub fn convert_exact_as<T: Representation + ExplicitConversion<R>>( self, ) -> Initializerwhere R: ExplicitConversion<T>,"
         ],
         "method.define": [
+          "impl<R: EncodedRepresentation> InitializerRecipe<Scalar> for EncodedInput<R> :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+          "impl<R: EncodedRepresentation> InitializerRecipe<Tensor> for EncodedInput<R> :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
-          "impl<Source> InitializerRecipe<Scalar> for Sourcewhere Source: Into<Initializer>, :: fn define(self, axes: &[Axis]) -> Result<Scalar, Error>",
-          "impl<Source> InitializerRecipe<Tensor> for Sourcewhere Source: Into<Initializer>, :: fn define(self, axes: &[Axis]) -> Result<Tensor, Error>",
           "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
         ],
         "method.fmt": [
@@ -3321,6 +3352,9 @@
         ],
         "method.fmt": [
           "impl<R: Debug + Representation> Debug for NativeEntries<R> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.from": [
+          "impl<R: Representation> From<NativeEntries<R>> for Initializer :: fn from(recipe: NativeEntries<R>) -> Self"
         ]
       }
     },
@@ -3782,8 +3816,8 @@
         "method.binding_report": [
           "impl PreparedScalar :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.initialize": [
-          "impl PreparedScalar :: pub fn initialize(&self) -> Result<ScalarState>"
+        "method.materialize": [
+          "impl PreparedScalar :: pub fn materialize(&self) -> Result<ScalarState>"
         ]
       }
     },
@@ -3805,29 +3839,31 @@
           "impl Clone for Scalar :: fn clone(&self) -> Scalar"
         ],
         "method.declare": [
-          "impl Scalar :: pub fn declare() -> Result<Self>"
+          "impl Scalar :: pub fn declare(initializer: Option<Initializer>) -> Result<Self>"
         ],
         "method.define": [
           "impl InitializerRecipe<Scalar> for &Scalar :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for IndexedBernoulli :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for IndexedNormal :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for IndexedUniform :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+          "impl InitializerRecipe<Scalar> for Initializer :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for Scalar :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for SeededBernoulli :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for SeededNormal :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for SeededUniform :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for SeededUniformInteger :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
-          "impl<R: Representation, F> InitializerRecipe<Scalar> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
-          "impl<Source> InitializerRecipe<Scalar> for Sourcewhere Source: Into<Initializer>, :: fn define(self, axes: &[Axis]) -> Result<Scalar, Error>"
+          "impl<R: EncodedRepresentation> InitializerRecipe<Scalar> for EncodedInput<R> :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+          "impl<R: Representation, F> InitializerRecipe<Scalar> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Scalar>"
         ],
         "method.fmt": [
           "impl Debug for Scalar :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
+        "method.from": [
+          "impl From<&Scalar> for Initializer :: fn from(source: &Scalar) -> Self",
+          "impl From<Scalar> for Initializer :: fn from(source: Scalar) -> Self"
+        ],
         "method.from_cartesian": [
           "impl Scalar :: pub fn from_cartesian(real: &Scalar, imaginary: &Scalar) -> Result<Self>"
-        ],
-        "method.from_initializer": [
-          "impl Scalar :: pub fn from_initializer( initializer: impl InitializerRecipe<Self>, ) -> Result<Self>"
         ],
         "method.from_integer_decimal": [
           "impl Scalar :: pub fn from_integer_decimal(text: impl AsRef<str>) -> Result<Self>"
@@ -3838,14 +3874,11 @@
         "method.imaginary_unit": [
           "impl Scalar :: pub fn imaginary_unit() -> Self"
         ],
-        "method.initialize": [
-          "impl Scalar :: pub fn initialize(&self, context: &ExecutionContext) -> Result<ScalarState>"
-        ],
-        "method.initialize_from": [
-          "impl Scalar :: pub fn initialize_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<ScalarState>"
-        ],
         "method.literal_descriptor": [
           "impl Scalar :: pub fn literal_descriptor(&self) -> Option<&Literal>"
+        ],
+        "method.materialize": [
+          "impl Scalar :: pub fn materialize(&self, context: &ExecutionContext) -> Result<ScalarState>"
         ],
         "method.prepare": [
           "impl Scalar :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedScalar>"
@@ -3855,6 +3888,9 @@
         ],
         "method.prepare_from": [
           "impl Scalar :: pub fn prepare_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<PreparedScalar>"
+        ],
+        "method.set_initializer": [
+          "impl Scalar :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Self>, ) -> Result<()>"
         ],
         "method.with_domain": [
           "impl Scalar :: pub fn with_domain<RequestedDomain: Domain>(self) -> Result<Self>"
@@ -3961,8 +3997,8 @@
         "method.from": [
           "impl From<ScalarUpdate> for Update :: fn from(update: ScalarUpdate) -> Self"
         ],
-        "method.initialize": [
-          "impl ScalarUpdate :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<UpdateState<ScalarObservation>>"
+        "method.materialize": [
+          "impl ScalarUpdate :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<UpdateState<ScalarObservation>>"
         ],
         "method.prepare": [
           "impl ScalarUpdate :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedUpdate<ScalarObservation>>"
@@ -7458,11 +7494,20 @@
       "declaration": "pub struct NeighborGraph { /* private fields */ }",
       "fields_and_variants": [],
       "methods": {
+        "associatedtype.InitialValues": [
+          "impl InitializableObject for NeighborGraph :: type InitialValues = Tensor"
+        ],
+        "associatedtype.Observation": [
+          "impl MathematicalObject for NeighborGraph :: type Observation = TensorObservation"
+        ],
         "associatedtype.Writer": [
           "impl<Destination> WriteResultTo<Destination> for NeighborGraph :: type Writer = ResultWriter<NeighborGraph, Destination>"
         ],
         "method.clone": [
           "impl Clone for NeighborGraph :: fn clone(&self) -> NeighborGraph"
+        ],
+        "method.declare": [
+          "impl NeighborGraph :: pub fn declare<I: Into<Index>>( nodes: Axis, edges: impl IntoIterator<Item = [I; 2]>, initializer: Option<Initializer>, ) -> Result<Self>"
         ],
         "method.edge_count": [
           "impl NeighborGraph :: pub fn edge_count(&self) -> usize"
@@ -7470,23 +7515,14 @@
         "method.fmt": [
           "impl Debug for NeighborGraph :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
-        "method.from_initializer": [
-          "impl NeighborGraph :: pub fn from_initializer<I: Into<Index>>( nodes: Axis, edges: impl IntoIterator<Item = [I; 2]>, initializer: impl InitializerRecipe<Tensor>, ) -> Result<Self>"
-        ],
         "method.from_ordinal_initializer": [
           "impl NeighborGraph :: pub fn from_ordinal_initializer( nodes: Axis, edges: impl IntoIterator<Item = [usize; 2]>, initializer: impl InitializerRecipe<Tensor>, ) -> Result<Self>"
         ],
-        "method.initialize": [
-          "impl NeighborGraph :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<NeighborGraphState>"
-        ],
-        "method.initialize_from": [
-          "impl NeighborGraph :: pub fn initialize_from( &self, source: impl InitializerRecipe<Tensor>, context: &ExecutionContext, ) -> Result<NeighborGraphState>"
+        "method.materialize": [
+          "impl NeighborGraph :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<NeighborGraphState>"
         ],
         "method.node_axis": [
           "impl NeighborGraph :: pub fn node_axis(&self) -> &Axis"
-        ],
-        "method.on_nodes": [
-          "impl NeighborGraph :: pub fn on_nodes(nodes: Axis) -> NeighborGraphBuilder"
         ],
         "method.prepare": [
           "impl NeighborGraph :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedNeighborGraph>"
@@ -7497,30 +7533,14 @@
         "method.prepare_from": [
           "impl NeighborGraph :: pub fn prepare_from( &self, source: impl InitializerRecipe<Tensor>, context: &ExecutionContext, ) -> Result<PreparedNeighborGraph>"
         ],
+        "method.set_initializer": [
+          "impl NeighborGraph :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Tensor>, ) -> Result<()>"
+        ],
         "method.with_representation": [
           "impl NeighborGraph :: pub fn with_representation<R: Representation>(self) -> Result<Self>"
         ],
         "method.write_result_to": [
           "impl<Destination> WriteResultTo<Destination> for NeighborGraph :: fn write_result_to(self, destination: Destination) -> Self::Writer"
-        ]
-      }
-    },
-    "structure/struct.NeighborGraphBuilder.html": {
-      "chapter": "13. Topologies, fields and neighborhood structures",
-      "declaration": "pub struct NeighborGraphBuilder { /* private fields */ }",
-      "fields_and_variants": [],
-      "methods": {
-        "method.declare": [
-          "impl NeighborGraphBuilder :: pub fn declare(self) -> Result<NeighborGraph>"
-        ],
-        "method.fmt": [
-          "impl Debug for NeighborGraphBuilder :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.with_edges": [
-          "impl NeighborGraphBuilder :: pub fn with_edges<I: Into<Index>>( self, edges: impl IntoIterator<Item = [I; 2]>, ) -> Result<Self>"
-        ],
-        "method.with_initializer": [
-          "impl NeighborGraphBuilder :: pub fn with_initializer( self, initializer: impl InitializerRecipe<Tensor>, ) -> Result<NeighborGraph>"
         ]
       }
     },
@@ -7569,8 +7589,8 @@
         "method.binding_report": [
           "impl PreparedNeighborGraph :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.initialize": [
-          "impl PreparedNeighborGraph :: pub fn initialize(&self) -> Result<NeighborGraphState>"
+        "method.materialize": [
+          "impl PreparedNeighborGraph :: pub fn materialize(&self) -> Result<NeighborGraphState>"
         ]
       }
     },
@@ -7582,8 +7602,8 @@
         "method.binding_report": [
           "impl PreparedSpatialIndex :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.initialize": [
-          "impl PreparedSpatialIndex :: pub fn initialize(&self) -> Result<SpatialIndexState>"
+        "method.materialize": [
+          "impl PreparedSpatialIndex :: pub fn materialize(&self) -> Result<SpatialIndexState>"
         ]
       }
     },
@@ -7598,8 +7618,11 @@
         "method.component_axis": [
           "impl SpatialIndex :: pub fn component_axis(&self) -> &Axis"
         ],
-        "method.initialize": [
-          "impl SpatialIndex :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<SpatialIndexState>"
+        "method.declare": [
+          "impl SpatialIndex :: pub fn declare( point_axis: Axis, component_axis: Axis, minimum: &Vector, maximum: &Vector, cell_width: &Scalar, initializer: Option<Initializer>, ) -> Result<Self>"
+        ],
+        "method.materialize": [
+          "impl SpatialIndex :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<SpatialIndexState>"
         ],
         "method.new": [
           "impl SpatialIndex :: pub fn new( positions: &Tensor, minimum: &Vector, maximum: &Vector, cell_width: &Scalar, ) -> Result<Self>"
@@ -7612,6 +7635,9 @@
         ],
         "method.prepare_deserialization_from": [
           "impl SpatialIndex :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
+        "method.set_initializer": [
+          "impl SpatialIndex :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Tensor>, ) -> Result<()>"
         ],
         "method.with_representation": [
           "impl SpatialIndex :: pub fn with_representation<R: SpatialReal>(self) -> Result<Self>"
@@ -7719,6 +7745,9 @@
         "method.column_axis": [
           "impl Matrix :: pub fn column_axis(&self) -> &Axis"
         ],
+        "method.declare": [
+          "impl Matrix :: pub fn declare( row: Axis, column: Axis, initializer: Option<Initializer>, ) -> Result<Self>"
+        ],
         "method.define": [
           "impl InitializerRecipe<Tensor> for &Matrix :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for Matrix :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
@@ -7731,23 +7760,18 @@
         "method.fmt": [
           "impl Debug for Matrix :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
-        "method.from_initializer": [
-          "impl Matrix :: pub fn from_initializer( row_axis: Axis, column_axis: Axis, initializer: impl InitializerRecipe<Matrix>, ) -> Result<Self>"
+        "method.from": [
+          "impl From<&Matrix> for Initializer :: fn from(source: &Matrix) -> Self",
+          "impl From<Matrix> for Initializer :: fn from(source: Matrix) -> Self"
         ],
         "method.from_tensor": [
           "impl Matrix :: pub fn from_tensor(source: &Tensor) -> Result<Self>"
         ],
-        "method.initialize": [
-          "impl Matrix :: pub fn initialize(&self, context: &ExecutionContext) -> Result<MatrixState>"
-        ],
-        "method.initialize_from": [
-          "impl Matrix :: pub fn initialize_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<MatrixState>"
-        ],
         "method.into_tensor": [
           "impl Matrix :: pub fn into_tensor(self) -> Tensor"
         ],
-        "method.on_axes": [
-          "impl Matrix :: pub fn on_axes(row: Axis, column: Axis) -> ObjectBuilder<Self>"
+        "method.materialize": [
+          "impl Matrix :: pub fn materialize(&self, context: &ExecutionContext) -> Result<MatrixState>"
         ],
         "method.prepare": [
           "impl Matrix :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedMatrix>"
@@ -7766,6 +7790,9 @@
         ],
         "method.row_axis": [
           "impl Matrix :: pub fn row_axis(&self) -> &Axis"
+        ],
+        "method.set_initializer": [
+          "impl Matrix :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Self>, ) -> Result<()>"
         ],
         "method.view": [
           "impl Matrix :: pub fn view(&self, selection: Selection) -> Result<Tensor>"
@@ -7947,8 +7974,8 @@
         "method.from": [
           "impl From<MatrixUpdate> for Update :: fn from(update: MatrixUpdate) -> Self"
         ],
-        "method.initialize": [
-          "impl MatrixUpdate :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<UpdateState<MatrixObservation>>"
+        "method.materialize": [
+          "impl MatrixUpdate :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<UpdateState<MatrixObservation>>"
         ],
         "method.prepare": [
           "impl MatrixUpdate :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedUpdate<MatrixObservation>>"
@@ -7966,8 +7993,8 @@
         "method.binding_report": [
           "impl PreparedMatrix :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.initialize": [
-          "impl PreparedMatrix :: pub fn initialize(&self) -> Result<MatrixState>"
+        "method.materialize": [
+          "impl PreparedMatrix :: pub fn materialize(&self) -> Result<MatrixState>"
         ]
       }
     },
@@ -7979,8 +8006,8 @@
         "method.binding_report": [
           "impl PreparedTensor :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.initialize": [
-          "impl PreparedTensor :: pub fn initialize(&self) -> Result<TensorState>"
+        "method.materialize": [
+          "impl PreparedTensor :: pub fn materialize(&self) -> Result<TensorState>"
         ]
       }
     },
@@ -7992,8 +8019,8 @@
         "method.binding_report": [
           "impl PreparedVector :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.initialize": [
-          "impl PreparedVector :: pub fn initialize(&self) -> Result<VectorState>"
+        "method.materialize": [
+          "impl PreparedVector :: pub fn materialize(&self) -> Result<VectorState>"
         ]
       }
     },
@@ -8080,6 +8107,9 @@
         "method.clone": [
           "impl Clone for Tensor :: fn clone(&self) -> Tensor"
         ],
+        "method.declare": [
+          "impl Tensor :: pub fn declare( axes: impl IntoIterator<Item = Axis>, initializer: Option<Initializer>, ) -> Result<Self>"
+        ],
         "method.define": [
           "impl InitializerRecipe<Tensor> for &Matrix :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for &Tensor :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
@@ -8088,6 +8118,7 @@
           "impl InitializerRecipe<Tensor> for IndexedBernoulli :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for IndexedNormal :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for IndexedUniform :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
+          "impl InitializerRecipe<Tensor> for Initializer :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for Matrix :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for SeededBernoulli :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for SeededNormal :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
@@ -8095,11 +8126,11 @@
           "impl InitializerRecipe<Tensor> for SeededUniformInteger :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for Tensor :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for Vector :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
+          "impl<R: EncodedRepresentation> InitializerRecipe<Tensor> for EncodedInput<R> :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl<R: Representation, F> InitializerRecipe<Tensor> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl<R: Representation> InitializerRecipe<Tensor> for NativeEntries<R> :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl<Recipe: InitializerRecipe<Tensor>> InitializerRecipe<Tensor> for CanonicalEntries<Recipe> :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
-          "impl<Source> InitializerRecipe<Tensor> for Sourcewhere Source: Into<Initializer>, :: fn define(self, axes: &[Axis]) -> Result<Tensor, Error>",
           "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
         ],
         "method.element_view": [
@@ -8108,17 +8139,12 @@
         "method.fmt": [
           "impl Debug for Tensor :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
-        "method.from_initializer": [
-          "impl Tensor :: pub fn from_initializer( axes: impl IntoIterator<Item = Axis>, initializer: impl InitializerRecipe<Self>, ) -> Result<Self>"
+        "method.from": [
+          "impl From<&Tensor> for Initializer :: fn from(source: &Tensor) -> Self",
+          "impl From<Tensor> for Initializer :: fn from(source: Tensor) -> Self"
         ],
-        "method.initialize": [
-          "impl Tensor :: pub fn initialize(&self, context: &ExecutionContext) -> Result<TensorState>"
-        ],
-        "method.initialize_from": [
-          "impl Tensor :: pub fn initialize_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<TensorState>"
-        ],
-        "method.on_axes": [
-          "impl Tensor :: pub fn on_axes(axes: impl IntoIterator<Item = Axis>) -> ObjectBuilder<Self>"
+        "method.materialize": [
+          "impl Tensor :: pub fn materialize(&self, context: &ExecutionContext) -> Result<TensorState>"
         ],
         "method.permuted_view": [
           "impl Tensor :: pub fn permuted_view( &self, names: impl IntoIterator<Item = impl Into<AxisSelector>>, ) -> Result<Tensor>"
@@ -8137,6 +8163,9 @@
         ],
         "method.renamed_view": [
           "impl Tensor :: pub fn renamed_view( &self, renamings: impl IntoIterator<Item = (impl Into<AxisSelector>, impl AsRef<str>)>, ) -> Result<Self>"
+        ],
+        "method.set_initializer": [
+          "impl Tensor :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Self>, ) -> Result<()>"
         ],
         "method.view": [
           "impl Tensor :: pub fn view(&self, selection: Selection) -> Result<Self>"
@@ -8297,8 +8326,8 @@
         "method.from": [
           "impl From<TensorUpdate> for Update :: fn from(update: TensorUpdate) -> Self"
         ],
-        "method.initialize": [
-          "impl TensorUpdate :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<UpdateState<TensorObservation>>"
+        "method.materialize": [
+          "impl TensorUpdate :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<UpdateState<TensorObservation>>"
         ],
         "method.prepare": [
           "impl TensorUpdate :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedUpdate<TensorObservation>>"
@@ -8340,6 +8369,9 @@
         "method.component_axis": [
           "impl Vector :: pub fn component_axis(&self) -> &Axis"
         ],
+        "method.declare": [
+          "impl Vector :: pub fn declare(axis: Axis, initializer: Option<Initializer>) -> Result<Self>"
+        ],
         "method.define": [
           "impl InitializerRecipe<Tensor> for &Vector :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for Vector :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
@@ -8352,23 +8384,18 @@
         "method.fmt": [
           "impl Debug for Vector :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
-        "method.from_initializer": [
-          "impl Vector :: pub fn from_initializer( component_axis: Axis, initializer: impl InitializerRecipe<Vector>, ) -> Result<Self>"
+        "method.from": [
+          "impl From<&Vector> for Initializer :: fn from(source: &Vector) -> Self",
+          "impl From<Vector> for Initializer :: fn from(source: Vector) -> Self"
         ],
         "method.from_tensor": [
           "impl Vector :: pub fn from_tensor(source: &Tensor) -> Result<Self>"
         ],
-        "method.initialize": [
-          "impl Vector :: pub fn initialize(&self, context: &ExecutionContext) -> Result<VectorState>"
-        ],
-        "method.initialize_from": [
-          "impl Vector :: pub fn initialize_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<VectorState>"
-        ],
         "method.into_tensor": [
           "impl Vector :: pub fn into_tensor(self) -> Tensor"
         ],
-        "method.on_axis": [
-          "impl Vector :: pub fn on_axis(axis: Axis) -> ObjectBuilder<Self>"
+        "method.materialize": [
+          "impl Vector :: pub fn materialize(&self, context: &ExecutionContext) -> Result<VectorState>"
         ],
         "method.prepare": [
           "impl Vector :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedVector>"
@@ -8384,6 +8411,9 @@
         ],
         "method.renamed_view": [
           "impl Vector :: pub fn renamed_view( &self, renamings: impl IntoIterator<Item = (impl Into<AxisSelector>, impl AsRef<str>)>, ) -> Result<Self>"
+        ],
+        "method.set_initializer": [
+          "impl Vector :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Self>, ) -> Result<()>"
         ],
         "method.view": [
           "impl Vector :: pub fn view(&self, selection: Selection) -> Result<Tensor>"
@@ -8559,8 +8589,8 @@
         "method.from": [
           "impl From<VectorUpdate> for Update :: fn from(update: VectorUpdate) -> Self"
         ],
-        "method.initialize": [
-          "impl VectorUpdate :: pub fn initialize( &self, context: &ExecutionContext, ) -> Result<UpdateState<VectorObservation>>"
+        "method.materialize": [
+          "impl VectorUpdate :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<UpdateState<VectorObservation>>"
         ],
         "method.prepare": [
           "impl VectorUpdate :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedUpdate<VectorObservation>>"

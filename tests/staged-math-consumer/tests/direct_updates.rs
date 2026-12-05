@@ -18,8 +18,8 @@ fn scalar_update_initialization_and_execution_have_distinct_effects() {
         .unwrap();
     let prepared = update.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
-    let mut first = prepared.initialize().unwrap();
-    let second = prepared.initialize().unwrap();
+    let mut first = prepared.materialize().unwrap();
+    let second = prepared.materialize().unwrap();
     assert_eq!(first.observe().unwrap().native_value::<f32>().unwrap(), 1.);
     first.execute().unwrap();
     assert_eq!(first.observe().unwrap().native_value::<f32>().unwrap(), 1.5);
@@ -35,22 +35,24 @@ fn heterogeneous_tuple_updates_need_no_manual_conversion_or_collection() {
         .write_result_to(ThisObject)
         .scalar_addition(&real!(2))
         .unwrap();
-    let mut vector = Vector::on_axis(Axis::with_length(2).unwrap())
-        .with_initializer(constant(real!(3)))
-        .unwrap();
+    let mut vector =
+        Vector::declare(Axis::with_length(2).unwrap(), Some(constant(real!(3)))).unwrap();
     let vector_update = (&mut vector)
         .write_result_to(ThisObject)
         .scalar_multiplication(&real!(2))
         .unwrap();
-    let mut matrix = Matrix::on_axes(Axis::with_length(1).unwrap(), Axis::with_length(2).unwrap())
-        .with_initializer(constant(real!(5)))
-        .unwrap();
+    let mut matrix = Matrix::declare(
+        Axis::with_length(1).unwrap(),
+        Axis::with_length(2).unwrap(),
+        Some(constant(real!(5))),
+    )
+    .unwrap();
     let matrix_update = (&mut matrix)
         .write_result_to(ThisObject)
         .negation()
         .unwrap();
     let mut run = UpdatePlan::ordered((scalar_update, vector_update, matrix_update))
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     run.execute().unwrap();
     assert_eq!(
@@ -89,7 +91,7 @@ fn ordered_and_simultaneous_groups_keep_their_read_semantics() {
         } else {
             UpdatePlan::ordered((assign_left, assign_right))
         };
-        let mut run = plan.initialize(&context).unwrap();
+        let mut run = plan.materialize(&context).unwrap();
         run.execute().unwrap();
         assert_eq!(
             run.observe(&left).unwrap().native_value::<f32>().unwrap(),
@@ -105,9 +107,11 @@ fn ordered_and_simultaneous_groups_keep_their_read_semantics() {
 #[test]
 fn selected_updates_capture_the_whole_owner_and_default_to_the_selected_observation() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::on_axes([Axis::with_length(4).unwrap()])
-        .with_initializer(input::native_values(vec![1_f32, 2., 3., 4.]))
-        .unwrap();
+    let source = Tensor::declare(
+        [Axis::with_length(4).unwrap()],
+        Some(input::native_values(vec![1_f32, 2., 3., 4.])),
+    )
+    .unwrap();
     let mut selected = source
         .view(Selection::new().select_range(1, 2..=3).unwrap())
         .unwrap();
@@ -115,7 +119,7 @@ fn selected_updates_capture_the_whole_owner_and_default_to_the_selected_observat
         .write_result_to(ThisObject)
         .scalar_addition(&real!(10))
         .unwrap();
-    let mut run = update.initialize(&context).unwrap();
+    let mut run = update.materialize(&context).unwrap();
     run.execute().unwrap();
     assert_eq!(
         run.observe().unwrap().native_values::<f32>().unwrap(),
@@ -133,18 +137,22 @@ fn selected_updates_capture_the_whole_owner_and_default_to_the_selected_observat
 #[test]
 fn permutation_aliases_capture_the_owner_without_copying_or_losing_the_mapping() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::on_axes([Axis::with_length(2).unwrap(), Axis::with_length(3).unwrap()])
-        .with_initializer(input::native_values(vec![1_f32, 2., 3., 4., 5., 6.]))
-        .unwrap();
+    let source = Tensor::declare(
+        [Axis::with_length(2).unwrap(), Axis::with_length(3).unwrap()],
+        Some(input::native_values(vec![1_f32, 2., 3., 4., 5., 6.])),
+    )
+    .unwrap();
     let mut transposed = source.permuted_view([2, 1]).unwrap();
-    let additions = Tensor::on_axes(transposed.axes().to_vec())
-        .with_initializer(input::native_values(vec![10_f32, 20., 30., 40., 50., 60.]))
-        .unwrap();
+    let additions = Tensor::declare(
+        transposed.axes().to_vec(),
+        Some(input::native_values(vec![10_f32, 20., 30., 40., 50., 60.])),
+    )
+    .unwrap();
     let update = (&mut transposed)
         .write_result_to(ThisObject)
         .tensor_addition(&additions)
         .unwrap();
-    let mut run = update.initialize(&context).unwrap();
+    let mut run = update.materialize(&context).unwrap();
     run.execute().unwrap();
     assert_eq!(
         run.observe_object(&source)
@@ -166,7 +174,7 @@ fn read_only_outputs_are_retained_explicitly_and_overlapping_writes_are_rejected
         .unwrap();
     let run = UpdatePlan::ordered((update.clone(),))
         .retain(&increment)
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert_eq!(
         run.observe(&increment)
@@ -180,7 +188,7 @@ fn read_only_outputs_are_retained_explicitly_and_overlapping_writes_are_rejected
         .err()
         .unwrap();
     assert!(error.to_string().contains("overlap"));
-    assert!(UpdatePlan::ordered(()).initialize(&context).is_err());
+    assert!(UpdatePlan::ordered(()).materialize(&context).is_err());
 }
 
 #[test]
@@ -191,7 +199,7 @@ fn single_update_failure_uses_the_common_poisoned_state_contract() {
         .write_result_to(ThisObject)
         .scalar_division(&real!(0))
         .unwrap();
-    let mut run = update.initialize(&context).unwrap();
+    let mut run = update.materialize(&context).unwrap();
     assert!(run.execute().is_err());
     assert!(run.is_failed());
     assert_eq!(run.completed_steps(), 0);

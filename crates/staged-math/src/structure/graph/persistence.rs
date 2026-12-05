@@ -20,6 +20,38 @@ struct Descriptor {
     edges: Vec<[u64; 2]>,
 }
 
+impl crate::execution::InputSchemaObject for NeighborGraph {
+    fn input_descriptor(&self) -> Result<crate::execution::InputDescriptor> {
+        let edges = self
+            .edges
+            .iter()
+            .map(|&[left, right]| {
+                Ok([
+                    u64::try_from(left).map_err(|_| endpoint_capacity())?,
+                    u64::try_from(right).map_err(|_| endpoint_capacity())?,
+                ])
+            })
+            .collect::<Result<Vec<_>>>()?;
+        Ok(crate::execution::InputDescriptor {
+            role: "neighbor_graph".into(),
+            metadata: serde_json::to_value(Descriptor {
+                // Display names do not identify a model input or change its graph.
+                nodes: self.nodes.without_name(),
+                edges,
+            })
+            .map_err(|error| {
+                Error::new(
+                    ErrorKind::Domain,
+                    format!("describe model graph topology: {error}"),
+                )
+            })?,
+        })
+    }
+    fn encode_input(observation: crate::tensor::TensorObservation) -> Result<EncodedObject> {
+        observation.encoded_object()
+    }
+}
+
 /// Checks the complete structural role before constructing a deferred numerical source.
 fn restore(record: Record, convert: fn(&EncodedObject) -> Result<Tensor>) -> Result<NeighborGraph> {
     let (descriptor, mut objects): (Descriptor, _) = record.into_described("neighbor_graph", 1)?;
@@ -59,7 +91,7 @@ fn endpoint_capacity() -> Error {
 }
 
 impl NeighborGraph {
-    /// Prepares a canonical topology/weight read; weights and adjacency initialize through compute later.
+    /// Prepares a canonical topology/weight read; weights and adjacency materialize through compute later.
     pub fn prepare_deserialization_from<'a>(
         source: impl Into<SerializationSource<'a>>,
     ) -> Result<PreparedDeserialization<'a, Self>> {

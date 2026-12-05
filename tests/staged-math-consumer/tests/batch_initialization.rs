@@ -24,8 +24,8 @@ struct InitialValues {
 }
 impl Accumulation {
     fn declare() -> Result<Self> {
-        let mut total = Scalar::declare()?;
-        let increment = Scalar::declare()?;
+        let mut total = Scalar::declare(None)?;
+        let increment = Scalar::declare(None)?;
         let update = (&mut total)
             .write_result_to(ThisObject)
             .scalar_addition(&increment)?;
@@ -74,7 +74,7 @@ fn model_source_accepts_borrowed_configuration_without_extending_its_lifetime_in
     let increment = String::from("0.25");
     let context = ExecutionContext::cpu().unwrap();
     let mut run = model
-        .initialize_from((initial_total.as_str(), increment.as_str()), &context)
+        .materialize((initial_total.as_str(), increment.as_str()), &context)
         .unwrap();
     drop(model);
     drop((initial_total, increment));
@@ -90,7 +90,7 @@ fn one_model_accepts_complete_sources_far_after_declaration_and_independent_dtyp
     let model = Accumulation::declare().unwrap();
     let context = ExecutionContext::cpu().unwrap();
     let mut integers = model
-        .initialize_from(
+        .materialize(
             InitialValues {
                 total: input::native_value(2_i16),
                 increment: input::native_value(3_i16),
@@ -99,7 +99,7 @@ fn one_model_accepts_complete_sources_far_after_declaration_and_independent_dtyp
         )
         .unwrap();
     let mut reals = model
-        .initialize_from(
+        .materialize(
             InitialValues {
                 total: input::native_value(10_f64),
                 increment: input::native_value(0.5_f64),
@@ -126,7 +126,7 @@ fn one_model_accepts_complete_sources_far_after_declaration_and_independent_dtyp
             .unwrap(),
         10.5
     );
-    assert!(model.computation.initialize(&context).is_err());
+    assert!(model.computation.materialize(&context).is_err());
     drop((integers, reals));
     assert_eq!(context.resident_bytes(), 0);
 }
@@ -151,7 +151,7 @@ fn sources_are_deferred_and_read_only_inputs_initialize_once_per_independent_run
     let prepared = model.computation.prepare_from(sources, &context).unwrap();
     assert_eq!(evaluations.load(Ordering::SeqCst), 0);
     assert_eq!(context.resident_bytes(), 0);
-    let mut first = prepared.initialize().unwrap();
+    let mut first = prepared.materialize().unwrap();
     for _ in 0..5 {
         first.execute().unwrap();
     }
@@ -164,7 +164,7 @@ fn sources_are_deferred_and_read_only_inputs_initialize_once_per_independent_run
             .unwrap(),
         17
     );
-    let second = prepared.initialize().unwrap();
+    let second = prepared.materialize().unwrap();
     assert_eq!(evaluations.load(Ordering::SeqCst), 2);
     assert_eq!(
         second
@@ -233,15 +233,16 @@ impl InitializerRecipe<Scalar> for ScalarSource {
 #[test]
 fn source_cycles_and_late_value_failures_leave_no_partial_collection() {
     let context = ExecutionContext::cpu().unwrap();
-    let first = Scalar::declare().unwrap();
-    let second = Scalar::declare().unwrap();
+    let first = Scalar::declare(None).unwrap();
+    let second = Scalar::declare(None).unwrap();
     let cycles = Initializers::new()
         .with_initializer(&first, ScalarSource(second.clone()))
         .unwrap()
         .with_initializer(&second, ScalarSource(first.clone()))
         .unwrap();
     let error = ObjectCollection::new()
-        .initialize_from(cycles, &context)
+        .prepare_from(cycles, &context)
+        .and_then(|prepared| prepared.materialize())
         .err()
         .unwrap();
     assert!(error.to_string().contains("cycle"), "{error}");
@@ -256,7 +257,7 @@ fn source_cycles_and_late_value_failures_leave_no_partial_collection() {
         .unwrap();
     assert_eq!(context.resident_bytes(), 0);
     assert_eq!(
-        prepared.initialize().err().unwrap().kind(),
+        prepared.materialize().err().unwrap().kind(),
         ErrorKind::NonFinite
     );
     assert_eq!(context.resident_bytes(), 0);
@@ -267,12 +268,8 @@ fn source_cycles_and_late_value_failures_leave_no_partial_collection() {
 fn batch_inputs_have_independent_owners_even_when_their_source_recipe_is_shared() {
     use staged_math::{NewObject, domain::Axis, tensor::Vector};
     let context = ExecutionContext::cpu().unwrap();
-    let mut first = Vector::on_axis(Axis::with_length(2).unwrap())
-        .declare()
-        .unwrap();
-    let second = Vector::on_axis(Axis::with_length(2).unwrap())
-        .declare()
-        .unwrap();
+    let mut first = Vector::declare(Axis::with_length(2).unwrap(), None).unwrap();
+    let second = Vector::declare(Axis::with_length(2).unwrap(), None).unwrap();
     let shared = input::native_values(vec![3_i16, 4]);
     let sources = Initializers::new()
         .with_initializer(&first, shared.clone())
@@ -284,7 +281,10 @@ fn batch_inputs_have_independent_owners_even_when_their_source_recipe_is_shared(
         .tensor_addition(&second)
         .unwrap();
     let computation = UpdatePlan::ordered((update,));
-    let mut run = computation.initialize_from(sources, &context).unwrap();
+    let mut run = computation
+        .prepare_from(sources, &context)
+        .and_then(|prepared| prepared.materialize())
+        .unwrap();
     run.execute().unwrap();
     assert_eq!(
         run.observe(&first).unwrap().native_values::<i16>().unwrap(),
@@ -311,12 +311,10 @@ fn changed_argument_signatures_and_rank_alias_duplicates_are_rejected() {
     struct WrongAxes;
     impl InitializerRecipe<Vector> for WrongAxes {
         fn define(self, _: &[Axis]) -> Result<Vector> {
-            Vector::on_axis(Axis::with_length(3)?).with_initializer(initialization::zeros())
+            Vector::declare(Axis::with_length(3)?, Some(initialization::zeros()))
         }
     }
-    let vector = Vector::on_axis(Axis::with_length(2).unwrap())
-        .declare()
-        .unwrap();
+    let vector = Vector::declare(Axis::with_length(2).unwrap(), None).unwrap();
     assert_eq!(
         Initializers::new()
             .with_initializer(&vector, WrongAxes)
@@ -340,17 +338,19 @@ fn changed_argument_signatures_and_rank_alias_duplicates_are_rejected() {
 fn field_batch_sources_share_the_ordinary_tensor_initialization_contract() {
     use staged_math::{domain::Axis, formulation::Field, structure::CartesianLattice};
     let context = ExecutionContext::cpu().unwrap();
-    let field =
-        Field::on_lattice(CartesianLattice::periodic([Axis::with_length(2).unwrap()]).unwrap())
-            .with_component_axes([Axis::with_length(3).unwrap()])
-            .declare()
-            .unwrap();
+    let field = Field::declare(
+        CartesianLattice::periodic([Axis::with_length(2).unwrap()]).unwrap(),
+        [Axis::with_length(3).unwrap()],
+        None,
+    )
+    .unwrap();
     let sources = Initializers::new()
         .with_initializer(&field, input::native_values(vec![2_f32; 6]))
         .unwrap();
     let run = ObjectCollection::new()
         .include(&field)
-        .initialize_from(sources, &context)
+        .prepare_from(sources, &context)
+        .and_then(|prepared| prepared.materialize())
         .unwrap();
     assert_eq!(
         run.observe(&field).unwrap().native_values::<f32>().unwrap(),
@@ -375,14 +375,14 @@ fn scalar_late_preparation_remains_independent_of_containers() {
         count.fetch_add(1, Ordering::SeqCst);
         ScalarValue::try_from_native(3_f32)
     });
-    let prepared = Scalar::declare()
+    let prepared = Scalar::declare(None)
         .unwrap()
         .prepare_from(source, &context)
         .unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     assert_eq!(context.resident_bytes(), 0);
-    let first = prepared.initialize().unwrap();
-    let second = prepared.initialize().unwrap();
+    let first = prepared.materialize().unwrap();
+    let second = prepared.materialize().unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 2);
     assert_eq!(first.observe().unwrap().native_value::<f32>().unwrap(), 3.);
     assert_eq!(second.observe().unwrap().native_value::<f32>().unwrap(), 3.);

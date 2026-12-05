@@ -41,6 +41,21 @@ where
         .with_representation::<R>()
     }
 }
+
+impl<R: Representation, F> From<GeneratedNative<R, F>> for super::Initializer
+where
+    F: Fn(&[crate::domain::Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static,
+{
+    fn from(recipe: GeneratedNative<R, F>) -> Self {
+        Self::composed(move |axes| {
+            GeneratedNative::<R, F> {
+                function: Arc::clone(&recipe.function),
+                representation: PhantomData,
+            }
+            .definition(axes)
+        })
+    }
+}
 impl<R: Representation, F> super::InitializerRecipe<crate::scalar::Scalar> for GeneratedNative<R, F>
 where
     F: Fn(&[crate::domain::Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static,

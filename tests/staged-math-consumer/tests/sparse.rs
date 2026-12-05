@@ -13,11 +13,11 @@ fn every_native_representation_keeps_sparse_binding_and_independent_owners() {
     let context = ExecutionContext::cpu().unwrap();
     macro_rules! check {
         ($kind:ty,$zero:expr,$one:expr) => {{
-            let definition = Tensor::from_initializer(
+            let definition = Tensor::declare(
                 [Axis::with_length(3)
                     .and_then(|declared_axis| declared_axis.with_name("entry"))
                     .unwrap()],
-                input::native_values(vec![$zero, $one, $zero]),
+                Some((input::native_values(vec![$zero, $one, $zero])).into()),
             )
             .unwrap()
             .with_storage(Storage::Sparse)
@@ -28,8 +28,8 @@ fn every_native_representation_keeps_sparse_binding_and_independent_owners() {
                 prepared.binding_report().objects[prepared.binding_report().outputs[0]].storage,
                 "sparse"
             );
-            let mut first = prepared.initialize().unwrap();
-            let second = prepared.initialize().unwrap();
+            let mut first = prepared.materialize().unwrap();
+            let second = prepared.materialize().unwrap();
             assert_eq!(first.storage(), Storage::Sparse);
             assert_eq!(
                 first.observe().unwrap().native_values::<$kind>().unwrap(),
@@ -56,7 +56,7 @@ fn every_native_representation_keeps_sparse_binding_and_independent_owners() {
                 let restored = encoded
                     .tensor_definition()
                     .unwrap()
-                    .initialize(&context)
+                    .materialize(&context)
                     .unwrap();
                 assert_eq!(restored.storage(), Storage::Sparse);
                 assert_eq!(
@@ -115,16 +115,16 @@ fn every_native_representation_keeps_sparse_binding_and_independent_owners() {
 #[test]
 fn sparse_zero_initialization_charges_entries_instead_of_logical_cardinality() {
     let context = ExecutionContext::cpu().unwrap();
-    let definition = Tensor::from_initializer(
+    let definition = Tensor::declare(
         [Axis::with_length(1_000_000)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        initialization::zeros(),
+        Some(initialization::zeros()),
     )
     .unwrap()
     .with_storage(Storage::Sparse)
     .unwrap();
-    let mut ready = definition.initialize(&context).unwrap();
+    let mut ready = definition.materialize(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
     ready
         .write_native_element([("site", Index::Integer(999_999))], 4_f32)
@@ -153,11 +153,11 @@ fn sparse_zero_initialization_charges_entries_instead_of_logical_cardinality() {
 #[test]
 fn aliases_share_storage_requirements_but_numerical_operands_do_not() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::from_initializer(
+    let source = Tensor::declare(
         [Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap()],
-        input::native_values(vec![0_i16, 2, 0]),
+        Some(input::native_values(vec![0_i16, 2, 0])),
     )
     .unwrap();
     let sparse = source
@@ -188,9 +188,9 @@ fn aliases_share_storage_requirements_but_numerical_operands_do_not() {
             .kind(),
         ErrorKind::Representation
     );
-    let right = Tensor::from_initializer(
+    let right = Tensor::declare(
         source.axes().to_vec(),
-        input::native_values(vec![1_i16, 0, 3]),
+        Some(input::native_values(vec![1_i16, 0, 3])),
     )
     .unwrap()
     .with_storage(Storage::Dense)
@@ -199,7 +199,7 @@ fn aliases_share_storage_requirements_but_numerical_operands_do_not() {
         .write_result_to(NewObject)
         .tensor_addition(&right)
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert_eq!(result.storage(), Storage::Sparse);
     assert_eq!(
@@ -228,16 +228,16 @@ fn aliases_share_storage_requirements_but_numerical_operands_do_not() {
 #[test]
 fn sparse_signed_zeros_and_complex_conjugation_preserve_native_bits() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::from_initializer(
+    let source = Tensor::declare(
         [Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
-        input::native_values(vec![0_f64, -0., 2.]),
+        Some(input::native_values(vec![0_f64, -0., 2.])),
     )
     .unwrap()
     .with_storage(Storage::Sparse)
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     assert_eq!(
         source
@@ -262,16 +262,16 @@ fn sparse_signed_zeros_and_complex_conjugation_preserve_native_bits() {
             .collect::<Vec<_>>(),
         [(-0_f64).to_bits(), 0_f64.to_bits(), (-2_f64).to_bits()]
     );
-    let complex = Tensor::from_initializer(
+    let complex = Tensor::declare(
         [Axis::with_length(1)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
-        input::native_values(vec![ComplexValue::new(0_f32, 0.)]),
+        Some(input::native_values(vec![ComplexValue::new(0_f32, 0.)])),
     )
     .unwrap()
     .with_storage(Storage::Sparse)
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     let conjugate = (&complex).write_result_to(NewObject).conjugation().unwrap();
     assert_eq!(
@@ -289,7 +289,7 @@ fn sparse_signed_zeros_and_complex_conjugation_preserve_native_bits() {
 #[test]
 fn sparse_permuted_reversed_views_and_retained_updates_keep_one_owner() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut source = Tensor::from_initializer(
+    let mut source = Tensor::declare(
         [
             Axis::with_integer_indices(-1..=1)
                 .and_then(|declared_axis| declared_axis.with_name("row"))
@@ -298,7 +298,7 @@ fn sparse_permuted_reversed_views_and_retained_updates_keep_one_owner() {
                 .and_then(|declared_axis| declared_axis.with_name("column"))
                 .unwrap(),
         ],
-        input::native_values(vec![1_i16, 0, 2, 0, 3, 0, 4, 0, 5]),
+        Some(input::native_values(vec![1_i16, 0, 2, 0, 3, 0, 4, 0, 5])),
     )
     .unwrap()
     .with_storage(Storage::Sparse)
@@ -314,9 +314,9 @@ fn sparse_permuted_reversed_views_and_retained_updates_keep_one_owner() {
         .unwrap()
         .permuted_view(["column", "row"])
         .unwrap();
-    let increment = Tensor::from_initializer(
+    let increment = Tensor::declare(
         source.axes().to_vec(),
-        input::native_values(vec![0_i16, 1, 0, 1, 0, 1, 0, 1, 0]),
+        Some(input::native_values(vec![0_i16, 1, 0, 1, 0, 1, 0, 1, 0])),
     )
     .unwrap();
     let update = (&mut source)
@@ -329,7 +329,7 @@ fn sparse_permuted_reversed_views_and_retained_updates_keep_one_owner() {
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
-    let mut state = prepared.initialize().unwrap();
+    let mut state = prepared.materialize().unwrap();
     assert_eq!(
         state
             .observe(&view)
@@ -362,7 +362,7 @@ fn sparse_permuted_reversed_views_and_retained_updates_keep_one_owner() {
 #[test]
 fn sparse_selected_writes_validate_first_and_preserve_unselected_entries() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut ready = Tensor::from_initializer(
+    let mut ready = Tensor::declare(
         [
             Axis::with_length(2)
                 .and_then(|declared_axis| declared_axis.with_name("row"))
@@ -371,12 +371,12 @@ fn sparse_selected_writes_validate_first_and_preserve_unselected_entries() {
                 .and_then(|declared_axis| declared_axis.with_name("column"))
                 .unwrap(),
         ],
-        input::native_values(vec![0_i16, 2, 0, 3, 0, 4]),
+        Some(input::native_values(vec![0_i16, 2, 0, 3, 0, 4])),
     )
     .unwrap()
     .with_storage(Storage::Sparse)
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     let selection = Selection::new()
         .select_progression("column", 3, -2, 2)
@@ -409,16 +409,16 @@ fn sparse_selected_writes_validate_first_and_preserve_unselected_entries() {
 #[test]
 fn implicit_denominator_zero_and_integer_overflow_report_errors() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::from_initializer(
+    let source = Tensor::declare(
         [Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
-        input::native_values(vec![1_f32, 0.]),
+        Some(input::native_values(vec![1_f32, 0.])),
     )
     .unwrap()
     .with_storage(Storage::Sparse)
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     assert_eq!(
         (&source)
@@ -429,16 +429,16 @@ fn implicit_denominator_zero_and_integer_overflow_report_errors() {
             .kind(),
         ErrorKind::Domain
     );
-    let minimum = Tensor::from_initializer(
+    let minimum = Tensor::declare(
         [Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
-        input::native_values(vec![0_i8, i8::MIN]),
+        Some(input::native_values(vec![0_i8, i8::MIN])),
     )
     .unwrap()
     .with_storage(Storage::Sparse)
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     assert_eq!(
         (&minimum)
@@ -454,26 +454,26 @@ fn implicit_denominator_zero_and_integer_overflow_report_errors() {
 #[test]
 fn sparse_matrix_product_and_host_callbacks_match_small_independent_values() {
     let context = ExecutionContext::cpu().unwrap();
-    let left = Matrix::from_initializer(
+    let left = Matrix::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
         Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("contract"))
             .unwrap(),
-        input::native_values(vec![1_f32, 0., 2., 0., 3., 0.]),
+        Some(input::native_values(vec![1_f32, 0., 2., 0., 3., 0.])),
     )
     .unwrap()
     .with_storage(Storage::Sparse)
     .unwrap();
-    let right = Matrix::from_initializer(
+    let right = Matrix::declare(
         Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("contract"))
             .unwrap(),
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
-        input::native_values(vec![0_f32, 4., 5., 0., 0., 6.]),
+        Some(input::native_values(vec![0_f32, 4., 5., 0., 0., 6.])),
     )
     .unwrap()
     .with_storage(Storage::Sparse)
@@ -482,7 +482,7 @@ fn sparse_matrix_product_and_host_callbacks_match_small_independent_values() {
         .write_result_to(NewObject)
         .matrix_multiplication(&right)
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     assert_eq!(result.storage(), Storage::Sparse);
     assert_eq!(
@@ -511,28 +511,34 @@ fn indexed_input_validates_mathematical_coordinates_and_defers_numerical_checks(
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
     ];
-    let definition = Tensor::from_initializer(
+    let definition = Tensor::declare(
         axes.clone(),
-        input::native_entries(vec![
-            (vec![1.into(), "y".into()], u128::MAX),
-            (vec![(-1).into(), "x".into()], 3_u128),
-        ]),
+        Some(
+            (input::native_entries(vec![
+                (vec![1.into(), "y".into()], u128::MAX),
+                (vec![(-1).into(), "x".into()], 3_u128),
+            ]))
+            .into(),
+        ),
     )
     .unwrap();
     assert_eq!(context.resident_bytes(), 0);
-    let ready = definition.initialize(&context).unwrap();
+    let ready = definition.materialize(&context).unwrap();
     assert_eq!(ready.storage(), Storage::Sparse);
     assert_eq!(
         ready.observe().unwrap().native_values::<u128>().unwrap(),
         &[3, 0, 0, 0, 0, u128::MAX]
     );
     assert_eq!(
-        Tensor::from_initializer(
+        Tensor::declare(
             axes.clone(),
-            input::native_entries(vec![
-                (vec![0.into(), "x".into()], 1_i16),
-                (vec![0.into(), "x".into()], 2_i16)
-            ])
+            Some(
+                (input::native_entries(vec![
+                    (vec![0.into(), "x".into()], 1_i16),
+                    (vec![0.into(), "x".into()], 2_i16)
+                ]))
+                .into()
+            )
         )
         .err()
         .unwrap()
@@ -540,23 +546,23 @@ fn indexed_input_validates_mathematical_coordinates_and_defers_numerical_checks(
         ErrorKind::Indices
     );
     assert_eq!(
-        Tensor::from_initializer(
+        Tensor::declare(
             axes.clone(),
-            input::native_entries(vec![(vec![2.into(), "x".into()], 1_i16)])
+            Some((input::native_entries(vec![(vec![2.into(), "x".into()], 1_i16)])).into())
         )
         .err()
         .unwrap()
         .kind(),
         ErrorKind::Indices
     );
-    let nonfinite = Tensor::from_initializer(
+    let nonfinite = Tensor::declare(
         axes,
-        input::native_entries(vec![(vec![0.into(), "x".into()], f32::NAN)]),
+        Some((input::native_entries(vec![(vec![0.into(), "x".into()], f32::NAN)])).into()),
     )
     .unwrap();
     nonfinite.prepare(&context).unwrap();
     assert_eq!(
-        nonfinite.initialize(&context).err().unwrap().kind(),
+        nonfinite.materialize(&context).err().unwrap().kind(),
         ErrorKind::NonFinite
     );
 }
@@ -564,7 +570,7 @@ fn indexed_input_validates_mathematical_coordinates_and_defers_numerical_checks(
 #[test]
 fn compressed_views_restore_without_dense_observation_and_preserve_negative_zero() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::from_initializer(
+    let source = Tensor::declare(
         [
             Axis::with_length(2)
                 .and_then(|declared_axis| declared_axis.with_name("row"))
@@ -573,10 +579,13 @@ fn compressed_views_restore_without_dense_observation_and_preserve_negative_zero
                 .and_then(|declared_axis| declared_axis.with_name("column"))
                 .unwrap(),
         ],
-        input::native_entries(vec![
-            (vec![1.into(), 2.into()], -0_f64),
-            (vec![2.into(), 3.into()], 7_f64),
-        ]),
+        Some(
+            (input::native_entries(vec![
+                (vec![1.into(), 2.into()], -0_f64),
+                (vec![2.into(), 3.into()], 7_f64),
+            ]))
+            .into(),
+        ),
     )
     .unwrap();
     let selected = source
@@ -588,7 +597,7 @@ fn compressed_views_restore_without_dense_observation_and_preserve_negative_zero
                 .unwrap(),
         )
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     let observation = selected.observe().unwrap();
     let sparse_bytes = observation.byte_len();
@@ -599,7 +608,7 @@ fn compressed_views_restore_without_dense_observation_and_preserve_negative_zero
     let restored = encoded
         .tensor_definition()
         .unwrap()
-        .initialize(&context)
+        .materialize(&context)
         .unwrap();
     let observed = restored.observe().unwrap();
     assert_eq!(
@@ -666,7 +675,7 @@ fn compressed_header_rejects_duplicates_and_defers_value_validation_until_launch
         .unwrap();
         let prepared = definition.prepare(&context).unwrap();
         assert_eq!(context.resident_bytes(), 0);
-        assert_eq!(prepared.initialize().err().unwrap().kind(), kind);
+        assert_eq!(prepared.materialize().err().unwrap().kind(), kind);
         assert_eq!(context.resident_bytes(), 0);
     }
 }
@@ -681,16 +690,16 @@ fn sparse_memory_admission_failure_preserves_existing_entries_and_releases_tempo
         )
         .build()
         .unwrap();
-    let mut state = Tensor::from_initializer(
+    let mut state = Tensor::declare(
         [Axis::with_length(8)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
-        initialization::zeros(),
+        Some(initialization::zeros()),
     )
     .unwrap()
     .with_storage(Storage::Sparse)
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     state
         .write_native_element([("entry", 1.into())], 7_f32)
@@ -709,7 +718,7 @@ fn sparse_memory_admission_failure_preserves_existing_entries_and_releases_tempo
 #[test]
 fn sparse_norms_normalization_and_empty_cases_obey_the_dense_mathematical_contract() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::from_initializer(
+    let source = Tensor::declare(
         [
             Axis::with_length(2)
                 .and_then(|declared_axis| declared_axis.with_name("vector"))
@@ -718,12 +727,12 @@ fn sparse_norms_normalization_and_empty_cases_obey_the_dense_mathematical_contra
                 .and_then(|declared_axis| declared_axis.with_name("component"))
                 .unwrap(),
         ],
-        input::native_values(vec![3_f64, 0., 4., 0., -12., 0.]),
+        Some(input::native_values(vec![3_f64, 0., 4., 0., -12., 0.])),
     )
     .unwrap()
     .with_storage(Storage::Sparse)
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     let norm = (&source)
         .write_result_to(NewObject.codomain::<Real>())
@@ -752,18 +761,18 @@ fn sparse_norms_normalization_and_empty_cases_obey_the_dense_mathematical_contra
             .unwrap(),
         &[0.6, 0., 0.8, 0., -1., 0.]
     );
-    let empty = Tensor::from_initializer(
+    let empty = Tensor::declare(
         [Axis::with_length(0)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
-        initialization::zeros(),
+        Some(initialization::zeros()),
     )
     .unwrap()
     .with_storage(Storage::Sparse)
     .unwrap();
     let sum = (&empty).write_result_to(NewObject).summation().unwrap();
     assert_eq!(
-        sum.initialize(&context)
+        sum.materialize(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -771,7 +780,7 @@ fn sparse_norms_normalization_and_empty_cases_obey_the_dense_mathematical_contra
             .unwrap(),
         0.
     );
-    let ready = empty.initialize(&context).unwrap();
+    let ready = empty.materialize(&context).unwrap();
     assert!(
         ready
             .observe()
@@ -788,17 +797,17 @@ fn sparse_norms_normalization_and_empty_cases_obey_the_dense_mathematical_contra
 #[test]
 fn implicit_sparse_zeros_cannot_evade_integer_lifetime_requirements() {
     let context = ExecutionContext::cpu().unwrap();
-    let definition = Tensor::from_initializer(
+    let definition = Tensor::declare(
         [Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()],
-        input::native_entries(vec![(vec![2.into()], 1_i16)]),
+        Some((input::native_entries(vec![(vec![2.into()], 1_i16)])).into()),
     )
     .unwrap()
     .with_integer_bounds(staged_math::scalar::IntegerBounds::inclusive(1..=2).unwrap())
     .unwrap();
     assert_eq!(
-        definition.initialize(&context).err().unwrap().kind(),
+        definition.materialize(&context).err().unwrap().kind(),
         ErrorKind::Domain
     );
     assert_eq!(context.resident_bytes(), 0);
@@ -808,14 +817,14 @@ fn implicit_sparse_zeros_cannot_evade_integer_lifetime_requirements() {
 #[test]
 fn factor_workspace_is_explicit_and_sparse_triangular_solves_read_directly() {
     let context = ExecutionContext::cpu().unwrap();
-    let matrix = Matrix::from_initializer(
+    let matrix = Matrix::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
-        initialization::identity_matrix(),
+        Some(initialization::identity_matrix()),
     )
     .unwrap()
     .with_storage(Storage::Sparse)
@@ -829,15 +838,15 @@ fn factor_workspace_is_explicit_and_sparse_triangular_solves_read_directly() {
         ErrorKind::Workspace
     );
     assert_eq!(context.resident_bytes(), 0);
-    let ready = matrix.initialize(&context).unwrap();
-    let right = staged_math::tensor::Vector::from_initializer(
+    let ready = matrix.materialize(&context).unwrap();
+    let right = staged_math::tensor::Vector::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("equation"))
             .unwrap(),
-        input::native_values(vec![1_f32, 2.]),
+        Some(input::native_values(vec![1_f32, 2.])),
     )
     .unwrap()
-    .initialize(&context)
+    .materialize(&context)
     .unwrap();
     let direct = (&ready)
         .write_result_to(NewObject)

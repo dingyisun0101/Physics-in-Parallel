@@ -30,20 +30,26 @@ pub struct NeighborGraphState {
     pub(super) nodes: Axis,
 }
 impl NeighborGraph {
-    /// Begins a graph signature with no edges; weights can attach now or through late initialization.
-    pub fn on_nodes(nodes: Axis) -> super::NeighborGraphBuilder {
-        super::NeighborGraphBuilder::new(nodes)
-    }
-    /// Declares edges using the node axis's mathematical labels, preserving supplied edge order.
-    /// The initializer receives a one-based `edge` axis. No weights are filled here.
-    pub fn from_initializer<I: Into<Index>>(
+    /// Declares mathematical node indices and ordered undirected edges, with optional deferred weights.
+    /// None leaves weights unbound; an initializer receives a one-based edge axis.
+    pub fn declare<I: Into<Index>>(
         nodes: Axis,
         edges: impl IntoIterator<Item = [I; 2]>,
-        initializer: impl InitializerRecipe<Tensor>,
+        initializer: Option<crate::initialization::Initializer>,
     ) -> Result<Self> {
-        Self::on_nodes(nodes)
-            .with_edges(edges)?
-            .with_initializer(initializer)
+        let builder = Self::on_nodes(nodes).with_edges(edges)?;
+        match initializer {
+            Some(initializer) => builder.with_initializer(initializer),
+            None => builder.declare(),
+        }
+    }
+    /// Attaches edge-weight initialization without replacing graph identity or changing topology.
+    pub fn set_initializer(&mut self, recipe: impl InitializerRecipe<Tensor>) -> Result<()> {
+        self.weights.set_initializer(recipe)
+    }
+    /// Begins a graph signature with no edges; weights can attach now or through late initialization.
+    pub(crate) fn on_nodes(nodes: Axis) -> super::NeighborGraphBuilder {
+        super::NeighborGraphBuilder::new(nodes)
     }
     /// Explicit native interoperability: endpoint numbers are zero-based storage ordinals.
     pub fn from_ordinal_initializer(
@@ -80,11 +86,11 @@ impl NeighborGraph {
         })
     }
     /// Initializes an independently owned immutable graph cache through compute.
-    pub fn initialize(
+    pub fn materialize(
         &self,
         context: &crate::execution::ExecutionContext,
     ) -> Result<NeighborGraphState> {
-        self.prepare(context)?.initialize()
+        self.prepare(context)?.materialize()
     }
     /// Binds a late edge-weight recipe without filling it; declared topology and weights' fixed constraints remain.
     pub fn prepare_from(
@@ -98,14 +104,7 @@ impl NeighborGraph {
             edges: Arc::clone(&self.edges),
         })
     }
-    /// Initializes one independently admitted graph from a late source in a single call.
-    pub fn initialize_from(
-        &self,
-        source: impl InitializerRecipe<Tensor>,
-        context: &crate::execution::ExecutionContext,
-    ) -> Result<NeighborGraphState> {
-        self.prepare_from(source, context)?.initialize()
-    }
+
     fn operation(&self, source: &Tensor, operation: kernel::Operation) -> Result<Tensor> {
         crate::domain::compatible_axes(std::slice::from_ref(&self.nodes), source.axes())?;
         Ok(Tensor::from_definition(InferredDefinition::primitive(
@@ -124,8 +123,8 @@ impl PreparedNeighborGraph {
         self.source.binding_report()
     }
     /// Fills weights once, compiles the cache, and drops the temporary source owner.
-    pub fn initialize(&self) -> Result<NeighborGraphState> {
-        let weights = self.source.initialize()?;
+    pub fn materialize(&self) -> Result<NeighborGraphState> {
+        let weights = self.source.materialize()?;
         Ok(NeighborGraphState {
             instance: kernel::compile(&weights, self.nodes.clone(), Arc::clone(&self.edges))?,
             nodes: self.nodes.clone(),
