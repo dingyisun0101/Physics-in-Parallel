@@ -1,5 +1,15 @@
 # Mathematical crate readiness
 
+Current lifecycle: [materialization acts in place](EFFECTS.md), preserving the
+mathematical role and identity. Independent-run factories use `instantiate`;
+prepared checkpoint restoration uses `instantiate_from_checkpoint`. The
+[whole-crate audit](EFFECT-AUDIT.md) covers every current public signature and
+records intentional value-returning builders, commands, snapshots and views.
+Earlier reports below describe their captured revisions; GPU/performance results
+have not been rerun for this API migration.
+[Current lifecycle verification](qualification/in-place-effects/20261206T025254724781Z/README.md)
+records CPU regression, static/documentation checks and unchanged frozen data.
+
 The [API ergonomics follow-up](../../../docs/STAGED-API-REDUCTION.md) removes
 duplicate exports/RNG entry points, makes model-source association private and
 allows Scalar expressions to compose as initializer recipes. Its

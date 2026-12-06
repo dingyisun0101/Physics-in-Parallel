@@ -82,7 +82,7 @@ fn batch(context: &ExecutionContext) -> ModelInputBatch {
             },
             context,
         )
-        .and_then(|prepared| prepared.materialize())
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     original.input_schema().unwrap().capture_from(&run).unwrap()
 }
@@ -125,8 +125,8 @@ fn one_canonical_batch_initializes_reconstructed_models_by_stable_field_identity
         )
         .unwrap();
     assert_eq!(context.resident_bytes(), 0);
-    let mut first = prepared.materialize().unwrap();
-    let second = prepared.materialize().unwrap();
+    let mut first = prepared.instantiate().unwrap();
+    let second = prepared.instantiate().unwrap();
     first.execute().unwrap();
     assert_eq!(
         first
@@ -183,7 +183,7 @@ fn loaded_batches_reuse_raw_sources_and_convert_only_requested_inputs() {
         .unwrap()
         .with_conversion_for::<f32>("increment")
         .unwrap();
-    let mut run = model.materialize(source, &context).unwrap();
+    let mut run = model.instantiate(source, &context).unwrap();
     run.execute().unwrap();
     assert_eq!(run.representation_of(&model.total).unwrap(), "f32");
     assert_eq!(run.representation_of(&model.count).unwrap(), "u8");
@@ -195,12 +195,12 @@ fn loaded_batches_reuse_raw_sources_and_convert_only_requested_inputs() {
         2.5
     );
     drop(run);
-    let run = model.materialize(loaded.into_source(), &context).unwrap();
+    let run = model.instantiate(loaded.into_source(), &context).unwrap();
     assert_eq!(run.representation_of(&model.total).unwrap(), "f64");
     drop(run);
     assert!(
         model
-            .materialize(
+            .instantiate(
                 batch
                     .clone()
                     .into_source()
@@ -281,7 +281,7 @@ fn invalid_semantic_metadata_and_late_numeric_failures_publish_no_partial_run() 
     ] {
         assert!(
             model
-                .materialize(
+                .instantiate(
                     prepare_model_inputs_from(serialization::reader(Cursor::new(invalid))).unwrap(),
                     &context
                 )
@@ -300,7 +300,7 @@ fn invalid_semantic_metadata_and_late_numeric_failures_publish_no_partial_run() 
         .unwrap();
     assert_eq!(context.resident_bytes(), 0);
     assert_eq!(
-        prepared.materialize().err().unwrap().kind(),
+        prepared.instantiate().err().unwrap().kind(),
         ErrorKind::NonFinite
     );
     assert_eq!(context.resident_bytes(), 0);
@@ -308,7 +308,7 @@ fn invalid_semantic_metadata_and_late_numeric_failures_publish_no_partial_run() 
     *bounds.last_mut().unwrap() = 255;
     assert_eq!(
         model
-            .materialize(
+            .instantiate(
                 prepare_model_inputs_from(serialization::reader(Cursor::new(bounds))).unwrap(),
                 &context
             )
@@ -414,14 +414,14 @@ fn field_batches_validate_topology_while_optional_axis_names_can_differ() {
             },
             &context,
         )
-        .and_then(|prepared| prepared.materialize())
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let batch = original.input_schema().unwrap().capture_from(&run).unwrap();
     drop(run);
     assert_eq!(context.resident_bytes(), 0);
     let model = FieldModel::declare(false, true);
     let mut restored = model
-        .materialize(batch.clone().into_source(), &context)
+        .instantiate(batch.clone().into_source(), &context)
         .unwrap();
     restored.execute().unwrap();
     assert_eq!(
@@ -438,7 +438,7 @@ fn field_batches_validate_topology_while_optional_axis_names_can_differ() {
     assert_eq!(
         changed_boundary
             .prepare_from(batch.into_source(), &context)
-            .and_then(|prepared| prepared.materialize())
+            .and_then(|prepared| prepared.instantiate())
             .err()
             .unwrap()
             .kind(),
@@ -476,7 +476,7 @@ fn expression_initializers_keep_requested_names_and_independent_mutable_owners()
         .include(&initialized)
         .include(&vector)
         .with_transition(UpdatePlan::ordered((update,)))
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     run.execute().unwrap();
     assert_eq!(
@@ -521,7 +521,7 @@ fn expression_initializers_keep_requested_names_and_independent_mutable_owners()
     ] {
         assert_eq!(
             source
-                .materialize(&context)
+                .instantiate(&context)
                 .unwrap()
                 .observe()
                 .unwrap()
@@ -550,7 +550,7 @@ fn expression_initializers_keep_requested_names_and_independent_mutable_owners()
     ] {
         assert_eq!(
             source
-                .materialize(&context)
+                .instantiate(&context)
                 .unwrap()
                 .observe()
                 .unwrap()

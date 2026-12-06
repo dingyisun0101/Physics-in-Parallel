@@ -29,15 +29,22 @@ impl Declaration {
         self.source.get()
     }
     /// Rejects duplicates and cycles before retaining a strong reference to the source graph.
-    fn attach(&self, identity: usize, source: InferredDefinition) -> Result<()> {
+    fn attach<D: Domain>(
+        &self,
+        owner: &ObjectDefinition<D>,
+        source: InferredDefinition,
+    ) -> Result<()> {
         let _configuration = configuration_snapshot();
+        if let Some(materialized) = owner.node.materialized.get() {
+            materialized.ensure_unmaterialized()?;
+        }
         if self.source.get().is_some() {
             return Err(Error::new(
                 ErrorKind::Domain,
                 "declaration already has an initializer; a second initializer is not permitted",
             ));
         }
-        if source.references_identity(identity, &mut HashSet::new()) {
+        if source.references_identity(owner.key(), &mut HashSet::new()) {
             return Err(Error::new(
                 ErrorKind::Domain,
                 "initializer depends on its own declaration, directly or through another recipe",
@@ -54,7 +61,7 @@ impl<D: Domain> ObjectDefinition<D> {
     pub(crate) fn set_initializer(&self, source: InferredDefinition) -> Result<()> {
         crate::domain::compatible_axes(self.axes(), source.axes())?;
         match &self.node.expression {
-            ObjectExpression::Input(declaration) => declaration.attach(self.key(), source),
+            ObjectExpression::Input(declaration) => declaration.attach(self, source),
             _ => Err(Error::new(
                 ErrorKind::Domain,
                 "only an uninitialized declaration can receive an initializer; an expression already defines its values",

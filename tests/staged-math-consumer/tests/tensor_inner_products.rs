@@ -24,8 +24,8 @@ fn fused_pairings_cover_every_numeric_width_and_dense_sparse_operands() {
             right.with_initializer(input::native_values(vec![2 as $native,3 as $native,4 as $native,5 as $native,6 as $native,7 as $native])).unwrap();
             let right = right.with_storage(right_format).unwrap();
             let deferred=(&left).write_result_to(NewObject).bilinear_inner_product(&right).unwrap();
-            assert_eq!(deferred.materialize(&context).unwrap().observe().unwrap().native_value::<$native>().unwrap(),112 as $native);
-            let left=left.materialize(&context).unwrap();let right=right.materialize(&context).unwrap();
+            assert_eq!(deferred.instantiate(&context).unwrap().observe().unwrap().native_value::<$native>().unwrap(),112 as $native);
+            let left=left.instantiate(&context).unwrap();let right=right.instantiate(&context).unwrap();
             let immediate=(&left).write_result_to(NewObject).hermitian_inner_product(&right).unwrap();
             assert_eq!(immediate.observe().unwrap().native_value::<$native>().unwrap(),112 as $native);
         }}
@@ -41,8 +41,8 @@ fn fused_pairings_cover_every_numeric_width_and_dense_sparse_operands() {
             let mut right = Tensor::declare(left.axes().to_vec()).unwrap();
             right.with_initializer(input::native_values(vec![ComplexValue::new(3 as $component,2 as $component),ComplexValue::new(-1 as $component,4 as $component)])).unwrap();
             let bilinear=(&left).write_result_to(NewObject).bilinear_inner_product(&right).unwrap();
-            assert_eq!(bilinear.materialize(&context).unwrap().observe().unwrap().native_value::<ComplexValue<$component>>().unwrap(),ComplexValue::new(3 as $component,14 as $component));
-            let left=left.materialize(&context).unwrap();let right=right.materialize(&context).unwrap();
+            assert_eq!(bilinear.instantiate(&context).unwrap().observe().unwrap().native_value::<ComplexValue<$component>>().unwrap(),ComplexValue::new(3 as $component,14 as $component));
+            let left=left.instantiate(&context).unwrap();let right=right.instantiate(&context).unwrap();
             let hermitian=(&left).write_result_to(NewObject).hermitian_inner_product(&right).unwrap();
             assert_eq!(hermitian.observe().unwrap().native_value::<ComplexValue<$component>>().unwrap(),ComplexValue::new(-1 as $component,6 as $component));
         }
@@ -84,7 +84,7 @@ fn strided_three_argument_pairing_preserves_fold_order_and_empty_identity() {
         .unwrap();
     assert_eq!(
         prepared
-            .materialize()
+            .instantiate()
             .unwrap()
             .observe()
             .unwrap()
@@ -92,7 +92,7 @@ fn strided_three_argument_pairing_preserves_fold_order_and_empty_identity() {
             .unwrap(),
         650.
     );
-    let values = values.materialize(&context).unwrap();
+    let values = values.instantiate(&context).unwrap();
     let selected = values
         .view(
             Selection::new()
@@ -128,7 +128,7 @@ fn strided_three_argument_pairing_preserves_fold_order_and_empty_identity() {
             .write_result_to(NewObject)
             .bilinear_inner_product(&empty)
             .unwrap()
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -141,7 +141,7 @@ fn strided_three_argument_pairing_preserves_fold_order_and_empty_identity() {
     scalar_tensor
         .with_initializer(input::native_values(vec![3_i16]))
         .unwrap();
-    let scalar_tensor = scalar_tensor.materialize(&context).unwrap();
+    let scalar_tensor = scalar_tensor.instantiate(&context).unwrap();
     assert_eq!(
         (&scalar_tensor)
             .write_result_to(NewObject)
@@ -164,17 +164,17 @@ fn ownership_destinations_validate_before_writing_and_recover_consumed_sources()
     .unwrap();
     left.with_initializer(input::native_values(vec![100_i8, 100, -100]))
         .unwrap();
-    let left = left.materialize(&context).unwrap();
+    let left = left.instantiate(&context).unwrap();
     let mut right = Tensor::declare(left.axes().to_vec()).unwrap();
     right
         .with_initializer(input::native_values(vec![1_i8; 3]))
         .unwrap();
-    let right = right.materialize(&context).unwrap();
+    let right = right.instantiate(&context).unwrap();
     let mut destination = Scalar::declare().unwrap();
     destination
         .with_initializer(input::native_value(7_i8))
         .unwrap();
-    let mut destination = destination.materialize(&context).unwrap();
+    let mut destination = destination.instantiate(&context).unwrap();
     let error = (&left)
         .write_result_to(&mut destination)
         .bilinear_inner_product(&right)
@@ -202,11 +202,11 @@ fn ownership_destinations_validate_before_writing_and_recover_consumed_sources()
     .unwrap();
     left.with_initializer(input::native_values(vec![2_f64, 3.]))
         .unwrap();
-    let left = left.materialize(&context).unwrap();
+    let left = left.instantiate(&context).unwrap();
     let right = left.try_clone().unwrap();
     let mut wrong_width = staged_math::scalar::Scalar::declare().unwrap();
     wrong_width.with_initializer(real!(5)).unwrap();
-    let mut wrong_width = wrong_width.materialize(&context).unwrap();
+    let mut wrong_width = wrong_width.instantiate(&context).unwrap();
     assert_eq!(
         (&left)
             .write_result_to(&mut wrong_width)
@@ -227,7 +227,7 @@ fn ownership_destinations_validate_before_writing_and_recover_consumed_sources()
     destination
         .with_initializer(input::native_value(0_f64))
         .unwrap();
-    let mut destination = destination.materialize(&context).unwrap();
+    let mut destination = destination.instantiate(&context).unwrap();
     (&left)
         .write_result_to(&mut destination)
         .hermitian_inner_product(&right)
@@ -288,7 +288,7 @@ fn retained_scalar_destinations_read_live_tensor_values_in_the_declared_order() 
             .include(&right)
             .include(&result)
             .with_transition(plan)
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap();
         state.execute().unwrap();
         assert_eq!(
@@ -327,7 +327,7 @@ fn fused_execution_fits_only_inputs_and_scalar_and_preserves_vector_behavior() {
     .unwrap();
     left.with_initializer(input::native_values(vec![2_f64; entries]))
         .unwrap();
-    let left = left.materialize(&context).unwrap();
+    let left = left.instantiate(&context).unwrap();
     let right = left.try_clone().unwrap();
     let result = (&left)
         .write_result_to(NewObject)
@@ -358,7 +358,7 @@ fn fused_execution_fits_only_inputs_and_scalar_and_preserves_vector_behavior() {
         .unwrap();
     assert_eq!(
         result
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -366,7 +366,7 @@ fn fused_execution_fits_only_inputs_and_scalar_and_preserves_vector_behavior() {
             .unwrap(),
         25.
     );
-    let vector = vector.materialize(&context).unwrap();
+    let vector = vector.instantiate(&context).unwrap();
     assert_eq!(
         (&vector)
             .write_result_to(NewObject)
@@ -443,10 +443,10 @@ fn deferred_finite_validation_matches_checked_field_order_and_first_failure() {
             }
             let mut left = Tensor::declare([Axis::with_length(left_values.len()).and_then(|declared_axis| declared_axis.with_name("entry")).unwrap()]).unwrap();
             left.with_initializer(input::native_values(left_values)).unwrap();
-            let left = left.materialize(&context).unwrap();
+            let left = left.instantiate(&context).unwrap();
             let mut right = Tensor::declare(left.axes().to_vec()).unwrap();
             right.with_initializer(input::native_values(right_values)).unwrap();
-            let right = right.materialize(&context).unwrap();
+            let right = right.instantiate(&context).unwrap();
             let actual=(&left).write_result_to(NewObject).bilinear_inner_product(&right);
             match reference {
                 Ok(expected)=>assert_eq!(actual.unwrap().observe().unwrap().native_value::<$native>().unwrap().to_bits(),expected.to_bits()),
@@ -469,10 +469,10 @@ fn deferred_finite_validation_matches_checked_field_order_and_first_failure() {
             }
             let mut left = Tensor::declare([Axis::with_length(left_values.len()).and_then(|declared_axis| declared_axis.with_name("entry")).unwrap()]).unwrap();
             left.with_initializer(input::native_values(left_values.clone())).unwrap();
-            let left = left.materialize(&context).unwrap();
+            let left = left.instantiate(&context).unwrap();
             let mut right = Tensor::declare(left.axes().to_vec()).unwrap();
             right.with_initializer(input::native_values(right_values.clone())).unwrap();
-            let right = right.materialize(&context).unwrap();
+            let right = right.instantiate(&context).unwrap();
             let actual=if conjugate {(&left).write_result_to(NewObject).hermitian_inner_product(&right)} else {(&left).write_result_to(NewObject).bilinear_inner_product(&right)};
             match reference {
                 Ok(expected)=>{let actual=actual.unwrap().observe().unwrap().native_value::<ComplexValue<$native>>().unwrap();assert_eq!(actual.re.to_bits(),expected.re.to_bits());assert_eq!(actual.im.to_bits(),expected.im.to_bits());}

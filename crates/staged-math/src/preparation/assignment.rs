@@ -1,4 +1,4 @@
-//! Constant assignment and batched scalar actions do not materialize broadcast operands.
+//! Constant assignment and batched scalar actions do not instantiate broadcast operands.
 use super::{element::Element, general::failure, value::ObjectMetadata};
 use crate::{
     Error, ErrorKind, Result,

@@ -73,8 +73,8 @@ fn neighborhood_sums_preserve_edge_order_and_reuse_native_caches() {
                 &[2.5, 2.5, 2.5, 0.]
             );
             drop(state);
-            let ready = graph.materialize(&context).unwrap();
-            let field = field.materialize(&context).unwrap();
+            let ready = graph.instantiate(&context).unwrap();
+            let field = field.instantiate(&context).unwrap();
             let field = field.instance().unwrap();
             let mut output = ready.instance.metadata().weights;
             output.axes = vec![nodes].into();

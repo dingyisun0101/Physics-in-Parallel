@@ -7,6 +7,8 @@ mod error;
 mod initializers;
 #[cfg(feature = "serde")]
 mod input_schema;
+mod live;
+mod materialization;
 mod model;
 mod model_source;
 pub(crate) mod object;
@@ -28,10 +30,19 @@ pub use input_schema::{
     ModelInputBatch, ModelInputObject, ModelInputSchema, PreparedModelInputSource,
     prepare_model_inputs_from,
 };
+#[cfg(any(feature = "algorithms", feature = "structures"))]
+pub(crate) use live::with_object_state;
+pub(crate) use live::{CollectionOwner, materialize_collection};
+pub(crate) use live::{
+    MaterializationRole, ReadyObject, ensure_unmaterialized, materializable_role,
+    materialize_object, observe_object,
+};
+pub(crate) use materialization::Materialization;
 pub use model::MathematicalModel;
 pub use model_source::ModelInputSource;
 pub use object::MathematicalObject;
 pub use objects::{ObjectCollection, ObjectCollectionState, PreparedObjectCollection};
+pub(crate) use single_update::materialize_update;
 pub(crate) use single_update::prepare_single_update;
 pub use single_update::{PreparedUpdate, UpdateState};
 pub use staged_compute::{

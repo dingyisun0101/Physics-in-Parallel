@@ -6,9 +6,12 @@ use crate::{
     initialization::NativeValues,
     scalar::{IntegerBounds, Representation},
 };
-use std::{marker::PhantomData, sync::Arc};
+use std::{
+    marker::PhantomData,
+    sync::{Arc, OnceLock},
+};
 
-/// Stable mathematical identity and first-binding requirements, without live data.
+/// Stable mathematical identity and first-binding requirements, with shared optional live ownership.
 #[derive(Clone, Debug)]
 pub(crate) struct ObjectDefinition<D: Domain> {
     /// Shared definition identity is distinct from an independently initialized owner.
@@ -27,6 +30,9 @@ pub(crate) struct ObjectDefinition<D: Domain> {
 /// Mathematical shape and meaning used by scalar and container frontends.
 #[derive(Debug)]
 pub(crate) struct ObjectNode {
+    /// Aliases share one optional live numerical owner independently of immutable recipe data.
+    pub(crate) materialized:
+        OnceLock<crate::execution::Materialization<crate::execution::ReadyObject>>,
     /// Order-zero scalars have no axes and exactly one element.
     pub(crate) axes: Arc<[Axis]>,
     /// Numerical meaning, with no execution controller or backend handle.
@@ -56,6 +62,16 @@ pub(crate) enum ObjectExpression {
     /// Reduces every entry in logical order into an order-zero scalar.
     #[cfg(feature = "tensor")]
     Sum(ObjectDefinition<Inferred>),
+}
+
+impl ObjectNode {
+    /// Ordinary definition construction allocates no separate runtime holder.
+    /// A live transition creates it once, shared by every alias of this node.
+    pub(crate) fn materialization(
+        &self,
+    ) -> &crate::execution::Materialization<crate::execution::ReadyObject> {
+        self.materialized.get_or_init(Default::default)
+    }
 }
 
 impl<D: Domain> ObjectDefinition<D> {
@@ -189,6 +205,7 @@ impl<D: Domain> ObjectDefinition<D> {
         validate_axes(&axes)?;
         Ok(Self {
             node: Arc::new(ObjectNode {
+                materialized: Default::default(),
                 axes,
                 expression,
                 domain: DomainKind::of::<D>()?,

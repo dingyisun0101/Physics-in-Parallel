@@ -39,7 +39,7 @@ fn scalar<C: staged_math::scalar::Representation>(
             Ok(declaration)
         })
         .unwrap()
-        .materialize(context)
+        .instantiate(context)
         .unwrap()
 }
 
@@ -81,7 +81,7 @@ fn shared_deferred_draws_capture_one_cache_and_preserve_mathematical_labels() {
     assert_eq!(fills.load(Ordering::SeqCst), 0);
     assert_eq!(prepared.binding_report().objects.len(), 4);
     assert_eq!(context.resident_bytes(), 0);
-    let run = prepared.materialize().unwrap();
+    let run = prepared.instantiate().unwrap();
     assert_eq!(fills.load(Ordering::SeqCst), 3);
     let native = NativeWeightedIndex::new(&[2_u8, 1, 1]).unwrap();
     assert_eq!(
@@ -91,7 +91,7 @@ fn shared_deferred_draws_capture_one_cache_and_preserve_mathematical_labels() {
         )
     );
     assert_ne!(run.observe(&second).unwrap(), Index::from("west"));
-    let independent = prepared.materialize().unwrap();
+    let independent = prepared.instantiate().unwrap();
     assert_eq!(fills.load(Ordering::SeqCst), 6);
     assert_eq!(
         run.observe(&first).unwrap(),
@@ -112,7 +112,7 @@ fn ready_draws_preserve_every_integer_weight_width_with_independent_minimal_summ
         let definition=WeightedDistribution::from_weights(&weights).unwrap();
         let prepared=definition.prepare(&context).unwrap();
         assert_eq!(context.resident_bytes(),0);
-        let state=prepared.materialize().unwrap();
+        let state=prepared.instantiate().unwrap();
         let summary=state.observe().unwrap();
         assert_eq!(summary.weight_representation,std::any::type_name::<$native>());
         assert_eq!(summary.summary_representation,"u8");
@@ -138,8 +138,8 @@ fn weight_updates_keep_independent_runs_exact_cache_and_source_binding() {
         .unwrap();
     let distribution = WeightedDistribution::from_weights(&weights).unwrap();
     let prepared = distribution.prepare(&context).unwrap();
-    let mut state = prepared.materialize().unwrap();
-    let independent = prepared.materialize().unwrap();
+    let mut state = prepared.instantiate().unwrap();
+    let independent = prepared.instantiate().unwrap();
     let one = scalar(1_u8, &context);
     let three = scalar(3_u8, &context);
     (&mut state)
@@ -178,7 +178,7 @@ fn weight_updates_keep_independent_runs_exact_cache_and_source_binding() {
     }
     assert_eq!(state.observe().unwrap().total_weight, 6);
     assert_eq!(independent.observe().unwrap().total_weight, 4);
-    let source = weights.materialize(&context).unwrap();
+    let source = weights.instantiate(&context).unwrap();
     assert_eq!(
         source.observe().unwrap().native_values::<u8>().unwrap(),
         &[2, 1, 1]
@@ -195,7 +195,7 @@ fn summary_capacity_does_not_narrow_or_rebind_weights_and_checks_total_requireme
         .unwrap();
     let mut state = WeightedDistribution::from_weights(&weights)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     let summary = state.observe().unwrap();
     assert_eq!(
@@ -221,7 +221,7 @@ fn summary_capacity_does_not_narrow_or_rebind_weights_and_checks_total_requireme
         .unwrap()
         .with_total_bounds(IntegerBounds::inclusive(1_u16..=400).unwrap())
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     let larger = scalar(255_u8, &context);
     assert_eq!(
@@ -244,7 +244,7 @@ fn checked_updates_exclusion_and_consuming_failure_preserve_complete_owner() {
         .unwrap();
     let state = WeightedDistribution::from_weights(&weights)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     let before = state.observe().unwrap();
     let too_much = scalar(5_i8, &context);
@@ -349,7 +349,7 @@ fn wide_integer_mass_requires_a_fixed_total_proof_and_reaches_u128_max() {
     let state = distribution
         .with_total_bounds(IntegerBounds::inclusive(0_u128..=u128::MAX).unwrap())
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(state.observe().unwrap().total_weight, u128::MAX);
     let reference = NativeWeightedIndex::new(&[1_u128 << 127, (1_u128 << 127) - 1]).unwrap();
@@ -379,7 +379,7 @@ fn domain_and_positive_mass_failures_release_partial_initialization() {
         assert_eq!(
             WeightedDistribution::from_weights(&weights)
                 .unwrap()
-                .materialize(&context)
+                .instantiate(&context)
                 .err()
                 .unwrap()
                 .kind(),
@@ -427,7 +427,7 @@ fn retained_source_writes_and_checkpoint_restore_leave_captured_weights_unchange
         .include(&distribution)
         .with_transition(UpdatePlan::ordered((update,)));
     let prepared = program.prepare(&context).unwrap();
-    let mut state = prepared.materialize().unwrap();
+    let mut state = prepared.instantiate().unwrap();
     state.execute().unwrap();
     assert_eq!(
         state
@@ -445,7 +445,7 @@ fn retained_source_writes_and_checkpoint_restore_leave_captured_weights_unchange
     assert_eq!(observed.summary().total_weight, 4);
     let checkpoint = state.checkpoint("sampling-snapshot:v1").unwrap();
     let restored = prepared
-        .restore(&checkpoint, "sampling-snapshot:v1")
+        .instantiate_from_checkpoint(&checkpoint, "sampling-snapshot:v1")
         .unwrap();
     assert_eq!(
         restored
@@ -479,7 +479,7 @@ fn explicit_clones_casts_and_weight_vectors_have_independent_numerical_owners() 
         .unwrap()
         .with_total_bounds(IntegerBounds::inclusive(0_u16..=300).unwrap())
         .unwrap();
-    let mut original = definition.materialize(&context).unwrap();
+    let mut original = definition.instantiate(&context).unwrap();
     let mut copy = original.try_clone().unwrap();
     let mut converted = original.try_clone_exact_as::<u16>().unwrap();
     let one = scalar(1_u8, &context);
@@ -534,12 +534,12 @@ fn explicit_clones_casts_and_weight_vectors_have_independent_numerical_owners() 
         .write_result_to(NewObject)
         .exact_conversion::<u16>()
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(deferred.observe().unwrap().weight_representation, "u16");
     assert_eq!(
         deferred.total_bounds(),
-        definition.materialize(&context).unwrap().total_bounds()
+        definition.instantiate(&context).unwrap().total_bounds()
     );
 }
 
@@ -563,7 +563,7 @@ fn canonical_snapshots_save_current_weights_and_rebuild_identical_cache_with_exp
             .unwrap()
             .with_total_bounds(IntegerBounds::inclusive(0_u8..=10).unwrap())
             .unwrap()
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap();
         let one = scalar(1_u8, &context);
         (&mut state)
@@ -578,7 +578,7 @@ fn canonical_snapshots_save_current_weights_and_rebuild_identical_cache_with_exp
                 .unwrap()
                 .execute()
                 .unwrap()
-                .materialize(&context)
+                .instantiate(&context)
                 .unwrap();
         assert_eq!(restored.item_axis(), state.item_axis());
         assert_eq!(restored.observe().unwrap(), state.observe().unwrap());
@@ -614,7 +614,7 @@ fn canonical_snapshots_save_current_weights_and_rebuild_identical_cache_with_exp
                 .unwrap()
                 .execute()
                 .unwrap()
-                .materialize(&context)
+                .instantiate(&context)
                 .unwrap();
         assert_eq!(converted.observe().unwrap().weight_representation, "u16");
         assert_eq!(converted.observe().unwrap().summary_representation, "u8");
@@ -630,7 +630,7 @@ fn supplied_distribution_destinations_preserve_their_own_capacity_storage_and_la
         .unwrap();
     let source = WeightedDistribution::from_weights(&source_weights)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     let mut target_weights = Vector::declare(items().with_name("target_items").unwrap()).unwrap();
     target_weights
@@ -640,7 +640,7 @@ fn supplied_distribution_destinations_preserve_their_own_capacity_storage_and_la
         .unwrap()
         .with_total_bounds(IntegerBounds::inclusive(0_u8..=7).unwrap())
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     let one = scalar(1_u8, &context);
     (&source)
@@ -701,7 +701,7 @@ fn realized_selections_round_trip_and_reject_invalid_item_metadata_before_initia
             .write_result_to(NewObject)
             .weighted_sampling(&random(), coordinates(7))
             .unwrap()
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap();
         let mut bytes = Vec::new();
         selection
@@ -716,7 +716,7 @@ fn realized_selections_round_trip_and_reject_invalid_item_metadata_before_initia
         let before = context.resident_bytes();
         let prepared = loaded.prepare(&context).unwrap();
         assert_eq!(context.resident_bytes(), before);
-        let restored = prepared.materialize().unwrap();
+        let restored = prepared.instantiate().unwrap();
         assert_eq!(restored.item_axis(), &axis);
         assert_eq!(restored.observe().unwrap(), selection.observe().unwrap());
         let mut rewritten = Vec::new();

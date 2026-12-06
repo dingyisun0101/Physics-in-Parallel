@@ -27,7 +27,7 @@ impl Element for f64 {
     }
 }
 
-/// Match staged NewObject: materialize once, allocate each intermediate, drop all.
+/// Match staged NewObject: instantiate once, allocate each intermediate, drop all.
 #[inline(never)]
 fn pip_launch<R: Element>(length: usize, steps: usize) -> PipTensor<R> {
     let initial =
@@ -185,7 +185,7 @@ fn measure<R: Element>(length: usize, steps: usize) {
     let prepared = definition.prepare(&context).unwrap();
     let preparation_ns = started.elapsed().as_nanos();
     let started = Instant::now();
-    let first = prepared.materialize().unwrap();
+    let first = prepared.instantiate().unwrap();
     let first_initialization_ns = started.elapsed().as_nanos();
     let started = Instant::now();
     let observed = first.observe().unwrap();
@@ -205,7 +205,7 @@ fn measure<R: Element>(length: usize, steps: usize) {
             let length = black_box(length);
             let steps = black_box(steps);
             match variant {
-                0 => drop(black_box(black_box(&prepared).materialize().unwrap())),
+                0 => drop(black_box(black_box(&prepared).instantiate().unwrap())),
                 1 => drop(black_box(pip_launch::<R>(length, steps))),
                 2 => drop(black_box(ndarray_launch::<R>(length, steps))),
                 3 => drop(black_box(nalgebra_launch::<R>(length, steps))),

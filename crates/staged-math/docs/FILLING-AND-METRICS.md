@@ -26,17 +26,17 @@ let mut vectors = Matrix::declare(
     Axis::with_labels(["x", "y", "z"])?.with_name("component")?,
 )?;
 vectors.with_initializer(initialization::zeros())?;
-let mut vector_state = vectors.materialize(&environment)?;
+let mut vector_state = vectors.instantiate(&environment)?;
 let mut common_value = staged_math::scalar::Scalar::declare()?;
 common_value.with_initializer(real!(3))?;
-let common_value = common_value.materialize(&environment)?;
+let common_value = common_value.instantiate(&environment)?;
 (&mut vector_state)
     .write_result_to(ThisObject)
     .constant_assignment(&common_value)?;
 
 let mut scales = Vector::declare(vector_state.row_axis().clone())?;
 scales.with_initializer(input::native_values(vec![1_f32, 2.]))?;
-let scales = scales.materialize(&environment)?;
+let scales = scales.instantiate(&environment)?;
 (&mut vector_state)
     .write_result_to(ThisObject)
     .axis_scalar_multiplication("component", &scales)?;
@@ -98,10 +98,10 @@ use staged_math::{WriteResultTo, input, scalar::Scalar};
 let environment = ExecutionContext::cpu()?;
 let mut exact_count = Scalar::declare()?;
 exact_count.with_initializer(input::native_value(u128::MAX))?;
-let exact_count = exact_count.materialize(&environment)?;
+let exact_count = exact_count.instantiate(&environment)?;
 let mut magnitude = Scalar::declare()?;
 magnitude.with_initializer(input::native_value(0_f64))?;
-let mut magnitude = magnitude.materialize(&environment)?;
+let mut magnitude = magnitude.instantiate(&environment)?;
 (&exact_count)
     .write_result_to(&mut magnitude)
     .absolute_value()?;

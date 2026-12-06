@@ -52,6 +52,7 @@ impl SpatialIndex {
         &mut self,
         recipe: impl crate::initialization::InitializerRecipe<Tensor>,
     ) -> Result<()> {
+        crate::execution::ensure_unmaterialized(self)?;
         self.positions_source.with_initializer(recipe)
     }
     /// Declares points and finite rectangular bounds; no precision or cell memberships are chosen.
@@ -93,6 +94,7 @@ impl SpatialIndex {
     }
     /// Adds a single first-binding requirement across points and geometry; native inputs never cast.
     pub fn with_representation<R: SpatialReal>(mut self) -> Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         self.positions = self.positions.with_representation::<R>()?;
         Ok(self)
     }
@@ -137,8 +139,8 @@ impl SpatialIndex {
         })
     }
     /// Initializes independently and compiles the admitted index from those same inputs exactly once.
-    pub fn materialize(&self, context: &ExecutionContext) -> Result<SpatialIndexState> {
-        self.prepare(context)?.materialize()
+    pub fn instantiate(&self, context: &ExecutionContext) -> Result<SpatialIndexState> {
+        self.prepare(context)?.instantiate()
     }
 }
 impl PreparedSpatialIndex {
@@ -147,10 +149,10 @@ impl PreparedSpatialIndex {
         self.source.binding_report()
     }
     /// Creates independent points/cache owners on each launch, without restarting an existing owner.
-    pub fn materialize(&self) -> Result<SpatialIndexState> {
+    pub fn instantiate(&self) -> Result<SpatialIndexState> {
         let (source, slots) = self
             .source
-            .materialize()?
+            .instantiate()?
             .into_selected_roots(&self.selectors)?;
         let index = kernel::compile(&source, &slots, Arc::clone(&self.axes))?;
         let metadata = index.metadata();
@@ -217,5 +219,27 @@ impl crate::ResultWriter<&SpatialIndexState, crate::NewObject> {
                 "spatial index has an unregistered Real representation",
             )),
         }
+    }
+}
+
+crate::execution::materializable_role!(
+    SpatialIndex,
+    SpatialIndexState,
+    |self| &self.positions.definition,
+    |state| Ok(state.observe_positions()?.into_native())
+);
+
+impl SpatialIndex {
+    /// Observes candidate pairs from this materialized index.
+    pub fn observe_candidate_pairs(&self) -> Result<Vec<[Index; 2]>> {
+        crate::execution::with_object_state(self, SpatialIndexState::observe_candidate_pairs)
+    }
+    /// Observes initialized positions without rebuilding the index.
+    pub fn observe_positions(&self) -> Result<TensorObservation> {
+        Ok(
+            <Tensor as crate::execution::object::NumericalObservation>::from_observation(
+                crate::execution::observe_object(self)?,
+            ),
+        )
     }
 }

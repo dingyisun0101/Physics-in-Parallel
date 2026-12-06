@@ -8,6 +8,10 @@ pub struct ScalarObservation {
     pub(super) observed: NativeObservation,
 }
 impl ScalarObservation {
+    /// Moves the observation payload between private role adapters without copying numerical data.
+    pub(crate) fn into_native(self) -> NativeObservation {
+        self.observed
+    }
     /// Encodes this independent observation with its exact type, labels and lifetime requirements.
     pub fn encoded_object(&self) -> Result<crate::input::EncodedObject> {
         crate::input::encode_object(&self.observed.values, &self.observed.metadata)
@@ -79,9 +83,9 @@ impl PreparedScalar {
         self.prepared.binding_report()
     }
     /// Fills one independent scalar owner with the already fixed representation.
-    pub fn materialize(&self) -> Result<ScalarState> {
+    pub fn instantiate(&self) -> Result<ScalarState> {
         Ok(ScalarState {
-            instance: self.prepared.materialize()?,
+            instance: self.prepared.instantiate()?,
             metadata: self.prepared.metadata.clone(),
         })
     }
@@ -94,8 +98,8 @@ impl Scalar {
         })
     }
     /// Prepares and initializes once without enabling the tensor layer.
-    pub fn materialize(&self, context: &ExecutionContext) -> Result<ScalarState> {
-        self.prepare(context)?.materialize()
+    pub fn instantiate(&self, context: &ExecutionContext) -> Result<ScalarState> {
+        self.prepare(context)?.instantiate()
     }
 
     /// Binds a late scalar source without numerical filling or the tensor layer.

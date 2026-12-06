@@ -42,8 +42,8 @@ fn indexed_native_initialization_is_deferred_per_launch_and_preserves_labels() {
         .unwrap();
     let prepared = definition.prepare(&context).unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
-    let mut first = prepared.materialize().unwrap();
-    let second = prepared.materialize().unwrap();
+    let mut first = prepared.instantiate().unwrap();
+    let second = prepared.instantiate().unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 12);
     assert_eq!(
         first.observe().unwrap().native_values::<i16>().unwrap(),
@@ -75,7 +75,7 @@ fn generic_mapping_preserves_every_supported_width_without_casting() {
                 .write_result_to(NewObject)
                 .entrywise_mapping::<$kind>(Ok)
                 .unwrap();
-            let mut state = mapped.materialize(&context).unwrap();
+            let mut state = mapped.instantiate(&context).unwrap();
             (&mut state)
                 .write_result_to(ThisObject)
                 .entrywise_mapping::<$kind>(Ok)
@@ -116,7 +116,7 @@ fn generic_mapping_preserves_every_supported_width_without_casting() {
                 .write_result_to(NewObject)
                 .entrywise_mapping::<Native>(Ok)
                 .unwrap()
-                .materialize(&context)
+                .instantiate(&context)
                 .unwrap();
             assert_eq!(
                 state.observe().unwrap().native_values::<Native>().unwrap(),
@@ -156,7 +156,7 @@ fn mapping_respects_binding_failure_preservation_and_retained_execution() {
         .prepare(&context)
         .unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
-    let mut state = prepared.materialize().unwrap();
+    let mut state = prepared.instantiate().unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     state.execute().unwrap();
     assert_eq!(
@@ -176,7 +176,7 @@ fn mapping_respects_binding_failure_preservation_and_retained_execution() {
             .unwrap(),
         &[16., 81.]
     );
-    let mut source = source.materialize(&context).unwrap();
+    let mut source = source.instantiate(&context).unwrap();
     assert_eq!(
         (&source)
             .write_result_to(NewObject)
@@ -233,7 +233,7 @@ fn generation_respects_admission_empty_shapes_and_numerical_failures() {
             ScalarValue::try_from_native(1_f32)
         }))
         .unwrap();
-    assert!(source.materialize(&context).is_err());
+    assert!(source.instantiate(&context).is_err());
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     assert_eq!(context.resident_bytes(), 0);
     let mut empty = Tensor::declare([Axis::with_length(0)
@@ -249,7 +249,7 @@ fn generation_respects_admission_empty_shapes_and_numerical_failures() {
         .unwrap();
     assert!(
         empty
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()

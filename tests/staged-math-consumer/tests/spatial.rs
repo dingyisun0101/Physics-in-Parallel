@@ -76,14 +76,14 @@ fn deferred_spatial_inputs_bind_and_initialize_once_with_mathematical_pair_label
     let prepared = definition.prepare(&context).unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     assert_eq!(context.resident_bytes(), 0);
-    let first = prepared.materialize().unwrap();
+    let first = prepared.instantiate().unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 1);
     assert_eq!(first.representation_name(), "f32");
     assert_eq!(
         first.observe_candidate_pairs().unwrap(),
         [[Index::from(-1), Index::from(0)]]
     );
-    let second = prepared.materialize().unwrap();
+    let second = prepared.instantiate().unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 2);
     assert_eq!(
         second.observe_candidate_pairs().unwrap(),
@@ -142,7 +142,7 @@ fn precision_conflicts_invalid_geometry_empty_points_and_admission_are_explicit(
     assert!(
         SpatialIndex::new(&positions, &minimum, &minimum, &real!(1))
             .unwrap()
-            .materialize(&context)
+            .instantiate(&context)
             .is_err()
     );
     assert_eq!(context.resident_bytes(), 0);
@@ -156,7 +156,7 @@ fn precision_conflicts_invalid_geometry_empty_points_and_admission_are_explicit(
     empty.with_initializer(initialization::zeros()).unwrap();
     let empty = SpatialIndex::new(&empty, &minimum, &maximum, &real!(1))
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert!(empty.observe_candidate_pairs().unwrap().is_empty());
     drop(empty);
@@ -167,7 +167,7 @@ fn precision_conflicts_invalid_geometry_empty_points_and_admission_are_explicit(
     assert!(
         SpatialIndex::new(&positions, &minimum, &maximum, &real!(1))
             .unwrap()
-            .materialize(&small)
+            .instantiate(&small)
             .is_err()
     );
     assert_eq!(small.resident_bytes(), 0);

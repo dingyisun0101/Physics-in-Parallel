@@ -32,7 +32,7 @@ macro_rules! profile {($native:ty,$entries:expr,$ledger:ident,$profiles:ident)=>
     let row=Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("row")).unwrap();
     let mut source = Tensor::declare([row.clone(),row.with_name("column").unwrap()]).unwrap();
     source.with_initializer(initialization::canonical_entries(Storage::Diagonal,initialization::constant(staged_math::real!(2)))).unwrap();
-    let source = source.with_representation::<$native>().unwrap().materialize(&context).unwrap();
+    let source = source.with_representation::<$native>().unwrap().instantiate(&context).unwrap();
     let coefficients=vec![2 as $native;entries];
     let native=nalgebra::DVector::from_vec(coefficients.clone());
     let pip=PipTensor::from_values(&[entries],Backend::Dense,coefficients.clone()).unwrap();

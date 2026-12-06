@@ -17,11 +17,11 @@ fn late_initialization_preserves_definition_and_creates_independent_runs() {
     assert_eq!(context.resident_bytes(), 0);
     let mut first = positions
         .prepare_from(initialization::constant(real!(2)), &context)
-        .and_then(|prepared| prepared.materialize())
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let second = positions
         .prepare_from(initialization::constant(real!(5)), &context)
-        .and_then(|prepared| prepared.materialize())
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     first.write_native_element(2, 7_f32).unwrap();
     assert_eq!(
@@ -47,7 +47,7 @@ fn input_cycles_and_initializer_overrides_error_before_numerical_allocation() {
     let positions = Vector::declare(Axis::with_length(2).unwrap()).unwrap();
     let error = positions
         .prepare_from(SelfSource(positions.clone()), &context)
-        .and_then(|prepared| prepared.materialize())
+        .and_then(|prepared| prepared.instantiate())
         .err()
         .unwrap();
     assert!(error.to_string().contains("cycle"), "{error}");
@@ -59,7 +59,7 @@ fn input_cycles_and_initializer_overrides_error_before_numerical_allocation() {
     assert!(
         initialized
             .prepare_from(initialization::ones(), &context)
-            .and_then(|prepared| prepared.materialize())
+            .and_then(|prepared| prepared.instantiate())
             .is_err()
     );
     assert_eq!(context.resident_bytes(), 0);
@@ -75,7 +75,7 @@ fn native_sources_do_not_silently_change_declared_precision() {
     assert!(
         positions
             .prepare_from(input::native_values(vec![1_f64, 2.]), &context)
-            .and_then(|prepared| prepared.materialize())
+            .and_then(|prepared| prepared.instantiate())
             .is_err()
     );
     assert_eq!(context.resident_bytes(), 0);
@@ -93,7 +93,7 @@ fn named_progression_parameters_and_positional_argument_selection_compose() {
                 .along_axis(1),
         )
         .unwrap();
-    let coordinates = coordinates.materialize(&context).unwrap();
+    let coordinates = coordinates.instantiate(&context).unwrap();
     assert_eq!(
         coordinates
             .observe()
@@ -123,7 +123,7 @@ fn fields_use_the_same_late_source_and_trailing_component_signature() {
     let velocity = Field::declare(lattice, [Axis::with_length(3).unwrap()]).unwrap();
     let state = velocity
         .prepare_from(initialization::constant(real!(4)), &context)
-        .and_then(|prepared| prepared.materialize())
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(state.values().axes().len(), 2);
     assert_eq!(
@@ -160,10 +160,10 @@ fn late_preparation_for_all_container_roles_runs_no_generator_until_initializati
     let tensor = tensor.prepare_from(recipe(), &context).unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     assert_eq!(context.resident_bytes(), 0);
-    let first = vector.materialize().unwrap();
-    let second = vector.materialize().unwrap();
-    let matrix = matrix.materialize().unwrap();
-    let tensor = tensor.materialize().unwrap();
+    let first = vector.instantiate().unwrap();
+    let second = vector.instantiate().unwrap();
+    let matrix = matrix.instantiate().unwrap();
+    let tensor = tensor.instantiate().unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 11);
     assert_eq!(
         first.observe().unwrap().native_values::<f32>().unwrap(),
@@ -206,7 +206,7 @@ fn serialized_late_sources_keep_the_declarations_local_names_and_fixed_precision
         original
             .with_initializer(input::native_values(vec![2_f32, 3.]))
             .unwrap();
-        let original = original.materialize(&context).unwrap();
+        let original = original.instantiate(&context).unwrap();
         original
             .prepare_serialization_to(writer(&mut bytes))
             .unwrap()
@@ -223,7 +223,7 @@ fn serialized_late_sources_keep_the_declarations_local_names_and_fixed_precision
         Tensor::prepare_deserialization_from(reader(std::io::Cursor::new(bytes.clone()))).unwrap();
     let prepared = target.prepare_from(source, &context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
-    let state = prepared.materialize().unwrap();
+    let state = prepared.instantiate().unwrap();
     assert_eq!(state.axes()[0].name(), Some("runtime_axis"));
     assert_eq!(
         state.observe().unwrap().native_values::<f32>().unwrap(),
@@ -241,7 +241,7 @@ fn serialized_late_sources_keep_the_declarations_local_names_and_fixed_precision
         .unwrap();
     let state = wider
         .prepare_from(converted, &context)
-        .and_then(|prepared| prepared.materialize())
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         state.observe().unwrap().native_values::<f64>().unwrap(),

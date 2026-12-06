@@ -37,7 +37,7 @@ let selected_category = (&distribution)
     .write_result_to(NewObject)
     .weighted_sampling(&indexed_random, selection_coordinates)?;
 let execution_context = ExecutionContext::cpu()?;
-let selected_category_state = selected_category.materialize(&execution_context)?;
+let selected_category_state = selected_category.instantiate(&execution_context)?;
 let category_index = selected_category_state.observe()?;
 let known_categories = ["west", "east", "north"].map(staged_math::domain::Index::from);
 assert!(known_categories.contains(&category_index));
@@ -87,10 +87,10 @@ let execution_context = ExecutionContext::cpu()?;
 let mut weights = Vector::declare(Axis::with_labels(["west", "east", "north"])?)?;
 weights.with_initializer(input::native_values(vec![2_u8, 1, 1]))?;
 let distribution = WeightedDistribution::from_weights(&weights)?;
-let mut distribution_state = distribution.materialize(&execution_context)?;
+let mut distribution_state = distribution.instantiate(&execution_context)?;
 let mut unit_weight = Scalar::declare()?;
 unit_weight.with_initializer(input::native_value(1_u8))?;
-let unit_weight = unit_weight.materialize(&execution_context)?;
+let unit_weight = unit_weight.instantiate(&execution_context)?;
 (&mut distribution_state)
     .write_result_to(ThisObject)
     .weight_transfer("west", "north", &unit_weight)?;
@@ -164,7 +164,7 @@ let execution_context = ExecutionContext::cpu()?;
 let mut weights = Vector::declare(Axis::with_length(2)?)?;
 weights.with_initializer(input::native_values(vec![2_u8, 1]))?;
 let distribution_state =
-    WeightedDistribution::from_weights(&weights)?.materialize(&execution_context)?;
+    WeightedDistribution::from_weights(&weights)?.instantiate(&execution_context)?;
 let mut canonical_bytes = Vec::new();
 distribution_state
     .prepare_serialization_to(writer(&mut canonical_bytes))?
@@ -173,7 +173,7 @@ let restored_definition =
     WeightedDistribution::prepare_deserialization_from(reader(Cursor::new(canonical_bytes)))?
         .with_exact_conversion_to::<u16>()?
         .execute()?;
-let restored_state = restored_definition.materialize(&execution_context)?;
+let restored_state = restored_definition.instantiate(&execution_context)?;
 assert_eq!(restored_state.observe()?.weight_representation, "u16");
 assert_eq!(restored_state.observe()?.total_weight, 3);
 # }

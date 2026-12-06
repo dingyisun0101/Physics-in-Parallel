@@ -4,7 +4,7 @@ An initializer describes values. `declare(arguments)` checks mathematical struct
 and creates an unbound identity. `with_initializer(recipe)` attaches a recipe in
 place and returns `Result<()>`, preserving references already used by equations.
 These steps may happen far apart. `prepare` selects representations, storage and
-execution resources; `materialize` fills a new independent owner. Reusing a
+execution resources; `materialize` fills the existing mathematical object in place; `instantiate` creates a new independent owner. Reusing a
 prepared definition creates another owner with independent mutable values.
 
 `real!` and `integer!` return scalar recipes. Runtime decimal text uses
@@ -18,7 +18,7 @@ or borrowed. Their destination retains its requested argument names and receives
 independent values. Use explicit views when shared numerical identity is intended.
 Built-in, custom and borrowed recipes pass directly to `with_initializer`;
 no Option wrapper or `.into()` is required. Advanced independent per-run sources
-use `prepare_from(source, context)` followed by `materialize()`. Ordered index
+use `prepare_from(source, context)` followed by `instantiate()`. Ordered index
 sets must agree; native dtype changes require explicit conversion.
 
 Use built-in mathematical recipes when precision should remain unresolved:
@@ -61,7 +61,7 @@ coordinates.with_initializer(
 let coordinates = coordinates.with_representation::<f64>()?;
 let prepared = coordinates.prepare(&environment)?;
 assert_eq!(environment.resident_bytes(), 0);
-let coordinates = prepared.materialize()?;
+let coordinates = prepared.instantiate()?;
 assert_eq!(
     coordinates.observe()?.native_values::<f64>()?,
     &[0., 0.25, 0.5]
@@ -77,7 +77,7 @@ profiles.with_initializer(
         .common_difference(real!(-0.5))
         .along_axis("position"),
 )?;
-let profiles = profiles.materialize(&environment)?;
+let profiles = profiles.instantiate(&environment)?;
 assert_eq!(
     profiles.observe()?.native_values::<f32>()?,
     &[2., 1.5, 1., 2., 1.5, 1.]
@@ -112,7 +112,7 @@ sequence.with_initializer(
         .first_term(first_term)
         .common_difference(difference),
 )?;
-let sequence = sequence.materialize(&ExecutionContext::cpu()?)?;
+let sequence = sequence.instantiate(&ExecutionContext::cpu()?)?;
 assert_eq!(sequence.representation_name(), "u16");
 assert_eq!(sequence.observe()?.native_values::<u16>()?[199], 398);
 # }
@@ -159,7 +159,7 @@ let profile = SquaredProfile {
 };
 let mut values = Tensor::declare([Axis::with_length(3)?.with_name("position")?])?;
 values.with_initializer(&profile)?;
-let values = values.materialize(&staged_math::execution::ExecutionContext::cpu()?)?;
+let values = values.instantiate(&staged_math::execution::ExecutionContext::cpu()?)?;
 assert_eq!(values.observe()?.native_values::<f32>()?, &[1., 2.25, 4.]);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
@@ -205,7 +205,7 @@ diagonal.with_initializer(initialization::canonical_entries(
 ))?;
 let diagonal = diagonal
     .with_representation::<f64>()?
-    .materialize(&ExecutionContext::cpu()?)?;
+    .instantiate(&ExecutionContext::cpu()?)?;
 assert_eq!(
     diagonal.observe()?.native_values::<f64>()?,
     &[1., 0., 0., 0., 2., 0., 0., 0., 3.]

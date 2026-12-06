@@ -23,7 +23,7 @@ displacement.with_initializer(input::native_entries(vec![
     (vec![(-1).into()], 3_f32),
     (vec![2.into()], -0_f32),
 ]))?;
-let mut displacement_state = displacement.materialize(&environment)?;
+let mut displacement_state = displacement.instantiate(&environment)?;
 assert_eq!(displacement_state.storage(), Storage::Sparse);
 
 displacement_state.write_native_element([("site", 0.into())], 4_f32)?;
@@ -38,7 +38,7 @@ let dense_definition = (&displacement)
     .write_result_to(NewObject)
     .storage_conversion(Storage::Dense)?;
 assert_eq!(
-    dense_definition.materialize(&environment)?.storage(),
+    dense_definition.instantiate(&environment)?.storage(),
     Storage::Dense
 );
 # }
@@ -104,10 +104,10 @@ use staged_math::tensor::{Axis, Storage, Tensor};
 let environment = ExecutionContext::cpu()?;
 let mut temperature = Tensor::declare([Axis::with_length(1_000_000)?.with_name("site")?])?;
 temperature.with_initializer(input::native_entries(vec![(vec![750_000.into()], 2_f32)]))?;
-let state = temperature.materialize(&environment)?;
+let state = temperature.instantiate(&environment)?;
 let encoded = state.encoded_object()?;
 assert_eq!(encoded.encoded_bytes().len(), 12);
-let restored = encoded.tensor_definition()?.materialize(&environment)?;
+let restored = encoded.tensor_definition()?.instantiate(&environment)?;
 assert_eq!(restored.storage(), Storage::Sparse);
 assert_eq!(
     restored
@@ -156,7 +156,7 @@ charge.with_initializer(input::native_entries(vec![(
     vec![999_999_999.into()],
     4_f32,
 )]))?;
-let charge = charge.materialize(&context)?;
+let charge = charge.instantiate(&context)?;
 let observed_charge = charge.observe()?;
 let compressed_bytes = observed_charge.byte_len();
 assert_eq!(observed_charge.stored_entry_count(), 1);

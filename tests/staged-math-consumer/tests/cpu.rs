@@ -33,8 +33,8 @@ fn prepare_does_not_fill_and_initializations_have_independent_admission() {
             .iter()
             .all(|object| object.representation == "f32")
     );
-    let first = plan.materialize().unwrap();
-    let second = plan.materialize().unwrap();
+    let first = plan.instantiate().unwrap();
+    let second = plan.instantiate().unwrap();
     assert_eq!(context.resident_bytes(), 24);
     assert_eq!(
         first.observe().unwrap().native_values::<f32>().unwrap(),
@@ -63,7 +63,7 @@ fn hard_precision_and_typed_source_constraints_are_not_casts() {
     let doubles = definition.clone().with_representation::<f64>().unwrap();
     assert_eq!(
         doubles
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -92,7 +92,7 @@ fn hard_precision_and_typed_source_constraints_are_not_casts() {
             .prepare(&context)
             .is_err()
     );
-    let observation = typed.materialize(&context).unwrap().observe().unwrap();
+    let observation = typed.instantiate(&context).unwrap().observe().unwrap();
     assert!(observation.native_values::<f32>().is_err());
     assert_eq!(
         observation.native_values::<f64>().unwrap()[1].to_bits(),
@@ -123,7 +123,7 @@ fn selected_definitions_preserve_alias_payload_and_signed_index_labels() {
                 .unwrap(),
         )
         .unwrap();
-    let mut owner = selected.materialize(&context).unwrap();
+    let mut owner = selected.instantiate(&context).unwrap();
     assert_eq!(
         context.resident_bytes(),
         48,
@@ -177,7 +177,7 @@ fn invalid_input_or_overflow_cannot_expose_ready_state_or_leak_admission() {
         .unwrap();
     assert!(
         invalid
-            .materialize(&context)
+            .instantiate(&context)
             .err()
             .unwrap()
             .to_string()
@@ -194,7 +194,7 @@ fn invalid_input_or_overflow_cannot_expose_ready_state_or_leak_admission() {
         .unwrap();
     assert!(
         overflow
-            .materialize(&context)
+            .instantiate(&context)
             .err()
             .unwrap()
             .to_string()
@@ -208,7 +208,7 @@ fn invalid_input_or_overflow_cannot_expose_ready_state_or_leak_admission() {
     empty.with_initializer(initialization::zeros()).unwrap();
     assert!(
         empty
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -246,7 +246,7 @@ fn finite_range_proofs_preserve_native_results_and_inconclusive_cases_fall_back(
             .write_result_to(NewObject)
             .tensor_addition(&right)
             .unwrap();
-        let observed = sum.materialize(&context).unwrap().observe().unwrap();
+        let observed = sum.instantiate(&context).unwrap().observe().unwrap();
         let values = observed.native_values::<f32>().unwrap();
         assert_eq!(
             values.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
@@ -262,7 +262,7 @@ fn finite_range_proofs_preserve_native_results_and_inconclusive_cases_fall_back(
     invalid
         .with_initializer(initialization::constant(forged))
         .unwrap();
-    assert!(invalid.materialize(&context).is_err());
+    assert!(invalid.instantiate(&context).is_err());
     assert_eq!(context.resident_bytes(), 0);
 }
 
@@ -301,8 +301,8 @@ fn the_same_dense_algorithm_preserves_every_native_numerical_representation() {
                 .iter()
                 .all(|object| object.representation == std::any::type_name::<R>())
         );
-        let first = plan.materialize().unwrap();
-        let second = plan.materialize().unwrap();
+        let first = plan.instantiate().unwrap();
+        let second = plan.instantiate().unwrap();
         assert_eq!(
             context.resident_bytes(),
             std::mem::size_of_val(expected) * 2
@@ -350,7 +350,7 @@ fn boolean_inputs_and_large_real_literals_bind_without_casting() {
         .unwrap();
     assert_eq!(
         flags
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -366,7 +366,7 @@ fn boolean_inputs_and_large_real_literals_bind_without_casting() {
     assert_eq!(plan.binding_report().objects[0].representation, "f64");
     assert_eq!(context.resident_bytes(), 0);
     assert_eq!(
-        plan.materialize()
+        plan.instantiate()
             .unwrap()
             .observe()
             .unwrap()
@@ -400,7 +400,7 @@ fn integer_lifetime_bounds_select_minimal_width_and_cover_derived_results() {
         .with_integer_bounds(IntegerBounds::inclusive(0..=0).unwrap())
         .unwrap();
     assert_eq!(
-        zero.materialize(&context)
+        zero.instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -428,7 +428,7 @@ fn integer_lifetime_bounds_select_minimal_width_and_cover_derived_results() {
     );
     assert_eq!(context.resident_bytes(), 0);
     assert_eq!(
-        plan.materialize()
+        plan.instantiate()
             .unwrap()
             .observe()
             .unwrap()
@@ -458,7 +458,7 @@ fn integer_lifetime_bounds_select_minimal_width_and_cover_derived_results() {
     let outside = outside
         .with_integer_bounds(IntegerBounds::inclusive(0..=200).unwrap())
         .unwrap();
-    assert!(outside.materialize(&context).is_err());
+    assert!(outside.instantiate(&context).is_err());
     assert_eq!(context.resident_bytes(), 0);
     let mut negative = Tensor::declare([axis]).unwrap();
     negative
@@ -470,7 +470,7 @@ fn integer_lifetime_bounds_select_minimal_width_and_cover_derived_results() {
     let plan = negative.prepare(&context).unwrap();
     assert_eq!(plan.binding_report().objects[0].representation, "i8");
     assert_eq!(
-        plan.materialize()
+        plan.instantiate()
             .unwrap()
             .observe()
             .unwrap()
@@ -517,7 +517,7 @@ fn empty_index_products_are_empty_independently_of_axis_order() {
         definition
             .with_initializer(initialization::zeros())
             .unwrap();
-        let state = definition.materialize(&context).unwrap();
+        let state = definition.instantiate(&context).unwrap();
         assert_eq!(state.representation_name(), "f32");
         assert!(
             state
@@ -562,7 +562,7 @@ fn consumed_intermediates_release_budget_without_invalidating_shared_inputs() {
     let prepared = total.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
     for _ in 0..2 {
-        let state = prepared.materialize().unwrap();
+        let state = prepared.instantiate().unwrap();
         assert_eq!(context.resident_bytes(), length * 4);
         assert_eq!(
             state.observe().unwrap().native_values::<f32>().unwrap(),

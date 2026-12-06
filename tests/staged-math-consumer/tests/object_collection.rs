@@ -39,8 +39,8 @@ fn independent_scalar_objects_select_their_own_minimal_representations() {
     assert_eq!(prepared.representation_of(&large_count).unwrap(), "u16");
     assert_eq!(prepared.representation_of(&active).unwrap(), "bool");
     assert_eq!(prepared.binding_report().outputs.len(), 5);
-    let first = prepared.materialize().unwrap();
-    let second = prepared.materialize().unwrap();
+    let first = prepared.instantiate().unwrap();
+    let second = prepared.instantiate().unwrap();
     assert_eq!(context.resident_bytes(), 2 * (4 + 8 + 1 + 2 + 1));
     assert_eq!(
         first
@@ -120,7 +120,7 @@ fn all_alias_constraints_resolve_before_selection_and_never_rebind_ready_values(
             .iter()
             .all(|binding| binding.representation == "f64" && binding.component == 0)
     );
-    let state = prepared.materialize().unwrap();
+    let state = prepared.instantiate().unwrap();
     assert_eq!(
         state
             .observe(&source)
@@ -199,7 +199,7 @@ fn late_alias_bounds_participate_in_derived_integer_result_requirements() {
     assert_eq!(prepared.representation_of(&doubled).unwrap(), "u16");
     assert_eq!(
         prepared
-            .materialize()
+            .instantiate()
             .unwrap()
             .observe(&doubled)
             .unwrap()
@@ -221,7 +221,7 @@ fn late_alias_bounds_participate_in_derived_integer_result_requirements() {
             .kind(),
         ErrorKind::Domain
     );
-    let state = prepared.materialize().unwrap();
+    let state = prepared.instantiate().unwrap();
     assert_eq!(
         state.observe(&different).unwrap_err().kind(),
         ErrorKind::Domain
@@ -253,7 +253,7 @@ fn any_component_failure_releases_already_initialized_outputs() {
         .prepare(&context)
         .unwrap();
     for _ in 0..2 {
-        let error = prepared.materialize().err().unwrap();
+        let error = prepared.instantiate().err().unwrap();
         assert_eq!(error.kind(), ErrorKind::NonFinite);
         assert!(error.to_string().contains("object 1"));
         assert_eq!(context.resident_bytes(), 0);
@@ -273,7 +273,7 @@ fn any_component_failure_releases_already_initialized_outputs() {
         .include(&overflow)
         .prepare(&context)
         .unwrap();
-    let error = prepared.materialize().err().unwrap();
+    let error = prepared.instantiate().err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Overflow);
     assert!(error.to_string().contains("object 3"), "{error}");
     assert_eq!(context.resident_bytes(), 0);
@@ -298,7 +298,7 @@ fn every_native_representation_stays_independent_of_default_real_precision() {
             std::any::type_name::<R>()
         );
         assert_eq!(prepared.representation_of(&ordinary_real).unwrap(), "f32");
-        let state = prepared.materialize().unwrap();
+        let state = prepared.instantiate().unwrap();
         assert_eq!(
             state.observe(&typed).unwrap().native_value::<R>().unwrap(),
             value
@@ -342,7 +342,7 @@ fn memory_admission_failure_in_a_later_component_drops_earlier_outputs() {
         .prepare(&context)
         .unwrap();
     for _ in 0..2 {
-        let error = prepared.materialize().err().unwrap();
+        let error = prepared.instantiate().err().unwrap();
         assert_eq!(error.kind(), ErrorKind::Execution);
         assert!(error.to_string().contains("Resource"));
         assert_eq!(context.resident_bytes(), 0);
@@ -371,7 +371,7 @@ fn interleaved_outputs_keep_include_order_while_shared_components_are_evaluated_
         .prepare(&context)
         .unwrap();
     assert_eq!(prepared.binding_report().outputs, [1, 2, 0]);
-    let state = prepared.materialize().unwrap();
+    let state = prepared.instantiate().unwrap();
     assert_eq!(
         state
             .observe(&doubled)
@@ -437,7 +437,7 @@ fn roots_sharing_a_component_and_views_retain_one_allocation() {
         .unwrap();
     assert_eq!(prepared.binding_report().objects.len(), 3);
     assert_eq!(prepared.binding_report().outputs.len(), 3);
-    let state = prepared.materialize().unwrap();
+    let state = prepared.instantiate().unwrap();
     assert_eq!(context.resident_bytes(), 56);
     assert_eq!(
         state

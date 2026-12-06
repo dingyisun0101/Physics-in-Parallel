@@ -50,7 +50,7 @@ fn compact_sources_validate_metadata_before_launch_and_numerical_values_at_launc
         .prepare(&context)
         .unwrap();
     assert_eq!(context.resident_bytes(), 0);
-    assert!(prepared.materialize().is_err());
+    assert!(prepared.instantiate().is_err());
     assert_eq!(context.resident_bytes(), 0);
     let mut bytes = Vec::new();
     bytes.extend_from_slice(&(-0_f64).to_le_bytes());
@@ -78,8 +78,8 @@ fn compact_sources_validate_metadata_before_launch_and_numerical_values_at_launc
         .prepare(&context)
         .unwrap();
     assert_eq!(context.resident_bytes(), 0);
-    let first = prepared.materialize().unwrap();
-    let second = prepared.materialize().unwrap();
+    let first = prepared.instantiate().unwrap();
+    let second = prepared.instantiate().unwrap();
     assert_eq!(first.storage(), Storage::Diagonal);
     assert_eq!(context.resident_bytes(), 32);
     assert_eq!(

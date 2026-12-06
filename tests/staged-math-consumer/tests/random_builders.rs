@@ -63,8 +63,8 @@ fn seeded_named_recipes_are_deferred_and_each_initialization_replays_exactly() {
         .unwrap();
     let prepared = source.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
-    let first = prepared.materialize().unwrap().observe().unwrap();
-    let second = prepared.materialize().unwrap().observe().unwrap();
+    let first = prepared.instantiate().unwrap().observe().unwrap();
+    let second = prepared.instantiate().unwrap().observe().unwrap();
     assert_eq!(
         first.native_values::<f32>().unwrap(),
         second.native_values::<f32>().unwrap()

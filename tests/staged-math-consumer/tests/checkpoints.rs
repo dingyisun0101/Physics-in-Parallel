@@ -42,7 +42,7 @@ fn restoration_skips_initializers_preserves_aliases_and_continues_the_transition
         .prepare(&context)
         .unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
-    let mut original = prepared.materialize().unwrap();
+    let mut original = prepared.instantiate().unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 3);
     let resident = context.resident_bytes();
     let mut bytes = Vec::new();
@@ -58,14 +58,20 @@ fn restoration_skips_initializers_preserves_aliases_and_continues_the_transition
     )
     .unwrap();
     let invalid = StateCheckpoint::from_parts(1, "counter-model:v1", 2, vec![invalid]).unwrap();
-    assert!(prepared.restore(&invalid, "counter-model:v1").is_err());
+    assert!(
+        prepared
+            .instantiate_from_checkpoint(&invalid, "counter-model:v1")
+            .is_err()
+    );
     assert_eq!(context.resident_bytes(), resident);
     original.execute().unwrap();
     original.execute().unwrap();
     let saved = original.checkpoint("counter-model:v1").unwrap();
     assert_eq!(saved.owner_objects().len(), 1);
     assert_eq!(saved.completed_steps(), 2);
-    let mut restored = prepared.restore(&saved, "counter-model:v1").unwrap();
+    let mut restored = prepared
+        .instantiate_from_checkpoint(&saved, "counter-model:v1")
+        .unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 3);
     assert_eq!(restored.completed_steps(), 2);
     assert_eq!(
@@ -102,7 +108,11 @@ fn restoration_skips_initializers_preserves_aliases_and_continues_the_transition
             .unwrap(),
         &[3., 3., 3.]
     );
-    assert!(prepared.restore(&saved, "changed-model:v2").is_err());
+    assert!(
+        prepared
+            .instantiate_from_checkpoint(&saved, "changed-model:v2")
+            .is_err()
+    );
     let malformed = StateCheckpoint::from_parts(
         1,
         "counter-model:v1",
@@ -121,7 +131,7 @@ fn restoration_skips_initializers_preserves_aliases_and_continues_the_transition
     .unwrap();
     assert_eq!(
         prepared
-            .restore(&malformed, "counter-model:v1")
+            .instantiate_from_checkpoint(&malformed, "counter-model:v1")
             .err()
             .unwrap()
             .kind(),
@@ -156,12 +166,14 @@ fn an_included_alias_restores_its_hidden_owner_without_exposing_new_roots() {
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
-    let mut state = prepared.materialize().unwrap();
+    let mut state = prepared.instantiate().unwrap();
     state.execute().unwrap();
     let saved = state.checkpoint("alias-only:v1").unwrap();
     assert_eq!(saved.owner_objects().len(), 1);
     assert_eq!(saved.owner_objects()[0].axes(), owner.axes());
-    let mut restored = prepared.restore(&saved, "alias-only:v1").unwrap();
+    let mut restored = prepared
+        .instantiate_from_checkpoint(&saved, "alias-only:v1")
+        .unwrap();
     assert_eq!(
         restored
             .observe(&selected)
@@ -230,9 +242,11 @@ fn compact_and_native_pointer_width_owners_restore_exactly_without_rebinding() {
         .with_transition(UpdatePlan::simultaneous((integer_update, matrix_update)))
         .prepare(&context)
         .unwrap();
-    let mut state = prepared.materialize().unwrap();
+    let mut state = prepared.instantiate().unwrap();
     let checkpoint = state.checkpoint("mixed:v1").unwrap();
-    let mut restored = prepared.restore(&checkpoint, "mixed:v1").unwrap();
+    let mut restored = prepared
+        .instantiate_from_checkpoint(&checkpoint, "mixed:v1")
+        .unwrap();
     assert_eq!(restored.representation_of(&integer).unwrap(), "isize");
     assert_eq!(
         restored
@@ -285,17 +299,21 @@ fn poisoned_states_and_transition_counter_overflow_cannot_produce_false_checkpoi
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
-    let mut state = prepared.materialize().unwrap();
+    let mut state = prepared.instantiate().unwrap();
     let saved = state.checkpoint("overflow:v1").unwrap();
     assert!(state.execute().is_err());
     assert!(state.checkpoint("overflow:v1").is_err());
-    let mut restored = prepared.restore(&saved, "overflow:v1").unwrap();
+    let mut restored = prepared
+        .instantiate_from_checkpoint(&saved, "overflow:v1")
+        .unwrap();
     assert!(!restored.is_failed());
     assert!(restored.execute().is_err());
     let saved =
         StateCheckpoint::from_parts(1, "overflow:v1", u64::MAX, saved.owner_objects().to_vec())
             .unwrap();
-    let mut restored = prepared.restore(&saved, "overflow:v1").unwrap();
+    let mut restored = prepared
+        .instantiate_from_checkpoint(&saved, "overflow:v1")
+        .unwrap();
     assert!(restored.execute().is_err());
     assert_eq!(restored.completed_steps(), u64::MAX);
     assert_eq!(
@@ -327,14 +345,16 @@ fn serialized_checkpoint_headers_validate_before_numerical_restoration() {
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
-    let mut state = prepared.materialize().unwrap();
+    let mut state = prepared.instantiate().unwrap();
     state.execute().unwrap();
     let checkpoint = state.checkpoint("serialized:v1").unwrap();
     let wire = serde_json::to_value(&checkpoint).unwrap();
     let decoded: StateCheckpoint = serde_json::from_value(wire.clone()).unwrap();
     drop(state);
     assert_eq!(context.resident_bytes(), 0);
-    let restored = prepared.restore(&decoded, "serialized:v1").unwrap();
+    let restored = prepared
+        .instantiate_from_checkpoint(&decoded, "serialized:v1")
+        .unwrap();
     assert_eq!(
         restored
             .observe(&value)

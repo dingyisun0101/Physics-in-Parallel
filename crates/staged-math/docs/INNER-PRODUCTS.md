@@ -33,7 +33,7 @@ right.with_initializer(input::native_values(vec![2_f64, 3., 4., 5.]))?;
 let pairing = (&left)
     .write_result_to(NewObject)
     .bilinear_inner_product(&right)?;
-let pairing = pairing.materialize(&environment)?;
+let pairing = pairing.instantiate(&environment)?;
 assert_eq!(pairing.observe()?.native_value::<f64>()?, 40.);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
@@ -83,10 +83,10 @@ use staged_math::{NewObject, WriteResultTo, input};
 let environment = ExecutionContext::cpu()?;
 let mut velocity = Vector::declare(Axis::with_labels(["x", "y"])?.with_name("component")?)?;
 velocity.with_initializer(input::native_values(vec![3_f32, 4.]))?;
-let velocity = velocity.materialize(&environment)?;
+let velocity = velocity.instantiate(&environment)?;
 let mut squared_speed = Scalar::declare()?;
 squared_speed.with_initializer(input::native_value(0_f32))?;
-let mut squared_speed = squared_speed.materialize(&environment)?;
+let mut squared_speed = squared_speed.instantiate(&environment)?;
 (&velocity)
     .write_result_to(&mut squared_speed)
     .hermitian_inner_product(&velocity)?;

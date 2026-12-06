@@ -16,7 +16,7 @@ fn unnamed_views_preserve_argument_roles_and_native_writes() {
     values
         .with_initializer(input::native_values(vec![1_i16, 2, 3, 4, 5, 6]))
         .unwrap();
-    let mut state = values.materialize(&context).unwrap();
+    let mut state = values.instantiate(&context).unwrap();
     let second_row = state
         .view(Selection::new().fix_index(1, 2).unwrap())
         .unwrap();
@@ -59,7 +59,7 @@ fn unnamed_matrix_products_and_permutations_use_mathematical_positions() {
         .write_result_to(NewObject)
         .matrix_multiplication(&transpose)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(
         result.observe().unwrap().native_values::<i16>().unwrap(),
@@ -70,7 +70,7 @@ fn unnamed_matrix_products_and_permutations_use_mathematical_positions() {
         .write_result_to(NewObject)
         .axis_permutation([2, 1])
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(
         permuted.observe().unwrap().native_values::<i16>().unwrap(),
@@ -129,7 +129,7 @@ fn fourier_selection_keeps_zero_frequency_labels_separate_from_axis_positions() 
         .write_result_to(NewObject.codomain::<Real>())
         .inverse_discrete_fourier_transform(1, signal_axis, FourierNormalization::Inverse)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(
         reconstructed
@@ -168,7 +168,7 @@ fn broadcasting_uses_explicit_argument_maps_even_when_names_suggest_another_map(
         .unwrap();
     assert_eq!(
         broadcast
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -176,7 +176,7 @@ fn broadcasting_uses_explicit_argument_maps_even_when_names_suggest_another_map(
             .unwrap(),
         &[1., 2., 1., 2.]
     );
-    let source = source.materialize(&context).unwrap();
+    let source = source.instantiate(&context).unwrap();
     let broadcast = (&source)
         .write_result_to(NewObject)
         .broadcasting(target.clone(), ["copy"])
@@ -223,7 +223,7 @@ fn matrix_and_selected_ready_scaling_accept_positions_without_names() {
         .unwrap();
     assert_eq!(
         scaled
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -231,12 +231,12 @@ fn matrix_and_selected_ready_scaling_accept_positions_without_names() {
             .unwrap(),
         &[10., 20., 60., 80.]
     );
-    let mut matrix = matrix.materialize(&context).unwrap();
+    let mut matrix = matrix.instantiate(&context).unwrap();
     let mut selected_scale = Tensor::declare([Axis::with_length(1).unwrap()]).unwrap();
     selected_scale
         .with_initializer(input::native_values(vec![10_f32]))
         .unwrap();
-    let selected_scale = selected_scale.materialize(&context).unwrap();
+    let selected_scale = selected_scale.instantiate(&context).unwrap();
     {
         let mut selected = matrix
             .view_mut(Selection::new().select_range(1, 1..=1).unwrap())

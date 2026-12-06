@@ -37,10 +37,7 @@ macro_rules! unary_operations {
         impl ResultWriter<&$object, NewObject> {
             #[doc = concat!("Applies ", stringify!($method), " pointwise and preserves the lattice.")]
             pub fn $method(self) -> Result<$object> {
-                Ok($object {
-                    topology: self.source.topology.clone(),
-                    values: (&self.source.values).write_result_to(NewObject).$method()?,
-                })
+                Ok($object::from_values(self.source.topology.clone(), (&self.source.values).write_result_to(NewObject).$method()?))
             }
         }
         impl ResultWriter<$object, NewObject> {
@@ -82,10 +79,7 @@ macro_rules! binary_operations {
             #[doc = concat!("Computes pointwise ", stringify!($method), " on fields with the same lattice.")]
             pub fn $method(self, right: &$object) -> Result<$object> {
                 compatible_lattices(&self.source.topology, &right.topology)?;
-                Ok($object {
-                    topology: self.source.topology.clone(),
-                    values: (&self.source.values).write_result_to(NewObject).$tensor_method(&right.values)?,
-                })
+                Ok($object::from_values(self.source.topology.clone(), (&self.source.values).write_result_to(NewObject).$tensor_method(&right.values)?))
             }
         }
         impl ResultWriter<$object, NewObject> {
@@ -130,10 +124,7 @@ macro_rules! scalar_operations {
         impl ResultWriter<&$object, NewObject> {
             #[doc = concat!("Applies ", stringify!($method), " to every value while preserving the lattice.")]
             pub fn $method(self, scalar: $scalar) -> Result<$object> {
-                Ok($object {
-                    topology: self.source.topology.clone(),
-                    values: (&self.source.values).write_result_to(NewObject).$method(scalar)?,
-                })
+                Ok($object::from_values(self.source.topology.clone(), (&self.source.values).write_result_to(NewObject).$method(scalar)?))
             }
         }
         impl ResultWriter<$object, NewObject> {

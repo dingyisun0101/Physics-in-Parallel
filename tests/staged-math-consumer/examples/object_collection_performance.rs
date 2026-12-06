@@ -86,7 +86,7 @@ fn measure<R: Element>(length: usize, steps: usize) {
     let reference = pip_initialize(&source, steps);
     let expected: Vec<_> = reference.0.values().collect();
     let started = Instant::now();
-    let state = prepared.materialize().unwrap();
+    let state = prepared.instantiate().unwrap();
     let first_collection_ns = started.elapsed().as_nanos();
     let started = Instant::now();
     let observed = state.observe(&values).unwrap();
@@ -111,9 +111,9 @@ fn measure<R: Element>(length: usize, steps: usize) {
     drop((state, observed));
     let started = Instant::now();
     let independent = (
-        independent_values.materialize().unwrap(),
-        independent_count.materialize().unwrap(),
-        independent_active.materialize().unwrap(),
+        independent_values.instantiate().unwrap(),
+        independent_count.instantiate().unwrap(),
+        independent_active.instantiate().unwrap(),
     );
     let first_independent_ns = started.elapsed().as_nanos();
     assert_eq!(
@@ -156,11 +156,11 @@ fn measure<R: Element>(length: usize, steps: usize) {
             black_box(steps),
         )));
         drop(black_box((
-            black_box(&independent_values).materialize().unwrap(),
-            black_box(&independent_count).materialize().unwrap(),
-            black_box(&independent_active).materialize().unwrap(),
+            black_box(&independent_values).instantiate().unwrap(),
+            black_box(&independent_count).instantiate().unwrap(),
+            black_box(&independent_active).instantiate().unwrap(),
         )));
-        drop(black_box(black_box(&prepared).materialize().unwrap()));
+        drop(black_box(black_box(&prepared).instantiate().unwrap()));
     }
     let warmup_ns = warmup_started.elapsed().as_nanos();
     let mut samples = [Vec::new(), Vec::new(), Vec::new()];
@@ -180,15 +180,15 @@ fn measure<R: Element>(length: usize, steps: usize) {
                 1 => {
                     for _ in 0..repetitions {
                         drop(black_box((
-                            black_box(&independent_values).materialize().unwrap(),
-                            black_box(&independent_count).materialize().unwrap(),
-                            black_box(&independent_active).materialize().unwrap(),
+                            black_box(&independent_values).instantiate().unwrap(),
+                            black_box(&independent_count).instantiate().unwrap(),
+                            black_box(&independent_active).instantiate().unwrap(),
                         )));
                     }
                 }
                 2 => {
                     for _ in 0..repetitions {
-                        drop(black_box(black_box(&prepared).materialize().unwrap()));
+                        drop(black_box(black_box(&prepared).instantiate().unwrap()));
                     }
                 }
                 _ => unreachable!(),

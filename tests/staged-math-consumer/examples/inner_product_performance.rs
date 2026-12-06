@@ -41,12 +41,12 @@ macro_rules! profile {($native:ty,$entries:expr,$ledger:ident,$results:ident)=>{
     let definition=(&left).write_result_to(NewObject).bilinear_inner_product(&right).unwrap();
     let construction=start.elapsed().as_nanos();
     let start=Instant::now();let prepared=definition.prepare(&context).unwrap();let preparation=start.elapsed().as_nanos();
-    let start=Instant::now();let first=prepared.materialize().unwrap();let first_initialization=start.elapsed().as_nanos();
+    let start=Instant::now();let first=prepared.instantiate().unwrap();let first_initialization=start.elapsed().as_nanos();
     assert_eq!(first.observe().unwrap().native_value::<$native>().unwrap(),expected);drop(first);
-    let left=left.materialize(&context).unwrap();let right=right.materialize(&context).unwrap();
+    let left=left.instantiate(&context).unwrap();let right=right.instantiate(&context).unwrap();
     let mut destination = Scalar::declare().unwrap();
     destination.with_initializer(input::native_value(0 as $native)).unwrap();
-    let mut destination = destination.materialize(&context).unwrap();
+    let mut destination = destination.instantiate(&context).unwrap();
     let native_left=nalgebra::DVector::from_vec(left_values.clone());
     let native_right=nalgebra::DVector::from_vec(right_values.clone());
     let pip_left=PipTensor::from_values(&[entries],Backend::Dense,left_values.clone()).unwrap();

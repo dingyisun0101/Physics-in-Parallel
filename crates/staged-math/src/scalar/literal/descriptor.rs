@@ -34,6 +34,7 @@ impl Scalar {
         &mut self,
         recipe: impl crate::initialization::InitializerRecipe<Self>,
     ) -> crate::Result<()> {
+        crate::execution::ensure_unmaterialized(self)?;
         let source = recipe.define(&[])?;
         self.definition.set_initializer(source.definition)
     }
@@ -68,6 +69,7 @@ impl Scalar {
     }
     /// Adds a hard first-binding requirement, never an implicit cast.
     pub fn with_representation<R: crate::scalar::Representation>(self) -> crate::Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         Ok(Self {
             definition: self.definition.with_representation::<R>()?,
             literal: self.literal,
@@ -75,6 +77,7 @@ impl Scalar {
     }
     /// Constrains the mathematical domain without converting values or selecting precision.
     pub fn with_domain<RequestedDomain: Domain>(self) -> crate::Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         Ok(Self {
             definition: self
                 .definition
@@ -100,6 +103,7 @@ impl crate::initialization::Declarable for Scalar {
 impl Scalar {
     /// Supplies checked lifetime requirements for minimal integer representation.
     pub fn with_integer_bounds(self, bounds: crate::scalar::IntegerBounds) -> crate::Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         Ok(Self {
             definition: self.definition.with_integer_bounds(bounds)?,
             literal: self.literal,
@@ -256,5 +260,22 @@ impl crate::initialization::InitializerRecipe<Scalar> for crate::initialization:
         Ok(Scalar::from_definition(
             self.into_definition(Arc::from([]))?,
         ))
+    }
+}
+
+crate::execution::materializable_role!(
+    Scalar,
+    crate::scalar::ScalarState,
+    |self| &self.definition,
+    |state| Ok(state.observe()?.into_native())
+);
+
+impl Scalar {
+    /// Observes this object after successful in-place materialization.
+    pub fn observe(&self) -> crate::Result<crate::scalar::ScalarObservation> {
+        crate::execution::object::Sealed::observation_from(
+            self,
+            crate::execution::observe_object(self)?,
+        )
     }
 }

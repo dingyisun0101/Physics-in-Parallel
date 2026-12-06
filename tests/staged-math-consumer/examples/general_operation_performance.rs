@@ -27,7 +27,7 @@ macro_rules! profile {
         source
             .with_initializer(input::native_values(values.clone()))
             .unwrap();
-        let source = source.materialize(&context).unwrap();
+        let source = source.instantiate(&context).unwrap();
         let mut right = Tensor::declare([
             axis(4, "contract_first"),
             axis(8, "contract_second"),
@@ -37,7 +37,7 @@ macro_rules! profile {
         right
             .with_initializer(input::native_values(right_values.clone()))
             .unwrap();
-        let right = right.materialize(&context).unwrap();
+        let right = right.instantiate(&context).unwrap();
         let expected = || {
             let a = black_box(&values);
             let b = black_box(&right_values);
@@ -92,7 +92,7 @@ macro_rules! profile {
         batch_right
             .with_initializer(input::native_values(batch_values.clone()))
             .unwrap();
-        let batch_right = batch_right.materialize(&context).unwrap();
+        let batch_right = batch_right.instantiate(&context).unwrap();
         let expected = || {
             let a = black_box(&values);
             let b = black_box(&batch_values);
@@ -315,7 +315,7 @@ macro_rules! triangular {
         right
             .with_initializer(input::native_values(rhs.clone()))
             .unwrap();
-        let right = right.materialize(&context).unwrap();
+        let right = right.instantiate(&context).unwrap();
         let native_rhs = nalgebra::DVector::<$r>::from_vec(rhs);
         for upper in [false, true] {
             let coefficients = (0..dimension * dimension)
@@ -341,7 +341,7 @@ macro_rules! triangular {
                 let source = source
                     .with_storage(storage)
                     .unwrap()
-                    .materialize(&context)
+                    .instantiate(&context)
                     .unwrap();
                 let compute = || {
                     if upper {
@@ -429,13 +429,13 @@ macro_rules! coordinates {
         let map = LinearMap::new(from.clone(), to.clone(), &matrix).unwrap();
         let basis = Basis::from_linear_map(&map)
             .unwrap()
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap();
-        let map = map.materialize(&context).unwrap();
+        let map = map.instantiate(&context).unwrap();
         let coefficients = from
             .vector(input::native_values(vec![1.0 as $r; dimension]))
             .unwrap()
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap();
         let native = nalgebra::DMatrix::<$r>::from_row_slice(dimension, dimension, &values);
         let native_vector = nalgebra::DVector::<$r>::from_element(dimension, 1.0 as $r);
@@ -529,7 +529,7 @@ macro_rules! complex_transforms {
         source
             .with_initializer(input::native_values(values.clone()))
             .unwrap();
-        let source = source.materialize(&context).unwrap();
+        let source = source.instantiate(&context).unwrap();
         for inverse in [false, true] {
             let compute = || {
                 if inverse {

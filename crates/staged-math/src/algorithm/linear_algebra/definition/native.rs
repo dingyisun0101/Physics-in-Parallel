@@ -111,11 +111,13 @@ impl<A: FactorizationAlgorithm> Factorization<A> {
         &mut self,
         recipe: impl crate::initialization::InitializerRecipe<Matrix>,
     ) -> Result<()> {
+        crate::execution::ensure_unmaterialized(self)?;
         self.source.with_initializer(recipe)
     }
     /// Explicitly permits dense working arrays while retaining the source storage and dtype.
     /// Preparation reports the checked reservation; initialization admits it before allocation.
     pub fn with_dense_workspace(mut self) -> Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         self.dense_workspace = true;
         self.definition = Self::snapshot_definition(&self.source, self.maximum_iterations, true)?;
         Ok(self)
@@ -127,6 +129,7 @@ impl<A: FactorizationAlgorithm> Factorization<A> {
     }
     /// Adds a first-binding precision requirement without filling or casting the operator.
     pub fn with_representation<R: crate::scalar::Representation>(mut self) -> Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         self.source = self.source.with_representation::<R>()?;
         self.definition = self.definition.with_representation::<R>()?;
         Ok(self)
@@ -164,6 +167,7 @@ impl<A: FactorizationAlgorithm> Factorization<A> {
     }
     /// Bounds iterative SVD/eigen/Schur work; zero is rejected rather than meaning unlimited work.
     pub fn with_maximum_iterations(mut self, limit: usize) -> Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         if limit == 0 {
             return Err(Error::new(
                 ErrorKind::Domain,
@@ -199,11 +203,11 @@ impl<A: FactorizationAlgorithm> Factorization<A> {
         })
     }
     /// Initializes and factorizes one independent matrix realization.
-    pub fn materialize(
+    pub fn instantiate(
         &self,
         environment: &crate::execution::ExecutionContext,
     ) -> Result<FactorizationState<A>> {
-        self.prepare(environment)?.materialize()
+        self.prepare(environment)?.instantiate()
     }
 }
 impl<A: FactorizationAlgorithm> PreparedFactorization<A> {
@@ -212,8 +216,8 @@ impl<A: FactorizationAlgorithm> PreparedFactorization<A> {
         &self.snapshot.report
     }
     /// Factorizes an independent launch; repeated solves subsequently reuse these factors.
-    pub fn materialize(&self) -> Result<FactorizationState<A>> {
-        let snapshot = self.snapshot.materialize()?;
+    pub fn instantiate(&self) -> Result<FactorizationState<A>> {
+        let snapshot = self.snapshot.instantiate()?;
         let metadata = FactorMetadata {
             source: self.snapshot.metadata.clone(),
             method: method::<A>(),
@@ -891,5 +895,45 @@ impl ResultWriter<&FactorizationState<GeneralEigendecomposition>, NewObject> {
                 ],
             false,
         )?)
+    }
+}
+
+impl<A: FactorizationAlgorithm> Factorization<A> {
+    /// Factorizes this existing object once; failed initialization publishes no factors.
+    pub fn materialize(&mut self, context: &crate::execution::ExecutionContext) -> Result<()> {
+        crate::execution::materialize_object(self, context)
+    }
+    /// Reports diagnostics of this materialized factorization.
+    pub fn diagnostics(&self) -> Result<FactorSummary> {
+        crate::execution::with_object_state(self, FactorizationState::diagnostics)
+    }
+}
+
+impl<A: FactorizationAlgorithm> crate::execution::MaterializationRole for Factorization<A> {
+    type State = FactorizationState<A>;
+    fn materialization_definition(&self) -> &crate::object::InferredDefinition {
+        &self.definition
+    }
+    fn initialize_object(
+        &self,
+        context: &crate::execution::ExecutionContext,
+    ) -> Result<crate::execution::ReadyObject> {
+        let prepared = self.prepare(context)?;
+        let report = prepared.binding_report();
+        let binding = report.objects[report.outputs[0]].clone();
+        let state = prepared.instantiate()?;
+        fn observation<A: FactorizationAlgorithm>(
+            _: &FactorizationState<A>,
+        ) -> Result<crate::preparation::value::NativeObservation> {
+            Err(Error::new(
+                ErrorKind::Domain,
+                "factorizations expose diagnostics and explicit factor operations, not a tensor observation",
+            ))
+        }
+        Ok(crate::execution::ReadyObject::new(
+            state,
+            binding,
+            observation::<A>,
+        ))
     }
 }

@@ -64,7 +64,7 @@ fn progression_uses_every_numeric_representation_and_both_storage_formats() {
                 let values = values
                     .with_storage(storage)
                     .unwrap()
-                    .materialize(&environment)
+                    .instantiate(&environment)
                     .unwrap();
                 assert_eq!(
                     values.representation_name(),
@@ -117,7 +117,7 @@ fn exact_prefix_bounds_select_integer_width_before_filling_and_precision_stays_l
         .unwrap();
     let prepared = values.prepare(&environment).unwrap();
     assert_eq!(environment.resident_bytes(), 0);
-    let initialized = prepared.materialize().unwrap();
+    let initialized = prepared.instantiate().unwrap();
     assert_eq!(initialized.representation_name(), "u16");
     assert_eq!(
         initialized
@@ -140,7 +140,7 @@ fn exact_prefix_bounds_select_integer_width_before_filling_and_precision_stays_l
                 .common_difference(bounded_integer(-2)),
         )
         .unwrap();
-    let backwards = backwards.materialize(&environment).unwrap();
+    let backwards = backwards.instantiate(&environment).unwrap();
     assert_eq!(
         backwards.observe().unwrap().native_values::<i8>().unwrap(),
         &[3, 1, -1, -3]
@@ -159,11 +159,11 @@ fn exact_prefix_bounds_select_integer_width_before_filling_and_precision_stays_l
                 .common_difference(real!(0.1)),
         )
         .unwrap();
-    let narrow = values.materialize(&environment).unwrap();
+    let narrow = values.instantiate(&environment).unwrap();
     let wide = values
         .with_representation::<f64>()
         .unwrap()
-        .materialize(&environment)
+        .instantiate(&environment)
         .unwrap();
     let mut first = 0.1_f32;
     let narrow_reference = (0..9)
@@ -217,14 +217,14 @@ fn explicit_middle_axis_repeats_terms_in_declared_order_and_composes() {
         .write_result_to(NewObject)
         .hadamard_product(&grid)
         .unwrap();
-    let values = grid.materialize(&environment).unwrap();
+    let values = grid.instantiate(&environment).unwrap();
     assert_eq!(
         values.observe().unwrap().native_values::<u8>().unwrap(),
         &[2, 2, 5, 5, 8, 8, 2, 2, 5, 5, 8, 8]
     );
     assert_eq!(
         squares
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -249,7 +249,7 @@ fn explicit_middle_axis_repeats_terms_in_declared_order_and_composes() {
                 .along_axis("column"),
         )
         .unwrap();
-    let matrix = matrix.materialize(&environment).unwrap();
+    let matrix = matrix.instantiate(&environment).unwrap();
     assert_eq!(
         matrix.observe().unwrap().native_values::<f32>().unwrap(),
         &[2., 1.5, 1., 2., 1.5, 1.]
@@ -288,7 +288,7 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
             )
             .unwrap();
         let values = definition
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap();
@@ -315,7 +315,7 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
                 .along_axis("term"),
         )
         .unwrap();
-    let values = values.materialize(&environment).unwrap();
+    let values = values.instantiate(&environment).unwrap();
     assert!(
         values
             .observe()
@@ -341,7 +341,7 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
                 .along_axis("term"),
         )
         .unwrap();
-    let empty_integer = empty_integer.materialize(&environment).unwrap();
+    let empty_integer = empty_integer.instantiate(&environment).unwrap();
     assert!(
         empty_integer
             .observe()
@@ -364,7 +364,7 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
         )
         .unwrap();
     let negative_zero = negative_zero
-        .materialize(&environment)
+        .instantiate(&environment)
         .unwrap()
         .observe()
         .unwrap();
@@ -462,7 +462,7 @@ fn invalid_axes_bindings_and_overflow_report_errors_without_a_partial_owner() {
         )
         .unwrap();
     assert_eq!(
-        overflow.materialize(&environment).err().unwrap().kind(),
+        overflow.instantiate(&environment).err().unwrap().kind(),
         ErrorKind::Overflow
     );
     let mut field_overflow = Vector::declare(
@@ -492,7 +492,7 @@ fn invalid_axes_bindings_and_overflow_report_errors_without_a_partial_owner() {
                 ),
         )
         .unwrap();
-    let error = field_overflow.materialize(&environment).err().unwrap();
+    let error = field_overflow.instantiate(&environment).err().unwrap();
     assert!(error.to_string().contains("-1"), "{error}");
     assert_eq!(environment.resident_bytes(), 0);
 }
@@ -519,8 +519,8 @@ fn complex_terms_reuse_the_normal_cartesian_first_binding_contract() {
         .with_representation::<ComplexValue<f64>>()
         .unwrap();
     let prepared = definition.prepare(&environment).unwrap();
-    let mut first = prepared.materialize().unwrap();
-    let second = prepared.materialize().unwrap();
+    let mut first = prepared.instantiate().unwrap();
+    let second = prepared.instantiate().unwrap();
     first
         .write_native_values(&[ComplexValue::new(0_f64, 0.); 3])
         .unwrap();

@@ -18,7 +18,7 @@ fn early_and_late_sources_preserve_native_bits_without_casts() {
     for value in [-0_f32, 0.1_f32, f32::MIN_POSITIVE] {
         let mut early = Scalar::declare().unwrap();
         early.with_initializer(input::native_value(value)).unwrap();
-        let early = early.materialize(&context).unwrap();
+        let early = early.instantiate(&context).unwrap();
         let mut late = Scalar::declare().unwrap();
         late.with_initializer(input::native_value(value)).unwrap();
         assert_eq!(
@@ -31,7 +31,7 @@ fn early_and_late_sources_preserve_native_bits_without_casts() {
             value.to_bits()
         );
         assert_eq!(
-            late.materialize(&context)
+            late.instantiate(&context)
                 .unwrap()
                 .observe()
                 .unwrap()
@@ -46,7 +46,7 @@ fn early_and_late_sources_preserve_native_bits_without_casts() {
         source.with_initializer(input::native_value(value)).unwrap();
         assert_eq!(
             source
-                .materialize(&context)
+                .instantiate(&context)
                 .unwrap()
                 .observe()
                 .unwrap()
@@ -81,7 +81,7 @@ fn attaching_after_equation_construction_preserves_alias_identity() {
         ErrorKind::Domain
     );
     temperature.with_initializer(real!(273.15)).unwrap();
-    let state = increase.materialize(&context).unwrap();
+    let state = increase.instantiate(&context).unwrap();
     assert_eq!(
         state
             .observe()
@@ -92,7 +92,7 @@ fn attaching_after_equation_construction_preserves_alias_identity() {
         (273.15_f32 + 2_f32).to_bits()
     );
     assert_eq!(
-        alias.materialize(&context).unwrap().representation_name(),
+        alias.instantiate(&context).unwrap().representation_name(),
         "f32"
     );
     assert_eq!(
@@ -115,8 +115,8 @@ fn supplied_recipe_never_fills_numbers_before_materialization_and_runs_are_indep
         .unwrap();
     let prepared = source.prepare(&context).unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
-    let mut first = prepared.materialize().unwrap();
-    let second = prepared.materialize().unwrap();
+    let mut first = prepared.instantiate().unwrap();
+    let second = prepared.instantiate().unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 2);
     first.write_native_value(9_i16).unwrap();
     assert_eq!(second.observe().unwrap().native_value::<i16>().unwrap(), 7);
@@ -158,7 +158,7 @@ fn rejected_cycles_do_not_publish_sources_and_mutual_attachment_is_atomic() {
     }
     assert_eq!(
         first
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -168,7 +168,7 @@ fn rejected_cycles_do_not_publish_sources_and_mutual_attachment_is_atomic() {
     );
     assert_eq!(
         second
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -191,7 +191,7 @@ fn prepared_snapshot_stays_fixed_and_new_run_sources_cannot_override_attachment(
     source.with_initializer(input::native_value(3_f64)).unwrap();
     assert_eq!(
         prepared
-            .materialize()
+            .instantiate()
             .unwrap()
             .observe()
             .unwrap()
@@ -201,7 +201,7 @@ fn prepared_snapshot_stays_fixed_and_new_run_sources_cannot_override_attachment(
     );
     assert_eq!(
         source
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -239,7 +239,7 @@ fn custom_borrowed_recipe_is_consumed_before_its_configuration_expires() {
     let context = ExecutionContext::cpu().unwrap();
     assert_eq!(
         source
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -289,7 +289,7 @@ fn scalar_vector_matrix_tensor_share_optional_declaration_and_late_attachment() 
     tensor.with_initializer(vector.clone()).unwrap();
     assert_eq!(
         vector
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -299,7 +299,7 @@ fn scalar_vector_matrix_tensor_share_optional_declaration_and_late_attachment() 
     );
     assert_eq!(
         tensor
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -309,7 +309,7 @@ fn scalar_vector_matrix_tensor_share_optional_declaration_and_late_attachment() 
     );
     assert_eq!(
         matrix
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -349,7 +349,7 @@ fn field_and_graph_sources_preserve_predeclared_structure_in_joint_batches() {
     let batch = collection
         .prepare_from(sources, &context)
         .unwrap()
-        .materialize()
+        .instantiate()
         .unwrap();
     assert_eq!(
         batch
@@ -369,9 +369,9 @@ fn field_and_graph_sources_preserve_predeclared_structure_in_joint_batches() {
     );
     graph.with_initializer(initialization::ones()).unwrap();
     field.with_initializer(initialization::zeros()).unwrap();
-    assert_eq!(graph.materialize(&context).unwrap().edge_count(), 2);
+    assert_eq!(graph.instantiate(&context).unwrap().edge_count(), 2);
     assert_eq!(
-        field.materialize(&context).unwrap().topology().axes(),
+        field.instantiate(&context).unwrap().topology().axes(),
         lattice.axes()
     );
     assert_eq!(
@@ -412,7 +412,7 @@ fn mathematical_algorithm_roles_accept_declaration_before_their_values_exist() {
         .with_initializer(initialization::identity_matrix())
         .unwrap();
     assert_eq!(
-        map.materialize(&context)
+        map.instantiate(&context)
             .unwrap()
             .coefficients()
             .observe()
@@ -421,9 +421,9 @@ fn mathematical_algorithm_roles_accept_declaration_before_their_values_exist() {
             .unwrap(),
         [1., 0., 0., 1.]
     );
-    assert!(basis.materialize(&context).is_ok());
+    assert!(basis.instantiate(&context).is_ok());
     assert_eq!(
-        factors.materialize(&context).unwrap().representation_name(),
+        factors.instantiate(&context).unwrap().representation_name(),
         "f32"
     );
     let mut distribution = WeightedDistribution::declare(axis.clone()).unwrap();
@@ -432,7 +432,7 @@ fn mathematical_algorithm_roles_accept_declaration_before_their_values_exist() {
         .unwrap();
     assert_eq!(
         distribution
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -454,7 +454,7 @@ fn mathematical_algorithm_roles_accept_declaration_before_their_values_exist() {
         .unwrap();
     assert_eq!(
         index
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe_positions()
             .unwrap()
@@ -495,13 +495,13 @@ fn canonical_graph_batches_check_topology_and_restore_an_independent_run() {
     let first = model
         .prepare_from(inputs, &context)
         .unwrap()
-        .materialize()
+        .instantiate()
         .unwrap();
     let saved = schema.capture_from(&first).unwrap();
     let second = model
         .prepare_from(schema.initializers_from(&saved).unwrap(), &context)
         .unwrap()
-        .materialize()
+        .instantiate()
         .unwrap();
     assert_eq!(
         second
@@ -541,7 +541,7 @@ fn canonical_file_initializers_keep_declaration_names_and_native_bits() {
     source
         .with_initializer(input::native_values(vec![-0_f32, 1.25]))
         .unwrap();
-    let source = source.materialize(&context).unwrap();
+    let source = source.instantiate(&context).unwrap();
     let mut bytes = Vec::new();
     source
         .prepare_serialization_to(serialization::writer(&mut bytes))
@@ -553,7 +553,7 @@ fn canonical_file_initializers_keep_declaration_names_and_native_bits() {
     let mut destination =
         Vector::declare(Axis::with_length(2).unwrap().with_name("declared").unwrap()).unwrap();
     destination.with_initializer(saved).unwrap();
-    let restored = destination.materialize(&context).unwrap();
+    let restored = destination.instantiate(&context).unwrap();
     assert_eq!(restored.component_axis().name(), Some("declared"));
     let observed = restored.observe().unwrap();
     let values = observed.native_values::<f32>().unwrap();

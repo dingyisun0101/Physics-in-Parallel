@@ -19,7 +19,7 @@ fn unbound_integer_width_accounts_for_squared_and_absolute_value_ranges() {
         .write_result_to(NewObject)
         .squared_magnitude()
         .unwrap();
-    let state = squared.materialize(&context).unwrap();
+    let state = squared.instantiate(&context).unwrap();
     assert_eq!(state.representation_name(), "u16");
     assert_eq!(state.observe().unwrap().native_value::<u16>().unwrap(), 400);
     let mut minimum = staged_math::scalar::Scalar::declare().unwrap();
@@ -33,7 +33,7 @@ fn unbound_integer_width_accounts_for_squared_and_absolute_value_ranges() {
         .write_result_to(NewObject)
         .absolute_value()
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(absolute.representation_name(), "i16");
     assert_eq!(
@@ -57,7 +57,7 @@ fn ranked_and_retained_squared_results_preserve_checked_destination_contracts() 
     definition
         .with_initializer(input::native_values(vec![-3_f64, 4.]))
         .unwrap();
-    let mut state = definition.materialize(&context).unwrap();
+    let mut state = definition.instantiate(&context).unwrap();
     (&mut state)
         .write_result_to(ThisObject)
         .squared_magnitude()
@@ -88,7 +88,7 @@ fn ranked_and_retained_squared_results_preserve_checked_destination_contracts() 
         .include(&source)
         .include(&destination)
         .with_transition(UpdatePlan::ordered((update,)))
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     state.execute().unwrap();
     assert_eq!(

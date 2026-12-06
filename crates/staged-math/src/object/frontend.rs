@@ -33,6 +33,7 @@ macro_rules! binary_method {
                 }
                 .$method($right)?;
                 Ok($update {
+                    materialized: Default::default(),
                     destination: self.source.clone(),
                     values,
                 })
@@ -51,6 +52,7 @@ macro_rules! binary_method {
                 }
                 .$method($right)?;
                 Ok($update {
+                    materialized: Default::default(),
                     destination: self.destination.clone(),
                     values,
                 })
@@ -80,6 +82,7 @@ macro_rules! unary_method {
                 }
                 .$method()?;
                 Ok($update {
+                    materialized: Default::default(),
                     destination: self.source.clone(),
                     values,
                 })
@@ -98,6 +101,7 @@ macro_rules! unary_method {
                         .unary_for_destination(crate::object::UnaryArithmetic::$operation)?,
                 );
                 Ok($update {
+                    materialized: Default::default(),
                     destination: self.destination.clone(),
                     values,
                 })

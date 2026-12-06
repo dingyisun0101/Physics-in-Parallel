@@ -44,9 +44,10 @@ pub(crate) trait NumericalObservation: Sealed {
 
 /// A library mathematical definition that can participate in joint preparation.
 ///
-/// Implemented by library definitions. Observations retain each mathematical role;
-/// they need not be numerical arrays. Ready owners are not definitions and cannot
-/// be included through this contract.
+/// Implemented by mathematical-role handles, which retain their definition even
+/// after in-place materialization. Observations preserve each role; they need not
+/// be numerical arrays. Joint preparation captures definitions, not live numerical
+/// values. Explicit independent State owners do not implement this contract.
 // The private bound deliberately closes graph identity and observation construction.
 // Keeping it crate-visible prevents internal compiler types becoming a public protocol.
 #[allow(

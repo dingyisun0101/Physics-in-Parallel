@@ -63,8 +63,8 @@ fn solves_and_components_share_one_definition_and_independent_runs() {
     // Four results, one operator, one RHS and exactly one shared factor node.
     assert_eq!(prepared.binding_report().objects.len(), 7);
     assert_eq!(context.resident_bytes(), 0);
-    let run = prepared.materialize().unwrap();
-    let independent = prepared.materialize().unwrap();
+    let run = prepared.instantiate().unwrap();
+    let independent = prepared.instantiate().unwrap();
     close(
         run.observe(&first).unwrap().native_values::<f64>().unwrap(),
         &[1. / 11., 7. / 11.],
@@ -109,7 +109,7 @@ fn retained_factors_are_snapshots_even_when_the_operator_changes() {
     let prepared = UpdatePlan::ordered((update_operator, update_solution))
         .prepare(&context)
         .unwrap();
-    let mut run = prepared.materialize().unwrap();
+    let mut run = prepared.instantiate().unwrap();
     let before = context.resident_bytes();
     for _ in 0..3 {
         run.execute().unwrap();
@@ -177,11 +177,13 @@ fn checkpoint_rebuilds_the_saved_factor_operator_not_the_updated_matrix() {
         .with_transition(UpdatePlan::ordered((update_operator, update_solution)))
         .prepare(&context)
         .unwrap();
-    let mut run = prepared.materialize().unwrap();
+    let mut run = prepared.instantiate().unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 4);
     run.execute().unwrap();
     let checkpoint = run.checkpoint("shared-factor:v1").unwrap();
-    let mut restored = prepared.restore(&checkpoint, "shared-factor:v1").unwrap();
+    let mut restored = prepared
+        .instantiate_from_checkpoint(&checkpoint, "shared-factor:v1")
+        .unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 4);
     run.execute().unwrap();
     restored.execute().unwrap();
@@ -225,14 +227,14 @@ fn deferred_spectra_and_components_match_ready_results_and_precision() {
         .write_result_to(NewObject)
         .left_singular_vectors()
         .unwrap();
-    let ready = svd.materialize(&context).unwrap();
+    let ready = svd.instantiate(&context).unwrap();
     let expected = (&ready)
         .write_result_to(NewObject.codomain::<Real>())
         .singular_values()
         .unwrap();
     assert_eq!(
         singular_values
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -241,7 +243,7 @@ fn deferred_spectra_and_components_match_ready_results_and_precision() {
         expected.observe().unwrap().native_values::<f64>().unwrap()
     );
     assert_eq!(
-        left.materialize(&context).unwrap().representation_name(),
+        left.instantiate(&context).unwrap().representation_name(),
         "f64"
     );
     let eigen = (&operator)
@@ -254,7 +256,7 @@ fn deferred_spectra_and_components_match_ready_results_and_precision() {
         .unwrap();
     assert_eq!(
         eigenvalues
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -271,9 +273,9 @@ fn every_deferred_matrix_component_matches_the_ready_contract() {
     macro_rules! compare {
         ($factorization:ident; $($component:ident),+) => {{
             let factors = (&operator).write_result_to(NewObject).$factorization().unwrap();
-            let ready = factors.materialize(&context).unwrap();
+            let ready = factors.instantiate(&context).unwrap();
             $(
-                let deferred = (&factors).write_result_to(NewObject).$component().unwrap().materialize(&context).unwrap().observe().unwrap();
+                let deferred = (&factors).write_result_to(NewObject).$component().unwrap().instantiate(&context).unwrap().observe().unwrap();
                 let expected = (&ready).write_result_to(NewObject).$component().unwrap().observe().unwrap();
                 assert_eq!(deferred.native_values::<f64>().unwrap(), expected.native_values::<f64>().unwrap());
             )+
@@ -289,12 +291,12 @@ fn every_deferred_matrix_component_matches_the_ready_contract() {
         .write_result_to(NewObject.codomain::<staged_math::domain::Complex>())
         .eigendecomposition()
         .unwrap();
-    let ready = general.materialize(&context).unwrap();
+    let ready = general.instantiate(&context).unwrap();
     let values = (&general)
         .write_result_to(NewObject)
         .eigenvalues()
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap()
         .observe()
         .unwrap();
@@ -315,7 +317,7 @@ fn every_deferred_matrix_component_matches_the_ready_contract() {
         .write_result_to(NewObject)
         .eigenvectors()
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap()
         .observe()
         .unwrap();
@@ -346,13 +348,13 @@ fn supplied_and_consuming_deferred_components_use_shared_dependencies() {
         .write_result_to(&mut lower)
         .lower_triangular_factor()
         .unwrap();
-    let mut run = update.materialize(&context).unwrap();
+    let mut run = update.instantiate(&context).unwrap();
     run.execute().unwrap();
     let expected = factors
         .write_result_to(NewObject)
         .lower_triangular_factor()
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap()
         .observe()
         .unwrap();
@@ -376,13 +378,13 @@ fn supplied_and_consuming_deferred_components_use_shared_dependencies() {
         .write_result_to(&mut values)
         .singular_values()
         .unwrap();
-    let mut run = update.materialize(&context).unwrap();
+    let mut run = update.instantiate(&context).unwrap();
     run.execute().unwrap();
     let expected = svd
         .write_result_to(NewObject.codomain::<Real>())
         .singular_values()
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap()
         .observe()
         .unwrap();
@@ -429,7 +431,7 @@ fn basis_coordinates_and_linear_combinations_use_the_same_immutable_generators()
         .unwrap();
     let mut run =
         UpdatePlan::ordered((update_generators, update_coordinates, update_reconstructed))
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap();
     for _ in 0..2 {
         run.execute().unwrap();
@@ -463,13 +465,13 @@ fn failed_factor_dependency_initialization_releases_all_admitted_arrays() {
         .unwrap();
     let prepared = component.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
-    assert!(prepared.materialize().is_err());
+    assert!(prepared.instantiate().is_err());
     assert_eq!(context.resident_bytes(), 0);
     let right = vector(vec![1., 1.]);
     let solution = (&factors)
         .write_result_to(NewObject)
         .linear_solve(&right)
         .unwrap();
-    assert!(solution.materialize(&context).is_err());
+    assert!(solution.instantiate(&context).is_err());
     assert_eq!(context.resident_bytes(), 0);
 }

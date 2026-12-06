@@ -37,7 +37,7 @@ fn integer_field_results_remain_unbound_until_joint_preparation() {
     assert_eq!(prepared.representation_of(&quotient).unwrap(), "f32");
     assert_eq!(
         prepared
-            .materialize()
+            .instantiate()
             .unwrap()
             .observe(&quotient)
             .unwrap()
@@ -47,7 +47,7 @@ fn integer_field_results_remain_unbound_until_joint_preparation() {
     );
     let wide = quotient.with_representation::<f64>().unwrap();
     assert_eq!(
-        wide.materialize(&context)
+        wide.instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -69,7 +69,7 @@ fn integer_field_results_remain_unbound_until_joint_preparation() {
         .unwrap();
     let wide = root.with_representation::<ComplexValue<f64>>().unwrap();
     assert_eq!(
-        wide.materialize(&context)
+        wide.instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -82,7 +82,7 @@ fn integer_field_results_remain_unbound_until_joint_preparation() {
             .write_result_to(NewObject.codomain::<Real>())
             .square_root()
             .unwrap()
-            .materialize(&context)
+            .instantiate(&context)
             .err()
             .unwrap()
             .kind(),
@@ -105,7 +105,7 @@ fn field_component_width_propagates_through_explicit_embeddings_without_rebindin
         .scalar_addition(&real)
         .unwrap();
     assert_eq!(
-        sum.materialize(&context)
+        sum.instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -122,7 +122,7 @@ fn field_component_width_propagates_through_explicit_embeddings_without_rebindin
         .scalar_addition(&complex)
         .unwrap();
     assert_eq!(
-        sum.materialize(&context)
+        sum.instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -138,8 +138,8 @@ fn field_component_width_propagates_through_explicit_embeddings_without_rebindin
             .is_err()
     );
 
-    let mut real_state = real.materialize(&context).unwrap();
-    let integer_state = integer.materialize(&context).unwrap();
+    let mut real_state = real.instantiate(&context).unwrap();
+    let integer_state = integer.instantiate(&context).unwrap();
     let sum = (&integer_state)
         .write_result_to(NewObject.codomain::<Real>())
         .scalar_addition(&real_state)
@@ -152,7 +152,7 @@ fn field_component_width_propagates_through_explicit_embeddings_without_rebindin
     narrow
         .with_initializer(input::native_values(vec![1_f32]))
         .unwrap();
-    let narrow = narrow.materialize(&context).unwrap();
+    let narrow = narrow.instantiate(&context).unwrap();
     assert_eq!(
         (&real_state)
             .write_result_to(NewObject.codomain::<Complex>())
@@ -171,7 +171,7 @@ fn field_component_width_propagates_through_explicit_embeddings_without_rebindin
                     Ok(declaration)
                 })
                 .unwrap()
-                .materialize(&context)
+                .instantiate(&context)
                 .unwrap(),
         )
         .err()
@@ -212,7 +212,7 @@ fn tensor_embeddings_preserve_labels_and_integer_widths_while_binding_field_resu
     assert_eq!(quotient.axes(), &axes);
     assert_eq!(
         quotient
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -220,8 +220,8 @@ fn tensor_embeddings_preserve_labels_and_integer_widths_while_binding_field_resu
             .unwrap(),
         &[1.5, 2.5]
     );
-    let left = left.materialize(&context).unwrap();
-    let right = right.materialize(&context).unwrap();
+    let left = left.instantiate(&context).unwrap();
+    let right = right.instantiate(&context).unwrap();
     let quotient = left
         .write_result_to(NewObject.codomain::<Real>())
         .entrywise_division(&right)
@@ -254,7 +254,7 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
         .unwrap();
     assert_eq!(
         complex
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -270,7 +270,7 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
         .with_representation::<f64>()
         .unwrap();
     assert_eq!(
-        norm.materialize(&context)
+        norm.instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -278,7 +278,7 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
             .unwrap(),
         5.0
     );
-    let ready = vector.materialize(&context).unwrap();
+    let ready = vector.instantiate(&context).unwrap();
     assert_eq!(
         ready
             .as_tensor()
@@ -308,7 +308,7 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
         .write_result_to(NewObject.codomain::<Real>())
         .square_root()
         .unwrap();
-    let ready = root.materialize(&context).unwrap();
+    let ready = root.instantiate(&context).unwrap();
     assert_eq!(
         ready.observe().unwrap().native_values::<f32>().unwrap(),
         &[3.0, 4.0]
@@ -338,13 +338,13 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
         .euclidean_norm()
         .unwrap();
     assert_eq!(
-        norm.clone().materialize(&context).err().unwrap().kind(),
+        norm.clone().instantiate(&context).err().unwrap().kind(),
         ErrorKind::Overflow
     );
     assert_eq!(
         norm.with_representation::<f64>()
             .unwrap()
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -357,7 +357,7 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
     complex
         .with_initializer(input::native_values(vec![ComplexValue::new(3_f64, 4.0)]))
         .unwrap();
-    let complex = complex.materialize(&context).unwrap();
+    let complex = complex.instantiate(&context).unwrap();
     assert_eq!(
         complex
             .write_result_to(NewObject.codomain::<Real>())

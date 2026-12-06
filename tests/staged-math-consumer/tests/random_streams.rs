@@ -169,7 +169,7 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
     for _ in 0..2 {
         assert_eq!(
             prepared
-                .materialize()
+                .instantiate()
                 .unwrap()
                 .observe()
                 .unwrap()
@@ -181,7 +181,7 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
     let double = definition
         .with_representation::<f64>()
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(double.representation_name(), "f64");
     let mut normal = Tensor::declare([axis.clone()]).unwrap();
@@ -204,7 +204,7 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
     stream.fill_slice(&mut expected).unwrap();
     assert_eq!(
         normal
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -223,7 +223,7 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
     let integers = integers
         .with_integer_bounds(staged_math::scalar::IntegerBounds::inclusive(0..=65535u32).unwrap())
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(integers.representation_name(), "u16");
     let mut wide = Tensor::declare([axis.clone()]).unwrap();
@@ -236,7 +236,7 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
     let wide = wide
         .with_integer_bounds(staged_math::scalar::IntegerBounds::inclusive(0..=u128::MAX).unwrap())
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(wide.representation_name(), "u128");
     let mut bools = Tensor::declare([axis.clone()]).unwrap();
@@ -246,7 +246,7 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
     let bools = bools
         .with_domain::<staged_math::domain::Boolean>()
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert!(
         bools
@@ -264,7 +264,7 @@ fn seeded_mathematical_recipes_bind_once_and_initialize_fresh_lanes() {
     invalid
         .with_initializer(seeded_uniform(identity).minimum(real!(2)).maximum(real!(1)))
         .unwrap();
-    assert!(invalid.materialize(&context).is_err());
+    assert!(invalid.instantiate(&context).is_err());
 }
 
 #[test]

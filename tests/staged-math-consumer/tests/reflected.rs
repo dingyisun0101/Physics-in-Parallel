@@ -34,7 +34,7 @@ fn symmetric_storage_covers_all_representations_and_persists_without_conjugation
                     input::native_values(entries),
                 ))
                 .unwrap();
-            let mut values = definition.materialize(&context).unwrap();
+            let mut values = definition.instantiate(&context).unwrap();
             assert_eq!(values.storage(), Storage::Symmetric);
             assert_eq!(context.resident_bytes(), 6 * std::mem::size_of::<$native>());
             assert_eq!(
@@ -48,7 +48,7 @@ fn symmetric_storage_covers_all_representations_and_persists_without_conjugation
             let transposed = definition
                 .permuted_view(["column", "row"])
                 .unwrap()
-                .materialize(&context)
+                .instantiate(&context)
                 .unwrap();
             assert_eq!(
                 transposed
@@ -66,7 +66,7 @@ fn symmetric_storage_covers_all_representations_and_persists_without_conjugation
             let restored = saved
                 .tensor_definition()
                 .unwrap()
-                .materialize(&context)
+                .instantiate(&context)
                 .unwrap();
             assert_eq!(
                 restored
@@ -114,11 +114,11 @@ fn antisymmetry_checks_inverse_widths_and_preserves_signed_component_zeros() {
     macro_rules! check {($($native:ty),*)=>{$(
         let mut values = Tensor::declare(axes()).unwrap();
         values.with_initializer(initialization::canonical_entries(Storage::Antisymmetric,input::native_values(vec![1 as $native,2 as $native,3 as $native]))).unwrap();
-        let values = values.materialize(&context).unwrap();
+        let values = values.instantiate(&context).unwrap();
         assert_eq!(context.resident_bytes(),3*std::mem::size_of::<$native>());
         assert_eq!(values.observe().unwrap().native_values::<$native>().unwrap(), &[0 as $native,1 as $native,2 as $native,-1 as $native,0 as $native,3 as $native,-2 as $native,-3 as $native,0 as $native]);
         let cloned=values.try_clone().unwrap();
-        let restored=values.encoded_object().unwrap().tensor_definition().unwrap().materialize(&context).unwrap();
+        let restored=values.encoded_object().unwrap().tensor_definition().unwrap().instantiate(&context).unwrap();
         assert_eq!(cloned.observe().unwrap().native_values::<$native>().unwrap(),restored.observe().unwrap().native_values::<$native>().unwrap());
         drop((values,cloned,restored));
     )*};}
@@ -132,7 +132,7 @@ fn antisymmetry_checks_inverse_widths_and_preserves_signed_component_zeros() {
             ))
             .unwrap();
         assert_eq!(
-            definition.materialize(&context).err().unwrap().kind(),
+            definition.instantiate(&context).err().unwrap().kind(),
             ErrorKind::Overflow
         );
     }
@@ -144,7 +144,7 @@ fn antisymmetry_checks_inverse_widths_and_preserves_signed_component_zeros() {
         ))
         .unwrap();
     assert_eq!(
-        unsigned.materialize(&context).err().unwrap().kind(),
+        unsigned.instantiate(&context).err().unwrap().kind(),
         ErrorKind::Overflow
     );
     let mut boolean = Tensor::declare(axes()).unwrap();
@@ -155,7 +155,7 @@ fn antisymmetry_checks_inverse_widths_and_preserves_signed_component_zeros() {
         ))
         .unwrap();
     assert_eq!(
-        boolean.materialize(&context).err().unwrap().kind(),
+        boolean.instantiate(&context).err().unwrap().kind(),
         ErrorKind::Domain
     );
     let mut zero = Tensor::declare(axes()).unwrap();
@@ -164,7 +164,7 @@ fn antisymmetry_checks_inverse_widths_and_preserves_signed_component_zeros() {
         input::native_values(vec![-0_f32, 2., 3.]),
     ))
     .unwrap();
-    let zero = zero.materialize(&context).unwrap();
+    let zero = zero.instantiate(&context).unwrap();
     let observation = zero.observe().unwrap();
     assert_eq!(
         observation.native_values::<f32>().unwrap()[1].to_bits(),
@@ -187,7 +187,7 @@ fn antisymmetry_checks_inverse_widths_and_preserves_signed_component_zeros() {
     let bounded = bounded
         .with_integer_bounds(IntegerBounds::inclusive(0_i8..=7).unwrap())
         .unwrap();
-    assert!(bounded.materialize(&context).is_err());
+    assert!(bounded.instantiate(&context).is_err());
     assert_eq!(context.resident_bytes(), 0);
 }
 
@@ -199,7 +199,7 @@ fn reflected_aliases_cannot_mutate_unselected_entries_and_full_updates_remain_tr
         .with_initializer(input::native_values(vec![1_i16, 2, 3, 2, 4, 5, 3, 5, 6]))
         .unwrap();
     let mut definition = definition.with_storage(Storage::Symmetric).unwrap();
-    let mut values = definition.materialize(&context).unwrap();
+    let mut values = definition.instantiate(&context).unwrap();
     let before = values.observe().unwrap();
     assert!(
         values
@@ -249,7 +249,7 @@ fn reflected_aliases_cannot_mutate_unselected_entries_and_full_updates_remain_tr
         .with_transition(UpdatePlan::simultaneous((update,)))
         .prepare(&context)
         .unwrap()
-        .materialize()
+        .instantiate()
         .unwrap();
     run.execute().unwrap();
     assert_eq!(
@@ -280,7 +280,7 @@ fn reflected_negation_and_permuted_diagonals_preserve_implicit_zero_semantics() 
             input::native_values(vec![1_f32, 2., 3.]),
         ))
         .unwrap();
-    let source = definition.materialize(&context).unwrap();
+    let source = definition.instantiate(&context).unwrap();
     let result = (&source).write_result_to(NewObject).negation().unwrap();
     let observed = result.observe().unwrap();
     assert_eq!(
@@ -305,7 +305,7 @@ fn reflected_negation_and_permuted_diagonals_preserve_implicit_zero_semantics() 
         .write_result_to(NewObject)
         .negation()
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(
         result.observe().unwrap().native_values::<f32>().unwrap(),
@@ -324,7 +324,7 @@ fn reflected_negation_and_permuted_diagonals_preserve_implicit_zero_semantics() 
         .write_result_to(NewObject)
         .negation()
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(
         result.observe().unwrap().native_values::<f32>().unwrap(),

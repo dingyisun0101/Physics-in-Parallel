@@ -17,7 +17,7 @@ fn object_conversions_preserve_full_width_values_and_failed_consuming_ownership(
     source
         .with_initializer(input::native_values(vec![u128::MAX - 1, u128::MAX]))
         .unwrap();
-    let source = source.materialize(&context).unwrap();
+    let source = source.instantiate(&context).unwrap();
     let mut copy = source.try_clone().unwrap();
     copy.write_native_values(&[7_u128, 8]).unwrap();
     assert_eq!(
@@ -39,7 +39,7 @@ fn object_conversions_preserve_full_width_values_and_failed_consuming_ownership(
     original
         .with_initializer(input::native_values(vec![0.25_f64, -0.0]))
         .unwrap();
-    let original = original.materialize(&context).unwrap();
+    let original = original.instantiate(&context).unwrap();
     let converted = original.try_clone_exact_as::<f32>().unwrap();
     let values = converted.observe().unwrap();
     assert_eq!(
@@ -49,7 +49,7 @@ fn object_conversions_preserve_full_width_values_and_failed_consuming_ownership(
     assert_eq!(original.representation_name(), "f64");
     let mut scalar = staged_math::scalar::Scalar::declare().unwrap();
     scalar.with_initializer(real!(1.5)).unwrap();
-    let scalar = scalar.materialize(&context).unwrap();
+    let scalar = scalar.instantiate(&context).unwrap();
     assert_eq!(
         scalar.try_clone_as::<i16>().err().unwrap().kind(),
         ErrorKind::Domain
@@ -85,8 +85,8 @@ fn selected_writes_preserve_unselected_values_labels_and_independent_snapshots()
         .with_integer_bounds(IntegerBounds::inclusive(0..=9).unwrap())
         .unwrap();
     let plan = source.prepare(&context).unwrap();
-    let mut first = plan.materialize().unwrap();
-    let second = plan.materialize().unwrap();
+    let mut first = plan.instantiate().unwrap();
+    let second = plan.instantiate().unwrap();
     let before = first.observe().unwrap();
     assert_eq!(
         first.write_native_values(&[1_i8; 6]).unwrap_err().kind(),
@@ -152,7 +152,7 @@ fn nonfinite_and_resource_failures_do_not_publish_partial_host_writes() {
     source
         .with_initializer(input::native_values(vec![1_f32, 1.]))
         .unwrap();
-    let mut state = source.materialize(&context).unwrap();
+    let mut state = source.instantiate(&context).unwrap();
     assert_eq!(
         state
             .write_native_values(&[2_f32, f32::NAN])
@@ -170,7 +170,7 @@ fn nonfinite_and_resource_failures_do_not_publish_partial_host_writes() {
         state.observe().unwrap().native_values::<f32>().unwrap(),
         &[2., 3.]
     );
-    let other = source.materialize(&context).unwrap();
+    let other = source.instantiate(&context).unwrap();
     assert!(state.write_native_values(&[4_f32, 5.]).is_err());
     assert_eq!(
         state.observe().unwrap().native_values::<f32>().unwrap(),
@@ -185,7 +185,7 @@ fn scalar_writes_retain_the_first_binding() {
     let context = ExecutionContext::cpu().unwrap();
     let mut scalar = staged_math::scalar::Scalar::declare().unwrap();
     scalar.with_initializer(real!(0.25)).unwrap();
-    let mut scalar = scalar.materialize(&context).unwrap();
+    let mut scalar = scalar.instantiate(&context).unwrap();
     scalar.write_native_value(0.5_f32).unwrap();
     assert_eq!(
         scalar.write_native_value(0.5_f64).unwrap_err().kind(),
@@ -212,8 +212,8 @@ fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
     definition
         .with_initializer(input::native_values(vec![1f32, 2.]))
         .unwrap();
-    let mut left = definition.materialize(&context).unwrap();
-    let right = definition.materialize(&context).unwrap();
+    let mut left = definition.instantiate(&context).unwrap();
+    let right = definition.instantiate(&context).unwrap();
     let independent = (&left)
         .write_result_to(NewObject)
         .tensor_addition(&left)
@@ -234,7 +234,7 @@ fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
         left.observe().unwrap().native_values::<f32>().unwrap(),
         &[1., 4.]
     );
-    let mut destination = definition.materialize(&context).unwrap();
+    let mut destination = definition.instantiate(&context).unwrap();
     (&left)
         .write_result_to(&mut destination)
         .tensor_subtraction(&right)
@@ -266,7 +266,7 @@ fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
         &[0., 2.]
     );
     let other_environment = ExecutionContext::cpu().unwrap();
-    let foreign = definition.materialize(&other_environment).unwrap();
+    let foreign = definition.instantiate(&other_environment).unwrap();
     assert!(
         (&right)
             .write_result_to(NewObject)
@@ -275,10 +275,10 @@ fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
     );
     let mut scalar = staged_math::scalar::Scalar::declare().unwrap();
     scalar.with_initializer(staged_math::real!(2.0)).unwrap();
-    let mut scalar = scalar.materialize(&context).unwrap();
+    let mut scalar = scalar.instantiate(&context).unwrap();
     let mut factor = staged_math::scalar::Scalar::declare().unwrap();
     factor.with_initializer(staged_math::real!(3.0)).unwrap();
-    let factor = factor.materialize(&context).unwrap();
+    let factor = factor.instantiate(&context).unwrap();
     (&mut scalar)
         .write_result_to(ThisObject)
         .scalar_multiplication(&factor)
@@ -297,7 +297,7 @@ fn consuming_operations_preserve_an_owner_on_failure_and_move_on_success() {
     source
         .with_initializer(input::native_values(vec![i8::MAX, 1]))
         .unwrap();
-    let source = source.materialize(&context).unwrap();
+    let source = source.instantiate(&context).unwrap();
     let mut increments = Tensor::declare([Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("entry"))
         .unwrap()])
@@ -305,7 +305,7 @@ fn consuming_operations_preserve_an_owner_on_failure_and_move_on_success() {
     increments
         .with_initializer(input::native_values(vec![1i8, 2]))
         .unwrap();
-    let increments = increments.materialize(&context).unwrap();
+    let increments = increments.instantiate(&context).unwrap();
     let failure = source
         .write_result_to(NewObject)
         .tensor_addition(&increments)
@@ -348,8 +348,8 @@ fn shared_ready_operands_allow_reversed_concurrent_reads() {
     definition
         .with_initializer(input::native_values(vec![1_f32, 2.]))
         .unwrap();
-    let left = definition.materialize(&context).unwrap();
-    let right = definition.materialize(&context).unwrap();
+    let left = definition.instantiate(&context).unwrap();
+    let right = definition.instantiate(&context).unwrap();
     let start = Barrier::new(2);
     std::thread::scope(|scope| {
         let first = scope.spawn(|| {

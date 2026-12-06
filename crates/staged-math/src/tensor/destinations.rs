@@ -7,7 +7,8 @@ macro_rules! tensor_destinations {
             pub fn $method(self, $($argument: $definition_type),*) -> crate::Result<crate::tensor::TensorUpdate> {
                 let values = crate::ResultWriter { source: &*self.source, destination: crate::NewObject }.$method($($argument),*)?;
                 crate::domain::compatible_axes(self.source.axes(), values.axes())?;
-                Ok(crate::tensor::TensorUpdate { destination: self.source.clone(), values })
+                Ok(crate::tensor::TensorUpdate {
+                    materialized: Default::default(), destination: self.source.clone(), values })
             }
         }
         impl crate::ResultWriter<&crate::tensor::Tensor, &mut crate::tensor::Tensor> {
@@ -15,7 +16,8 @@ macro_rules! tensor_destinations {
             pub fn $method(self, $($argument: $definition_type),*) -> crate::Result<crate::tensor::TensorUpdate> {
                 let values = crate::ResultWriter { source: self.source, destination: crate::NewObject }.$method($($argument),*)?;
                 crate::domain::compatible_axes(self.destination.axes(), values.axes())?;
-                Ok(crate::tensor::TensorUpdate { destination: self.destination.clone(), values })
+                Ok(crate::tensor::TensorUpdate {
+                    materialized: Default::default(), destination: self.destination.clone(), values })
             }
         }
         impl crate::ResultWriter<crate::tensor::Tensor, crate::NewObject> {

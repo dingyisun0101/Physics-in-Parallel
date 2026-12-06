@@ -25,18 +25,18 @@ macro_rules! profile {
         let mut left = Tensor::declare([row.clone()]).unwrap();
         left.with_initializer(input::native_values(left_values.clone()))
             .unwrap();
-        let left = left.materialize(&context).unwrap();
+        let left = left.instantiate(&context).unwrap();
         let mut right = Tensor::declare([component.clone()]).unwrap();
         right
             .with_initializer(input::native_values(right_values.clone()))
             .unwrap();
-        let right = right.materialize(&context).unwrap();
+        let right = right.instantiate(&context).unwrap();
         let values = vec![2.0 as $r; length * 8];
         let mut source = Tensor::declare([row.clone(), component.clone()]).unwrap();
         source
             .with_initializer(input::native_values(values.clone()))
             .unwrap();
-        let source = source.materialize(&context).unwrap();
+        let source = source.instantiate(&context).unwrap();
         let actual = (&left)
             .write_result_to(NewObject)
             .tensor_product(&right)
@@ -304,7 +304,7 @@ macro_rules! small {
         matrix
             .with_initializer(input::native_values(values.clone()))
             .unwrap();
-        let matrix = matrix.materialize(&context).unwrap();
+        let matrix = matrix.instantiate(&context).unwrap();
         paired(
             "trace",
             stringify!($r),
@@ -323,12 +323,12 @@ macro_rules! small {
         let mut left = Vector::declare(axis(n, "component")).unwrap();
         left.with_initializer(input::native_values(a.clone()))
             .unwrap();
-        let left = left.materialize(&context).unwrap();
+        let left = left.instantiate(&context).unwrap();
         let mut right = Vector::declare(axis(n, "component")).unwrap();
         right
             .with_initializer(input::native_values(b.clone()))
             .unwrap();
-        let right = right.materialize(&context).unwrap();
+        let right = right.instantiate(&context).unwrap();
         paired(
             "exterior_product",
             stringify!($r),

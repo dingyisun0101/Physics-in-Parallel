@@ -1,5 +1,10 @@
 # Staged API audit, second review
 
+Later implementation: the [effect audit](../crates/staged-math/docs/EFFECT-AUDIT.md)
+now makes ordinary materialization act in place and gives independent-run
+factories the explicit name `instantiate`. The reviewed revision below remains
+historical evidence; the linked contract owns current effect semantics.
+
 Implementation follow-up: the user-approved uniform declaration lifecycle now
 has its [own contract](../crates/staged-math/docs/DECLARATION.md). This report
 remains evidence about the reviewed revision below; A1's former API spelling is

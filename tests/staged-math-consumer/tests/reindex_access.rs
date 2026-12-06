@@ -34,7 +34,7 @@ fn explicit_axis_renaming_admits_gram_products_without_implicit_alignment() {
         .unwrap();
     assert_eq!(gram.row_axis().name(), Some("sample"));
     assert_eq!(gram.column_axis().name(), Some("dual_sample"));
-    let ready = gram.materialize(&context).unwrap();
+    let ready = gram.instantiate(&context).unwrap();
     assert_eq!(
         ready.observe().unwrap().native_values::<f64>().unwrap(),
         &[5., 11., 11., 25.]
@@ -47,7 +47,7 @@ fn explicit_axis_renaming_admits_gram_products_without_implicit_alignment() {
             .unwrap(),
         11.
     );
-    let matrix = matrix.materialize(&context).unwrap();
+    let matrix = matrix.instantiate(&context).unwrap();
     let transposed = (&matrix)
         .write_result_to(NewObject)
         .hermitian_transpose()
@@ -95,7 +95,7 @@ fn reindexing_is_an_explicit_bijection_and_independent_results_preserve_source_m
         reindexed
             .element_view("y")
             .unwrap()
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -103,7 +103,7 @@ fn reindexing_is_an_explicit_bijection_and_independent_results_preserve_source_m
             .unwrap(),
         2
     );
-    let original = vector.materialize(&context).unwrap();
+    let original = vector.instantiate(&context).unwrap();
     let mut copy = (&original)
         .write_result_to(NewObject)
         .axis_reindexing([Axis::with_labels(["x", "y", "z"])
@@ -170,7 +170,7 @@ fn element_access_validates_complete_coordinates_and_preserves_failed_writes() {
     let matrix = matrix
         .with_integer_bounds(IntegerBounds::inclusive(0..=9).unwrap())
         .unwrap();
-    let mut ready = matrix.materialize(&context).unwrap();
+    let mut ready = matrix.instantiate(&context).unwrap();
     let before = ready.observe().unwrap();
     assert_eq!(
         ready
@@ -220,7 +220,7 @@ fn element_access_validates_complete_coordinates_and_preserves_failed_writes() {
         scalar
             .element_view([] as [(&str, Index); 0])
             .unwrap()
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -260,7 +260,7 @@ fn reindexed_aliases_retain_original_owner_coordinates_and_type_requirements() {
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
-    let mut state = prepared.materialize().unwrap();
+    let mut state = prepared.instantiate().unwrap();
     state.execute().unwrap();
     state.execute().unwrap();
     assert_eq!(

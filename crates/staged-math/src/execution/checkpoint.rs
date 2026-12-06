@@ -100,7 +100,7 @@ impl StatefulObjectCollectionState {
 impl PreparedStatefulObjectCollection {
     /// Restores independent owners and aliases without rerunning initializers or rebinding types.
     /// Revision, owner order, axes, representation, storage and lifetime bounds must match.
-    pub fn restore(
+    pub fn instantiate_from_checkpoint(
         &self,
         checkpoint: &StateCheckpoint,
         program_revision: &str,

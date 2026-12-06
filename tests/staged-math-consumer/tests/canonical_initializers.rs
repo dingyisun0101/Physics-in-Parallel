@@ -44,11 +44,11 @@ fn canonical_recipes_compose_and_precision_is_selected_only_at_preparation() {
             .unwrap();
         let prepared = definition.prepare(&context).unwrap();
         assert_eq!(context.resident_bytes(), 0);
-        let narrow = prepared.materialize().unwrap();
+        let narrow = prepared.instantiate().unwrap();
         let wide = definition
             .with_representation::<f64>()
             .unwrap()
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap();
         assert_eq!(narrow.storage(), storage);
         assert_eq!(narrow.representation_name(), "f32");
@@ -105,7 +105,7 @@ fn million_entry_diagonal_uses_compact_work_and_native_input_is_not_cast() {
     let definition = definition
         .with_integer_bounds(IntegerBounds::inclusive(0_u8..=7).unwrap())
         .unwrap();
-    let matrix = definition.materialize(&context).unwrap();
+    let matrix = definition.instantiate(&context).unwrap();
     assert_eq!(matrix.representation_name(), "u8");
     assert_eq!(context.resident_bytes(), 1_000_000);
     assert_eq!(matrix.observe().unwrap().stored_entry_count(), 1_000_000);
@@ -128,7 +128,7 @@ fn million_entry_diagonal_uses_compact_work_and_native_input_is_not_cast() {
             .prepare(&context)
             .is_err()
     );
-    let matrix = definition.materialize(&context).unwrap();
+    let matrix = definition.instantiate(&context).unwrap();
     assert_eq!(
         matrix.observe().unwrap().native_values::<i16>().unwrap(),
         &[2, 0, 0, 7]
@@ -186,7 +186,7 @@ fn canonical_recipe_validates_shape_cardinality_and_empty_support() {
             input::native_values(vec![1_f32, 2., 3., 4., 5.]),
         ))
         .unwrap();
-    let matrix = matrix.materialize(&context).unwrap();
+    let matrix = matrix.instantiate(&context).unwrap();
     assert_eq!(
         matrix.observe().unwrap().native_values::<f32>().unwrap(),
         &[1., 2., 3., 0., 4., 5.]
@@ -206,7 +206,7 @@ fn canonical_recipe_validates_shape_cardinality_and_empty_support() {
             initialization::ones(),
         ))
         .unwrap();
-    let empty = empty.materialize(&context).unwrap();
+    let empty = empty.instantiate(&context).unwrap();
     assert!(
         empty
             .observe()

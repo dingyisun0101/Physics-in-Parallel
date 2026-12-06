@@ -118,6 +118,9 @@
         "method.declare": [
           "impl Basis :: pub fn declare(source: CoordinateSpace, target: CoordinateSpace) -> Result<Self>"
         ],
+        "method.diagnostics": [
+          "impl Basis :: pub fn diagnostics(&self) -> Result<FactorSummary>"
+        ],
         "method.fmt": [
           "impl Debug for Basis :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
@@ -127,8 +130,14 @@
         "method.generating_map": [
           "impl Basis :: pub fn generating_map(&self) -> &LinearMap"
         ],
+        "method.instantiate": [
+          "impl Basis :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<BasisState>"
+        ],
         "method.materialize": [
-          "impl Basis :: pub fn materialize(&self, context: &ExecutionContext) -> Result<BasisState>"
+          "impl Basis :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
+        ],
+        "method.observe": [
+          "impl Basis :: pub fn observe(&self) -> Result<MatrixObservation>"
         ],
         "method.prepare": [
           "impl Basis :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedBasis>"
@@ -198,11 +207,17 @@
         "method.fmt": [
           "impl Debug for LinearMap :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
+        "method.instantiate": [
+          "impl LinearMap :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<LinearMapState>"
+        ],
         "method.materialize": [
-          "impl LinearMap :: pub fn materialize(&self, context: &ExecutionContext) -> Result<LinearMapState>"
+          "impl LinearMap :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
         ],
         "method.new": [
           "impl LinearMap :: pub fn new( source: CoordinateSpace, target: CoordinateSpace, coefficients: &Matrix, ) -> Result<Self>"
+        ],
+        "method.observe": [
+          "impl LinearMap :: pub fn observe(&self) -> Result<MatrixObservation>"
         ],
         "method.prepare": [
           "impl LinearMap :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedLinearMap>"
@@ -266,8 +281,8 @@
         "method.binding_report": [
           "impl PreparedBasis :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.materialize": [
-          "impl PreparedBasis :: pub fn materialize(&self) -> Result<BasisState>"
+        "method.instantiate": [
+          "impl PreparedBasis :: pub fn instantiate(&self) -> Result<BasisState>"
         ]
       }
     },
@@ -279,8 +294,8 @@
         "method.binding_report": [
           "impl PreparedLinearMap :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.materialize": [
-          "impl PreparedLinearMap :: pub fn materialize(&self) -> Result<LinearMapState>"
+        "method.instantiate": [
+          "impl PreparedLinearMap :: pub fn instantiate(&self) -> Result<LinearMapState>"
         ]
       }
     },
@@ -955,8 +970,8 @@
         "method.binding_report": [
           "impl PreparedSampledIndex :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.materialize": [
-          "impl PreparedSampledIndex :: pub fn materialize(&self) -> Result<SampledIndexState>"
+        "method.instantiate": [
+          "impl PreparedSampledIndex :: pub fn instantiate(&self) -> Result<SampledIndexState>"
         ]
       }
     },
@@ -968,8 +983,8 @@
         "method.binding_report": [
           "impl PreparedWeightedDistribution :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.materialize": [
-          "impl PreparedWeightedDistribution :: pub fn materialize(&self) -> Result<WeightedDistributionState>"
+        "method.instantiate": [
+          "impl PreparedWeightedDistribution :: pub fn instantiate(&self) -> Result<WeightedDistributionState>"
         ]
       }
     },
@@ -987,11 +1002,17 @@
         "method.fmt": [
           "impl Debug for SampledIndex :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
+        "method.instantiate": [
+          "impl SampledIndex :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<SampledIndexState>"
+        ],
         "method.item_axis": [
           "impl SampledIndex :: pub fn item_axis(&self) -> &Axis"
         ],
         "method.materialize": [
-          "impl SampledIndex :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<SampledIndexState>"
+          "impl SampledIndex :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
+        ],
+        "method.observe": [
+          "impl SampledIndex :: pub fn observe(&self) -> Result<Index>"
         ],
         "method.prepare": [
           "impl SampledIndex :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedSampledIndex>"
@@ -1070,11 +1091,17 @@
         "method.from_weights": [
           "impl WeightedDistribution :: pub fn from_weights(weights: &Vector) -> Result<Self>"
         ],
+        "method.instantiate": [
+          "impl WeightedDistribution :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<WeightedDistributionState>"
+        ],
         "method.item_axis": [
           "impl WeightedDistribution :: pub fn item_axis(&self) -> &Axis"
         ],
         "method.materialize": [
-          "impl WeightedDistribution :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<WeightedDistributionState>"
+          "impl WeightedDistribution :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
+        ],
+        "method.observe": [
+          "impl WeightedDistribution :: pub fn observe(&self) -> Result<DistributionObservation>"
         ],
         "method.prepare": [
           "impl WeightedDistribution :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedWeightedDistribution>"
@@ -1289,11 +1316,17 @@
         "method.declare": [
           "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn declare(row: Axis, column: Axis) -> Result<Self>"
         ],
+        "method.diagnostics": [
+          "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn diagnostics(&self) -> Result<FactorSummary>"
+        ],
         "method.fmt": [
           "impl<A: Debug + FactorizationAlgorithm> Debug for Factorization<A> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
+        "method.instantiate": [
+          "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn instantiate( &self, environment: &ExecutionContext, ) -> Result<FactorizationState<A>>"
+        ],
         "method.materialize": [
-          "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn materialize( &self, environment: &ExecutionContext, ) -> Result<FactorizationState<A>>"
+          "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
         ],
         "method.prepare": [
           "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn prepare( &self, environment: &ExecutionContext, ) -> Result<PreparedFactorization<A>>"
@@ -1403,8 +1436,8 @@
         "method.binding_report": [
           "impl<A: FactorizationAlgorithm> PreparedFactorization<A> :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.materialize": [
-          "impl<A: FactorizationAlgorithm> PreparedFactorization<A> :: pub fn materialize(&self) -> Result<FactorizationState<A>>"
+        "method.instantiate": [
+          "impl<A: FactorizationAlgorithm> PreparedFactorization<A> :: pub fn instantiate(&self) -> Result<FactorizationState<A>>"
         ]
       }
     },
@@ -2487,17 +2520,26 @@
         "method.include": [
           "impl ObjectCollection :: pub fn include<O: MathematicalObject + ?Sized>(self, object: &O) -> Self"
         ],
+        "method.instantiate": [
+          "impl ObjectCollection :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<ObjectCollectionState>"
+        ],
         "method.materialize": [
-          "impl ObjectCollection :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<ObjectCollectionState>"
+          "impl ObjectCollection :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
         ],
         "method.new": [
           "impl ObjectCollection :: pub fn new() -> Self"
+        ],
+        "method.observe": [
+          "impl ObjectCollection :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>"
         ],
         "method.prepare": [
           "impl ObjectCollection :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedObjectCollection>"
         ],
         "method.prepare_from": [
           "impl ObjectCollection :: pub fn prepare_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<PreparedObjectCollection>"
+        ],
+        "method.representation_of": [
+          "impl ObjectCollection :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
         ],
         "method.with_transition": [
           "impl ObjectCollection :: pub fn with_transition(self, transition: UpdatePlan) -> StatefulObjectCollection"
@@ -2582,8 +2624,8 @@
         "method.binding_report": [
           "impl PreparedObjectCollection :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.materialize": [
-          "impl PreparedObjectCollection :: pub fn materialize(&self) -> Result<ObjectCollectionState>"
+        "method.instantiate": [
+          "impl PreparedObjectCollection :: pub fn instantiate(&self) -> Result<ObjectCollectionState>"
         ],
         "method.representation_of": [
           "impl PreparedObjectCollection :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
@@ -2598,14 +2640,14 @@
         "method.binding_report": [
           "impl PreparedStatefulObjectCollection :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.materialize": [
-          "impl PreparedStatefulObjectCollection :: pub fn materialize(&self) -> Result<StatefulObjectCollectionState>"
+        "method.instantiate": [
+          "impl PreparedStatefulObjectCollection :: pub fn instantiate(&self) -> Result<StatefulObjectCollectionState>"
+        ],
+        "method.instantiate_from_checkpoint": [
+          "impl PreparedStatefulObjectCollection :: pub fn instantiate_from_checkpoint( &self, checkpoint: &StateCheckpoint, program_revision: &str, ) -> Result<StatefulObjectCollectionState>"
         ],
         "method.representation_of": [
           "impl PreparedStatefulObjectCollection :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
-        ],
-        "method.restore": [
-          "impl PreparedStatefulObjectCollection :: pub fn restore( &self, checkpoint: &StateCheckpoint, program_revision: &str, ) -> Result<StatefulObjectCollectionState>"
         ]
       }
     },
@@ -2617,8 +2659,8 @@
         "method.binding_report": [
           "impl<Observation> PreparedUpdate<Observation> :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.materialize": [
-          "impl<Observation> PreparedUpdate<Observation> :: pub fn materialize(&self) -> Result<UpdateState<Observation>>"
+        "method.instantiate": [
+          "impl<Observation> PreparedUpdate<Observation> :: pub fn instantiate(&self) -> Result<UpdateState<Observation>>"
         ]
       }
     },
@@ -2667,14 +2709,32 @@
       "declaration": "pub struct StatefulObjectCollection { /* private fields */ }",
       "fields_and_variants": [],
       "methods": {
+        "method.checkpoint": [
+          "impl StatefulObjectCollection :: pub fn checkpoint( &self, program_revision: impl Into<String>, ) -> Result<StateCheckpoint>"
+        ],
+        "method.completed_steps": [
+          "impl StatefulObjectCollection :: pub fn completed_steps(&self) -> Result<u64>"
+        ],
+        "method.execute": [
+          "impl StatefulObjectCollection :: pub fn execute(&mut self) -> Result<()>"
+        ],
+        "method.instantiate": [
+          "impl StatefulObjectCollection :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>"
+        ],
         "method.materialize": [
-          "impl StatefulObjectCollection :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>"
+          "impl StatefulObjectCollection :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
+        ],
+        "method.observe": [
+          "impl StatefulObjectCollection :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>"
         ],
         "method.prepare": [
           "impl StatefulObjectCollection :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>"
         ],
         "method.prepare_from": [
           "impl StatefulObjectCollection :: pub fn prepare_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>"
+        ],
+        "method.representation_of": [
+          "impl StatefulObjectCollection :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
         ]
       }
     },
@@ -2727,14 +2787,29 @@
       "declaration": "pub struct UpdatePlan { /* private fields */ }",
       "fields_and_variants": [],
       "methods": {
+        "method.checkpoint": [
+          "impl UpdatePlan :: pub fn checkpoint( &self, program_revision: impl Into<String>, ) -> Result<StateCheckpoint>"
+        ],
         "method.clone": [
           "impl Clone for UpdatePlan :: fn clone(&self) -> UpdatePlan"
+        ],
+        "method.completed_steps": [
+          "impl UpdatePlan :: pub fn completed_steps(&self) -> Result<u64>"
+        ],
+        "method.execute": [
+          "impl UpdatePlan :: pub fn execute(&mut self) -> Result<()>"
         ],
         "method.include": [
           "impl UpdatePlan :: pub fn include(self, update: impl Into<Update>) -> Self"
         ],
+        "method.instantiate": [
+          "impl UpdatePlan :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>"
+        ],
         "method.materialize": [
-          "impl UpdatePlan :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>"
+          "impl UpdatePlan :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
+        ],
+        "method.observe": [
+          "impl UpdatePlan :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>"
         ],
         "method.ordered": [
           "impl UpdatePlan :: pub fn ordered(updates: impl UpdateSequence) -> Self"
@@ -2744,6 +2819,9 @@
         ],
         "method.prepare_from": [
           "impl UpdatePlan :: pub fn prepare_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>"
+        ],
+        "method.representation_of": [
+          "impl UpdatePlan :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
         ],
         "method.retain": [
           "impl UpdatePlan :: pub fn retain<O: MathematicalObject + ?Sized>(self, object: &O) -> Self"
@@ -2819,7 +2897,7 @@
     },
     "execution/trait.MathematicalModel.html": {
       "chapter": "16. Model declarations and late batch inputs",
-      "declaration": "pub trait MathematicalModel { type Inputs; // Required methods fn computation(&self) -> &UpdatePlan; fn initializers_from(&self, inputs: Self::Inputs) -> Result<Initializers>; // Provided methods fn input_schema(&self) -> Result<ModelInputSchema> { ... } fn prepare_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection> where Self: Sized { ... } fn materialize<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState> where Self: Sized { ... } }",
+      "declaration": "pub trait MathematicalModel { type Inputs; // Required methods fn computation(&self) -> &UpdatePlan; fn initializers_from(&self, inputs: Self::Inputs) -> Result<Initializers>; // Provided methods fn input_schema(&self) -> Result<ModelInputSchema> { ... } fn prepare_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection> where Self: Sized { ... } fn instantiate<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState> where Self: Sized { ... } }",
       "fields_and_variants": [],
       "methods": {
         "associatedtype.Inputs": [
@@ -2828,8 +2906,8 @@
         "method.input_schema": [
           " :: fn input_schema(&self) -> Result<ModelInputSchema>"
         ],
-        "method.materialize": [
-          " :: fn materialize<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>where Self: Sized,"
+        "method.instantiate": [
+          " :: fn instantiate<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>where Self: Sized,"
         ],
         "method.prepare_from": [
           " :: fn prepare_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>where Self: Sized,"
@@ -2898,8 +2976,14 @@
         "method.from_tensor": [
           "impl Field :: pub fn from_tensor(topology: CartesianLattice, values: &Tensor) -> Result<Self>"
         ],
+        "method.instantiate": [
+          "impl Field :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<FieldState>"
+        ],
         "method.materialize": [
-          "impl Field :: pub fn materialize(&self, context: &ExecutionContext) -> Result<FieldState>"
+          "impl Field :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
+        ],
+        "method.observe": [
+          "impl Field :: pub fn observe(&self) -> Result<TensorObservation>"
         ],
         "method.prepare": [
           "impl Field :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedField>"
@@ -2975,8 +3059,8 @@
         "method.binding_report": [
           "impl PreparedField :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.materialize": [
-          "impl PreparedField :: pub fn materialize(&self) -> Result<FieldState>"
+        "method.instantiate": [
+          "impl PreparedField :: pub fn instantiate(&self) -> Result<FieldState>"
         ]
       }
     },
@@ -3827,8 +3911,8 @@
         "method.binding_report": [
           "impl PreparedScalar :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.materialize": [
-          "impl PreparedScalar :: pub fn materialize(&self) -> Result<ScalarState>"
+        "method.instantiate": [
+          "impl PreparedScalar :: pub fn instantiate(&self) -> Result<ScalarState>"
         ]
       }
     },
@@ -3880,11 +3964,17 @@
         "method.imaginary_unit": [
           "impl Scalar :: pub fn imaginary_unit() -> Self"
         ],
+        "method.instantiate": [
+          "impl Scalar :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<ScalarState>"
+        ],
         "method.literal_descriptor": [
           "impl Scalar :: pub fn literal_descriptor(&self) -> Option<&Literal>"
         ],
         "method.materialize": [
-          "impl Scalar :: pub fn materialize(&self, context: &ExecutionContext) -> Result<ScalarState>"
+          "impl Scalar :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
+        ],
+        "method.observe": [
+          "impl Scalar :: pub fn observe(&self) -> Result<ScalarObservation>"
         ],
         "method.prepare": [
           "impl Scalar :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedScalar>"
@@ -3997,14 +4087,23 @@
         "method.destination": [
           "impl ScalarUpdate :: pub fn destination(&self) -> &Scalar"
         ],
+        "method.execute": [
+          "impl ScalarUpdate :: pub fn execute(&mut self) -> Result<()>"
+        ],
         "method.fmt": [
           "impl Debug for ScalarUpdate :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
         "method.from": [
           "impl From<ScalarUpdate> for Update :: fn from(update: ScalarUpdate) -> Self"
         ],
+        "method.instantiate": [
+          "impl ScalarUpdate :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<UpdateState<ScalarObservation>>"
+        ],
         "method.materialize": [
-          "impl ScalarUpdate :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<UpdateState<ScalarObservation>>"
+          "impl ScalarUpdate :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
+        ],
+        "method.observe": [
+          "impl ScalarUpdate :: pub fn observe(&self) -> Result<ScalarObservation>"
         ],
         "method.prepare": [
           "impl ScalarUpdate :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedUpdate<ScalarObservation>>"
@@ -7530,8 +7629,11 @@
         "method.from_ordinal_initializer": [
           "impl NeighborGraph :: pub fn from_ordinal_initializer( nodes: Axis, edges: impl IntoIterator<Item = [usize; 2]>, initializer: impl InitializerRecipe<Tensor>, ) -> Result<Self>"
         ],
+        "method.instantiate": [
+          "impl NeighborGraph :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<NeighborGraphState>"
+        ],
         "method.materialize": [
-          "impl NeighborGraph :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<NeighborGraphState>"
+          "impl NeighborGraph :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
         ],
         "method.node_axis": [
           "impl NeighborGraph :: pub fn node_axis(&self) -> &Axis"
@@ -7601,8 +7703,8 @@
         "method.binding_report": [
           "impl PreparedNeighborGraph :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.materialize": [
-          "impl PreparedNeighborGraph :: pub fn materialize(&self) -> Result<NeighborGraphState>"
+        "method.instantiate": [
+          "impl PreparedNeighborGraph :: pub fn instantiate(&self) -> Result<NeighborGraphState>"
         ]
       }
     },
@@ -7614,8 +7716,8 @@
         "method.binding_report": [
           "impl PreparedSpatialIndex :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.materialize": [
-          "impl PreparedSpatialIndex :: pub fn materialize(&self) -> Result<SpatialIndexState>"
+        "method.instantiate": [
+          "impl PreparedSpatialIndex :: pub fn instantiate(&self) -> Result<SpatialIndexState>"
         ]
       }
     },
@@ -7633,11 +7735,20 @@
         "method.declare": [
           "impl SpatialIndex :: pub fn declare( point_axis: Axis, component_axis: Axis, minimum: &Vector, maximum: &Vector, cell_width: impl ScalarOperand, ) -> Result<Self>"
         ],
+        "method.instantiate": [
+          "impl SpatialIndex :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<SpatialIndexState>"
+        ],
         "method.materialize": [
-          "impl SpatialIndex :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<SpatialIndexState>"
+          "impl SpatialIndex :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
         ],
         "method.new": [
           "impl SpatialIndex :: pub fn new( positions: &Tensor, minimum: &Vector, maximum: &Vector, cell_width: impl ScalarOperand, ) -> Result<Self>"
+        ],
+        "method.observe_candidate_pairs": [
+          "impl SpatialIndex :: pub fn observe_candidate_pairs(&self) -> Result<Vec<[Index; 2]>>"
+        ],
+        "method.observe_positions": [
+          "impl SpatialIndex :: pub fn observe_positions(&self) -> Result<TensorObservation>"
         ],
         "method.point_axis": [
           "impl SpatialIndex :: pub fn point_axis(&self) -> &Axis"
@@ -7779,11 +7890,17 @@
         "method.from_tensor": [
           "impl Matrix :: pub fn from_tensor(source: &Tensor) -> Result<Self>"
         ],
+        "method.instantiate": [
+          "impl Matrix :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<MatrixState>"
+        ],
         "method.into_tensor": [
           "impl Matrix :: pub fn into_tensor(self) -> Tensor"
         ],
         "method.materialize": [
-          "impl Matrix :: pub fn materialize(&self, context: &ExecutionContext) -> Result<MatrixState>"
+          "impl Matrix :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
+        ],
+        "method.observe": [
+          "impl Matrix :: pub fn observe(&self) -> Result<MatrixObservation>"
         ],
         "method.prepare": [
           "impl Matrix :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedMatrix>"
@@ -7980,14 +8097,23 @@
         "method.destination_axes": [
           "impl MatrixUpdate :: pub fn destination_axes(&self) -> &[Axis]"
         ],
+        "method.execute": [
+          "impl MatrixUpdate :: pub fn execute(&mut self) -> Result<()>"
+        ],
         "method.fmt": [
           "impl Debug for MatrixUpdate :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
         "method.from": [
           "impl From<MatrixUpdate> for Update :: fn from(update: MatrixUpdate) -> Self"
         ],
+        "method.instantiate": [
+          "impl MatrixUpdate :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<UpdateState<MatrixObservation>>"
+        ],
         "method.materialize": [
-          "impl MatrixUpdate :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<UpdateState<MatrixObservation>>"
+          "impl MatrixUpdate :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
+        ],
+        "method.observe": [
+          "impl MatrixUpdate :: pub fn observe(&self) -> Result<MatrixObservation>"
         ],
         "method.prepare": [
           "impl MatrixUpdate :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedUpdate<MatrixObservation>>"
@@ -8005,8 +8131,8 @@
         "method.binding_report": [
           "impl PreparedMatrix :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.materialize": [
-          "impl PreparedMatrix :: pub fn materialize(&self) -> Result<MatrixState>"
+        "method.instantiate": [
+          "impl PreparedMatrix :: pub fn instantiate(&self) -> Result<MatrixState>"
         ]
       }
     },
@@ -8018,8 +8144,8 @@
         "method.binding_report": [
           "impl PreparedTensor :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.materialize": [
-          "impl PreparedTensor :: pub fn materialize(&self) -> Result<TensorState>"
+        "method.instantiate": [
+          "impl PreparedTensor :: pub fn instantiate(&self) -> Result<TensorState>"
         ]
       }
     },
@@ -8031,8 +8157,8 @@
         "method.binding_report": [
           "impl PreparedVector :: pub fn binding_report(&self) -> &BindingReport"
         ],
-        "method.materialize": [
-          "impl PreparedVector :: pub fn materialize(&self) -> Result<VectorState>"
+        "method.instantiate": [
+          "impl PreparedVector :: pub fn instantiate(&self) -> Result<VectorState>"
         ]
       }
     },
@@ -8156,8 +8282,14 @@
           "impl From<&Tensor> for Initializer :: fn from(source: &Tensor) -> Self",
           "impl From<Tensor> for Initializer :: fn from(source: Tensor) -> Self"
         ],
+        "method.instantiate": [
+          "impl Tensor :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<TensorState>"
+        ],
         "method.materialize": [
-          "impl Tensor :: pub fn materialize(&self, context: &ExecutionContext) -> Result<TensorState>"
+          "impl Tensor :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
+        ],
+        "method.observe": [
+          "impl Tensor :: pub fn observe(&self) -> Result<TensorObservation>"
         ],
         "method.permuted_view": [
           "impl Tensor :: pub fn permuted_view( &self, names: impl IntoIterator<Item = impl Into<AxisSelector>>, ) -> Result<Tensor>"
@@ -8333,14 +8465,23 @@
         "method.destination_axes": [
           "impl TensorUpdate :: pub fn destination_axes(&self) -> &[Axis]"
         ],
+        "method.execute": [
+          "impl TensorUpdate :: pub fn execute(&mut self) -> Result<()>"
+        ],
         "method.fmt": [
           "impl Debug for TensorUpdate :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
         "method.from": [
           "impl From<TensorUpdate> for Update :: fn from(update: TensorUpdate) -> Self"
         ],
+        "method.instantiate": [
+          "impl TensorUpdate :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<UpdateState<TensorObservation>>"
+        ],
         "method.materialize": [
-          "impl TensorUpdate :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<UpdateState<TensorObservation>>"
+          "impl TensorUpdate :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
+        ],
+        "method.observe": [
+          "impl TensorUpdate :: pub fn observe(&self) -> Result<TensorObservation>"
         ],
         "method.prepare": [
           "impl TensorUpdate :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedUpdate<TensorObservation>>"
@@ -8404,11 +8545,17 @@
         "method.from_tensor": [
           "impl Vector :: pub fn from_tensor(source: &Tensor) -> Result<Self>"
         ],
+        "method.instantiate": [
+          "impl Vector :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<VectorState>"
+        ],
         "method.into_tensor": [
           "impl Vector :: pub fn into_tensor(self) -> Tensor"
         ],
         "method.materialize": [
-          "impl Vector :: pub fn materialize(&self, context: &ExecutionContext) -> Result<VectorState>"
+          "impl Vector :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
+        ],
+        "method.observe": [
+          "impl Vector :: pub fn observe(&self) -> Result<VectorObservation>"
         ],
         "method.prepare": [
           "impl Vector :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedVector>"
@@ -8596,14 +8743,23 @@
         "method.destination_axes": [
           "impl VectorUpdate :: pub fn destination_axes(&self) -> &[Axis]"
         ],
+        "method.execute": [
+          "impl VectorUpdate :: pub fn execute(&mut self) -> Result<()>"
+        ],
         "method.fmt": [
           "impl Debug for VectorUpdate :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
         "method.from": [
           "impl From<VectorUpdate> for Update :: fn from(update: VectorUpdate) -> Self"
         ],
+        "method.instantiate": [
+          "impl VectorUpdate :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<UpdateState<VectorObservation>>"
+        ],
         "method.materialize": [
-          "impl VectorUpdate :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<UpdateState<VectorObservation>>"
+          "impl VectorUpdate :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
+        ],
+        "method.observe": [
+          "impl VectorUpdate :: pub fn observe(&self) -> Result<VectorObservation>"
         ],
         "method.prepare": [
           "impl VectorUpdate :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedUpdate<VectorObservation>>"

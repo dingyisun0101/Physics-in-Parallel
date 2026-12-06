@@ -46,6 +46,10 @@ pub struct TensorViewMut<'a> {
 #[must_use = "materialize this update or group it in an UpdatePlan"]
 #[derive(Clone, Debug)]
 pub struct TensorUpdate {
+    /// Existing-run state; constructing this command never performs numerical mutation.
+    pub(in crate::tensor) materialized: crate::execution::Materialization<
+        crate::execution::UpdateState<crate::tensor::TensorObservation>,
+    >,
     /// Destination identity, including any view mapping.
     pub(in crate::tensor) destination: Tensor,
     /// New values follow the enclosing ordered/simultaneous plan.
@@ -66,6 +70,7 @@ impl Tensor {
         &mut self,
         recipe: impl crate::initialization::InitializerRecipe<Self>,
     ) -> Result<()> {
+        crate::execution::ensure_unmaterialized(self)?;
         let source = Self::from_initializer(self.axes().to_vec(), recipe)?;
         self.definition.set_initializer(source.definition)
     }
@@ -95,6 +100,7 @@ impl Tensor {
     }
     /// Selects physical storage for this definition before initialization.
     pub fn with_storage(self, storage: super::Storage) -> Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         Ok(Self {
             definition: self.definition.with_storage(storage)?,
         })
@@ -118,12 +124,14 @@ impl Tensor {
     }
     /// Adds a hard first-binding requirement; existing input is never cast.
     pub fn with_representation<R: Representation>(self) -> Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         Ok(Self {
             definition: self.definition.with_representation::<R>()?,
         })
     }
     /// Constrains the mathematical domain without converting source values or fixing precision.
     pub fn with_domain<RequestedDomain: Domain>(self) -> Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         Ok(Self {
             definition: self
                 .definition
@@ -142,6 +150,7 @@ impl crate::initialization::Declarable for Tensor {
 impl Tensor {
     /// Declares lifetime requirements used for minimal checked integer binding.
     pub fn with_integer_bounds(self, bounds: IntegerBounds) -> Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         Ok(Self {
             definition: self.definition.with_integer_bounds(bounds)?,
         })
@@ -156,11 +165,11 @@ impl TensorUpdate {
         crate::execution::prepare_single_update(&self.destination, self.clone().into(), context)
     }
     /// Fills independent starting state; `execute` applies this update once.
-    pub fn materialize(
+    pub fn instantiate(
         &self,
         context: &crate::execution::ExecutionContext,
     ) -> Result<crate::execution::UpdateState<super::TensorObservation>> {
-        self.prepare(context)?.materialize()
+        self.prepare(context)?.instantiate()
     }
     /// Borrows the destination's mathematical index signature.
     pub fn destination_axes(&self) -> &[Axis] {
@@ -192,6 +201,7 @@ impl ResultWriter<&mut Tensor, ThisObject> {
         }
         .tensor_addition(right)?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -207,6 +217,7 @@ impl ResultWriter<&Tensor, &mut Tensor> {
         }
         .tensor_addition(right)?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -301,6 +312,7 @@ impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
         }
         .floor_division(right)?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -319,6 +331,7 @@ impl crate::ResultWriter<&Tensor, &mut Tensor> {
         }
         .floor_division(right)?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -344,6 +357,7 @@ impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
         }
         .euclidean_division(right)?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -362,6 +376,7 @@ impl crate::ResultWriter<&Tensor, &mut Tensor> {
         }
         .euclidean_division(right)?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -387,6 +402,7 @@ impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
         }
         .euclidean_remainder(right)?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -405,6 +421,7 @@ impl crate::ResultWriter<&Tensor, &mut Tensor> {
         }
         .euclidean_remainder(right)?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -430,6 +447,7 @@ impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
         }
         .logical_conjunction(right)?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -448,6 +466,7 @@ impl crate::ResultWriter<&Tensor, &mut Tensor> {
         }
         .logical_conjunction(right)?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -473,6 +492,7 @@ impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
         }
         .logical_disjunction(right)?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -491,6 +511,7 @@ impl crate::ResultWriter<&Tensor, &mut Tensor> {
         }
         .logical_disjunction(right)?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -516,6 +537,7 @@ impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
         }
         .floor()?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -534,6 +556,7 @@ impl crate::ResultWriter<&Tensor, &mut Tensor> {
         }
         .floor()?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -559,6 +582,7 @@ impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
         }
         .ceiling()?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -577,6 +601,7 @@ impl crate::ResultWriter<&Tensor, &mut Tensor> {
         }
         .ceiling()?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -602,6 +627,7 @@ impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
         }
         .truncation()?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -620,6 +646,7 @@ impl crate::ResultWriter<&Tensor, &mut Tensor> {
         }
         .truncation()?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -645,6 +672,7 @@ impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
         }
         .nearest_integer()?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -663,6 +691,7 @@ impl crate::ResultWriter<&Tensor, &mut Tensor> {
         }
         .nearest_integer()?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -688,6 +717,7 @@ impl crate::ResultWriter<&mut Tensor, crate::ThisObject> {
         }
         .logical_negation()?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -706,6 +736,7 @@ impl crate::ResultWriter<&Tensor, &mut Tensor> {
         }
         .logical_negation()?;
         Ok(TensorUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -797,6 +828,7 @@ impl TensorUpdate {
     pub(crate) fn from_assignment(destination: &Tensor, values: Tensor) -> Result<Self> {
         crate::domain::compatible_axes(destination.axes(), values.axes())?;
         Ok(Self {
+            materialized: Default::default(),
             destination: destination.clone(),
             values,
         })
@@ -836,5 +868,54 @@ impl ResultWriter<&mut super::TensorViewMut<'_>, crate::ThisObject> {
             destination: crate::ThisObject,
         }
         .axis_scalar_multiplication(component_axis, scales)
+    }
+}
+
+crate::execution::materializable_role!(
+    Tensor,
+    crate::tensor::TensorState,
+    |self| &self.definition,
+    |state| Ok(state.observe()?.into_native())
+);
+
+impl Tensor {
+    /// Observes this object after successful in-place materialization.
+    pub fn observe(&self) -> crate::Result<crate::tensor::TensorObservation> {
+        crate::execution::object::Sealed::observation_from(
+            self,
+            crate::execution::observe_object(self)?,
+        )
+    }
+}
+
+impl Tensor {
+    /// Ranked wrappers validate the shared lifecycle before publishing a recipe.
+    pub(in crate::tensor) fn ensure_unmaterialized(&self) -> Result<()> {
+        crate::execution::ensure_unmaterialized(self)
+    }
+}
+
+impl TensorUpdate {
+    /// Initializes this command's retained owner in place without applying the update.
+    pub fn materialize(
+        &mut self,
+        context: &crate::execution::ExecutionContext,
+    ) -> crate::Result<()> {
+        crate::execution::materialize_update(
+            &self.materialized,
+            self.clone().into(),
+            context,
+            || self.instantiate(context),
+        )
+    }
+    /// Executes this materialized command once against its existing destination owner.
+    pub fn execute(&mut self) -> crate::Result<()> {
+        self.materialized
+            .with_mut(crate::execution::UpdateState::execute)
+    }
+    /// Observes this command's existing written destination.
+    pub fn observe(&self) -> crate::Result<crate::tensor::TensorObservation> {
+        self.materialized
+            .with(crate::execution::UpdateState::observe)
     }
 }

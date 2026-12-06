@@ -11,6 +11,13 @@ pub struct TensorObservation {
 }
 
 impl TensorObservation {
+    /// Moves the private snapshot without an additional allocation or numerical conversion.
+    pub(crate) fn into_native(self) -> crate::preparation::value::NativeObservation {
+        crate::preparation::value::NativeObservation {
+            metadata: self.metadata,
+            values: self.values,
+        }
+    }
     /// Encodes exact logical-order values and metadata without a numerical conversion.
     pub fn encoded_object(&self) -> Result<crate::input::EncodedObject> {
         crate::input::encode_object(&self.values, &self.metadata)
@@ -37,7 +44,7 @@ impl TensorObservation {
         self.values.byte_len()
     }
     /// Borrows already observed native values only when their representation matches.
-    /// Sparse and compact observations materialize an independent dense host cache on first slice access.
+    /// Sparse and compact observations instantiate an independent dense host cache on first slice access.
     /// This checks the type once and never casts numerical values.
     pub fn native_values<R: crate::scalar::Representation>(&self) -> Result<&[R]> {
         self.values.native_values::<R>()

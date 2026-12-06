@@ -61,7 +61,7 @@ fn full_complex_transforms_match_direct_dft_in_both_precisions_and_storage_forma
                 for normalization in [Normalization::Unnormalized,Normalization::Inverse,Normalization::Unitary] {
                     let spectrum=(&signal).write_result_to(NewObject)
                         .discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization).unwrap().with_storage(storage).unwrap();
-                    let observed=spectrum.materialize(&context).unwrap().observe().unwrap();
+                    let observed=spectrum.instantiate(&context).unwrap().observe().unwrap();
                     for (actual,expected) in observed.native_values::<ComplexValue<$native>>().unwrap().iter()
                         .zip(direct(&reference,false,normalization)) {
                         assert!((actual.re as f64-expected.re).abs()<=tolerance,"forward N={length}");
@@ -69,13 +69,13 @@ fn full_complex_transforms_match_direct_dft_in_both_precisions_and_storage_forma
                     }
                     let inverse=(&spectrum).write_result_to(NewObject.codomain::<Complex>())
                         .inverse_discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization).unwrap();
-                    let observed=inverse.materialize(&context).unwrap().observe().unwrap();
+                    let observed=inverse.instantiate(&context).unwrap().observe().unwrap();
                     let scale=if normalization==Normalization::Unnormalized {length as $native}else{1 as $native};
                     for (actual,expected) in observed.native_values::<ComplexValue<$native>>().unwrap().iter().zip(&values) {
                         assert!((actual.re-expected.re*scale).abs() as f64<=tolerance,"inverse N={length}");
                         assert!((actual.im-expected.im*scale).abs() as f64<=tolerance);
                     }
-                    let ready=signal.materialize(&context).unwrap();
+                    let ready=signal.instantiate(&context).unwrap();
                     let spectrum=(&ready).write_result_to(NewObject)
                         .discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization).unwrap();
                     for (actual,expected) in spectrum.observe().unwrap().native_values::<ComplexValue<$native>>().unwrap().iter()
@@ -106,10 +106,10 @@ fn real_full_spectra_preserve_half_spectrum_bits_and_hermitian_symmetry() {
             for normalization in [Normalization::Unnormalized,Normalization::Inverse,Normalization::Unitary] {
                 let full=(&signal).write_result_to(NewObject.codomain::<Complex>())
                     .discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization).unwrap()
-                    .materialize(&context).unwrap().observe().unwrap();
+                    .instantiate(&context).unwrap().observe().unwrap();
                 let half=(&signal).write_result_to(NewObject.codomain::<Complex>())
                     .discrete_fourier_transform(1,Axis::with_length(length/2+1).unwrap(),normalization).unwrap()
-                    .materialize(&context).unwrap().observe().unwrap();
+                    .instantiate(&context).unwrap().observe().unwrap();
                 let full=full.native_values::<ComplexValue<$native>>().unwrap();
                 let half=half.native_values::<ComplexValue<$native>>().unwrap();
                 for (actual,expected) in full.iter().zip(half) {
@@ -148,7 +148,7 @@ fn middle_argument_batches_follow_mathematical_order_and_write_sparse_destinatio
     signal
         .with_initializer(input::native_values(values.clone()))
         .unwrap();
-    let signal = signal.materialize(&context).unwrap();
+    let signal = signal.instantiate(&context).unwrap();
     #[cfg(feature = "sparse")]
     let destination_storage = Storage::Sparse;
     #[cfg(not(feature = "sparse"))]
@@ -160,7 +160,7 @@ fn middle_argument_batches_follow_mathematical_order_and_write_sparse_destinatio
     let mut destination = destination
         .with_storage(destination_storage)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     (&signal)
         .write_result_to(&mut destination)
@@ -205,7 +205,7 @@ fn full_complex_transforms_support_in_place_retained_and_consuming_effects() {
     signal
         .with_initializer(input::native_values(original.clone()))
         .unwrap();
-    let mut signal = signal.materialize(&context).unwrap();
+    let mut signal = signal.instantiate(&context).unwrap();
     (&mut signal)
         .write_result_to(ThisObject)
         .discrete_fourier_transform(1, axis.clone(), Normalization::Inverse)
@@ -257,7 +257,7 @@ fn full_complex_transforms_support_in_place_retained_and_consuming_effects() {
         .write_result_to(ThisObject)
         .discrete_fourier_transform(1, axis, Normalization::Inverse)
         .unwrap();
-    let mut run = update.materialize(&context).unwrap();
+    let mut run = update.instantiate(&context).unwrap();
     assert_eq!(
         run.observe()
             .unwrap()
@@ -291,7 +291,7 @@ fn supplied_polymorphic_inverse_destination_infers_complex_domain_from_full_shap
         .write_result_to(&mut destination)
         .inverse_discrete_fourier_transform(1, axis, Normalization::Inverse)
         .unwrap();
-    let mut run = update.materialize(&context).unwrap();
+    let mut run = update.instantiate(&context).unwrap();
     run.execute().unwrap();
     let actual = run.observe().unwrap();
     for (actual, expected) in actual
@@ -325,12 +325,12 @@ fn unsupported_domains_shapes_and_widths_fail_without_modifying_destinations() {
         truncated.prepare(&context).err().unwrap().kind(),
         ErrorKind::Domain
     );
-    let source = source.materialize(&context).unwrap();
+    let source = source.instantiate(&context).unwrap();
     let mut destination = Tensor::declare(source.axes().to_vec()).unwrap();
     destination
         .with_initializer(input::native_values(vec![ComplexValue::new(7_f32, 8.); 3]))
         .unwrap();
-    let mut destination = destination.materialize(&context).unwrap();
+    let mut destination = destination.instantiate(&context).unwrap();
     let resident_before = context.resident_bytes();
     assert_eq!(
         (&source)
@@ -405,7 +405,7 @@ fn empty_batches_skip_unused_strides_plans_and_workspaces() {
             .write_result_to(NewObject.codomain::<Complex>())
             .discrete_fourier_transform(4, Axis::with_length(257).unwrap(), Normalization::Unitary)
             .unwrap();
-        let run = spectrum.materialize(&context).unwrap();
+        let run = spectrum.instantiate(&context).unwrap();
         assert!(
             run.observe()
                 .unwrap()
@@ -437,7 +437,7 @@ fn ranked_transforms_preserve_vector_and_matrix_roles_with_the_same_destination_
         .write_result_to(NewObject.codomain::<Real>())
         .inverse_discrete_fourier_transform(1, component, Normalization::Inverse)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(
         restored.observe().unwrap().native_values::<f32>().unwrap(),
@@ -469,12 +469,12 @@ fn ranked_transforms_preserve_vector_and_matrix_roles_with_the_same_destination_
         .unwrap();
     assert_eq!(transformed.row_axis(), &row);
     assert_eq!(transformed.column_axis(), &frequency);
-    let source = definition.materialize(&context).unwrap();
+    let source = definition.instantiate(&context).unwrap();
     let mut destination = Matrix::declare(row, frequency.clone()).unwrap();
     destination
         .with_initializer(input::native_values(vec![ComplexValue::new(0_f64, 0.); 6]))
         .unwrap();
-    let mut destination = destination.materialize(&context).unwrap();
+    let mut destination = destination.instantiate(&context).unwrap();
     (&source)
         .write_result_to(&mut destination)
         .discrete_fourier_transform("component", frequency, Normalization::Inverse)
@@ -522,7 +522,7 @@ fn numerical_failure_recovers_consumed_source_and_releases_partial_transform_sto
     source
         .with_initializer(input::native_values(original.clone()))
         .unwrap();
-    let source = source.materialize(&context).unwrap();
+    let source = source.instantiate(&context).unwrap();
     let resident_before = context.resident_bytes();
     let failure = source
         .write_result_to(NewObject)
@@ -557,7 +557,7 @@ fn numerical_failure_recovers_consumed_source_and_releases_partial_transform_sto
         .discrete_fourier_transform(1, Axis::with_length(2).unwrap(), Normalization::Inverse)
         .unwrap();
     assert_eq!(
-        transform.materialize(&context).err().unwrap().kind(),
+        transform.instantiate(&context).err().unwrap().kind(),
         ErrorKind::NonFinite
     );
     assert_eq!(context.resident_bytes(), 0);
@@ -583,7 +583,7 @@ fn ambiguous_short_inverse_shapes_preserve_complex_unless_real_is_required() {
             .write_result_to(&mut destination)
             .inverse_discrete_fourier_transform(1, axis.clone(), Normalization::Inverse)
             .unwrap();
-        let mut run = update.materialize(&context).unwrap();
+        let mut run = update.instantiate(&context).unwrap();
         run.execute().unwrap();
         let observed = run.observe().unwrap();
         let reference = values
@@ -615,7 +615,7 @@ fn ambiguous_short_inverse_shapes_preserve_complex_unless_real_is_required() {
             .write_result_to(&mut real_destination)
             .inverse_discrete_fourier_transform(1, axis, Normalization::Inverse)
             .unwrap();
-        let mut run = update.materialize(&context).unwrap();
+        let mut run = update.instantiate(&context).unwrap();
         run.execute().unwrap();
         assert!(run.observe().unwrap().native_values::<f32>().is_ok());
     }

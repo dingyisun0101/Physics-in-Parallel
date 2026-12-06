@@ -213,8 +213,8 @@ fn vector_and_matrix_execution_preserve_every_native_numerical_representation() 
                 .iter()
                 .all(|binding| binding.representation == std::any::type_name::<R>())
         );
-        let first = plan.materialize().unwrap();
-        let second = plan.materialize().unwrap();
+        let first = plan.instantiate().unwrap();
+        let second = plan.instantiate().unwrap();
         assert_eq!(context.resident_bytes(), 2 * std::mem::size_of_val(doubled));
         let observed = first.observe().unwrap();
         assert_eq!(observed.native_values::<R>().unwrap(), doubled);
@@ -230,7 +230,7 @@ fn vector_and_matrix_execution_preserve_every_native_numerical_representation() 
                 .write_result_to(NewObject)
                 .summation()
                 .unwrap()
-                .materialize(&context)
+                .instantiate(&context)
                 .unwrap()
                 .observe()
                 .unwrap()
@@ -252,7 +252,7 @@ fn vector_and_matrix_execution_preserve_every_native_numerical_representation() 
             .write_result_to(NewObject)
             .tensor_addition(&matrix)
             .unwrap();
-        let state = doubled_matrix.materialize(&context).unwrap();
+        let state = doubled_matrix.instantiate(&context).unwrap();
         let observed = state.observe().unwrap();
         assert_eq!(observed.native_values::<R>().unwrap(), doubled);
         assert_eq!(observed.row_axis(), matrix.row_axis());
@@ -308,7 +308,7 @@ fn matrix_order_and_ready_borrows_follow_rows_then_columns() {
     matrix
         .with_initializer(input::native_values(vec![1_f64, 2.0, 4.0, 8.0, 16.0, 32.0]))
         .unwrap();
-    let mut state = matrix.materialize(&context).unwrap();
+    let mut state = matrix.instantiate(&context).unwrap();
     let observation = state.observe().unwrap();
     assert_eq!(
         observation.native_values::<f64>().unwrap(),
@@ -379,7 +379,7 @@ fn wrapping_a_definition_preserves_shared_identity_and_single_initialization() {
         .unwrap();
     let prepared = sum.prepare(&context).unwrap();
     assert_eq!(prepared.binding_report().objects.len(), 2);
-    let state = prepared.materialize().unwrap();
+    let state = prepared.instantiate().unwrap();
     assert_eq!(
         state.observe().unwrap().native_values::<f64>().unwrap(),
         &[2.0, 4.0]
@@ -419,7 +419,7 @@ fn binding_empty_cases_and_failure_diagnostics_are_identical_to_tensor_execution
         .tensor_addition(&counts)
         .unwrap();
     assert_eq!(
-        doubled.materialize(&context).unwrap().representation_name(),
+        doubled.instantiate(&context).unwrap().representation_name(),
         "u16"
     );
     assert!(
@@ -440,7 +440,7 @@ fn binding_empty_cases_and_failure_diagnostics_are_identical_to_tensor_execution
         .unwrap();
     assert_eq!(
         flags
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -460,7 +460,7 @@ fn binding_empty_cases_and_failure_diagnostics_are_identical_to_tensor_execution
     invalid
         .with_initializer(input::native_values(vec![f32::NAN]))
         .unwrap();
-    let error = invalid.materialize(&context).err().unwrap();
+    let error = invalid.instantiate(&context).err().unwrap();
     assert_eq!(error.kind(), ErrorKind::NonFinite);
     assert!(error.to_string().contains("row=-1, column=\"bad\""));
     let mut matrix = Matrix::declare(
@@ -475,7 +475,7 @@ fn binding_empty_cases_and_failure_diagnostics_are_identical_to_tensor_execution
     matrix.with_initializer(initialization::zeros()).unwrap();
     assert!(
         matrix
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -488,7 +488,7 @@ fn binding_empty_cases_and_failure_diagnostics_are_identical_to_tensor_execution
             .write_result_to(NewObject)
             .summation()
             .unwrap()
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()

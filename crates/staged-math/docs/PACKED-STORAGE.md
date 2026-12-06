@@ -43,7 +43,7 @@ let definition = definition
     .with_representation::<f64>()?;
 let prepared = definition.prepare(&context)?;
 assert_eq!(context.resident_bytes(), 0);
-let mut matrix = prepared.materialize()?;
+let mut matrix = prepared.instantiate()?;
 assert_eq!(context.resident_bytes(), 3 * std::mem::size_of::<f64>());
 let observed = matrix.observe()?;
 assert_eq!(observed.stored_entry_count(), 3);
@@ -65,7 +65,7 @@ assert_eq!(matrix.storage(), Storage::Diagonal);
 // Schema three retains the structure and canonical values directly.
 let saved = matrix.encoded_object()?;
 assert_eq!(saved.compact_storage(), Some(Storage::Diagonal));
-let restored = saved.tensor_definition()?.materialize(&context)?;
+let restored = saved.tensor_definition()?.instantiate(&context)?;
 assert_eq!(restored.storage(), Storage::Diagonal);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())

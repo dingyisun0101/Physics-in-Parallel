@@ -14,6 +14,10 @@ use crate::{NewObject, Result, ResultWriter, ThisObject};
 #[must_use = "materialize this update or group it in an UpdatePlan"]
 #[derive(Clone, Debug)]
 pub struct ScalarUpdate {
+    /// Existing-run state; constructing this command never performs numerical mutation.
+    pub(in crate::scalar) materialized: crate::execution::Materialization<
+        crate::execution::UpdateState<crate::scalar::ScalarObservation>,
+    >,
     /// Destination and value identities are independent of construction borrows.
     destination: Scalar,
     /// New value read according to the enclosing ordered/simultaneous plan.
@@ -28,11 +32,11 @@ impl ScalarUpdate {
         crate::execution::prepare_single_update(&self.destination, self.clone().into(), context)
     }
     /// Fills independent starting state; `execute` applies this update once.
-    pub fn materialize(
+    pub fn instantiate(
         &self,
         context: &crate::execution::ExecutionContext,
     ) -> Result<crate::execution::UpdateState<crate::scalar::ScalarObservation>> {
-        self.prepare(context)?.materialize()
+        self.prepare(context)?.instantiate()
     }
     /// Borrows the destination definition without exposing a numerical owner alias.
     pub fn destination(&self) -> &Scalar {
@@ -61,6 +65,7 @@ impl ResultWriter<&mut Scalar, ThisObject> {
         }
         .scalar_addition(right)?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -75,6 +80,7 @@ impl ResultWriter<&Scalar, &mut Scalar> {
         }
         .scalar_addition(right)?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -176,6 +182,7 @@ impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
         }
         .floor_division(right)?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -197,6 +204,7 @@ impl crate::ResultWriter<&Scalar, &mut Scalar> {
         }
         .floor_division(right)?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -229,6 +237,7 @@ impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
         }
         .euclidean_division(right)?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -250,6 +259,7 @@ impl crate::ResultWriter<&Scalar, &mut Scalar> {
         }
         .euclidean_division(right)?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -282,6 +292,7 @@ impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
         }
         .euclidean_remainder(right)?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -303,6 +314,7 @@ impl crate::ResultWriter<&Scalar, &mut Scalar> {
         }
         .euclidean_remainder(right)?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -335,6 +347,7 @@ impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
         }
         .logical_conjunction(right)?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -356,6 +369,7 @@ impl crate::ResultWriter<&Scalar, &mut Scalar> {
         }
         .logical_conjunction(right)?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -388,6 +402,7 @@ impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
         }
         .logical_disjunction(right)?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -409,6 +424,7 @@ impl crate::ResultWriter<&Scalar, &mut Scalar> {
         }
         .logical_disjunction(right)?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -434,6 +450,7 @@ impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
         }
         .floor()?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -452,6 +469,7 @@ impl crate::ResultWriter<&Scalar, &mut Scalar> {
         }
         .floor()?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -477,6 +495,7 @@ impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
         }
         .ceiling()?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -495,6 +514,7 @@ impl crate::ResultWriter<&Scalar, &mut Scalar> {
         }
         .ceiling()?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -520,6 +540,7 @@ impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
         }
         .truncation()?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -538,6 +559,7 @@ impl crate::ResultWriter<&Scalar, &mut Scalar> {
         }
         .truncation()?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -563,6 +585,7 @@ impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
         }
         .nearest_integer()?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -581,6 +604,7 @@ impl crate::ResultWriter<&Scalar, &mut Scalar> {
         }
         .nearest_integer()?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -606,6 +630,7 @@ impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
         }
         .logical_negation()?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.source.clone(),
             values,
         })
@@ -624,6 +649,7 @@ impl crate::ResultWriter<&Scalar, &mut Scalar> {
         }
         .logical_negation()?;
         Ok(ScalarUpdate {
+            materialized: Default::default(),
             destination: self.destination.clone(),
             values,
         })
@@ -674,6 +700,7 @@ impl ScalarUpdate {
     /// Constructs a same-domain assignment without exposing a second mutable state owner.
     pub(crate) fn from_assignment(destination: &Scalar, values: Scalar) -> Result<Self> {
         Ok(Self {
+            materialized: Default::default(),
             destination: destination.clone(),
             values,
         })
@@ -690,3 +717,28 @@ crate::object::host_mappings!(
 
 crate::object::metric_owned!(@definition [] crate::domain::Inferred;Scalar,ScalarState=>Scalar,ScalarState;absolute_value());
 crate::object::metric_owned!(@definition [] crate::domain::Inferred;Scalar,ScalarState=>Scalar,ScalarState;squared_magnitude());
+
+impl ScalarUpdate {
+    /// Initializes this command's retained owner in place without applying the update.
+    pub fn materialize(
+        &mut self,
+        context: &crate::execution::ExecutionContext,
+    ) -> crate::Result<()> {
+        crate::execution::materialize_update(
+            &self.materialized,
+            self.clone().into(),
+            context,
+            || self.instantiate(context),
+        )
+    }
+    /// Executes this materialized command once against its existing destination owner.
+    pub fn execute(&mut self) -> crate::Result<()> {
+        self.materialized
+            .with_mut(crate::execution::UpdateState::execute)
+    }
+    /// Observes this command's existing written destination.
+    pub fn observe(&self) -> crate::Result<crate::scalar::ScalarObservation> {
+        self.materialized
+            .with(crate::execution::UpdateState::observe)
+    }
+}

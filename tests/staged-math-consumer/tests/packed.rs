@@ -59,8 +59,8 @@ fn compact_owners_cover_every_native_width_without_casts_or_sparse_dependency() 
                 let definition = definition.with_storage(format).unwrap();
                 let prepared = definition.prepare(&context).unwrap();
                 assert_eq!(context.resident_bytes(), 0);
-                let mut ready = prepared.materialize().unwrap();
-                let independent = prepared.materialize().unwrap();
+                let mut ready = prepared.instantiate().unwrap();
+                let independent = prepared.instantiate().unwrap();
                 let count = (0..9)
                     .filter(|position| supported(format, position / 3, position % 3))
                     .count();
@@ -83,7 +83,7 @@ fn compact_owners_cover_every_native_width_without_casts_or_sparse_dependency() 
                     let restored = saved
                         .tensor_definition()
                         .unwrap()
-                        .materialize(&context)
+                        .instantiate(&context)
                         .unwrap();
                     assert_eq!(restored.storage(), format);
                     assert_eq!(
@@ -178,7 +178,7 @@ fn rectangular_empty_and_singleton_support_matches_independent_coordinates() {
                 .with_initializer(input::native_values(values.clone()))
                 .unwrap();
             let definition = definition.with_storage(format).unwrap();
-            let ready = definition.materialize(&context).unwrap();
+            let ready = definition.instantiate(&context).unwrap();
             let observation = ready.observe().unwrap();
             assert_eq!(observation.native_values::<i32>().unwrap(), values);
             assert_eq!(
@@ -228,7 +228,7 @@ fn structural_failures_are_transactional_and_include_original_coordinates() {
         .with_initializer(input::native_values(vec![1_f32, 2., 0., 3.]))
         .unwrap();
     let definition = definition.with_storage(Storage::UpperTriangular).unwrap();
-    let mut ready = definition.materialize(&context).unwrap();
+    let mut ready = definition.instantiate(&context).unwrap();
     let error = ready.write_native_values(&[9_f32, 8., 7., 6.]).unwrap_err();
     assert_eq!(error.kind(), ErrorKind::Domain);
     assert!(error.to_string().contains("row=2"), "{error}");
@@ -263,7 +263,7 @@ fn structural_failures_are_transactional_and_include_original_coordinates() {
         .unwrap();
     let conflicting = conflicting.with_storage(Storage::UpperTriangular).unwrap();
     assert_eq!(
-        conflicting.materialize(&context).err().unwrap().kind(),
+        conflicting.instantiate(&context).err().unwrap().kind(),
         ErrorKind::Domain
     );
 }
@@ -285,7 +285,7 @@ fn views_permutations_and_retained_writes_keep_the_original_owner_support() {
         .include(&selected)
         .prepare(&context)
         .unwrap()
-        .materialize()
+        .instantiate()
         .unwrap();
     assert_eq!(
         collection
@@ -308,7 +308,7 @@ fn views_permutations_and_retained_writes_keep_the_original_owner_support() {
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
-    let mut run = prepared.materialize().unwrap();
+    let mut run = prepared.instantiate().unwrap();
     run.execute().unwrap();
     assert_eq!(
         run.observe(&definition)
@@ -317,7 +317,7 @@ fn views_permutations_and_retained_writes_keep_the_original_owner_support() {
             .unwrap(),
         &[2, 4, 6, 0, 8, 10, 0, 0, 12]
     );
-    let mut ready = definition.materialize(&context).unwrap();
+    let mut ready = definition.instantiate(&context).unwrap();
     let mut views = ready
         .split_views_mut([
             Selection::new().fix_index("row", 1).unwrap(),
@@ -341,7 +341,7 @@ fn a_million_diagonal_entries_do_not_allocate_or_observe_a_trillion_zeros() {
     let mut ready = ready
         .with_storage(Storage::Diagonal)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(context.resident_bytes(), 4_000_000);
     ready
@@ -407,14 +407,14 @@ fn algebra_and_destinations_preserve_structure_or_require_an_explicit_conversion
         .write_result_to(NewObject)
         .matrix_multiplication(&right)
         .unwrap();
-    let product = definition.materialize(&context).unwrap();
+    let product = definition.instantiate(&context).unwrap();
     assert_eq!(product.storage(), Storage::UpperTriangular);
     assert_eq!(
         product.observe().unwrap().native_values::<i16>().unwrap(),
         &[2, 9, 0, 12]
     );
-    let mut ready_left = left.materialize(&context).unwrap();
-    let ready_right = right.materialize(&context).unwrap();
+    let mut ready_left = left.instantiate(&context).unwrap();
+    let ready_right = right.instantiate(&context).unwrap();
     let mut destination = product.try_clone_with_storage(Storage::Dense).unwrap();
     (&ready_left)
         .write_result_to(&mut destination)
@@ -446,7 +446,7 @@ fn algebra_and_destinations_preserve_structure_or_require_an_explicit_conversion
     general
         .with_initializer(input::native_values(vec![1_i16, 0, 1, 1]))
         .unwrap();
-    let general = general.materialize(&context).unwrap();
+    let general = general.instantiate(&context).unwrap();
     assert_eq!(
         (&ready_left)
             .write_result_to(NewObject)
@@ -485,7 +485,7 @@ fn explicit_zero_support_does_not_erase_signed_zeros_or_silently_change_persiste
     let mut ready = ready
         .with_storage(Storage::Diagonal)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     let observation = ready.observe().unwrap();
     let entries = observation.stored_entries::<f64>().unwrap();
@@ -499,7 +499,7 @@ fn explicit_zero_support_does_not_erase_signed_zeros_or_silently_change_persiste
     let restored = saved
         .tensor_definition()
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(restored.storage(), Storage::Diagonal);
     assert_eq!(
@@ -515,7 +515,7 @@ fn explicit_zero_support_does_not_erase_signed_zeros_or_silently_change_persiste
         .unwrap()
         .with_storage(Storage::Diagonal)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(
         restored.observe().unwrap().native_values::<f64>().unwrap(),
@@ -536,7 +536,7 @@ fn minimal_integer_binding_checks_canonical_values_and_one_background_witness() 
         .unwrap()
         .with_storage(Storage::Diagonal)
         .unwrap();
-    let ready = definition.materialize(&context).unwrap();
+    let ready = definition.instantiate(&context).unwrap();
     assert_eq!(ready.representation_name(), "u8");
     assert_eq!(context.resident_bytes(), 1_000_000);
     for format in FORMATS {
@@ -559,7 +559,7 @@ fn minimal_integer_binding_checks_canonical_values_and_one_background_witness() 
             .unwrap()
             .with_storage(format)
             .unwrap();
-        let error = invalid.materialize(&context).err().unwrap();
+        let error = invalid.instantiate(&context).err().unwrap();
         assert_eq!(error.kind(), ErrorKind::Domain);
         let expected = match format {
             Storage::Diagonal | Storage::LowerTriangular => "row=1, column=2",
@@ -587,7 +587,7 @@ fn minimal_integer_binding_checks_canonical_values_and_one_background_witness() 
             .unwrap()
             .with_storage(format)
             .unwrap();
-        let error = invalid.materialize(&context).err().unwrap();
+        let error = invalid.instantiate(&context).err().unwrap();
         assert_eq!(error.kind(), ErrorKind::Domain);
         assert!(
             error
@@ -618,7 +618,7 @@ fn scalar_and_vector_results_do_not_inherit_matrix_only_support_from_a_borrow() 
         .scalar_addition(&increment)
         .unwrap();
     assert_eq!(
-        sum.materialize(&context)
+        sum.instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -626,8 +626,8 @@ fn scalar_and_vector_results_do_not_inherit_matrix_only_support_from_a_borrow() 
             .unwrap(),
         3
     );
-    let ready_entry = entry.materialize(&context).unwrap();
-    let ready_increment = increment.materialize(&context).unwrap();
+    let ready_entry = entry.instantiate(&context).unwrap();
+    let ready_increment = increment.instantiate(&context).unwrap();
     let ready_sum = (&ready_entry)
         .write_result_to(NewObject)
         .scalar_addition(&ready_increment)
@@ -661,7 +661,7 @@ fn scalar_and_vector_results_do_not_inherit_matrix_only_support_from_a_borrow() 
         .write_result_to(NewObject)
         .tensor_addition(&increments)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(sum.storage(), Storage::Dense);
     assert_eq!(
@@ -669,7 +669,7 @@ fn scalar_and_vector_results_do_not_inherit_matrix_only_support_from_a_borrow() 
         &[2, 3]
     );
     assert_eq!(
-        matrix.materialize(&context).unwrap().storage(),
+        matrix.instantiate(&context).unwrap().storage(),
         Storage::UpperTriangular
     );
 }
@@ -685,7 +685,7 @@ fn zero_preserving_unary_operations_keep_structural_zeros_and_cast_canonical_ent
         ))
         .unwrap();
     let definition = definition.with_representation::<f64>().unwrap();
-    let source = definition.materialize(&context).unwrap();
+    let source = definition.instantiate(&context).unwrap();
     let negated = (&source).write_result_to(NewObject).negation().unwrap();
     assert_eq!(negated.storage(), Storage::Diagonal);
     assert_eq!(
@@ -720,7 +720,7 @@ fn zero_preserving_unary_operations_keep_structural_zeros_and_cast_canonical_ent
             ]),
         ))
         .unwrap();
-    let complex = complex.materialize(&context).unwrap();
+    let complex = complex.instantiate(&context).unwrap();
     let conjugated = (&complex).write_result_to(NewObject).conjugation().unwrap();
     let values = conjugated.observe().unwrap();
     let values = values.native_values::<ComplexValue<f64>>().unwrap();

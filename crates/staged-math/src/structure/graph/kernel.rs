@@ -61,6 +61,31 @@ pub(super) struct GraphValue {
     metadata: GraphMetadata,
     payload: Box<dyn GraphPayload>,
 }
+
+/// Observes edge weights from the compiled cache without rebuilding its topology.
+pub(super) fn observe_weights(
+    instance: &Instance<GraphValue>,
+) -> Result<crate::preparation::value::NativeObservation> {
+    instance
+        .observe_with(WeightsObservation)
+        .map_err(execution_error)
+}
+struct WeightsObservation;
+impl staged_compute::Observation<GraphValue> for WeightsObservation {
+    type Output = crate::preparation::value::NativeObservation;
+    fn observe(
+        &self,
+        context: &KernelContext<'_>,
+        graph: &GraphValue,
+    ) -> staged_compute::Result<Self::Output> {
+        let metadata = graph.metadata.weights.clone();
+        let weights = graph.payload.weights(context, &metadata)?;
+        Ok(crate::preparation::value::NativeObservation {
+            metadata,
+            values: weights.snapshot(context)?,
+        })
+    }
+}
 impl Value for GraphValue {
     type Metadata = GraphMetadata;
     type Snapshot = ();

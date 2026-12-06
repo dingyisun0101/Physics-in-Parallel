@@ -4,6 +4,7 @@
 //! Optional layers provide deferred definitions, tensors and scientific tools.
 //! Their supported operations and qualified execution paths are documented below.
 #![doc = include_str!("../docs/DECLARATION.md")]
+#![doc = include_str!("../docs/EFFECTS.md")]
 #![doc = include_str!("../docs/NATIVE-PROOFS.md")]
 #![doc = include_str!("../docs/TUTORIAL.md")]
 #![doc = include_str!("../docs/HANDLE-INFERENCE.md")]

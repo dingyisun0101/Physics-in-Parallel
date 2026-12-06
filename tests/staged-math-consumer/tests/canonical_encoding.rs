@@ -18,7 +18,7 @@ fn one_envelope_preserves_native_bits_and_declared_storage() {
         let source = source
             .with_storage(storage)
             .unwrap()
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap();
         let encoded = source.encoded_object().unwrap();
         assert_eq!(encoded.schema_version(), ENCODED_OBJECT_SCHEMA_VERSION);
@@ -34,7 +34,7 @@ fn one_envelope_preserves_native_bits_and_declared_storage() {
         let restored = decoded
             .matrix_definition()
             .unwrap()
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap();
         assert_eq!(restored.storage(), storage);
         assert_eq!(restored.representation_name(), "f64");
@@ -61,7 +61,7 @@ fn experimental_versions_and_byte_order_overrides_are_rejected_before_filling() 
     source
         .with_initializer(input::native_values(vec![7_f32]))
         .unwrap();
-    let source = source.materialize(&context).unwrap();
+    let source = source.instantiate(&context).unwrap();
     let wire = serde_json::to_value(source.encoded_object().unwrap()).unwrap();
     drop(source);
     for version in [0, 1, 2, 3, u32::MAX] {

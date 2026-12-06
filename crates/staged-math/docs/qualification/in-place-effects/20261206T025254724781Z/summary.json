@@ -1,0 +1,24 @@
+{
+  "scope": "In-place materialization and whole-crate effect audit: complete CPU regression with frozen references verified only; no new GPU runtime or performance campaign",
+  "base_commit": "3dd1750f329acf6673079608d47362662dec5410",
+  "all_passed": true,
+  "source_unchanged_during_regression": true,
+  "regression": "crates/staged-math/docs/qualification/refactor-foundation/20261206T025334983945Z",
+  "consumer_suites": 73,
+  "tests_passed": 459,
+  "tests_failed": 0,
+  "tests_ignored": 0,
+  "doctests_passed": 96,
+  "exports": 217,
+  "signature_entries": 4566,
+  "effect_violations": [],
+  "source_catalog_sha256": "ef1e819f6d88463700039e1899eab8e5c038af80d1ee963300cade396ceea562",
+  "existing_consumers_with_only_factory_renames_and_formatting": 77,
+  "baseline_manifest_sha256": "b213aba570586bf50e3c7f7c05beb68aa67fcf062bbac33993f4af22c3fc5dc3",
+  "cleanup_bytes": 52545872727,
+  "verification_limits": "CPU correctness only; all-feature CUDA compilation checked; no fresh GPU runtime or performance campaign",
+  "resource_receipts": [
+    "preflight-limits.json",
+    "crates/staged-math/docs/qualification/refactor-foundation/20261206T025334983945Z/limits.json"
+  ]
+}

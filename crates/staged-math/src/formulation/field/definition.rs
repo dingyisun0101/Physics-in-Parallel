@@ -35,6 +35,7 @@ impl Field {
     }
     /// Attaches deferred values in place while preserving the field's topology and identity.
     pub fn with_initializer(&mut self, recipe: impl InitializerRecipe<Tensor>) -> Result<()> {
+        crate::execution::ensure_unmaterialized(self)?;
         self.values.with_initializer(recipe)
     }
     /// Associates values whose leading ordered index sets match the topology.
@@ -63,11 +64,13 @@ impl Field {
     }
     /// Adds one first-binding representation requirement without converting native input.
     pub fn with_representation<R: Representation>(mut self) -> Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         self.values = self.values.with_representation::<R>()?;
         Ok(self)
     }
     /// Selects the common tensor storage before first binding; initialized owners cannot be rebound.
     pub fn with_storage(mut self, storage: crate::tensor::Storage) -> Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         self.values = self.values.with_storage(storage)?;
         Ok(self)
     }
@@ -79,8 +82,8 @@ impl Field {
         })
     }
     /// Initializes independently through the common compute owner.
-    pub fn materialize(&self, context: &ExecutionContext) -> Result<FieldState> {
-        self.prepare(context)?.materialize()
+    pub fn instantiate(&self, context: &ExecutionContext) -> Result<FieldState> {
+        self.prepare(context)?.instantiate()
     }
     /// Binds late field values and reports their requirements without numerical filling.
     pub fn prepare_from(
@@ -97,6 +100,7 @@ impl Field {
 impl Field {
     /// Declares conserved/lifetime bounds before the single integer binding decision.
     pub fn with_integer_bounds(mut self, bounds: IntegerBounds) -> Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         self.values = self.values.with_integer_bounds(bounds)?;
         Ok(self)
     }
@@ -107,10 +111,10 @@ impl PreparedField {
         self.values.binding_report()
     }
     /// Fills a new field owner on every call; initialized owners do not alias each other.
-    pub fn materialize(&self) -> Result<FieldState> {
+    pub fn instantiate(&self) -> Result<FieldState> {
         Ok(FieldState {
             topology: self.topology.clone(),
-            values: self.values.materialize()?,
+            values: self.values.instantiate()?,
         })
     }
 }
@@ -226,5 +230,35 @@ impl ResultWriter<&FieldState, NewObject> {
                 .write_result_to(NewObject)
                 .independent_copy()?,
         })
+    }
+}
+
+crate::execution::materializable_role!(
+    Field,
+    FieldState,
+    |self| &self.values.definition,
+    |state| Ok(state.observe()?.into_native())
+);
+
+impl Field {
+    /// Observes this object after successful in-place materialization.
+    pub fn observe(&self) -> crate::Result<crate::tensor::TensorObservation> {
+        crate::execution::object::Sealed::observation_from(
+            self,
+            crate::execution::observe_object(self)?,
+        )
+    }
+}
+
+impl Field {
+    /// Rewraps an already validated mathematical result while creating a fresh lifecycle.
+    pub(super) fn from_values(topology: CartesianLattice, values: Tensor) -> Self {
+        Self { topology, values }
+    }
+}
+impl FieldState {
+    /// Rewraps a numerical result without copying its authoritative owner.
+    pub(super) fn from_values(topology: CartesianLattice, values: TensorState) -> Self {
+        Self { topology, values }
     }
 }

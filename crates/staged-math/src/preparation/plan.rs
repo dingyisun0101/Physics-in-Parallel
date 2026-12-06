@@ -105,7 +105,7 @@ impl<D: Domain> ObjectDefinition<D> {
             let metadata = graph.metadata[0].clone();
             let output = metadata.clone();
             let input = staged_compute::Input::deferred(output, move |context| {
-                program.materialize(context)?.pop().ok_or_else(|| {
+                program.instantiate(context)?.pop().ok_or_else(|| {
                     staged_compute::Error::new(
                         staged_compute::Phase::Initialization,
                         "missing primitive result",
@@ -149,7 +149,7 @@ impl<D: Domain> ObjectDefinition<D> {
     }
 }
 
-/// A prepared computation that can materialize independent numerical owners.
+/// A prepared computation that can instantiate independent numerical owners.
 pub(crate) struct PreparedObject<D: Domain> {
     /// Backend lifecycle; numerical policy is already fixed by the math owner.
     pub(crate) compute: Prepared<ResidentValue>,
@@ -167,7 +167,7 @@ impl<D: Domain> PreparedObject<D> {
         &self.report
     }
     /// Allocates and fills one independent instance using the fixed plan.
-    pub(crate) fn materialize(&self) -> Result<staged_compute::Instance<ResidentValue>> {
+    pub(crate) fn instantiate(&self) -> Result<staged_compute::Instance<ResidentValue>> {
         self.compute.initialize().map_err(execution_error)
     }
 }

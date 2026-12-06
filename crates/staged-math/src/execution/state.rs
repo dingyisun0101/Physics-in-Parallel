@@ -8,6 +8,8 @@ use std::sync::Arc;
 
 /// Immutable initial definitions with one explicit retained transition.
 pub struct StatefulObjectCollection {
+    /// One live retained program, initialized only through an explicit transition.
+    pub(super) materialized: super::Materialization<StatefulObjectCollectionState>,
     pub(super) initial: ObjectCollection,
     pub(super) transition: UpdatePlan,
 }
@@ -21,8 +23,8 @@ impl StatefulObjectCollection {
         })
     }
     /// Prepares and initializes one independent state without executing an update.
-    pub fn materialize(&self, context: &ExecutionContext) -> Result<StatefulObjectCollectionState> {
-        self.prepare(context)?.materialize()
+    pub fn instantiate(&self, context: &ExecutionContext) -> Result<StatefulObjectCollectionState> {
+        self.prepare(context)?.instantiate()
     }
     /// Resolves the complete source batch and every future update before numerical filling.
     pub fn prepare_from(
@@ -33,7 +35,11 @@ impl StatefulObjectCollection {
         let mut roots = self.initial.roots.clone();
         roots.extend(sources.roots);
         Self {
-            initial: ObjectCollection { roots },
+            materialized: Default::default(),
+            initial: ObjectCollection {
+                roots,
+                materialized: Default::default(),
+            },
             transition: self.transition.clone(),
         }
         .prepare(context)
@@ -61,9 +67,9 @@ impl PreparedStatefulObjectCollection {
         Ok(self.prepared.bindings.metadata[slot].representation)
     }
     /// Fills initial state once; subsequent execute calls read this live owner.
-    pub fn materialize(&self) -> Result<StatefulObjectCollectionState> {
+    pub fn instantiate(&self) -> Result<StatefulObjectCollectionState> {
         Ok(StatefulObjectCollectionState {
-            instance: self.prepared.materialize()?,
+            instance: self.prepared.instantiate()?,
             bindings: Arc::clone(&self.prepared.bindings),
             owner_slots: Arc::clone(&self.prepared.owner_slots),
         })
@@ -117,5 +123,76 @@ impl StatefulObjectCollectionState {
                 .observe_with(crate::preparation::RootObservation(slot))
                 .map_err(crate::preparation::execution_error)?,
         )
+    }
+}
+
+impl StatefulObjectCollection {
+    /// Initializes this collection/program in place and binds all selected aliases to its owner.
+    pub fn materialize(&mut self, context: &super::ExecutionContext) -> crate::Result<()> {
+        let roots = {
+            let mut roots = self.initial.roots.clone();
+            roots.extend(self.transition.retained.iter().cloned());
+            roots
+        };
+        super::materialize_collection(&self.materialized, &roots, || self.instantiate(context))
+    }
+}
+
+impl StatefulObjectCollection {
+    /// Observes one included mathematical object from this materialized collection.
+    pub fn observe<O: super::MathematicalObject + ?Sized>(
+        &self,
+        object: &O,
+    ) -> crate::Result<O::Observation> {
+        self.materialized.with(|state| state.observe(object))
+    }
+    /// Reports a selected object's fixed representation without transferring its values.
+    pub fn representation_of<O: super::MathematicalObject + ?Sized>(
+        &self,
+        object: &O,
+    ) -> crate::Result<&'static str> {
+        self.materialized
+            .with(|state| state.representation_of(object))
+    }
+}
+
+impl StatefulObjectCollection {
+    /// Applies one retained transition to this existing numerical run.
+    pub fn execute(&mut self) -> crate::Result<()> {
+        self.materialized
+            .with_mut(super::StatefulObjectCollectionState::execute)
+    }
+    /// Counts completed transitions of this run; accessing an unmaterialized plan errors.
+    pub fn completed_steps(&self) -> crate::Result<u64> {
+        self.materialized.with(|state| Ok(state.completed_steps()))
+    }
+    /// Captures an independent checkpoint without changing live numerical values.
+    pub fn checkpoint(
+        &self,
+        program_revision: impl Into<String>,
+    ) -> crate::Result<super::StateCheckpoint> {
+        self.materialized
+            .with(|state| state.checkpoint(program_revision))
+    }
+}
+
+impl super::CollectionOwner for StatefulObjectCollectionState {
+    fn root_binding(
+        &self,
+        root: &crate::preparation::CapturedObject,
+    ) -> crate::Result<(usize, super::ObjectBinding)> {
+        let slot = self.bindings.slot(root.identity.key, root.requirements())?;
+        Ok((
+            slot,
+            self.bindings.report.objects[self.bindings.report.outputs[slot]].clone(),
+        ))
+    }
+    fn observe_slot(
+        &self,
+        slot: usize,
+    ) -> crate::Result<crate::preparation::value::NativeObservation> {
+        self.instance
+            .observe_with(crate::preparation::RootObservation(slot))
+            .map_err(crate::preparation::execution_error)
     }
 }

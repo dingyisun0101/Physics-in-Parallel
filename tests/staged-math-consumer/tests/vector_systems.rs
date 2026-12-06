@@ -48,7 +48,7 @@ fn vector_systems_preserve_role_indices_and_all_four_field_precisions() {
                 .unwrap();
             let solution = define_solve(&operator, &right).unwrap();
             assert_eq!(solution.component_axis(), &column);
-            let observed = solution.materialize(&context).unwrap().observe().unwrap();
+            let observed = solution.instantiate(&context).unwrap().observe().unwrap();
             for (actual, expected) in observed
                 .native_values::<$native>()
                 .unwrap()
@@ -57,8 +57,8 @@ fn vector_systems_preserve_role_indices_and_all_four_field_precisions() {
             {
                 assert!(magnitude(*actual - expected) < $tolerance);
             }
-            let operator = operator.materialize(&context).unwrap();
-            let right = right.materialize(&context).unwrap();
+            let operator = operator.instantiate(&context).unwrap();
+            let right = right.instantiate(&context).unwrap();
             let solution = solve(&operator, &right).unwrap();
             for (actual, expected) in solution
                 .observe()
@@ -106,7 +106,7 @@ fn vector_systems_preserve_role_indices_and_all_four_field_precisions() {
             destination
                 .with_initializer(input::native_values(vec![value(0.); 2]))
                 .unwrap();
-            let mut destination = destination.materialize(&context).unwrap();
+            let mut destination = destination.instantiate(&context).unwrap();
             (&operator)
                 .write_result_to(&mut destination)
                 .linear_solve(&right)
@@ -183,7 +183,7 @@ fn vector_triangular_and_least_squares_paths_use_the_same_checked_algorithms() {
         .write_result_to(NewObject)
         .lower_triangular_solve(&right)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(
         solution.observe().unwrap().native_values::<f64>().unwrap(),
@@ -193,12 +193,12 @@ fn vector_triangular_and_least_squares_paths_use_the_same_checked_algorithms() {
     upper
         .with_initializer(input::native_values(vec![2_f64, 1., 0., 3.]))
         .unwrap();
-    let upper = upper.materialize(&context).unwrap();
+    let upper = upper.instantiate(&context).unwrap();
     let mut right = Vector::declare(row).unwrap();
     right
         .with_initializer(input::native_values(vec![4_f64, 6.]))
         .unwrap();
-    let right = right.materialize(&context).unwrap();
+    let right = right.instantiate(&context).unwrap();
     assert_eq!(
         (&upper)
             .write_result_to(NewObject)
@@ -228,7 +228,7 @@ fn vector_triangular_and_least_squares_paths_use_the_same_checked_algorithms() {
         .write_result_to(NewObject)
         .least_squares(&right)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     for (actual, expected) in solution
         .observe()
@@ -248,7 +248,7 @@ fn vector_triangular_and_least_squares_paths_use_the_same_checked_algorithms() {
         .write_result_to(NewObject)
         .least_squares(&right)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     for (actual, expected) in solution
         .observe()
@@ -260,8 +260,8 @@ fn vector_triangular_and_least_squares_paths_use_the_same_checked_algorithms() {
     {
         assert!((actual - expected).abs() < 1e-12);
     }
-    let factor = factor.materialize(&context).unwrap();
-    let right = right.materialize(&context).unwrap();
+    let factor = factor.instantiate(&context).unwrap();
+    let right = right.instantiate(&context).unwrap();
     let solution = (&factor)
         .write_result_to(NewObject)
         .least_squares(&right)
@@ -302,7 +302,7 @@ fn empty_and_singular_vector_systems_report_precise_dispositions() {
         .write_result_to(NewObject)
         .least_squares(&right)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(
         solution.observe().unwrap().native_values::<f64>().unwrap(),
@@ -315,12 +315,12 @@ fn empty_and_singular_vector_systems_report_precise_dispositions() {
     operator
         .with_initializer(input::native_values(vec![1_f64, 2., 2., 4.]))
         .unwrap();
-    let operator = operator.materialize(&context).unwrap();
+    let operator = operator.instantiate(&context).unwrap();
     let mut right = Vector::declare(row.clone()).unwrap();
     right
         .with_initializer(input::native_values(vec![3_f64, 6.]))
         .unwrap();
-    let right = right.materialize(&context).unwrap();
+    let right = right.instantiate(&context).unwrap();
     let failure = operator
         .write_result_to(NewObject)
         .linear_solve(&right)
@@ -336,7 +336,7 @@ fn empty_and_singular_vector_systems_report_precise_dispositions() {
     narrow
         .with_initializer(input::native_values(vec![3_f32, 6.]))
         .unwrap();
-    let narrow = narrow.materialize(&context).unwrap();
+    let narrow = narrow.instantiate(&context).unwrap();
     assert_eq!(
         (&recovered)
             .write_result_to(NewObject)

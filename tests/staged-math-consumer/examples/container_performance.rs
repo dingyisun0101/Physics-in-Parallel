@@ -32,7 +32,7 @@ complex!(f32, f64);
 trait Plan<R: Element> {
     type State;
     type Observation;
-    fn materialize(&self) -> Self::State;
+    fn instantiate(&self) -> Self::State;
     fn observe(state: &Self::State) -> Self::Observation;
     fn values(observed: &Self::Observation) -> &[R];
 }
@@ -44,8 +44,8 @@ macro_rules! plan {
         {
             type State = $state;
             type Observation = $observation;
-            fn materialize(&self) -> Self::State {
-                self.materialize().unwrap()
+            fn instantiate(&self) -> Self::State {
+                self.instantiate().unwrap()
             }
             fn observe(state: &Self::State) -> Self::Observation {
                 state.observe().unwrap()
@@ -76,7 +76,7 @@ fn first_launch<R: Element, P: Plan<R>>(
     context: &ExecutionContext,
 ) -> [u128; 2] {
     let started = Instant::now();
-    let state = plan.materialize();
+    let state = plan.instantiate();
     let initialization_ns = started.elapsed().as_nanos();
     let started = Instant::now();
     let observed = P::observe(&state);
@@ -91,7 +91,7 @@ fn first_launch<R: Element, P: Plan<R>>(
 #[inline(never)]
 fn repeated_launch<R: Element, P: Plan<R>>(plan: &P, repetitions: usize) {
     for _ in 0..repetitions {
-        drop(black_box(black_box(plan).materialize()));
+        drop(black_box(black_box(plan).instantiate()));
     }
 }
 

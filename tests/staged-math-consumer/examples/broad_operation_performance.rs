@@ -30,7 +30,7 @@ macro_rules! vectors {
                     .with_initializer(input::native_values(raw.clone()))
                     .unwrap();
                 let definition = definition.with_storage(storage).unwrap();
-                let source = definition.materialize(&context).unwrap();
+                let source = definition.instantiate(&context).unwrap();
                 let mut right = Tensor::declare(definition.axes().to_vec()).unwrap();
                 right
                     .with_initializer(input::native_values(other.clone()))
@@ -38,7 +38,7 @@ macro_rules! vectors {
                 let right = right
                     .with_storage(storage)
                     .unwrap()
-                    .materialize(&context)
+                    .instantiate(&context)
                     .unwrap();
                 let backend = if storage == Storage::Sparse {
                     PipBackend::Sparse
@@ -53,7 +53,7 @@ macro_rules! vectors {
                 scalar
                     .with_initializer(input::native_value(2 as $kind))
                     .unwrap();
-                let scalar = scalar.materialize(&context).unwrap();
+                let scalar = scalar.instantiate(&context).unwrap();
                 macro_rules! unary {
                     ($name:ident,$reference:expr) => {{
                         let result = (&source)
@@ -335,13 +335,13 @@ macro_rules! matrices {
                 let source = source
                     .with_storage(storage)
                     .unwrap()
-                    .materialize(&context)
+                    .instantiate(&context)
                     .unwrap();
                 let mut vector = Vector::declare(Axis::with_length(dimension).unwrap()).unwrap();
                 vector
                     .with_initializer(input::native_values(vec![1 as $kind; dimension]))
                     .unwrap();
-                let vector = vector.materialize(&context).unwrap();
+                let vector = vector.instantiate(&context).unwrap();
                 let native_vector = nalgebra::DVector::<$kind>::from_element(dimension, 1 as $kind);
                 paired(
                     "matrix_multiplication",
@@ -584,7 +584,7 @@ macro_rules! transforms {
             source
                 .with_initializer(input::native_values(values.clone()))
                 .unwrap();
-            let source = source.materialize(&context).unwrap();
+            let source = source.instantiate(&context).unwrap();
             for normalization in [
                 Normalization::Unnormalized,
                 Normalization::Inverse,
@@ -683,14 +683,14 @@ fn distributions() {
             .unwrap()
             .with_total_bounds(IntegerBounds::inclusive(0u32..=4 * items as u32).unwrap())
             .unwrap();
-        let mut distribution = recipe.materialize(&context).unwrap();
+        let mut distribution = recipe.instantiate(&context).unwrap();
         let mut native = NativeWeightedIndex::new(&weights).unwrap();
         let mut one = Scalar::declare().unwrap();
         one.with_initializer(input::native_value(1u32)).unwrap();
-        let one = one.materialize(&context).unwrap();
+        let one = one.instantiate(&context).unwrap();
         let mut two = Scalar::declare().unwrap();
         two.with_initializer(input::native_value(2u32)).unwrap();
-        let two = two.materialize(&context).unwrap();
+        let two = two.instantiate(&context).unwrap();
         let coordinates = SamplingCoordinates {
             iteration: 7,
             stream: 91,

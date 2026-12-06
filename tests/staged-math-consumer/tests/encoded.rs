@@ -15,7 +15,7 @@ fn decoding_is_deferred_and_never_hides_a_source_type_conversion() {
     boolean.with_initializer(invalid).unwrap();
     let plan = boolean.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
-    assert_eq!(plan.materialize().err().unwrap().kind(), ErrorKind::Domain);
+    assert_eq!(plan.instantiate().err().unwrap().kind(), ErrorKind::Domain);
     assert_eq!(context.resident_bytes(), 0);
     let bytes = 0.1_f64.to_le_bytes().to_vec();
     let source = input::encoded_values::<f64>(bytes.clone()).unwrap();
@@ -33,14 +33,14 @@ fn decoding_is_deferred_and_never_hides_a_source_type_conversion() {
         .unwrap();
     let exact = exact.prepare(&context).unwrap();
     assert_eq!(
-        exact.materialize().err().unwrap().kind(),
+        exact.instantiate().err().unwrap().kind(),
         ErrorKind::Inexact
     );
     let mut rounded = Scalar::declare().unwrap();
     rounded
         .with_initializer(source.convert_as::<f32>())
         .unwrap();
-    let rounded = rounded.materialize(&context).unwrap();
+    let rounded = rounded.instantiate(&context).unwrap();
     assert_eq!(
         rounded.observe().unwrap().native_value::<f32>().unwrap(),
         0.1_f32
@@ -64,8 +64,8 @@ fn encoded_wide_integers_complex_components_and_independent_launches_are_preserv
         )
         .unwrap();
     let plan = definition.prepare(&context).unwrap();
-    let mut first = plan.materialize().unwrap();
-    let second = plan.materialize().unwrap();
+    let mut first = plan.instantiate().unwrap();
+    let second = plan.instantiate().unwrap();
     first.write_native_values(&[1_u128, 2]).unwrap();
     assert_eq!(
         second.observe().unwrap().native_values::<u128>().unwrap(),
@@ -77,7 +77,7 @@ fn encoded_wide_integers_complex_components_and_independent_launches_are_preserv
     .unwrap();
     let mut scalar = Scalar::declare().unwrap();
     scalar.with_initializer(source).unwrap();
-    let scalar = scalar.materialize(&context).unwrap();
+    let scalar = scalar.instantiate(&context).unwrap();
     let value = scalar
         .observe()
         .unwrap()

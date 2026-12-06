@@ -46,9 +46,9 @@ fn ordered_compact_sums_and_pairings_cover_all_numeric_widths() {
             let mut definition = Tensor::declare(axes(3)).unwrap();
             definition.with_initializer(input::native_values(logical)).unwrap();
             let definition = definition.with_storage(format).unwrap();
-            assert_eq!((&definition).write_result_to(NewObject).summation().unwrap().materialize(&context).unwrap().observe().unwrap().native_value::<$native>().unwrap(),sum);
-            assert_eq!((&definition).write_result_to(NewObject).bilinear_inner_product(&definition).unwrap().materialize(&context).unwrap().observe().unwrap().native_value::<$native>().unwrap(),dot);
-            let ready=definition.materialize(&context).unwrap();
+            assert_eq!((&definition).write_result_to(NewObject).summation().unwrap().instantiate(&context).unwrap().observe().unwrap().native_value::<$native>().unwrap(),sum);
+            assert_eq!((&definition).write_result_to(NewObject).bilinear_inner_product(&definition).unwrap().instantiate(&context).unwrap().observe().unwrap().native_value::<$native>().unwrap(),dot);
+            let ready=definition.instantiate(&context).unwrap();
             assert_eq!((&ready).write_result_to(NewObject).summation().unwrap().observe().unwrap().native_value::<$native>().unwrap(),sum);
             assert_eq!((&ready).write_result_to(NewObject).hermitian_inner_product(&ready).unwrap().observe().unwrap().native_value::<$native>().unwrap(),dot);
         }
@@ -103,7 +103,7 @@ fn unequal_supports_dense_sparse_and_reflected_operands_match_logical_pairing() 
             let left = left
                 .with_storage(left_format)
                 .unwrap()
-                .materialize(&context)
+                .instantiate(&context)
                 .unwrap();
             let mut right = Tensor::declare(axes(4)).unwrap();
             right
@@ -112,7 +112,7 @@ fn unequal_supports_dense_sparse_and_reflected_operands_match_logical_pairing() 
             let right = right
                 .with_storage(right_format)
                 .unwrap()
-                .materialize(&context)
+                .instantiate(&context)
                 .unwrap();
             assert_eq!(
                 (&left)
@@ -158,7 +158,7 @@ fn unequal_supports_dense_sparse_and_reflected_operands_match_logical_pairing() 
         let source = source
             .with_storage(format)
             .unwrap()
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap();
         assert_eq!(
             (&source)
@@ -185,11 +185,11 @@ fn floating_and_complex_bits_preserve_cancellation_signed_zero_and_conjugation()
             let expected=logical.iter().fold(0 as $component,|sum,value|sum+value);
             let mut source = Tensor::declare(axes(3)).unwrap();
             source.with_initializer(input::native_values(logical.clone())).unwrap();
-            let source = source.with_storage(format).unwrap().materialize(&context).unwrap();
+            let source = source.with_storage(format).unwrap().instantiate(&context).unwrap();
             assert_eq!((&source).write_result_to(NewObject).summation().unwrap().observe().unwrap().native_value::<$component>().unwrap().to_bits(),expected.to_bits());
             let mut ones = Tensor::declare(axes(3)).unwrap();
             ones.with_initializer(input::native_values(vec![1 as $component;9])).unwrap();
-            let ones = ones.materialize(&context).unwrap();
+            let ones = ones.instantiate(&context).unwrap();
             assert_eq!((&source).write_result_to(NewObject).bilinear_inner_product(&ones).unwrap().observe().unwrap().native_value::<$component>().unwrap().to_bits(),expected.to_bits());
             let complex=logical.iter().map(|&value|ComplexValue::new(value,-value)).collect::<Vec<_>>();
             // An implicit complex background is positive zero in both components.
@@ -199,10 +199,10 @@ fn floating_and_complex_bits_preserve_cancellation_signed_zero_and_conjugation()
             let expected_dot=complex.iter().zip(&right_values).fold(ComplexValue::new(0 as $component,0 as $component),|sum,(left,right)|sum+left.conj()*(*right));
             let mut source = Tensor::declare(axes(3)).unwrap();
             source.with_initializer(input::native_values(complex)).unwrap();
-            let source = source.with_storage(format).unwrap().materialize(&context).unwrap();
+            let source = source.with_storage(format).unwrap().instantiate(&context).unwrap();
             let mut right = Tensor::declare(axes(3)).unwrap();
             right.with_initializer(input::native_values(right_values)).unwrap();
-            let right = right.materialize(&context).unwrap();
+            let right = right.instantiate(&context).unwrap();
             let sum=(&source).write_result_to(NewObject).summation().unwrap().observe().unwrap().native_value::<ComplexValue<$component>>().unwrap();
             let dot=(&source).write_result_to(NewObject).hermitian_inner_product(&right).unwrap().observe().unwrap().native_value::<ComplexValue<$component>>().unwrap();
             assert_eq!((sum.re.to_bits(),sum.im.to_bits()),(expected_sum.re.to_bits(),expected_sum.im.to_bits()));
@@ -211,7 +211,7 @@ fn floating_and_complex_bits_preserve_cancellation_signed_zero_and_conjugation()
             let expected=values.iter().fold(ComplexValue::new(0 as $component,0 as $component),|sum,&value|sum+value.conj()*value);
             let mut source = Tensor::declare(axes(3)).unwrap();
             source.with_initializer(input::native_values(values)).unwrap();
-            let source = source.with_storage(format).unwrap().materialize(&context).unwrap();
+            let source = source.with_storage(format).unwrap().instantiate(&context).unwrap();
             assert_eq!((&source).write_result_to(NewObject).hermitian_inner_product(&source).unwrap().observe().unwrap().native_value::<ComplexValue<$component>>().unwrap(),expected);
 
         }
@@ -236,7 +236,7 @@ fn selections_and_permutations_keep_their_own_logical_order() {
                 .unwrap(),
         )
         .unwrap();
-    let ready = reversed.materialize(&context).unwrap();
+    let ready = reversed.instantiate(&context).unwrap();
     assert_eq!(
         (&ready)
             .write_result_to(NewObject)
@@ -253,7 +253,7 @@ fn selections_and_permutations_keep_their_own_logical_order() {
     dense
         .with_initializer(input::native_values(vec![1_f32; 9]))
         .unwrap();
-    let dense = dense.materialize(&context).unwrap();
+    let dense = dense.instantiate(&context).unwrap();
     assert_eq!(
         (&ready)
             .write_result_to(NewObject)
@@ -275,7 +275,7 @@ fn selections_and_permutations_keep_their_own_logical_order() {
             .write_result_to(NewObject)
             .summation()
             .unwrap()
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -296,7 +296,7 @@ fn empty_singleton_and_million_entry_diagonals_need_only_canonical_memory() {
                 initialization::ones(),
             ))
             .unwrap();
-        let source = source.materialize(&context).unwrap();
+        let source = source.instantiate(&context).unwrap();
         assert_eq!(context.resident_bytes(), entries * size_of::<f32>());
         let sum = (&source).write_result_to(NewObject).summation().unwrap();
         assert_eq!(
@@ -349,20 +349,20 @@ fn diagonal_full_sum_and_pairing_bind_minimal_safe_integer_widths() {
         .write_result_to(NewObject)
         .summation()
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(sum.observe().unwrap().native_value::<u16>().unwrap(), 35000);
     let dot = (&source)
         .write_result_to(NewObject)
         .bilinear_inner_product(&source)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(
         dot.observe().unwrap().native_value::<u32>().unwrap(),
         245000
     );
-    let source = source.materialize(&context).unwrap();
+    let source = source.instantiate(&context).unwrap();
     assert_eq!(source.representation_name(), "u8");
     assert!((&source).write_result_to(NewObject).summation().is_err());
     assert!(
@@ -398,7 +398,7 @@ fn checked_replay_reports_first_original_coordinate_and_preserves_ready_inputs()
     let source = source
         .with_storage(Storage::Diagonal)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     let error = (&source)
         .write_result_to(NewObject)
@@ -418,7 +418,7 @@ fn checked_replay_reports_first_original_coordinate_and_preserves_ready_inputs()
     destination
         .with_initializer(input::native_value(42_f32))
         .unwrap();
-    let mut destination = destination.materialize(&context).unwrap();
+    let mut destination = destination.instantiate(&context).unwrap();
     assert!(
         (&source)
             .write_result_to(&mut destination)
@@ -461,7 +461,7 @@ fn checked_replay_reports_first_original_coordinate_and_preserves_ready_inputs()
     let integers = integers
         .with_storage(Storage::Diagonal)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     let error = (&integers)
         .write_result_to(NewObject)
@@ -487,7 +487,7 @@ fn reflected_sums_include_both_mirrors_and_empty_supports_use_positive_zero() {
                 initialization::constant(staged_math::real!(2)),
             ))
             .unwrap();
-        let source = source.materialize(&context).unwrap();
+        let source = source.instantiate(&context).unwrap();
         let sum = (&source).write_result_to(NewObject).summation().unwrap();
         assert_eq!(
             sum.observe().unwrap().native_value::<f32>().unwrap(),
@@ -519,7 +519,7 @@ fn reflected_sums_include_both_mirrors_and_empty_supports_use_positive_zero() {
                     initialization::zeros(),
                 ))
                 .unwrap();
-            let source = source.materialize(&context).unwrap();
+            let source = source.instantiate(&context).unwrap();
             assert_eq!(
                 (&source)
                     .write_result_to(NewObject)

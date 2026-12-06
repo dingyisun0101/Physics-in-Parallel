@@ -11,6 +11,8 @@ use std::sync::Arc;
 /// Included definitions prepared together with per-object representation rules.
 #[derive(Default)]
 pub struct ObjectCollection {
+    /// One receiver-owned collection; a new builder starts a fresh lifecycle.
+    pub(super) materialized: super::Materialization<ObjectCollectionState>,
     /// Root recipes own their identities; include never fills numerical values.
     pub(super) roots: Vec<CapturedObject>,
 }
@@ -22,6 +24,7 @@ impl ObjectCollection {
     /// Includes a definition by identity, preserving any alias-specific requirements.
     /// Repeated identities are retained once after their constraints agree.
     pub fn include<O: MathematicalObject + ?Sized>(mut self, object: &O) -> Self {
+        self.materialized = Default::default();
         self.roots.push(object.capture());
         self
     }
@@ -31,6 +34,7 @@ impl ObjectCollection {
         transition: crate::execution::UpdatePlan,
     ) -> super::StatefulObjectCollection {
         super::StatefulObjectCollection {
+            materialized: Default::default(),
             initial: self,
             transition,
         }
@@ -42,8 +46,8 @@ impl ObjectCollection {
         })
     }
     /// Prepares and initializes one independent collection owner.
-    pub fn materialize(&self, context: &ExecutionContext) -> Result<ObjectCollectionState> {
-        self.prepare(context)?.materialize()
+    pub fn instantiate(&self, context: &ExecutionContext) -> Result<ObjectCollectionState> {
+        self.prepare(context)?.instantiate()
     }
     /// Jointly binds a whole source set and retains each initialized input once.
     /// The collection and its declarations remain reusable for independent launches.
@@ -54,7 +58,11 @@ impl ObjectCollection {
     ) -> Result<PreparedObjectCollection> {
         let mut roots = self.roots.clone();
         roots.extend(sources.roots);
-        Self { roots }.prepare(context)
+        Self {
+            roots,
+            materialized: Default::default(),
+        }
+        .prepare(context)
     }
 }
 
@@ -79,9 +87,9 @@ impl PreparedObjectCollection {
         Ok(self.prepared.bindings.metadata[slot].representation)
     }
     /// Initializes an independent collection; shared dependencies fill once per launch.
-    pub fn materialize(&self) -> Result<ObjectCollectionState> {
+    pub fn instantiate(&self) -> Result<ObjectCollectionState> {
         Ok(ObjectCollectionState {
-            instance: self.prepared.materialize()?,
+            instance: self.prepared.instantiate()?,
             bindings: Arc::clone(&self.prepared.bindings),
         })
     }
@@ -126,5 +134,50 @@ impl ObjectCollectionState {
             .bindings
             .slot(object.object_key(), object.object_requirements())?;
         object.observation_from(observe_root(&self.instance, slot)?)
+    }
+}
+
+impl ObjectCollection {
+    /// Initializes this collection/program in place and binds all selected aliases to its owner.
+    pub fn materialize(&mut self, context: &super::ExecutionContext) -> crate::Result<()> {
+        let roots = self.roots.clone();
+        super::materialize_collection(&self.materialized, &roots, || self.instantiate(context))
+    }
+}
+
+impl ObjectCollection {
+    /// Observes one included mathematical object from this materialized collection.
+    pub fn observe<O: super::MathematicalObject + ?Sized>(
+        &self,
+        object: &O,
+    ) -> crate::Result<O::Observation> {
+        self.materialized.with(|state| state.observe(object))
+    }
+    /// Reports a selected object's fixed representation without transferring its values.
+    pub fn representation_of<O: super::MathematicalObject + ?Sized>(
+        &self,
+        object: &O,
+    ) -> crate::Result<&'static str> {
+        self.materialized
+            .with(|state| state.representation_of(object))
+    }
+}
+
+impl super::CollectionOwner for ObjectCollectionState {
+    fn root_binding(
+        &self,
+        root: &crate::preparation::CapturedObject,
+    ) -> crate::Result<(usize, super::ObjectBinding)> {
+        let slot = self.bindings.slot(root.identity.key, root.requirements())?;
+        Ok((
+            slot,
+            self.bindings.report.objects[self.bindings.report.outputs[slot]].clone(),
+        ))
+    }
+    fn observe_slot(
+        &self,
+        slot: usize,
+    ) -> crate::Result<crate::preparation::value::NativeObservation> {
+        crate::preparation::observe_root(&self.instance, slot)
     }
 }

@@ -30,7 +30,7 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
         .unwrap();
     assert_eq!(
         product
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -44,7 +44,7 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
         .unwrap();
     assert_eq!(
         difference
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -58,7 +58,7 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
         .unwrap();
     assert_eq!(
         transposed
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -71,7 +71,7 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
         .independent_copy()
         .unwrap();
     assert_eq!(
-        copy.materialize(&environment)
+        copy.instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -85,7 +85,7 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
         .unwrap();
     assert_eq!(
         converted
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -104,7 +104,7 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
         .unwrap();
     assert_eq!(
         squared
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -124,7 +124,7 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
             .write_result_to(NewObject)
             .negation()
             .unwrap()
-            .materialize(&environment)
+            .instantiate(&environment)
             .err()
             .unwrap()
             .kind(),
@@ -155,7 +155,7 @@ fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference
         .unwrap();
     assert_eq!(
         product
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -169,7 +169,7 @@ fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference
         .unwrap();
     assert_eq!(
         reduced
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -186,7 +186,7 @@ fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference
             .write_result_to(NewObject)
             .scalar_multiplication(&scalar)
             .unwrap()
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -203,7 +203,7 @@ fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference
         .unwrap();
     assert_eq!(
         broadcast
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -241,7 +241,7 @@ fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference
         .axis_summation(["b"])
         .unwrap();
     assert_eq!(
-        sum.materialize(&environment)
+        sum.instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -269,7 +269,7 @@ fn complex_metrics_preserve_component_width_and_reject_conflicts() {
         .unwrap();
     assert_eq!(
         magnitudes
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -282,7 +282,7 @@ fn complex_metrics_preserve_component_width_and_reject_conflicts() {
         .euclidean_norm()
         .unwrap();
     assert_eq!(
-        norm.materialize(&environment)
+        norm.instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -314,7 +314,7 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
         (&a).write_result_to(NewObject)
             .bilinear_inner_product(&b)
             .unwrap()
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -326,7 +326,7 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
         (&a).write_result_to(NewObject)
             .cross_product(&b)
             .unwrap()
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -338,7 +338,7 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
         (&a).write_result_to(NewObject)
             .exterior_product(&b)
             .unwrap()
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -363,7 +363,7 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
             .write_result_to(NewObject)
             .trace()
             .unwrap()
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -383,7 +383,7 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
         .write_result_to(NewObject)
         .euclidean_normalization()
         .unwrap()
-        .materialize(&environment)
+        .instantiate(&environment)
         .unwrap()
         .observe()
         .unwrap();
@@ -395,7 +395,7 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
             .write_result_to(NewObject.codomain::<Real>())
             .euclidean_norm()
             .unwrap()
-            .materialize(&environment)
+            .instantiate(&environment)
             .is_err()
     );
     let mut zero = Vector::declare(
@@ -411,7 +411,7 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
             .write_result_to(NewObject)
             .euclidean_normalization()
             .unwrap()
-            .materialize(&environment)
+            .instantiate(&environment)
             .err()
             .unwrap()
             .kind(),
@@ -434,7 +434,7 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
             .write_result_to(NewObject)
             .bilinear_inner_product(&components)
             .unwrap()
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -447,7 +447,7 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
             .write_result_to(NewObject)
             .hermitian_inner_product(&components)
             .unwrap()
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -476,7 +476,7 @@ fn per_axis_norms_preserve_free_axes_and_handle_empty_vectors() {
         .write_result_to(NewObject.codomain::<Real>())
         .axis_euclidean_norms("component")
         .unwrap()
-        .materialize(&environment)
+        .instantiate(&environment)
         .unwrap()
         .observe()
         .unwrap();
@@ -486,7 +486,7 @@ fn per_axis_norms_preserve_free_axes_and_handle_empty_vectors() {
         .write_result_to(NewObject)
         .axis_euclidean_normalization("component")
         .unwrap()
-        .materialize(&environment)
+        .instantiate(&environment)
         .unwrap()
         .observe()
         .unwrap();
@@ -498,7 +498,7 @@ fn per_axis_norms_preserve_free_axes_and_handle_empty_vectors() {
         .write_result_to(NewObject.codomain::<Real>())
         .axis_euclidean_norms("sample")
         .unwrap()
-        .materialize(&environment)
+        .instantiate(&environment)
         .unwrap()
         .observe()
         .unwrap();
@@ -520,7 +520,7 @@ fn per_axis_norms_preserve_free_axes_and_handle_empty_vectors() {
             .write_result_to(NewObject.codomain::<Real>())
             .axis_euclidean_norms("component")
             .unwrap()
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -545,7 +545,7 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
     .unwrap();
     a.with_initializer(input::native_values(vec![3f64, 4., 0.]))
         .unwrap();
-    let a = a.materialize(&environment).unwrap();
+    let a = a.instantiate(&environment).unwrap();
     assert_eq!(
         (&a).write_result_to(NewObject.codomain::<Real>())
             .euclidean_norm()
@@ -595,7 +595,7 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
     .unwrap();
     rows.with_initializer(input::native_values(vec![3f64, 4., 0., 0.]))
         .unwrap();
-    let mut rows = rows.materialize(&environment).unwrap();
+    let mut rows = rows.instantiate(&environment).unwrap();
     assert_eq!(
         (&mut rows)
             .write_result_to(ThisObject)
@@ -621,7 +621,7 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
     matrix
         .with_initializer(input::native_values(vec![1i32, 2, 3, 4]))
         .unwrap();
-    let matrix = matrix.materialize(&environment).unwrap();
+    let matrix = matrix.instantiate(&environment).unwrap();
     assert_eq!(
         (&matrix)
             .write_result_to(NewObject)
@@ -640,7 +640,7 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
     empty
         .with_initializer(input::native_values(Vec::<f32>::new()))
         .unwrap();
-    let empty = empty.materialize(&environment).unwrap();
+    let empty = empty.instantiate(&environment).unwrap();
     assert_eq!(
         (&empty)
             .write_result_to(NewObject.codomain::<Real>())
@@ -706,7 +706,7 @@ fn empty_algebra_checks_free_cardinality_without_overflowing_unused_products() {
         .unwrap();
     assert!(
         reduced
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()

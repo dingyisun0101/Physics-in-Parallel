@@ -3,7 +3,7 @@
 A model can store declarations and build its update program long before input
 data arrives. Implement `MathematicalModel` once to associate a complete source
 structure with those declarations. Ordinary startup is one call:
-`model.materialize(inputs, &context)`.
+`model.instantiate(inputs, &context)`.
 
 ```rust
 # #[cfg(feature="cpu")] {
@@ -54,7 +54,7 @@ let initial_values = InitialValues {
     total: input::native_value(2_f64),
     increment: input::native_value(0.5_f64),
 };
-let mut run = model.materialize(initial_values, &context)?;
+let mut run = model.instantiate(initial_values, &context)?;
 # #[cfg(feature="serde")]
 let saved_inputs = model.input_schema()?.capture_from(&run)?;
 run.execute()?;
@@ -68,7 +68,7 @@ let reconstructed_model = Accumulation::declare()?;
 let input_source = prepare_model_inputs_from(
     serialization::reader(Cursor::new(encoded_inputs))
 )?;
-let mut independent_run = reconstructed_model.materialize(input_source, &context)?;
+let mut independent_run = reconstructed_model.instantiate(input_source, &context)?;
 independent_run.execute()?;
 assert_eq!(independent_run.observe(&reconstructed_model.total)?.native_value::<f64>()?, 2.5);
 # }
@@ -131,7 +131,7 @@ future launch. Capture before transitions when the original initial values are
 needed. A batch preserves every input's own dtype and raw bytes; executable
 initializers are not serialized. Its canonical preparation methods read/write
 the complete batch. `prepare_model_inputs_from(path)` retains one endpoint for
-`model.materialize(source, context)`; metadata loading and complete schema
+`model.instantiate(source, context)`; metadata loading and complete schema
 validation precede numerical filling. The Rust input-structure type is inferred
 by the model call. A previously read batch can use `into_source()` for another
 launch without repeating I/O. Cloned raw batches materialize independent owners.

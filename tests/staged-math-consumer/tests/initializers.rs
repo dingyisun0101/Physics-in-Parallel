@@ -54,8 +54,8 @@ fn custom_recipes_compose_definitions_and_bind_precision_only_at_preparation() {
     assert_eq!(environment.resident_bytes(), 0);
     let prepared = values.prepare(&environment).unwrap();
     assert_eq!(environment.resident_bytes(), 0);
-    let mut first = prepared.materialize().unwrap();
-    let second = prepared.materialize().unwrap();
+    let mut first = prepared.instantiate().unwrap();
+    let second = prepared.instantiate().unwrap();
     assert_eq!(
         second.observe().unwrap().native_values::<f64>().unwrap(),
         &[1.75; 6]
@@ -67,7 +67,7 @@ fn custom_recipes_compose_definitions_and_bind_precision_only_at_preparation() {
     );
     assert_eq!(
         scalar
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()
@@ -117,7 +117,7 @@ fn identity_initialization_preserves_logical_labels_and_source_width() {
     let identity = identity.with_representation::<f64>().unwrap();
     assert_eq!(
         identity
-            .materialize(&environment)
+            .instantiate(&environment)
             .unwrap()
             .observe()
             .unwrap()

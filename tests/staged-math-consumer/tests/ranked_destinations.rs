@@ -30,7 +30,7 @@ fn matrix_and_reduction_destinations_are_uniform_across_field_precisions() {
                     value(4),
                 ]))
                 .unwrap();
-            let mut matrix = definition.materialize(&context).unwrap();
+            let mut matrix = definition.instantiate(&context).unwrap();
             let mut destination = Matrix::declare(
                 definition.row_axis().clone(),
                 definition.column_axis().clone(),
@@ -39,7 +39,7 @@ fn matrix_and_reduction_destinations_are_uniform_across_field_precisions() {
             destination
                 .with_initializer(input::native_values(vec![value(0); 4]))
                 .unwrap();
-            let mut destination = destination.materialize(&context).unwrap();
+            let mut destination = destination.instantiate(&context).unwrap();
             (&matrix)
                 .write_result_to(&mut destination)
                 .hermitian_transpose()
@@ -75,12 +75,12 @@ fn matrix_and_reduction_destinations_are_uniform_across_field_precisions() {
             right
                 .with_initializer(input::native_values(vec![value(1), value(2)]))
                 .unwrap();
-            let right = right.materialize(&context).unwrap();
+            let right = right.instantiate(&context).unwrap();
             let mut result = Vector::declare(matrix.row_axis().clone()).unwrap();
             result
                 .with_initializer(input::native_values(vec![value(0); 2]))
                 .unwrap();
-            let mut result = result.materialize(&context).unwrap();
+            let mut result = result.instantiate(&context).unwrap();
             (&matrix)
                 .write_result_to(&mut result)
                 .matrix_vector_multiplication(&right)
@@ -97,7 +97,7 @@ fn matrix_and_reduction_destinations_are_uniform_across_field_precisions() {
             scalar
                 .with_initializer(input::native_value(value(0)))
                 .unwrap();
-            let mut scalar = scalar.materialize(&context).unwrap();
+            let mut scalar = scalar.instantiate(&context).unwrap();
             (&matrix).write_result_to(&mut scalar).trace().unwrap();
             assert_eq!(
                 scalar.observe().unwrap().native_value::<$native>().unwrap(),
@@ -146,12 +146,12 @@ fn vector_destinations_preserve_cross_and_inner_product_meanings() {
     first
         .with_initializer(input::native_values(vec![1_i16, 0, 0]))
         .unwrap();
-    let mut first = first.materialize(&context).unwrap();
+    let mut first = first.instantiate(&context).unwrap();
     let mut second = Vector::declare(axes).unwrap();
     second
         .with_initializer(input::native_values(vec![0_i16, 1, 0]))
         .unwrap();
-    let second = second.materialize(&context).unwrap();
+    let second = second.instantiate(&context).unwrap();
     (&mut first)
         .write_result_to(ThisObject)
         .cross_product(&second)
@@ -162,7 +162,7 @@ fn vector_destinations_preserve_cross_and_inner_product_meanings() {
     );
     let mut scalar = Scalar::declare().unwrap();
     scalar.with_initializer(input::native_value(7_i16)).unwrap();
-    let mut scalar = scalar.materialize(&context).unwrap();
+    let mut scalar = scalar.instantiate(&context).unwrap();
     let wedge_axes = Axis::with_labels(["x", "y", "z"])
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
@@ -171,7 +171,7 @@ fn vector_destinations_preserve_cross_and_inner_product_meanings() {
     wedge
         .with_initializer(input::native_values(vec![0_i16; 9]))
         .unwrap();
-    let mut wedge = wedge.materialize(&context).unwrap();
+    let mut wedge = wedge.instantiate(&context).unwrap();
     (&first)
         .write_result_to(&mut wedge)
         .exterior_product(&second)
@@ -239,7 +239,7 @@ fn deferred_ranked_destinations_execute_through_the_retained_update_contract() {
         .with_transition(UpdatePlan::ordered((transpose, multiply, observe_trace)))
         .prepare(&context)
         .unwrap();
-    let mut state = prepared.materialize().unwrap();
+    let mut state = prepared.instantiate().unwrap();
     state.execute().unwrap();
     assert_eq!(
         state
@@ -283,7 +283,7 @@ fn rank_and_shape_failures_preserve_in_place_supplied_and_consumed_owners() {
     matrix
         .with_initializer(input::native_values(vec![1_f32, 2., 3., 4., 5., 6.]))
         .unwrap();
-    let mut matrix = matrix.materialize(&context).unwrap();
+    let mut matrix = matrix.instantiate(&context).unwrap();
     assert_eq!(
         (&mut matrix)
             .write_result_to(ThisObject)
@@ -305,7 +305,7 @@ fn rank_and_shape_failures_preserve_in_place_supplied_and_consumed_owners() {
     wrong
         .with_initializer(input::native_values(vec![1_f32, 2.]))
         .unwrap();
-    let wrong = wrong.materialize(&context).unwrap();
+    let wrong = wrong.instantiate(&context).unwrap();
     let failure = matrix
         .write_result_to(NewObject)
         .matrix_vector_multiplication(&wrong)
@@ -321,7 +321,7 @@ fn rank_and_shape_failures_preserve_in_place_supplied_and_consumed_owners() {
     destination
         .with_initializer(input::native_value(8_f32))
         .unwrap();
-    let mut destination = destination.materialize(&context).unwrap();
+    let mut destination = destination.instantiate(&context).unwrap();
     assert_eq!(
         (&recovered)
             .write_result_to(&mut destination)

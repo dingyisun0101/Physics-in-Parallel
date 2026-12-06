@@ -10,24 +10,24 @@ macro_rules! field_embeddings {
         impl<E: NumericDomain> ResultWriter<&$object, CodomainDestination<NewObject, E>> {
             /// Embeds field values into the explicit codomain and retains their lattice.
             pub fn domain_embedding(self) -> Result<$object> {
-                Ok($object {
-                    topology: self.source.topology.clone(),
-                    values: (&self.source.values)
+                Ok($object::from_values(
+                    self.source.topology.clone(),
+                    (&self.source.values)
                         .write_result_to(self.destination)
                         .domain_embedding()?,
-                })
+                ))
             }
             /// Computes a pointwise principal square root in the explicit codomain.
             pub fn square_root(self) -> Result<$object>
             where
                 E: FieldDomain,
             {
-                Ok($object {
-                    topology: self.source.topology.clone(),
-                    values: (&self.source.values)
+                Ok($object::from_values(
+                    self.source.topology.clone(),
+                    (&self.source.values)
                         .write_result_to(self.destination)
                         .square_root()?,
-                })
+                ))
             }
         }
         impl<E: NumericDomain> ResultWriter<$object, CodomainDestination<NewObject, E>> {
@@ -61,10 +61,7 @@ macro_rules! field_metric {
         impl ResultWriter<&$object, CodomainDestination<NewObject, Real>> {
             #[doc = concat!("Computes pointwise ", stringify!($method), " in Real with unchanged component precision and lattice.")]
             pub fn $method(self) -> Result<$object> {
-                Ok($object {
-                    topology: self.source.topology.clone(),
-                    values: (&self.source.values).write_result_to(self.destination).$method()?,
-                })
+                Ok($object::from_values(self.source.topology.clone(), (&self.source.values).write_result_to(self.destination).$method()?))
             }
         }
         impl ResultWriter<$object, CodomainDestination<NewObject, Real>> {

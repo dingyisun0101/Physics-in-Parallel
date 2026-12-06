@@ -40,8 +40,8 @@ fn update_order_is_explicit_and_initialization_is_independent() {
             .prepare(&context)
             .unwrap();
         assert_eq!(prepared.representation_of(&first).unwrap(), "f32");
-        let mut state = prepared.materialize().unwrap();
-        let independent = prepared.materialize().unwrap();
+        let mut state = prepared.instantiate().unwrap();
+        let independent = prepared.instantiate().unwrap();
         assert_eq!(
             state
                 .observe(&first)
@@ -135,7 +135,7 @@ fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_fillin
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
-    let mut state = prepared.materialize().unwrap();
+    let mut state = prepared.instantiate().unwrap();
     state.execute().unwrap();
     state.execute().unwrap();
     assert_eq!(
@@ -234,7 +234,7 @@ fn future_updates_participate_in_one_binding_and_failure_poisons_only_that_launc
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
-    let mut state = prepared.materialize().unwrap();
+    let mut state = prepared.instantiate().unwrap();
     state.execute().unwrap();
     state.execute().unwrap();
     assert_eq!(
@@ -252,7 +252,7 @@ fn future_updates_participate_in_one_binding_and_failure_poisons_only_that_launc
     assert!(state.execute().is_err());
     assert_eq!(
         prepared
-            .materialize()
+            .instantiate()
             .unwrap()
             .observe(&value)
             .unwrap()
@@ -277,7 +277,7 @@ fn future_arithmetic_is_deferred_until_execute_and_simultaneous_values_are_froze
     let mut state = ObjectCollection::new()
         .include(&value)
         .with_transition(UpdatePlan::ordered((update,)))
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(
         state
@@ -304,7 +304,7 @@ fn future_arithmetic_is_deferred_until_execute_and_simultaneous_values_are_froze
         .include(&first)
         .include(&second)
         .with_transition(UpdatePlan::simultaneous((first_update, second_update)))
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     swap.execute().unwrap();
     assert_eq!(
@@ -352,7 +352,7 @@ fn retained_alias_bounds_are_enforced_only_at_their_actual_coordinates() {
             .include(&values)
             .include(&narrow)
             .with_transition(UpdatePlan::ordered((update,)))
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap();
         if succeeds {
             state.execute().unwrap();
@@ -416,7 +416,7 @@ fn disjoint_simultaneous_regions_and_permuted_aliases_keep_one_owner() {
         .include(&values)
         .include(&permuted)
         .with_transition(updates)
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     state.execute().unwrap();
     assert_eq!(

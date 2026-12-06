@@ -44,7 +44,7 @@ assert_eq!(environment.resident_bytes(), 0);
 let solution = (&factorization)
     .write_result_to(NewObject)
     .linear_solve(&right_hand_side)?
-    .materialize(&environment)?;
+    .instantiate(&environment)?;
 assert_eq!(solution.observe()?.native_values::<f32>()?, &[1., 0., 3.]);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())

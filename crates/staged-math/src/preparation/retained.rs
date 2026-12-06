@@ -59,7 +59,7 @@ pub(crate) struct PreparedRetained {
     pub(super) program: Arc<RetainedProgram>,
 }
 impl PreparedRetained {
-    pub(crate) fn materialize(&self) -> Result<staged_compute::StatefulInstance<ResidentObjects>> {
+    pub(crate) fn instantiate(&self) -> Result<staged_compute::StatefulInstance<ResidentObjects>> {
         self.compute.initialize().map_err(super::execution_error)
     }
 }

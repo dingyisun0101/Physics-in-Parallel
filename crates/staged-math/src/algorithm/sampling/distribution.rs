@@ -37,6 +37,7 @@ impl WeightedDistribution {
         &mut self,
         recipe: impl crate::initialization::InitializerRecipe<Vector>,
     ) -> Result<()> {
+        crate::execution::ensure_unmaterialized(self)?;
         self.weights.with_initializer(recipe)
     }
     pub(super) fn total_bound_requirement(&self) -> Option<IntegerBounds> {
@@ -71,6 +72,7 @@ impl WeightedDistribution {
     /// Fixes an additional total-weight lifetime requirement without changing the input weight binding.
     /// This can prove a tighter summary capacity or resolve a full-width sum that otherwise exceeds u128.
     pub fn with_total_bounds(mut self, bounds: IntegerBounds) -> Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         if bounds.includes_negative_values() {
             return Err(Error::new(
                 ErrorKind::Domain,
@@ -83,6 +85,7 @@ impl WeightedDistribution {
     }
     /// Adds a hard first-binding weight requirement; it never casts the supplied weights.
     pub fn with_representation<R: Representation>(mut self) -> Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         self.weights = self.weights.with_representation::<R>()?;
         self.definition = Self::snapshot_definition(&self.weights, self.total_bounds)?;
         Ok(self)
@@ -99,11 +102,11 @@ impl WeightedDistribution {
         })
     }
     /// Fills and indexes one independently owned weight snapshot.
-    pub fn materialize(
+    pub fn instantiate(
         &self,
         context: &ExecutionContext,
     ) -> Result<super::WeightedDistributionState> {
-        self.prepare(context)?.materialize()
+        self.prepare(context)?.instantiate()
     }
     fn sampling(
         &self,
@@ -134,8 +137,8 @@ impl PreparedWeightedDistribution {
         &self.snapshot.report
     }
     /// Initializes independent weights and cache; source writes after this point cannot alter this owner.
-    pub fn materialize(&self) -> Result<super::WeightedDistributionState> {
-        let snapshot = self.snapshot.materialize()?;
+    pub fn instantiate(&self) -> Result<super::WeightedDistributionState> {
+        let snapshot = self.snapshot.instantiate()?;
         let metadata = CacheMetadata {
             weights: self.snapshot.metadata.clone(),
             total_bounds: super::primitive::total_bounds(
@@ -248,5 +251,22 @@ impl ResultWriter<WeightedDistribution, NewObject> {
         self.source
             .sampling(random, coordinates, Some(&excluded.into()))
             .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
+    }
+}
+
+crate::execution::materializable_role!(
+    WeightedDistribution,
+    super::WeightedDistributionState,
+    |self| &self.definition,
+    |state| state.observe_weights_native()
+);
+
+impl WeightedDistribution {
+    /// Observes this object after successful in-place materialization.
+    pub fn observe(&self) -> crate::Result<super::DistributionObservation> {
+        crate::execution::object::Sealed::observation_from(
+            self,
+            crate::execution::observe_object(self)?,
+        )
     }
 }

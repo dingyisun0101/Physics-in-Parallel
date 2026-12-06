@@ -21,6 +21,7 @@ import time
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--resource-record', type=Path, default=Path('/tmp/staged-foundation-qualification-limits.json'))
+parser.add_argument('--scope', default='Phase 1 intermediate CPU correctness checkpoint; no phase, ergonomic round or performance round declared complete', help='Describe the actual revision and qualification scope in its report.')
 parser.add_argument('--test', dest='tests', action='append', help='Select one affected external consumer suite; repeat as needed. Default: every suite.')
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[2]
@@ -57,6 +58,7 @@ cargo = ['cargo', '+1.97.0']
 commands = [
     ('consumer-clippy', cargo + ['clippy', '--offline', '-p', 'staged-math-consumer', '--features', features, '--all-targets', '--', '-D', 'warnings'], None),
     ('boundaries', ['python3', 'tests/staged-math-consumer/check_boundaries.py'], None),
+    ('effect-inventory', ['python3', 'tests/staged-math-consumer/audit_effects.py'], None),
     ('frozen-before', ['python3', 'tests/migration/frozen.py', '--verify-only'], None),
 ]
 for feature in ['', 'deferred', 'tensor', 'algorithms', 'sparse', 'structures', 'formulations', 'transforms', 'random-streams', 'serde']:
@@ -78,7 +80,7 @@ for name, command, suite in commands:
              'passed': sum(int(count[0]) for count in counts), 'failed': sum(int(count[1]) for count in counts), 'ignored': sum(int(count[2]) for count in counts)}
     results.append(entry)
     print(f"{name}: {'PASS' if result.returncode == 0 else 'FAIL'} ({entry['passed']} tests)", flush=True)
-    report = {'format': 'staged-math.refactor-foundation.v1', 'scope': 'Phase 1 intermediate CPU correctness checkpoint; no phase, ergonomic round or performance round declared complete',
+    report = {'format': 'staged-math.refactor-foundation.v1', 'scope': args.scope,
               'consumer_suite_selection': {'tests': selected_tests, 'all_available': set(selected_tests) == available_tests.keys()},
               'commands': results, 'all_passed': len(results) == len(commands) and all(item['exit_code'] == 0 for item in results),
               'source_sha256': hashes, 'source_unchanged_during_run': all(digest(root / path) == value for path, value in hashes.items()),

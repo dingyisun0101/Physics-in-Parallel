@@ -46,6 +46,7 @@ impl LinearMap {
         &mut self,
         recipe: impl crate::initialization::InitializerRecipe<Matrix>,
     ) -> Result<()> {
+        crate::execution::ensure_unmaterialized(self)?;
         self.coefficients.with_initializer(recipe)
     }
     /// Declares orientation: rows are target coordinates, columns are source coordinates.
@@ -81,6 +82,7 @@ impl LinearMap {
     }
     /// Adds a single first-binding requirement without conversion.
     pub fn with_representation<R: Representation>(mut self) -> Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         self.coefficients = self.coefficients.with_representation::<R>()?;
         Ok(self)
     }
@@ -93,8 +95,8 @@ impl LinearMap {
         })
     }
     /// Initializes an independent numerical map in one representation.
-    pub fn materialize(&self, context: &ExecutionContext) -> Result<LinearMapState> {
-        self.prepare(context)?.materialize()
+    pub fn instantiate(&self, context: &ExecutionContext) -> Result<LinearMapState> {
+        self.prepare(context)?.instantiate()
     }
 }
 impl PreparedLinearMap {
@@ -103,11 +105,11 @@ impl PreparedLinearMap {
         self.coefficients.binding_report()
     }
     /// Creates independently owned coefficients at each launch.
-    pub fn materialize(&self) -> Result<LinearMapState> {
+    pub fn instantiate(&self) -> Result<LinearMapState> {
         Ok(LinearMapState {
             source: self.source.clone(),
             target: self.target.clone(),
-            coefficients: self.coefficients.materialize()?,
+            coefficients: self.coefficients.instantiate()?,
         })
     }
 }
@@ -270,5 +272,19 @@ impl ResultWriter<LinearMapState, NewObject> {
             .write_result_to(NewObject)
             .linear_transformation(coordinates)
             .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
+    }
+}
+
+crate::execution::materializable_role!(
+    LinearMap,
+    LinearMapState,
+    |self| &self.coefficients.as_tensor().definition,
+    |state| Ok(state.coefficients().as_tensor().observe()?.into_native())
+);
+
+impl LinearMap {
+    /// Observes this object after successful in-place materialization.
+    pub fn observe(&self) -> crate::Result<crate::tensor::MatrixObservation> {
+        Ok(<crate::tensor::Matrix as crate::execution::object::NumericalObservation>::from_observation(crate::execution::observe_object(self)?))
     }
 }

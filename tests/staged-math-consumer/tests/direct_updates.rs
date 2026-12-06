@@ -19,8 +19,8 @@ fn scalar_update_initialization_and_execution_have_distinct_effects() {
         .unwrap();
     let prepared = update.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
-    let mut first = prepared.materialize().unwrap();
-    let second = prepared.materialize().unwrap();
+    let mut first = prepared.instantiate().unwrap();
+    let second = prepared.instantiate().unwrap();
     assert_eq!(first.observe().unwrap().native_value::<f32>().unwrap(), 1.);
     first.execute().unwrap();
     assert_eq!(first.observe().unwrap().native_value::<f32>().unwrap(), 1.5);
@@ -51,7 +51,7 @@ fn heterogeneous_tuple_updates_need_no_manual_conversion_or_collection() {
         .negation()
         .unwrap();
     let mut run = UpdatePlan::ordered((scalar_update, vector_update, matrix_update))
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     run.execute().unwrap();
     assert_eq!(
@@ -92,7 +92,7 @@ fn ordered_and_simultaneous_groups_keep_their_read_semantics() {
         } else {
             UpdatePlan::ordered((assign_left, assign_right))
         };
-        let mut run = plan.materialize(&context).unwrap();
+        let mut run = plan.instantiate(&context).unwrap();
         run.execute().unwrap();
         assert_eq!(
             run.observe(&left).unwrap().native_value::<f32>().unwrap(),
@@ -119,7 +119,7 @@ fn selected_updates_capture_the_whole_owner_and_default_to_the_selected_observat
         .write_result_to(ThisObject)
         .scalar_addition(&real!(10))
         .unwrap();
-    let mut run = update.materialize(&context).unwrap();
+    let mut run = update.instantiate(&context).unwrap();
     run.execute().unwrap();
     assert_eq!(
         run.observe().unwrap().native_values::<f32>().unwrap(),
@@ -151,7 +151,7 @@ fn permutation_aliases_capture_the_owner_without_copying_or_losing_the_mapping()
         .write_result_to(ThisObject)
         .tensor_addition(&additions)
         .unwrap();
-    let mut run = update.materialize(&context).unwrap();
+    let mut run = update.instantiate(&context).unwrap();
     run.execute().unwrap();
     assert_eq!(
         run.observe_object(&source)
@@ -175,7 +175,7 @@ fn read_only_outputs_are_retained_explicitly_and_overlapping_writes_are_rejected
         .unwrap();
     let run = UpdatePlan::ordered((update.clone(),))
         .retain(&increment)
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(
         run.observe(&increment)
@@ -189,7 +189,7 @@ fn read_only_outputs_are_retained_explicitly_and_overlapping_writes_are_rejected
         .err()
         .unwrap();
     assert!(error.to_string().contains("overlap"));
-    assert!(UpdatePlan::ordered(()).materialize(&context).is_err());
+    assert!(UpdatePlan::ordered(()).instantiate(&context).is_err());
 }
 
 #[test]
@@ -201,7 +201,7 @@ fn single_update_failure_uses_the_common_poisoned_state_contract() {
         .write_result_to(ThisObject)
         .scalar_division(&real!(0))
         .unwrap();
-    let mut run = update.materialize(&context).unwrap();
+    let mut run = update.instantiate(&context).unwrap();
     assert!(run.execute().is_err());
     assert!(run.is_failed());
     assert_eq!(run.completed_steps(), 0);

@@ -1,0 +1,23 @@
+{
+  "executables": [
+    {
+      "path": "target/staged-build/debug/deps/in_place_lifecycle-0726a75d5e0653cb",
+      "bytes_removed": 605321696,
+      "sha256": "ebb0ca2af107fac32efc06c633ea47c5d4c45fa73074f2b7433732508e2e14cd",
+      "reason": "completed focused debug test executable; sources and numerical evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/deps/containers-9a91ed5cd727656e",
+      "bytes_removed": 582844736,
+      "sha256": "801995226a47cdd7f3ad0d19af2fa3b2ee5374a2e7095312b199732f485177ce",
+      "reason": "completed focused debug test executable; sources and numerical evidence retained"
+    },
+    {
+      "path": "target/staged-build/debug/deps/unified_declaration-e415427cebecb8aa",
+      "bytes_removed": 603005384,
+      "sha256": "bee997fb5739c22ea174d925fb4413039f047224e6a362fde1cca73a82fefa4c",
+      "reason": "completed focused debug test executable; sources and numerical evidence retained"
+    }
+  ],
+  "incremental": []
+}

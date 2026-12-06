@@ -91,7 +91,7 @@ fn endpoint_capacity() -> Error {
 }
 
 impl NeighborGraph {
-    /// Prepares a canonical topology/weight read; weights and adjacency materialize through compute later.
+    /// Prepares a canonical topology/weight read; weights and adjacency instantiate through compute later.
     pub fn prepare_deserialization_from<'a>(
         source: impl Into<SerializationSource<'a>>,
     ) -> Result<PreparedDeserialization<'a, Self>> {

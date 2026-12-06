@@ -22,9 +22,9 @@ impl<Observation> PreparedUpdate<Observation> {
     }
 
     /// Creates independent starting state; no retained update has executed yet.
-    pub fn materialize(&self) -> Result<UpdateState<Observation>> {
+    pub fn instantiate(&self) -> Result<UpdateState<Observation>> {
         Ok(UpdateState {
-            state: self.prepared.materialize()?,
+            state: self.prepared.instantiate()?,
             slot: self.slot,
             observation: self.observation,
         })
@@ -90,4 +90,27 @@ pub(crate) fn prepare_single_update<
         slot,
         observation: O::from_observation,
     })
+}
+
+/// One command publishes the same destination identities as its retained-plan equivalent.
+pub(crate) fn materialize_update<Observation: 'static>(
+    owner: &super::Materialization<UpdateState<Observation>>,
+    update: Update,
+    _context: &ExecutionContext,
+    initialize: impl FnOnce() -> Result<UpdateState<Observation>>,
+) -> Result<()> {
+    let roots = UpdatePlan::ordered((update,)).collection().initial.roots;
+    super::materialize_collection(owner, &roots, initialize)
+}
+
+impl<Observation: 'static> super::CollectionOwner for UpdateState<Observation> {
+    fn root_binding(
+        &self,
+        root: &crate::preparation::CapturedObject,
+    ) -> Result<(usize, super::ObjectBinding)> {
+        super::CollectionOwner::root_binding(&self.state, root)
+    }
+    fn observe_slot(&self, slot: usize) -> Result<NativeObservation> {
+        super::CollectionOwner::observe_slot(&self.state, slot)
+    }
 }

@@ -80,7 +80,7 @@ fn model_source_accepts_borrowed_configuration_without_extending_its_lifetime_in
     let increment = String::from("0.25");
     let context = ExecutionContext::cpu().unwrap();
     let mut run = model
-        .materialize((initial_total.as_str(), increment.as_str()), &context)
+        .instantiate((initial_total.as_str(), increment.as_str()), &context)
         .unwrap();
     drop(model);
     drop((initial_total, increment));
@@ -96,7 +96,7 @@ fn one_model_accepts_complete_sources_far_after_declaration_and_independent_dtyp
     let model = Accumulation::declare().unwrap();
     let context = ExecutionContext::cpu().unwrap();
     let mut integers = model
-        .materialize(
+        .instantiate(
             InitialValues {
                 total: input::native_value(2_i16),
                 increment: input::native_value(3_i16),
@@ -105,7 +105,7 @@ fn one_model_accepts_complete_sources_far_after_declaration_and_independent_dtyp
         )
         .unwrap();
     let mut reals = model
-        .materialize(
+        .instantiate(
             InitialValues {
                 total: input::native_value(10_f64),
                 increment: input::native_value(0.5_f64),
@@ -132,7 +132,7 @@ fn one_model_accepts_complete_sources_far_after_declaration_and_independent_dtyp
             .unwrap(),
         10.5
     );
-    assert!(model.computation.materialize(&context).is_err());
+    assert!(model.computation.instantiate(&context).is_err());
     drop((integers, reals));
     assert_eq!(context.resident_bytes(), 0);
 }
@@ -157,7 +157,7 @@ fn sources_are_deferred_and_read_only_inputs_initialize_once_per_independent_run
     let prepared = model.computation.prepare_from(sources, &context).unwrap();
     assert_eq!(evaluations.load(Ordering::SeqCst), 0);
     assert_eq!(context.resident_bytes(), 0);
-    let mut first = prepared.materialize().unwrap();
+    let mut first = prepared.instantiate().unwrap();
     for _ in 0..5 {
         first.execute().unwrap();
     }
@@ -170,7 +170,7 @@ fn sources_are_deferred_and_read_only_inputs_initialize_once_per_independent_run
             .unwrap(),
         17
     );
-    let second = prepared.materialize().unwrap();
+    let second = prepared.instantiate().unwrap();
     assert_eq!(evaluations.load(Ordering::SeqCst), 2);
     assert_eq!(
         second
@@ -250,7 +250,7 @@ fn source_cycles_and_late_value_failures_leave_no_partial_collection() {
         .unwrap();
     let error = ObjectCollection::new()
         .prepare_from(cycles, &context)
-        .and_then(|prepared| prepared.materialize())
+        .and_then(|prepared| prepared.instantiate())
         .err()
         .unwrap();
     assert!(error.to_string().contains("cycle"), "{error}");
@@ -265,7 +265,7 @@ fn source_cycles_and_late_value_failures_leave_no_partial_collection() {
         .unwrap();
     assert_eq!(context.resident_bytes(), 0);
     assert_eq!(
-        prepared.materialize().err().unwrap().kind(),
+        prepared.instantiate().err().unwrap().kind(),
         ErrorKind::NonFinite
     );
     assert_eq!(context.resident_bytes(), 0);
@@ -291,7 +291,7 @@ fn batch_inputs_have_independent_owners_even_when_their_source_recipe_is_shared(
     let computation = UpdatePlan::ordered((update,));
     let mut run = computation
         .prepare_from(sources, &context)
-        .and_then(|prepared| prepared.materialize())
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     run.execute().unwrap();
     assert_eq!(
@@ -360,7 +360,7 @@ fn field_batch_sources_share_the_ordinary_tensor_initialization_contract() {
     let run = ObjectCollection::new()
         .include(&field)
         .prepare_from(sources, &context)
-        .and_then(|prepared| prepared.materialize())
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         run.observe(&field).unwrap().native_values::<f32>().unwrap(),
@@ -391,8 +391,8 @@ fn scalar_late_preparation_remains_independent_of_containers() {
         .unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     assert_eq!(context.resident_bytes(), 0);
-    let first = prepared.materialize().unwrap();
-    let second = prepared.materialize().unwrap();
+    let first = prepared.instantiate().unwrap();
+    let second = prepared.instantiate().unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 2);
     assert_eq!(first.observe().unwrap().native_value::<f32>().unwrap(), 3.);
     assert_eq!(second.observe().unwrap().native_value::<f32>().unwrap(), 3.);

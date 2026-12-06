@@ -21,13 +21,13 @@ fn all_storage_families_support_batched_actions_in_both_axis_layouts_and_fixed_d
 vectors.with_initializer(input::native_values(values.to_vec())).unwrap();
             for vectors in [vectors.clone(),vectors.permuted_view(["component","batch"]).unwrap()] {
                 let product=matrix.as_tensor().write_result_to(NewObject).contraction(&vectors,[("column","component")]).unwrap().write_result_to(NewObject).axis_permutation(["batch","row"]).unwrap();
-                assert_eq!(product.materialize(&context).unwrap().observe().unwrap().native_values::<$native>().unwrap(),expected);
-                let ready_matrix=matrix.materialize(&context).unwrap();let ready_vectors=vectors.materialize(&context).unwrap();let product=ready_matrix.as_tensor().write_result_to(NewObject).contraction(&ready_vectors,[("column","component")]).unwrap().write_result_to(NewObject).axis_permutation(["batch","row"]).unwrap();
+                assert_eq!(product.instantiate(&context).unwrap().observe().unwrap().native_values::<$native>().unwrap(),expected);
+                let ready_matrix=matrix.instantiate(&context).unwrap();let ready_vectors=vectors.instantiate(&context).unwrap();let product=ready_matrix.as_tensor().write_result_to(NewObject).contraction(&ready_vectors,[("column","component")]).unwrap().write_result_to(NewObject).axis_permutation(["batch","row"]).unwrap();
                 assert_eq!(product.observe().unwrap().native_values::<$native>().unwrap(),expected);
                 for destination_storage in [Storage::Dense,Storage::Sparse] {
                     let mut destination = Tensor::declare([batch.clone(),row.clone()]).unwrap();
                     destination.with_initializer(input::native_values(vec![0 as $native;6])).unwrap();
-                    let mut destination = destination.with_storage(destination_storage).unwrap().materialize(&context).unwrap();
+                    let mut destination = destination.with_storage(destination_storage).unwrap().instantiate(&context).unwrap();
                     (&product).write_result_to(&mut destination).independent_copy().unwrap();assert_eq!(destination.storage(),destination_storage);assert_eq!(destination.observe().unwrap().native_values::<$native>().unwrap(),expected);
                 }
             }

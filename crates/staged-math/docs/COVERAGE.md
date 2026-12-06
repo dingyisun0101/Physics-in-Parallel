@@ -5,6 +5,11 @@ rows follow the [numerical contract](NUMERICAL-CONTRACT.md). CUDA coverage is
 limited to the explicitly listed real operations below; enabling a backend does
 not imply support for other mathematical operations.
 
+The [effect contract](EFFECTS.md) and [crate-wide audit](EFFECT-AUDIT.md) specify
+which methods change an existing identity and which return results. In-place
+materialization preserves each root role; explicit independent factories use
+`instantiate`. Numerical coverage below is unchanged by that lifecycle revision.
+
 `Integer` below means all twelve primitive signed/unsigned native widths,
 including i128/u128 and isize/usize. `Real` means f32/f64, and `Complex` means
 paired f32/f64 components. Typed inputs retain their representation. First binding

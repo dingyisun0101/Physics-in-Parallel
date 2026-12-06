@@ -102,10 +102,10 @@ use staged_math::{WriteResultTo, execution::ExecutionContext, input, scalar::Sca
 let environment = ExecutionContext::cpu()?;
 let mut exact_count = Scalar::declare()?;
 exact_count.with_initializer(input::native_value(u128::MAX))?;
-let exact_count = exact_count.materialize(&environment)?;
+let exact_count = exact_count.instantiate(&environment)?;
 let mut magnitude = Scalar::declare()?;
 magnitude.with_initializer(input::native_value(0_f64))?;
-let mut magnitude = magnitude.materialize(&environment)?;
+let mut magnitude = magnitude.instantiate(&environment)?;
 (&exact_count)
     .write_result_to(&mut magnitude)
     .absolute_value()?;

@@ -166,15 +166,17 @@ assert_eq!(
 );
 let mut temperature = staged_math::scalar::Scalar::declare()?;
 temperature.with_initializer(temperature_initializer)?;
+temperature.materialize(&context)?;
 assert_eq!(
-    temperature.materialize(&context)?.representation_name(),
+    temperature.observe()?.representation_name(),
     "f32"
 );
-let mut population = staged_math::scalar::Scalar::declare()?;
+let mut population = staged_math::scalar::Scalar::declare()?
+    .with_integer_bounds(IntegerBounds::inclusive(0..=1_000)?)?;
 population.with_initializer(integer!(7))?;
-let population = population.with_integer_bounds(IntegerBounds::inclusive(0..=1_000)?)?;
+population.materialize(&context)?;
 assert_eq!(
-    population.materialize(&context)?.representation_name(),
+    population.observe()?.representation_name(),
     "u16"
 );
 # }
@@ -226,7 +228,7 @@ let doubled_coordinate = (&coordinate)
 let context = ExecutionContext::cpu()?;
 assert_eq!(
     doubled_coordinate
-        .materialize(&context)?
+        .instantiate(&context)?
         .observe()?
         .native_values::<f32>()?,
     &[0.5, 0.5, 1.5, 1.5, 2.5, 2.5]
@@ -281,12 +283,12 @@ let reversed_odd_sites =
 let context = ExecutionContext::cpu()?;
 assert_eq!(
     reversed_odd_sites
-        .materialize(&context)?
+        .instantiate(&context)?
         .observe()?
         .native_values::<i16>()?,
     &[40, 20]
 );
-let mut state = positions.materialize(&context)?;
+let mut state = positions.instantiate(&context)?;
 let mut regions = state.split_views_mut([
     Selection::new().select_progression("site", -2, 2, 3)?,
     Selection::new().select_progression("site", -1, 2, 2)?,
@@ -327,8 +329,10 @@ without a cast; ready owners also expose `write_native_element`.
 
 Use `prepare(&context)` to inspect bindings without filling values, then
 `PreparedScalar`, `PreparedTensor`, `PreparedVector` or `PreparedMatrix`'s
-`materialize()` for independent owners. `materialize(&context)` combines those
-steps. Repeated initialization from the same prepared plan is independent.
+`instantiate()` for independent owners. `materialize(&context)` initializes the
+existing mathematical object and returns `Result<()>`. Repeated instantiation
+from the same prepared plan is independent; repeated in-place materialization
+of one live identity is an error. See [effects and return values](EFFECTS.md).
 `binding_report()` provides `objects`, `outputs` and `placements`; each
 `ObjectBinding` records its domain, representation, equality component, axes,
 integer requirements and storage. Dependency ordinals are report-local.
@@ -355,8 +359,8 @@ let prepared = ObjectCollection::new()
 assert_eq!(prepared.representation_of(&pressure)?, "f32");
 assert_eq!(prepared.representation_of(&reference_pressure)?, "f64");
 assert_eq!(context.resident_bytes(), 0);
-let first_run = prepared.materialize()?;
-let second_run = prepared.materialize()?;
+let first_run = prepared.instantiate()?;
+let second_run = prepared.instantiate()?;
 assert_eq!(
     first_run.observe(&pressure)?.native_values::<f32>()?,
     &[0.25; 8]
@@ -429,7 +433,7 @@ let prepared_operator = squared_operator.prepare(&execution_context)?;
 for alternative in &prepared_operator.binding_report().operations {
     println!("{}: {}", alternative.operation, alternative.reason);
 }
-let initialized_operator = prepared_operator.materialize()?;
+let initialized_operator = prepared_operator.instantiate()?;
 let observed_operator = initialized_operator.observe()?;
 assert_eq!(
     observed_operator.native_values::<f32>()?,
@@ -549,7 +553,7 @@ let response = (&operator)
 let context = ExecutionContext::cpu()?;
 assert_eq!(
     response
-        .materialize(&context)?
+        .instantiate(&context)?
         .observe()?
         .native_values::<f32>()?,
     &[13., 15.]
@@ -559,7 +563,7 @@ let magnitude_squared = (&displacement)
     .bilinear_inner_product(&displacement)?;
 assert_eq!(
     magnitude_squared
-        .materialize(&context)?
+        .instantiate(&context)?
         .observe()?
         .native_value::<f32>()?,
     41.
@@ -624,7 +628,7 @@ let context = ExecutionContext::cpu()?;
 let results = ObjectCollection::new()
     .include(&displacement)
     .include(&upper_factor)
-    .materialize(&context)?;
+    .instantiate(&context)?;
 for (actual, expected) in results
     .observe(&displacement)?
     .native_values::<f64>()?
@@ -636,7 +640,7 @@ for (actual, expected) in results
 // The solve and extraction shared one numerical factorization in this run.
 // Ready factors are also available for immediate admitted operations.
 let prepared_factors = factors.prepare(&context)?;
-let ready_factors = prepared_factors.materialize()?;
+let ready_factors = prepared_factors.instantiate()?;
 assert_eq!(ready_factors.representation_name(), "f64");
 let _diagnostics = ready_factors.diagnostics()?;
 # }
@@ -763,7 +767,7 @@ let execution_context = ExecutionContext::cpu()?;
 let mut velocity_definition =
     Vector::declare(Axis::with_labels(["horizontal", "vertical"])?.with_name("component")?)?;
 velocity_definition.with_initializer(constant(real!(1.5)))?;
-let velocity_state = velocity_definition.materialize(&execution_context)?;
+let velocity_state = velocity_definition.instantiate(&execution_context)?;
 let mut saved_velocity = Vec::new();
 velocity_state
     .prepare_serialization_to(serialization::writer(&mut saved_velocity))?
@@ -774,7 +778,7 @@ let velocity_source =
 // A declaration can receive the source directly; there is one initialization call.
 let mut restored_definition = Vector::declare(velocity_state.component_axis().clone())?;
 restored_definition.with_initializer(velocity_source)?;
-let restored_velocity = restored_definition.materialize(&execution_context)?;
+let restored_velocity = restored_definition.instantiate(&execution_context)?;
 assert_eq!(restored_velocity.representation_name(), "f32");
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
@@ -817,11 +821,11 @@ use staged_math::{
 let context = ExecutionContext::cpu()?;
 let mut velocity = Vector::declare(Axis::with_labels(["x", "y"])?.with_name("component")?)?;
 velocity.with_initializer(input::native_values(vec![-0_f32, 1.5]))?;
-let velocity = velocity.materialize(&context)?;
+let velocity = velocity.instantiate(&context)?;
 let saved = velocity.encoded_object()?;
 let restored_definition = saved.vector_definition()?;
 // Values stay encoded until initialization.
-let restored = restored_definition.materialize(&context)?.observe()?;
+let restored = restored_definition.instantiate(&context)?.observe()?;
 assert_eq!(
     restored.native_values::<f32>()?[0].to_bits(),
     (-0_f32).to_bits()
@@ -829,7 +833,7 @@ assert_eq!(
 assert_eq!(restored.native_values::<f32>()?[1], 1.5);
 let wider = saved
     .converted_vector_definition::<f64>()?
-    .materialize(&context)?;
+    .instantiate(&context)?;
 assert_eq!(wider.representation_name(), "f64");
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
@@ -873,7 +877,7 @@ let experiment = ObjectCollection::new()
     .with_transition(UpdatePlan::ordered((update,)));
 let context = ExecutionContext::cpu()?;
 let prepared = experiment.prepare(&context)?;
-let mut state = prepared.materialize()?;
+let mut state = prepared.instantiate()?;
 state.execute()?;
 state.execute()?;
 assert_eq!(state.completed_steps(), 2);
@@ -936,8 +940,8 @@ velocity.with_initializer(
     .standard_deviation(real!(0.25)),
 )?;
 let prepared = velocity.prepare(&ExecutionContext::cpu()?)?;
-let first = prepared.materialize()?;
-let replay = prepared.materialize()?;
+let first = prepared.instantiate()?;
+let replay = prepared.instantiate()?;
 assert_eq!(
     first.observe()?.native_values::<f32>()?,
     replay.observe()?.native_values::<f32>()?
@@ -1040,7 +1044,7 @@ categories.with_initializer(input::native_values(vec![1_i16, 3, 1, 2]))?;
 let counts = (&categories)
     .write_result_to(NewObject)
     .category_counts(Axis::with_length(3)?.with_name("category")?)?
-    .materialize(&ExecutionContext::cpu()?)?;
+    .instantiate(&ExecutionContext::cpu()?)?;
 assert_eq!(counts.representation_name(), "u8");
 assert_eq!(counts.observe()?.native_values::<u8>()?, [2, 1, 1]);
 # }
@@ -1144,7 +1148,7 @@ let lattice =
 let mut density = Field::declare(lattice, [])?;
 density.with_initializer(initialization::constant(real!(1.25)))?;
 let prepared = density.prepare(&ExecutionContext::cpu()?)?;
-let state = prepared.materialize()?;
+let state = prepared.instantiate()?;
 assert_eq!(state.observe()?.native_values::<f32>()?, [1.25; 5]);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
@@ -1247,7 +1251,7 @@ let node_axis = Axis::with_labels(["left", "middle", "right"])?.with_name("node"
 let mut neighbor_graph =
     NeighborGraph::declare(node_axis, [["left", "middle"], ["middle", "right"]])?;
 neighbor_graph.with_initializer(ones())?;
-let graph_state = neighbor_graph.materialize(&execution_context)?;
+let graph_state = neighbor_graph.instantiate(&execution_context)?;
 let mut saved_graph = Vec::new();
 graph_state
     .prepare_serialization_to(writer(&mut saved_graph))?
@@ -1255,7 +1259,7 @@ graph_state
 let restored_graph =
     NeighborGraph::prepare_deserialization_from(reader(Cursor::new(saved_graph)))?
         .execute()?
-        .materialize(&execution_context)?;
+        .instantiate(&execution_context)?;
 assert_eq!(restored_graph.edge_count(), 2);
 assert_eq!(restored_graph.representation_name(), "f32");
 # }
@@ -1297,10 +1301,10 @@ let mut identity = Matrix::declare(
 identity.with_initializer(initialization::identity_matrix())?;
 let map = LinearMap::new(space.clone(), space.clone(), &identity)?;
 let context = ExecutionContext::cpu()?;
-let basis = Basis::from_linear_map(&map)?.materialize(&context)?;
+let basis = Basis::from_linear_map(&map)?.instantiate(&context)?;
 let ambient = space
     .vector(initialization::ones())?
-    .materialize(&context)?;
+    .instantiate(&context)?;
 let coordinates = (&basis)
     .write_result_to(NewObject)
     .coordinates_in_basis(&ambient)?;
@@ -1370,7 +1374,7 @@ let restored = (&spectrum)
         Axis::with_length(4)?.with_name("sample")?,
         FourierNormalization::Inverse,
     )?
-    .materialize(&ExecutionContext::cpu()?)?;
+    .instantiate(&ExecutionContext::cpu()?)?;
 assert_eq!(
     restored.observe()?.native_values::<f32>()?,
     [1., 2., 3., 4.]
@@ -1438,7 +1442,7 @@ let restored = spectrum
         sample_axis,
         FourierNormalization::Inverse,
     )?
-    .materialize(&ExecutionContext::cpu()?)?;
+    .instantiate(&ExecutionContext::cpu()?)?;
 assert_eq!(
     restored.observe()?.native_values::<ComplexValue<f32>>()?,
     [
@@ -1481,7 +1485,7 @@ worker pool; RustFFT is an optional internal implementation dependency.
 
 Store plain mathematical handles in a model, build its updates once, and supply
 all initial conditions at task startup with
-`model.materialize(inputs, &execution_context)`.
+`model.instantiate(inputs, &execution_context)`.
 Individual numerical declarations accept `with_initializer` in place; their
 optional `prepare_from` path exposes binding diagnostics and independent run-local sources
 without filling values. `MathematicalModel` supplies

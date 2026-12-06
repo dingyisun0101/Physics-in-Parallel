@@ -16,9 +16,9 @@ impl PreparedTensor {
         self.prepared.binding_report()
     }
     /// Initializes an independent numerical owner using the fixed typed controller.
-    pub fn materialize(&self) -> Result<TensorState> {
+    pub fn instantiate(&self) -> Result<TensorState> {
         Ok(TensorState {
-            instance: std::sync::RwLock::new(self.prepared.materialize()?),
+            instance: std::sync::RwLock::new(self.prepared.instantiate()?),
             metadata: self.prepared.metadata.clone(),
         })
     }
@@ -31,8 +31,8 @@ impl Tensor {
         })
     }
     /// Prepares and initializes one independent tensor owner.
-    pub fn materialize(&self, context: &ExecutionContext) -> Result<TensorState> {
-        self.prepare(context)?.materialize()
+    pub fn instantiate(&self, context: &ExecutionContext) -> Result<TensorState> {
+        self.prepare(context)?.instantiate()
     }
 
     /// Binds a late source and reports its requirements without filling numerical values.

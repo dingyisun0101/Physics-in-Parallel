@@ -32,11 +32,11 @@ let prepared = ObjectCollection::new()
     .include(&count)
     .with_transition(UpdatePlan::ordered((update,)))
     .prepare(&context)?;
-let mut original = prepared.materialize()?;
+let mut original = prepared.instantiate()?;
 original.execute()?;
 let saved = original.checkpoint("count-model:v1")?;
 assert_eq!(saved.completed_steps(), 1);
-let mut restored = prepared.restore(&saved, "count-model:v1")?;
+let mut restored = prepared.instantiate_from_checkpoint(&saved, "count-model:v1")?;
 restored.execute()?;
 assert_eq!(restored.completed_steps(), 2);
 assert_eq!(restored.observe(&count)?.native_value::<u16>()?, 5);

@@ -24,7 +24,7 @@ fn all_native_representations_use_mathematical_coordinates_and_include_dense_zer
             source
                 .with_initializer(input::native_values(vec![$zero, $value, $value, $zero]))
                 .unwrap();
-            let source = source.materialize(&context).unwrap();
+            let source = source.instantiate(&context).unwrap();
             let observed = source.observe().unwrap();
             let bytes = observed.byte_len();
             assert_eq!(observed.stored_entry_count(), 4);
@@ -96,7 +96,7 @@ fn wrong_representation_precedes_callbacks_and_callback_failure_stops_at_exact_p
     source
         .with_initializer(input::native_values(vec![1_u8, 2, 3, 4]))
         .unwrap();
-    let source = source.materialize(&context).unwrap();
+    let source = source.instantiate(&context).unwrap();
     let observed = source.observe().unwrap();
     let mut visits = 0;
     assert_eq!(
@@ -134,7 +134,7 @@ fn empty_and_order_zero_observations_have_exact_traversal_cardinality() {
         .unwrap()])
     .unwrap();
     empty.with_initializer(initialization::zeros()).unwrap();
-    let empty = empty.materialize(&context).unwrap().observe().unwrap();
+    let empty = empty.instantiate(&context).unwrap().observe().unwrap();
     assert_eq!(empty.stored_entry_count(), 0);
     assert!(empty.stored_entries::<f32>().unwrap().is_empty());
     // A type mismatch still fails when there are no entries to visit.
@@ -146,7 +146,7 @@ fn empty_and_order_zero_observations_have_exact_traversal_cardinality() {
     scalar
         .with_initializer(input::native_values(vec![9_i32]))
         .unwrap();
-    let scalar = scalar.materialize(&context).unwrap().observe().unwrap();
+    let scalar = scalar.instantiate(&context).unwrap().observe().unwrap();
     let entries = scalar.stored_entries::<i32>().unwrap();
     assert_eq!(entries.len(), 1);
     assert!(entries[0].indices().is_empty());
@@ -171,7 +171,7 @@ fn huge_sparse_observation_avoids_dense_cache_for_count_point_and_visits() {
     let source = source
         .with_storage(Storage::Sparse)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     let observed = source.observe().unwrap();
     let bytes = observed.byte_len();
@@ -237,7 +237,7 @@ fn dense_sparse_and_strided_permuted_observations_follow_their_local_labels() {
             .unwrap()
             .renamed_view([("row", "site")])
             .unwrap();
-        let ready = selected.materialize(&context).unwrap();
+        let ready = selected.instantiate(&context).unwrap();
         let observed = ready.observe().unwrap();
         let entries = observed.stored_entries::<i16>().unwrap();
         assert_eq!(entries.len(), 4);
@@ -280,7 +280,7 @@ fn sparse_stored_count_includes_signed_zero_and_is_independent_of_dense_cache() 
         let source = source
             .with_storage(storage)
             .unwrap()
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap();
         let observed = source.observe().unwrap();
         let count = if storage == Storage::Dense { 4 } else { 3 };

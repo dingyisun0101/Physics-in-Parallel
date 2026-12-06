@@ -24,7 +24,7 @@ fn factorization_precision_remains_unresolved_until_an_explicit_first_binding_re
     let factor = definition
         .with_representation::<f64>()
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(factor.representation_name(), "f64");
     assert_eq!(
@@ -68,15 +68,15 @@ fn retained_factors_support_vector_destinations_and_consuming_extraction() {
     right
         .with_initializer(input::native_values(vec![2_f64, 8.]))
         .unwrap();
-    let right = right.materialize(&context).unwrap();
+    let right = right.instantiate(&context).unwrap();
     let mut destination = Vector::declare(axis.clone()).unwrap();
     destination
         .with_initializer(input::native_values(vec![0_f64; 2]))
         .unwrap();
-    let mut destination = destination.materialize(&context).unwrap();
+    let mut destination = destination.instantiate(&context).unwrap();
     let factors = operator
         .clone()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap()
         .write_result_to(NewObject)
         .lu_factorization()
@@ -97,7 +97,7 @@ fn retained_factors_support_vector_destinations_and_consuming_extraction() {
     upper
         .with_initializer(input::native_values(vec![0_f64; 4]))
         .unwrap();
-    let mut upper = upper.materialize(&context).unwrap();
+    let mut upper = upper.instantiate(&context).unwrap();
     (&factors)
         .write_result_to(&mut upper)
         .upper_triangular_factor()
@@ -119,7 +119,7 @@ fn retained_factors_support_vector_destinations_and_consuming_extraction() {
         &[1., 2.]
     );
     let singular = operator
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap()
         .write_result_to(NewObject)
         .singular_value_decomposition()
@@ -128,7 +128,7 @@ fn retained_factors_support_vector_destinations_and_consuming_extraction() {
     values
         .with_initializer(input::native_values(vec![0_f64; 2]))
         .unwrap();
-    let mut values = values.materialize(&context).unwrap();
+    let mut values = values.instantiate(&context).unwrap();
     (&singular)
         .write_result_to(&mut values)
         .singular_values()
@@ -157,7 +157,7 @@ fn failed_consuming_factorization_and_solving_return_the_original_owners() {
     operator
         .with_initializer(input::native_values(vec![1_f64, 2., 2., 1.]))
         .unwrap();
-    let operator = operator.materialize(&context).unwrap();
+    let operator = operator.instantiate(&context).unwrap();
     let failure = operator
         .write_result_to(NewObject)
         .cholesky_factorization()
@@ -177,7 +177,7 @@ fn failed_consuming_factorization_and_solving_return_the_original_owners() {
     singular
         .with_initializer(input::native_values(vec![1_f64, 2., 2., 4.]))
         .unwrap();
-    let singular = singular.materialize(&context).unwrap();
+    let singular = singular.instantiate(&context).unwrap();
     let factors = singular
         .write_result_to(NewObject)
         .lu_factorization()
@@ -186,7 +186,7 @@ fn failed_consuming_factorization_and_solving_return_the_original_owners() {
     right
         .with_initializer(input::native_values(vec![3_f64, 6.]))
         .unwrap();
-    let right = right.materialize(&context).unwrap();
+    let right = right.instantiate(&context).unwrap();
     let failure = factors
         .write_result_to(NewObject)
         .linear_solve(&right)
@@ -236,7 +236,7 @@ fn factor_recipes_write_vector_solutions_through_explicit_retained_updates() {
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
-    let mut state = prepared.materialize().unwrap();
+    let mut state = prepared.instantiate().unwrap();
     state.execute().unwrap();
     assert_eq!(
         state
@@ -250,7 +250,7 @@ fn factor_recipes_write_vector_solutions_through_explicit_retained_updates() {
         .write_result_to(NewObject)
         .linear_solve(&right)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(
         solution.observe().unwrap().native_values::<f64>().unwrap(),

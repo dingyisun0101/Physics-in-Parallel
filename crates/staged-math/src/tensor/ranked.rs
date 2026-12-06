@@ -56,6 +56,7 @@ macro_rules! ranked_container {
             }
             /// Attaches a deferred recipe in place, preserving the ranked object's shared identity.
             pub fn with_initializer(&mut self, recipe: impl crate::initialization::InitializerRecipe<Self>) -> crate::Result<()> {
+                self.tensor.ensure_unmaterialized()?;
                 let source = recipe.define(self.axes())?;
                 if source.axes() != self.axes() {
                     return Err(crate::Error::new(crate::ErrorKind::Indices, "initializer returned different logical axes or names from those requested"));
@@ -110,12 +111,20 @@ macro_rules! ranked_container {
                     tensor: self.tensor.prepare(context)?,
                 })
             }
+            /// Initializes this ranked object in place through its shared tensor owner.
+            pub fn materialize(&mut self, context: &crate::execution::ExecutionContext) -> crate::Result<()> {
+                self.tensor.materialize(context)
+            }
+            /// Observes this ranked object's materialized numerical values.
+            pub fn observe(&self) -> crate::Result<$observation> {
+                Ok($observation { tensor: self.tensor.observe()? })
+            }
             /// Prepares and initializes one independent numerical owner.
-            pub fn materialize(
+            pub fn instantiate(
                 &self,
                 context: &crate::execution::ExecutionContext,
             ) -> crate::Result<$state> {
-                self.prepare(context)?.materialize()
+                self.prepare(context)?.instantiate()
             }
 
             /// Binds a late source and reports its requirements without numerical filling.
@@ -187,9 +196,9 @@ macro_rules! ranked_container {
                 self.tensor.binding_report()
             }
             /// Initializes an independent owner without rebinding representation.
-            pub fn materialize(&self) -> crate::Result<$state> {
+            pub fn instantiate(&self) -> crate::Result<$state> {
                 Ok($state {
-                    tensor: self.tensor.materialize()?,
+                    tensor: self.tensor.instantiate()?,
                 })
             }
         }
@@ -347,7 +356,7 @@ macro_rules! ranked_container {
         }
 
         /// Owned future update; construction or dropping never performs mutation.
-        #[must_use = "materialize this update or group it in an UpdatePlan"]
+        #[must_use = "instantiate this update or group it in an UpdatePlan"]
         #[repr(transparent)]
         #[derive(Clone, Debug)]
         pub struct $update {
@@ -360,9 +369,15 @@ macro_rules! ranked_container {
                 let destination = $definition::from_tensor(&self.tensor.destination)?;
                 crate::execution::prepare_single_update(&destination, self.clone().into(), context)
             }
+            /// Initializes the existing command and shared tensor owner in place.
+            pub fn materialize(&mut self, context: &crate::execution::ExecutionContext) -> crate::Result<()> { self.tensor.materialize(context) }
+            /// Applies this command once after explicit materialization.
+            pub fn execute(&mut self) -> crate::Result<()> { self.tensor.execute() }
+            /// Observes the retained written values with the ranked mathematical role.
+            pub fn observe(&self) -> crate::Result<$observation> { Ok($observation { tensor: self.tensor.observe()? }) }
             /// Initializes independent starting state; `execute` applies the update once.
-            pub fn materialize(&self, context: &crate::execution::ExecutionContext) -> crate::Result<crate::execution::UpdateState<$observation>> {
-                self.prepare(context)?.materialize()
+            pub fn instantiate(&self, context: &crate::execution::ExecutionContext) -> crate::Result<crate::execution::UpdateState<$observation>> {
+                self.prepare(context)?.instantiate()
             }
         }
         impl From<$update> for crate::execution::Update {

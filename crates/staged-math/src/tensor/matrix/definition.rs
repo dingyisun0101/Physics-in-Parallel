@@ -224,6 +224,7 @@ impl MatrixUpdate {
         crate::domain::compatible_axes(destination.axes(), values.axes())?;
         Ok(Self {
             tensor: super::TensorUpdate {
+                materialized: Default::default(),
                 destination: destination.tensor.clone(),
                 values: values.tensor,
             },

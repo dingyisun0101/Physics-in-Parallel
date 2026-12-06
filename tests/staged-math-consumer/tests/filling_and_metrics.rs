@@ -20,10 +20,10 @@ fn constant_assignment_preserves_every_native_type_and_all_three_destination_for
             definition
                 .with_initializer(input::native_values(vec![$zero; 3]))
                 .unwrap();
-            let mut source = definition.materialize(&context).unwrap();
+            let mut source = definition.instantiate(&context).unwrap();
             let mut scalar = Scalar::declare().unwrap();
             scalar.with_initializer(input::native_value($one)).unwrap();
-            let scalar = scalar.materialize(&context).unwrap();
+            let scalar = scalar.instantiate(&context).unwrap();
             let independent = (&source)
                 .write_result_to(NewObject)
                 .constant_assignment(&scalar)
@@ -123,7 +123,7 @@ fn per_vector_scaling_covers_all_numeric_types_without_broadcasting() {
                     $one, $zero, $two, $zero, $three, $zero,
                 ]))
                 .unwrap();
-            let matrix = matrix.materialize(&context).unwrap();
+            let matrix = matrix.instantiate(&context).unwrap();
             let mut scales = Vector::declare(
                 Axis::with_integer_indices(-1..=0)
                     .and_then(|declared_axis| declared_axis.with_name("scale"))
@@ -133,7 +133,7 @@ fn per_vector_scaling_covers_all_numeric_types_without_broadcasting() {
             scales
                 .with_initializer(input::native_values(vec![$two, $zero]))
                 .unwrap();
-            let scales = scales.materialize(&context).unwrap();
+            let scales = scales.instantiate(&context).unwrap();
             let result = (&matrix)
                 .write_result_to(NewObject)
                 .axis_scalar_multiplication("component", &scales)
@@ -215,7 +215,7 @@ fn a_middle_component_axis_and_reversed_views_preserve_the_scaling_coordinates()
         .write_result_to(NewObject)
         .axis_scalar_multiplication("component", &scales)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(
         product.observe().unwrap().native_values::<f64>().unwrap(),
@@ -239,7 +239,7 @@ fn a_middle_component_axis_and_reversed_views_preserve_the_scaling_coordinates()
         .write_result_to(NewObject)
         .axis_scalar_multiplication("component", &reversed_scales)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(
         result.observe().unwrap().native_values::<f64>().unwrap(),
@@ -281,7 +281,7 @@ fn retained_fill_then_scaling_binds_future_requirements_once_and_reads_in_order(
         .prepare(&context)
         .unwrap();
     assert_eq!(prepared.representation_of(&source).unwrap(), "u8");
-    let mut state = prepared.materialize().unwrap();
+    let mut state = prepared.instantiate().unwrap();
     state.execute().unwrap();
     assert_eq!(
         state
@@ -312,10 +312,10 @@ fn assignment_errors_preserve_values_and_selected_filling_changes_only_its_regio
     source
         .with_initializer(input::native_values(vec![1_f32, 2., 3., 4.]))
         .unwrap();
-    let mut source = source.materialize(&context).unwrap();
+    let mut source = source.instantiate(&context).unwrap();
     let mut wrong = Scalar::declare().unwrap();
     wrong.with_initializer(input::native_value(7_f64)).unwrap();
-    let wrong = wrong.materialize(&context).unwrap();
+    let wrong = wrong.instantiate(&context).unwrap();
     assert_eq!(
         (&mut source)
             .write_result_to(ThisObject)
@@ -327,7 +327,7 @@ fn assignment_errors_preserve_values_and_selected_filling_changes_only_its_regio
     );
     let mut value = staged_math::scalar::Scalar::declare().unwrap();
     value.with_initializer(staged_math::real!(9)).unwrap();
-    let value = value.materialize(&context).unwrap();
+    let value = value.instantiate(&context).unwrap();
     (&mut source
         .view_mut(
             Selection::new()
@@ -361,7 +361,7 @@ fn frobenius_metrics_are_distinct_from_operator_norm_and_preserve_component_prec
             matrix
                 .with_initializer(input::native_values($values))
                 .unwrap();
-            let matrix = matrix.materialize(&context).unwrap();
+            let matrix = matrix.instantiate(&context).unwrap();
             let norm = (&matrix)
                 .write_result_to(NewObject.codomain::<Real>())
                 .frobenius_norm()
@@ -380,7 +380,7 @@ fn frobenius_metrics_are_distinct_from_operator_norm_and_preserve_component_prec
             destination
                 .with_initializer(input::native_value(0 as $real))
                 .unwrap();
-            let mut destination = destination.materialize(&context).unwrap();
+            let mut destination = destination.instantiate(&context).unwrap();
             (&matrix)
                 .write_result_to(&mut destination)
                 .frobenius_norm()
@@ -450,7 +450,7 @@ fn frobenius_metrics_are_distinct_from_operator_norm_and_preserve_component_prec
     diagonal
         .with_initializer(input::native_values(vec![3_f64, 0., 0., 4.]))
         .unwrap();
-    let diagonal = diagonal.materialize(&context).unwrap();
+    let diagonal = diagonal.instantiate(&context).unwrap();
     assert_eq!(
         (&diagonal)
             .write_result_to(NewObject.codomain::<Real>())
@@ -471,12 +471,12 @@ fn integer_real_destinations_bind_directly_without_an_f32_intermediate() {
     source
         .with_initializer(input::native_value(u128::MAX))
         .unwrap();
-    let source = source.materialize(&context).unwrap();
+    let source = source.instantiate(&context).unwrap();
     let mut magnitude = Scalar::declare().unwrap();
     magnitude
         .with_initializer(input::native_value(0_f64))
         .unwrap();
-    let mut magnitude = magnitude.materialize(&context).unwrap();
+    let mut magnitude = magnitude.instantiate(&context).unwrap();
     assert_eq!(
         (&source)
             .write_result_to(NewObject.codomain::<Real>())
@@ -503,7 +503,7 @@ fn integer_real_destinations_bind_directly_without_an_f32_intermediate() {
     vector
         .with_initializer(input::native_values(vec![u128::MAX, 0]))
         .unwrap();
-    let vector = vector.materialize(&context).unwrap();
+    let vector = vector.instantiate(&context).unwrap();
     (&vector)
         .write_result_to(&mut magnitude)
         .euclidean_norm()
@@ -524,7 +524,7 @@ fn integer_real_destinations_bind_directly_without_an_f32_intermediate() {
     matrix
         .with_initializer(input::native_values(vec![u128::MAX, 0]))
         .unwrap();
-    let matrix = matrix.materialize(&context).unwrap();
+    let matrix = matrix.instantiate(&context).unwrap();
     (&matrix)
         .write_result_to(&mut magnitude)
         .frobenius_norm()
@@ -537,7 +537,7 @@ fn integer_real_destinations_bind_directly_without_an_f32_intermediate() {
     entries
         .with_initializer(input::native_values(vec![0_f64; 2]))
         .unwrap();
-    let mut entries = entries.materialize(&context).unwrap();
+    let mut entries = entries.instantiate(&context).unwrap();
     (&matrix)
         .write_result_to(&mut entries)
         .absolute_value()
@@ -560,10 +560,10 @@ fn existing_field_precision_is_never_changed_to_fit_a_metric_destination() {
     source
         .with_initializer(input::native_values(vec![3_f64, 4.]))
         .unwrap();
-    let source = source.materialize(&context).unwrap();
+    let source = source.instantiate(&context).unwrap();
     let mut destination = staged_math::scalar::Scalar::declare().unwrap();
     destination.with_initializer(staged_math::real!(7)).unwrap();
-    let mut destination = destination.materialize(&context).unwrap();
+    let mut destination = destination.instantiate(&context).unwrap();
     assert_eq!(
         (&source)
             .write_result_to(&mut destination)
@@ -609,7 +609,7 @@ fn deferred_real_destinations_and_consumed_errors_preserve_declared_bindings() {
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
-    let mut state = prepared.materialize().unwrap();
+    let mut state = prepared.instantiate().unwrap();
     state.execute().unwrap();
     assert_eq!(
         state
@@ -626,7 +626,7 @@ fn deferred_real_destinations_and_consumed_errors_preserve_declared_bindings() {
     )
     .unwrap();
     empty.with_initializer(initialization::zeros()).unwrap();
-    let empty = empty.materialize(&context).unwrap();
+    let empty = empty.instantiate(&context).unwrap();
     let failure = empty
         .write_result_to(NewObject.codomain::<Real>())
         .maximum_absolute_magnitude()
@@ -656,10 +656,10 @@ fn sparse_fill_batch_scaling_and_real_metric_destinations_keep_sparse_storage() 
             2_f32,
         )]))
         .unwrap();
-    let mut matrix = matrix.materialize(&context).unwrap();
+    let mut matrix = matrix.instantiate(&context).unwrap();
     let mut value = staged_math::scalar::Scalar::declare().unwrap();
     value.with_initializer(staged_math::real!(3)).unwrap();
-    let value = value.materialize(&context).unwrap();
+    let value = value.instantiate(&context).unwrap();
     (&mut matrix)
         .write_result_to(ThisObject)
         .constant_assignment(&value)
@@ -669,7 +669,7 @@ fn sparse_fill_batch_scaling_and_real_metric_destinations_keep_sparse_storage() 
     scales
         .with_initializer(input::native_values(vec![0_f32, 2.]))
         .unwrap();
-    let scales = scales.materialize(&context).unwrap();
+    let scales = scales.instantiate(&context).unwrap();
     (&mut matrix)
         .write_result_to(ThisObject)
         .axis_scalar_multiplication("component", &scales)

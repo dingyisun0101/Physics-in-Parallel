@@ -82,7 +82,7 @@ where
     assert_eq!(context.resident_bytes(), 0);
 
     let first = Instant::now();
-    let state = prepared.materialize().unwrap();
+    let state = prepared.instantiate().unwrap();
     let first_initialization_ns = first.elapsed().as_nanos();
     let observation = Instant::now();
     let observed = state.observe().unwrap();
@@ -109,7 +109,7 @@ where
                         black_box(steps),
                     )));
                 } else {
-                    drop(black_box(black_box(&prepared).materialize().unwrap()));
+                    drop(black_box(black_box(&prepared).instantiate().unwrap()));
                 }
             }
             samples[variant].push(started.elapsed().as_secs_f64() * 1e9 / repetitions as f64);

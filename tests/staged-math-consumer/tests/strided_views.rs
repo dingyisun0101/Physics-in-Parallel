@@ -34,7 +34,7 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
         )
         .unwrap();
     let prepared = selected.prepare(&context).unwrap();
-    let ready = prepared.materialize().unwrap();
+    let ready = prepared.instantiate().unwrap();
     assert_eq!(
         ready.observe().unwrap().native_values::<f32>().unwrap(),
         &[17., 19., 9., 11., 1., 3.]
@@ -54,7 +54,7 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
         .unwrap();
     assert_eq!(
         nested
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -64,7 +64,7 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
     );
     let sum = (&nested).write_result_to(NewObject).summation().unwrap();
     assert_eq!(
-        sum.materialize(&context)
+        sum.instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -87,7 +87,7 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
         .unwrap();
     assert!(
         empty
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -96,7 +96,7 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
             .is_empty()
     );
     // A fresh dense result may reuse immutable geometry but must own its values.
-    let full = source.materialize(&context).unwrap();
+    let full = source.instantiate(&context).unwrap();
     let mut negated = (&full).write_result_to(NewObject).negation().unwrap();
     assert_eq!(negated.axes(), full.axes());
     assert_eq!(
@@ -118,7 +118,7 @@ fn interleaved_mutable_selections_are_exactly_disjoint_and_writes_follow_declare
         .unwrap()])
     .unwrap();
     source.with_initializer(initialization::zeros()).unwrap();
-    let mut ready = source.materialize(&context).unwrap();
+    let mut ready = source.instantiate(&context).unwrap();
     let odd = Selection::new()
         .select_progression("site", 1, 2, 4)
         .unwrap();
@@ -212,7 +212,7 @@ fn retained_progressions_enforce_actual_membership_and_permanent_alias_bounds() 
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
         .unwrap();
-    let mut state = prepared.materialize().unwrap();
+    let mut state = prepared.instantiate().unwrap();
     for _ in 0..3 {
         state.execute().unwrap();
     }
@@ -278,7 +278,7 @@ fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
         .view(Selection::new().fix_index("site", i128::MAX - 1).unwrap())
         .unwrap();
     assert_eq!(
-        last.materialize(&context)
+        last.instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -329,7 +329,7 @@ fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
         .write_result_to(NewObject)
         .tensor_addition(&selected)
         .unwrap();
-    let error = invalid.materialize(&context).err().unwrap();
+    let error = invalid.instantiate(&context).err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Overflow);
     assert!(error.to_string().contains("site=4"), "{error}");
 }
@@ -346,7 +346,7 @@ fn progression_encoding_preserves_direction_full_width_steps_and_current_values(
     source
         .with_initializer(input::native_values(vec![1_i16, 2, 3]))
         .unwrap();
-    let source = source.materialize(&context).unwrap();
+    let source = source.instantiate(&context).unwrap();
     let encoded = source.encoded_object().unwrap();
     let text = serde_json::to_string(&encoded).unwrap();
     assert!(text.contains(&format!("\"{}\"", i128::MAX)));
@@ -357,7 +357,7 @@ fn progression_encoding_preserves_direction_full_width_steps_and_current_values(
         restored
             .tensor_definition()
             .unwrap()
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()

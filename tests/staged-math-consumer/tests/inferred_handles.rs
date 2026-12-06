@@ -15,11 +15,11 @@ fn one_declaration_accepts_independent_integer_real_complex_and_boolean_runs() {
     let values: Vector = Vector::declare(Axis::with_length(2).unwrap()).unwrap();
     let integer = values
         .prepare_from(input::native_values(vec![3_i16, -4]), &context)
-        .and_then(|prepared| prepared.materialize())
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let real = values
         .prepare_from(input::native_values(vec![3_f64, -4.]), &context)
-        .and_then(|prepared| prepared.materialize())
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let complex = values
         .prepare_from(
@@ -29,11 +29,11 @@ fn one_declaration_accepts_independent_integer_real_complex_and_boolean_runs() {
             ]),
             &context,
         )
-        .and_then(|prepared| prepared.materialize())
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let boolean = values
         .prepare_from(input::native_values(vec![true, false]), &context)
-        .and_then(|prepared| prepared.materialize())
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         integer.observe().unwrap().native_values::<i16>().unwrap(),
@@ -78,15 +78,15 @@ fn supplied_magnitude_uses_real_destination_precision_in_deferred_and_ready_form
         .write_result_to(&mut target)
         .absolute_value()
         .unwrap();
-    let mut run = update.materialize(&context).unwrap();
+    let mut run = update.instantiate(&context).unwrap();
     run.execute().unwrap();
     assert_eq!(
         run.observe().unwrap().native_value::<f64>().unwrap(),
         16_777_217.
     );
 
-    let source = source.materialize(&context).unwrap();
-    let mut target = target.materialize(&context).unwrap();
+    let source = source.instantiate(&context).unwrap();
+    let mut target = target.instantiate(&context).unwrap();
     (&source)
         .write_result_to(&mut target)
         .absolute_value()
@@ -108,7 +108,7 @@ fn supplied_magnitude_uses_real_destination_precision_in_deferred_and_ready_form
         .write_result_to(&mut squared)
         .squared_magnitude()
         .unwrap();
-    let mut run = update.materialize(&context).unwrap();
+    let mut run = update.instantiate(&context).unwrap();
     run.execute().unwrap();
     assert_eq!(
         run.observe().unwrap().native_value::<f64>().unwrap(),
@@ -129,7 +129,7 @@ fn polymorphic_supplied_magnitudes_preserve_integer_domain_and_existing_width() 
         .write_result_to(&mut target)
         .squared_magnitude()
         .unwrap();
-    let mut run = update.materialize(&context).unwrap();
+    let mut run = update.instantiate(&context).unwrap();
     run.execute().unwrap();
     assert_eq!(
         run.observe().unwrap().native_values::<i16>().unwrap(),
@@ -150,16 +150,16 @@ fn complex_magnitude_requires_a_real_destination_and_preserves_component_width()
         .write_result_to(&mut target)
         .absolute_value()
         .unwrap();
-    let mut run = update.materialize(&context).unwrap();
+    let mut run = update.instantiate(&context).unwrap();
     run.execute().unwrap();
     assert_eq!(run.observe().unwrap().native_value::<f64>().unwrap(), 5.);
 
-    let source = source.materialize(&context).unwrap();
+    let source = source.instantiate(&context).unwrap();
     let mut too_narrow = Scalar::declare().unwrap();
     too_narrow
         .with_initializer(input::native_value(7_f32))
         .unwrap();
-    let mut too_narrow = too_narrow.materialize(&context).unwrap();
+    let mut too_narrow = too_narrow.instantiate(&context).unwrap();
     assert_eq!(
         (&source)
             .write_result_to(&mut too_narrow)
@@ -186,7 +186,7 @@ fn integer_real_metrics_share_kernels_and_reject_boolean_even_when_empty() {
         .euclidean_norm()
         .unwrap();
     assert_eq!(
-        norm.materialize(&context)
+        norm.instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -194,12 +194,12 @@ fn integer_real_metrics_share_kernels_and_reject_boolean_even_when_empty() {
             .unwrap(),
         5.
     );
-    let ready = source.materialize(&context).unwrap();
+    let ready = source.instantiate(&context).unwrap();
     let mut destination = Scalar::declare().unwrap();
     destination
         .with_initializer(input::native_value(0_f64))
         .unwrap();
-    let mut destination = destination.materialize(&context).unwrap();
+    let mut destination = destination.instantiate(&context).unwrap();
     (&ready)
         .write_result_to(&mut destination)
         .euclidean_norm()
@@ -225,7 +225,7 @@ fn integer_real_metrics_share_kernels_and_reject_boolean_even_when_empty() {
         invalid.prepare(&context).err().unwrap().kind(),
         ErrorKind::Domain
     );
-    let ready = boolean.materialize(&context).unwrap();
+    let ready = boolean.instantiate(&context).unwrap();
     assert_eq!(
         (&ready)
             .write_result_to(NewObject.codomain::<Real>())

@@ -49,7 +49,7 @@ fn triangular_and_direct_solves_cover_real_and_complex_component_precisions() {
                 .lower_triangular_solve(&right)
                 .unwrap();
             assert_eq!(
-                lazy.materialize(&context)
+                lazy.instantiate(&context)
                     .unwrap()
                     .observe()
                     .unwrap()
@@ -57,8 +57,8 @@ fn triangular_and_direct_solves_cover_real_and_complex_component_precisions() {
                     .unwrap(),
                 &[1 as $kind, 2 as $kind, 2 as $kind, 4 as $kind]
             );
-            let operator = operator.materialize(&context).unwrap();
-            let right = right.materialize(&context).unwrap();
+            let operator = operator.instantiate(&context).unwrap();
+            let right = right.instantiate(&context).unwrap();
             let solved = (&operator)
                 .write_result_to(NewObject)
                 .lower_triangular_solve(&right)
@@ -91,7 +91,7 @@ fn triangular_and_direct_solves_cover_real_and_complex_component_precisions() {
                     4 as $kind, 8 as $kind, 4 as $kind, 8 as $kind,
                 ]))
                 .unwrap();
-            let upper_right = upper_right.materialize(&context).unwrap();
+            let upper_right = upper_right.instantiate(&context).unwrap();
             let solved = upper
                 .write_result_to(NewObject)
                 .upper_triangular_solve(&upper_right)
@@ -124,7 +124,7 @@ fn triangular_and_direct_solves_cover_real_and_complex_component_precisions() {
                     c(2., 0.),
                 ]))
                 .unwrap();
-            let operator = operator.materialize(&context).unwrap();
+            let operator = operator.instantiate(&context).unwrap();
             let mut right = Matrix::declare(
                 Axis::with_length(2)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
@@ -137,7 +137,7 @@ fn triangular_and_direct_solves_cover_real_and_complex_component_precisions() {
             right
                 .with_initializer(input::native_values(vec![c(2., 0.), c(5., 1.)]))
                 .unwrap();
-            let right = right.materialize(&context).unwrap();
+            let right = right.instantiate(&context).unwrap();
             let solved = (&operator)
                 .write_result_to(NewObject)
                 .lower_triangular_solve(&right)
@@ -187,10 +187,10 @@ fn structural_errors_and_failed_consuming_solves_remain_specific() {
     right
         .with_initializer(input::native_values(vec![1_f64, 2.]))
         .unwrap();
-    let right = right.materialize(&context).unwrap();
+    let right = right.instantiate(&context).unwrap();
     let mut destination = right.try_clone().unwrap();
     let wrong = matrix(vec![2_f64, 1., 1., 2.])
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(
         (&wrong)
@@ -209,7 +209,7 @@ fn structural_errors_and_failed_consuming_solves_remain_specific() {
         &[1., 2.]
     );
     let singular = matrix(vec![0_f64, 0., 1., 2.])
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     let failure = singular
         .write_result_to(NewObject)
@@ -270,7 +270,7 @@ fn direct_minimum_norm_and_positive_definite_solves_share_the_factor_contracts()
         .write_result_to(NewObject)
         .least_squares(&right)
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(
         solved.observe().unwrap().native_values::<f64>().unwrap(),
@@ -293,7 +293,7 @@ fn direct_minimum_norm_and_positive_definite_solves_share_the_factor_contracts()
             .write_result_to(NewObject)
             .positive_definite_solve(&right)
             .unwrap()
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()

@@ -45,6 +45,24 @@ pub(crate) struct CapturedObject {
     sources: Arc<[(CapturedObject, CapturedObject)]>,
 }
 impl CapturedObject {
+    /// Captures lifecycle identities before initialization; numerical buffers are not inspected.
+    pub(crate) fn collect_materializations(
+        &self,
+        cells: &mut std::collections::BTreeMap<
+            usize,
+            crate::execution::Materialization<crate::execution::ReadyObject>,
+        >,
+    ) {
+        self.recipe.collect_materializations(cells);
+        for (declaration, source) in self.sources.iter() {
+            declaration.recipe.collect_materializations(cells);
+            source.collect_materializations(cells);
+        }
+    }
+    /// Validates this captured alias against the eventual run's fixed binding.
+    pub(crate) fn requirements(&self) -> ObjectRequirements {
+        self.recipe.requirements()
+    }
     /// Traverses both ordinary dependencies and explicit run-local source associations.
     pub(crate) fn references_identity(
         &self,
@@ -118,6 +136,14 @@ impl CapturedObject {
     }
 }
 trait RootRecipe: Send + Sync {
+    fn collect_materializations(
+        &self,
+        cells: &mut std::collections::BTreeMap<
+            usize,
+            crate::execution::Materialization<crate::execution::ReadyObject>,
+        >,
+    );
+    fn requirements(&self) -> ObjectRequirements;
     fn references_identity(&self, identity: usize, visited: &mut HashSet<usize>) -> bool;
     fn gather(&self, collector: &mut Collector) -> Result<usize>;
     fn axes(&self) -> &[crate::domain::Axis];
@@ -125,6 +151,18 @@ trait RootRecipe: Send + Sync {
     fn owner(&self) -> CapturedObject;
 }
 impl<D: Domain> RootRecipe for ObjectDefinition<D> {
+    fn collect_materializations(
+        &self,
+        cells: &mut std::collections::BTreeMap<
+            usize,
+            crate::execution::Materialization<crate::execution::ReadyObject>,
+        >,
+    ) {
+        self.collect_materialization_cells(cells)
+    }
+    fn requirements(&self) -> ObjectRequirements {
+        ObjectRequirements::of(self)
+    }
     fn references_identity(&self, identity: usize, visited: &mut HashSet<usize>) -> bool {
         self.references_identity(identity, visited)
     }
@@ -146,6 +184,44 @@ impl<D: Domain> RootRecipe for ObjectDefinition<D> {
                 node.inputs[0].owner()
             }
             _ => CapturedObject::new(self.clone()),
+        }
+    }
+}
+
+impl<D: Domain> ObjectDefinition<D> {
+    /// A deferred graph must be claimed before filling so two launches cannot publish one identity twice.
+    fn collect_materialization_cells(
+        &self,
+        cells: &mut std::collections::BTreeMap<
+            usize,
+            crate::execution::Materialization<crate::execution::ReadyObject>,
+        >,
+    ) {
+        if cells.contains_key(&self.key()) {
+            return;
+        }
+        cells.insert(self.key(), self.node.materialization().clone());
+        match &self.node.expression {
+            ObjectExpression::Input(declaration) => {
+                if let Some(source) = declaration.source() {
+                    source.collect_materialization_cells(cells);
+                }
+            }
+            ObjectExpression::Primitive(node) => {
+                for input in &node.inputs {
+                    input.collect_materializations(cells);
+                }
+            }
+            ObjectExpression::Addition(left, right) => {
+                left.collect_materialization_cells(cells);
+                right.collect_materialization_cells(cells);
+            }
+            ObjectExpression::Broadcast(source) => source.collect_materialization_cells(cells),
+            #[cfg(feature = "tensor")]
+            ObjectExpression::View(source, _) | ObjectExpression::Sum(source) => {
+                source.collect_materialization_cells(cells)
+            }
+            ObjectExpression::Literal(_) | ObjectExpression::Native(_) => {}
         }
     }
 }

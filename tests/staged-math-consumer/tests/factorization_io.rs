@@ -33,7 +33,7 @@ fn round_trip<A: FactorizationAlgorithm>(
     let state = factors
         .with_maximum_iterations(1234)
         .unwrap()
-        .materialize(context)
+        .instantiate(context)
         .unwrap();
     let diagnostics = state.diagnostics().unwrap();
     let resident = context.resident_bytes();
@@ -50,7 +50,7 @@ fn round_trip<A: FactorizationAlgorithm>(
     assert_eq!(context.resident_bytes(), resident);
     let prepared = restored.prepare(context).unwrap();
     assert_eq!(context.resident_bytes(), resident);
-    let restored = prepared.materialize().unwrap();
+    let restored = prepared.instantiate().unwrap();
     assert_eq!(restored.representation_name(), representation);
     let actual = restored.diagnostics().unwrap();
     assert_eq!(actual.algorithm, diagnostics.algorithm);
@@ -124,7 +124,7 @@ fn saved_operator(context: &ExecutionContext) -> Vec<u8> {
         .write_result_to(NewObject)
         .lu_factorization()
         .unwrap()
-        .materialize(context)
+        .instantiate(context)
         .unwrap();
     let mut bytes = Vec::new();
     state
@@ -151,7 +151,7 @@ fn loading_defers_io_then_numerical_fill_and_accepts_exactly_one_conversion_targ
     let definition = plan.execute().unwrap();
     assert!(calls.load(Ordering::SeqCst) > 0);
     assert_eq!(context.resident_bytes(), 0);
-    let state = definition.materialize(&context).unwrap();
+    let state = definition.instantiate(&context).unwrap();
     assert_eq!(state.representation_name(), "f32");
     drop(state);
     let plan = Factorization::<PivotedLu>::prepare_deserialization_from(reader(Cursor::new(
@@ -163,7 +163,7 @@ fn loading_defers_io_then_numerical_fill_and_accepts_exactly_one_conversion_targ
     let prepared = plan.execute().unwrap().prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
     assert_eq!(
-        prepared.materialize().err().unwrap().kind(),
+        prepared.instantiate().err().unwrap().kind(),
         ErrorKind::Inexact
     );
     assert_eq!(context.resident_bytes(), 0);
@@ -232,7 +232,7 @@ fn invalid_algorithms_and_limits_fail_structurally_but_invalid_numbers_wait_for_
         definition.prepare(&context).err().unwrap().kind(),
         ErrorKind::Domain
     );
-    let converted = Factorization::<staged_math::algorithm::GeneralEigendecomposition>::prepare_deserialization_from(reader(Cursor::new(real_eigen))).unwrap().with_conversion_to::<ComplexValue<f64>>().unwrap().execute().unwrap().materialize(&context).unwrap();
+    let converted = Factorization::<staged_math::algorithm::GeneralEigendecomposition>::prepare_deserialization_from(reader(Cursor::new(real_eigen))).unwrap().with_conversion_to::<ComplexValue<f64>>().unwrap().execute().unwrap().instantiate(&context).unwrap();
     assert_eq!(
         converted.representation_name(),
         std::any::type_name::<ComplexValue<f64>>()
@@ -248,6 +248,6 @@ fn invalid_algorithms_and_limits_fail_structurally_but_invalid_numbers_wait_for_
             .unwrap();
     let prepared = definition.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
-    assert!(prepared.materialize().is_err());
+    assert!(prepared.instantiate().is_err());
     assert_eq!(context.resident_bytes(), 0);
 }

@@ -20,7 +20,7 @@ fn literal_binding_preserves_nonzero_magnitude_or_explains_the_failed_requiremen
     );
     assert_eq!(
         prepared
-            .materialize()
+            .instantiate()
             .unwrap()
             .observe()
             .unwrap()
@@ -48,7 +48,7 @@ fn literal_binding_preserves_nonzero_magnitude_or_explains_the_failed_requiremen
             scalar_literal.with_initializer(real!(0e-9999)).unwrap();
             scalar_literal
         }
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap()
         .observe()
         .unwrap()
@@ -71,7 +71,7 @@ fn deferred_scalar_failures_preserve_the_numerical_category_and_operation() {
         .scalar_addition(&maximum)
         .unwrap();
     for _ in 0..2 {
-        let error = total.materialize(&context).err().unwrap();
+        let error = total.instantiate(&context).err().unwrap();
         assert_eq!(error.kind(), ErrorKind::Overflow);
         let text = error.to_string();
         for detail in ["addition", "object", "f64", "entry []"] {
@@ -84,7 +84,7 @@ fn deferred_scalar_failures_preserve_the_numerical_category_and_operation() {
         .with_initializer(input::native_value(f32::NAN))
         .unwrap();
     assert_eq!(
-        invalid.materialize(&context).err().unwrap().kind(),
+        invalid.instantiate(&context).err().unwrap().kind(),
         ErrorKind::NonFinite
     );
 }
@@ -120,7 +120,7 @@ fn deferred_tensor_failures_identify_original_logical_labels_and_partial_sum() {
         .view(Selection::new().fix_index("component", "y").unwrap())
         .unwrap();
     let total = (&component).write_result_to(NewObject).summation().unwrap();
-    let error = total.materialize(&context).err().unwrap();
+    let error = total.instantiate(&context).err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Overflow);
     assert!(error.to_string().contains("summation partial sum"));
     assert!(error.to_string().contains("site=0"));
@@ -128,7 +128,7 @@ fn deferred_tensor_failures_identify_original_logical_labels_and_partial_sum() {
         .write_result_to(NewObject)
         .tensor_addition(&values)
         .unwrap();
-    let error = combined.materialize(&context).err().unwrap();
+    let error = combined.instantiate(&context).err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Overflow);
     assert!(error.to_string().contains("site=-1, component=\"y\""));
     let mut invalid = Tensor::declare([Axis::with_integer_indices(-5..=-3)
@@ -141,7 +141,7 @@ fn deferred_tensor_failures_identify_original_logical_labels_and_partial_sum() {
     let invalid = invalid
         .with_integer_bounds(IntegerBounds::inclusive(0..=100).unwrap())
         .unwrap();
-    let error = invalid.materialize(&context).err().unwrap();
+    let error = invalid.instantiate(&context).err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Domain);
     assert!(error.to_string().contains("site=-4"));
     assert!(error.to_string().contains("101"));
@@ -166,7 +166,7 @@ fn impossible_payload_capacity_returns_an_error_without_publishing_state() {
     let impossible = impossible
         .with_domain::<staged_math::domain::Boolean>()
         .unwrap();
-    let error = impossible.materialize(&context).err().unwrap();
+    let error = impossible.instantiate(&context).err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Execution);
     assert!(error.to_string().contains("Resource"), "{error}");
     assert_eq!(context.resident_bytes(), 0);
@@ -204,7 +204,7 @@ fn general_collection_errors_use_the_report_object_instead_of_a_kernel_local_zer
         .unwrap();
     let expected = prepared.binding_report().outputs[1];
     assert!(expected > 0);
-    let error = prepared.materialize().err().unwrap();
+    let error = prepared.instantiate().err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Overflow);
     let message = error.to_string();
     for detail in [
@@ -249,7 +249,7 @@ fn general_builtin_sums_and_lifetime_checks_keep_original_coordinates() {
         .prepare(&context)
         .unwrap();
     let expected = prepared.binding_report().outputs[1];
-    let error = prepared.materialize().err().unwrap();
+    let error = prepared.instantiate().err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Overflow);
     let message = error.to_string();
     assert!(message.contains(&format!("object {expected}")), "{message}");
@@ -277,7 +277,7 @@ fn general_builtin_sums_and_lifetime_checks_keep_original_coordinates() {
         .prepare(&context)
         .unwrap();
     let expected = prepared.binding_report().outputs[1];
-    let error = prepared.materialize().err().unwrap();
+    let error = prepared.instantiate().err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Domain);
     let message = error.to_string();
     assert!(message.contains(&format!("object {expected}")), "{message}");
@@ -320,7 +320,7 @@ fn retained_error_identifies_the_failing_future_operation_and_poisons_once() {
         .with_transition(UpdatePlan::ordered((update,)));
     let prepared = experiment.prepare(&context).unwrap();
     let expected = prepared.binding_report().objects.last().unwrap().object;
-    let mut state = prepared.materialize().unwrap();
+    let mut state = prepared.instantiate().unwrap();
     state.execute().unwrap();
     let error = state.execute().unwrap_err();
     assert_eq!(error.kind(), ErrorKind::Overflow);
@@ -382,7 +382,7 @@ fn dense_native_product_and_triangular_errors_retain_the_graph_report_identity()
         .prepare(&context)
         .unwrap();
     let expected = prepared.binding_report().outputs[1];
-    let error = prepared.materialize().err().unwrap();
+    let error = prepared.instantiate().err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Overflow);
     let message = error.to_string();
     for detail in [
@@ -417,7 +417,7 @@ fn dense_native_product_and_triangular_errors_retain_the_graph_report_identity()
         .prepare(&context)
         .unwrap();
     let expected = prepared.binding_report().outputs[1];
-    let error = prepared.materialize().err().unwrap();
+    let error = prepared.instantiate().err().unwrap();
     assert_eq!(error.kind(), ErrorKind::Domain);
     let message = error.to_string();
     for detail in [

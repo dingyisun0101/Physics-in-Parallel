@@ -68,8 +68,8 @@ impl SampledIndex {
         })
     }
     /// Initializes one independent indexed draw and its numerical dependencies.
-    pub fn materialize(&self, context: &ExecutionContext) -> Result<SampledIndexState> {
-        self.prepare(context)?.materialize()
+    pub fn instantiate(&self, context: &ExecutionContext) -> Result<SampledIndexState> {
+        self.prepare(context)?.instantiate()
     }
 }
 impl PreparedSampledIndex {
@@ -78,9 +78,9 @@ impl PreparedSampledIndex {
         self.ordinal.binding_report()
     }
     /// Initializes an independent result; repeated equal indexed requests deliberately replay their draw.
-    pub fn materialize(&self) -> Result<SampledIndexState> {
+    pub fn instantiate(&self) -> Result<SampledIndexState> {
         Ok(SampledIndexState {
-            ordinal: self.ordinal.materialize()?,
+            ordinal: self.ordinal.instantiate()?,
             items: self.items.clone(),
         })
     }
@@ -114,4 +114,21 @@ impl Sealed for SampledIndex {
 }
 impl MathematicalObject for SampledIndex {
     type Observation = Index;
+}
+
+crate::execution::materializable_role!(
+    SampledIndex,
+    SampledIndexState,
+    |self| &self.ordinal.definition,
+    |state| Ok(state.ordinal.observe()?.into_native())
+);
+
+impl SampledIndex {
+    /// Observes this object after successful in-place materialization.
+    pub fn observe(&self) -> crate::Result<crate::domain::Index> {
+        crate::execution::object::Sealed::observation_from(
+            self,
+            crate::execution::observe_object(self)?,
+        )
+    }
 }

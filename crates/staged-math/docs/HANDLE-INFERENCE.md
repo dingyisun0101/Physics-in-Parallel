@@ -1,11 +1,17 @@
 # Mathematical handles and numerical binding
 
 Use plain `Scalar`, `Vector`, `Matrix`, `Tensor`, `Field`, `Basis`, `LinearMap`
-and their state handles in declarations, model fields and function signatures.
+in declarations, model fields and function signatures.
 These handles describe mathematical roles. Their `declare` constructors take
 mathematical structure; `with_initializer` attaches the recipe in place. They carry no public scalar-domain
 parameter. Native `ScalarValue<Representation>` remains available independently
 when a concrete numerical ABI is already part of the requirement.
+
+`materialize(&mut self, context)` initializes that existing mathematical object
+and returns `Result<()>`; observe through the same handle. Explicit `instantiate`
+factories create independent numerical instances. Their specialized `*State`
+result types are inferred and retain the advanced immediate numerical-owner API.
+The [effect contract](EFFECTS.md) distinguishes these two ownership operations.
 
 `real!` and `integer!` express scalar intent. Native inputs preserve their existing
 domain and dtype; saved metadata supplies the same evidence when restoring data.
@@ -34,7 +40,7 @@ let squared_velocity = squared_components(&velocity)?;
 let context = ExecutionContext::cpu()?;
 assert_eq!(
     squared_velocity
-        .materialize(&context)?
+        .instantiate(&context)?
         .observe()?
         .native_values::<f64>()?,
     [9., 16., 0.]
@@ -59,10 +65,10 @@ let values = Vector::declare(Axis::with_length(2)?)?;
 let context = ExecutionContext::cpu()?;
 let integer_run = values
     .prepare_from(input::native_values(vec![3_i16, 4]), &context)?
-    .materialize()?;
+    .instantiate()?;
 let real_run = values
     .prepare_from(input::native_values(vec![3_f64, 4.]), &context)?
-    .materialize()?;
+    .instantiate()?;
 assert_eq!(integer_run.representation_name(), "i16");
 assert_eq!(real_run.representation_name(), "f64");
 # }

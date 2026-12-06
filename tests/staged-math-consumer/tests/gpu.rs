@@ -21,7 +21,7 @@ fn cpu_mode_with_cuda_compiled_never_initializes_a_gpu() {
     );
     assert_eq!(
         prepared
-            .materialize()
+            .instantiate()
             .unwrap()
             .observe()
             .unwrap()
@@ -148,8 +148,8 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
             );
             assert_eq!(prepared.representation_of(&count).unwrap(), "u8");
             assert_eq!(context.resident_bytes(), 0);
-            let first_state = prepared.materialize().unwrap();
-            let second_state = prepared.materialize().unwrap();
+            let first_state = prepared.instantiate().unwrap();
+            let second_state = prepared.instantiate().unwrap();
             assert_eq!(
                 context.report().gpu_resident_bytes,
                 4 * 8_388_608 * size_of::<$kind>()
@@ -246,7 +246,7 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
                 ExecutionTarget::Gpu
             );
             assert_eq!(
-                failing.materialize().err().unwrap().kind(),
+                failing.instantiate().err().unwrap().kind(),
                 staged_math::ErrorKind::NonFinite
             );
             assert_eq!(context.resident_bytes(), 0);
@@ -314,7 +314,7 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                 prepared.binding_report().placements[0].target,
                 ExecutionTarget::Gpu
             );
-            let mut state = prepared.materialize().unwrap();
+            let mut state = prepared.instantiate().unwrap();
             let selected = Selection::new()
                 .fix_index("row", 1)
                 .unwrap()
@@ -411,7 +411,7 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
             let restored = encoded
                 .tensor_definition()
                 .unwrap()
-                .materialize(&context)
+                .instantiate(&context)
                 .unwrap();
             assert_eq!(restored.axes(), encoded.axes());
             assert_eq!(
@@ -452,7 +452,7 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
             let restored_strided = encoded_strided
                 .tensor_definition()
                 .unwrap()
-                .materialize(&context)
+                .instantiate(&context)
                 .unwrap();
             assert_eq!(restored_strided.axes(), encoded_strided.axes());
             assert_eq!(
@@ -485,7 +485,7 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                 fill_value
                     .with_initializer(staged_math::input::native_value(2 as $native))
                     .unwrap();
-                let fill_value = fill_value.materialize(&context).unwrap();
+                let fill_value = fill_value.instantiate(&context).unwrap();
                 let region = Selection::new()
                     .fix_index("row", 1)
                     .unwrap()
@@ -509,7 +509,7 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                 scales
                     .with_initializer(staged_math::input::native_values(vec![3 as $native]))
                     .unwrap();
-                let scales = scales.materialize(&context).unwrap();
+                let scales = scales.instantiate(&context).unwrap();
                 (&mut state.view_mut(region.clone()).unwrap())
                     .write_result_to(ThisObject)
                     .axis_scalar_multiplication("column", &scales)

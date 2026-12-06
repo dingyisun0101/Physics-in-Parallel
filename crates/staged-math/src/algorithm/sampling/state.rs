@@ -18,6 +18,14 @@ pub struct WeightedDistributionState {
     metadata: CacheMetadata,
 }
 impl WeightedDistributionState {
+    /// Observes the actual cached weights for the shared mathematical-object boundary.
+    pub(super) fn observe_weights_native(
+        &self,
+    ) -> Result<crate::preparation::value::NativeObservation> {
+        self.instance
+            .observe_with(WeightsObservation)
+            .map_err(execution_error)
+    }
     /// Creates an independent owner with the same weight representation and lifetime requirements.
     pub fn try_clone(&self) -> Result<Self> {
         self.independent_copy()
@@ -144,6 +152,25 @@ impl WeightedDistributionState {
             })
             .map_err(execution_error)?;
         self.item_axis().index_set().at_position(ordinal)
+    }
+}
+
+/// Readback does not replace or reinitialize the authoritative sampling cache.
+struct WeightsObservation;
+impl staged_compute::Observation<CacheValue> for WeightsObservation {
+    type Output = crate::preparation::value::NativeObservation;
+    fn observe(
+        &self,
+        context: &staged_compute::KernelContext<'_>,
+        cache: &CacheValue,
+    ) -> staged_compute::Result<Self::Output> {
+        use staged_compute::Value;
+        let metadata = cache.metadata().weights;
+        let weights = cache.weights(context, &metadata)?;
+        Ok(crate::preparation::value::NativeObservation {
+            metadata,
+            values: weights.snapshot(context)?,
+        })
     }
 }
 impl<Destination> WriteResultTo<Destination> for WeightedDistributionState {

@@ -20,8 +20,8 @@ use staged_math::{execution::ExecutionContext, real, scalar::Scalar};
 let mut temperature = Scalar::declare()?;
 temperature.with_initializer(real!(273.15))?;
 let execution_context = ExecutionContext::cpu()?;
-let temperature_state = temperature.materialize(&execution_context)?;
-assert_eq!(temperature_state.representation_name(), "f32");
+temperature.materialize(&execution_context)?;
+assert_eq!(temperature.observe()?.representation_name(), "f32");
 # }
 # Ok::<(), staged_math::Error>(())
 ```
@@ -81,7 +81,7 @@ A literal recipe has no numerical owner to materialize directly:
 ```compile_fail
 use staged_math::{execution::ExecutionContext, real};
 let context = ExecutionContext::cpu().unwrap();
-real!(1).materialize(&context).unwrap();
+real!(1).instantiate(&context).unwrap();
 ```
 
 ## Identity, errors, concurrency and representation
@@ -95,7 +95,7 @@ real!(1).materialize(&context).unwrap();
   representation and instructions remain fixed after later configuration. The
   configuration lock is released before numerical lowering and execution.
 - Materializing a declaration without a source reports a missing-source error.
-  Each successful materialization returns independent mutable numerical storage.
+  Materialization changes the existing object in place and returns `Result<()>`.
   Ready owners cannot receive another initialization recipe or silently rebind.
 
 Fresh, unshared recipe results with compatible requirements are constructed directly in the declared owner's
@@ -118,13 +118,13 @@ Application I/O and callbacks retain their documented external effects.
 ## Complete model inputs at startup
 
 Reusable models can leave input declarations unbound and supply one complete
-structure per run through `model.materialize(inputs, context)`. Their
+structure per run through `model.instantiate(inputs, context)`. Their
 `initializers_from` method associates that structure with declared inputs.
 Association remains local to the run, so independent runs can select different
 permitted precisions without mutating shared model declarations.
 
 Advanced per-run preparation remains `prepare_from(source_or_batch, context)`
-followed by `materialize()`. Combining a stored initializer and a run-local source
+followed by `instantiate()`. Combining a stored initializer and a run-local source
 for one identity is a duplicate-source error. NeighborGraph participates directly
 in initialization batches and canonical schemas: edge weights use declared edge
 order, while node indices and topology are validated as structural metadata.
@@ -136,3 +136,9 @@ index sets. The coordinate-space descriptors keep their names.
 See [initialization](INITIALIZATION.md), [model inputs](MODEL-INITIALIZATION.md)
 and the [tutorial](TUTORIAL.md). Historical lifecycle proposals and earlier
 qualification results remain in the review history and saved evidence.
+
+`materialize(&mut self, context)` changes this existing identity and returns
+`Result<()>`. Observe it through the same mathematical object. Use `instantiate`
+only when deliberately creating another independent numerical owner from a
+reusable recipe/plan. See [effects and returned values](EFFECTS.md) for batch
+publication, staged-program boundaries and the crate-wide return contracts.

@@ -84,7 +84,7 @@ fn measure<R: Element>(length: usize, additions: usize) {
     let reference = pip_initialize::<R>(length, additions);
     let expected = reference.get(&[0]).unwrap();
     let started = Instant::now();
-    let cpu_state = cpu_plan.materialize().unwrap();
+    let cpu_state = cpu_plan.instantiate().unwrap();
     let cpu_first_ns = started.elapsed().as_nanos();
     let started = Instant::now();
     let cpu_observed = cpu_state.observe().unwrap();
@@ -98,7 +98,7 @@ fn measure<R: Element>(length: usize, additions: usize) {
     );
     drop((cpu_state, cpu_observed, reference));
     let started = Instant::now();
-    let mixed_state = mixed_plan.materialize().unwrap();
+    let mixed_state = mixed_plan.instantiate().unwrap();
     let mixed_first_ns = started.elapsed().as_nanos();
     let resident = mixed.report();
     let device = resident.gpu.as_ref().unwrap().to_string();
@@ -123,8 +123,8 @@ fn measure<R: Element>(length: usize, additions: usize) {
                     black_box(length),
                     black_box(additions),
                 ))),
-                1 => drop(black_box(black_box(&cpu_plan).materialize().unwrap())),
-                2 => drop(black_box(black_box(&mixed_plan).materialize().unwrap())),
+                1 => drop(black_box(black_box(&cpu_plan).instantiate().unwrap())),
+                2 => drop(black_box(black_box(&mixed_plan).instantiate().unwrap())),
                 _ => unreachable!(),
             }
         }

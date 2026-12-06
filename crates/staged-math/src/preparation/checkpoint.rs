@@ -104,7 +104,7 @@ impl PreparedRetained {
                 unused_mut,
                 reason = "algorithm snapshots are reconstructed only when that layer is enabled"
             )]
-            let mut owners = loader.materialize(context)?;
+            let mut owners = loader.instantiate(context)?;
             #[cfg(feature = "algorithms")]
             for (slot, node) in &program.snapshots {
                 let input = owner_slots

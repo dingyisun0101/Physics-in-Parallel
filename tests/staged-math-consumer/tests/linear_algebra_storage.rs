@@ -37,7 +37,7 @@ fn round_trip<A: FactorizationAlgorithm>(recipe: Factorization<A>, context: &Exe
     assert!(requirement.explicit_choice_required && requirement.explicit_choice_supplied);
     assert!(requirement.retained_bytes > 0 && requirement.temporary_bytes > 0);
     assert_eq!(context.resident_bytes(), 0);
-    let state = prepared.materialize().unwrap();
+    let state = prepared.instantiate().unwrap();
     let mut bytes = Vec::new();
     state
         .prepare_serialization_to(writer(&mut bytes))
@@ -57,7 +57,7 @@ fn round_trip<A: FactorizationAlgorithm>(recipe: Factorization<A>, context: &Exe
         reloaded.binding_report().objects[reloaded.binding_report().outputs[0]].storage,
         "sparse"
     );
-    let loaded = reloaded.materialize().unwrap();
+    let loaded = reloaded.instantiate().unwrap();
     assert_eq!(
         state.diagnostics().unwrap().algorithm,
         loaded.diagnostics().unwrap().algorithm
@@ -128,7 +128,7 @@ fn direct_and_shared_solves_accept_mixed_storage_and_preserve_sparse_destination
                 .linear_solve(&right)
                 .unwrap();
             let prepared = update.prepare(&context).unwrap();
-            let mut run = prepared.materialize().unwrap();
+            let mut run = prepared.instantiate().unwrap();
             run.execute().unwrap();
             let result = run.observe().unwrap();
             assert_eq!(result.native_values::<f64>().unwrap(), &[1., 0., 3.]);
@@ -146,7 +146,7 @@ fn direct_and_shared_solves_accept_mixed_storage_and_preserve_sparse_destination
                 .include(&result)
                 .prepare(&context)
                 .unwrap()
-                .materialize()
+                .instantiate()
                 .unwrap();
             assert_eq!(
                 run.observe(&result)
@@ -156,9 +156,9 @@ fn direct_and_shared_solves_accept_mixed_storage_and_preserve_sparse_destination
                 &[1., 0., 3.]
             );
             drop(run);
-            let operator = operator.materialize(&context).unwrap();
-            let right = right.materialize(&context).unwrap();
-            let mut destination = destination.materialize(&context).unwrap();
+            let operator = operator.instantiate(&context).unwrap();
+            let right = right.instantiate(&context).unwrap();
+            let mut destination = destination.instantiate(&context).unwrap();
             (&operator)
                 .write_result_to(&mut destination)
                 .with_dense_workspace()
@@ -220,7 +220,7 @@ fn sparse_triangular_solve_uses_native_storage_and_reports_invalid_structure() {
     );
     assert_eq!(
         prepared
-            .materialize()
+            .instantiate()
             .unwrap()
             .observe()
             .unwrap()
@@ -232,14 +232,14 @@ fn sparse_triangular_solve_uses_native_storage_and_reports_invalid_structure() {
         .write_result_to(NewObject)
         .upper_triangular_solve(&right)
         .unwrap();
-    assert!(matches!(bad.materialize(&context),Err(error) if error.kind()==ErrorKind::Domain));
+    assert!(matches!(bad.instantiate(&context),Err(error) if error.kind()==ErrorKind::Domain));
     assert_eq!(context.resident_bytes(), 0);
 }
 #[test]
 fn ready_sparse_factor_errors_preserve_sources_and_report_workspace_before_filling() {
     let context = ExecutionContext::cpu().unwrap();
     let matrix = identity::<f32>(Storage::Sparse)
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert!(
         matches!((&matrix).write_result_to(NewObject).lu_factorization(),Err(error) if error.kind()==ErrorKind::Workspace)
@@ -264,10 +264,10 @@ fn sparse_factor_components_and_explicit_sparse_results_match_dense_arithmetic()
         ($operator:ident,$sparse:ident,$kind:ty,$factorization:ident;$($component:ident),+) => {{
             let dense=(&$operator).write_result_to(NewObject).$factorization().unwrap();
             let sparse=(&$sparse).write_result_to(NewObject).with_dense_workspace().$factorization().unwrap();
-            let ready=sparse.materialize(&context).unwrap();
+            let ready=sparse.instantiate(&context).unwrap();
             $(
-                let expected=(&dense).write_result_to(NewObject).$component().unwrap().materialize(&context).unwrap().observe().unwrap();
-                let sparse_output=(&sparse).write_result_to(NewObject).$component().unwrap().with_storage(Storage::Sparse).unwrap().materialize(&context).unwrap();
+                let expected=(&dense).write_result_to(NewObject).$component().unwrap().instantiate(&context).unwrap().observe().unwrap();
+                let sparse_output=(&sparse).write_result_to(NewObject).$component().unwrap().with_storage(Storage::Sparse).unwrap().instantiate(&context).unwrap();
                 assert_eq!(sparse_output.storage(),Storage::Sparse);
                 assert_eq!(sparse_output.observe().unwrap().native_values::<$kind>().unwrap(),expected.native_values::<$kind>().unwrap());
                 let ready_output=(&ready).write_result_to(NewObject).$component().unwrap().observe().unwrap();
@@ -310,7 +310,7 @@ fn dense_workspace_admission_fails_without_publishing_partial_factors() {
         .unwrap();
     let prepared = recipe.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
-    assert!(matches!(prepared.materialize(),Err(error) if error.kind()==ErrorKind::Execution));
+    assert!(matches!(prepared.instantiate(),Err(error) if error.kind()==ErrorKind::Execution));
     assert_eq!(context.resident_bytes(), 0);
 }
 #[cfg(feature = "structures")]
@@ -335,7 +335,7 @@ fn sparse_basis_validation_reports_workspace_and_preserves_generating_storage() 
             .iter()
             .any(|object| object.working_storage.is_some())
     );
-    let state = prepared.materialize().unwrap();
+    let state = prepared.instantiate().unwrap();
     assert_eq!(
         state.generating_map().coefficients().storage(),
         Storage::Sparse
@@ -349,7 +349,7 @@ fn sparse_basis_validation_reports_workspace_and_preserves_generating_storage() 
         .unwrap();
     assert_eq!(
         coordinates
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()

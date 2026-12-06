@@ -2245,3 +2245,30 @@ this grammar. The manual walkthrough remains at entry 1; the earlier comments
 and the new proposal are retained for discussion at the end. The
 [verification record](qualification/recipe-grammar/20261205T235253602586Z/README.md) separates this API migration from earlier
 performance and device campaigns.
+
+## 2026-12-06: in-place materialization and effect audit
+
+At walkthrough entry 4 the user asked whether materialize could take effect on
+the same object instead of returning another type, then agreed and instructed:
+"Fix this and do a whole crate audit: what should take effect in place, and what
+have to return a new value". This authorizes the lifecycle implementation and
+whole-crate review; the walkthrough stays paused at **4 / 373**.
+
+- Ordinary object/program materialize now takes `&mut self` and returns
+  `Result<()>`. Observation and retained execution remain on the same public role.
+- Aliases observe one shared owner, fixed representation and later retained
+  writes. Duplicate/reentrant initialization and conflicting bindings error.
+  Failed initialization publishes no partial batch; corrected sources can retry.
+- Independent-run factories are explicitly named instantiate; prepared checkpoint
+  restoration is instantiate_from_checkpoint. These return new owners and retain
+  advanced specialized State types. They neither reset nor snapshot a live run.
+- Initializer attachment remains in place. Consuming builders, independent math
+  results, deferred commands, preparation, views and snapshots retain intentional
+  returned values. Explicit ready destinations mutate the selected owner.
+- Complete staged graphs precede in-place materialization. A new in-place graph
+  containing a live identity errors instead of silently replaying its recipe;
+  retained execute continues the original run.
+
+The [effect contract](EFFECTS.md), [source review](EFFECT-AUDIT.md) and complete
+signature ledger record the decisions. All preceding user comments remain
+collected for discussion at the end; this change does not advance the review.

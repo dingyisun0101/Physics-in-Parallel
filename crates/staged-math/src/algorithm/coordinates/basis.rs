@@ -41,11 +41,13 @@ impl Basis {
         &mut self,
         recipe: impl crate::initialization::InitializerRecipe<crate::tensor::Matrix>,
     ) -> Result<()> {
+        crate::execution::ensure_unmaterialized(self)?;
         self.map.with_initializer(recipe)
     }
     /// Allows the pivoted-QR rank/coordinate solver to use admitted dense workspace.
     /// Generating vectors keep their original storage and precision.
     pub fn with_dense_workspace(mut self) -> Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         self.factors = self.factors.with_dense_workspace()?;
         Ok(self)
     }
@@ -74,6 +76,7 @@ impl Basis {
     }
     /// Adds one first-binding precision requirement without filling vectors.
     pub fn with_representation<R: Representation>(mut self) -> Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         self.map = self.map.with_representation::<R>()?;
         self.factors = self.factors.with_representation::<R>()?;
         Ok(self)
@@ -101,8 +104,8 @@ impl Basis {
         })
     }
     /// Manifests vectors and rejects numerical rank deficiency before returning a basis owner.
-    pub fn materialize(&self, context: &ExecutionContext) -> Result<BasisState> {
-        self.prepare(context)?.materialize()
+    pub fn instantiate(&self, context: &ExecutionContext) -> Result<BasisState> {
+        self.prepare(context)?.instantiate()
     }
 }
 impl PreparedBasis {
@@ -111,8 +114,8 @@ impl PreparedBasis {
         &self.report
     }
     /// Initializes independently, checks rank, and retains the factorization for later coordinates.
-    pub fn materialize(&self) -> Result<BasisState> {
-        BasisState::from_map_with_workspace(self.map.materialize()?, self.dense_workspace)
+    pub fn instantiate(&self) -> Result<BasisState> {
+        BasisState::from_map_with_workspace(self.map.instantiate()?, self.dense_workspace)
     }
 }
 impl BasisState {
@@ -365,5 +368,31 @@ impl ResultWriter<BasisState, NewObject> {
             .write_result_to(NewObject)
             .linear_combination(coordinates)
             .map_err(|error| Box::new(crate::OperationFailure::new(error, self.source)))
+    }
+}
+
+crate::execution::materializable_role!(
+    Basis,
+    BasisState,
+    |self| &self.map.coefficients().as_tensor().definition,
+    |state| Ok(state
+        .generating_map()
+        .coefficients()
+        .as_tensor()
+        .observe()?
+        .into_native())
+);
+
+impl Basis {
+    /// Observes this object after successful in-place materialization.
+    pub fn observe(&self) -> crate::Result<crate::tensor::MatrixObservation> {
+        Ok(<crate::tensor::Matrix as crate::execution::object::NumericalObservation>::from_observation(crate::execution::observe_object(self)?))
+    }
+}
+
+impl Basis {
+    /// Reports the rank check retained by this materialized basis.
+    pub fn diagnostics(&self) -> Result<FactorSummary> {
+        crate::execution::with_object_state(self, BasisState::diagnostics)
     }
 }

@@ -39,6 +39,7 @@ impl NeighborGraph {
     }
     /// Attaches edge-weight initialization without replacing graph identity or changing topology.
     pub fn with_initializer(&mut self, recipe: impl InitializerRecipe<Tensor>) -> Result<()> {
+        crate::execution::ensure_unmaterialized(self)?;
         self.weights.with_initializer(recipe)
     }
     /// Begins a graph signature with no edges; weights can attach now or through late initialization.
@@ -65,6 +66,7 @@ impl NeighborGraph {
     }
     /// Adds one first-binding edge-weight requirement; never converts an existing native source.
     pub fn with_representation<R: Representation>(mut self) -> Result<Self> {
+        crate::execution::ensure_unmaterialized(&self)?;
         self.weights = self.weights.with_representation::<R>()?;
         Ok(self)
     }
@@ -80,11 +82,11 @@ impl NeighborGraph {
         })
     }
     /// Initializes an independently owned immutable graph cache through compute.
-    pub fn materialize(
+    pub fn instantiate(
         &self,
         context: &crate::execution::ExecutionContext,
     ) -> Result<NeighborGraphState> {
-        self.prepare(context)?.materialize()
+        self.prepare(context)?.instantiate()
     }
     /// Binds a late edge-weight recipe without filling it; declared topology and weights' fixed constraints remain.
     pub fn prepare_from(
@@ -117,8 +119,8 @@ impl PreparedNeighborGraph {
         self.source.binding_report()
     }
     /// Fills weights once, compiles the cache, and drops the temporary source owner.
-    pub fn materialize(&self) -> Result<NeighborGraphState> {
-        let weights = self.source.materialize()?;
+    pub fn instantiate(&self) -> Result<NeighborGraphState> {
+        let weights = self.source.instantiate()?;
         Ok(NeighborGraphState {
             instance: kernel::compile(&weights, self.nodes.clone(), Arc::clone(&self.edges))?,
             nodes: self.nodes.clone(),
@@ -292,3 +294,10 @@ impl NeighborGraphState {
             .map_err(|error| Box::new(crate::OperationFailure::new(error, self)))
     }
 }
+
+crate::execution::materializable_role!(
+    NeighborGraph,
+    NeighborGraphState,
+    |self| &self.weights.definition,
+    |state| kernel::observe_weights(&state.instance)
+);

@@ -28,8 +28,8 @@ fn deferred_scalars_bind_once_and_initialize_independently_without_tensors() {
             .iter()
             .all(|object| object.representation == "f32" && object.axes.is_empty())
     );
-    let first = prepared.materialize().unwrap();
-    let second = prepared.materialize().unwrap();
+    let first = prepared.instantiate().unwrap();
+    let second = prepared.instantiate().unwrap();
     assert_eq!(context.resident_bytes(), 8);
     assert_eq!(
         first.observe().unwrap().native_value::<f32>().unwrap(),
@@ -42,7 +42,7 @@ fn deferred_scalars_bind_once_and_initialize_independently_without_tensors() {
     let double = combined
         .with_representation::<f64>()
         .unwrap()
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     assert_eq!(double.representation_name(), "f64");
     assert_eq!(
@@ -63,7 +63,7 @@ fn scalar_integer_bounds_and_typed_inputs_use_the_same_rules_as_containers() {
         .write_result_to(NewObject)
         .scalar_addition(&count)
         .unwrap();
-    let state = total.materialize(&context).unwrap();
+    let state = total.instantiate(&context).unwrap();
     assert_eq!(state.representation_name(), "u16");
     assert_eq!(state.observe().unwrap().native_value::<u16>().unwrap(), 200);
     let mut existing = Scalar::declare().unwrap();
@@ -80,7 +80,7 @@ fn scalar_integer_bounds_and_typed_inputs_use_the_same_rules_as_containers() {
     );
     assert_eq!(
         existing
-            .materialize(&context)
+            .instantiate(&context)
             .unwrap()
             .observe()
             .unwrap()
@@ -100,7 +100,7 @@ fn scalar_integer_bounds_and_typed_inputs_use_the_same_rules_as_containers() {
         .unwrap();
     let before = context.resident_bytes();
     for _ in 0..2 {
-        assert!(invalid.materialize().is_err());
+        assert!(invalid.instantiate().is_err());
         assert_eq!(context.resident_bytes(), before);
     }
 }
@@ -132,7 +132,7 @@ fn custom_scalar_callbacks_and_retained_steps_do_not_require_the_tensor_feature(
     let mut state = ObjectCollection::new()
         .include(&scalar)
         .with_transition(UpdatePlan::ordered((update,)))
-        .materialize(&context)
+        .instantiate(&context)
         .unwrap();
     state.execute().unwrap();
     state.execute().unwrap();
