@@ -3,7 +3,6 @@ use staged_math::{
     ErrorKind, NewObject, WriteResultTo,
     domain::{Complex, Real},
     execution::{ExecutionContext, ObjectCollection},
-    input,
     scalar::{ComplexValue, IntegerBounds, Scalar},
 };
 
@@ -47,7 +46,8 @@ fn integer_field_results_remain_unbound_until_joint_preparation() {
     );
     let wide = quotient.with_representation::<f64>().unwrap();
     assert_eq!(
-        wide.instantiate(&context)
+        wide.prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -69,7 +69,8 @@ fn integer_field_results_remain_unbound_until_joint_preparation() {
         .unwrap();
     let wide = root.with_representation::<ComplexValue<f64>>().unwrap();
     assert_eq!(
-        wide.instantiate(&context)
+        wide.prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -82,7 +83,8 @@ fn integer_field_results_remain_unbound_until_joint_preparation() {
             .write_result_to(NewObject.codomain::<Real>())
             .square_root()
             .unwrap()
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .err()
             .unwrap()
             .kind(),
@@ -93,19 +95,23 @@ fn integer_field_results_remain_unbound_until_joint_preparation() {
 #[test]
 fn field_component_width_propagates_through_explicit_embeddings_without_rebinding_sources() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut integer = Scalar::declare().unwrap();
-    integer
-        .with_initializer(input::native_values(vec![3_i16]))
+    let mut integer = Scalar::declare()
+        .unwrap()
+        .with_representation::<i16>()
         .unwrap();
-    let mut real = Scalar::declare().unwrap();
-    real.with_initializer(input::native_values(vec![0.25_f64]))
+    integer.with_initializer(vec![3_i16]).unwrap();
+    let mut real = Scalar::declare()
+        .unwrap()
+        .with_representation::<f64>()
         .unwrap();
+    real.with_initializer(vec![0.25_f64]).unwrap();
     let sum = (&integer)
         .write_result_to(NewObject.codomain::<Real>())
         .scalar_addition(&real)
         .unwrap();
     assert_eq!(
-        sum.instantiate(&context)
+        sum.prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -122,7 +128,8 @@ fn field_component_width_propagates_through_explicit_embeddings_without_rebindin
         .scalar_addition(&complex)
         .unwrap();
     assert_eq!(
-        sum.instantiate(&context)
+        sum.prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -138,8 +145,14 @@ fn field_component_width_propagates_through_explicit_embeddings_without_rebindin
             .is_err()
     );
 
-    let mut real_state = real.instantiate(&context).unwrap();
-    let integer_state = integer.instantiate(&context).unwrap();
+    let mut real_state = real
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
+    let integer_state = integer
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let sum = (&integer_state)
         .write_result_to(NewObject.codomain::<Real>())
         .scalar_addition(&real_state)
@@ -148,11 +161,15 @@ fn field_component_width_propagates_through_explicit_embeddings_without_rebindin
     real_state.write_native_value(7.5_f64).unwrap();
     assert_eq!(sum.observe().unwrap().native_value::<f64>().unwrap(), 3.25);
     assert_eq!(integer_state.representation_name(), "i16");
-    let mut narrow = Scalar::declare().unwrap();
-    narrow
-        .with_initializer(input::native_values(vec![1_f32]))
+    let mut narrow = Scalar::declare()
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
-    let narrow = narrow.instantiate(&context).unwrap();
+    narrow.with_initializer(vec![1_f32]).unwrap();
+    let narrow = narrow
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         (&real_state)
             .write_result_to(NewObject.codomain::<Complex>())
@@ -166,12 +183,14 @@ fn field_component_width_propagates_through_explicit_embeddings_without_rebindin
         .write_result_to(NewObject.codomain::<Real>())
         .scalar_division(
             &Scalar::declare()
-                .and_then(|mut declaration| {
-                    declaration.with_initializer(input::native_values(vec![0_f64]))?;
+                .and_then(|declaration| {
+                    let mut declaration = declaration.with_representation::<f64>()?;
+                    declaration.with_initializer(vec![0_f64])?;
                     Ok(declaration)
                 })
                 .unwrap()
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap(),
         )
         .err()
@@ -196,13 +215,16 @@ fn tensor_embeddings_preserve_labels_and_integer_widths_while_binding_field_resu
     let axes = [Axis::with_integer_indices(-1..=0)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()];
-    let mut left = Tensor::declare(axes.clone()).unwrap();
-    left.with_initializer(input::native_values(vec![3_i128, 5]))
+    let mut left = Tensor::declare(axes.clone())
+        .unwrap()
+        .with_representation::<i128>()
         .unwrap();
-    let mut right = Tensor::declare(axes.clone()).unwrap();
-    right
-        .with_initializer(input::native_values(vec![2_u8, 2]))
+    left.with_initializer(vec![3_i128, 5]).unwrap();
+    let mut right = Tensor::declare(axes.clone())
+        .unwrap()
+        .with_representation::<u8>()
         .unwrap();
+    right.with_initializer(vec![2_u8, 2]).unwrap();
     let quotient = (&left)
         .write_result_to(NewObject.codomain::<Real>())
         .entrywise_division(&right)
@@ -212,7 +234,8 @@ fn tensor_embeddings_preserve_labels_and_integer_widths_while_binding_field_resu
     assert_eq!(quotient.axes(), &axes);
     assert_eq!(
         quotient
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -220,8 +243,14 @@ fn tensor_embeddings_preserve_labels_and_integer_widths_while_binding_field_resu
             .unwrap(),
         &[1.5, 2.5]
     );
-    let left = left.instantiate(&context).unwrap();
-    let right = right.instantiate(&context).unwrap();
+    let left = left
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
+    let right = right
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let quotient = left
         .write_result_to(NewObject.codomain::<Real>())
         .entrywise_division(&right)
@@ -242,10 +271,10 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
     )
+    .unwrap()
+    .with_representation::<i16>()
     .unwrap();
-    vector
-        .with_initializer(input::native_values(vec![3_i16, 4]))
-        .unwrap();
+    vector.with_initializer(vec![3_i16, 4]).unwrap();
     let complex = (&vector)
         .write_result_to(NewObject.codomain::<Complex>())
         .domain_embedding()
@@ -254,7 +283,8 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
         .unwrap();
     assert_eq!(
         complex
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -270,7 +300,8 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
         .with_representation::<f64>()
         .unwrap();
     assert_eq!(
-        norm.instantiate(&context)
+        norm.prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -278,7 +309,10 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
             .unwrap(),
         5.0
     );
-    let ready = vector.instantiate(&context).unwrap();
+    let ready = vector
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         ready
             .as_tensor()
@@ -300,15 +334,18 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
     )
+    .unwrap()
+    .with_representation::<u8>()
     .unwrap();
-    matrix
-        .with_initializer(input::native_values(vec![9_u8, 16]))
-        .unwrap();
+    matrix.with_initializer(vec![9_u8, 16]).unwrap();
     let root = matrix
         .write_result_to(NewObject.codomain::<Real>())
         .square_root()
         .unwrap();
-    let ready = root.instantiate(&context).unwrap();
+    let ready = root
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         ready.observe().unwrap().native_values::<f32>().unwrap(),
         &[3.0, 4.0]
@@ -329,22 +366,28 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
     let mut widest = Tensor::declare([Axis::with_length(1)
         .and_then(|declared_axis| declared_axis.with_name("entry"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<u128>()
     .unwrap();
-    widest
-        .with_initializer(input::native_values(vec![u128::MAX]))
-        .unwrap();
+    widest.with_initializer(vec![u128::MAX]).unwrap();
     let norm = (&widest)
         .write_result_to(NewObject.codomain::<Real>())
         .euclidean_norm()
         .unwrap();
     assert_eq!(
-        norm.clone().instantiate(&context).err().unwrap().kind(),
+        norm.clone()
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .err()
+            .unwrap()
+            .kind(),
         ErrorKind::Overflow
     );
     assert_eq!(
         norm.with_representation::<f64>()
             .unwrap()
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -353,11 +396,17 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
         u128::MAX as f64
     );
 
-    let mut complex = Scalar::declare().unwrap();
-    complex
-        .with_initializer(input::native_values(vec![ComplexValue::new(3_f64, 4.0)]))
+    let mut complex = Scalar::declare()
+        .unwrap()
+        .with_representation::<staged_math::scalar::ComplexValue<f64>>()
         .unwrap();
-    let complex = complex.instantiate(&context).unwrap();
+    complex
+        .with_initializer(vec![ComplexValue::new(3_f64, 4.0)])
+        .unwrap();
+    let complex = complex
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         complex
             .write_result_to(NewObject.codomain::<Real>())

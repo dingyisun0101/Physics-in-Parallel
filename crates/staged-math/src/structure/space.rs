@@ -1,5 +1,5 @@
 //! Ordered coordinates define a finite-dimensional space without choosing representation or metric.
-use crate::{Result, domain::Axis, initialization::InitializerRecipe, tensor::Vector};
+use crate::domain::Axis;
 
 /// A coordinatized finite-dimensional mathematical space, independent of numeric storage.
 /// This descriptor supplies no implicit metric, units or orthogonality assumptions.
@@ -24,9 +24,5 @@ impl CoordinateSpace {
     /// Dimension, including zero; no numerical state is materialized.
     pub fn dimension(&self) -> usize {
         self.coordinates.len()
-    }
-    /// Defines a vector in this space using the common deferred initializer contract.
-    pub fn vector(&self, initializer: impl InitializerRecipe<Vector>) -> Result<Vector> {
-        Vector::from_initializer(self.coordinates.clone(), initializer)
     }
 }

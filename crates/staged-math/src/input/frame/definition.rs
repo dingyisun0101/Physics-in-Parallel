@@ -238,7 +238,8 @@ impl EncodedObject {
         &self.bytes
     }
     /// Binds an order-zero source to a scalar definition; values decode only on launch.
-    pub fn scalar_definition(&self) -> Result<crate::scalar::Scalar> {
+    #[cfg(feature = "serde")]
+    pub(crate) fn scalar_definition(&self) -> Result<crate::scalar::Scalar> {
         if !self.axes.is_empty() {
             return Err(Error::new(
                 ErrorKind::Indices,
@@ -248,15 +249,20 @@ impl EncodedObject {
         Ok(crate::scalar::Scalar::from_definition(self.definition()?))
     }
     /// Explicitly converts encoded source values when initializing a new scalar owner.
-    pub fn converted_scalar_definition<T: Representation>(&self) -> Result<crate::scalar::Scalar> {
+    #[cfg(feature = "serde")]
+    pub(crate) fn converted_scalar_definition<T: Representation>(
+        &self,
+    ) -> Result<crate::scalar::Scalar> {
         self.converted_scalar::<T>(false)
     }
     /// Rejects a scalar conversion unless every value survives an exact native round trip.
-    pub fn exactly_converted_scalar_definition<T: Representation>(
+    #[cfg(feature = "serde")]
+    pub(crate) fn exactly_converted_scalar_definition<T: Representation>(
         &self,
     ) -> Result<crate::scalar::Scalar> {
         self.converted_scalar::<T>(true)
     }
+    #[cfg(feature = "serde")]
     fn converted_scalar<T: Representation>(&self, exact: bool) -> Result<crate::scalar::Scalar> {
         if !self.axes.is_empty() {
             return Err(Error::new(
@@ -322,9 +328,16 @@ impl EncodedObject {
         &self,
         portable_conversion: bool,
     ) -> Result<crate::preparation::CapturedObject> {
-        Ok(crate::preparation::CapturedObject::new(
-            self.native_definition(portable_conversion)?,
-        ))
+        let mut decoder = self.native_definition(portable_conversion)?;
+        // This private node decodes the recorded input format for an explicit
+        // conversion or checkpoint restoration. It is not the target object:
+        // the target still binds independently through its own requirements.
+        decoder.representation = Some(match (self.source_representation, portable_conversion) {
+            (SourceRepresentation::Isize { .. }, false) => "isize",
+            (SourceRepresentation::Usize { .. }, false) => "usize",
+            (representation, _) => representation.fixed_native_name()?,
+        });
+        Ok(crate::preparation::CapturedObject::new(decoder))
     }
     pub(crate) fn converted<T: Representation>(
         &self,
@@ -529,5 +542,56 @@ impl TryFrom<ObjectWire> for EncodedObject {
             value.integer_bounds,
             value.bytes,
         )
+    }
+}
+
+impl From<EncodedObject> for crate::initialization::Initializer {
+    fn from(source: EncodedObject) -> Self {
+        Self::composed(move |axes| {
+            crate::domain::compatible_axes(axes, source.axes())?;
+            let mut source = source.clone();
+            source.axes = axes.to_vec().into();
+            source.definition()
+        })
+    }
+}
+impl From<&EncodedObject> for crate::initialization::Initializer {
+    fn from(source: &EncodedObject) -> Self {
+        source.clone().into()
+    }
+}
+impl crate::initialization::InitializerRecipe<crate::scalar::Scalar> for EncodedObject {
+    fn define(self, axes: &[Axis]) -> Result<crate::scalar::Scalar> {
+        crate::initialization::InitializerRecipe::define(
+            crate::initialization::Initializer::from(self),
+            axes,
+        )
+    }
+}
+impl crate::initialization::InitializerRecipe<crate::scalar::Scalar> for &EncodedObject {
+    fn define(self, axes: &[Axis]) -> Result<crate::scalar::Scalar> {
+        self.clone().define(axes)
+    }
+}
+impl EncodedObject {
+    /// Describes explicit source conversion, independent of the destination's declaration.
+    /// Attach this recipe through with_initializer; numerical decoding waits for launch.
+    pub fn convert_as<T: Representation>(self) -> crate::initialization::Initializer {
+        self.conversion_recipe::<T>(false)
+    }
+    /// Describes conversion that rejects a changed native round trip during launch.
+    pub fn convert_exact_as<T: Representation>(self) -> crate::initialization::Initializer {
+        self.conversion_recipe::<T>(true)
+    }
+    fn conversion_recipe<T: Representation>(
+        self,
+        exact: bool,
+    ) -> crate::initialization::Initializer {
+        crate::initialization::Initializer::composed(move |axes| {
+            crate::domain::compatible_axes(axes, self.axes())?;
+            let mut source = self.clone();
+            source.axes = axes.to_vec().into();
+            source.converted::<T>(exact)
+        })
     }
 }

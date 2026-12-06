@@ -1,0 +1,200 @@
+{
+  "scope": "Thin module fa\u00e7ade; domain arithmetic implementation body byte-identical to baseline. Final documentation and inventory checks.",
+  "domain_arithmetic_body_sha256": "9977b76692ff0170752cb06b40b0da2a309014f6530bb34cafd053928ea5c1f9",
+  "body_identical_to_baseline": true,
+  "commands": [
+    {
+      "name": "format",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "fmt",
+        "-p",
+        "staged-math",
+        "-p",
+        "staged-math-consumer",
+        "-p",
+        "staged-consumer"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7115505630208645,
+      "passed": 0,
+      "failed": 0
+    },
+    {
+      "name": "scalar-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3059659900027327,
+      "passed": 0,
+      "failed": 0
+    },
+    {
+      "name": "library-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--all-features",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 6.554219451005338,
+      "passed": 0,
+      "failed": 0
+    },
+    {
+      "name": "consumer-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math-consumer",
+        "--all-features",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 10.407601276005153,
+      "passed": 0,
+      "failed": 0
+    },
+    {
+      "name": "scalar-only-tests",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--lib"
+      ],
+      "exit_code": 0,
+      "seconds": 0.4614270649908576,
+      "passed": 20,
+      "failed": 0
+    },
+    {
+      "name": "library-tests",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--features",
+        "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+        "--lib"
+      ],
+      "exit_code": 0,
+      "seconds": 2.8950774019758683,
+      "passed": 44,
+      "failed": 0
+    },
+    {
+      "name": "all-feature-docs",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "doc",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--all-features",
+        "--no-deps"
+      ],
+      "exit_code": 0,
+      "seconds": 6.353009762999136,
+      "passed": 0,
+      "failed": 0
+    },
+    {
+      "name": "api-check",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_public_api.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.9888898959907237,
+      "passed": 0,
+      "failed": 0
+    },
+    {
+      "name": "effects-check",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_effects.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.04650394801865332,
+      "passed": 0,
+      "failed": 0
+    },
+    {
+      "name": "boundaries",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/check_boundaries.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.8293113549880218,
+      "passed": 0,
+      "failed": 0
+    },
+    {
+      "name": "doctests",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--features",
+        "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+        "--doc"
+      ],
+      "exit_code": 0,
+      "seconds": 7.1769200839917175,
+      "passed": 91,
+      "failed": 0
+    },
+    {
+      "name": "frozen-assets",
+      "command": [
+        "python3",
+        "tests/migration/frozen.py",
+        "--verify-only"
+      ],
+      "exit_code": 0,
+      "seconds": 0.16025965800508857,
+      "passed": 0,
+      "failed": 0
+    }
+  ],
+  "all_passed": true
+}

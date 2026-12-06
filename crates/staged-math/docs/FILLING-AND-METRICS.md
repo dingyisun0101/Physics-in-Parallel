@@ -26,17 +26,17 @@ let mut vectors = Matrix::declare(
     Axis::with_labels(["x", "y", "z"])?.with_name("component")?,
 )?;
 vectors.with_initializer(initialization::zeros())?;
-let mut vector_state = vectors.instantiate(&environment)?;
+let mut vector_state = vectors.prepare(&environment)?.instantiate()?;
 let mut common_value = staged_math::scalar::Scalar::declare()?;
 common_value.with_initializer(real!(3))?;
-let common_value = common_value.instantiate(&environment)?;
+let common_value = common_value.prepare(&environment)?.instantiate()?;
 (&mut vector_state)
     .write_result_to(ThisObject)
     .constant_assignment(&common_value)?;
 
 let mut scales = Vector::declare(vector_state.row_axis().clone())?;
-scales.with_initializer(input::native_values(vec![1_f32, 2.]))?;
-let scales = scales.instantiate(&environment)?;
+scales.with_initializer(vec![1_f32, 2.])?;
+let scales = scales.prepare(&environment)?.instantiate()?;
 (&mut vector_state)
     .write_result_to(ThisObject)
     .axis_scalar_multiplication("component", &scales)?;
@@ -78,30 +78,17 @@ integer remains unchanged. This applies to native values, deferred definitions
 and initialized scalar/tensor/ranked objects.
 
 ```rust
-use staged_math::{WriteResultTo, scalar::native::ScalarValue};
-
-let exact_count = ScalarValue::try_from_native(u128::MAX)?;
-let mut magnitude = ScalarValue::try_from_native(0_f64)?;
-(&exact_count)
-    .write_result_to(&mut magnitude)
-    .absolute_value()?;
-assert_eq!(magnitude.native_value(), u128::MAX as f64);
-assert_eq!(exact_count.native_value(), u128::MAX);
-# Ok::<(), staged_math::Error>(())
-```
-
-```rust
 # #[cfg(feature="cpu")] {
 use staged_math::execution::ExecutionContext;
 use staged_math::{WriteResultTo, input, scalar::Scalar};
 
 let environment = ExecutionContext::cpu()?;
-let mut exact_count = Scalar::declare()?;
-exact_count.with_initializer(input::native_value(u128::MAX))?;
-let exact_count = exact_count.instantiate(&environment)?;
-let mut magnitude = Scalar::declare()?;
-magnitude.with_initializer(input::native_value(0_f64))?;
-let mut magnitude = magnitude.instantiate(&environment)?;
+let mut exact_count = Scalar::declare()?.with_representation::<u128>()?;
+exact_count.with_initializer(u128::MAX)?;
+let exact_count = exact_count.prepare(&environment)?.instantiate()?;
+let mut magnitude = Scalar::declare()?.with_representation::<f64>()?;
+magnitude.with_initializer(0_f64)?;
+let mut magnitude = magnitude.prepare(&environment)?.instantiate()?;
 (&exact_count)
     .write_result_to(&mut magnitude)
     .absolute_value()?;

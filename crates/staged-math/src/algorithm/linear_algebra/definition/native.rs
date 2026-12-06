@@ -202,13 +202,6 @@ impl<A: FactorizationAlgorithm> Factorization<A> {
             algorithm: PhantomData,
         })
     }
-    /// Initializes and factorizes one independent matrix realization.
-    pub fn instantiate(
-        &self,
-        environment: &crate::execution::ExecutionContext,
-    ) -> Result<FactorizationState<A>> {
-        self.prepare(environment)?.instantiate()
-    }
 }
 impl<A: FactorizationAlgorithm> PreparedFactorization<A> {
     /// Borrows selected source and dependency bindings without filling values.

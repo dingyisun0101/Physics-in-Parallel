@@ -15,23 +15,6 @@ impl Vector {
     pub fn declare(axis: Axis) -> Result<Self> {
         crate::initialization::declare([axis])
     }
-    /// Describes a vector on one declared component index set, without filling values.
-    #[cfg(feature = "structures")]
-    pub(crate) fn from_initializer(
-        component_axis: Axis,
-        initializer: impl crate::initialization::InitializerRecipe<Vector>,
-    ) -> Result<Self> {
-        let axes = [component_axis];
-        crate::domain::validate_axes(&axes)?;
-        let defined = initializer.define(&axes)?;
-        if defined.axes() != axes {
-            return Err(crate::Error::new(
-                crate::ErrorKind::Indices,
-                "initializer returned different logical axes or names from those requested",
-            ));
-        }
-        Ok(defined)
-    }
 }
 container_axis!(component_axis, 0, "Borrows the vector's declared component indices."; Vector, VectorState, VectorObservation);
 

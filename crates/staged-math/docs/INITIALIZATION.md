@@ -77,7 +77,7 @@ profiles.with_initializer(
         .common_difference(real!(-0.5))
         .along_axis("position"),
 )?;
-let profiles = profiles.instantiate(&environment)?;
+let profiles = profiles.prepare(&environment)?.instantiate()?;
 assert_eq!(
     profiles.observe()?.native_values::<f32>()?,
     &[2., 1.5, 1., 2., 1.5, 1.]
@@ -112,7 +112,7 @@ sequence.with_initializer(
         .first_term(first_term)
         .common_difference(difference),
 )?;
-let sequence = sequence.instantiate(&ExecutionContext::cpu()?)?;
+let sequence = sequence.prepare(&ExecutionContext::cpu()?)?.instantiate()?;
 assert_eq!(sequence.representation_name(), "u16");
 assert_eq!(sequence.observe()?.native_values::<u16>()?[199], 398);
 # }
@@ -159,7 +159,7 @@ let profile = SquaredProfile {
 };
 let mut values = Tensor::declare([Axis::with_length(3)?.with_name("position")?])?;
 values.with_initializer(&profile)?;
-let values = values.instantiate(&staged_math::execution::ExecutionContext::cpu()?)?;
+let values = values.prepare(&staged_math::execution::ExecutionContext::cpu()?)?.instantiate()?;
 assert_eq!(values.observe()?.native_values::<f32>()?, &[1., 2.25, 4.]);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
@@ -167,9 +167,8 @@ assert_eq!(values.observe()?.native_values::<f32>()?, &[1., 2.25, 4.]);
 
 Use `generated_native::<R, _>(callback)` for an arbitrary host function with an
 explicit native ABI. The callback receives mathematical labels and returns a
-validated `ScalarValue<R>`. It runs at each launch, after admission, and never
-runs for an empty object. Its chosen `R` is a hard requirement, like
-`input::native_values`; it cannot override a different existing representation.
+`Result<R>` containing an ordinary Rust value; the compiler validates that value before publication. It runs at each launch, after admission, and never
+runs for an empty object. Its ABI must match the independently selected object representation; it never selects or overrides that representation.
 Use a composed mathematical recipe when native precision should remain unresolved.
 These arbitrary callbacks execute on CPU; compute handles any subsequent transfer.
 
@@ -205,7 +204,7 @@ diagonal.with_initializer(initialization::canonical_entries(
 ))?;
 let diagonal = diagonal
     .with_representation::<f64>()?
-    .instantiate(&ExecutionContext::cpu()?)?;
+    .prepare(&ExecutionContext::cpu()?)?.instantiate()?;
 assert_eq!(
     diagonal.observe()?.native_values::<f64>()?,
     &[1., 0., 0., 0., 2., 0., 0., 0., 3.]

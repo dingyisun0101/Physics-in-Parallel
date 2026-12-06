@@ -24,7 +24,7 @@ let mut operator = Matrix::declare(equations.clone(), unknowns)?;
 operator.with_initializer(initialization::identity_matrix())?;
 let operator = operator.with_storage(Storage::Sparse)?;
 let mut right_hand_side = Vector::declare(equations)?;
-right_hand_side.with_initializer(input::native_values(vec![1_f32, 0., 3.]))?;
+right_hand_side.with_initializer(vec![1_f32, 0., 3.])?;
 let factorization = (&operator)
     .write_result_to(NewObject)
     .lu_factorization()?
@@ -44,7 +44,7 @@ assert_eq!(environment.resident_bytes(), 0);
 let solution = (&factorization)
     .write_result_to(NewObject)
     .linear_solve(&right_hand_side)?
-    .instantiate(&environment)?;
+    .prepare(&environment)?.instantiate()?;
 assert_eq!(solution.observe()?.native_values::<f32>()?, &[1., 0., 3.]);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())

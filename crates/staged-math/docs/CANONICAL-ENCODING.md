@@ -27,11 +27,13 @@ are reported at initialization; reading metadata does not fill an owner.
 Experimental envelopes from before this contract are rejected. In particular,
 there is no legacy byte-order switch or silent reinterpretation.
 
-`encoded_values::<R>` and `EncodedRepresentation` are low-level native ABI tools
-for already canonical element bytes. Ordinary object restoration obtains its
-dtype from the envelope and does not require a type annotation. Explicit
-`converted_*_definition` and `exactly_converted_*_definition` methods retain the
-existing deliberate conversion contract.
+`encoded_values::<R>` and `EncodedRepresentation` describe already canonical
+source bytes. Their format validates the object representation selected by its
+requirements or documented default; it never chooses the target dtype.
+`EncodedObject` itself is a recipe: declare the required role and attach it
+through `with_initializer`. Its `convert_as::<T>` and `convert_exact_as::<T>`
+recipes describe explicit numerical conversions at launch. There are no
+per-rank source-to-object convenience constructors.
 
 The `serde` feature supplies deferred file/stream preparation. Ready scalar and
 container owners or observations use `prepare_serialization_to(destination)`;

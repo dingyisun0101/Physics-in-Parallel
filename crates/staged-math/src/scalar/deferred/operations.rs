@@ -31,13 +31,7 @@ impl ScalarUpdate {
     ) -> Result<crate::execution::PreparedUpdate<crate::scalar::ScalarObservation>> {
         crate::execution::prepare_single_update(&self.destination, self.clone().into(), context)
     }
-    /// Fills independent starting state; `execute` applies this update once.
-    pub fn instantiate(
-        &self,
-        context: &crate::execution::ExecutionContext,
-    ) -> Result<crate::execution::UpdateState<crate::scalar::ScalarObservation>> {
-        self.prepare(context)?.instantiate()
-    }
+
     /// Borrows the destination definition without exposing a numerical owner alias.
     pub fn destination(&self) -> &Scalar {
         &self.destination
@@ -728,7 +722,10 @@ impl ScalarUpdate {
             &self.materialized,
             self.clone().into(),
             context,
-            || self.instantiate(context),
+            || {
+                self.prepare(context)
+                    .and_then(|prepared| prepared.instantiate())
+            },
         )
     }
     /// Executes this materialized command once against its existing destination owner.

@@ -1,14 +1,10 @@
-use crate::{
-    Result,
-    domain::Axis,
-    scalar::{Representation, native::ScalarValue},
-};
+use crate::{Result, domain::Axis, scalar::Representation};
 use std::{marker::PhantomData, sync::Arc};
 
 /// Custom native host initialization deferred until each independent launch.
 ///
-/// This is an explicit representation requirement, like native input. Compose
-/// mathematical definitions through InitializerRecipe when precision must stay
+/// The callback ABI is validated against the independently selected object representation.
+/// Compose mathematical definitions through InitializerRecipe when precision must stay
 /// unresolved. No numerical work occurs while constructing or preparing this recipe.
 pub struct GeneratedNative<R: Representation, F> {
     function: Arc<F>,
@@ -18,7 +14,7 @@ pub struct GeneratedNative<R: Representation, F> {
 /// The function is called again for each launch, in declared logical index order.
 pub fn generated_native<R: Representation, F>(function: F) -> GeneratedNative<R, F>
 where
-    F: Fn(&[crate::domain::Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static,
+    F: Fn(&[crate::domain::Index]) -> Result<R> + Send + Sync + 'static,
 {
     GeneratedNative {
         function: Arc::new(function),
@@ -27,7 +23,7 @@ where
 }
 impl<R: Representation, F> GeneratedNative<R, F>
 where
-    F: Fn(&[crate::domain::Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static,
+    F: Fn(&[crate::domain::Index]) -> Result<R> + Send + Sync + 'static,
 {
     pub(crate) fn definition(self, axes: &[Axis]) -> Result<crate::object::InferredDefinition> {
         crate::object::InferredDefinition::primitive(
@@ -37,14 +33,13 @@ where
                 function: self.function,
                 representation: PhantomData::<R>,
             },
-        )?
-        .with_representation::<R>()
+        )
     }
 }
 
 impl<R: Representation, F> From<GeneratedNative<R, F>> for super::Initializer
 where
-    F: Fn(&[crate::domain::Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static,
+    F: Fn(&[crate::domain::Index]) -> Result<R> + Send + Sync + 'static,
 {
     fn from(recipe: GeneratedNative<R, F>) -> Self {
         Self::composed(move |axes| {
@@ -58,7 +53,7 @@ where
 }
 impl<R: Representation, F> super::InitializerRecipe<crate::scalar::Scalar> for GeneratedNative<R, F>
 where
-    F: Fn(&[crate::domain::Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static,
+    F: Fn(&[crate::domain::Index]) -> Result<R> + Send + Sync + 'static,
 {
     fn define(self, axes: &[Axis]) -> Result<crate::scalar::Scalar> {
         if !axes.is_empty() {

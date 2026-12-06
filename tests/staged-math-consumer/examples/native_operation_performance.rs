@@ -1,37 +1,80 @@
 //! Native scalar operation coverage; fixed homogeneous representations, no execution context.
-use staged_math::{
-    NewObject, WriteResultTo,
-    scalar::{
-        ComplexValue, ScalarArithmetic, ScalarDivision, ScalarSquareRoot, native::ScalarValue,
-    },
+use staged_math::scalar::{
+    ComplexValue, IntegerArithmetic, RealRounding, ScalarAbsoluteValue, ScalarArithmetic,
+    ScalarDivision, ScalarSquareRoot,
 };
 use std::hint::black_box;
 #[path = "support/measurement.rs"]
 mod measurement;
 use measurement::native_pair;
+
+macro_rules! native_binary {
+    ($kind:ty,scalar_addition,$a:expr,$b:expr) => {
+        <$kind as ScalarArithmetic>::addition($a, $b)
+    };
+    ($kind:ty,scalar_subtraction,$a:expr,$b:expr) => {
+        <$kind as ScalarArithmetic>::subtraction($a, $b)
+    };
+    ($kind:ty,scalar_multiplication,$a:expr,$b:expr) => {
+        <$kind as ScalarArithmetic>::multiplication($a, $b)
+    };
+    ($kind:ty,scalar_division,$a:expr,$b:expr) => {
+        <$kind as ScalarDivision>::division($a, $b)
+    };
+    ($kind:ty,floor_division,$a:expr,$b:expr) => {
+        <$kind as IntegerArithmetic>::floor_division($a, $b)
+    };
+    ($kind:ty,euclidean_division,$a:expr,$b:expr) => {
+        <$kind as IntegerArithmetic>::euclidean_division($a, $b)
+    };
+    ($kind:ty,euclidean_remainder,$a:expr,$b:expr) => {
+        <$kind as IntegerArithmetic>::euclidean_remainder($a, $b)
+    };
+}
+macro_rules! native_unary {
+    ($kind:ty,negation,$a:expr) => {
+        <$kind as ScalarArithmetic>::negation($a)
+    };
+    ($kind:ty,conjugation,$a:expr) => {
+        <$kind as ScalarArithmetic>::conjugation($a)
+    };
+    ($kind:ty,absolute_value,$a:expr) => {
+        <$kind as ScalarAbsoluteValue>::absolute_value($a)
+    };
+    ($kind:ty,squared_magnitude,$a:expr) => {
+        <$kind as ScalarAbsoluteValue>::squared_magnitude($a)
+    };
+    ($kind:ty,square_root,$a:expr) => {
+        <$kind as ScalarSquareRoot>::square_root($a)
+    };
+    ($kind:ty,floor,$a:expr) => {
+        <$kind as RealRounding>::floor($a)
+    };
+    ($kind:ty,ceiling,$a:expr) => {
+        <$kind as RealRounding>::ceiling($a)
+    };
+    ($kind:ty,truncation,$a:expr) => {
+        <$kind as RealRounding>::truncation($a)
+    };
+    ($kind:ty,nearest_integer,$a:expr) => {
+        <$kind as RealRounding>::nearest_integer($a)
+    };
+}
+
 macro_rules! binary {
     ($kind:ty,$name:ident,$raw:expr) => {{
-        let left = ScalarValue::try_from_native(6 as $kind).unwrap();
-        let right = ScalarValue::try_from_native(2 as $kind).unwrap();
+        let left = 6 as $kind;
+        let right = 2 as $kind;
         let reference = $raw;
         assert_eq!(
-            (&left)
-                .write_result_to(NewObject)
-                .$name(&right)
-                .unwrap()
-                .native_value(),
+            native_binary!($kind, $name, left, right).unwrap(),
             reference(6 as $kind, 2 as $kind)
         );
         native_pair(
             stringify!($name),
             stringify!($kind),
             || {
-                black_box(
-                    black_box(&left)
-                        .write_result_to(NewObject)
-                        .$name(black_box(&right))
-                        .unwrap(),
-                );
+                black_box(native_binary!($kind, $name, black_box(left), black_box(right)).unwrap());
             },
             || {
                 black_box(reference(black_box(6 as $kind), black_box(2 as $kind)));
@@ -41,26 +84,17 @@ macro_rules! binary {
 }
 macro_rules! unary {
     ($kind:ty,$name:ident,$raw:expr) => {{
-        let value = ScalarValue::try_from_native(6 as $kind).unwrap();
+        let value = 6 as $kind;
         let reference = $raw;
         assert_eq!(
-            (&value)
-                .write_result_to(NewObject)
-                .$name()
-                .unwrap()
-                .native_value(),
+            native_unary!($kind, $name, value).unwrap(),
             reference(6 as $kind)
         );
         native_pair(
             stringify!($name),
             stringify!($kind),
             || {
-                black_box(
-                    black_box(&value)
-                        .write_result_to(NewObject)
-                        .$name()
-                        .unwrap(),
-                );
+                black_box(native_unary!($kind, $name, black_box(value)).unwrap());
             },
             || {
                 black_box(reference(black_box(6 as $kind)));
@@ -147,39 +181,25 @@ macro_rules! floating {
             .round_ties_even());
     }};
 }
-/// Checked primitive capabilities isolate wrapper overhead; independent complex
-/// arithmetic/root oracles live in arithmetic_contract and native_unary.
+/// Complex native capabilities share the same checked numerical kernels.
 macro_rules! complex {
     ($component:ty) => {{
         type Native = ComplexValue<$component>;
-        assert_eq!(
-            std::mem::size_of::<ScalarValue<Native>>(),
-            std::mem::size_of::<Native>()
-        );
-        let left_value = Native::new(3., 4.);
-        let right_value = Native::new(2., 1.);
-        let left = ScalarValue::try_from_native(left_value).unwrap();
-        let right = ScalarValue::try_from_native(right_value).unwrap();
+        let left = Native::new(3., 4.);
+        let right = Native::new(2., 1.);
         macro_rules! operation {
-            ($method:ident,$trait:ident,$native:ident) => {{
+            ($name:ident,$trait:ident,$method:ident) => {{
                 native_pair(
-                    stringify!($method),
+                    stringify!($name),
                     std::any::type_name::<Native>(),
                     || {
                         black_box(
-                            black_box(&left)
-                                .write_result_to(NewObject)
-                                .$method(black_box(&right))
-                                .unwrap(),
+                            <Native as $trait>::$method(black_box(left), black_box(right)).unwrap(),
                         );
                     },
                     || {
                         black_box(
-                            <Native as $trait>::$native(
-                                black_box(left_value),
-                                black_box(right_value),
-                            )
-                            .unwrap(),
+                            <Native as $trait>::$method(black_box(left), black_box(right)).unwrap(),
                         );
                     },
                 );
@@ -189,55 +209,23 @@ macro_rules! complex {
         operation!(scalar_subtraction, ScalarArithmetic, subtraction);
         operation!(scalar_multiplication, ScalarArithmetic, multiplication);
         operation!(scalar_division, ScalarDivision, division);
-        native_pair(
-            "negation",
-            std::any::type_name::<Native>(),
-            || {
-                black_box(
-                    black_box(&left)
-                        .write_result_to(NewObject)
-                        .negation()
-                        .unwrap(),
+        macro_rules! unary_operation {
+            ($name:ident,$trait:ident,$method:ident) => {{
+                native_pair(
+                    stringify!($name),
+                    std::any::type_name::<Native>(),
+                    || {
+                        black_box(<Native as $trait>::$method(black_box(left)).unwrap());
+                    },
+                    || {
+                        black_box(<Native as $trait>::$method(black_box(left)).unwrap());
+                    },
                 );
-            },
-            || {
-                black_box(<Native as ScalarArithmetic>::negation(black_box(left_value)).unwrap());
-            },
-        );
-        native_pair(
-            "conjugation",
-            std::any::type_name::<Native>(),
-            || {
-                black_box(
-                    black_box(&left)
-                        .write_result_to(NewObject)
-                        .conjugation()
-                        .unwrap(),
-                );
-            },
-            || {
-                black_box(
-                    <Native as ScalarArithmetic>::conjugation(black_box(left_value)).unwrap(),
-                );
-            },
-        );
-        native_pair(
-            "square_root",
-            std::any::type_name::<Native>(),
-            || {
-                black_box(
-                    black_box(&left)
-                        .write_result_to(NewObject)
-                        .square_root()
-                        .unwrap(),
-                );
-            },
-            || {
-                black_box(
-                    <Native as ScalarSquareRoot>::square_root(black_box(left_value)).unwrap(),
-                );
-            },
-        );
+            }};
+        }
+        unary_operation!(negation, ScalarArithmetic, negation);
+        unary_operation!(conjugation, ScalarArithmetic, conjugation);
+        unary_operation!(square_root, ScalarSquareRoot, square_root);
     }};
 }
 fn main() {
@@ -286,17 +274,18 @@ fn main() {
     floating!(f32);
     floating!(f64);
 
-    let left = ScalarValue::try_from_native(true).unwrap();
-    let right = ScalarValue::try_from_native(false).unwrap();
+    let left = true;
+    let right = false;
     native_pair(
         "logical_conjunction",
         "bool",
         || {
             black_box(
-                black_box(&left)
-                    .write_result_to(NewObject)
-                    .logical_conjunction(black_box(&right))
-                    .unwrap(),
+                <bool as staged_math::scalar::BooleanLogic>::conjunction(
+                    black_box(left),
+                    black_box(right),
+                )
+                .unwrap(),
             );
         },
         || {
@@ -308,10 +297,11 @@ fn main() {
         "bool",
         || {
             black_box(
-                black_box(&left)
-                    .write_result_to(NewObject)
-                    .logical_disjunction(black_box(&right))
-                    .unwrap(),
+                <bool as staged_math::scalar::BooleanLogic>::disjunction(
+                    black_box(left),
+                    black_box(right),
+                )
+                .unwrap(),
             );
         },
         || {
@@ -323,10 +313,7 @@ fn main() {
         "bool",
         || {
             black_box(
-                black_box(&left)
-                    .write_result_to(NewObject)
-                    .logical_negation()
-                    .unwrap(),
+                <bool as staged_math::scalar::BooleanLogic>::negation(black_box(left)).unwrap(),
             );
         },
         || {

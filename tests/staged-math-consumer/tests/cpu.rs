@@ -2,7 +2,7 @@
 use staged_math::{
     ErrorKind, NewObject, WriteResultTo,
     execution::ExecutionContext,
-    initialization, input, real,
+    initialization, real,
     tensor::{Axis, IndexSet, Selection, Tensor},
 };
 
@@ -63,7 +63,8 @@ fn hard_precision_and_typed_source_constraints_are_not_casts() {
     let doubles = definition.clone().with_representation::<f64>().unwrap();
     assert_eq!(
         doubles
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -80,19 +81,18 @@ fn hard_precision_and_typed_source_constraints_are_not_casts() {
         conflicting.prepare(&context).err().unwrap().kind(),
         ErrorKind::Representation
     );
-    let mut typed = Tensor::declare([axis]).unwrap();
-    typed
-        .with_initializer(input::native_values(vec![0.1_f64, -0.0]))
+    let mut typed = Tensor::declare([axis])
+        .unwrap()
+        .with_representation::<f64>()
         .unwrap();
-    assert!(
-        typed
-            .clone()
-            .with_representation::<f32>()
-            .unwrap()
-            .prepare(&context)
-            .is_err()
-    );
-    let observation = typed.instantiate(&context).unwrap().observe().unwrap();
+    typed.with_initializer(vec![0.1_f64, -0.0]).unwrap();
+    assert!(typed.clone().with_representation::<f32>().is_err());
+    let observation = typed
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap()
+        .observe()
+        .unwrap();
     assert!(observation.native_values::<f32>().is_err());
     assert_eq!(
         observation.native_values::<f64>().unwrap()[1].to_bits(),
@@ -110,9 +110,12 @@ fn selected_definitions_preserve_alias_payload_and_signed_index_labels() {
     let components = Axis::with_labels(["x", "y"])
         .and_then(|declared_axis| declared_axis.with_name("component"))
         .unwrap();
-    let mut source = Tensor::declare([rows, components]).unwrap();
+    let mut source = Tensor::declare([rows, components])
+        .unwrap()
+        .with_representation::<f64>()
+        .unwrap();
     source
-        .with_initializer(input::native_values(vec![0_f64, 1., 2., 3., 4., 5.]))
+        .with_initializer(vec![0_f64, 1., 2., 3., 4., 5.])
         .unwrap();
     let selected = source
         .view(
@@ -123,7 +126,10 @@ fn selected_definitions_preserve_alias_payload_and_signed_index_labels() {
                 .unwrap(),
         )
         .unwrap();
-    let mut owner = selected.instantiate(&context).unwrap();
+    let mut owner = selected
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         context.resident_bytes(),
         48,
@@ -171,30 +177,34 @@ fn invalid_input_or_overflow_cannot_expose_ready_state_or_leak_admission() {
     let axis = Axis::with_length(1)
         .and_then(|declared_axis| declared_axis.with_name("sample"))
         .unwrap();
-    let mut invalid = Tensor::declare([axis.clone()]).unwrap();
-    invalid
-        .with_initializer(input::native_values(vec![f32::NAN]))
+    let mut invalid = Tensor::declare([axis.clone()])
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
+    invalid.with_initializer(vec![f32::NAN]).unwrap();
     assert!(
         invalid
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .err()
             .unwrap()
             .to_string()
             .contains("NonFinite")
     );
     assert_eq!(context.resident_bytes(), 0);
-    let mut maximum = Tensor::declare([axis]).unwrap();
-    maximum
-        .with_initializer(input::native_values(vec![f32::MAX]))
+    let mut maximum = Tensor::declare([axis])
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
+    maximum.with_initializer(vec![f32::MAX]).unwrap();
     let overflow = (&maximum)
         .write_result_to(NewObject)
         .tensor_addition(&maximum)
         .unwrap();
     assert!(
         overflow
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .err()
             .unwrap()
             .to_string()
@@ -208,7 +218,8 @@ fn invalid_input_or_overflow_cannot_expose_ready_state_or_leak_admission() {
     empty.with_initializer(initialization::zeros()).unwrap();
     assert!(
         empty
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -235,18 +246,20 @@ fn finite_range_proofs_preserve_native_results_and_inconclusive_cases_fall_back(
             .unwrap();
         let left_values = left;
         let mut left = Tensor::declare([axis.clone()]).unwrap();
-        left.with_initializer(input::native_values(left_values))
-            .unwrap();
+        left.with_initializer(left_values).unwrap();
         let right_values = right;
         let mut right = Tensor::declare([axis]).unwrap();
-        right
-            .with_initializer(input::native_values(right_values))
-            .unwrap();
+        right.with_initializer(right_values).unwrap();
         let sum = (&left)
             .write_result_to(NewObject)
             .tensor_addition(&right)
             .unwrap();
-        let observed = sum.instantiate(&context).unwrap().observe().unwrap();
+        let observed = sum
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap()
+            .observe()
+            .unwrap();
         let values = observed.native_values::<f32>().unwrap();
         assert_eq!(
             values.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
@@ -262,7 +275,12 @@ fn finite_range_proofs_preserve_native_results_and_inconclusive_cases_fall_back(
     invalid
         .with_initializer(initialization::constant(forged))
         .unwrap();
-    assert!(invalid.instantiate(&context).is_err());
+    assert!(
+        invalid
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .is_err()
+    );
     assert_eq!(context.resident_bytes(), 0);
 }
 
@@ -281,14 +299,17 @@ fn the_same_dense_algorithm_preserves_every_native_numerical_representation() {
             .and_then(|declared_axis| declared_axis.with_name("sample"))
             .unwrap();
         let left_values = left;
-        let mut left = Tensor::declare([axis.clone()]).unwrap();
-        left.with_initializer(input::native_values(left_values))
+        let mut left = Tensor::declare([axis.clone()])
+            .unwrap()
+            .with_representation::<R>()
             .unwrap();
+        left.with_initializer(left_values).unwrap();
         let right_values = right;
-        let mut right = Tensor::declare([axis]).unwrap();
-        right
-            .with_initializer(input::native_values(right_values))
+        let mut right = Tensor::declare([axis])
+            .unwrap()
+            .with_representation::<R>()
             .unwrap();
+        right.with_initializer(right_values).unwrap();
         let sum = (&left)
             .write_result_to(NewObject)
             .tensor_addition(&right)
@@ -344,13 +365,15 @@ fn boolean_inputs_and_large_real_literals_bind_without_casting() {
     let axis = Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("sample"))
         .unwrap();
-    let mut flags = Tensor::declare([axis.clone()]).unwrap();
-    flags
-        .with_initializer(input::native_values(vec![false, true]))
+    let mut flags = Tensor::declare([axis.clone()])
+        .unwrap()
+        .with_representation::<bool>()
         .unwrap();
+    flags.with_initializer(vec![false, true]).unwrap();
     assert_eq!(
         flags
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -400,7 +423,8 @@ fn integer_lifetime_bounds_select_minimal_width_and_cover_derived_results() {
         .with_integer_bounds(IntegerBounds::inclusive(0..=0).unwrap())
         .unwrap();
     assert_eq!(
-        zero.instantiate(&context)
+        zero.prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -458,7 +482,12 @@ fn integer_lifetime_bounds_select_minimal_width_and_cover_derived_results() {
     let outside = outside
         .with_integer_bounds(IntegerBounds::inclusive(0..=200).unwrap())
         .unwrap();
-    assert!(outside.instantiate(&context).is_err());
+    assert!(
+        outside
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .is_err()
+    );
     assert_eq!(context.resident_bytes(), 0);
     let mut negative = Tensor::declare([axis]).unwrap();
     negative
@@ -517,7 +546,10 @@ fn empty_index_products_are_empty_independently_of_axis_order() {
         definition
             .with_initializer(initialization::zeros())
             .unwrap();
-        let state = definition.instantiate(&context).unwrap();
+        let state = definition
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap();
         assert_eq!(state.representation_name(), "f32");
         assert!(
             state
@@ -548,10 +580,10 @@ fn consumed_intermediates_release_budget_without_invalidating_shared_inputs() {
     let mut source = Tensor::declare([Axis::with_length(length)
         .and_then(|declared_axis| declared_axis.with_name("sample"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
-    source
-        .with_initializer(input::native_values(vec![1_f32; length]))
-        .unwrap();
+    source.with_initializer(vec![1_f32; length]).unwrap();
     let mut total = source.clone();
     for _ in 0..64 {
         total = (&total)

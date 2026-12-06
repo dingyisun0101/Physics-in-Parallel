@@ -5,7 +5,7 @@ use staged_math::{
     domain::Real,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization::{self, Initializer},
-    input, integer, real,
+    integer, real,
     scalar::Scalar,
     tensor::{Axis, Storage, Vector},
 };
@@ -21,8 +21,14 @@ fn literal_macros_and_runtime_decimals_are_reusable_recipes() {
     attachment.unwrap();
     let mut second = Scalar::declare().unwrap();
     second.with_initializer(recipe).unwrap();
-    let mut first = first.instantiate(&context).unwrap();
-    let second = second.instantiate(&context).unwrap();
+    let mut first = first
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
+    let second = second
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     first.write_native_value(1_f32).unwrap();
     assert_eq!(
         second
@@ -37,7 +43,10 @@ fn literal_macros_and_runtime_decimals_are_reusable_recipes() {
     tiny.with_initializer(Initializer::from_real_decimal("1e-100").unwrap())
         .unwrap();
     assert_eq!(
-        tiny.instantiate(&context).unwrap().representation_name(),
+        tiny.prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap()
+            .representation_name(),
         "f64"
     );
     let integer_recipe: Initializer = integer!(17);
@@ -69,7 +78,8 @@ fn shared_literal_recipes_do_not_couple_independent_object_precisions() {
     let state = ObjectCollection::new()
         .include(&single_sum)
         .include(&double_sum)
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         state
@@ -121,7 +131,8 @@ fn shared_literal_recipes_do_not_couple_independent_object_precisions() {
         .include(&double_fill)
         .include(&single_sequence)
         .include(&double_sequence)
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         state
@@ -178,7 +189,8 @@ fn array_fills_are_explicit_and_invalid_sources_leave_declarations_unbound() {
             .unwrap();
         assert_eq!(
             velocity
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap()
                 .observe()
                 .unwrap()
@@ -200,7 +212,8 @@ fn inline_literals_work_for_borrowed_mutating_supplied_and_consuming_operations(
     source.with_initializer(real!(3)).unwrap();
     assert_eq!(
         doubled
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -214,7 +227,10 @@ fn inline_literals_work_for_borrowed_mutating_supplied_and_consuming_operations(
         .write_result_to(&mut destination)
         .scalar_addition(real!(4))
         .unwrap();
-    let mut state = assign.instantiate(&context).unwrap();
+    let mut state = assign
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     state.execute().unwrap();
     assert_eq!(state.observe().unwrap().native_value::<f32>().unwrap(), 7.);
     let increment = (&mut source)
@@ -222,7 +238,8 @@ fn inline_literals_work_for_borrowed_mutating_supplied_and_consuming_operations(
         .scalar_addition(&real!(1))
         .unwrap();
     let mut running = UpdatePlan::ordered((increment,))
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     running.execute().unwrap();
     assert_eq!(
@@ -239,7 +256,8 @@ fn inline_literals_work_for_borrowed_mutating_supplied_and_consuming_operations(
         .unwrap();
     assert_eq!(
         consumed
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -263,7 +281,8 @@ fn literal_operands_keep_domain_inclusion_explicit_and_native_widths_exact() {
         .unwrap();
     assert_eq!(
         incremented
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -277,7 +296,8 @@ fn literal_operands_keep_domain_inclusion_explicit_and_native_widths_exact() {
         .unwrap();
     assert_eq!(
         quotient
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -285,15 +305,19 @@ fn literal_operands_keep_domain_inclusion_explicit_and_native_widths_exact() {
             .unwrap(),
         3.5
     );
-    let mut wide = Scalar::declare().unwrap();
-    wide.with_initializer(input::native_value(-0_f64)).unwrap();
+    let mut wide = Scalar::declare()
+        .unwrap()
+        .with_representation::<f64>()
+        .unwrap();
+    wide.with_initializer(-0_f64).unwrap();
     let product = (&wide)
         .write_result_to(NewObject)
         .scalar_multiplication(real!(1))
         .unwrap();
     assert_eq!(
         product
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -305,7 +329,7 @@ fn literal_operands_keep_domain_inclusion_explicit_and_native_widths_exact() {
     assert!(
         (&wide)
             .write_result_to(NewObject)
-            .scalar_addition(input::native_value(1_f32))
+            .scalar_addition(1_f32)
             .unwrap()
             .prepare(&context)
             .is_err()
@@ -319,14 +343,14 @@ fn invalid_scalar_recipes_error_at_operation_or_composition_attachment() {
     assert_eq!(
         (&source)
             .write_result_to(NewObject)
-            .scalar_addition(input::native_values(vec![1_f32, 2.]))
+            .scalar_addition(vec![1_f32, 2.])
             .unwrap_err()
             .kind(),
         ErrorKind::Indices
     );
     let mut destination = Vector::declare(Axis::with_length(2).unwrap()).unwrap();
     let progression = initialization::arithmetic_progression()
-        .first_term(input::native_values(vec![1_f32, 2.]))
+        .first_term(vec![1_f32, 2.])
         .common_difference(real!(1));
     assert_eq!(
         destination
@@ -337,9 +361,7 @@ fn invalid_scalar_recipes_error_at_operation_or_composition_attachment() {
     );
     assert_eq!(
         destination
-            .with_initializer(initialization::constant(input::native_values(vec![
-                1_f32, 2.
-            ])))
+            .with_initializer(initialization::constant(vec![1_f32, 2.]))
             .unwrap_err()
             .kind(),
         ErrorKind::Indices

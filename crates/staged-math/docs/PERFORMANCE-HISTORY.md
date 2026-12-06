@@ -1,3 +1,8 @@
+> The minimal API refactor removes the public native scalar wrapper. Historical
+> wrapper measurements below describe that older API. Current benchmark drivers
+> use checked Rust kernel capabilities; this API audit performs no fresh timing
+> campaign and does not reinterpret older measurements as current measurements.
+
 # Historical record
 
 This page preserves earlier observations and checkpoints. Current completion and

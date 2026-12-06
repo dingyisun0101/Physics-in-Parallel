@@ -3,11 +3,11 @@
 A model can store declarations and build its update program long before input
 data arrives. Implement `MathematicalModel` once to associate a complete source
 structure with those declarations. Ordinary startup is one call:
-`model.instantiate(inputs, &context)`.
+`model.prepare_from(inputs, &context).and_then(|prepared| prepared.instantiate())`.
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{Result, ThisObject, WriteResultTo, input,
+use staged_math::{Result, ThisObject, WriteResultTo, real,
     initialization::Initializer, scalar::Scalar,
     execution::{ExecutionContext, Initializers, MathematicalModel, UpdatePlan}};
 # #[cfg(feature="serde")]
@@ -24,8 +24,8 @@ struct InitialValues {
 }
 impl Accumulation {
     fn declare() -> Result<Self> {
-        let mut total = Scalar::declare()?;
-        let increment = Scalar::declare()?;
+        let mut total = Scalar::declare()?.with_representation::<f64>()?;
+        let increment = Scalar::declare()?.with_representation::<f64>()?;
         let update = (&mut total).write_result_to(ThisObject).scalar_addition(&increment)?;
         Ok(Self { total, increment, computation: UpdatePlan::ordered((update,)) })
     }
@@ -51,10 +51,10 @@ let model = Accumulation::declare()?;
 // The declarations and equations can live in another module or reusable model.
 let context = ExecutionContext::cpu()?;
 let initial_values = InitialValues {
-    total: input::native_value(2_f64),
-    increment: input::native_value(0.5_f64),
+    total: real!(2.0),
+    increment: real!(0.5),
 };
-let mut run = model.instantiate(initial_values, &context)?;
+let mut run = model.prepare_from(initial_values, &context)?.instantiate()?;
 # #[cfg(feature="serde")]
 let saved_inputs = model.input_schema()?.capture_from(&run)?;
 run.execute()?;
@@ -68,7 +68,7 @@ let reconstructed_model = Accumulation::declare()?;
 let input_source = prepare_model_inputs_from(
     serialization::reader(Cursor::new(encoded_inputs))
 )?;
-let mut independent_run = reconstructed_model.instantiate(input_source, &context)?;
+let mut independent_run = reconstructed_model.prepare_from(input_source, &context)?.instantiate()?;
 independent_run.execute()?;
 assert_eq!(independent_run.observe(&reconstructed_model.total)?.native_value::<f64>()?, 2.5);
 # }
@@ -131,7 +131,7 @@ future launch. Capture before transitions when the original initial values are
 needed. A batch preserves every input's own dtype and raw bytes; executable
 initializers are not serialized. Its canonical preparation methods read/write
 the complete batch. `prepare_model_inputs_from(path)` retains one endpoint for
-`model.instantiate(source, context)`; metadata loading and complete schema
+`model.prepare_from(source, context).and_then(|prepared| prepared.instantiate())`; metadata loading and complete schema
 validation precede numerical filling. The Rust input-structure type is inferred
 by the model call. A previously read batch can use `into_source()` for another
 launch without repeating I/O. Cloned raw batches materialize independent owners.

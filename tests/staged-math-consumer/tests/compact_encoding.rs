@@ -44,11 +44,15 @@ fn compact_sources_validate_metadata_before_launch_and_numerical_values_at_launc
     )
     .unwrap();
     let context = ExecutionContext::cpu().unwrap();
-    let prepared = malformed
-        .tensor_definition()
-        .unwrap()
-        .prepare(&context)
-        .unwrap();
+    let prepared = (|| -> staged_math::Result<staged_math::tensor::Tensor> {
+        let source = &malformed;
+        let mut declaration = staged_math::tensor::Tensor::declare(source.axes().to_vec())?;
+        declaration.with_initializer(source.clone())?;
+        Ok(declaration)
+    })()
+    .unwrap()
+    .prepare(&context)
+    .unwrap();
     assert_eq!(context.resident_bytes(), 0);
     assert!(prepared.instantiate().is_err());
     assert_eq!(context.resident_bytes(), 0);
@@ -72,11 +76,16 @@ fn compact_sources_validate_metadata_before_launch_and_numerical_values_at_launc
     let decoded: EncodedObject = serde_json::from_value(serialized.clone()).unwrap();
     assert_eq!(decoded.encoded_bytes(), bytes);
     assert_eq!(decoded.axes(), axes);
-    let prepared = decoded
-        .tensor_definition()
-        .unwrap()
-        .prepare(&context)
-        .unwrap();
+    let prepared = (|| -> staged_math::Result<staged_math::tensor::Tensor> {
+        let source = &decoded;
+        let mut declaration = staged_math::tensor::Tensor::declare(source.axes().to_vec())?
+            .with_representation::<f64>()?;
+        declaration.with_initializer(source.clone())?;
+        Ok(declaration)
+    })()
+    .unwrap()
+    .prepare(&context)
+    .unwrap();
     assert_eq!(context.resident_bytes(), 0);
     let first = prepared.instantiate().unwrap();
     let second = prepared.instantiate().unwrap();

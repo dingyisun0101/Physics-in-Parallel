@@ -12,7 +12,7 @@ use crate::scalar::{Finite, NonFinitePolicy, Representation};
 /// Copying it copies the value rather than creating an alias of mutable state.
 #[repr(transparent)]
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct ScalarValue<R: Representation, P: NonFinitePolicy = Finite> {
+pub(crate) struct ScalarValue<R: Representation, P: NonFinitePolicy = Finite> {
     /// The complete native payload; external code cannot invalidate it in place.
     pub(in crate::scalar) value: R,
     /// Compile-time policy, with no stored runtime mode.
@@ -21,12 +21,12 @@ pub struct ScalarValue<R: Representation, P: NonFinitePolicy = Finite> {
 
 impl<R: Representation> ScalarValue<R> {
     /// Validates already typed input without converting its representation.
-    pub fn try_from_native(value: R) -> Result<Self> {
+    pub(crate) fn try_from_native(value: R) -> Result<Self> {
         value.validate()?;
         Ok(Self::from_validated(value))
     }
     /// Selects an exceptional-value policy once when constructing a native object.
-    pub fn try_from_native_with_policy<P: NonFinitePolicy>(
+    pub(crate) fn try_from_native_with_policy<P: NonFinitePolicy>(
         value: R,
         _: P,
     ) -> Result<ScalarValue<R, P>> {
@@ -49,7 +49,7 @@ impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> {
     }
     /// Returns the native value unchanged, without a numerical cast.
     #[inline(always)]
-    pub fn native_value(self) -> R {
+    pub(crate) fn native_value(self) -> R {
         self.value
     }
 }
@@ -57,7 +57,7 @@ impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> {
 /// Native constants already have their component precision selected by their type.
 macro_rules! imaginary_unit {($($component:ty),*)=>{$(impl ScalarValue<crate::scalar::ComplexValue<$component>> {
     /// Constructs the positive imaginary unit directly in this native component precision.
-    pub fn imaginary_unit()->Self {Self::from_validated(crate::scalar::ComplexValue::new(0.0,1.0))}
+    pub(crate) fn imaginary_unit()->Self {Self::from_validated(crate::scalar::ComplexValue::new(0.0,1.0))}
 })*};}
 imaginary_unit!(f32, f64);
 

@@ -1,8 +1,18 @@
-//! Advanced interoperability with already represented native scalar values.
+//! Test-only ownership adapters exercise the unchanged checked scalar kernels.
 //!
-//! Ordinary mathematical objects start with `Scalar::declare()` and optionally
-//! constrain representation afterward. This independent native API executes
-//! immediately for an existing numerical ABI or custom kernel. Its value has no
-//! graph, runtime mode flag or dependency on compute/tensors.
+//! Production mathematical objects have one declaration and attachment grammar.
+//! Raw checked capability traits remain available independently of compute.
+#![allow(
+    dead_code,
+    reason = "test adapters retain destination variants for numerical regression coverage"
+)]
 mod value;
-pub use value::ScalarValue;
+pub(crate) use value::ScalarValue;
+mod codomain;
+mod conversion;
+mod embedding;
+mod magnitude;
+mod operations;
+mod rounding;
+mod tests;
+mod unary;

@@ -35,11 +35,11 @@ fn mapped_folds_and_native_matrix_products_remain_resident() {
         .unwrap();
     macro_rules! check {
         ($r:ty) => {{
-            let a = input::native_values(vec![1 as $r, 2., 3., 4., 5., 6.])
+            let a = input::fixed_width_values(vec![1 as $r, 2., 3., 4., 5., 6.])
                 .into_definition(Arc::from([axis(2), axis(3)]))
                 .unwrap()
                 .into_inferred();
-            let b = input::native_values(vec![1 as $r, 2., 3., 4., 5., 6.])
+            let b = input::fixed_width_values(vec![1 as $r, 2., 3., 4., 5., 6.])
                 .into_definition(Arc::from([axis(3), axis(2)]))
                 .unwrap()
                 .into_inferred();
@@ -111,7 +111,7 @@ fn mapped_folds_and_native_matrix_products_remain_resident() {
                 );
                 drop(state);
             }
-            let square = input::native_values(vec![1 as $r, 2., 3., 4.])
+            let square = input::fixed_width_values(vec![1 as $r, 2., 3., 4.])
                 .into_definition(Arc::from([axis(2), axis(2)]))
                 .unwrap()
                 .into_inferred();
@@ -130,7 +130,7 @@ fn mapped_folds_and_native_matrix_products_remain_resident() {
                 &[5.]
             );
             drop(state);
-            let vector = input::native_values(vec![-0 as $r, 2 as $r, 3 as $r])
+            let vector = input::fixed_width_values(vec![-0 as $r, 2 as $r, 3 as $r])
                 .into_definition(Arc::from([axis(3)]))
                 .unwrap()
                 .into_inferred();

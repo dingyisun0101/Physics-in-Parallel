@@ -8,8 +8,8 @@ pub struct ThisObject;
 
 /// Explicitly requested mathematical result domain, distinct from machine width.
 pub struct CodomainDestination<Destination, D: crate::domain::Domain> {
-    /// Original result destination, retaining its ownership semantics.
-    pub(crate) destination: Destination,
+    /// The only supported result destination here is the zero-sized NewObject capability.
+    pub(crate) _destination: std::marker::PhantomData<Destination>,
     /// A mathematical kind with no runtime mode flag.
     domain: std::marker::PhantomData<D>,
 }
@@ -18,7 +18,7 @@ impl NewObject {
     /// Explicitly permits the domain embedding required by the next operation.
     pub fn codomain<D: crate::domain::Domain>(self) -> CodomainDestination<Self, D> {
         CodomainDestination {
-            destination: self,
+            _destination: std::marker::PhantomData,
             domain: std::marker::PhantomData,
         }
     }

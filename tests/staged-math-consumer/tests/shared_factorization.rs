@@ -3,21 +3,23 @@ use staged_math::{
     NewObject, ThisObject, WriteResultTo,
     domain::Real,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
-    initialization, input, real,
+    initialization, real,
     tensor::{Axis, Matrix, Vector},
 };
 fn matrix(values: Vec<f64>) -> Matrix {
     Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap())
-        .and_then(|mut declaration| {
-            declaration.with_initializer(input::native_values(values))?;
+        .and_then(|declaration| {
+            let mut declaration = declaration.with_representation::<f64>()?;
+            declaration.with_initializer(values)?;
             Ok(declaration)
         })
         .unwrap()
 }
 fn vector(values: Vec<f64>) -> Vector {
     Vector::declare(Axis::with_length(2).unwrap())
-        .and_then(|mut declaration| {
-            declaration.with_initializer(input::native_values(values))?;
+        .and_then(|declaration| {
+            let mut declaration = declaration.with_representation::<f64>()?;
+            declaration.with_initializer(values)?;
             Ok(declaration)
         })
         .unwrap()
@@ -143,7 +145,10 @@ fn checkpoint_rebuilds_the_saved_factor_operator_not_the_updated_matrix() {
     let calls = Arc::new(AtomicUsize::new(0));
     let count = Arc::clone(&calls);
     let mut operator =
-        Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap()).unwrap();
+        Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap())
+            .unwrap()
+            .with_representation::<f64>()
+            .unwrap();
     operator
         .with_initializer(initialization::generated_native::<f64, _>(move |indices| {
             count.fetch_add(1, Ordering::SeqCst);
@@ -154,7 +159,7 @@ fn checkpoint_rebuilds_the_saved_factor_operator_not_the_updated_matrix() {
             } else {
                 3.
             };
-            staged_math::scalar::native::ScalarValue::try_from_native(value)
+            Ok(value)
         }))
         .unwrap();
     let factors = (&operator)
@@ -227,14 +232,18 @@ fn deferred_spectra_and_components_match_ready_results_and_precision() {
         .write_result_to(NewObject)
         .left_singular_vectors()
         .unwrap();
-    let ready = svd.instantiate(&context).unwrap();
+    let ready = svd
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let expected = (&ready)
         .write_result_to(NewObject.codomain::<Real>())
         .singular_values()
         .unwrap();
     assert_eq!(
         singular_values
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -243,7 +252,10 @@ fn deferred_spectra_and_components_match_ready_results_and_precision() {
         expected.observe().unwrap().native_values::<f64>().unwrap()
     );
     assert_eq!(
-        left.instantiate(&context).unwrap().representation_name(),
+        left.prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap()
+            .representation_name(),
         "f64"
     );
     let eigen = (&operator)
@@ -256,7 +268,8 @@ fn deferred_spectra_and_components_match_ready_results_and_precision() {
         .unwrap();
     assert_eq!(
         eigenvalues
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -273,9 +286,9 @@ fn every_deferred_matrix_component_matches_the_ready_contract() {
     macro_rules! compare {
         ($factorization:ident; $($component:ident),+) => {{
             let factors = (&operator).write_result_to(NewObject).$factorization().unwrap();
-            let ready = factors.instantiate(&context).unwrap();
+            let ready = factors.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
             $(
-                let deferred = (&factors).write_result_to(NewObject).$component().unwrap().instantiate(&context).unwrap().observe().unwrap();
+                let deferred = (&factors).write_result_to(NewObject).$component().unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap();
                 let expected = (&ready).write_result_to(NewObject).$component().unwrap().observe().unwrap();
                 assert_eq!(deferred.native_values::<f64>().unwrap(), expected.native_values::<f64>().unwrap());
             )+
@@ -291,12 +304,16 @@ fn every_deferred_matrix_component_matches_the_ready_contract() {
         .write_result_to(NewObject.codomain::<staged_math::domain::Complex>())
         .eigendecomposition()
         .unwrap();
-    let ready = general.instantiate(&context).unwrap();
+    let ready = general
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let values = (&general)
         .write_result_to(NewObject)
         .eigenvalues()
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap()
         .observe()
         .unwrap();
@@ -317,7 +334,8 @@ fn every_deferred_matrix_component_matches_the_ready_contract() {
         .write_result_to(NewObject)
         .eigenvectors()
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap()
         .observe()
         .unwrap();
@@ -348,13 +366,17 @@ fn supplied_and_consuming_deferred_components_use_shared_dependencies() {
         .write_result_to(&mut lower)
         .lower_triangular_factor()
         .unwrap();
-    let mut run = update.instantiate(&context).unwrap();
+    let mut run = update
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     run.execute().unwrap();
     let expected = factors
         .write_result_to(NewObject)
         .lower_triangular_factor()
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap()
         .observe()
         .unwrap();
@@ -378,13 +400,17 @@ fn supplied_and_consuming_deferred_components_use_shared_dependencies() {
         .write_result_to(&mut values)
         .singular_values()
         .unwrap();
-    let mut run = update.instantiate(&context).unwrap();
+    let mut run = update
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     run.execute().unwrap();
     let expected = svd
         .write_result_to(NewObject.codomain::<Real>())
         .singular_values()
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap()
         .observe()
         .unwrap();
@@ -396,15 +422,27 @@ fn supplied_and_consuming_deferred_components_use_shared_dependencies() {
 #[cfg(feature = "structures")]
 #[test]
 fn basis_coordinates_and_linear_combinations_use_the_same_immutable_generators() {
-    use staged_math::{
-        algorithm::coordinates::{Basis, LinearMap},
-        structure::CoordinateSpace,
-    };
+    use staged_math::structure::CoordinateSpace;
     let context = ExecutionContext::cpu().unwrap();
     let space = CoordinateSpace::new(Axis::with_length(2).unwrap());
     let mut generators = matrix(vec![2., 0., 0., 4.]);
-    let map = LinearMap::new(space.clone(), space.clone(), &generators).unwrap();
-    let basis = Basis::from_linear_map(&map).unwrap();
+    let map = {
+        let mut coordinate_map =
+            staged_math::algorithm::coordinates::LinearMap::declare(space.clone(), space.clone())
+                .unwrap();
+        coordinate_map.with_initializer(&generators).unwrap();
+        coordinate_map
+    };
+    let basis = {
+        let map = &map;
+        let mut basis = staged_math::algorithm::coordinates::Basis::declare(
+            map.source_space().clone(),
+            map.target_space().clone(),
+        )
+        .unwrap();
+        basis.with_initializer(map.coefficients()).unwrap();
+        basis
+    };
     let ambient = vector(vec![2., 8.]);
     let coefficients = vector(vec![1., 2.]);
     let mut coordinates = vector(vec![0., 0.]);
@@ -431,7 +469,8 @@ fn basis_coordinates_and_linear_combinations_use_the_same_immutable_generators()
         .unwrap();
     let mut run =
         UpdatePlan::ordered((update_generators, update_coordinates, update_reconstructed))
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap();
     for _ in 0..2 {
         run.execute().unwrap();
@@ -472,6 +511,11 @@ fn failed_factor_dependency_initialization_releases_all_admitted_arrays() {
         .write_result_to(NewObject)
         .linear_solve(&right)
         .unwrap();
-    assert!(solution.instantiate(&context).is_err());
+    assert!(
+        solution
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .is_err()
+    );
     assert_eq!(context.resident_bytes(), 0);
 }

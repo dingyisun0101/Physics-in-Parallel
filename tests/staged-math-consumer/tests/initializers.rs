@@ -67,7 +67,8 @@ fn custom_recipes_compose_definitions_and_bind_precision_only_at_preparation() {
     );
     assert_eq!(
         scalar
-            .instantiate(&environment)
+            .prepare(&environment)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -117,7 +118,8 @@ fn identity_initialization_preserves_logical_labels_and_source_width() {
     let identity = identity.with_representation::<f64>().unwrap();
     assert_eq!(
         identity
-            .instantiate(&environment)
+            .prepare(&environment)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()

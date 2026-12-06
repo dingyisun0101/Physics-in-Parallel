@@ -7,7 +7,7 @@ mod native;
 mod ownership;
 #[cfg(feature = "serde")]
 mod persistence;
-pub(crate) use builder::NeighborGraphBuilder;
+use builder::NeighborGraphBuilder;
 pub use definition::{NeighborGraph, NeighborGraphState, PreparedNeighborGraph};
 pub use native::{GraphWeight, NativeNeighborGraph};
 

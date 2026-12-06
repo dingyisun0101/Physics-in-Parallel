@@ -2,7 +2,7 @@
 use staged_math::{
     ErrorKind, NewObject, WriteResultTo,
     execution::ExecutionContext,
-    initialization, input, real,
+    initialization, real,
     scalar::{ComplexValue, IntegerBounds, Scalar},
     tensor::{Axis, Matrix, Storage, Tensor, Vector},
 };
@@ -37,24 +37,30 @@ fn progression_uses_every_numeric_representation_and_both_storage_formats() {
                         .and_then(|declared_axis| declared_axis.with_name("term"))
                         .unwrap(),
                 )
+                .unwrap()
+                .with_representation::<$native>()
                 .unwrap();
                 values
                     .with_initializer(
                         initialization::arithmetic_progression()
                             .first_term(
                                 Scalar::declare()
+                                    .and_then(|declaration| {
+                                        declaration.with_representation::<$native>()
+                                    })
                                     .and_then(|mut declaration| {
-                                        declaration
-                                            .with_initializer(input::native_value($first))?;
+                                        declaration.with_initializer($first)?;
                                         Ok(declaration)
                                     })
                                     .unwrap(),
                             )
                             .common_difference(
                                 Scalar::declare()
+                                    .and_then(|declaration| {
+                                        declaration.with_representation::<$native>()
+                                    })
                                     .and_then(|mut declaration| {
-                                        declaration
-                                            .with_initializer(input::native_value($difference))?;
+                                        declaration.with_initializer($difference)?;
                                         Ok(declaration)
                                     })
                                     .unwrap(),
@@ -64,7 +70,8 @@ fn progression_uses_every_numeric_representation_and_both_storage_formats() {
                 let values = values
                     .with_storage(storage)
                     .unwrap()
-                    .instantiate(&environment)
+                    .prepare(&environment)
+                    .and_then(|prepared| prepared.instantiate())
                     .unwrap();
                 assert_eq!(
                     values.representation_name(),
@@ -140,7 +147,10 @@ fn exact_prefix_bounds_select_integer_width_before_filling_and_precision_stays_l
                 .common_difference(bounded_integer(-2)),
         )
         .unwrap();
-    let backwards = backwards.instantiate(&environment).unwrap();
+    let backwards = backwards
+        .prepare(&environment)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         backwards.observe().unwrap().native_values::<i8>().unwrap(),
         &[3, 1, -1, -3]
@@ -159,11 +169,15 @@ fn exact_prefix_bounds_select_integer_width_before_filling_and_precision_stays_l
                 .common_difference(real!(0.1)),
         )
         .unwrap();
-    let narrow = values.instantiate(&environment).unwrap();
+    let narrow = values
+        .prepare(&environment)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let wide = values
         .with_representation::<f64>()
         .unwrap()
-        .instantiate(&environment)
+        .prepare(&environment)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let mut first = 0.1_f32;
     let narrow_reference = (0..9)
@@ -217,14 +231,18 @@ fn explicit_middle_axis_repeats_terms_in_declared_order_and_composes() {
         .write_result_to(NewObject)
         .hadamard_product(&grid)
         .unwrap();
-    let values = grid.instantiate(&environment).unwrap();
+    let values = grid
+        .prepare(&environment)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         values.observe().unwrap().native_values::<u8>().unwrap(),
         &[2, 2, 5, 5, 8, 8, 2, 2, 5, 5, 8, 8]
     );
     assert_eq!(
         squares
-            .instantiate(&environment)
+            .prepare(&environment)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -249,7 +267,10 @@ fn explicit_middle_axis_repeats_terms_in_declared_order_and_composes() {
                 .along_axis("column"),
         )
         .unwrap();
-    let matrix = matrix.instantiate(&environment).unwrap();
+    let matrix = matrix
+        .prepare(&environment)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         matrix.observe().unwrap().native_values::<f32>().unwrap(),
         &[2., 1.5, 1., 2., 1.5, 1.]
@@ -265,22 +286,26 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
                 .and_then(|declared_axis| declared_axis.with_name("term"))
                 .unwrap(),
         )
+        .unwrap()
+        .with_representation::<i8>()
         .unwrap();
         definition
             .with_initializer(
                 initialization::arithmetic_progression()
                     .first_term(
                         Scalar::declare()
+                            .and_then(|declaration| declaration.with_representation::<i8>())
                             .and_then(|mut declaration| {
-                                declaration.with_initializer(input::native_value(i8::MAX))?;
+                                declaration.with_initializer(i8::MAX)?;
                                 Ok(declaration)
                             })
                             .unwrap(),
                     )
                     .common_difference(
                         Scalar::declare()
+                            .and_then(|declaration| declaration.with_representation::<i8>())
                             .and_then(|mut declaration| {
-                                declaration.with_initializer(input::native_value(1_i8))?;
+                                declaration.with_initializer(1_i8)?;
                                 Ok(declaration)
                             })
                             .unwrap(),
@@ -288,7 +313,8 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
             )
             .unwrap();
         let values = definition
-            .instantiate(&environment)
+            .prepare(&environment)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap();
@@ -315,7 +341,10 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
                 .along_axis("term"),
         )
         .unwrap();
-    let values = values.instantiate(&environment).unwrap();
+    let values = values
+        .prepare(&environment)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert!(
         values
             .observe()
@@ -332,6 +361,8 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
             .and_then(|declared_axis| declared_axis.with_name("empty"))
             .unwrap(),
     ])
+    .unwrap()
+    .with_representation::<i8>()
     .unwrap();
     empty_integer
         .with_initializer(
@@ -341,7 +372,10 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
                 .along_axis("term"),
         )
         .unwrap();
-    let empty_integer = empty_integer.instantiate(&environment).unwrap();
+    let empty_integer = empty_integer
+        .prepare(&environment)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert!(
         empty_integer
             .observe()
@@ -364,7 +398,8 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
         )
         .unwrap();
     let negative_zero = negative_zero
-        .instantiate(&environment)
+        .prepare(&environment)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap()
         .observe()
         .unwrap();
@@ -415,7 +450,7 @@ fn invalid_axes_bindings_and_overflow_report_errors_without_a_partial_owner() {
                 .first_term(
                     Scalar::declare()
                         .and_then(|mut declaration| {
-                            declaration.with_initializer(input::native_value(1_f32))?;
+                            declaration.with_initializer(1_f32)?;
                             Ok(declaration)
                         })
                         .unwrap(),
@@ -423,7 +458,7 @@ fn invalid_axes_bindings_and_overflow_report_errors_without_a_partial_owner() {
                 .common_difference(
                     Scalar::declare()
                         .and_then(|mut declaration| {
-                            declaration.with_initializer(input::native_value(1_f64))?;
+                            declaration.with_initializer(1_f64)?;
                             Ok(declaration)
                         })
                         .unwrap(),
@@ -445,16 +480,18 @@ fn invalid_axes_bindings_and_overflow_report_errors_without_a_partial_owner() {
             initialization::arithmetic_progression()
                 .first_term(
                     Scalar::declare()
-                        .and_then(|mut declaration| {
-                            declaration.with_initializer(input::native_value(u128::MAX))?;
+                        .and_then(|declaration| {
+                            let mut declaration = declaration.with_representation::<u128>()?;
+                            declaration.with_initializer(u128::MAX)?;
                             Ok(declaration)
                         })
                         .unwrap(),
                 )
                 .common_difference(
                     Scalar::declare()
-                        .and_then(|mut declaration| {
-                            declaration.with_initializer(input::native_value(1_u128))?;
+                        .and_then(|declaration| {
+                            let mut declaration = declaration.with_representation::<u128>()?;
+                            declaration.with_initializer(1_u128)?;
                             Ok(declaration)
                         })
                         .unwrap(),
@@ -462,7 +499,12 @@ fn invalid_axes_bindings_and_overflow_report_errors_without_a_partial_owner() {
         )
         .unwrap();
     assert_eq!(
-        overflow.instantiate(&environment).err().unwrap().kind(),
+        overflow
+            .prepare(&environment)
+            .and_then(|prepared| prepared.instantiate())
+            .err()
+            .unwrap()
+            .kind(),
         ErrorKind::Overflow
     );
     let mut field_overflow = Vector::declare(
@@ -477,7 +519,7 @@ fn invalid_axes_bindings_and_overflow_report_errors_without_a_partial_owner() {
                 .first_term(
                     Scalar::declare()
                         .and_then(|mut declaration| {
-                            declaration.with_initializer(input::native_value(f32::MAX))?;
+                            declaration.with_initializer(f32::MAX)?;
                             Ok(declaration)
                         })
                         .unwrap(),
@@ -485,14 +527,18 @@ fn invalid_axes_bindings_and_overflow_report_errors_without_a_partial_owner() {
                 .common_difference(
                     Scalar::declare()
                         .and_then(|mut declaration| {
-                            declaration.with_initializer(input::native_value(f32::MAX))?;
+                            declaration.with_initializer(f32::MAX)?;
                             Ok(declaration)
                         })
                         .unwrap(),
                 ),
         )
         .unwrap();
-    let error = field_overflow.instantiate(&environment).err().unwrap();
+    let error = field_overflow
+        .prepare(&environment)
+        .and_then(|prepared| prepared.instantiate())
+        .err()
+        .unwrap();
     assert!(error.to_string().contains("-1"), "{error}");
     assert_eq!(environment.resident_bytes(), 0);
 }

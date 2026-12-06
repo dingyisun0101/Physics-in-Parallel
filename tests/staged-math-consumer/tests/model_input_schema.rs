@@ -6,7 +6,6 @@ use staged_math::{
         UpdatePlan, prepare_model_inputs_from,
     },
     initialization::Initializer,
-    input,
     scalar::{IntegerBounds, Scalar},
     serialization,
 };
@@ -25,6 +24,15 @@ struct Accumulation {
     reversed: bool,
 }
 impl Accumulation {
+    fn with_representation<R: staged_math::scalar::Representation>(&self) -> Self {
+        Self {
+            total: self.total.clone().with_representation::<R>().unwrap(),
+            increment: self.increment.clone().with_representation::<R>().unwrap(),
+            count: self.count.clone(),
+            program: self.program.clone(),
+            reversed: self.reversed,
+        }
+    }
     fn declare(reversed: bool) -> Self {
         let mut total = Scalar::declare().unwrap();
         let increment = Scalar::declare().unwrap();
@@ -72,13 +80,13 @@ impl MathematicalModel for Accumulation {
     }
 }
 fn batch(context: &ExecutionContext) -> ModelInputBatch {
-    let original = Accumulation::declare(false);
+    let original = Accumulation::declare(false).with_representation::<f64>();
     let run = original
         .prepare_from(
             Inputs {
-                total: input::native_value(2_f64),
-                increment: input::native_value(0.5_f64),
-                count: input::native_value(7_u8),
+                total: 2_f64.into(),
+                increment: 0.5_f64.into(),
+                count: 7_u8.into(),
             },
             context,
         )
@@ -117,7 +125,7 @@ fn one_canonical_batch_initializes_reconstructed_models_by_stable_field_identity
         ["total", "increment", "count"]
     );
     let saved = bytes(&batch);
-    let model = Accumulation::declare(true);
+    let model = Accumulation::declare(true).with_representation::<f64>();
     let prepared = model
         .prepare_from(
             prepare_model_inputs_from(serialization::reader(Cursor::new(saved))).unwrap(),
@@ -183,7 +191,11 @@ fn loaded_batches_reuse_raw_sources_and_convert_only_requested_inputs() {
         .unwrap()
         .with_conversion_for::<f32>("increment")
         .unwrap();
-    let mut run = model.instantiate(source, &context).unwrap();
+    let mut run = model
+        .with_representation::<f32>()
+        .prepare_from(source, &context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     run.execute().unwrap();
     assert_eq!(run.representation_of(&model.total).unwrap(), "f32");
     assert_eq!(run.representation_of(&model.count).unwrap(), "u8");
@@ -195,12 +207,16 @@ fn loaded_batches_reuse_raw_sources_and_convert_only_requested_inputs() {
         2.5
     );
     drop(run);
-    let run = model.instantiate(loaded.into_source(), &context).unwrap();
+    let run = model
+        .with_representation::<f64>()
+        .prepare_from(loaded.into_source(), &context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(run.representation_of(&model.total).unwrap(), "f64");
     drop(run);
     assert!(
         model
-            .instantiate(
+            .prepare_from(
                 batch
                     .clone()
                     .into_source()
@@ -208,6 +224,7 @@ fn loaded_batches_reuse_raw_sources_and_convert_only_requested_inputs() {
                     .unwrap(),
                 &context
             )
+            .and_then(|prepared| prepared.instantiate())
             .is_err()
     );
     assert_eq!(context.resident_bytes(), 0);
@@ -264,7 +281,7 @@ fn registration_rejects_aliases_duplicate_keys_and_initialized_expressions() {
 fn invalid_semantic_metadata_and_late_numeric_failures_publish_no_partial_run() {
     let context = ExecutionContext::cpu().unwrap();
     let saved = bytes(&batch(&context));
-    let model = Accumulation::declare(false);
+    let model = Accumulation::declare(false).with_representation::<f64>();
     for invalid in [
         rewrite_header(&saved, |header| {
             header["metadata"]["revision"] = serde_json::json!("other-model:v1")
@@ -281,10 +298,11 @@ fn invalid_semantic_metadata_and_late_numeric_failures_publish_no_partial_run() 
     ] {
         assert!(
             model
-                .instantiate(
+                .prepare_from(
                     prepare_model_inputs_from(serialization::reader(Cursor::new(invalid))).unwrap(),
                     &context
                 )
+                .and_then(|prepared| prepared.instantiate())
                 .is_err()
         );
         assert_eq!(context.resident_bytes(), 0);
@@ -308,10 +326,11 @@ fn invalid_semantic_metadata_and_late_numeric_failures_publish_no_partial_run() 
     *bounds.last_mut().unwrap() = 255;
     assert_eq!(
         model
-            .instantiate(
+            .prepare_from(
                 prepare_model_inputs_from(serialization::reader(Cursor::new(bounds))).unwrap(),
                 &context
             )
+            .and_then(|prepared| prepared.instantiate())
             .err()
             .unwrap()
             .kind(),
@@ -324,7 +343,7 @@ fn invalid_semantic_metadata_and_late_numeric_failures_publish_no_partial_run() 
 fn incomplete_batches_and_unknown_conversion_keys_are_reported_before_filling() {
     let context = ExecutionContext::cpu().unwrap();
     let saved = bytes(&batch(&context));
-    let model = Accumulation::declare(false);
+    let model = Accumulation::declare(false).with_representation::<f64>();
     let mut missing = rewrite_header(&saved, |header| {
         header["metadata"]["inputs"].as_array_mut().unwrap().pop();
         header["objects"].as_array_mut().unwrap().pop();
@@ -371,8 +390,14 @@ fn field_batches_validate_topology_while_optional_axis_names_can_differ() {
                 axis = axis.with_name("saved_site").unwrap();
             }
             let mut density =
-                Field::declare(CartesianLattice::new([axis], [periodic]).unwrap(), []).unwrap();
-            let increment = Scalar::declare().unwrap();
+                Field::declare(CartesianLattice::new([axis], [periodic]).unwrap(), [])
+                    .unwrap()
+                    .with_representation::<f64>()
+                    .unwrap();
+            let increment = Scalar::declare()
+                .unwrap()
+                .with_representation::<f64>()
+                .unwrap();
             let update = (&mut density)
                 .write_result_to(ThisObject)
                 .scalar_addition(&increment)
@@ -402,15 +427,16 @@ fn field_batches_validate_topology_while_optional_axis_names_can_differ() {
     }
     let context = ExecutionContext::cpu().unwrap();
     let original = FieldModel::declare(true, true);
-    let mut source = Tensor::declare(original.density.values().axes().to_vec()).unwrap();
-    source
-        .with_initializer(input::native_values(vec![1_f64, 2., 3.]))
+    let mut source = Tensor::declare(original.density.values().axes().to_vec())
+        .unwrap()
+        .with_representation::<f64>()
         .unwrap();
+    source.with_initializer(vec![1_f64, 2., 3.]).unwrap();
     let run = original
         .prepare_from(
             FieldInputs {
                 density: source,
-                increment: input::native_value(0.5_f64),
+                increment: 0.5_f64.into(),
             },
             &context,
         )
@@ -421,7 +447,8 @@ fn field_batches_validate_topology_while_optional_axis_names_can_differ() {
     assert_eq!(context.resident_bytes(), 0);
     let model = FieldModel::declare(false, true);
     let mut restored = model
-        .instantiate(batch.clone().into_source(), &context)
+        .prepare_from(batch.clone().into_source(), &context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     restored.execute().unwrap();
     assert_eq!(
@@ -456,14 +483,18 @@ fn expression_initializers_keep_requested_names_and_independent_mutable_owners()
     };
     let context = ExecutionContext::cpu().unwrap();
     let components = Axis::with_length(2).unwrap();
-    let mut source = Tensor::declare([components.with_name("saved_component").unwrap()]).unwrap();
-    source
-        .with_initializer(input::native_values(vec![1_f32, 2.]))
+    let mut source = Tensor::declare([components.with_name("saved_component").unwrap()])
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
+    source.with_initializer(vec![1_f32, 2.]).unwrap();
     let mut initialized =
         Tensor::declare([components.with_name("current_component").unwrap()]).unwrap();
     initialized.with_initializer(&source).unwrap();
-    let mut vector = Vector::declare(components.clone()).unwrap();
+    let mut vector = Vector::declare(components.clone())
+        .unwrap()
+        .with_representation::<f32>()
+        .unwrap();
     vector.with_initializer(source.clone()).unwrap();
     assert_eq!(initialized.axes()[0].name(), Some("current_component"));
     assert_eq!(vector.component_axis().name(), None);
@@ -476,7 +507,8 @@ fn expression_initializers_keep_requested_names_and_independent_mutable_owners()
         .include(&initialized)
         .include(&vector)
         .with_transition(UpdatePlan::ordered((update,)))
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     run.execute().unwrap();
     assert_eq!(
@@ -501,10 +533,11 @@ fn expression_initializers_keep_requested_names_and_independent_mutable_owners()
         &[1., 2.]
     );
     drop(run);
-    let mut vector_source = Vector::declare(components.clone()).unwrap();
-    vector_source
-        .with_initializer(input::native_values(vec![1_f32, 2.]))
+    let mut vector_source = Vector::declare(components.clone())
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
+    vector_source.with_initializer(vec![1_f32, 2.]).unwrap();
     for source in [
         Tensor::declare([components.clone()])
             .and_then(|mut declaration| {
@@ -521,7 +554,8 @@ fn expression_initializers_keep_requested_names_and_independent_mutable_owners()
     ] {
         assert_eq!(
             source
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap()
                 .observe()
                 .unwrap()
@@ -530,9 +564,12 @@ fn expression_initializers_keep_requested_names_and_independent_mutable_owners()
             &[1., 2.]
         );
     }
-    let mut matrix_source = Matrix::declare(components.clone(), components.clone()).unwrap();
+    let mut matrix_source = Matrix::declare(components.clone(), components.clone())
+        .unwrap()
+        .with_representation::<f32>()
+        .unwrap();
     matrix_source
-        .with_initializer(input::native_values(vec![1_f32, 2., 3., 4.]))
+        .with_initializer(vec![1_f32, 2., 3., 4.])
         .unwrap();
     for source in [
         Tensor::declare([components.clone(), components.clone()])
@@ -550,7 +587,8 @@ fn expression_initializers_keep_requested_names_and_independent_mutable_owners()
     ] {
         assert_eq!(
             source
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap()
                 .observe()
                 .unwrap()

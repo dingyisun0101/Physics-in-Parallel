@@ -95,13 +95,6 @@ impl UpdatePlan {
             transition: self.clone(),
         }
     }
-    /// Initializes independent starting state; call `execute` to apply this plan once.
-    pub fn instantiate(
-        &self,
-        context: &super::ExecutionContext,
-    ) -> crate::Result<super::StatefulObjectCollectionState> {
-        self.prepare(context)?.instantiate()
-    }
 }
 
 mod sealed {
@@ -167,7 +160,10 @@ impl UpdatePlan {
             roots.extend(self.retained.iter().cloned());
             roots
         };
-        super::materialize_collection(&self.materialized, &roots, || self.instantiate(context))
+        super::materialize_collection(&self.materialized, &roots, || {
+            self.prepare(context)
+                .and_then(|prepared| prepared.instantiate())
+        })
     }
 }
 

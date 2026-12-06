@@ -2,7 +2,7 @@
 use staged_math::{
     ErrorKind, ThisObject, WriteResultTo,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
-    initialization, input, real,
+    initialization, real,
     scalar::IntegerBounds,
     tensor::{Axis, Selection, Tensor},
 };
@@ -112,10 +112,10 @@ fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_fillin
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
     ])
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
-    values
-        .with_initializer(input::native_values(vec![1_f32, 2., 3., 4.]))
-        .unwrap();
+    values.with_initializer(vec![1_f32, 2., 3., 4.]).unwrap();
     let column = values
         .view(Selection::new().fix_index("component", "y").unwrap())
         .unwrap();
@@ -214,17 +214,18 @@ fn future_updates_participate_in_one_binding_and_failure_poisons_only_that_launc
     let mut value = Tensor::declare([Axis::with_length(1)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<u8>()
     .unwrap();
-    value
-        .with_initializer(input::native_values(vec![0_u8]))
-        .unwrap();
+    value.with_initializer(vec![0_u8]).unwrap();
     let mut value = value
         .with_integer_bounds(IntegerBounds::inclusive(0..=2).unwrap())
         .unwrap();
-    let mut increment = Tensor::declare(value.axes().to_vec()).unwrap();
-    increment
-        .with_initializer(input::native_values(vec![1_u8]))
+    let mut increment = Tensor::declare(value.axes().to_vec())
+        .unwrap()
+        .with_representation::<u8>()
         .unwrap();
+    increment.with_initializer(vec![1_u8]).unwrap();
     let update = (&mut value)
         .write_result_to(ThisObject)
         .tensor_addition(&increment)
@@ -277,7 +278,8 @@ fn future_arithmetic_is_deferred_until_execute_and_simultaneous_values_are_froze
     let mut state = ObjectCollection::new()
         .include(&value)
         .with_transition(UpdatePlan::ordered((update,)))
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         state
@@ -304,7 +306,8 @@ fn future_arithmetic_is_deferred_until_execute_and_simultaneous_values_are_froze
         .include(&first)
         .include(&second)
         .with_transition(UpdatePlan::simultaneous((first_update, second_update)))
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     swap.execute().unwrap();
     assert_eq!(
@@ -327,10 +330,10 @@ fn retained_alias_bounds_are_enforced_only_at_their_actual_coordinates() {
     let mut values = Tensor::declare([Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<u8>()
     .unwrap();
-    values
-        .with_initializer(input::native_values(vec![0_u8, 0]))
-        .unwrap();
+    values.with_initializer(vec![0_u8, 0]).unwrap();
     let mut values = values
         .with_integer_bounds(IntegerBounds::inclusive(0..=10).unwrap())
         .unwrap();
@@ -340,10 +343,11 @@ fn retained_alias_bounds_are_enforced_only_at_their_actual_coordinates() {
         .with_integer_bounds(IntegerBounds::inclusive(0..=1).unwrap())
         .unwrap();
     for (increment, succeeds) in [(vec![0_u8, 5], true), (vec![2_u8, 0], false)] {
-        let mut increments = Tensor::declare(values.axes().to_vec()).unwrap();
-        increments
-            .with_initializer(input::native_values(increment))
+        let mut increments = Tensor::declare(values.axes().to_vec())
+            .unwrap()
+            .with_representation::<u8>()
             .unwrap();
+        increments.with_initializer(increment).unwrap();
         let update = (&mut values)
             .write_result_to(ThisObject)
             .tensor_addition(&increments)
@@ -352,7 +356,8 @@ fn retained_alias_bounds_are_enforced_only_at_their_actual_coordinates() {
             .include(&values)
             .include(&narrow)
             .with_transition(UpdatePlan::ordered((update,)))
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap();
         if succeeds {
             state.execute().unwrap();
@@ -390,10 +395,10 @@ fn disjoint_simultaneous_regions_and_permuted_aliases_keep_one_owner() {
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
     ])
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
-    values
-        .with_initializer(input::native_values(vec![1_f32, 2., 3., 4.]))
-        .unwrap();
+    values.with_initializer(vec![1_f32, 2., 3., 4.]).unwrap();
     let permuted = values.permuted_view(["component", "row"]).unwrap();
     let mut updates = UpdatePlan::simultaneous(());
     for name in ["x", "y"] {
@@ -416,7 +421,8 @@ fn disjoint_simultaneous_regions_and_permuted_aliases_keep_one_owner() {
         .include(&values)
         .include(&permuted)
         .with_transition(updates)
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     state.execute().unwrap();
     assert_eq!(

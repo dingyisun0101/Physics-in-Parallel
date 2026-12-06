@@ -19,7 +19,7 @@ fn reusable_cholesky_and_triangular_solves_use_native_precisions() {
         ($r:ty) => {{
             let axes: Arc<[Axis]> =
                 Arc::from([Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap()]);
-            let source = input::native_values(vec![4 as $r, 1., 1., 3.])
+            let source = input::fixed_width_values(vec![4 as $r, 1., 1., 3.])
                 .into_definition(Arc::clone(&axes))
                 .unwrap();
             let source = source
@@ -45,7 +45,7 @@ fn reusable_cholesky_and_triangular_solves_use_native_precisions() {
                     })
                 })
                 .unwrap();
-            let right = input::native_values(vec![1 as $r, 2., 2., 1.])
+            let right = input::fixed_width_values(vec![1 as $r, 2., 2., 1.])
                 .into_definition(axes.clone())
                 .unwrap();
             let right = right
@@ -82,7 +82,7 @@ fn reusable_cholesky_and_triangular_solves_use_native_precisions() {
             {
                 // Empty solutions must honor an explicitly sparse destination,
                 // including the early zero-column branch of a reusable solve.
-                let rhs = input::native_values(Vec::<$r>::new())
+                let rhs = input::fixed_width_values(Vec::<$r>::new())
                     .into_definition(Arc::from([
                         Axis::with_length(2).unwrap(),
                         Axis::with_length(0).unwrap(),
@@ -119,11 +119,11 @@ fn reusable_cholesky_and_triangular_solves_use_native_precisions() {
                         .is_empty()
                 );
             }
-            let triangle = input::native_values(vec![2 as $r, 0., 1., 3.])
+            let triangle = input::fixed_width_values(vec![2 as $r, 0., 1., 3.])
                 .into_definition(axes.clone())
                 .unwrap()
                 .into_inferred();
-            let rhs = input::native_values(vec![1 as $r, 2.])
+            let rhs = input::fixed_width_values(vec![1 as $r, 2.])
                 .into_definition(Arc::from([axes[0].clone()]))
                 .unwrap()
                 .into_inferred();
@@ -169,7 +169,7 @@ fn complex_cholesky_components_and_solutions_preserve_native_layouts() {
         ($r:ty) => {{
             let axes: Arc<[Axis]> =
                 Arc::from([Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap()]);
-            let source = input::native_values(vec![
+            let source = input::fixed_width_values(vec![
                 Complex::new(4 as $r, 0 as $r),
                 Complex::new(1 as $r, 1 as $r),
                 Complex::new(1 as $r, -1 as $r),
@@ -226,7 +226,7 @@ fn complex_cholesky_components_and_solutions_preserve_native_layouts() {
             assert!((values[3].re - (2.5 as $r).sqrt()).abs() <= 64 as $r * <$r>::EPSILON);
             drop(observed);
             drop(lower);
-            let right = input::native_values(vec![
+            let right = input::fixed_width_values(vec![
                 Complex::new(1 as $r, 0 as $r),
                 Complex::new(2 as $r, 0 as $r),
             ])
@@ -297,7 +297,7 @@ fn measure_cholesky_provider_costs() {
                     values[(row + 1) * n + row] = 1 as $r;
                 }
             }
-            let source = input::native_values(values)
+            let source = input::fixed_width_values(values)
                 .into_definition(axes)
                 .unwrap()
                 .prepare(&context)

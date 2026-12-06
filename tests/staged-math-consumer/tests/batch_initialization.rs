@@ -4,8 +4,7 @@ use staged_math::{
     ErrorKind, Result, ThisObject, WriteResultTo,
     execution::{ExecutionContext, Initializers, MathematicalModel, ObjectCollection, UpdatePlan},
     initialization::{self, Initializer, InitializerRecipe},
-    input,
-    scalar::{Scalar, native::ScalarValue},
+    scalar::Scalar,
 };
 use std::sync::{
     Arc,
@@ -80,7 +79,8 @@ fn model_source_accepts_borrowed_configuration_without_extending_its_lifetime_in
     let increment = String::from("0.25");
     let context = ExecutionContext::cpu().unwrap();
     let mut run = model
-        .instantiate((initial_total.as_str(), increment.as_str()), &context)
+        .prepare_from((initial_total.as_str(), increment.as_str()), &context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     drop(model);
     drop((initial_total, increment));
@@ -95,23 +95,45 @@ fn model_source_accepts_borrowed_configuration_without_extending_its_lifetime_in
 fn one_model_accepts_complete_sources_far_after_declaration_and_independent_dtypes() {
     let model = Accumulation::declare().unwrap();
     let context = ExecutionContext::cpu().unwrap();
+    let integer_sources = Initializers::new()
+        .with_initializer(
+            &model.total.clone().with_representation::<i16>().unwrap(),
+            2_i16,
+        )
+        .unwrap()
+        .with_initializer(
+            &model
+                .increment
+                .clone()
+                .with_representation::<i16>()
+                .unwrap(),
+            3_i16,
+        )
+        .unwrap();
     let mut integers = model
-        .instantiate(
-            InitialValues {
-                total: input::native_value(2_i16),
-                increment: input::native_value(3_i16),
-            },
-            &context,
+        .computation
+        .prepare_from(integer_sources, &context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
+    let real_sources = Initializers::new()
+        .with_initializer(
+            &model.total.clone().with_representation::<f64>().unwrap(),
+            10_f64,
+        )
+        .unwrap()
+        .with_initializer(
+            &model
+                .increment
+                .clone()
+                .with_representation::<f64>()
+                .unwrap(),
+            0.5_f64,
         )
         .unwrap();
     let mut reals = model
-        .instantiate(
-            InitialValues {
-                total: input::native_value(10_f64),
-                increment: input::native_value(0.5_f64),
-            },
-            &context,
-        )
+        .computation
+        .prepare_from(real_sources, &context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     integers.execute().unwrap();
     integers.execute().unwrap();
@@ -132,7 +154,13 @@ fn one_model_accepts_complete_sources_far_after_declaration_and_independent_dtyp
             .unwrap(),
         10.5
     );
-    assert!(model.computation.instantiate(&context).is_err());
+    assert!(
+        model
+            .computation
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .is_err()
+    );
     drop((integers, reals));
     assert_eq!(context.resident_bytes(), 0);
 }
@@ -140,17 +168,19 @@ fn one_model_accepts_complete_sources_far_after_declaration_and_independent_dtyp
 #[test]
 fn sources_are_deferred_and_read_only_inputs_initialize_once_per_independent_run() {
     let context = ExecutionContext::cpu().unwrap();
-    let model = Accumulation::declare().unwrap();
+    let mut model = Accumulation::declare().unwrap();
+    model.total = model.total.with_representation::<i16>().unwrap();
+    model.increment = model.increment.with_representation::<i16>().unwrap();
     let evaluations = Arc::new(AtomicUsize::new(0));
     let observed = Arc::clone(&evaluations);
     let sources = Initializers::new()
-        .with_initializer(&model.total, input::native_value(2_i16))
+        .with_initializer(&model.total, 2_i16)
         .unwrap()
         .with_initializer(
             &model.increment,
             initialization::generated_native(move |_| {
                 observed.fetch_add(1, Ordering::SeqCst);
-                ScalarValue::try_from_native(3_i16)
+                Ok(3_i16)
             }),
         )
         .unwrap();
@@ -193,7 +223,7 @@ fn missing_conflicting_and_duplicate_sources_fail_before_filling_any_numbers() {
             &model.total,
             initialization::generated_native(move |_| {
                 observed.fetch_add(1, Ordering::SeqCst);
-                ScalarValue::try_from_native(2_i16)
+                Ok(2_i16)
             }),
         )
         .unwrap();
@@ -207,8 +237,8 @@ fn missing_conflicting_and_duplicate_sources_fail_before_filling_any_numbers() {
     let conflicting = model
         .prepare_from(
             InitialValues {
-                total: input::native_value(2_i16),
-                increment: input::native_value(3_f64),
+                total: 2_i16.into(),
+                increment: 3_f64.into(),
             },
             &context,
         )
@@ -216,9 +246,9 @@ fn missing_conflicting_and_duplicate_sources_fail_before_filling_any_numbers() {
         .unwrap();
     assert_eq!(conflicting.kind(), ErrorKind::Domain);
     let aliases = Initializers::new()
-        .with_initializer(&model.total, input::native_value(1_i16))
+        .with_initializer(&model.total, 1_i16)
         .unwrap()
-        .with_initializer(&model.total.clone(), input::native_value(1_i16))
+        .with_initializer(&model.total.clone(), 1_i16)
         .err()
         .unwrap();
     assert!(aliases.to_string().contains("more than one"));
@@ -241,8 +271,14 @@ impl InitializerRecipe<Scalar> for ScalarSource {
 #[test]
 fn source_cycles_and_late_value_failures_leave_no_partial_collection() {
     let context = ExecutionContext::cpu().unwrap();
-    let first = Scalar::declare().unwrap();
-    let second = Scalar::declare().unwrap();
+    let first = Scalar::declare()
+        .unwrap()
+        .with_representation::<f64>()
+        .unwrap();
+    let second = Scalar::declare()
+        .unwrap()
+        .with_representation::<f64>()
+        .unwrap();
     let cycles = Initializers::new()
         .with_initializer(&first, ScalarSource(second.clone()))
         .unwrap()
@@ -256,9 +292,9 @@ fn source_cycles_and_late_value_failures_leave_no_partial_collection() {
     assert!(error.to_string().contains("cycle"), "{error}");
     assert_eq!(context.resident_bytes(), 0);
     let sources = Initializers::new()
-        .with_initializer(&first, input::native_value(2_f64))
+        .with_initializer(&first, 2_f64)
         .unwrap()
-        .with_initializer(&second, input::native_value(f64::NAN))
+        .with_initializer(&second, f64::NAN)
         .unwrap();
     let prepared = ObjectCollection::new()
         .prepare_from(sources, &context)
@@ -276,9 +312,15 @@ fn source_cycles_and_late_value_failures_leave_no_partial_collection() {
 fn batch_inputs_have_independent_owners_even_when_their_source_recipe_is_shared() {
     use staged_math::{NewObject, domain::Axis, tensor::Vector};
     let context = ExecutionContext::cpu().unwrap();
-    let mut first = Vector::declare(Axis::with_length(2).unwrap()).unwrap();
-    let second = Vector::declare(Axis::with_length(2).unwrap()).unwrap();
-    let shared = input::native_values(vec![3_i16, 4]);
+    let mut first = Vector::declare(Axis::with_length(2).unwrap())
+        .unwrap()
+        .with_representation::<i16>()
+        .unwrap();
+    let second = Vector::declare(Axis::with_length(2).unwrap())
+        .unwrap()
+        .with_representation::<i16>()
+        .unwrap();
+    let shared = vec![3_i16, 4];
     let sources = Initializers::new()
         .with_initializer(&first, shared.clone())
         .unwrap()
@@ -355,7 +397,7 @@ fn field_batch_sources_share_the_ordinary_tensor_initialization_contract() {
     )
     .unwrap();
     let sources = Initializers::new()
-        .with_initializer(&field, input::native_values(vec![2_f32; 6]))
+        .with_initializer(&field, vec![2_f32; 6])
         .unwrap();
     let run = ObjectCollection::new()
         .include(&field)
@@ -370,10 +412,7 @@ fn field_batch_sources_share_the_ordinary_tensor_initialization_contract() {
 
 #[test]
 fn scalar_late_preparation_remains_independent_of_containers() {
-    use staged_math::{
-        initialization,
-        scalar::{Scalar, native::ScalarValue},
-    };
+    use staged_math::{initialization, scalar::Scalar};
     use std::sync::{
         Arc,
         atomic::{AtomicUsize, Ordering},
@@ -383,7 +422,7 @@ fn scalar_late_preparation_remains_independent_of_containers() {
     let count = Arc::clone(&calls);
     let source = initialization::generated_native(move |_| {
         count.fetch_add(1, Ordering::SeqCst);
-        ScalarValue::try_from_native(3_f32)
+        Ok(3_f32)
     });
     let prepared = Scalar::declare()
         .unwrap()

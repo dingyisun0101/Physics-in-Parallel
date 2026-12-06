@@ -3,9 +3,9 @@
 use staged_math::{
     domain::Index,
     execution::{CpuResources, ExecutionContext},
-    initialization, input, real,
+    initialization, real,
     scalar::Scalar,
-    structure::{NativeSpatialIndex, SpatialIndex},
+    structure::NativeSpatialIndex,
     tensor::{Axis, Tensor, Vector},
 };
 use std::{
@@ -55,9 +55,12 @@ fn deferred_spatial_inputs_bind_and_initialize_once_with_mathematical_pair_label
     let calls = Arc::new(AtomicUsize::new(0));
     let counted = Arc::clone(&calls);
     let axes = axes(3);
-    let mut positions = Tensor::declare(axes.clone()).unwrap();
+    let mut positions = Tensor::declare(axes.clone())
+        .unwrap()
+        .with_representation::<f32>()
+        .unwrap();
     positions
-        .with_initializer(input::native_values(vec![0f32, 0., 0.5, 0.5, 3.5, 3.5]))
+        .with_initializer(vec![0f32, 0., 0.5, 0.5, 3.5, 3.5])
         .unwrap();
     let mut minimum = Vector::declare(axes[1].clone()).unwrap();
     minimum.with_initializer(initialization::zeros()).unwrap();
@@ -65,14 +68,29 @@ fn deferred_spatial_inputs_bind_and_initialize_once_with_mathematical_pair_label
     maximum
         .with_initializer(initialization::constant(real!(4)))
         .unwrap();
-    let mut width = Scalar::declare().unwrap();
+    let mut width = Scalar::declare()
+        .unwrap()
+        .with_representation::<f32>()
+        .unwrap();
     width
         .with_initializer(initialization::generated_native(move |_| {
             counted.fetch_add(1, Ordering::SeqCst);
-            staged_math::scalar::native::ScalarValue::try_from_native(1f32)
+            Ok(1f32)
         }))
         .unwrap();
-    let definition = SpatialIndex::new(&positions, &minimum, &maximum, &width).unwrap();
+    let definition = {
+        let positions = &positions;
+        let mut spatial_index = staged_math::structure::SpatialIndex::declare(
+            positions.axes()[0].clone(),
+            positions.axes()[1].clone(),
+            &minimum,
+            &maximum,
+            &width,
+        )
+        .unwrap();
+        spatial_index.with_initializer(positions).unwrap();
+        spatial_index
+    };
     let prepared = definition.prepare(&context).unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     assert_eq!(context.resident_bytes(), 0);
@@ -123,27 +141,54 @@ fn deferred_spatial_inputs_bind_and_initialize_once_with_mathematical_pair_label
 fn precision_conflicts_invalid_geometry_empty_points_and_admission_are_explicit() {
     let context = ExecutionContext::cpu().unwrap();
     let axes = axes(3);
-    let mut positions = Tensor::declare(axes.clone()).unwrap();
-    positions
-        .with_initializer(input::native_values(vec![0f32; 6]))
+    let mut positions = Tensor::declare(axes.clone())
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
+    positions.with_initializer(vec![0f32; 6]).unwrap();
     let mut minimum = Vector::declare(axes[1].clone()).unwrap();
     minimum.with_initializer(initialization::zeros()).unwrap();
     let mut maximum = Vector::declare(axes[1].clone()).unwrap();
     maximum.with_initializer(initialization::ones()).unwrap();
-    let mut double = Scalar::declare().unwrap();
-    double.with_initializer(input::native_value(1f64)).unwrap();
+    let mut double = Scalar::declare()
+        .unwrap()
+        .with_representation::<f64>()
+        .unwrap();
+    double.with_initializer(1f64).unwrap();
     assert!(
-        SpatialIndex::new(&positions, &minimum, &maximum, &double)
-            .unwrap()
-            .prepare(&context)
-            .is_err()
+        (|| -> staged_math::Result<staged_math::structure::SpatialIndex> {
+            let positions = &positions;
+            let mut result = staged_math::structure::SpatialIndex::declare(
+                positions.axes()[0].clone(),
+                positions.axes()[1].clone(),
+                &minimum,
+                &maximum,
+                &double,
+            )?;
+            result.with_initializer(positions)?;
+            Ok(result)
+        })()
+        .unwrap()
+        .prepare(&context)
+        .is_err()
     );
     assert!(
-        SpatialIndex::new(&positions, &minimum, &minimum, &real!(1))
-            .unwrap()
-            .instantiate(&context)
-            .is_err()
+        (|| -> staged_math::Result<staged_math::structure::SpatialIndex> {
+            let positions = &positions;
+            let mut result = staged_math::structure::SpatialIndex::declare(
+                positions.axes()[0].clone(),
+                positions.axes()[1].clone(),
+                &minimum,
+                &minimum,
+                &real!(1),
+            )?;
+            result.with_initializer(positions)?;
+            Ok(result)
+        })()
+        .unwrap()
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .is_err()
     );
     assert_eq!(context.resident_bytes(), 0);
     let empty_axes = [
@@ -154,10 +199,22 @@ fn precision_conflicts_invalid_geometry_empty_points_and_admission_are_explicit(
     ];
     let mut empty = Tensor::declare(empty_axes).unwrap();
     empty.with_initializer(initialization::zeros()).unwrap();
-    let empty = SpatialIndex::new(&empty, &minimum, &maximum, &real!(1))
-        .unwrap()
-        .instantiate(&context)
-        .unwrap();
+    let empty = (|| -> staged_math::Result<staged_math::structure::SpatialIndex> {
+        let positions = &empty;
+        let mut result = staged_math::structure::SpatialIndex::declare(
+            positions.axes()[0].clone(),
+            positions.axes()[1].clone(),
+            &minimum,
+            &maximum,
+            &real!(1),
+        )?;
+        result.with_initializer(positions)?;
+        Ok(result)
+    })()
+    .unwrap()
+    .prepare(&context)
+    .and_then(|prepared| prepared.instantiate())
+    .unwrap();
     assert!(empty.observe_candidate_pairs().unwrap().is_empty());
     drop(empty);
     let small = ExecutionContext::builder()
@@ -165,10 +222,22 @@ fn precision_conflicts_invalid_geometry_empty_points_and_admission_are_explicit(
         .build()
         .unwrap();
     assert!(
-        SpatialIndex::new(&positions, &minimum, &maximum, &real!(1))
-            .unwrap()
-            .instantiate(&small)
-            .is_err()
+        (|| -> staged_math::Result<staged_math::structure::SpatialIndex> {
+            let positions = &positions;
+            let mut result = staged_math::structure::SpatialIndex::declare(
+                positions.axes()[0].clone(),
+                positions.axes()[1].clone(),
+                &minimum,
+                &maximum,
+                &real!(1),
+            )?;
+            result.with_initializer(positions)?;
+            Ok(result)
+        })()
+        .unwrap()
+        .prepare(&small)
+        .and_then(|prepared| prepared.instantiate())
+        .is_err()
     );
     assert_eq!(small.resident_bytes(), 0);
     assert!(NativeSpatialIndex::<f64>::new(&[0.], &[1.], 0.).is_err());

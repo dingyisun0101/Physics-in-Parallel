@@ -2,7 +2,6 @@
 use staged_math::{
     ErrorKind, NewObject, WriteResultTo,
     execution::{ExecutionContext, ObjectCollection},
-    input,
     scalar::{ComplexValue, IntegerBounds, Scalar, ScalarState},
 };
 
@@ -54,10 +53,11 @@ fn scalar_expression_recipes_support_late_input_and_independent_owners() {
 #[test]
 fn scalar_expression_recipes_preserve_precision_and_signed_zero_without_silent_casts() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut source = Scalar::declare().unwrap();
-    source
-        .with_initializer(input::native_value(-0_f64))
+    let mut source = Scalar::declare()
+        .unwrap()
+        .with_representation::<f64>()
         .unwrap();
+    source.with_initializer(-0_f64).unwrap();
     let declaration = Scalar::declare().unwrap();
     let ready = declaration
         .prepare_from(&source, &context)
@@ -91,7 +91,11 @@ fn decimal_sources_retain_exact_tokens_and_bind_directly_to_the_selected_precisi
     );
     let mut source = Scalar::declare().unwrap();
     source.with_initializer(source_initializer).unwrap();
-    let single = source.clone().instantiate(&context).unwrap();
+    let single = source
+        .clone()
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(single.representation_name(), "f32");
     assert_eq!(
         single
@@ -105,7 +109,8 @@ fn decimal_sources_retain_exact_tokens_and_bind_directly_to_the_selected_precisi
     let double = source
         .with_representation::<f64>()
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         double
@@ -123,7 +128,8 @@ fn decimal_sources_retain_exact_tokens_and_bind_directly_to_the_selected_precisi
     .unwrap();
     assert_eq!(
         tiny.clone()
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .representation_name(),
         "f64"
@@ -134,7 +140,10 @@ fn decimal_sources_retain_exact_tokens_and_bind_directly_to_the_selected_precisi
             .prepare(&context)
             .is_err()
     );
-    let mut largest = Scalar::declare().unwrap();
+    let mut largest = Scalar::declare()
+        .unwrap()
+        .with_representation::<u128>()
+        .unwrap();
     largest
         .with_initializer(
             staged_math::initialization::Initializer::from_integer_decimal(u128::MAX.to_string())
@@ -146,7 +155,8 @@ fn decimal_sources_retain_exact_tokens_and_bind_directly_to_the_selected_precisi
         .unwrap();
     assert_eq!(
         largest
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -201,8 +211,14 @@ fn cartesian_sources_manifest_all_components_together_and_preserve_both_signed_z
         .unwrap();
     assert_eq!(value.re.to_bits(), (-0_f64).to_bits());
     assert_eq!(value.im.to_bits(), (-0_f64).to_bits());
-    let real = real.instantiate(&context).unwrap();
-    let imaginary = imaginary.instantiate(&context).unwrap();
+    let real = real
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
+    let imaginary = imaginary
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let value = ScalarState::from_cartesian(&real, &imaginary)
         .unwrap()
         .observe()
@@ -211,10 +227,16 @@ fn cartesian_sources_manifest_all_components_together_and_preserve_both_signed_z
         .unwrap();
     assert_eq!(value.re.to_bits(), (-0_f32).to_bits());
     assert_eq!(value.im.to_bits(), (-0_f32).to_bits());
-    let mut narrow = Scalar::declare().unwrap();
-    narrow.with_initializer(input::native_value(1_f32)).unwrap();
-    let mut wide = Scalar::declare().unwrap();
-    wide.with_initializer(input::native_value(2_f64)).unwrap();
+    let mut narrow = Scalar::declare()
+        .unwrap()
+        .with_representation::<f32>()
+        .unwrap();
+    narrow.with_initializer(1_f32).unwrap();
+    let mut wide = Scalar::declare()
+        .unwrap()
+        .with_representation::<f64>()
+        .unwrap();
+    wide.with_initializer(2_f64).unwrap();
     assert!(
         Scalar::from_cartesian(&narrow, &wide)
             .unwrap()
@@ -223,8 +245,14 @@ fn cartesian_sources_manifest_all_components_together_and_preserve_both_signed_z
     );
     assert!(
         ScalarState::from_cartesian(
-            &narrow.instantiate(&context).unwrap(),
-            &wide.instantiate(&context).unwrap()
+            &narrow
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap(),
+            &wide
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap()
         )
         .is_err()
     );
@@ -236,7 +264,8 @@ fn imaginary_units_and_cartesian_branch_cuts_require_no_early_component_type_cho
     let unit = Scalar::imaginary_unit();
     assert_eq!(
         unit.clone()
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -247,7 +276,8 @@ fn imaginary_units_and_cartesian_branch_cuts_require_no_early_component_type_cho
     let unit = unit
         .with_representation::<ComplexValue<f64>>()
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         unit.observe()
@@ -264,7 +294,8 @@ fn imaginary_units_and_cartesian_branch_cuts_require_no_early_component_type_cho
         .write_result_to(NewObject)
         .square_root()
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap()
         .observe()
         .unwrap()
@@ -274,7 +305,8 @@ fn imaginary_units_and_cartesian_branch_cuts_require_no_early_component_type_cho
     let small = staged_math::initialization::Initializer::from_real_decimal("1e-100").unwrap();
     let propagated = Scalar::from_cartesian(&real, &small)
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert!(
         propagated
@@ -290,16 +322,24 @@ fn imaginary_units_and_cartesian_branch_cuts_require_no_early_component_type_cho
 #[test]
 fn scalar_only_supplied_real_metrics_bind_to_the_existing_destination_precision() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut source = Scalar::declare().unwrap();
-    source
-        .with_initializer(input::native_value(u128::MAX))
+    let mut source = Scalar::declare()
+        .unwrap()
+        .with_representation::<u128>()
         .unwrap();
-    let source = source.instantiate(&context).unwrap();
-    let mut destination = Scalar::declare().unwrap();
-    destination
-        .with_initializer(input::native_value(0_f64))
+    source.with_initializer(u128::MAX).unwrap();
+    let source = source
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let mut destination = destination.instantiate(&context).unwrap();
+    let mut destination = Scalar::declare()
+        .unwrap()
+        .with_representation::<f64>()
+        .unwrap();
+    destination.with_initializer(0_f64).unwrap();
+    let mut destination = destination
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     (&source)
         .write_result_to(&mut destination)
         .absolute_value()

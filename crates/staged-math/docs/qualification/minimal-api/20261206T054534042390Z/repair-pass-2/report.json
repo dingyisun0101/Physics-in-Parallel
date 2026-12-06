@@ -1,0 +1,90 @@
+[
+  {
+    "name": "fmt",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "seconds": 0.8908081339905038,
+    "passed": 0,
+    "failed": 0
+  },
+  {
+    "name": "doctests",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+      "--doc"
+    ],
+    "exit_code": 0,
+    "seconds": 6.966104405000806,
+    "passed": 90,
+    "failed": 0
+  },
+  {
+    "name": "canonical_io",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "canonical_io"
+    ],
+    "exit_code": 0,
+    "seconds": 5.230953817022964,
+    "passed": 13,
+    "failed": 0
+  },
+  {
+    "name": "progressions",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "progressions"
+    ],
+    "exit_code": 0,
+    "seconds": 1.2331670229905285,
+    "passed": 6,
+    "failed": 0
+  },
+  {
+    "name": "structure_io",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "structure_io"
+    ],
+    "exit_code": 0,
+    "seconds": 1.3571917799999937,
+    "passed": 10,
+    "failed": 0
+  }
+]

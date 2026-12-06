@@ -1,0 +1,14 @@
+{
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "check",
+    "--offline",
+    "-p",
+    "staged-math-consumer",
+    "--all-features",
+    "--all-targets"
+  ],
+  "exit_code": 101,
+  "seconds": 3.0786638270074036
+}

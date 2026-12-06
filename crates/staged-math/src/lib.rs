@@ -9,6 +9,7 @@
 #![doc = include_str!("../docs/TUTORIAL.md")]
 #![doc = include_str!("../docs/HANDLE-INFERENCE.md")]
 
+#[cfg(any(test, feature = "deferred"))]
 mod destination;
 pub mod domain;
 mod error;
@@ -35,5 +36,8 @@ pub mod structure;
 #[cfg(feature = "tensor")]
 pub mod tensor;
 
+#[cfg(any(test, feature = "deferred"))]
 pub use destination::{CodomainDestination, NewObject, ResultWriter, ThisObject, WriteResultTo};
-pub use error::{Error, ErrorKind, OperationFailure, Result};
+#[cfg(any(test, feature = "deferred"))]
+pub use error::OperationFailure;
+pub use error::{Error, ErrorKind, Result};

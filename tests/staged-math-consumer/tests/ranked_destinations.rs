@@ -2,7 +2,6 @@
 use staged_math::{
     ErrorKind, NewObject, ThisObject, WriteResultTo,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
-    input,
     scalar::{ComplexValue, Scalar},
     tensor::{Axis, Matrix, Vector},
 };
@@ -21,25 +20,28 @@ fn matrix_and_reduction_destinations_are_uniform_across_field_precisions() {
                     .and_then(|declared_axis| declared_axis.with_name("column"))
                     .unwrap(),
             )
+            .unwrap()
+            .with_representation::<$native>()
             .unwrap();
             definition
-                .with_initializer(input::native_values(vec![
-                    value(1),
-                    value(2),
-                    value(3),
-                    value(4),
-                ]))
+                .with_initializer(vec![value(1), value(2), value(3), value(4)])
                 .unwrap();
-            let mut matrix = definition.instantiate(&context).unwrap();
+            let mut matrix = definition
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             let mut destination = Matrix::declare(
                 definition.row_axis().clone(),
                 definition.column_axis().clone(),
             )
+            .unwrap()
+            .with_representation::<$native>()
             .unwrap();
-            destination
-                .with_initializer(input::native_values(vec![value(0); 4]))
+            destination.with_initializer(vec![value(0); 4]).unwrap();
+            let mut destination = destination
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
-            let mut destination = destination.instantiate(&context).unwrap();
             (&matrix)
                 .write_result_to(&mut destination)
                 .hermitian_transpose()
@@ -71,16 +73,23 @@ fn matrix_and_reduction_destinations_are_uniform_across_field_precisions() {
                     .and_then(|declared_axis| declared_axis.with_name("component"))
                     .unwrap(),
             )
+            .unwrap()
+            .with_representation::<$native>()
             .unwrap();
-            right
-                .with_initializer(input::native_values(vec![value(1), value(2)]))
+            right.with_initializer(vec![value(1), value(2)]).unwrap();
+            let right = right
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
-            let right = right.instantiate(&context).unwrap();
-            let mut result = Vector::declare(matrix.row_axis().clone()).unwrap();
-            result
-                .with_initializer(input::native_values(vec![value(0); 2]))
+            let mut result = Vector::declare(matrix.row_axis().clone())
+                .unwrap()
+                .with_representation::<$native>()
                 .unwrap();
-            let mut result = result.instantiate(&context).unwrap();
+            result.with_initializer(vec![value(0); 2]).unwrap();
+            let mut result = result
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             (&matrix)
                 .write_result_to(&mut result)
                 .matrix_vector_multiplication(&right)
@@ -93,11 +102,15 @@ fn matrix_and_reduction_destinations_are_uniform_across_field_precisions() {
                     .unwrap(),
                 &[value(5), value(11)]
             );
-            let mut scalar = Scalar::declare().unwrap();
-            scalar
-                .with_initializer(input::native_value(value(0)))
+            let mut scalar = Scalar::declare()
+                .unwrap()
+                .with_representation::<$native>()
                 .unwrap();
-            let mut scalar = scalar.instantiate(&context).unwrap();
+            scalar.with_initializer(value(0)).unwrap();
+            let mut scalar = scalar
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             (&matrix).write_result_to(&mut scalar).trace().unwrap();
             assert_eq!(
                 scalar.observe().unwrap().native_value::<$native>().unwrap(),
@@ -142,16 +155,24 @@ fn vector_destinations_preserve_cross_and_inner_product_meanings() {
     let axes = Axis::with_labels(["x", "y", "z"])
         .and_then(|declared_axis| declared_axis.with_name("component"))
         .unwrap();
-    let mut first = Vector::declare(axes.clone()).unwrap();
-    first
-        .with_initializer(input::native_values(vec![1_i16, 0, 0]))
+    let mut first = Vector::declare(axes.clone())
+        .unwrap()
+        .with_representation::<i16>()
         .unwrap();
-    let mut first = first.instantiate(&context).unwrap();
-    let mut second = Vector::declare(axes).unwrap();
-    second
-        .with_initializer(input::native_values(vec![0_i16, 1, 0]))
+    first.with_initializer(vec![1_i16, 0, 0]).unwrap();
+    let mut first = first
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let second = second.instantiate(&context).unwrap();
+    let mut second = Vector::declare(axes)
+        .unwrap()
+        .with_representation::<i16>()
+        .unwrap();
+    second.with_initializer(vec![0_i16, 1, 0]).unwrap();
+    let second = second
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     (&mut first)
         .write_result_to(ThisObject)
         .cross_product(&second)
@@ -160,18 +181,27 @@ fn vector_destinations_preserve_cross_and_inner_product_meanings() {
         first.observe().unwrap().native_values::<i16>().unwrap(),
         &[0, 0, 1]
     );
-    let mut scalar = Scalar::declare().unwrap();
-    scalar.with_initializer(input::native_value(7_i16)).unwrap();
-    let mut scalar = scalar.instantiate(&context).unwrap();
+    let mut scalar = Scalar::declare()
+        .unwrap()
+        .with_representation::<i16>()
+        .unwrap();
+    scalar.with_initializer(7_i16).unwrap();
+    let mut scalar = scalar
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let wedge_axes = Axis::with_labels(["x", "y", "z"])
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let mut wedge =
-        Matrix::declare(wedge_axes.clone(), wedge_axes.with_name("column").unwrap()).unwrap();
-    wedge
-        .with_initializer(input::native_values(vec![0_i16; 9]))
+    let mut wedge = Matrix::declare(wedge_axes.clone(), wedge_axes.with_name("column").unwrap())
+        .unwrap()
+        .with_representation::<i16>()
         .unwrap();
-    let mut wedge = wedge.instantiate(&context).unwrap();
+    wedge.with_initializer(vec![0_i16; 9]).unwrap();
+    let mut wedge = wedge
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     (&first)
         .write_result_to(&mut wedge)
         .exterior_product(&second)
@@ -203,25 +233,29 @@ fn deferred_ranked_destinations_execute_through_the_retained_update_contract() {
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
     )
+    .unwrap()
+    .with_representation::<f64>()
     .unwrap();
-    matrix
-        .with_initializer(input::native_values(vec![1_f64, 2., 3., 4.]))
-        .unwrap();
+    matrix.with_initializer(vec![1_f64, 2., 3., 4.]).unwrap();
     let mut right = Vector::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
     )
+    .unwrap()
+    .with_representation::<f64>()
     .unwrap();
-    right
-        .with_initializer(input::native_values(vec![1_f64, 2.]))
+    right.with_initializer(vec![1_f64, 2.]).unwrap();
+    let mut result = Vector::declare(matrix.row_axis().clone())
+        .unwrap()
+        .with_representation::<f64>()
         .unwrap();
-    let mut result = Vector::declare(matrix.row_axis().clone()).unwrap();
-    result
-        .with_initializer(input::native_values(vec![0_f64; 2]))
+    result.with_initializer(vec![0_f64; 2]).unwrap();
+    let mut trace = Scalar::declare()
+        .unwrap()
+        .with_representation::<f64>()
         .unwrap();
-    let mut trace = Scalar::declare().unwrap();
-    trace.with_initializer(input::native_value(0_f64)).unwrap();
+    trace.with_initializer(0_f64).unwrap();
     let transpose = (&mut matrix)
         .write_result_to(ThisObject)
         .transpose()
@@ -279,11 +313,16 @@ fn rank_and_shape_failures_preserve_in_place_supplied_and_consumed_owners() {
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
     )
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
     matrix
-        .with_initializer(input::native_values(vec![1_f32, 2., 3., 4., 5., 6.]))
+        .with_initializer(vec![1_f32, 2., 3., 4., 5., 6.])
         .unwrap();
-    let mut matrix = matrix.instantiate(&context).unwrap();
+    let mut matrix = matrix
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         (&mut matrix)
             .write_result_to(ThisObject)
@@ -301,11 +340,14 @@ fn rank_and_shape_failures_preserve_in_place_supplied_and_consumed_owners() {
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
     )
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
-    wrong
-        .with_initializer(input::native_values(vec![1_f32, 2.]))
+    wrong.with_initializer(vec![1_f32, 2.]).unwrap();
+    let wrong = wrong
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let wrong = wrong.instantiate(&context).unwrap();
     let failure = matrix
         .write_result_to(NewObject)
         .matrix_vector_multiplication(&wrong)
@@ -317,11 +359,15 @@ fn rank_and_shape_failures_preserve_in_place_supplied_and_consumed_owners() {
         recovered.observe().unwrap().native_values::<f32>().unwrap(),
         &[1., 2., 3., 4., 5., 6.]
     );
-    let mut destination = Scalar::declare().unwrap();
-    destination
-        .with_initializer(input::native_value(8_f32))
+    let mut destination = Scalar::declare()
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
-    let mut destination = destination.instantiate(&context).unwrap();
+    destination.with_initializer(8_f32).unwrap();
+    let mut destination = destination
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         (&recovered)
             .write_result_to(&mut destination)

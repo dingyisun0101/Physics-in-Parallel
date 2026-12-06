@@ -114,13 +114,12 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
                 staged_math::tensor::Tensor::declare([Axis::with_length(3)
                     .and_then(|declared_axis| declared_axis.with_name("site"))
                     .unwrap()])
+                .unwrap()
+                .with_representation::<$kind>()
                 .unwrap();
             #[cfg(feature = "sparse")]
             sparse_temperature
-                .with_initializer(staged_math::input::native_entries(vec![(
-                    vec![2.into()],
-                    1.5 as $kind,
-                )]))
+                .with_initializer(vec![(vec![2.into()], 1.5 as $kind)])
                 .unwrap();
             let definitions = ObjectCollection::new()
                 .include(&calculated_entry)
@@ -232,10 +231,11 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
             );
             drop((first_state, second_state));
             assert_eq!(context.resident_bytes(), 0);
-            let mut invalid = staged_math::scalar::Scalar::declare().unwrap();
-            invalid
-                .with_initializer(staged_math::input::native_value(f32::NAN))
+            let mut invalid = staged_math::scalar::Scalar::declare()
+                .unwrap()
+                .with_representation::<f32>()
                 .unwrap();
+            invalid.with_initializer(f32::NAN).unwrap();
             let failing = ObjectCollection::new()
                 .include(&calculated_entry)
                 .include(&invalid)
@@ -408,11 +408,16 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                 .unwrap()
                 .encoded_object()
                 .unwrap();
-            let restored = encoded
-                .tensor_definition()
-                .unwrap()
-                .instantiate(&context)
-                .unwrap();
+            let restored = (|| -> staged_math::Result<staged_math::tensor::Tensor> {
+                let source = &encoded;
+                let mut declaration = staged_math::tensor::Tensor::declare(source.axes().to_vec())?;
+                declaration.with_initializer(source.clone())?;
+                Ok(declaration)
+            })()
+            .unwrap()
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap();
             assert_eq!(restored.axes(), encoded.axes());
             assert_eq!(
                 restored
@@ -449,11 +454,16 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                 .unwrap()
                 .encoded_object()
                 .unwrap();
-            let restored_strided = encoded_strided
-                .tensor_definition()
-                .unwrap()
-                .instantiate(&context)
-                .unwrap();
+            let restored_strided = (|| -> staged_math::Result<staged_math::tensor::Tensor> {
+                let source = &encoded_strided;
+                let mut declaration = staged_math::tensor::Tensor::declare(source.axes().to_vec())?;
+                declaration.with_initializer(source.clone())?;
+                Ok(declaration)
+            })()
+            .unwrap()
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap();
             assert_eq!(restored_strided.axes(), encoded_strided.axes());
             assert_eq!(
                 restored_strided
@@ -481,11 +491,15 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                 6 as $native
             );
             {
-                let mut fill_value = staged_math::scalar::Scalar::declare().unwrap();
-                fill_value
-                    .with_initializer(staged_math::input::native_value(2 as $native))
+                let mut fill_value = staged_math::scalar::Scalar::declare()
+                    .unwrap()
+                    .with_representation::<$native>()
                     .unwrap();
-                let fill_value = fill_value.instantiate(&context).unwrap();
+                fill_value.with_initializer(2 as $native).unwrap();
+                let fill_value = fill_value
+                    .prepare(&context)
+                    .and_then(|prepared| prepared.instantiate())
+                    .unwrap();
                 let region = Selection::new()
                     .fix_index("row", 1)
                     .unwrap()
@@ -505,11 +519,15 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                         .unwrap(),
                     &[2 as $native, 2 as $native]
                 );
-                let mut scales = staged_math::tensor::Tensor::declare([]).unwrap();
-                scales
-                    .with_initializer(staged_math::input::native_values(vec![3 as $native]))
+                let mut scales = staged_math::tensor::Tensor::declare([])
+                    .unwrap()
+                    .with_representation::<$native>()
                     .unwrap();
-                let scales = scales.instantiate(&context).unwrap();
+                scales.with_initializer(vec![3 as $native]).unwrap();
+                let scales = scales
+                    .prepare(&context)
+                    .and_then(|prepared| prepared.instantiate())
+                    .unwrap();
                 (&mut state.view_mut(region.clone()).unwrap())
                     .write_result_to(ThisObject)
                     .axis_scalar_multiplication("column", &scales)

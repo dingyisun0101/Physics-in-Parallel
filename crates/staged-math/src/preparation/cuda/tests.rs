@@ -34,7 +34,7 @@ fn device_addition_and_ordered_reduction_preserve_precision_and_fail_closed() {
     macro_rules! check {
         ($kind:ty) => {{
             // Cancellation exposes reassociation; smallest subnormals expose FTZ.
-            let source = input::native_values(vec![
+            let source = input::fixed_width_values(vec![
                 1e20 as $kind,
                 1 as $kind,
                 -1e20 as $kind,
@@ -69,7 +69,7 @@ fn device_addition_and_ordered_reduction_preserve_precision_and_fail_closed() {
                     assert_eq!(context.resident_bytes(), 0);
                 }
             }
-            let maximum = input::native_values(vec![<$kind>::MAX])
+            let maximum = input::fixed_width_values(vec![<$kind>::MAX])
                 .into_definition(Arc::from([Axis::with_integer_indices(-2..=-2)
                     .and_then(|declared_axis| declared_axis.with_name("entry"))
                     .unwrap()]))
@@ -95,7 +95,7 @@ fn device_addition_and_ordered_reduction_preserve_precision_and_fail_closed() {
     check!(f32);
     check!(f64);
     // Empty fold, literal filling and native nonfinite input have separate meanings.
-    let empty = input::native_values(Vec::<f32>::new())
+    let empty = input::fixed_width_values(Vec::<f32>::new())
         .into_definition(Arc::from([Axis::with_length(0)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()]))
@@ -178,7 +178,7 @@ fn device_lifetime_budget_views_and_invalid_inputs() {
             Definition::input(load).prepare(&context).unwrap()
         }};
     }
-    let source = input::native_values(vec![0.25_f64; 65_536])
+    let source = input::fixed_width_values(vec![0.25_f64; 65_536])
         .into_definition(Arc::from([Axis::with_length(65_536)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()]))
@@ -201,7 +201,7 @@ fn device_lifetime_budget_views_and_invalid_inputs() {
     );
     drop(state);
     assert_eq!(context.resident_bytes(), 0);
-    let matrix = input::native_values(vec![1_f32, 2., 3., 4., 5., 6.])
+    let matrix = input::fixed_width_values(vec![1_f32, 2., 3., 4., 5., 6.])
         .into_definition(Arc::from([
             Axis::with_integer_indices(-1..=0)
                 .and_then(|declared_axis| declared_axis.with_name("row"))
@@ -225,7 +225,7 @@ fn device_lifetime_budget_views_and_invalid_inputs() {
         &[2., 5.]
     );
     drop(state);
-    let negative_zero = input::native_value(-0.0_f32)
+    let negative_zero = input::fixed_width_value(-0.0_f32)
         .into_definition(Arc::from([]))
         .unwrap();
     let state = run!(negative_zero.addition(&negative_zero).unwrap())
@@ -242,11 +242,11 @@ fn device_lifetime_budget_views_and_invalid_inputs() {
         (-0.0_f32).to_bits()
     );
     drop(state);
-    let invalid = input::native_value(f32::NAN)
+    let invalid = input::fixed_width_value(f32::NAN)
         .into_definition(Arc::from([]))
         .unwrap();
     assert!(run!(invalid).initialize().is_err());
-    let partial_overflow = input::native_values(vec![f64::MAX, f64::MAX, -f64::MAX])
+    let partial_overflow = input::fixed_width_values(vec![f64::MAX, f64::MAX, -f64::MAX])
         .into_definition(Arc::from([Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()]))

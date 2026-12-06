@@ -6,7 +6,6 @@ use staged_math::{
     NewObject, WriteResultTo,
     domain::NumericDomain,
     execution::{CpuResources, ExecutionContext},
-    input,
     scalar::{ComplexValue, Representation, ScalarArithmetic},
     tensor::{
         Axis, Matrix, MatrixObservation, MatrixState, PreparedMatrix, PreparedTensor,
@@ -106,7 +105,7 @@ where
     R::Domain: NumericDomain,
 {
     let source: Vec<_> = (0..length).map(R::sample).collect();
-    let initializer = input::native_values(source.clone());
+    let initializer = source.clone();
     let context = benchmark_context::with_resources(
         CpuResources::process()
             .unwrap()
@@ -137,6 +136,8 @@ where
             .unwrap()
             .with_name("sample")
             .unwrap()])
+        .unwrap()
+        .with_representation::<R>()
         .unwrap();
         initial_values
             .with_initializer(initializer.clone())
@@ -150,6 +151,8 @@ where
                 .with_name("sample")
                 .unwrap(),
         )
+        .unwrap()
+        .with_representation::<R>()
         .unwrap();
         initial_values
             .with_initializer(initializer.clone())
@@ -164,6 +167,8 @@ where
                 .with_name("sample")
                 .unwrap(),
         )
+        .unwrap()
+        .with_representation::<R>()
         .unwrap();
         initial_values.with_initializer(initializer).unwrap();
         initial_values

@@ -43,7 +43,7 @@ macro_rules! profile { ($r:ty,$entries:expr,$fixture:expr,$ledger:ident,$profile
         drop(ready);
         let mut nonzero_source = Tensor::declare(definition.axes().to_vec()).unwrap().with_storage(Storage::Diagonal).unwrap().with_representation::<$r>().unwrap();
         nonzero_source.with_initializer(initialization::identity_matrix()).unwrap();
-        nonzero_source.instantiate(&context).unwrap()
+        nonzero_source.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap()
     } else {ready};
     let native=vec![expected;entries];
     let mut pip=PipDiagonal::<$r>::empty(entries,entries);

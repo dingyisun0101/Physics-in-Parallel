@@ -30,10 +30,6 @@ impl Tensor {
             prepared: self.definition.prepare(context)?,
         })
     }
-    /// Prepares and initializes one independent tensor owner.
-    pub fn instantiate(&self, context: &ExecutionContext) -> Result<TensorState> {
-        self.prepare(context)?.instantiate()
-    }
 
     /// Binds a late source and reports its requirements without filling numerical values.
     pub fn prepare_from(

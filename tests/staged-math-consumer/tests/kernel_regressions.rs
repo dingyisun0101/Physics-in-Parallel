@@ -2,7 +2,6 @@
 use staged_math::{
     ErrorKind, NewObject, WriteResultTo,
     execution::ExecutionContext,
-    input,
     tensor::{Axis, Matrix, Storage, Tensor, Vector},
 };
 
@@ -34,15 +33,24 @@ fn grouped_contractions_preserve_native_fold_bits_and_late_failure_ownership() {
                 .collect::<Vec<_>>();
             let left_axes = [axis(2, "batch"), axis(2, "row"), axis(8, "term")];
             let right_axes = [axis(2, "draw"), axis(8, "contract"), axis(3, "column")];
-            let mut left = Tensor::declare(left_axes.clone()).unwrap();
-            left.with_initializer(input::native_values(a.clone()))
+            let mut left = Tensor::declare(left_axes.clone())
+                .unwrap()
+                .with_representation::<$r>()
                 .unwrap();
-            let left = left.instantiate(&context).unwrap();
-            let mut right = Tensor::declare(right_axes.clone()).unwrap();
-            right
-                .with_initializer(input::native_values(b.clone()))
+            left.with_initializer(a.clone()).unwrap();
+            let left = left
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
-            let right = right.instantiate(&context).unwrap();
+            let mut right = Tensor::declare(right_axes.clone())
+                .unwrap()
+                .with_representation::<$r>()
+                .unwrap();
+            right.with_initializer(b.clone()).unwrap();
+            let right = right
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             let actual = (&left)
                 .write_result_to(NewObject)
                 .batched_contraction(&right, [("term", "contract")], [("batch", "draw")])
@@ -128,13 +136,24 @@ fn grouped_contractions_preserve_native_fold_bits_and_late_failure_ownership() {
             a[31] = <$r>::MAX;
             let mut b = vec![1.0 as $r; 48];
             b[47] = 2.0 as $r;
-            let mut left = Tensor::declare(left_axes).unwrap();
-            left.with_initializer(input::native_values(a.clone()))
+            let mut left = Tensor::declare(left_axes)
+                .unwrap()
+                .with_representation::<$r>()
                 .unwrap();
-            let left = left.instantiate(&context).unwrap();
-            let mut right = Tensor::declare(right_axes).unwrap();
-            right.with_initializer(input::native_values(b)).unwrap();
-            let right = right.instantiate(&context).unwrap();
+            left.with_initializer(a.clone()).unwrap();
+            let left = left
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
+            let mut right = Tensor::declare(right_axes)
+                .unwrap()
+                .with_representation::<$r>()
+                .unwrap();
+            right.with_initializer(b).unwrap();
+            let right = right
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             let bytes = context.resident_bytes();
             assert_eq!(
                 (&left)
@@ -184,24 +203,28 @@ fn separated_arguments_and_permuted_broadcasting_cover_every_numeric_width() {
                     .map(|i| value((i % 4 + 1) as u8))
                     .collect::<Vec<_>>();
                 let mut left =
-                    Tensor::declare([axis(2, "sample"), axis(2, "free"), axis(3, "term")]).unwrap();
-                left.with_initializer(input::native_values(a.clone()))
-                    .unwrap();
+                    Tensor::declare([axis(2, "sample"), axis(2, "free"), axis(3, "term")])
+                        .unwrap()
+                        .with_representation::<$r>()
+                        .unwrap();
+                left.with_initializer(a.clone()).unwrap();
                 let left = left
                     .with_storage(storage)
                     .unwrap()
-                    .instantiate(&context)
+                    .prepare(&context)
+                    .and_then(|prepared| prepared.instantiate())
                     .unwrap();
                 let mut right =
                     Tensor::declare([axis(2, "draw"), axis(3, "contract"), axis(2, "column")])
+                        .unwrap()
+                        .with_representation::<$r>()
                         .unwrap();
-                right
-                    .with_initializer(input::native_values(b.clone()))
-                    .unwrap();
+                right.with_initializer(b.clone()).unwrap();
                 let right = right
                     .with_storage(storage)
                     .unwrap()
-                    .instantiate(&context)
+                    .prepare(&context)
+                    .and_then(|prepared| prepared.instantiate())
                     .unwrap();
                 let actual = (&left)
                     .write_result_to(NewObject)
@@ -329,20 +352,26 @@ fn qualified_banded_solvers_cover_all_field_precisions_and_source_formats() {
                     .collect::<Vec<_>>();
                 for storage in storages {
                     let indices = Axis::with_length(size).unwrap();
-                    let mut operator = Matrix::declare(indices.clone(), indices.clone()).unwrap();
-                    operator
-                        .with_initializer(input::native_values(coefficients.clone()))
+                    let mut operator = Matrix::declare(indices.clone(), indices.clone())
+                        .unwrap()
+                        .with_representation::<$r>()
                         .unwrap();
+                    operator.with_initializer(coefficients.clone()).unwrap();
                     let operator = operator
                         .with_storage(storage)
                         .unwrap()
-                        .instantiate(&context)
+                        .prepare(&context)
+                        .and_then(|prepared| prepared.instantiate())
                         .unwrap();
-                    let mut right = Vector::declare(indices).unwrap();
-                    right
-                        .with_initializer(input::native_values(rhs.clone()))
+                    let mut right = Vector::declare(indices)
+                        .unwrap()
+                        .with_representation::<$r>()
                         .unwrap();
-                    let right = right.instantiate(&context).unwrap();
+                    right.with_initializer(rhs.clone()).unwrap();
+                    let right = right
+                        .prepare(&context)
+                        .and_then(|prepared| prepared.instantiate())
+                        .unwrap();
                     for _ in 0..2 {
                         let solution = if upper {
                             (&operator)
@@ -440,25 +469,28 @@ fn matrix_qualification_caches_cannot_hide_changed_structure_or_symmetry() {
             let value = $value;
             for storage in storages {
                 let indices = Axis::with_length(2).unwrap();
-                let mut operator = Matrix::declare(indices.clone(), indices.clone()).unwrap();
+                let mut operator = Matrix::declare(indices.clone(), indices.clone())
+                    .unwrap()
+                    .with_representation::<$r>()
+                    .unwrap();
                 operator
-                    .with_initializer(input::native_values(vec![
-                        value(2.),
-                        value(0.),
-                        value(0.25),
-                        value(2.),
-                    ]))
+                    .with_initializer(vec![value(2.), value(0.), value(0.25), value(2.)])
                     .unwrap();
                 let mut operator = operator
                     .with_storage(storage)
                     .unwrap()
-                    .instantiate(&context)
+                    .prepare(&context)
+                    .and_then(|prepared| prepared.instantiate())
                     .unwrap();
-                let mut right = Vector::declare(indices).unwrap();
-                right
-                    .with_initializer(input::native_values(vec![value(1.), value(1.)]))
+                let mut right = Vector::declare(indices)
+                    .unwrap()
+                    .with_representation::<$r>()
                     .unwrap();
-                let right = right.instantiate(&context).unwrap();
+                right.with_initializer(vec![value(1.), value(1.)]).unwrap();
+                let right = right
+                    .prepare(&context)
+                    .and_then(|prepared| prepared.instantiate())
+                    .unwrap();
                 let solution = (&operator)
                     .write_result_to(NewObject)
                     .lower_triangular_solve(&right)
@@ -540,11 +572,15 @@ fn numerical_owner_facts_are_invalidated_by_every_native_write_path() {
                     .with_name("component")
                     .unwrap(),
             ];
-            let mut source = Tensor::declare(axes.clone()).unwrap();
-            source
-                .with_initializer(input::native_values(vec![2.0 as $r; 16]))
+            let mut source = Tensor::declare(axes.clone())
+                .unwrap()
+                .with_representation::<$r>()
                 .unwrap();
-            let mut source = source.instantiate(&context).unwrap();
+            source.with_initializer(vec![2.0 as $r; 16]).unwrap();
+            let mut source = source
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             let norms = |source: &staged_math::tensor::TensorState| {
                 source
                     .write_result_to(NewObject.codomain::<staged_math::domain::Real>())
@@ -580,15 +616,24 @@ fn numerical_owner_facts_are_invalidated_by_every_native_write_path() {
             }
             source.write_native_values(&[2.0 as $r; 16]).unwrap();
             let _ = norms(&source);
-            let mut incoming = Tensor::declare(axes.clone()).unwrap();
-            incoming
-                .with_initializer(input::native_values(vec![tiny; 16]))
+            let mut incoming = Tensor::declare(axes.clone())
+                .unwrap()
+                .with_representation::<$r>()
                 .unwrap();
-            let incoming = incoming.instantiate(&context).unwrap();
-            let mut zero = Tensor::declare(axes).unwrap();
-            zero.with_initializer(input::native_values(vec![0.0 as $r; 16]))
+            incoming.with_initializer(vec![tiny; 16]).unwrap();
+            let incoming = incoming
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
-            let zero = zero.instantiate(&context).unwrap();
+            let mut zero = Tensor::declare(axes)
+                .unwrap()
+                .with_representation::<$r>()
+                .unwrap();
+            zero.with_initializer(vec![0.0 as $r; 16]).unwrap();
+            let zero = zero
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             (&incoming)
                 .write_result_to(&mut source)
                 .tensor_addition(&zero)
@@ -614,25 +659,37 @@ fn real_batch_errors_keep_the_first_mathematical_index_and_destination() {
                 .unwrap()
                 .with_name("sample")
                 .unwrap();
-            let mut source = Tensor::declare([axis.clone()]).unwrap();
+            let mut source = Tensor::declare([axis.clone()])
+                .unwrap()
+                .with_representation::<$kind>()
+                .unwrap();
             source
-                .with_initializer(input::native_values(vec![
-                    1 as $kind, 2 as $kind, 3 as $kind, 4 as $kind,
-                ]))
+                .with_initializer(vec![1 as $kind, 2 as $kind, 3 as $kind, 4 as $kind])
                 .unwrap();
-            let source = source.instantiate(&context).unwrap();
-            let mut divisor = Tensor::declare([axis.clone()]).unwrap();
+            let source = source
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
+            let mut divisor = Tensor::declare([axis.clone()])
+                .unwrap()
+                .with_representation::<$kind>()
+                .unwrap();
             divisor
-                .with_initializer(input::native_values(vec![
-                    1 as $kind, 0 as $kind, 0 as $kind, 2 as $kind,
-                ]))
+                .with_initializer(vec![1 as $kind, 0 as $kind, 0 as $kind, 2 as $kind])
                 .unwrap();
-            let divisor = divisor.instantiate(&context).unwrap();
-            let mut destination = Tensor::declare([axis]).unwrap();
-            destination
-                .with_initializer(input::native_values(vec![7 as $kind; 4]))
+            let divisor = divisor
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
-            let mut destination = destination.instantiate(&context).unwrap();
+            let mut destination = Tensor::declare([axis])
+                .unwrap()
+                .with_representation::<$kind>()
+                .unwrap();
+            destination.with_initializer(vec![7 as $kind; 4]).unwrap();
+            let mut destination = destination
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             let error = (&source)
                 .write_result_to(&mut destination)
                 .entrywise_division(&divisor)
@@ -648,16 +705,17 @@ fn real_batch_errors_keep_the_first_mathematical_index_and_destination() {
                     .unwrap(),
                 &[7 as $kind; 4]
             );
-            let mut negative = Tensor::declare([Axis::with_length(4).unwrap()]).unwrap();
-            negative
-                .with_initializer(input::native_values(vec![
-                    1 as $kind,
-                    4 as $kind,
-                    -1 as $kind,
-                    -4 as $kind,
-                ]))
+            let mut negative = Tensor::declare([Axis::with_length(4).unwrap()])
+                .unwrap()
+                .with_representation::<$kind>()
                 .unwrap();
-            let negative = negative.instantiate(&context).unwrap();
+            negative
+                .with_initializer(vec![1 as $kind, 4 as $kind, -1 as $kind, -4 as $kind])
+                .unwrap();
+            let negative = negative
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             assert_eq!(
                 (&negative)
                     .write_result_to(NewObject)
@@ -667,11 +725,17 @@ fn real_batch_errors_keep_the_first_mathematical_index_and_destination() {
                     .kind(),
                 ErrorKind::Domain
             );
-            let mut extreme = Tensor::declare([Axis::with_length(2).unwrap()]).unwrap();
-            extreme
-                .with_initializer(input::native_values(vec![<$kind>::MAX, 1 as $kind]))
+            let mut extreme = Tensor::declare([Axis::with_length(2).unwrap()])
+                .unwrap()
+                .with_representation::<$kind>()
                 .unwrap();
-            let extreme = extreme.instantiate(&context).unwrap();
+            extreme
+                .with_initializer(vec![<$kind>::MAX, 1 as $kind])
+                .unwrap();
+            let extreme = extreme
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             assert_eq!(
                 (&extreme)
                     .write_result_to(NewObject)
@@ -694,19 +758,18 @@ fn sparse_streams_and_matrix_products_preserve_zero_signs_and_ordered_cancellati
     macro_rules! check {
         ($kind:ty) => {{
             let axis = Axis::with_length(4).unwrap();
-            let mut source = Tensor::declare([axis.clone()]).unwrap();
+            let mut source = Tensor::declare([axis.clone()])
+                .unwrap()
+                .with_representation::<$kind>()
+                .unwrap();
             source
-                .with_initializer(input::native_values(vec![
-                    0 as $kind,
-                    -0.0 as $kind,
-                    2 as $kind,
-                    0 as $kind,
-                ]))
+                .with_initializer(vec![0 as $kind, -0.0 as $kind, 2 as $kind, 0 as $kind])
                 .unwrap();
             let source = source
                 .with_storage(Storage::Sparse)
                 .unwrap()
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let copied = (&source)
                 .write_result_to(NewObject)
@@ -752,20 +815,26 @@ fn sparse_streams_and_matrix_products_preserve_zero_signs_and_ordered_cancellati
             source_values[5] = 2 as $kind;
             source_values[10] = 4 as $kind;
             source_values[15] = 8 as $kind;
-            let mut coefficients = Matrix::declare(axis.clone(), axis.clone()).unwrap();
-            coefficients
-                .with_initializer(input::native_values(source_values))
+            let mut coefficients = Matrix::declare(axis.clone(), axis.clone())
+                .unwrap()
+                .with_representation::<$kind>()
                 .unwrap();
+            coefficients.with_initializer(source_values).unwrap();
             let coefficients = coefficients
                 .with_storage(Storage::Sparse)
                 .unwrap()
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
-            let mut vector = Vector::declare(axis.clone()).unwrap();
-            vector
-                .with_initializer(input::native_values(vec![1 as $kind; 4]))
+            let mut vector = Vector::declare(axis.clone())
+                .unwrap()
+                .with_representation::<$kind>()
                 .unwrap();
-            let vector = vector.instantiate(&context).unwrap();
+            vector.with_initializer(vec![1 as $kind; 4]).unwrap();
+            let vector = vector
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             let result = (&coefficients)
                 .write_result_to(NewObject)
                 .matrix_vector_multiplication(&vector)
@@ -774,14 +843,16 @@ fn sparse_streams_and_matrix_products_preserve_zero_signs_and_ordered_cancellati
                 result.observe().unwrap().native_values::<$kind>().unwrap(),
                 &[1 as $kind, 2 as $kind, 4 as $kind, 8 as $kind]
             );
-            let mut right = Matrix::declare(axis.clone(), axis.clone()).unwrap();
-            right
-                .with_initializer(input::native_values(vec![1 as $kind; 16]))
+            let mut right = Matrix::declare(axis.clone(), axis.clone())
+                .unwrap()
+                .with_representation::<$kind>()
                 .unwrap();
+            right.with_initializer(vec![1 as $kind; 16]).unwrap();
             let right = right
                 .with_storage(Storage::Sparse)
                 .unwrap()
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let product = (&coefficients)
                 .write_result_to(NewObject)
@@ -799,9 +870,11 @@ fn sparse_streams_and_matrix_products_preserve_zero_signs_and_ordered_cancellati
             // CSR prefixes retain empty rows in a rectangular right operand.
             let mut left_rectangular =
                 Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(5).unwrap())
+                    .unwrap()
+                    .with_representation::<$kind>()
                     .unwrap();
             left_rectangular
-                .with_initializer(input::native_values(vec![
+                .with_initializer(vec![
                     1 as $kind,
                     -1 as $kind,
                     2 as $kind,
@@ -812,18 +885,21 @@ fn sparse_streams_and_matrix_products_preserve_zero_signs_and_ordered_cancellati
                     0 as $kind,
                     0 as $kind,
                     3 as $kind,
-                ]))
+                ])
                 .unwrap();
             let left_rectangular = left_rectangular
                 .with_storage(Storage::Sparse)
                 .unwrap()
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let mut right_rectangular =
                 Matrix::declare(Axis::with_length(5).unwrap(), Axis::with_length(3).unwrap())
+                    .unwrap()
+                    .with_representation::<$kind>()
                     .unwrap();
             right_rectangular
-                .with_initializer(input::native_values(vec![
+                .with_initializer(vec![
                     1 as $kind,
                     0 as $kind,
                     -0.0 as $kind,
@@ -839,12 +915,13 @@ fn sparse_streams_and_matrix_products_preserve_zero_signs_and_ordered_cancellati
                     0 as $kind,
                     5 as $kind,
                     0 as $kind,
-                ]))
+                ])
                 .unwrap();
             let right_rectangular = right_rectangular
                 .with_storage(Storage::Sparse)
                 .unwrap()
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let rectangular_product = (&left_rectangular)
                 .write_result_to(NewObject)
@@ -895,11 +972,15 @@ fn normal_final_square_sum_cannot_hide_many_underflowing_components() {
             let count = 4096;
             let mut values = vec![small; count];
             values.push(large);
-            let mut source = Tensor::declare([Axis::with_length(values.len()).unwrap()]).unwrap();
-            source
-                .with_initializer(input::native_values(values))
+            let mut source = Tensor::declare([Axis::with_length(values.len()).unwrap()])
+                .unwrap()
+                .with_representation::<$kind>()
                 .unwrap();
-            let source = source.instantiate(&context).unwrap();
+            source.with_initializer(values).unwrap();
+            let source = source
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             let actual = (&source)
                 .write_result_to(NewObject.codomain::<staged_math::domain::Real>())
                 .euclidean_norm()
@@ -934,10 +1015,11 @@ fn last_use_recycling_keeps_included_roots_and_independent_launches_unchanged() 
                 )
                 .build()
                 .unwrap();
-            let mut source = Tensor::declare([Axis::with_length(length).unwrap()]).unwrap();
-            source
-                .with_initializer(input::native_values(vec![1 as $kind; length]))
+            let mut source = Tensor::declare([Axis::with_length(length).unwrap()])
+                .unwrap()
+                .with_representation::<$kind>()
                 .unwrap();
+            source.with_initializer(vec![1 as $kind; length]).unwrap();
             let mut sum = source.clone();
             for _ in 0..64 {
                 sum = (&sum)
@@ -985,18 +1067,26 @@ fn last_use_recycling_keeps_included_roots_and_independent_launches_unchanged() 
 #[test]
 fn empty_scalar_division_still_requires_a_nonzero_divisor() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut zero = staged_math::scalar::Scalar::declare().unwrap();
-    zero.with_initializer(input::native_value(0f32)).unwrap();
-    let zero = zero.instantiate(&context).unwrap();
+    let mut zero = staged_math::scalar::Scalar::declare()
+        .unwrap()
+        .with_representation::<f32>()
+        .unwrap();
+    zero.with_initializer(0f32).unwrap();
+    let zero = zero
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     for storage in [Storage::Dense, Storage::Sparse] {
-        let mut empty = Tensor::declare([Axis::with_length(0).unwrap()]).unwrap();
-        empty
-            .with_initializer(input::native_values(Vec::<f32>::new()))
+        let mut empty = Tensor::declare([Axis::with_length(0).unwrap()])
+            .unwrap()
+            .with_representation::<f32>()
             .unwrap();
+        empty.with_initializer(Vec::<f32>::new()).unwrap();
         let empty = empty
             .with_storage(storage)
             .unwrap()
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap();
         assert_eq!(
             (&empty)
@@ -1035,12 +1125,15 @@ fn rectangular_transposes_preserve_complex_zero_signs_and_independent_owners() {
             for storage in [Storage::Dense, Storage::Sparse] {
                 let mut definition =
                     Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(3).unwrap())
+                        .unwrap()
+                        .with_representation::<ComplexValue<$kind>>()
                         .unwrap();
-                definition
-                    .with_initializer(input::native_values(original.clone()))
-                    .unwrap();
+                definition.with_initializer(original.clone()).unwrap();
                 let definition = definition.with_storage(storage).unwrap();
-                let source = definition.instantiate(&context).unwrap();
+                let source = definition
+                    .prepare(&context)
+                    .and_then(|prepared| prepared.instantiate())
+                    .unwrap();
                 let mut transposed = (&source).write_result_to(NewObject).transpose().unwrap();
                 let expected = [
                     original[0],
@@ -1078,7 +1171,8 @@ fn rectangular_transposes_preserve_complex_zero_signs_and_independent_owners() {
                     .write_result_to(NewObject)
                     .hermitian_transpose()
                     .unwrap()
-                    .instantiate(&context)
+                    .prepare(&context)
+                    .and_then(|prepared| prepared.instantiate())
                     .unwrap();
                 assert_eq!(
                     bits(
@@ -1107,11 +1201,16 @@ fn rectangular_transposes_preserve_complex_zero_signs_and_independent_owners() {
                     Axis::with_length(rows).unwrap(),
                     Axis::with_length(columns).unwrap(),
                 )
+                .unwrap()
+                .with_representation::<ComplexValue<$kind>>()
                 .unwrap();
                 source
-                    .with_initializer(input::native_values(Vec::<ComplexValue<$kind>>::new()))
+                    .with_initializer(Vec::<ComplexValue<$kind>>::new())
                     .unwrap();
-                let source = source.instantiate(&context).unwrap();
+                let source = source
+                    .prepare(&context)
+                    .and_then(|prepared| prepared.instantiate())
+                    .unwrap();
                 let transposed = (&source).write_result_to(NewObject).transpose().unwrap();
                 let adjoint = (&source)
                     .write_result_to(NewObject)
@@ -1153,7 +1252,8 @@ fn zero_filled_allocation_keeps_every_native_representation_and_owner_independen
             let tensor = tensor
                 .with_representation::<$kind>()
                 .unwrap()
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let mut copied = tensor.try_clone().unwrap();
             copied.write_native_values(&[$one, $zero, $zero]).unwrap();
@@ -1176,7 +1276,8 @@ fn zero_filled_allocation_keeps_every_native_representation_and_owner_independen
                 .unwrap()
                 .with_representation::<$kind>()
                 .unwrap()
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             assert_eq!(
                 diagonal
@@ -1251,11 +1352,15 @@ fn vector_batches_preserve_ieee_bits_and_fail_atomically_across_chunks_and_tails
                     16.0 as $r,
                 ];
                 let values: Vec<$r> = (0..length).map(|i| pattern[i % pattern.len()]).collect();
-                let mut source = Tensor::declare([axis.clone()]).unwrap();
-                source
-                    .with_initializer(input::native_values(values.clone()))
+                let mut source = Tensor::declare([axis.clone()])
+                    .unwrap()
+                    .with_representation::<$r>()
                     .unwrap();
-                let source = source.instantiate(&context).unwrap();
+                source.with_initializer(values.clone()).unwrap();
+                let source = source
+                    .prepare(&context)
+                    .and_then(|prepared| prepared.instantiate())
+                    .unwrap();
                 let root = (&source).write_result_to(NewObject).square_root().unwrap();
                 let negated = (&source).write_result_to(NewObject).negation().unwrap();
                 let squared = (&source)
@@ -1264,8 +1369,8 @@ fn vector_batches_preserve_ieee_bits_and_fail_atomically_across_chunks_and_tails
                     .unwrap();
                 for (result, reference) in [
                     (&root, values.iter().map(|x| x.sqrt()).collect::<Vec<_>>()),
-                    (&negated, values.iter().map(|x| -x).collect()),
-                    (&squared, values.iter().map(|x| x * x).collect()),
+                    (&negated, values.iter().map(|x| -x).collect::<Vec<_>>()),
+                    (&squared, values.iter().map(|x| x * x).collect::<Vec<_>>()),
                 ] {
                     assert_eq!(
                         result
@@ -1282,16 +1387,26 @@ fn vector_batches_preserve_ieee_bits_and_fail_atomically_across_chunks_and_tails
                 let mut divisors = vec![1.0 as $r; length];
                 divisors[length - 2] = 0.0;
                 divisors[length - 1] = 0.0;
-                let mut divisor = Tensor::declare([axis.clone()]).unwrap();
-                divisor
-                    .with_initializer(input::native_values(divisors))
+                let mut divisor = Tensor::declare([axis.clone()])
+                    .unwrap()
+                    .with_representation::<$r>()
                     .unwrap();
-                let divisor = divisor.instantiate(&context).unwrap();
-                let mut destination = Tensor::declare([axis.clone()]).unwrap();
+                divisor.with_initializer(divisors).unwrap();
+                let divisor = divisor
+                    .prepare(&context)
+                    .and_then(|prepared| prepared.instantiate())
+                    .unwrap();
+                let mut destination = Tensor::declare([axis.clone()])
+                    .unwrap()
+                    .with_representation::<$r>()
+                    .unwrap();
                 destination
-                    .with_initializer(input::native_values(vec![7.0 as $r; length]))
+                    .with_initializer(vec![7.0 as $r; length])
                     .unwrap();
-                let mut destination = destination.instantiate(&context).unwrap();
+                let mut destination = destination
+                    .prepare(&context)
+                    .and_then(|prepared| prepared.instantiate())
+                    .unwrap();
                 assert!(
                     (&source)
                         .write_result_to(&mut destination)
@@ -1309,11 +1424,15 @@ fn vector_batches_preserve_ieee_bits_and_fail_atomically_across_chunks_and_tails
                 let mut extreme = vec![1.0 as $r; length];
                 extreme[length - 1] = <$r>::MAX;
                 let extreme_values = extreme;
-                let mut extreme = Tensor::declare([axis]).unwrap();
-                extreme
-                    .with_initializer(input::native_values(extreme_values))
+                let mut extreme = Tensor::declare([axis])
+                    .unwrap()
+                    .with_representation::<$r>()
                     .unwrap();
-                let extreme = extreme.instantiate(&context).unwrap();
+                extreme.with_initializer(extreme_values).unwrap();
+                let extreme = extreme
+                    .prepare(&context)
+                    .and_then(|prepared| prepared.instantiate())
+                    .unwrap();
                 assert!(
                     (&extreme)
                         .write_result_to(NewObject)
@@ -1335,11 +1454,15 @@ fn dense_batch_normalization_keeps_native_division_for_non_power_of_two_norms() 
             let mut values = vec![0.0 as $r; 257];
             values[0] = 3.0;
             values[256] = 4.0;
-            let mut source = Vector::declare(Axis::with_length(257).unwrap()).unwrap();
-            source
-                .with_initializer(input::native_values(values.clone()))
+            let mut source = Vector::declare(Axis::with_length(257).unwrap())
+                .unwrap()
+                .with_representation::<$r>()
                 .unwrap();
-            let source = source.instantiate(&context).unwrap();
+            source.with_initializer(values.clone()).unwrap();
+            let source = source
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             let normalized = (&source)
                 .write_result_to(NewObject)
                 .euclidean_normalization()
@@ -1381,15 +1504,24 @@ fn tensor_products_preserve_zero_prefix_bits_across_vector_appends() {
             ];
             let a: Vec<_> = (0..64).map(|i| pattern[i % 8]).collect();
             let b: Vec<_> = (0..33).map(|i| pattern[(i + 2) % 8]).collect();
-            let mut left = Tensor::declare([Axis::with_length(a.len()).unwrap()]).unwrap();
-            left.with_initializer(input::native_values(a.clone()))
+            let mut left = Tensor::declare([Axis::with_length(a.len()).unwrap()])
+                .unwrap()
+                .with_representation::<$r>()
                 .unwrap();
-            let left = left.instantiate(&context).unwrap();
-            let mut right = Tensor::declare([Axis::with_length(b.len()).unwrap()]).unwrap();
-            right
-                .with_initializer(input::native_values(b.clone()))
+            left.with_initializer(a.clone()).unwrap();
+            let left = left
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
-            let right = right.instantiate(&context).unwrap();
+            let mut right = Tensor::declare([Axis::with_length(b.len()).unwrap()])
+                .unwrap()
+                .with_representation::<$r>()
+                .unwrap();
+            right.with_initializer(b.clone()).unwrap();
+            let right = right
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             let result = (&left)
                 .write_result_to(NewObject)
                 .tensor_product(&right)
@@ -1424,9 +1556,11 @@ fn leading_axis_reduction_replays_the_first_failing_mathematical_vector() {
                 Axis::with_length(4).unwrap().with_name("row").unwrap(),
                 Axis::with_length(2).unwrap().with_name("column").unwrap(),
             ])
+            .unwrap()
+            .with_representation::<$r>()
             .unwrap();
             source
-                .with_initializer(input::native_values(vec![
+                .with_initializer(vec![
                     0.0 as $r,
                     <$r>::MAX,
                     0.0 as $r,
@@ -1435,9 +1569,12 @@ fn leading_axis_reduction_replays_the_first_failing_mathematical_vector() {
                     0.0 as $r,
                     <$r>::MAX,
                     0.0 as $r,
-                ]))
+                ])
                 .unwrap();
-            let source = source.instantiate(&context).unwrap();
+            let source = source
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             let error = (&source)
                 .write_result_to(NewObject)
                 .axis_summation(["row"])
@@ -1455,11 +1592,15 @@ fn leading_axis_reduction_replays_the_first_failing_mathematical_vector() {
 #[test]
 fn empty_broadcast_does_not_multiply_unused_enormous_dimensions() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut scalar = Tensor::declare([]).unwrap();
-    scalar
-        .with_initializer(input::native_values(vec![1.0_f32]))
+    let mut scalar = Tensor::declare([])
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
-    let scalar = scalar.instantiate(&context).unwrap();
+    scalar.with_initializer(vec![1.0_f32]).unwrap();
+    let scalar = scalar
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let axes = [
         Axis::with_length(usize::MAX).unwrap(),
         Axis::with_length(2).unwrap(),
@@ -1488,11 +1629,14 @@ fn hermitian_packing_preserves_the_exact_serialized_source_zero_signs() {
             let original = vec![4.0 as $r, 0.0 as $r, -0.0 as $r, 9.0 as $r];
             let mut matrix =
                 Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap())
+                    .unwrap()
+                    .with_representation::<$r>()
                     .unwrap();
-            matrix
-                .with_initializer(input::native_values(original.clone()))
+            matrix.with_initializer(original.clone()).unwrap();
+            let matrix = matrix
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
-            let matrix = matrix.instantiate(&context).unwrap();
             let factor = (&matrix)
                 .write_result_to(NewObject)
                 .cholesky_factorization()
@@ -1526,17 +1670,20 @@ fn small_sparse_products_keep_exact_size_heap_fallback_under_tight_admission() {
                 .unwrap();
             let mut matrix =
                 Matrix::declare(Axis::with_length(3).unwrap(), Axis::with_length(3).unwrap())
+                    .unwrap()
+                    .with_representation::<$r>()
                     .unwrap();
             matrix
-                .with_initializer(input::native_values(vec![
+                .with_initializer(vec![
                     2.0 as $r, 0.0 as $r, 0.0 as $r, 0.0 as $r, 3.0 as $r, 0.0 as $r, 0.0 as $r,
                     0.0 as $r, 4.0 as $r,
-                ]))
+                ])
                 .unwrap();
             let matrix = matrix
                 .with_storage(Storage::Sparse)
                 .unwrap()
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let product = (&matrix)
                 .write_result_to(NewObject)
@@ -1570,11 +1717,16 @@ fn long_f32_scaled_norms_do_not_stall_at_the_mantissa_count_limit() {
             .with_name("component")
             .unwrap(),
     ])
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
     source
-        .with_initializer(input::native_values(vec![f32::MIN_POSITIVE; length]))
+        .with_initializer(vec![f32::MIN_POSITIVE; length])
         .unwrap();
-    let source = source.instantiate(&context).unwrap();
+    let source = source
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let expected = (f32::MIN_POSITIVE as f64 * (length as f64).sqrt()) as f32;
     let norm = (&source)
         .write_result_to(NewObject.codomain::<staged_math::domain::Real>())
@@ -1622,14 +1774,15 @@ fn empty_sparse_owners_short_circuit_unused_dimension_products() {
         Axis::with_length(2).unwrap(),
         Axis::with_length(0).unwrap(),
     ])
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
-    source
-        .with_initializer(input::native_values(Vec::<f32>::new()))
-        .unwrap();
+    source.with_initializer(Vec::<f32>::new()).unwrap();
     let source = source
         .with_storage(Storage::Sparse)
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let copied = source.try_clone().unwrap();
     assert!(
@@ -1656,9 +1809,11 @@ fn rectangular_diagonal_owners_report_the_index_set_requirement() {
                     Axis::with_length(rows).unwrap(),
                     Axis::with_length(columns).unwrap(),
                 ])
+                .unwrap()
+                .with_representation::<$r>()
                 .unwrap();
                 source
-                    .with_initializer(input::native_values(vec![0.0 as $r; rows * columns]))
+                    .with_initializer(vec![0.0 as $r; rows * columns])
                     .unwrap();
                 let declaration = source.with_storage(Storage::Diagonal).unwrap();
                 let error = declaration.prepare(&context).err().unwrap();
@@ -1680,11 +1835,17 @@ fn initialization_square_proofs_never_survive_native_writes() {
     let context = ExecutionContext::cpu().unwrap();
     macro_rules! check {
         ($representation:ty) => {{
-            let mut values = Tensor::declare([Axis::with_length(65).unwrap()]).unwrap();
-            values
-                .with_initializer(input::native_values(vec![2 as $representation; 65]))
+            let mut values = Tensor::declare([Axis::with_length(65).unwrap()])
+                .unwrap()
+                .with_representation::<$representation>()
                 .unwrap();
-            let mut values = values.instantiate(&context).unwrap();
+            values
+                .with_initializer(vec![2 as $representation; 65])
+                .unwrap();
+            let mut values = values
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             let squares = (&values)
                 .write_result_to(NewObject)
                 .squared_magnitude()

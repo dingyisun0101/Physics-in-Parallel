@@ -1,40 +1,40 @@
 {
   "format": "staged-math.public-effects.v1",
   "scope": "all-feature exported items; own methods include generated overloads and compute re-exports; standard blanket/num-complex methods delegated",
-  "source_catalog_sha256": "326ff817ceec1179de3dab8cf5529de511650b4e9b06cb293f3d1e35cab979c7",
-  "exported_items": 217,
-  "signatures_and_associated_items": 4566,
-  "classified": 4566,
+  "source_catalog_sha256": "486f3af8975bcb1b171187a3b009ba9f07a43c4b645b30ee790e11f3e7c8cc75",
+  "exported_items": 209,
+  "signatures_and_associated_items": 4377,
+  "classified": 4377,
   "effect_counts": {
     "allocate_workspace_or_buffer": 6,
-    "associated_metadata": 514,
+    "associated_metadata": 507,
     "capture_independent_observation": 48,
     "capture_preparation_or_io_plan": 66,
     "change_existing_receiver": 34,
     "change_explicit_mutable_argument": 22,
     "configure_operation_request": 1,
-    "construct_descriptor_or_deferred_value": 116,
-    "construct_value_or_evaluate_native_capability": 435,
-    "consume_and_transfer_or_convert": 24,
+    "construct_descriptor_or_deferred_value": 117,
+    "construct_value_or_evaluate_native_capability": 422,
+    "consume_and_transfer_or_convert": 23,
     "consume_descriptor_request_or_value": 146,
-    "consume_source_for_new_mathematical_result": 517,
-    "create_independent_instance": 36,
-    "create_independent_mathematical_result": 569,
-    "create_independent_result": 31,
+    "consume_source_for_new_mathematical_result": 494,
+    "create_independent_instance": 16,
+    "create_independent_mathematical_result": 542,
+    "create_independent_result": 29,
     "describe_future_existing_destination_write": 336,
     "describe_or_borrow_selected_access": 25,
     "evaluate_represented_value": 160,
-    "explicit_domain_or_representation_conversion": 338,
+    "explicit_domain_or_representation_conversion": 340,
     "external_io_or_synchronization": 1,
     "initialize_existing_receiver": 19,
     "inspect_existing_value_or_evaluate_readonly_request": 223,
-    "inspect_or_extract_value": 32,
-    "language_protocol": 337,
+    "inspect_or_extract_value": 30,
+    "language_protocol": 331,
     "read_external_source": 1,
     "readonly_traversal_with_user_callback": 4,
-    "select_explicit_result_destination": 24,
+    "select_explicit_result_destination": 23,
     "serde_protocol": 24,
-    "write_existing_destination": 477
+    "write_existing_destination": 387
   },
   "violations": [],
   "declarations": [
@@ -583,27 +583,11 @@
       "declarations_and_data": 0
     },
     {
-      "item": "input/fn.native_entries.html",
-      "declarations_and_data": 0
-    },
-    {
-      "item": "input/fn.native_value.html",
-      "declarations_and_data": 0
-    },
-    {
-      "item": "input/fn.native_values.html",
-      "declarations_and_data": 0
-    },
-    {
       "item": "input/struct.EncodedInput.html",
       "declarations_and_data": 0
     },
     {
       "item": "input/struct.EncodedObject.html",
-      "declarations_and_data": 0
-    },
-    {
-      "item": "input/struct.NativeEntries.html",
       "declarations_and_data": 0
     },
     {
@@ -619,20 +603,8 @@
       "declarations_and_data": 0
     },
     {
-      "item": "scalar/native/struct.ScalarValue.html",
-      "declarations_and_data": 0
-    },
-    {
       "item": "scalar/struct.ComplexValue.html",
       "declarations_and_data": 2
-    },
-    {
-      "item": "scalar/struct.Finite.html",
-      "declarations_and_data": 0
-    },
-    {
-      "item": "scalar/struct.Ieee754Propagation.html",
-      "declarations_and_data": 0
     },
     {
       "item": "scalar/struct.IntegerBounds.html",
@@ -676,10 +648,6 @@
     },
     {
       "item": "scalar/trait.IntegerArithmetic.html",
-      "declarations_and_data": 0
-    },
-    {
-      "item": "scalar/trait.NonFinitePolicy.html",
       "declarations_and_data": 0
     },
     {
@@ -1092,24 +1060,10 @@
     },
     {
       "item": "algorithm/coordinates/struct.Basis.html",
-      "member": "method.from_linear_map",
-      "signature": "impl Basis :: pub fn from_linear_map(map: &LinearMap) -> Result<Self>",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "algorithm/coordinates/struct.Basis.html",
       "member": "method.generating_map",
       "signature": "impl Basis :: pub fn generating_map(&self) -> &LinearMap",
       "effect": "inspect_existing_value_or_evaluate_readonly_request",
       "returned_value": "borrowed_metadata_or_computed_value"
-    },
-    {
-      "item": "algorithm/coordinates/struct.Basis.html",
-      "member": "method.instantiate",
-      "signature": "impl Basis :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<BasisState>",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
     },
     {
       "item": "algorithm/coordinates/struct.Basis.html",
@@ -1253,24 +1207,10 @@
     },
     {
       "item": "algorithm/coordinates/struct.LinearMap.html",
-      "member": "method.instantiate",
-      "signature": "impl LinearMap :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<LinearMapState>",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
-    },
-    {
-      "item": "algorithm/coordinates/struct.LinearMap.html",
       "member": "method.materialize",
       "signature": "impl LinearMap :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>",
       "effect": "initialize_existing_receiver",
       "returned_value": "unit_status"
-    },
-    {
-      "item": "algorithm/coordinates/struct.LinearMap.html",
-      "member": "method.new",
-      "signature": "impl LinearMap :: pub fn new( source: CoordinateSpace, target: CoordinateSpace, coefficients: &Matrix, ) -> Result<Self>",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
     },
     {
       "item": "algorithm/coordinates/struct.LinearMap.html",
@@ -2583,13 +2523,6 @@
     },
     {
       "item": "algorithm/sampling/struct.SampledIndex.html",
-      "member": "method.instantiate",
-      "signature": "impl SampledIndex :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<SampledIndexState>",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
-    },
-    {
-      "item": "algorithm/sampling/struct.SampledIndex.html",
       "member": "method.item_axis",
       "signature": "impl SampledIndex :: pub fn item_axis(&self) -> &Axis",
       "effect": "inspect_existing_value_or_evaluate_readonly_request",
@@ -2720,20 +2653,6 @@
       "signature": "impl Debug for WeightedDistribution :: fn fmt(&self, f: &mut Formatter<'_>) -> Result",
       "effect": "language_protocol",
       "returned_value": "standard_trait_contract"
-    },
-    {
-      "item": "algorithm/sampling/struct.WeightedDistribution.html",
-      "member": "method.from_weights",
-      "signature": "impl WeightedDistribution :: pub fn from_weights(weights: &Vector) -> Result<Self>",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "algorithm/sampling/struct.WeightedDistribution.html",
-      "member": "method.instantiate",
-      "signature": "impl WeightedDistribution :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<WeightedDistributionState>",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
     },
     {
       "item": "algorithm/sampling/struct.WeightedDistribution.html",
@@ -3469,13 +3388,6 @@
       "signature": "impl<A: Debug + FactorizationAlgorithm> Debug for Factorization<A> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result",
       "effect": "language_protocol",
       "returned_value": "standard_trait_contract"
-    },
-    {
-      "item": "algorithm/struct.Factorization.html",
-      "member": "method.instantiate",
-      "signature": "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn instantiate( &self, environment: &ExecutionContext, ) -> Result<FactorizationState<A>>",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
     },
     {
       "item": "algorithm/struct.Factorization.html",
@@ -6916,13 +6828,6 @@
     },
     {
       "item": "execution/struct.ObjectCollection.html",
-      "member": "method.instantiate",
-      "signature": "impl ObjectCollection :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<ObjectCollectionState>",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
-    },
-    {
-      "item": "execution/struct.ObjectCollection.html",
       "member": "method.materialize",
       "signature": "impl ObjectCollection :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>",
       "effect": "initialize_existing_receiver",
@@ -7203,13 +7108,6 @@
     },
     {
       "item": "execution/struct.StatefulObjectCollection.html",
-      "member": "method.instantiate",
-      "signature": "impl StatefulObjectCollection :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
-    },
-    {
-      "item": "execution/struct.StatefulObjectCollection.html",
       "member": "method.materialize",
       "signature": "impl StatefulObjectCollection :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>",
       "effect": "initialize_existing_receiver",
@@ -7361,13 +7259,6 @@
       "signature": "impl UpdatePlan :: pub fn include(self, update: impl Into<Update>) -> Self",
       "effect": "consume_descriptor_request_or_value",
       "returned_value": "replacement_descriptor_request_or_result"
-    },
-    {
-      "item": "execution/struct.UpdatePlan.html",
-      "member": "method.instantiate",
-      "signature": "impl UpdatePlan :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
     },
     {
       "item": "execution/struct.UpdatePlan.html",
@@ -7553,13 +7444,6 @@
     },
     {
       "item": "execution/trait.MathematicalModel.html",
-      "member": "method.instantiate",
-      "signature": " :: fn instantiate<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>where Self: Sized,",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
-    },
-    {
-      "item": "execution/trait.MathematicalModel.html",
       "member": "method.prepare_from",
       "signature": " :: fn prepare_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>where Self: Sized,",
       "effect": "capture_preparation_or_io_plan",
@@ -7690,13 +7574,6 @@
       "signature": "impl Field :: pub fn from_tensor(topology: CartesianLattice, values: &Tensor) -> Result<Self>",
       "effect": "construct_value_or_evaluate_native_capability",
       "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "formulation/struct.Field.html",
-      "member": "method.instantiate",
-      "signature": "impl Field :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<FieldState>",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
     },
     {
       "item": "formulation/struct.Field.html",
@@ -7883,7 +7760,7 @@
     {
       "item": "initialization/fn.generated_native.html",
       "member": "declaration",
-      "signature": "pub fn generated_native<R: Representation, F>( function: F, ) -> GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static,",
+      "signature": "pub fn generated_native<R: Representation, F>( function: F, ) -> GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<R> + Send + Sync + 'static,",
       "effect": "construct_value_or_evaluate_native_capability",
       "returned_value": "new_descriptor_or_native_value"
     },
@@ -8016,14 +7893,14 @@
     {
       "item": "initialization/struct.GeneratedNative.html",
       "member": "method.define",
-      "signature": "impl<R: Representation, F> InitializerRecipe<Scalar> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+      "signature": "impl<R: Representation, F> InitializerRecipe<Scalar> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<R> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
       "effect": "construct_descriptor_or_deferred_value",
       "returned_value": "new_descriptor_recipe_or_definition"
     },
     {
       "item": "initialization/struct.GeneratedNative.html",
       "member": "method.define",
-      "signature": "impl<R: Representation, F> InitializerRecipe<Tensor> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
+      "signature": "impl<R: Representation, F> InitializerRecipe<Tensor> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<R> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
       "effect": "construct_descriptor_or_deferred_value",
       "returned_value": "new_descriptor_recipe_or_definition"
     },
@@ -8044,7 +7921,7 @@
     {
       "item": "initialization/struct.GeneratedNative.html",
       "member": "method.from",
-      "signature": "impl<R: Representation, F> From<GeneratedNative<R, F>> for Initializerwhere F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn from(recipe: GeneratedNative<R, F>) -> Self",
+      "signature": "impl<R: Representation, F> From<GeneratedNative<R, F>> for Initializerwhere F: Fn(&[Index]) -> Result<R> + Send + Sync + 'static, :: fn from(recipe: GeneratedNative<R, F>) -> Self",
       "effect": "language_protocol",
       "returned_value": "standard_trait_contract"
     },
@@ -8107,6 +7984,13 @@
     {
       "item": "initialization/struct.Initializer.html",
       "member": "method.from",
+      "signature": "impl From<&EncodedObject> for Initializer :: fn from(source: &EncodedObject) -> Self",
+      "effect": "language_protocol",
+      "returned_value": "standard_trait_contract"
+    },
+    {
+      "item": "initialization/struct.Initializer.html",
+      "member": "method.from",
       "signature": "impl From<&Matrix> for Initializer :: fn from(source: &Matrix) -> Self",
       "effect": "language_protocol",
       "returned_value": "standard_trait_contract"
@@ -8136,6 +8020,13 @@
       "item": "initialization/struct.Initializer.html",
       "member": "method.from",
       "signature": "impl From<ArithmeticProgression> for Initializer :: fn from(recipe: ArithmeticProgression) -> Self",
+      "effect": "language_protocol",
+      "returned_value": "standard_trait_contract"
+    },
+    {
+      "item": "initialization/struct.Initializer.html",
+      "member": "method.from",
+      "signature": "impl From<EncodedObject> for Initializer :: fn from(source: EncodedObject) -> Self",
       "effect": "language_protocol",
       "returned_value": "standard_trait_contract"
     },
@@ -8226,14 +8117,28 @@
     {
       "item": "initialization/struct.Initializer.html",
       "member": "method.from",
-      "signature": "impl<R: Representation, F> From<GeneratedNative<R, F>> for Initializerwhere F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn from(recipe: GeneratedNative<R, F>) -> Self",
+      "signature": "impl<R: Representation, F> From<GeneratedNative<R, F>> for Initializerwhere F: Fn(&[Index]) -> Result<R> + Send + Sync + 'static, :: fn from(recipe: GeneratedNative<R, F>) -> Self",
       "effect": "language_protocol",
       "returned_value": "standard_trait_contract"
     },
     {
       "item": "initialization/struct.Initializer.html",
       "member": "method.from",
-      "signature": "impl<R: Representation> From<NativeEntries<R>> for Initializer :: fn from(recipe: NativeEntries<R>) -> Self",
+      "signature": "impl<R: Representation> From<R> for Initializer :: fn from(value: R) -> Self",
+      "effect": "language_protocol",
+      "returned_value": "standard_trait_contract"
+    },
+    {
+      "item": "initialization/struct.Initializer.html",
+      "member": "method.from",
+      "signature": "impl<R: Representation> From<Vec<(Vec<Index>, R)>> for Initializer :: fn from(entries: Vec<(Vec<Index>, R)>) -> Self",
+      "effect": "language_protocol",
+      "returned_value": "standard_trait_contract"
+    },
+    {
+      "item": "initialization/struct.Initializer.html",
+      "member": "method.from",
+      "signature": "impl<R: Representation> From<Vec<R>> for Initializer :: fn from(values: Vec<R>) -> Self",
       "effect": "language_protocol",
       "returned_value": "standard_trait_contract"
     },
@@ -8264,6 +8169,27 @@
       "signature": "impl Initializer :: pub fn literal_descriptor(&self) -> Option<&Literal>",
       "effect": "inspect_existing_value_or_evaluate_readonly_request",
       "returned_value": "borrowed_metadata_or_computed_value"
+    },
+    {
+      "item": "initialization/trait.InitializerRecipe.html",
+      "member": "method.define",
+      "signature": "impl<R: Representation> InitializerRecipe<Scalar> for Vec<R> :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+      "effect": "construct_descriptor_or_deferred_value",
+      "returned_value": "new_descriptor_recipe_or_definition"
+    },
+    {
+      "item": "initialization/trait.InitializerRecipe.html",
+      "member": "method.define",
+      "signature": "impl<R: Representation> InitializerRecipe<Tensor> for Vec<(Vec<Index>, R)> :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
+      "effect": "construct_descriptor_or_deferred_value",
+      "returned_value": "new_descriptor_recipe_or_definition"
+    },
+    {
+      "item": "initialization/trait.InitializerRecipe.html",
+      "member": "method.define",
+      "signature": "impl<R: Representation> InitializerRecipe<Tensor> for Vec<R> :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
+      "effect": "construct_descriptor_or_deferred_value",
+      "returned_value": "new_descriptor_recipe_or_definition"
     },
     {
       "item": "initialization/trait.InitializerRecipe.html",
@@ -8325,27 +8251,6 @@
       "item": "input/fn.encoded_values.html",
       "member": "declaration",
       "signature": "pub fn encoded_values<R: EncodedRepresentation>( bytes: impl Into<Arc<[u8]>>, ) -> Result<EncodedInput<R>>",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "input/fn.native_entries.html",
-      "member": "declaration",
-      "signature": "pub fn native_entries<R: Representation>( entries: Vec<(Vec<Index>, R)>, ) -> NativeEntries<R>",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "input/fn.native_value.html",
-      "member": "declaration",
-      "signature": "pub fn native_value<R: Representation>(value: R) -> Initializer",
-      "effect": "inspect_or_extract_value",
-      "returned_value": "metadata_or_represented_value"
-    },
-    {
-      "item": "input/fn.native_values.html",
-      "member": "declaration",
-      "signature": "pub fn native_values<R: Representation>(values: Vec<R>) -> Initializer",
       "effect": "construct_value_or_evaluate_native_capability",
       "returned_value": "new_descriptor_or_native_value"
     },
@@ -8449,29 +8354,57 @@
     },
     {
       "item": "input/struct.EncodedObject.html",
-      "member": "method.converted_matrix_definition",
-      "signature": "impl EncodedObject :: pub fn converted_matrix_definition<T: Representation>(&self) -> Result<Matrix>",
+      "member": "method.convert_as",
+      "signature": "impl EncodedObject :: pub fn convert_as<T: Representation>(self) -> Initializer",
+      "effect": "explicit_domain_or_representation_conversion",
+      "returned_value": "new_value_or_definition"
+    },
+    {
+      "item": "input/struct.EncodedObject.html",
+      "member": "method.convert_exact_as",
+      "signature": "impl EncodedObject :: pub fn convert_exact_as<T: Representation>(self) -> Initializer",
+      "effect": "explicit_domain_or_representation_conversion",
+      "returned_value": "new_value_or_definition"
+    },
+    {
+      "item": "input/struct.EncodedObject.html",
+      "member": "method.define",
+      "signature": "impl InitializerRecipe<Scalar> for &EncodedObject :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
       "effect": "construct_descriptor_or_deferred_value",
       "returned_value": "new_descriptor_recipe_or_definition"
     },
     {
       "item": "input/struct.EncodedObject.html",
-      "member": "method.converted_scalar_definition",
-      "signature": "impl EncodedObject :: pub fn converted_scalar_definition<T: Representation>(&self) -> Result<Scalar>",
+      "member": "method.define",
+      "signature": "impl InitializerRecipe<Scalar> for EncodedObject :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
       "effect": "construct_descriptor_or_deferred_value",
       "returned_value": "new_descriptor_recipe_or_definition"
     },
     {
       "item": "input/struct.EncodedObject.html",
-      "member": "method.converted_tensor_definition",
-      "signature": "impl EncodedObject :: pub fn converted_tensor_definition<T: Representation>(&self) -> Result<Tensor>",
+      "member": "method.define",
+      "signature": "impl InitializerRecipe<Tensor> for &EncodedObject :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
       "effect": "construct_descriptor_or_deferred_value",
       "returned_value": "new_descriptor_recipe_or_definition"
     },
     {
       "item": "input/struct.EncodedObject.html",
-      "member": "method.converted_vector_definition",
-      "signature": "impl EncodedObject :: pub fn converted_vector_definition<T: Representation>(&self) -> Result<Vector>",
+      "member": "method.define",
+      "signature": "impl InitializerRecipe<Tensor> for EncodedObject :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
+      "effect": "construct_descriptor_or_deferred_value",
+      "returned_value": "new_descriptor_recipe_or_definition"
+    },
+    {
+      "item": "input/struct.EncodedObject.html",
+      "member": "method.define",
+      "signature": "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
+      "effect": "construct_descriptor_or_deferred_value",
+      "returned_value": "new_descriptor_recipe_or_definition"
+    },
+    {
+      "item": "input/struct.EncodedObject.html",
+      "member": "method.define",
+      "signature": "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>",
       "effect": "construct_descriptor_or_deferred_value",
       "returned_value": "new_descriptor_recipe_or_definition"
     },
@@ -8491,36 +8424,22 @@
     },
     {
       "item": "input/struct.EncodedObject.html",
-      "member": "method.exactly_converted_matrix_definition",
-      "signature": "impl EncodedObject :: pub fn exactly_converted_matrix_definition<T: Representation>( &self, ) -> Result<Matrix>",
-      "effect": "construct_descriptor_or_deferred_value",
-      "returned_value": "new_descriptor_recipe_or_definition"
-    },
-    {
-      "item": "input/struct.EncodedObject.html",
-      "member": "method.exactly_converted_scalar_definition",
-      "signature": "impl EncodedObject :: pub fn exactly_converted_scalar_definition<T: Representation>( &self, ) -> Result<Scalar>",
-      "effect": "construct_descriptor_or_deferred_value",
-      "returned_value": "new_descriptor_recipe_or_definition"
-    },
-    {
-      "item": "input/struct.EncodedObject.html",
-      "member": "method.exactly_converted_tensor_definition",
-      "signature": "impl EncodedObject :: pub fn exactly_converted_tensor_definition<T: Representation>( &self, ) -> Result<Tensor>",
-      "effect": "construct_descriptor_or_deferred_value",
-      "returned_value": "new_descriptor_recipe_or_definition"
-    },
-    {
-      "item": "input/struct.EncodedObject.html",
-      "member": "method.exactly_converted_vector_definition",
-      "signature": "impl EncodedObject :: pub fn exactly_converted_vector_definition<T: Representation>( &self, ) -> Result<Vector>",
-      "effect": "construct_descriptor_or_deferred_value",
-      "returned_value": "new_descriptor_recipe_or_definition"
-    },
-    {
-      "item": "input/struct.EncodedObject.html",
       "member": "method.fmt",
       "signature": "impl Debug for EncodedObject :: fn fmt(&self, f: &mut Formatter<'_>) -> Result",
+      "effect": "language_protocol",
+      "returned_value": "standard_trait_contract"
+    },
+    {
+      "item": "input/struct.EncodedObject.html",
+      "member": "method.from",
+      "signature": "impl From<&EncodedObject> for Initializer :: fn from(source: &EncodedObject) -> Self",
+      "effect": "language_protocol",
+      "returned_value": "standard_trait_contract"
+    },
+    {
+      "item": "input/struct.EncodedObject.html",
+      "member": "method.from",
+      "signature": "impl From<EncodedObject> for Initializer :: fn from(source: EncodedObject) -> Self",
       "effect": "language_protocol",
       "returned_value": "standard_trait_contract"
     },
@@ -8561,20 +8480,6 @@
     },
     {
       "item": "input/struct.EncodedObject.html",
-      "member": "method.matrix_definition",
-      "signature": "impl EncodedObject :: pub fn matrix_definition(&self) -> Result<Matrix>",
-      "effect": "construct_descriptor_or_deferred_value",
-      "returned_value": "new_descriptor_recipe_or_definition"
-    },
-    {
-      "item": "input/struct.EncodedObject.html",
-      "member": "method.scalar_definition",
-      "signature": "impl EncodedObject :: pub fn scalar_definition(&self) -> Result<Scalar>",
-      "effect": "construct_descriptor_or_deferred_value",
-      "returned_value": "new_descriptor_recipe_or_definition"
-    },
-    {
-      "item": "input/struct.EncodedObject.html",
       "member": "method.schema_version",
       "signature": "impl EncodedObject :: pub fn schema_version(&self) -> u32",
       "effect": "inspect_existing_value_or_evaluate_readonly_request",
@@ -8593,62 +8498,6 @@
       "signature": "impl EncodedObject :: pub fn source_representation(&self) -> SourceRepresentation",
       "effect": "inspect_existing_value_or_evaluate_readonly_request",
       "returned_value": "borrowed_metadata_or_computed_value"
-    },
-    {
-      "item": "input/struct.EncodedObject.html",
-      "member": "method.tensor_definition",
-      "signature": "impl EncodedObject :: pub fn tensor_definition(&self) -> Result<Tensor>",
-      "effect": "construct_descriptor_or_deferred_value",
-      "returned_value": "new_descriptor_recipe_or_definition"
-    },
-    {
-      "item": "input/struct.EncodedObject.html",
-      "member": "method.vector_definition",
-      "signature": "impl EncodedObject :: pub fn vector_definition(&self) -> Result<Vector>",
-      "effect": "construct_descriptor_or_deferred_value",
-      "returned_value": "new_descriptor_recipe_or_definition"
-    },
-    {
-      "item": "input/struct.NativeEntries.html",
-      "member": "method.clone",
-      "signature": "impl<R: Clone + Representation> Clone for NativeEntries<R> :: fn clone(&self) -> NativeEntries<R>",
-      "effect": "language_protocol",
-      "returned_value": "standard_trait_contract"
-    },
-    {
-      "item": "input/struct.NativeEntries.html",
-      "member": "method.define",
-      "signature": "impl<R: Representation> InitializerRecipe<Tensor> for NativeEntries<R> :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
-      "effect": "construct_descriptor_or_deferred_value",
-      "returned_value": "new_descriptor_recipe_or_definition"
-    },
-    {
-      "item": "input/struct.NativeEntries.html",
-      "member": "method.define",
-      "signature": "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
-      "effect": "construct_descriptor_or_deferred_value",
-      "returned_value": "new_descriptor_recipe_or_definition"
-    },
-    {
-      "item": "input/struct.NativeEntries.html",
-      "member": "method.define",
-      "signature": "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>",
-      "effect": "construct_descriptor_or_deferred_value",
-      "returned_value": "new_descriptor_recipe_or_definition"
-    },
-    {
-      "item": "input/struct.NativeEntries.html",
-      "member": "method.fmt",
-      "signature": "impl<R: Debug + Representation> Debug for NativeEntries<R> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result",
-      "effect": "language_protocol",
-      "returned_value": "standard_trait_contract"
-    },
-    {
-      "item": "input/struct.NativeEntries.html",
-      "member": "method.from",
-      "signature": "impl<R: Representation> From<NativeEntries<R>> for Initializer :: fn from(recipe: NativeEntries<R>) -> Self",
-      "effect": "language_protocol",
-      "returned_value": "standard_trait_contract"
     },
     {
       "item": "input/trait.EncodedRepresentation.html",
@@ -8999,111 +8848,6 @@
       "signature": " :: fn encode_element(self, output: &mut [u8]) -> Result<()>",
       "effect": "change_explicit_mutable_argument",
       "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "scalar/native/struct.ScalarValue.html",
-      "member": "associatedtype.Writer",
-      "signature": "impl<R: Representation, P: NonFinitePolicy, Destination> WriteResultTo<Destination> for ScalarValue<R, P> :: type Writer = ResultWriter<ScalarValue<R, P>, Destination>",
-      "effect": "associated_metadata",
-      "returned_value": "metadata_or_type_contract"
-    },
-    {
-      "item": "scalar/native/struct.ScalarValue.html",
-      "member": "method.additive_identity",
-      "signature": "impl<R: ScalarArithmetic> ScalarValue<R> :: pub fn additive_identity() -> Self",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "scalar/native/struct.ScalarValue.html",
-      "member": "method.clone",
-      "signature": "impl<R: Clone + Representation, P: Clone + NonFinitePolicy> Clone for ScalarValue<R, P> :: fn clone(&self) -> ScalarValue<R, P>",
-      "effect": "language_protocol",
-      "returned_value": "standard_trait_contract"
-    },
-    {
-      "item": "scalar/native/struct.ScalarValue.html",
-      "member": "method.eq",
-      "signature": "impl<R: PartialEq + Representation, P: PartialEq + NonFinitePolicy> PartialEq for ScalarValue<R, P> :: fn eq(&self, other: &ScalarValue<R, P>) -> bool",
-      "effect": "language_protocol",
-      "returned_value": "standard_trait_contract"
-    },
-    {
-      "item": "scalar/native/struct.ScalarValue.html",
-      "member": "method.fmt",
-      "signature": "impl<R: Debug + Representation, P: Debug + NonFinitePolicy> Debug for ScalarValue<R, P> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result",
-      "effect": "language_protocol",
-      "returned_value": "standard_trait_contract"
-    },
-    {
-      "item": "scalar/native/struct.ScalarValue.html",
-      "member": "method.imaginary_unit",
-      "signature": "impl ScalarValue<ComplexValue<f32>> :: pub fn imaginary_unit() -> Self",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "scalar/native/struct.ScalarValue.html",
-      "member": "method.imaginary_unit",
-      "signature": "impl ScalarValue<ComplexValue<f64>> :: pub fn imaginary_unit() -> Self",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "scalar/native/struct.ScalarValue.html",
-      "member": "method.multiplicative_identity",
-      "signature": "impl<R: ScalarArithmetic> ScalarValue<R> :: pub fn multiplicative_identity() -> Self",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "scalar/native/struct.ScalarValue.html",
-      "member": "method.native_value",
-      "signature": "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn native_value(self) -> R",
-      "effect": "inspect_or_extract_value",
-      "returned_value": "metadata_or_represented_value"
-    },
-    {
-      "item": "scalar/native/struct.ScalarValue.html",
-      "member": "method.try_clone_as",
-      "signature": "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn try_clone_as<T: ExplicitConversion<R>>( &self, ) -> Result<ScalarValue<T, P>>",
-      "effect": "create_independent_result",
-      "returned_value": "new_owner_or_definition"
-    },
-    {
-      "item": "scalar/native/struct.ScalarValue.html",
-      "member": "method.try_clone_exact_as",
-      "signature": "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn try_clone_exact_as<T: ExplicitConversion<R>>( &self, ) -> Result<ScalarValue<T, P>>where R: ExplicitConversion<T>,",
-      "effect": "create_independent_result",
-      "returned_value": "new_owner_or_definition"
-    },
-    {
-      "item": "scalar/native/struct.ScalarValue.html",
-      "member": "method.try_from_native",
-      "signature": "impl<R: Representation> ScalarValue<R> :: pub fn try_from_native(value: R) -> Result<Self>",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "scalar/native/struct.ScalarValue.html",
-      "member": "method.try_from_native_with_policy",
-      "signature": "impl<R: Representation> ScalarValue<R> :: pub fn try_from_native_with_policy<P: NonFinitePolicy>( value: R, _: P, ) -> Result<ScalarValue<R, P>>",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "scalar/native/struct.ScalarValue.html",
-      "member": "method.try_into_representation",
-      "signature": "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn try_into_representation<T: ExplicitConversion<R>>( self, ) -> Result<ScalarValue<T, P>, OperationFailure<Self>>",
-      "effect": "consume_and_transfer_or_convert",
-      "returned_value": "moved_value_or_new_owner"
-    },
-    {
-      "item": "scalar/native/struct.ScalarValue.html",
-      "member": "method.write_result_to",
-      "signature": "impl<R: Representation, P: NonFinitePolicy, Destination> WriteResultTo<Destination> for ScalarValue<R, P> :: fn write_result_to(self, destination: Destination) -> Self::Writer",
-      "effect": "select_explicit_result_destination",
-      "returned_value": "new_request_or_access_capability"
     },
     {
       "item": "scalar/struct.ComplexValue.html",
@@ -10031,6 +9775,13 @@
     },
     {
       "item": "scalar/struct.ComplexValue.html",
+      "member": "method.define",
+      "signature": "impl<R> InitializerRecipe<Scalar> for Rwhere R: Representation, :: fn define(self, axes: &[Axis]) -> Result<Scalar, Error>",
+      "effect": "construct_descriptor_or_deferred_value",
+      "returned_value": "new_descriptor_recipe_or_definition"
+    },
+    {
+      "item": "scalar/struct.ComplexValue.html",
       "member": "method.division",
       "signature": "impl ScalarDivision for ComplexValue<f32> :: fn division(self, right: Self) -> Result<Self>",
       "effect": "evaluate_represented_value",
@@ -10646,62 +10397,6 @@
       "returned_value": "new_native_value_or_status"
     },
     {
-      "item": "scalar/struct.Finite.html",
-      "member": "associatedconstant.PROPAGATE_NONFINITE",
-      "signature": "impl NonFinitePolicy for Finite :: const PROPAGATE_NONFINITE: bool = false",
-      "effect": "associated_metadata",
-      "returned_value": "metadata_or_type_contract"
-    },
-    {
-      "item": "scalar/struct.Finite.html",
-      "member": "method.clone",
-      "signature": "impl Clone for Finite :: fn clone(&self) -> Finite",
-      "effect": "language_protocol",
-      "returned_value": "standard_trait_contract"
-    },
-    {
-      "item": "scalar/struct.Finite.html",
-      "member": "method.eq",
-      "signature": "impl PartialEq for Finite :: fn eq(&self, other: &Finite) -> bool",
-      "effect": "language_protocol",
-      "returned_value": "standard_trait_contract"
-    },
-    {
-      "item": "scalar/struct.Finite.html",
-      "member": "method.fmt",
-      "signature": "impl Debug for Finite :: fn fmt(&self, f: &mut Formatter<'_>) -> Result",
-      "effect": "language_protocol",
-      "returned_value": "standard_trait_contract"
-    },
-    {
-      "item": "scalar/struct.Ieee754Propagation.html",
-      "member": "associatedconstant.PROPAGATE_NONFINITE",
-      "signature": "impl NonFinitePolicy for Ieee754Propagation :: const PROPAGATE_NONFINITE: bool = true",
-      "effect": "associated_metadata",
-      "returned_value": "metadata_or_type_contract"
-    },
-    {
-      "item": "scalar/struct.Ieee754Propagation.html",
-      "member": "method.clone",
-      "signature": "impl Clone for Ieee754Propagation :: fn clone(&self) -> Ieee754Propagation",
-      "effect": "language_protocol",
-      "returned_value": "standard_trait_contract"
-    },
-    {
-      "item": "scalar/struct.Ieee754Propagation.html",
-      "member": "method.eq",
-      "signature": "impl PartialEq for Ieee754Propagation :: fn eq(&self, other: &Ieee754Propagation) -> bool",
-      "effect": "language_protocol",
-      "returned_value": "standard_trait_contract"
-    },
-    {
-      "item": "scalar/struct.Ieee754Propagation.html",
-      "member": "method.fmt",
-      "signature": "impl Debug for Ieee754Propagation :: fn fmt(&self, f: &mut Formatter<'_>) -> Result",
-      "effect": "language_protocol",
-      "returned_value": "standard_trait_contract"
-    },
-    {
       "item": "scalar/struct.IntegerBounds.html",
       "member": "method.clone",
       "signature": "impl Clone for IntegerBounds :: fn clone(&self) -> IntegerBounds",
@@ -10830,6 +10525,13 @@
     {
       "item": "scalar/struct.Scalar.html",
       "member": "method.define",
+      "signature": "impl InitializerRecipe<Scalar> for &EncodedObject :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+      "effect": "construct_descriptor_or_deferred_value",
+      "returned_value": "new_descriptor_recipe_or_definition"
+    },
+    {
+      "item": "scalar/struct.Scalar.html",
+      "member": "method.define",
       "signature": "impl InitializerRecipe<Scalar> for &Initializer :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
       "effect": "construct_descriptor_or_deferred_value",
       "returned_value": "new_descriptor_recipe_or_definition"
@@ -10838,6 +10540,13 @@
       "item": "scalar/struct.Scalar.html",
       "member": "method.define",
       "signature": "impl InitializerRecipe<Scalar> for &Scalar :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+      "effect": "construct_descriptor_or_deferred_value",
+      "returned_value": "new_descriptor_recipe_or_definition"
+    },
+    {
+      "item": "scalar/struct.Scalar.html",
+      "member": "method.define",
+      "signature": "impl InitializerRecipe<Scalar> for EncodedObject :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
       "effect": "construct_descriptor_or_deferred_value",
       "returned_value": "new_descriptor_recipe_or_definition"
     },
@@ -10914,7 +10623,21 @@
     {
       "item": "scalar/struct.Scalar.html",
       "member": "method.define",
-      "signature": "impl<R: Representation, F> InitializerRecipe<Scalar> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+      "signature": "impl<R: Representation, F> InitializerRecipe<Scalar> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<R> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+      "effect": "construct_descriptor_or_deferred_value",
+      "returned_value": "new_descriptor_recipe_or_definition"
+    },
+    {
+      "item": "scalar/struct.Scalar.html",
+      "member": "method.define",
+      "signature": "impl<R: Representation> InitializerRecipe<Scalar> for Vec<R> :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+      "effect": "construct_descriptor_or_deferred_value",
+      "returned_value": "new_descriptor_recipe_or_definition"
+    },
+    {
+      "item": "scalar/struct.Scalar.html",
+      "member": "method.define",
+      "signature": "impl<R> InitializerRecipe<Scalar> for Rwhere R: Representation, :: fn define(self, axes: &[Axis]) -> Result<Scalar, Error>",
       "effect": "construct_descriptor_or_deferred_value",
       "returned_value": "new_descriptor_recipe_or_definition"
     },
@@ -10952,13 +10675,6 @@
       "signature": "impl Scalar :: pub fn imaginary_unit() -> Self",
       "effect": "construct_value_or_evaluate_native_capability",
       "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "scalar/struct.Scalar.html",
-      "member": "method.instantiate",
-      "signature": "impl Scalar :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<ScalarState>",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
     },
     {
       "item": "scalar/struct.Scalar.html",
@@ -11211,13 +10927,6 @@
       "signature": "impl From<ScalarUpdate> for Update :: fn from(update: ScalarUpdate) -> Self",
       "effect": "language_protocol",
       "returned_value": "standard_trait_contract"
-    },
-    {
-      "item": "scalar/struct.ScalarUpdate.html",
-      "member": "method.instantiate",
-      "signature": "impl ScalarUpdate :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<UpdateState<ScalarObservation>>",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
     },
     {
       "item": "scalar/struct.ScalarUpdate.html",
@@ -14755,27 +14464,6 @@
       "returned_value": "new_native_value_or_status"
     },
     {
-      "item": "scalar/trait.NonFinitePolicy.html",
-      "member": "associatedconstant.PROPAGATE_NONFINITE",
-      "signature": " :: const PROPAGATE_NONFINITE: bool",
-      "effect": "associated_metadata",
-      "returned_value": "metadata_or_type_contract"
-    },
-    {
-      "item": "scalar/trait.NonFinitePolicy.html",
-      "member": "associatedconstant.PROPAGATE_NONFINITE",
-      "signature": "impl NonFinitePolicy for Finite :: const PROPAGATE_NONFINITE: bool = false",
-      "effect": "associated_metadata",
-      "returned_value": "metadata_or_type_contract"
-    },
-    {
-      "item": "scalar/trait.NonFinitePolicy.html",
-      "member": "associatedconstant.PROPAGATE_NONFINITE",
-      "signature": "impl NonFinitePolicy for Ieee754Propagation :: const PROPAGATE_NONFINITE: bool = true",
-      "effect": "associated_metadata",
-      "returned_value": "metadata_or_type_contract"
-    },
-    {
       "item": "scalar/trait.RealRounding.html",
       "member": "method.ceiling",
       "signature": "impl RealRounding for f32 :: fn ceiling(self) -> Result<Self>",
@@ -16731,188 +16419,6 @@
     {
       "item": "struct.ResultWriter.html",
       "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<ComplexValue<f32>>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<ComplexValue<f64>>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<i128>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<i128>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<i16>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<i16>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<i32>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<i32>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<i64>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<i64>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<i8>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<i8>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<isize>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<isize>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<u128>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<u128>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<u16>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<u16>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<u32>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<u32>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<u64>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<u64>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<u8>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<u8>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<usize>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl ResultWriter<&ScalarValue<usize>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
       "signature": "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn absolute_value(self) -> Result<TensorUpdate>",
       "effect": "describe_future_existing_destination_write",
       "returned_value": "new_deferred_command"
@@ -17208,48 +16714,6 @@
       "item": "struct.ResultWriter.html",
       "member": "method.absolute_value",
       "signature": "impl ResultWriter<VectorState, NewObject> :: pub fn absolute_value( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl<R: ScalarAbsoluteValue, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl<R: ScalarAbsoluteValue, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn absolute_value(self) -> Result<ScalarValue<R, P>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl<R: ScalarAbsoluteValue, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn absolute_value(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl<R: ScalarAbsoluteValue, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn absolute_value( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl<R: ScalarMagnitude> ResultWriter<&ScalarValue<R>, CodomainDestination<NewObject, Real>> :: pub fn absolute_value(self) -> Result<ScalarValue<R::Real>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.absolute_value",
-      "signature": "impl<R: ScalarMagnitude> ResultWriter<ScalarValue<R>, CodomainDestination<NewObject, Real>> :: pub fn absolute_value( self, ) -> Result<ScalarValue<R::Real>, OperationFailure<ScalarValue<R>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
@@ -18012,224 +17476,224 @@
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Matrix, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<MatrixUpdate>",
+      "signature": "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Matrix, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<MatrixUpdate>",
       "effect": "describe_future_existing_destination_write",
       "returned_value": "new_deferred_command"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<&Matrix, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Matrix, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Matrix>",
+      "signature": "impl ResultWriter<&Matrix, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Matrix, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<Matrix>",
       "effect": "create_independent_mathematical_result",
       "returned_value": "new_result_or_definition"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<&MatrixState, &mut MatrixState> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &MatrixState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
+      "signature": "impl ResultWriter<&MatrixState, &mut MatrixState> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &MatrixState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
       "effect": "write_existing_destination",
       "returned_value": "unit_status_or_meaningful_receipt"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<&MatrixState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &MatrixState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<MatrixState>",
+      "signature": "impl ResultWriter<&MatrixState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &MatrixState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<MatrixState>",
       "effect": "create_independent_mathematical_result",
       "returned_value": "new_result_or_definition"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Tensor, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<TensorUpdate>",
+      "signature": "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Tensor, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<TensorUpdate>",
       "effect": "describe_future_existing_destination_write",
       "returned_value": "new_deferred_command"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<&Tensor, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Tensor, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Tensor>",
+      "signature": "impl ResultWriter<&Tensor, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Tensor, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<Tensor>",
       "effect": "create_independent_mathematical_result",
       "returned_value": "new_result_or_definition"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<&TensorState, &mut TensorState> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &TensorState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
+      "signature": "impl ResultWriter<&TensorState, &mut TensorState> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &TensorState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
       "effect": "write_existing_destination",
       "returned_value": "unit_status_or_meaningful_receipt"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<&TensorState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &TensorState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<TensorState>",
+      "signature": "impl ResultWriter<&TensorState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &TensorState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<TensorState>",
       "effect": "create_independent_mathematical_result",
       "returned_value": "new_result_or_definition"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<&Vector, &mut Vector> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Vector, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<VectorUpdate>",
+      "signature": "impl ResultWriter<&Vector, &mut Vector> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Vector, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<VectorUpdate>",
       "effect": "describe_future_existing_destination_write",
       "returned_value": "new_deferred_command"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<&Vector, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Vector, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Vector>",
+      "signature": "impl ResultWriter<&Vector, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Vector, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<Vector>",
       "effect": "create_independent_mathematical_result",
       "returned_value": "new_result_or_definition"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<&VectorState, &mut VectorState> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &VectorState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
+      "signature": "impl ResultWriter<&VectorState, &mut VectorState> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &VectorState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
       "effect": "write_existing_destination",
       "returned_value": "unit_status_or_meaningful_receipt"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<&VectorState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &VectorState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<VectorState>",
+      "signature": "impl ResultWriter<&VectorState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &VectorState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<VectorState>",
       "effect": "create_independent_mathematical_result",
       "returned_value": "new_result_or_definition"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Matrix, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<MatrixUpdate>",
+      "signature": "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Matrix, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<MatrixUpdate>",
       "effect": "describe_future_existing_destination_write",
       "returned_value": "new_deferred_command"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<&mut MatrixState, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &MatrixState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
+      "signature": "impl ResultWriter<&mut MatrixState, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &MatrixState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
       "effect": "write_existing_destination",
       "returned_value": "unit_status_or_meaningful_receipt"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Tensor, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<TensorUpdate>",
+      "signature": "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Tensor, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<TensorUpdate>",
       "effect": "describe_future_existing_destination_write",
       "returned_value": "new_deferred_command"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<&mut TensorState, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &TensorState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
+      "signature": "impl ResultWriter<&mut TensorState, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &TensorState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
       "effect": "write_existing_destination",
       "returned_value": "unit_status_or_meaningful_receipt"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<&mut Vector, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Vector, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<VectorUpdate>",
+      "signature": "impl ResultWriter<&mut Vector, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Vector, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<VectorUpdate>",
       "effect": "describe_future_existing_destination_write",
       "returned_value": "new_deferred_command"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<&mut VectorState, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &VectorState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
+      "signature": "impl ResultWriter<&mut VectorState, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &VectorState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
       "effect": "write_existing_destination",
       "returned_value": "unit_status_or_meaningful_receipt"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<Matrix, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Matrix, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
+      "signature": "impl ResultWriter<Matrix, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Matrix, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<MatrixState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &MatrixState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<MatrixState, Box<OperationFailure<MatrixState>>>",
+      "signature": "impl ResultWriter<MatrixState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &MatrixState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<MatrixState, Box<OperationFailure<MatrixState>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<Tensor, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Tensor, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
+      "signature": "impl ResultWriter<Tensor, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Tensor, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<TensorState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &TensorState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
+      "signature": "impl ResultWriter<TensorState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &TensorState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<Vector, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Vector, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
+      "signature": "impl ResultWriter<Vector, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Vector, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_entrywise_mapping",
-      "signature": "impl ResultWriter<VectorState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &VectorState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
+      "signature": "impl ResultWriter<VectorState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &VectorState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_function_application",
-      "signature": "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn binary_function_application<R: Representation>( self, right: &Scalar, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<ScalarUpdate>",
+      "signature": "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn binary_function_application<R: Representation>( self, right: &Scalar, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<ScalarUpdate>",
       "effect": "describe_future_existing_destination_write",
       "returned_value": "new_deferred_command"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_function_application",
-      "signature": "impl ResultWriter<&Scalar, NewObject> :: pub fn binary_function_application<R: Representation>( self, right: &Scalar, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Scalar>",
+      "signature": "impl ResultWriter<&Scalar, NewObject> :: pub fn binary_function_application<R: Representation>( self, right: &Scalar, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<Scalar>",
       "effect": "create_independent_mathematical_result",
       "returned_value": "new_result_or_definition"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_function_application",
-      "signature": "impl ResultWriter<&ScalarState, &mut ScalarState> :: pub fn binary_function_application<R: Representation>( self, right: &ScalarState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
+      "signature": "impl ResultWriter<&ScalarState, &mut ScalarState> :: pub fn binary_function_application<R: Representation>( self, right: &ScalarState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
       "effect": "write_existing_destination",
       "returned_value": "unit_status_or_meaningful_receipt"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_function_application",
-      "signature": "impl ResultWriter<&ScalarState, NewObject> :: pub fn binary_function_application<R: Representation>( self, right: &ScalarState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<ScalarState>",
+      "signature": "impl ResultWriter<&ScalarState, NewObject> :: pub fn binary_function_application<R: Representation>( self, right: &ScalarState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<ScalarState>",
       "effect": "create_independent_mathematical_result",
       "returned_value": "new_result_or_definition"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_function_application",
-      "signature": "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn binary_function_application<R: Representation>( self, right: &Scalar, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<ScalarUpdate>",
+      "signature": "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn binary_function_application<R: Representation>( self, right: &Scalar, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<ScalarUpdate>",
       "effect": "describe_future_existing_destination_write",
       "returned_value": "new_deferred_command"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_function_application",
-      "signature": "impl ResultWriter<&mut ScalarState, ThisObject> :: pub fn binary_function_application<R: Representation>( self, right: &ScalarState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
+      "signature": "impl ResultWriter<&mut ScalarState, ThisObject> :: pub fn binary_function_application<R: Representation>( self, right: &ScalarState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
       "effect": "write_existing_destination",
       "returned_value": "unit_status_or_meaningful_receipt"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_function_application",
-      "signature": "impl ResultWriter<Scalar, NewObject> :: pub fn binary_function_application<R: Representation>( self, right: &Scalar, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
+      "signature": "impl ResultWriter<Scalar, NewObject> :: pub fn binary_function_application<R: Representation>( self, right: &Scalar, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.binary_function_application",
-      "signature": "impl ResultWriter<ScalarState, NewObject> :: pub fn binary_function_application<R: Representation>( self, right: &ScalarState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>",
+      "signature": "impl ResultWriter<ScalarState, NewObject> :: pub fn binary_function_application<R: Representation>( self, right: &ScalarState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
@@ -18573,34 +18037,6 @@
       "item": "struct.ResultWriter.html",
       "member": "method.ceiling",
       "signature": "impl ResultWriter<VectorState, NewObject> :: pub fn ceiling(self) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.ceiling",
-      "signature": "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn ceiling(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.ceiling",
-      "signature": "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn ceiling(self) -> Result<ScalarValue<R, P>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.ceiling",
-      "signature": "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn ceiling(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.ceiling",
-      "signature": "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn ceiling( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
@@ -19014,34 +18450,6 @@
       "item": "struct.ResultWriter.html",
       "member": "method.conjugation",
       "signature": "impl ResultWriter<VectorState, NewObject> :: pub fn conjugation( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.conjugation",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn conjugation(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.conjugation",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn conjugation(self) -> Result<ScalarValue<R, P>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.conjugation",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn conjugation(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.conjugation",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn conjugation( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
@@ -19852,20 +19260,6 @@
     },
     {
       "item": "struct.ResultWriter.html",
-      "member": "method.domain_embedding",
-      "signature": "impl<R: ScalarEmbedding<D>, D: NumericDomain> ResultWriter<&ScalarValue<R>, CodomainDestination<NewObject, D>> :: pub fn domain_embedding(self) -> Result<ScalarValue<R::Output>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.domain_embedding",
-      "signature": "impl<R: ScalarEmbedding<D>, D: NumericDomain> ResultWriter<ScalarValue<R>, CodomainDestination<NewObject, D>> :: pub fn domain_embedding( self, ) -> Result<ScalarValue<R::Output>, OperationFailure<ScalarValue<R>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
       "member": "method.eigendecomposition",
       "signature": "impl ResultWriter<&Matrix, CodomainDestination<NewObject, Complex>> :: pub fn eigendecomposition( self, ) -> Result<Factorization<GeneralEigendecomposition>>",
       "effect": "create_independent_mathematical_result",
@@ -20392,168 +19786,168 @@
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<MatrixUpdate>",
+      "signature": "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<MatrixUpdate>",
       "effect": "describe_future_existing_destination_write",
       "returned_value": "new_deferred_command"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<&Matrix, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Matrix>",
+      "signature": "impl ResultWriter<&Matrix, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<Matrix>",
       "effect": "create_independent_mathematical_result",
       "returned_value": "new_result_or_definition"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<&MatrixState, &mut MatrixState> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
+      "signature": "impl ResultWriter<&MatrixState, &mut MatrixState> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
       "effect": "write_existing_destination",
       "returned_value": "unit_status_or_meaningful_receipt"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<&MatrixState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<MatrixState>",
+      "signature": "impl ResultWriter<&MatrixState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<MatrixState>",
       "effect": "create_independent_mathematical_result",
       "returned_value": "new_result_or_definition"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<TensorUpdate>",
+      "signature": "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<TensorUpdate>",
       "effect": "describe_future_existing_destination_write",
       "returned_value": "new_deferred_command"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<&Tensor, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Tensor>",
+      "signature": "impl ResultWriter<&Tensor, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<Tensor>",
       "effect": "create_independent_mathematical_result",
       "returned_value": "new_result_or_definition"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<&TensorState, &mut TensorState> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
+      "signature": "impl ResultWriter<&TensorState, &mut TensorState> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
       "effect": "write_existing_destination",
       "returned_value": "unit_status_or_meaningful_receipt"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<&TensorState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<TensorState>",
+      "signature": "impl ResultWriter<&TensorState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<TensorState>",
       "effect": "create_independent_mathematical_result",
       "returned_value": "new_result_or_definition"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<&Vector, &mut Vector> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<VectorUpdate>",
+      "signature": "impl ResultWriter<&Vector, &mut Vector> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<VectorUpdate>",
       "effect": "describe_future_existing_destination_write",
       "returned_value": "new_deferred_command"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<&Vector, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Vector>",
+      "signature": "impl ResultWriter<&Vector, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<Vector>",
       "effect": "create_independent_mathematical_result",
       "returned_value": "new_result_or_definition"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<&VectorState, &mut VectorState> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
+      "signature": "impl ResultWriter<&VectorState, &mut VectorState> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
       "effect": "write_existing_destination",
       "returned_value": "unit_status_or_meaningful_receipt"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<&VectorState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<VectorState>",
+      "signature": "impl ResultWriter<&VectorState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<VectorState>",
       "effect": "create_independent_mathematical_result",
       "returned_value": "new_result_or_definition"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<MatrixUpdate>",
+      "signature": "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<MatrixUpdate>",
       "effect": "describe_future_existing_destination_write",
       "returned_value": "new_deferred_command"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<&mut MatrixState, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
+      "signature": "impl ResultWriter<&mut MatrixState, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
       "effect": "write_existing_destination",
       "returned_value": "unit_status_or_meaningful_receipt"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<TensorUpdate>",
+      "signature": "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<TensorUpdate>",
       "effect": "describe_future_existing_destination_write",
       "returned_value": "new_deferred_command"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<&mut TensorState, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
+      "signature": "impl ResultWriter<&mut TensorState, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
       "effect": "write_existing_destination",
       "returned_value": "unit_status_or_meaningful_receipt"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<&mut Vector, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<VectorUpdate>",
+      "signature": "impl ResultWriter<&mut Vector, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<VectorUpdate>",
       "effect": "describe_future_existing_destination_write",
       "returned_value": "new_deferred_command"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<&mut VectorState, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
+      "signature": "impl ResultWriter<&mut VectorState, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
       "effect": "write_existing_destination",
       "returned_value": "unit_status_or_meaningful_receipt"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<Matrix, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
+      "signature": "impl ResultWriter<Matrix, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<MatrixState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<MatrixState, Box<OperationFailure<MatrixState>>>",
+      "signature": "impl ResultWriter<MatrixState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<MatrixState, Box<OperationFailure<MatrixState>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<Tensor, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
+      "signature": "impl ResultWriter<Tensor, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<TensorState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
+      "signature": "impl ResultWriter<TensorState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<Vector, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
+      "signature": "impl ResultWriter<Vector, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.entrywise_mapping",
-      "signature": "impl ResultWriter<VectorState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
+      "signature": "impl ResultWriter<VectorState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
@@ -20799,34 +20193,6 @@
       "item": "struct.ResultWriter.html",
       "member": "method.euclidean_division",
       "signature": "impl ResultWriter<VectorState, NewObject> :: pub fn euclidean_division( self, right: &VectorState, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.euclidean_division",
-      "signature": "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn euclidean_division(self, right: &ScalarValue<R, P>) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.euclidean_division",
-      "signature": "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn euclidean_division( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.euclidean_division",
-      "signature": "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn euclidean_division(self, right: &ScalarValue<R, P>) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.euclidean_division",
-      "signature": "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn euclidean_division( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
@@ -21294,34 +20660,6 @@
     },
     {
       "item": "struct.ResultWriter.html",
-      "member": "method.euclidean_remainder",
-      "signature": "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn euclidean_remainder(self, right: &ScalarValue<R, P>) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.euclidean_remainder",
-      "signature": "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn euclidean_remainder( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.euclidean_remainder",
-      "signature": "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn euclidean_remainder(self, right: &ScalarValue<R, P>) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.euclidean_remainder",
-      "signature": "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn euclidean_remainder( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
       "member": "method.exact_conversion",
       "signature": "impl ResultWriter<&Scalar, NewObject> :: pub fn exact_conversion<T: Representation>(self) -> Result<Scalar>",
       "effect": "create_independent_mathematical_result",
@@ -21756,34 +21094,6 @@
     },
     {
       "item": "struct.ResultWriter.html",
-      "member": "method.floor",
-      "signature": "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn floor(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.floor",
-      "signature": "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn floor(self) -> Result<ScalarValue<R, P>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.floor",
-      "signature": "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn floor(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.floor",
-      "signature": "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn floor( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
       "member": "method.floor_division",
       "signature": "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn floor_division(self, right: &Matrix) -> Result<MatrixUpdate>",
       "effect": "describe_future_existing_destination_write",
@@ -22029,34 +21339,6 @@
     },
     {
       "item": "struct.ResultWriter.html",
-      "member": "method.floor_division",
-      "signature": "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn floor_division(self, right: &ScalarValue<R, P>) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.floor_division",
-      "signature": "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn floor_division( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.floor_division",
-      "signature": "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn floor_division(self, right: &ScalarValue<R, P>) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.floor_division",
-      "signature": "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn floor_division( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
       "member": "method.frobenius_norm",
       "signature": "impl ResultWriter<&Matrix, &mut Scalar> :: pub fn frobenius_norm(self) -> Result<ScalarUpdate>",
       "effect": "describe_future_existing_destination_write",
@@ -22156,56 +21438,56 @@
     {
       "item": "struct.ResultWriter.html",
       "member": "method.function_application",
-      "signature": "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn function_application<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<ScalarUpdate>",
+      "signature": "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn function_application<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<ScalarUpdate>",
       "effect": "describe_future_existing_destination_write",
       "returned_value": "new_deferred_command"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.function_application",
-      "signature": "impl ResultWriter<&Scalar, NewObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Scalar>",
+      "signature": "impl ResultWriter<&Scalar, NewObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<Scalar>",
       "effect": "create_independent_mathematical_result",
       "returned_value": "new_result_or_definition"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.function_application",
-      "signature": "impl ResultWriter<&ScalarState, &mut ScalarState> :: pub fn function_application<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
+      "signature": "impl ResultWriter<&ScalarState, &mut ScalarState> :: pub fn function_application<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
       "effect": "write_existing_destination",
       "returned_value": "unit_status_or_meaningful_receipt"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.function_application",
-      "signature": "impl ResultWriter<&ScalarState, NewObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<ScalarState>",
+      "signature": "impl ResultWriter<&ScalarState, NewObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<ScalarState>",
       "effect": "create_independent_mathematical_result",
       "returned_value": "new_result_or_definition"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.function_application",
-      "signature": "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<ScalarUpdate>",
+      "signature": "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<ScalarUpdate>",
       "effect": "describe_future_existing_destination_write",
       "returned_value": "new_deferred_command"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.function_application",
-      "signature": "impl ResultWriter<&mut ScalarState, ThisObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
+      "signature": "impl ResultWriter<&mut ScalarState, ThisObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
       "effect": "write_existing_destination",
       "returned_value": "unit_status_or_meaningful_receipt"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.function_application",
-      "signature": "impl ResultWriter<Scalar, NewObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
+      "signature": "impl ResultWriter<Scalar, NewObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
     {
       "item": "struct.ResultWriter.html",
       "member": "method.function_application",
-      "signature": "impl ResultWriter<ScalarState, NewObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>",
+      "signature": "impl ResultWriter<ScalarState, NewObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
@@ -23905,34 +23187,6 @@
     },
     {
       "item": "struct.ResultWriter.html",
-      "member": "method.logical_conjunction",
-      "signature": "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn logical_conjunction(self, right: &ScalarValue<R, P>) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.logical_conjunction",
-      "signature": "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn logical_conjunction( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.logical_conjunction",
-      "signature": "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn logical_conjunction(self, right: &ScalarValue<R, P>) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.logical_conjunction",
-      "signature": "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn logical_conjunction( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
       "member": "method.logical_disjunction",
       "signature": "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn logical_disjunction(self, right: &Matrix) -> Result<MatrixUpdate>",
       "effect": "describe_future_existing_destination_write",
@@ -24178,34 +23432,6 @@
     },
     {
       "item": "struct.ResultWriter.html",
-      "member": "method.logical_disjunction",
-      "signature": "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn logical_disjunction(self, right: &ScalarValue<R, P>) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.logical_disjunction",
-      "signature": "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn logical_disjunction( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.logical_disjunction",
-      "signature": "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn logical_disjunction(self, right: &ScalarValue<R, P>) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.logical_disjunction",
-      "signature": "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn logical_disjunction( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
       "member": "method.logical_negation",
       "signature": "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn logical_negation(self) -> Result<MatrixUpdate>",
       "effect": "describe_future_existing_destination_write",
@@ -24446,34 +23672,6 @@
       "item": "struct.ResultWriter.html",
       "member": "method.logical_negation",
       "signature": "impl ResultWriter<VectorState, NewObject> :: pub fn logical_negation( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.logical_negation",
-      "signature": "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn logical_negation(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.logical_negation",
-      "signature": "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn logical_negation(self) -> Result<ScalarValue<R, P>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.logical_negation",
-      "signature": "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn logical_negation(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.logical_negation",
-      "signature": "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn logical_negation( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
@@ -25130,34 +24328,6 @@
     },
     {
       "item": "struct.ResultWriter.html",
-      "member": "method.nearest_integer",
-      "signature": "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn nearest_integer(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.nearest_integer",
-      "signature": "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn nearest_integer(self) -> Result<ScalarValue<R, P>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.nearest_integer",
-      "signature": "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn nearest_integer(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.nearest_integer",
-      "signature": "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn nearest_integer( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
       "member": "method.negation",
       "signature": "impl ResultWriter<&Field, &mut Field> :: pub fn negation(self) -> Result<TensorUpdate>",
       "effect": "describe_future_existing_destination_write",
@@ -25454,34 +24624,6 @@
       "item": "struct.ResultWriter.html",
       "member": "method.negation",
       "signature": "impl ResultWriter<VectorState, NewObject> :: pub fn negation(self) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.negation",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn negation(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.negation",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn negation(self) -> Result<ScalarValue<R, P>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.negation",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn negation(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.negation",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn negation( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
@@ -26068,41 +25210,6 @@
     },
     {
       "item": "struct.ResultWriter.html",
-      "member": "method.scalar_addition",
-      "signature": "impl<L: Representation, D: Domain> ResultWriter<&ScalarValue<L>, CodomainDestination<NewObject, D>> :: pub fn scalar_addition<R: Representation>( self, right: &ScalarValue<R>, ) -> Result<ScalarValue<<L as DomainArithmetic<R, D>>::Output>>where L: DomainArithmetic<R, D>,",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.scalar_addition",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn scalar_addition(self, right: &ScalarValue<R, P>) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.scalar_addition",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn scalar_addition( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.scalar_addition",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn scalar_addition(self, right: &ScalarValue<R, P>) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.scalar_addition",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn scalar_addition( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
       "member": "method.scalar_division",
       "signature": "impl ResultWriter<&Field, &mut Field> :: pub fn scalar_division(self, scalar: impl ScalarOperand) -> Result<TensorUpdate>",
       "effect": "describe_future_existing_destination_write",
@@ -26455,41 +25562,6 @@
       "item": "struct.ResultWriter.html",
       "member": "method.scalar_division",
       "signature": "impl<E: NumericDomain> ResultWriter<TensorState, CodomainDestination<NewObject, E>> :: pub fn scalar_division( self, right: &ScalarState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>where E: FieldDomain,",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.scalar_division",
-      "signature": "impl<L: Representation, D: Domain> ResultWriter<&ScalarValue<L>, CodomainDestination<NewObject, D>> :: pub fn scalar_division<R: Representation>( self, right: &ScalarValue<R>, ) -> Result<ScalarValue<<L as DomainArithmetic<R, D>>::Output>>where L: DomainArithmetic<R, D>, <L as DomainArithmetic<R, D>>::Output: ScalarDivision,",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.scalar_division",
-      "signature": "impl<R: ScalarDivision, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn scalar_division(self, right: &ScalarValue<R, P>) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.scalar_division",
-      "signature": "impl<R: ScalarDivision, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn scalar_division( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.scalar_division",
-      "signature": "impl<R: ScalarDivision, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn scalar_division(self, right: &ScalarValue<R, P>) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.scalar_division",
-      "signature": "impl<R: ScalarDivision, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn scalar_division( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
@@ -26852,41 +25924,6 @@
     },
     {
       "item": "struct.ResultWriter.html",
-      "member": "method.scalar_multiplication",
-      "signature": "impl<L: Representation, D: Domain> ResultWriter<&ScalarValue<L>, CodomainDestination<NewObject, D>> :: pub fn scalar_multiplication<R: Representation>( self, right: &ScalarValue<R>, ) -> Result<ScalarValue<<L as DomainArithmetic<R, D>>::Output>>where L: DomainArithmetic<R, D>,",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.scalar_multiplication",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn scalar_multiplication(self, right: &ScalarValue<R, P>) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.scalar_multiplication",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn scalar_multiplication( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.scalar_multiplication",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn scalar_multiplication(self, right: &ScalarValue<R, P>) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.scalar_multiplication",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn scalar_multiplication( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
       "member": "method.scalar_subtraction",
       "signature": "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn scalar_subtraction( self, right: impl ScalarOperand, ) -> Result<ScalarUpdate>",
       "effect": "describe_future_existing_destination_write",
@@ -26966,41 +26003,6 @@
       "item": "struct.ResultWriter.html",
       "member": "method.scalar_subtraction",
       "signature": "impl<E: NumericDomain> ResultWriter<ScalarState, CodomainDestination<NewObject, E>> :: pub fn scalar_subtraction( self, right: &ScalarState, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>where E: NumericDomain,",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.scalar_subtraction",
-      "signature": "impl<L: Representation, D: Domain> ResultWriter<&ScalarValue<L>, CodomainDestination<NewObject, D>> :: pub fn scalar_subtraction<R: Representation>( self, right: &ScalarValue<R>, ) -> Result<ScalarValue<<L as DomainArithmetic<R, D>>::Output>>where L: DomainArithmetic<R, D>,",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.scalar_subtraction",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn scalar_subtraction(self, right: &ScalarValue<R, P>) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.scalar_subtraction",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn scalar_subtraction( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.scalar_subtraction",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn scalar_subtraction(self, right: &ScalarValue<R, P>) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.scalar_subtraction",
-      "signature": "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn scalar_subtraction( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
@@ -27671,48 +26673,6 @@
     },
     {
       "item": "struct.ResultWriter.html",
-      "member": "method.square_root",
-      "signature": "impl<R: ScalarEmbedding<D>, D: NumericDomain> ResultWriter<&ScalarValue<R>, CodomainDestination<NewObject, D>> :: pub fn square_root(self) -> Result<ScalarValue<R::Output>>where R::Output: ScalarSquareRoot,",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.square_root",
-      "signature": "impl<R: ScalarEmbedding<D>, D: NumericDomain> ResultWriter<ScalarValue<R>, CodomainDestination<NewObject, D>> :: pub fn square_root( self, ) -> Result<ScalarValue<R::Output>, OperationFailure<ScalarValue<R>>>where R::Output: ScalarSquareRoot,",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.square_root",
-      "signature": "impl<R: ScalarSquareRoot, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn square_root(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.square_root",
-      "signature": "impl<R: ScalarSquareRoot, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn square_root(self) -> Result<ScalarValue<R, P>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.square_root",
-      "signature": "impl<R: ScalarSquareRoot, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn square_root(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.square_root",
-      "signature": "impl<R: ScalarSquareRoot, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn square_root( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
       "member": "method.squared_euclidean_norm",
       "signature": "impl ResultWriter<&Tensor, &mut Scalar> :: pub fn squared_euclidean_norm(self) -> Result<ScalarUpdate>",
       "effect": "describe_future_existing_destination_write",
@@ -27976,188 +26936,6 @@
       "signature": "impl ResultWriter<&ScalarState, NewObject> :: pub fn squared_magnitude(self) -> Result<ScalarState>",
       "effect": "create_independent_mathematical_result",
       "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<ComplexValue<f32>>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<ComplexValue<f64>>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<i128>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<i128>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<i16>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<i16>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<i32>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<i32>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<i64>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<i64>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<i8>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<i8>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<isize>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<isize>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<u128>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<u128>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<u16>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<u16>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<u32>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<u32>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<u64>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<u64>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<u8>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<u8>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<usize>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl ResultWriter<&ScalarValue<usize>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
     },
     {
       "item": "struct.ResultWriter.html",
@@ -28457,48 +27235,6 @@
       "item": "struct.ResultWriter.html",
       "member": "method.squared_magnitude",
       "signature": "impl ResultWriter<VectorState, NewObject> :: pub fn squared_magnitude( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl<R: ScalarAbsoluteValue, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl<R: ScalarAbsoluteValue, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn squared_magnitude(self) -> Result<ScalarValue<R, P>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl<R: ScalarAbsoluteValue, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn squared_magnitude(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl<R: ScalarAbsoluteValue, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn squared_magnitude( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl<R: ScalarMagnitude> ResultWriter<&ScalarValue<R>, CodomainDestination<NewObject, Real>> :: pub fn squared_magnitude(self) -> Result<ScalarValue<R::Real>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.squared_magnitude",
-      "signature": "impl<R: ScalarMagnitude> ResultWriter<ScalarValue<R>, CodomainDestination<NewObject, Real>> :: pub fn squared_magnitude( self, ) -> Result<ScalarValue<R::Real>, OperationFailure<ScalarValue<R>>>",
       "effect": "consume_source_for_new_mathematical_result",
       "returned_value": "new_result_or_original_source_on_documented_failure"
     },
@@ -29533,34 +28269,6 @@
     },
     {
       "item": "struct.ResultWriter.html",
-      "member": "method.truncation",
-      "signature": "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn truncation(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.truncation",
-      "signature": "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn truncation(self) -> Result<ScalarValue<R, P>>",
-      "effect": "create_independent_mathematical_result",
-      "returned_value": "new_result_or_definition"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.truncation",
-      "signature": "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn truncation(self) -> Result<()>",
-      "effect": "write_existing_destination",
-      "returned_value": "unit_status_or_meaningful_receipt"
-    },
-    {
-      "item": "struct.ResultWriter.html",
-      "member": "method.truncation",
-      "signature": "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn truncation( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
-      "effect": "consume_source_for_new_mathematical_result",
-      "returned_value": "new_result_or_original_source_on_documented_failure"
-    },
-    {
-      "item": "struct.ResultWriter.html",
       "member": "method.upper_triangular_factor",
       "signature": "impl ResultWriter<&Factorization<HouseholderQr>, &mut Matrix> :: pub fn upper_triangular_factor(self) -> Result<MatrixUpdate>",
       "effect": "describe_future_existing_destination_write",
@@ -30106,13 +28814,6 @@
       "returned_value": "serializer_result_or_new_decoded_value"
     },
     {
-      "item": "structure/struct.CoordinateSpace.html",
-      "member": "method.vector",
-      "signature": "impl CoordinateSpace :: pub fn vector( &self, initializer: impl InitializerRecipe<Vector>, ) -> Result<Vector>",
-      "effect": "construct_descriptor_or_deferred_value",
-      "returned_value": "new_descriptor_recipe_or_definition"
-    },
-    {
       "item": "structure/struct.NativeNeighborGraph.html",
       "member": "method.clone",
       "signature": "impl<W: Clone + GraphWeight> Clone for NativeNeighborGraph<W> :: fn clone(&self) -> NativeNeighborGraph<W>",
@@ -30338,20 +29039,6 @@
     },
     {
       "item": "structure/struct.NeighborGraph.html",
-      "member": "method.from_ordinal_initializer",
-      "signature": "impl NeighborGraph :: pub fn from_ordinal_initializer( nodes: Axis, edges: impl IntoIterator<Item = [usize; 2]>, initializer: impl InitializerRecipe<Tensor>, ) -> Result<Self>",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "structure/struct.NeighborGraph.html",
-      "member": "method.instantiate",
-      "signature": "impl NeighborGraph :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<NeighborGraphState>",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
-    },
-    {
-      "item": "structure/struct.NeighborGraph.html",
       "member": "method.materialize",
       "signature": "impl NeighborGraph :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>",
       "effect": "initialize_existing_receiver",
@@ -30527,24 +29214,10 @@
     },
     {
       "item": "structure/struct.SpatialIndex.html",
-      "member": "method.instantiate",
-      "signature": "impl SpatialIndex :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<SpatialIndexState>",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
-    },
-    {
-      "item": "structure/struct.SpatialIndex.html",
       "member": "method.materialize",
       "signature": "impl SpatialIndex :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>",
       "effect": "initialize_existing_receiver",
       "returned_value": "unit_status"
-    },
-    {
-      "item": "structure/struct.SpatialIndex.html",
-      "member": "method.new",
-      "signature": "impl SpatialIndex :: pub fn new( positions: &Tensor, minimum: &Vector, maximum: &Vector, cell_width: impl ScalarOperand, ) -> Result<Self>",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
     },
     {
       "item": "structure/struct.SpatialIndex.html",
@@ -30804,13 +29477,6 @@
       "signature": "impl Matrix :: pub fn from_tensor(source: &Tensor) -> Result<Self>",
       "effect": "construct_value_or_evaluate_native_capability",
       "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "tensor/struct.Matrix.html",
-      "member": "method.instantiate",
-      "signature": "impl Matrix :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<MatrixState>",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
     },
     {
       "item": "tensor/struct.Matrix.html",
@@ -31262,13 +29928,6 @@
     },
     {
       "item": "tensor/struct.MatrixUpdate.html",
-      "member": "method.instantiate",
-      "signature": "impl MatrixUpdate :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<UpdateState<MatrixObservation>>",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
-    },
-    {
-      "item": "tensor/struct.MatrixUpdate.html",
       "member": "method.materialize",
       "signature": "impl MatrixUpdate :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>",
       "effect": "initialize_existing_receiver",
@@ -31480,6 +30139,13 @@
     {
       "item": "tensor/struct.Tensor.html",
       "member": "method.define",
+      "signature": "impl InitializerRecipe<Tensor> for &EncodedObject :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
+      "effect": "construct_descriptor_or_deferred_value",
+      "returned_value": "new_descriptor_recipe_or_definition"
+    },
+    {
+      "item": "tensor/struct.Tensor.html",
+      "member": "method.define",
       "signature": "impl InitializerRecipe<Tensor> for &Initializer :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
       "effect": "construct_descriptor_or_deferred_value",
       "returned_value": "new_descriptor_recipe_or_definition"
@@ -31509,6 +30175,13 @@
       "item": "tensor/struct.Tensor.html",
       "member": "method.define",
       "signature": "impl InitializerRecipe<Tensor> for ArithmeticProgression :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
+      "effect": "construct_descriptor_or_deferred_value",
+      "returned_value": "new_descriptor_recipe_or_definition"
+    },
+    {
+      "item": "tensor/struct.Tensor.html",
+      "member": "method.define",
+      "signature": "impl InitializerRecipe<Tensor> for EncodedObject :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
       "effect": "construct_descriptor_or_deferred_value",
       "returned_value": "new_descriptor_recipe_or_definition"
     },
@@ -31599,14 +30272,21 @@
     {
       "item": "tensor/struct.Tensor.html",
       "member": "method.define",
-      "signature": "impl<R: Representation, F> InitializerRecipe<Tensor> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
+      "signature": "impl<R: Representation, F> InitializerRecipe<Tensor> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<R> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
       "effect": "construct_descriptor_or_deferred_value",
       "returned_value": "new_descriptor_recipe_or_definition"
     },
     {
       "item": "tensor/struct.Tensor.html",
       "member": "method.define",
-      "signature": "impl<R: Representation> InitializerRecipe<Tensor> for NativeEntries<R> :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
+      "signature": "impl<R: Representation> InitializerRecipe<Tensor> for Vec<(Vec<Index>, R)> :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
+      "effect": "construct_descriptor_or_deferred_value",
+      "returned_value": "new_descriptor_recipe_or_definition"
+    },
+    {
+      "item": "tensor/struct.Tensor.html",
+      "member": "method.define",
+      "signature": "impl<R: Representation> InitializerRecipe<Tensor> for Vec<R> :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
       "effect": "construct_descriptor_or_deferred_value",
       "returned_value": "new_descriptor_recipe_or_definition"
     },
@@ -31658,13 +30338,6 @@
       "signature": "impl From<Tensor> for Initializer :: fn from(source: Tensor) -> Self",
       "effect": "language_protocol",
       "returned_value": "standard_trait_contract"
-    },
-    {
-      "item": "tensor/struct.Tensor.html",
-      "member": "method.instantiate",
-      "signature": "impl Tensor :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<TensorState>",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
     },
     {
       "item": "tensor/struct.Tensor.html",
@@ -32060,13 +30733,6 @@
     },
     {
       "item": "tensor/struct.TensorUpdate.html",
-      "member": "method.instantiate",
-      "signature": "impl TensorUpdate :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<UpdateState<TensorObservation>>",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
-    },
-    {
-      "item": "tensor/struct.TensorUpdate.html",
       "member": "method.materialize",
       "signature": "impl TensorUpdate :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>",
       "effect": "initialize_existing_receiver",
@@ -32211,13 +30877,6 @@
       "signature": "impl Vector :: pub fn from_tensor(source: &Tensor) -> Result<Self>",
       "effect": "construct_value_or_evaluate_native_capability",
       "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "tensor/struct.Vector.html",
-      "member": "method.instantiate",
-      "signature": "impl Vector :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<VectorState>",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
     },
     {
       "item": "tensor/struct.Vector.html",
@@ -32648,13 +31307,6 @@
     },
     {
       "item": "tensor/struct.VectorUpdate.html",
-      "member": "method.instantiate",
-      "signature": "impl VectorUpdate :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<UpdateState<VectorObservation>>",
-      "effect": "create_independent_instance",
-      "returned_value": "new_owner"
-    },
-    {
-      "item": "tensor/struct.VectorUpdate.html",
       "member": "method.materialize",
       "signature": "impl VectorUpdate :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>",
       "effect": "initialize_existing_receiver",
@@ -32839,13 +31491,6 @@
       "item": "trait.WriteResultTo.html",
       "member": "associatedtype.Writer",
       "signature": "impl<Destination> WriteResultTo<Destination> for WeightedDistributionState :: type Writer = ResultWriter<WeightedDistributionState, Destination>",
-      "effect": "associated_metadata",
-      "returned_value": "metadata_or_type_contract"
-    },
-    {
-      "item": "trait.WriteResultTo.html",
-      "member": "associatedtype.Writer",
-      "signature": "impl<R: Representation, P: NonFinitePolicy, Destination> WriteResultTo<Destination> for ScalarValue<R, P> :: type Writer = ResultWriter<ScalarValue<R, P>, Destination>",
       "effect": "associated_metadata",
       "returned_value": "metadata_or_type_contract"
     },

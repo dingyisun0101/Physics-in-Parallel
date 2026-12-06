@@ -3,7 +3,7 @@
 use staged_math::{
     NewObject, WriteResultTo,
     execution::ExecutionContext,
-    initialization, input,
+    initialization,
     scalar::{ComplexValue, IntegerBounds},
     tensor::{Axis, Selection, Storage, Tensor},
 };
@@ -43,12 +43,12 @@ fn ordered_compact_sums_and_pairings_cover_all_numeric_widths() {
             let logical=(0..9).map(|entry|if support(format,entry/3,entry%3){2 as $native}else{0 as $native}).collect::<Vec<_>>();
             let sum=logical.iter().fold(0 as $native,|sum,value|sum+value);
             let dot=logical.iter().fold(0 as $native,|sum,value|sum+value*value);
-            let mut definition = Tensor::declare(axes(3)).unwrap();
-            definition.with_initializer(input::native_values(logical)).unwrap();
+            let mut definition = Tensor::declare(axes(3)).unwrap().with_representation::<$native>().unwrap();
+            definition.with_initializer(logical).unwrap();
             let definition = definition.with_storage(format).unwrap();
-            assert_eq!((&definition).write_result_to(NewObject).summation().unwrap().instantiate(&context).unwrap().observe().unwrap().native_value::<$native>().unwrap(),sum);
-            assert_eq!((&definition).write_result_to(NewObject).bilinear_inner_product(&definition).unwrap().instantiate(&context).unwrap().observe().unwrap().native_value::<$native>().unwrap(),dot);
-            let ready=definition.instantiate(&context).unwrap();
+            assert_eq!((&definition).write_result_to(NewObject).summation().unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap().native_value::<$native>().unwrap(),sum);
+            assert_eq!((&definition).write_result_to(NewObject).bilinear_inner_product(&definition).unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap().native_value::<$native>().unwrap(),dot);
+            let ready=definition.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
             assert_eq!((&ready).write_result_to(NewObject).summation().unwrap().observe().unwrap().native_value::<$native>().unwrap(),sum);
             assert_eq!((&ready).write_result_to(NewObject).hermitian_inner_product(&ready).unwrap().observe().unwrap().native_value::<$native>().unwrap(),dot);
         }
@@ -97,22 +97,27 @@ fn unequal_supports_dense_sparse_and_reflected_operands_match_logical_pairing() 
                 .iter()
                 .zip(&right_values)
                 .fold(0_f64, |sum, (left, right)| sum + left * right);
-            let mut left = Tensor::declare(axes(4)).unwrap();
-            left.with_initializer(input::native_values(left_values))
+            let mut left = Tensor::declare(axes(4))
+                .unwrap()
+                .with_representation::<f64>()
                 .unwrap();
+            left.with_initializer(left_values).unwrap();
             let left = left
                 .with_storage(left_format)
                 .unwrap()
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
-            let mut right = Tensor::declare(axes(4)).unwrap();
-            right
-                .with_initializer(input::native_values(right_values))
+            let mut right = Tensor::declare(axes(4))
+                .unwrap()
+                .with_representation::<f64>()
                 .unwrap();
+            right.with_initializer(right_values).unwrap();
             let right = right
                 .with_storage(right_format)
                 .unwrap()
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             assert_eq!(
                 (&left)
@@ -151,14 +156,15 @@ fn unequal_supports_dense_sparse_and_reflected_operands_match_logical_pairing() 
                 .and_then(|declared_axis| declared_axis.with_name("column"))
                 .unwrap(),
         ])
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
-        source
-            .with_initializer(input::native_values(logical))
-            .unwrap();
+        source.with_initializer(logical).unwrap();
         let source = source
             .with_storage(format)
             .unwrap()
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap();
         assert_eq!(
             (&source)
@@ -183,13 +189,13 @@ fn floating_and_complex_bits_preserve_cancellation_signed_zero_and_conjugation()
             let mut next=0;
             let logical=(0..9).map(|ordinal|if support(format,ordinal/3,ordinal%3){let value=entries[next%entries.len()];next+=1;value}else{0 as $component}).collect::<Vec<_>>();
             let expected=logical.iter().fold(0 as $component,|sum,value|sum+value);
-            let mut source = Tensor::declare(axes(3)).unwrap();
-            source.with_initializer(input::native_values(logical.clone())).unwrap();
-            let source = source.with_storage(format).unwrap().instantiate(&context).unwrap();
+            let mut source = Tensor::declare(axes(3)).unwrap().with_representation::<$component>().unwrap();
+            source.with_initializer(logical.clone()).unwrap();
+            let source = source.with_storage(format).unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
             assert_eq!((&source).write_result_to(NewObject).summation().unwrap().observe().unwrap().native_value::<$component>().unwrap().to_bits(),expected.to_bits());
-            let mut ones = Tensor::declare(axes(3)).unwrap();
-            ones.with_initializer(input::native_values(vec![1 as $component;9])).unwrap();
-            let ones = ones.instantiate(&context).unwrap();
+            let mut ones = Tensor::declare(axes(3)).unwrap().with_representation::<$component>().unwrap();
+            ones.with_initializer(vec![1 as $component;9]).unwrap();
+            let ones = ones.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
             assert_eq!((&source).write_result_to(NewObject).bilinear_inner_product(&ones).unwrap().observe().unwrap().native_value::<$component>().unwrap().to_bits(),expected.to_bits());
             let complex=logical.iter().map(|&value|ComplexValue::new(value,-value)).collect::<Vec<_>>();
             // An implicit complex background is positive zero in both components.
@@ -197,21 +203,21 @@ fn floating_and_complex_bits_preserve_cancellation_signed_zero_and_conjugation()
             let right_values=logical.iter().map(|_|ComplexValue::new(1 as $component,0 as $component)).collect::<Vec<_>>();
             let expected_sum=complex.iter().fold(ComplexValue::new(0 as $component,0 as $component),|sum,value|sum+*value);
             let expected_dot=complex.iter().zip(&right_values).fold(ComplexValue::new(0 as $component,0 as $component),|sum,(left,right)|sum+left.conj()*(*right));
-            let mut source = Tensor::declare(axes(3)).unwrap();
-            source.with_initializer(input::native_values(complex)).unwrap();
-            let source = source.with_storage(format).unwrap().instantiate(&context).unwrap();
-            let mut right = Tensor::declare(axes(3)).unwrap();
-            right.with_initializer(input::native_values(right_values)).unwrap();
-            let right = right.instantiate(&context).unwrap();
+            let mut source = Tensor::declare(axes(3)).unwrap().with_representation::<ComplexValue<$component>>().unwrap();
+            source.with_initializer(complex).unwrap();
+            let source = source.with_storage(format).unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
+            let mut right = Tensor::declare(axes(3)).unwrap().with_representation::<ComplexValue<$component>>().unwrap();
+            right.with_initializer(right_values).unwrap();
+            let right = right.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
             let sum=(&source).write_result_to(NewObject).summation().unwrap().observe().unwrap().native_value::<ComplexValue<$component>>().unwrap();
             let dot=(&source).write_result_to(NewObject).hermitian_inner_product(&right).unwrap().observe().unwrap().native_value::<ComplexValue<$component>>().unwrap();
             assert_eq!((sum.re.to_bits(),sum.im.to_bits()),(expected_sum.re.to_bits(),expected_sum.im.to_bits()));
             assert_eq!((dot.re.to_bits(),dot.im.to_bits()),(expected_dot.re.to_bits(),expected_dot.im.to_bits()));
             let values=(0..9).map(|ordinal|if support(format,ordinal/3,ordinal%3){ComplexValue::new(2 as $component,-3 as $component)}else{ComplexValue::new(0 as $component,0 as $component)}).collect::<Vec<_>>();
             let expected=values.iter().fold(ComplexValue::new(0 as $component,0 as $component),|sum,&value|sum+value.conj()*value);
-            let mut source = Tensor::declare(axes(3)).unwrap();
-            source.with_initializer(input::native_values(values)).unwrap();
-            let source = source.with_storage(format).unwrap().instantiate(&context).unwrap();
+            let mut source = Tensor::declare(axes(3)).unwrap().with_representation::<ComplexValue<$component>>().unwrap();
+            source.with_initializer(values).unwrap();
+            let source = source.with_storage(format).unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
             assert_eq!((&source).write_result_to(NewObject).hermitian_inner_product(&source).unwrap().observe().unwrap().native_value::<ComplexValue<$component>>().unwrap(),expected);
 
         }
@@ -222,11 +228,12 @@ fn floating_and_complex_bits_preserve_cancellation_signed_zero_and_conjugation()
 #[test]
 fn selections_and_permutations_keep_their_own_logical_order() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut source = Tensor::declare(axes(3)).unwrap();
+    let mut source = Tensor::declare(axes(3))
+        .unwrap()
+        .with_representation::<f32>()
+        .unwrap();
     source
-        .with_initializer(input::native_values(vec![
-            1e20_f32, 0., 0., 0., 1., 0., 0., 0., -1e20,
-        ]))
+        .with_initializer(vec![1e20_f32, 0., 0., 0., 1., 0., 0., 0., -1e20])
         .unwrap();
     let source = source.with_storage(Storage::Diagonal).unwrap();
     let reversed = source
@@ -236,7 +243,10 @@ fn selections_and_permutations_keep_their_own_logical_order() {
                 .unwrap(),
         )
         .unwrap();
-    let ready = reversed.instantiate(&context).unwrap();
+    let ready = reversed
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         (&ready)
             .write_result_to(NewObject)
@@ -249,11 +259,15 @@ fn selections_and_permutations_keep_their_own_logical_order() {
             .to_bits(),
         0_f32.to_bits()
     );
-    let mut dense = Tensor::declare(ready.axes().to_vec()).unwrap();
-    dense
-        .with_initializer(input::native_values(vec![1_f32; 9]))
+    let mut dense = Tensor::declare(ready.axes().to_vec())
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
-    let dense = dense.instantiate(&context).unwrap();
+    dense.with_initializer(vec![1_f32; 9]).unwrap();
+    let dense = dense
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         (&ready)
             .write_result_to(NewObject)
@@ -275,7 +289,8 @@ fn selections_and_permutations_keep_their_own_logical_order() {
             .write_result_to(NewObject)
             .summation()
             .unwrap()
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -296,7 +311,10 @@ fn empty_singleton_and_million_entry_diagonals_need_only_canonical_memory() {
                 initialization::ones(),
             ))
             .unwrap();
-        let source = source.instantiate(&context).unwrap();
+        let source = source
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap();
         assert_eq!(context.resident_bytes(), entries * size_of::<f32>());
         let sum = (&source).write_result_to(NewObject).summation().unwrap();
         assert_eq!(
@@ -349,20 +367,25 @@ fn diagonal_full_sum_and_pairing_bind_minimal_safe_integer_widths() {
         .write_result_to(NewObject)
         .summation()
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(sum.observe().unwrap().native_value::<u16>().unwrap(), 35000);
     let dot = (&source)
         .write_result_to(NewObject)
         .bilinear_inner_product(&source)
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         dot.observe().unwrap().native_value::<u32>().unwrap(),
         245000
     );
-    let source = source.instantiate(&context).unwrap();
+    let source = source
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(source.representation_name(), "u8");
     assert!((&source).write_result_to(NewObject).summation().is_err());
     assert!(
@@ -381,24 +404,18 @@ fn checked_replay_reports_first_original_coordinate_and_preserves_ready_inputs()
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
     let index_axes = [row.clone(), row.with_name("column").unwrap()];
-    let mut source = Tensor::declare(index_axes).unwrap();
+    let mut source = Tensor::declare(index_axes)
+        .unwrap()
+        .with_representation::<f32>()
+        .unwrap();
     source
-        .with_initializer(input::native_values(vec![
-            f32::MAX,
-            0.,
-            0.,
-            0.,
-            f32::MAX,
-            0.,
-            0.,
-            0.,
-            -f32::MAX,
-        ]))
+        .with_initializer(vec![f32::MAX, 0., 0., 0., f32::MAX, 0., 0., 0., -f32::MAX])
         .unwrap();
     let source = source
         .with_storage(Storage::Diagonal)
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let error = (&source)
         .write_result_to(NewObject)
@@ -414,11 +431,15 @@ fn checked_replay_reports_first_original_coordinate_and_preserves_ready_inputs()
         .unwrap()
         .to_string();
     assert!(error.contains("row=-1, column=-1"), "{error}");
-    let mut destination = staged_math::scalar::Scalar::declare().unwrap();
-    destination
-        .with_initializer(input::native_value(42_f32))
+    let mut destination = staged_math::scalar::Scalar::declare()
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
-    let mut destination = destination.instantiate(&context).unwrap();
+    destination.with_initializer(42_f32).unwrap();
+    let mut destination = destination
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert!(
         (&source)
             .write_result_to(&mut destination)
@@ -452,16 +473,18 @@ fn checked_replay_reports_first_original_coordinate_and_preserves_ready_inputs()
             .collect::<Vec<_>>(),
         [f32::MAX, f32::MAX, -f32::MAX]
     );
-    let mut integers = Tensor::declare(axes(3)).unwrap();
+    let mut integers = Tensor::declare(axes(3))
+        .unwrap()
+        .with_representation::<i8>()
+        .unwrap();
     integers
-        .with_initializer(input::native_values(vec![
-            100_i8, 0, 0, 0, 100, 0, 0, 0, -100,
-        ]))
+        .with_initializer(vec![100_i8, 0, 0, 0, 100, 0, 0, 0, -100])
         .unwrap();
     let integers = integers
         .with_storage(Storage::Diagonal)
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let error = (&integers)
         .write_result_to(NewObject)
@@ -487,7 +510,10 @@ fn reflected_sums_include_both_mirrors_and_empty_supports_use_positive_zero() {
                 initialization::constant(staged_math::real!(2)),
             ))
             .unwrap();
-        let source = source.instantiate(&context).unwrap();
+        let source = source
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap();
         let sum = (&source).write_result_to(NewObject).summation().unwrap();
         assert_eq!(
             sum.observe().unwrap().native_value::<f32>().unwrap(),
@@ -519,7 +545,10 @@ fn reflected_sums_include_both_mirrors_and_empty_supports_use_positive_zero() {
                     initialization::zeros(),
                 ))
                 .unwrap();
-            let source = source.instantiate(&context).unwrap();
+            let source = source
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             assert_eq!(
                 (&source)
                     .write_result_to(NewObject)

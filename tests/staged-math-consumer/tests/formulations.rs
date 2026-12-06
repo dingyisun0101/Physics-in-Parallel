@@ -4,7 +4,7 @@ use staged_math::{
     NewObject, WriteResultTo,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     formulation::Field,
-    initialization, input, real,
+    initialization, real,
     structure::{CartesianLattice, CoordinateSpace},
     tensor::{Axis, Tensor},
 };
@@ -87,7 +87,10 @@ fn fields_and_tensor_views_share_identity_and_coupled_updates_restore_exactly() 
             .native_values::<f32>()
             .unwrap()
     );
-    let ready = density.instantiate(&context).unwrap();
+    let ready = density
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(ready.topology().site_count(), 3);
     assert_eq!(
         ready
@@ -105,7 +108,8 @@ fn fields_and_tensor_views_share_identity_and_coupled_updates_restore_exactly() 
         .unwrap();
     assert_eq!(
         independent
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -122,15 +126,21 @@ fn field_assignments_preserve_topology_and_failed_ready_destinations() {
     field
         .with_initializer(initialization::constant(real!(7)))
         .unwrap();
-    let mut field = field.instantiate(&context).unwrap();
+    let mut field = field
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let mut invalid = Tensor::declare([Axis::with_length(3)
         .and_then(|declared_axis| declared_axis.with_name("other"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
-    invalid
-        .with_initializer(input::native_values(vec![1f32; 3]))
+    invalid.with_initializer(vec![1f32; 3]).unwrap();
+    let invalid = invalid
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let invalid = invalid.instantiate(&context).unwrap();
     assert!(
         (&invalid)
             .write_result_to(&mut field)
@@ -141,11 +151,15 @@ fn field_assignments_preserve_topology_and_failed_ready_destinations() {
         field.observe().unwrap().native_values::<f32>().unwrap(),
         [7.; 3]
     );
-    let mut wrong = Tensor::declare(topology().axes().to_vec()).unwrap();
-    wrong
-        .with_initializer(input::native_values(vec![1f64; 3]))
+    let mut wrong = Tensor::declare(topology().axes().to_vec())
+        .unwrap()
+        .with_representation::<f64>()
         .unwrap();
-    let wrong = wrong.instantiate(&context).unwrap();
+    wrong.with_initializer(vec![1f64; 3]).unwrap();
+    let wrong = wrong
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert!(
         (&wrong)
             .write_result_to(&mut field)
@@ -179,7 +193,12 @@ fn coordinate_spaces_keep_physical_component_labels_without_a_metric_assumption(
         .unwrap();
     let space = CoordinateSpace::new(axis.clone());
     assert_eq!(space.dimension(), 3);
-    let vector = space.vector(initialization::constant(real!(2))).unwrap();
+    let vector = (|| -> staged_math::Result<staged_math::tensor::Vector> {
+        let mut vector = staged_math::tensor::Vector::declare(space.coordinate_axis().clone())?;
+        vector.with_initializer(initialization::constant(real!(2)))?;
+        Ok(vector)
+    })()
+    .unwrap();
     assert_eq!(vector.component_axis(), &axis);
 }
 
@@ -188,7 +207,10 @@ fn field_copy_has_independent_values_and_assignment_preserves_ordered_index_sets
     let context = ExecutionContext::cpu().unwrap();
     let mut definition = Field::declare(topology(), []).unwrap();
     definition.with_initializer(initialization::ones()).unwrap();
-    let first = definition.instantiate(&context).unwrap();
+    let first = definition
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let mut second = (&first)
         .write_result_to(NewObject)
         .independent_copy()
@@ -197,7 +219,10 @@ fn field_copy_has_independent_values_and_assignment_preserves_ordered_index_sets
     update
         .with_initializer(initialization::constant(real!(3)))
         .unwrap();
-    let update = update.instantiate(&context).unwrap();
+    let update = update
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     (&update)
         .write_result_to(&mut second)
         .field_assignment()
@@ -213,7 +238,10 @@ fn field_copy_has_independent_values_and_assignment_preserves_ordered_index_sets
     let mut renamed = Tensor::declare([topology().axes()[0].with_name("other").unwrap()]).unwrap();
     renamed.with_initializer(initialization::zeros()).unwrap();
     assert!(Field::from_tensor(topology(), &renamed).is_ok());
-    let renamed = renamed.instantiate(&context).unwrap();
+    let renamed = renamed
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     (&renamed)
         .write_result_to(&mut second)
         .field_assignment()
@@ -227,7 +255,10 @@ fn field_copy_has_independent_values_and_assignment_preserves_ordered_index_sets
         .with_initializer(initialization::constant(real!(7)))
         .unwrap();
     assert!(Field::from_tensor(topology(), &incompatible).is_err());
-    let incompatible = incompatible.instantiate(&context).unwrap();
+    let incompatible = incompatible
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert!(
         (&incompatible)
             .write_result_to(&mut second)
@@ -255,7 +286,8 @@ fn vector_fields_keep_component_arguments_separate_from_lattice_dimensions() {
     assert_eq!(field.topology().axes().len(), 1);
     assert_eq!(field.values().axes().len(), 2);
     let ready = field
-        .instantiate(&ExecutionContext::cpu().unwrap())
+        .prepare(&ExecutionContext::cpu().unwrap())
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         ready.observe().unwrap().native_values::<f32>().unwrap(),

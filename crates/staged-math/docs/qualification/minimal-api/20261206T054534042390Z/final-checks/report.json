@@ -1,0 +1,607 @@
+{
+  "commands": [
+    {
+      "name": "unused-fixture-bindings",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "fix",
+        "--offline",
+        "--allow-dirty",
+        "-p",
+        "staged-math-consumer",
+        "--all-features",
+        "--all-targets"
+      ],
+      "exit_code": 0,
+      "seconds": 4.196541440993315,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "canonical-source-regression",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-math-consumer",
+        "--features",
+        "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+        "--test",
+        "canonical_io"
+      ],
+      "exit_code": 0,
+      "seconds": 8.339673000009498,
+      "passed": 13,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "minimal-api-regression",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-math-consumer",
+        "--features",
+        "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+        "--test",
+        "minimal_api"
+      ],
+      "exit_code": 0,
+      "seconds": 2.0586936070176307,
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "library-regression",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--features",
+        "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+        "--lib"
+      ],
+      "exit_code": 0,
+      "seconds": 13.518129087984562,
+      "passed": 44,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "doctests-final",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--features",
+        "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+        "--doc"
+      ],
+      "exit_code": 0,
+      "seconds": 3.3824326529866084,
+      "passed": 91,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "scalar-only-tests",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--lib"
+      ],
+      "exit_code": 0,
+      "seconds": 0.8615983750205487,
+      "passed": 20,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "independent-scalar",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 0.3934654789918568,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "independent-deferred",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "deferred",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.631996912008617,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "independent-tensor",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "tensor",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 2.5693198750086594,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "independent-algorithms",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "algorithms",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 3.1107571040047333,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "independent-sparse",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "sparse",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 2.7617070999986026,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "independent-structures",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "structures",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 5.07154100300977,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "independent-formulations",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "formulations",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 3.5673638259759173,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "independent-transforms",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "transforms",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 4.329259577993071,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "independent-random-streams",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "random-streams",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 3.8663688900123816,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "independent-serde",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--features",
+        "serde",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 2.7040902769949753,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "frozen-before",
+      "command": [
+        "python3",
+        "tests/migration/frozen.py",
+        "--verify-only"
+      ],
+      "exit_code": 0,
+      "seconds": 0.6767794320185203,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "readme-library",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "build",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--features",
+        "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+        "--message-format=json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.5924245800124481,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "readme-examples",
+      "command": [
+        "rustdoc",
+        "+1.97.0",
+        "--test",
+        "crates/staged-math/README.md",
+        "--edition",
+        "2024",
+        "--extern",
+        "staged_math=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/debug/libstaged_math.rlib",
+        "-L",
+        "dependency=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/debug/deps"
+      ],
+      "exit_code": 0,
+      "seconds": 0.9362690809939522,
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "format",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "fmt",
+        "-p",
+        "staged-math",
+        "-p",
+        "staged-math-consumer",
+        "-p",
+        "staged-consumer"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7111338739923667,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "library-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--all-features",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 6.452836276002927,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "math-consumer-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math-consumer",
+        "--all-features",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 10.552528751984937,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "workflow-consumer-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-consumer",
+        "--features",
+        "math-workflow",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 0.18606211498263292,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "default-scalar-docs",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "doc",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--no-deps"
+      ],
+      "exit_code": 0,
+      "seconds": 1.6867968669976108,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "all-feature-docs",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "doc",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--all-features",
+        "--no-deps"
+      ],
+      "exit_code": 0,
+      "seconds": 6.0533687619899865,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "api-generate",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_public_api.py",
+        "--write"
+      ],
+      "exit_code": 0,
+      "seconds": 0.9824302309716586,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "api-check",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_public_api.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.9702601690078154,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "effect-generate",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_effects.py",
+        "--write"
+      ],
+      "exit_code": 0,
+      "seconds": 0.04441310398397036,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "effect-check",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_effects.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.04530944800353609,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "boundaries",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/check_boundaries.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.7733496119908523,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "workflow-fixture",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-consumer",
+        "--features",
+        "math-workflow",
+        "--test",
+        "workflow",
+        "mathematical_definitions_run_in_workflow_with_fixed_precision_and_no_host_state_mirror",
+        "--",
+        "--exact"
+      ],
+      "exit_code": 0,
+      "seconds": 100.87739775600494,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "frozen-after",
+      "command": [
+        "python3",
+        "tests/migration/frozen.py",
+        "--verify-only"
+      ],
+      "exit_code": 0,
+      "seconds": 0.15002463400014676,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    }
+  ],
+  "all_passed": true
+}

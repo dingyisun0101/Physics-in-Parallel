@@ -3,7 +3,7 @@
 use staged_math::{
     NewObject, WriteResultTo,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
-    initialization, input,
+    initialization,
     scalar::IntegerBounds,
     tensor::{Axis, Tensor, Vector},
 };
@@ -17,26 +17,27 @@ fn label_and_count_widths_are_independent_and_default_counts_are_minimal() {
         .and_then(|declared_axis| declared_axis.with_name("category"))
         .unwrap();
     macro_rules! labels {($($native:ty),*)=>{$({
-        let mut field = Tensor::declare([sites.clone()]).unwrap();
-        field.with_initializer(input::native_values(vec![1 as $native,3 as $native,2 as $native,3 as $native,1 as $native,3 as $native])).unwrap();
+        let mut field = Tensor::declare([sites.clone()]).unwrap().with_representation::<$native>().unwrap();
+        field.with_initializer(vec![1 as $native,3 as $native,2 as $native,3 as $native,1 as $native,3 as $native]).unwrap();
         let counts=(&field).write_result_to(NewObject).category_counts(categories.clone()).unwrap();
-        assert_eq!(counts.instantiate(&context).unwrap().representation_name(),"u8");
-        let field=field.instantiate(&context).unwrap();assert_eq!((&field).write_result_to(NewObject).category_counts(categories.clone()).unwrap().observe().unwrap().native_values::<u8>().unwrap(),[2,1,3]);
+        assert_eq!(counts.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().representation_name(),"u8");
+        let field=field.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();assert_eq!((&field).write_result_to(NewObject).category_counts(categories.clone()).unwrap().observe().unwrap().native_values::<u8>().unwrap(),[2,1,3]);
     })*};}
     labels!(
         i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize
     );
-    let mut field = Tensor::declare([sites.clone()]).unwrap();
-    field
-        .with_initializer(input::native_values(vec![1u128, 3, 2, 3, 1, 3]))
+    let mut field = Tensor::declare([sites.clone()])
+        .unwrap()
+        .with_representation::<u128>()
         .unwrap();
+    field.with_initializer(vec![1u128, 3, 2, 3, 1, 3]).unwrap();
     macro_rules! counts {($($native:ty),*)=>{$({
-        let counts=(&field).write_result_to(NewObject).category_counts(categories.clone()).unwrap().with_representation::<$native>().unwrap().instantiate(&context).unwrap();
+        let counts=(&field).write_result_to(NewObject).category_counts(categories.clone()).unwrap().with_representation::<$native>().unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
         assert_eq!(counts.observe().unwrap().native_values::<$native>().unwrap(),[2 as $native,1 as $native,3 as $native]);
         let mut destination = Vector::declare(categories.clone()).unwrap();
         destination.with_initializer(initialization::zeros()).unwrap();
-        let mut destination = destination.with_representation::<$native>().unwrap().instantiate(&context).unwrap();
-        (&field.instantiate(&context).unwrap()).write_result_to(&mut destination).category_counts(categories.clone()).unwrap();
+        let mut destination = destination.with_representation::<$native>().unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
+        (&field.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap()).write_result_to(&mut destination).category_counts(categories.clone()).unwrap();
         assert_eq!(destination.observe().unwrap().native_values::<$native>().unwrap(),[2 as $native,1 as $native,3 as $native]);
     })*};}
     counts!(
@@ -57,7 +58,8 @@ fn label_and_count_widths_are_independent_and_default_counts_are_minimal() {
             .write_result_to(NewObject)
             .category_counts(categories)
             .unwrap()
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .representation_name(),
         "u16"
@@ -72,11 +74,14 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
     let mut field = Tensor::declare([Axis::with_integer_indices(-2..=1)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<i16>()
     .unwrap();
-    field
-        .with_initializer(input::native_values(vec![-2i16, 2, 0, -2]))
+    field.with_initializer(vec![-2i16, 2, 0, -2]).unwrap();
+    let field = field
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let field = field.instantiate(&context).unwrap();
     let counts = (&field)
         .write_result_to(NewObject)
         .category_counts(categories.clone())
@@ -85,19 +90,26 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
         counts.observe().unwrap().native_values::<u8>().unwrap(),
         [1, 1, 2]
     );
-    let mut destination = Vector::declare(categories.clone()).unwrap();
-    destination
-        .with_initializer(input::native_values(vec![9u8; 3]))
+    let mut destination = Vector::declare(categories.clone())
+        .unwrap()
+        .with_representation::<u8>()
         .unwrap();
-    let mut destination = destination.instantiate(&context).unwrap();
+    destination.with_initializer(vec![9u8; 3]).unwrap();
+    let mut destination = destination
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let mut invalid = Tensor::declare([Axis::with_integer_indices(-4..=-4)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<i16>()
     .unwrap();
-    invalid
-        .with_initializer(input::native_values(vec![1i16]))
+    invalid.with_initializer(vec![1i16]).unwrap();
+    let invalid = invalid
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let invalid = invalid.instantiate(&context).unwrap();
     let error = (&invalid)
         .write_result_to(&mut destination)
         .category_counts(categories.clone())
@@ -134,7 +146,8 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
             .write_result_to(NewObject)
             .category_counts(categories)
             .unwrap()
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -155,11 +168,14 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
     let mut overflow = Tensor::declare([Axis::with_length(1)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<u128>()
     .unwrap();
-    overflow
-        .with_initializer(input::native_values(vec![u128::MAX]))
+    overflow.with_initializer(vec![u128::MAX]).unwrap();
+    let overflow = overflow
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let overflow = overflow.instantiate(&context).unwrap();
     assert!(
         (&overflow)
             .write_result_to(NewObject)
@@ -185,10 +201,10 @@ fn retained_histograms_replay_without_widening_or_converting_the_label_object() 
     let mut field = Tensor::declare([Axis::with_length(4)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<i16>()
     .unwrap();
-    field
-        .with_initializer(input::native_values(vec![1i16, 2, 2, 1]))
-        .unwrap();
+    field.with_initializer(vec![1i16, 2, 2, 1]).unwrap();
     let categories = Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("category"))
         .unwrap();

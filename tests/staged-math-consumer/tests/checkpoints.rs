@@ -3,7 +3,7 @@ use staged_math::{
     ErrorKind, ThisObject, WriteResultTo,
     execution::{ExecutionContext, ObjectCollection, StateCheckpoint, UpdatePlan},
     initialization, input,
-    scalar::{Scalar, native::ScalarValue},
+    scalar::Scalar,
     tensor::{Axis, Selection, Storage, Tensor},
 };
 use std::sync::{
@@ -19,11 +19,13 @@ fn restoration_skips_initializers_preserves_aliases_and_continues_the_transition
     let mut values = Tensor::declare([Axis::with_integer_indices(-1..=1)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
     values
         .with_initializer(initialization::generated_native(move |_| {
             count.fetch_add(1, Ordering::SeqCst);
-            ScalarValue::try_from_native(1_f32)
+            Ok(1_f32)
         }))
         .unwrap();
     let selected = values
@@ -146,17 +148,18 @@ fn an_included_alias_restores_its_hidden_owner_without_exposing_new_roots() {
     let mut owner = Tensor::declare([Axis::with_integer_indices(-1..=1)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<i16>()
     .unwrap();
-    owner
-        .with_initializer(input::native_values(vec![2_i16, 4, 6]))
-        .unwrap();
+    owner.with_initializer(vec![2_i16, 4, 6]).unwrap();
     let mut selected = owner
         .view(Selection::new().fix_index("site", 0).unwrap())
         .unwrap();
-    let mut increment = Tensor::declare([]).unwrap();
-    increment
-        .with_initializer(input::native_values(vec![1_i16]))
+    let mut increment = Tensor::declare([])
+        .unwrap()
+        .with_representation::<i16>()
         .unwrap();
+    increment.with_initializer(vec![1_i16]).unwrap();
     let update = (&mut selected)
         .write_result_to(ThisObject)
         .tensor_addition(&increment)
@@ -213,19 +216,26 @@ fn compact_and_native_pointer_width_owners_restore_exactly_without_rebinding() {
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
     ];
-    let mut matrix = Tensor::declare(axes.clone()).unwrap();
+    let mut matrix = Tensor::declare(axes.clone())
+        .unwrap()
+        .with_representation::<f64>()
+        .unwrap();
     matrix
         .with_initializer(initialization::canonical_entries(
             Storage::Symmetric,
-            input::native_values(vec![1_f64, -0., 3.]),
+            vec![1_f64, -0., 3.],
         ))
         .unwrap();
-    let mut integer = Scalar::declare().unwrap();
-    integer
-        .with_initializer(input::native_value(4_isize))
+    let mut integer = Scalar::declare()
+        .unwrap()
+        .with_representation::<isize>()
         .unwrap();
-    let mut one = Scalar::declare().unwrap();
-    one.with_initializer(input::native_value(1_isize)).unwrap();
+    integer.with_initializer(4_isize).unwrap();
+    let mut one = Scalar::declare()
+        .unwrap()
+        .with_representation::<isize>()
+        .unwrap();
+    one.with_initializer(1_isize).unwrap();
     let integer_update = (&mut integer)
         .write_result_to(ThisObject)
         .scalar_addition(&one)
@@ -284,12 +294,16 @@ fn compact_and_native_pointer_width_owners_restore_exactly_without_rebinding() {
 #[test]
 fn poisoned_states_and_transition_counter_overflow_cannot_produce_false_checkpoints() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut value = Scalar::declare().unwrap();
-    value
-        .with_initializer(input::native_value(i8::MAX))
+    let mut value = Scalar::declare()
+        .unwrap()
+        .with_representation::<i8>()
         .unwrap();
-    let mut one = Scalar::declare().unwrap();
-    one.with_initializer(input::native_value(1_i8)).unwrap();
+    value.with_initializer(i8::MAX).unwrap();
+    let mut one = Scalar::declare()
+        .unwrap()
+        .with_representation::<i8>()
+        .unwrap();
+    one.with_initializer(1_i8).unwrap();
     let update = (&mut value)
         .write_result_to(ThisObject)
         .scalar_addition(&one)
@@ -330,12 +344,16 @@ fn poisoned_states_and_transition_counter_overflow_cannot_produce_false_checkpoi
 #[test]
 fn serialized_checkpoint_headers_validate_before_numerical_restoration() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut value = Scalar::declare().unwrap();
-    value.with_initializer(input::native_value(1_f32)).unwrap();
-    let mut increment = Scalar::declare().unwrap();
-    increment
-        .with_initializer(input::native_value(2_f32))
+    let mut value = Scalar::declare()
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
+    value.with_initializer(1_f32).unwrap();
+    let mut increment = Scalar::declare()
+        .unwrap()
+        .with_representation::<f32>()
+        .unwrap();
+    increment.with_initializer(2_f32).unwrap();
     let update = (&mut value)
         .write_result_to(ThisObject)
         .scalar_addition(&increment)

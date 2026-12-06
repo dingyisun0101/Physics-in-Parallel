@@ -124,14 +124,8 @@
         "method.fmt": [
           "impl Debug for Basis :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
-        "method.from_linear_map": [
-          "impl Basis :: pub fn from_linear_map(map: &LinearMap) -> Result<Self>"
-        ],
         "method.generating_map": [
           "impl Basis :: pub fn generating_map(&self) -> &LinearMap"
-        ],
-        "method.instantiate": [
-          "impl Basis :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<BasisState>"
         ],
         "method.materialize": [
           "impl Basis :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
@@ -207,14 +201,8 @@
         "method.fmt": [
           "impl Debug for LinearMap :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
-        "method.instantiate": [
-          "impl LinearMap :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<LinearMapState>"
-        ],
         "method.materialize": [
           "impl LinearMap :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
-        ],
-        "method.new": [
-          "impl LinearMap :: pub fn new( source: CoordinateSpace, target: CoordinateSpace, coefficients: &Matrix, ) -> Result<Self>"
         ],
         "method.observe": [
           "impl LinearMap :: pub fn observe(&self) -> Result<MatrixObservation>"
@@ -1002,9 +990,6 @@
         "method.fmt": [
           "impl Debug for SampledIndex :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
-        "method.instantiate": [
-          "impl SampledIndex :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<SampledIndexState>"
-        ],
         "method.item_axis": [
           "impl SampledIndex :: pub fn item_axis(&self) -> &Axis"
         ],
@@ -1087,12 +1072,6 @@
         ],
         "method.fmt": [
           "impl Debug for WeightedDistribution :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.from_weights": [
-          "impl WeightedDistribution :: pub fn from_weights(weights: &Vector) -> Result<Self>"
-        ],
-        "method.instantiate": [
-          "impl WeightedDistribution :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<WeightedDistributionState>"
         ],
         "method.item_axis": [
           "impl WeightedDistribution :: pub fn item_axis(&self) -> &Axis"
@@ -1321,9 +1300,6 @@
         ],
         "method.fmt": [
           "impl<A: Debug + FactorizationAlgorithm> Debug for Factorization<A> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.instantiate": [
-          "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn instantiate( &self, environment: &ExecutionContext, ) -> Result<FactorizationState<A>>"
         ],
         "method.materialize": [
           "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
@@ -2520,9 +2496,6 @@
         "method.include": [
           "impl ObjectCollection :: pub fn include<O: MathematicalObject + ?Sized>(self, object: &O) -> Self"
         ],
-        "method.instantiate": [
-          "impl ObjectCollection :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<ObjectCollectionState>"
-        ],
         "method.materialize": [
           "impl ObjectCollection :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
         ],
@@ -2718,9 +2691,6 @@
         "method.execute": [
           "impl StatefulObjectCollection :: pub fn execute(&mut self) -> Result<()>"
         ],
-        "method.instantiate": [
-          "impl StatefulObjectCollection :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>"
-        ],
         "method.materialize": [
           "impl StatefulObjectCollection :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
         ],
@@ -2801,9 +2771,6 @@
         ],
         "method.include": [
           "impl UpdatePlan :: pub fn include(self, update: impl Into<Update>) -> Self"
-        ],
-        "method.instantiate": [
-          "impl UpdatePlan :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>"
         ],
         "method.materialize": [
           "impl UpdatePlan :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
@@ -2897,7 +2864,7 @@
     },
     "execution/trait.MathematicalModel.html": {
       "chapter": "16. Model declarations and late batch inputs",
-      "declaration": "pub trait MathematicalModel { type Inputs; // Required methods fn computation(&self) -> &UpdatePlan; fn initializers_from(&self, inputs: Self::Inputs) -> Result<Initializers>; // Provided methods fn input_schema(&self) -> Result<ModelInputSchema> { ... } fn prepare_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection> where Self: Sized { ... } fn instantiate<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState> where Self: Sized { ... } }",
+      "declaration": "pub trait MathematicalModel { type Inputs; // Required methods fn computation(&self) -> &UpdatePlan; fn initializers_from(&self, inputs: Self::Inputs) -> Result<Initializers>; // Provided methods fn input_schema(&self) -> Result<ModelInputSchema> { ... } fn prepare_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection> where Self: Sized { ... } }",
       "fields_and_variants": [],
       "methods": {
         "associatedtype.Inputs": [
@@ -2905,9 +2872,6 @@
         ],
         "method.input_schema": [
           " :: fn input_schema(&self) -> Result<ModelInputSchema>"
-        ],
-        "method.instantiate": [
-          " :: fn instantiate<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<StatefulObjectCollectionState>where Self: Sized,"
         ],
         "method.prepare_from": [
           " :: fn prepare_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>where Self: Sized,"
@@ -2975,9 +2939,6 @@
         ],
         "method.from_tensor": [
           "impl Field :: pub fn from_tensor(topology: CartesianLattice, values: &Tensor) -> Result<Self>"
-        ],
-        "method.instantiate": [
-          "impl Field :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<FieldState>"
         ],
         "method.materialize": [
           "impl Field :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
@@ -3084,7 +3045,7 @@
     },
     "initialization/fn.generated_native.html": {
       "chapter": "3. Definitions, initializers and source data",
-      "declaration": "pub fn generated_native<R: Representation, F>( function: F, ) -> GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static,",
+      "declaration": "pub fn generated_native<R: Representation, F>( function: F, ) -> GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<R> + Send + Sync + 'static,",
       "fields_and_variants": [],
       "methods": {}
     },
@@ -3163,13 +3124,13 @@
       "fields_and_variants": [],
       "methods": {
         "method.define": [
-          "impl<R: Representation, F> InitializerRecipe<Scalar> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
-          "impl<R: Representation, F> InitializerRecipe<Tensor> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
+          "impl<R: Representation, F> InitializerRecipe<Scalar> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<R> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+          "impl<R: Representation, F> InitializerRecipe<Tensor> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<R> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
           "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
         ],
         "method.from": [
-          "impl<R: Representation, F> From<GeneratedNative<R, F>> for Initializerwhere F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn from(recipe: GeneratedNative<R, F>) -> Self"
+          "impl<R: Representation, F> From<GeneratedNative<R, F>> for Initializerwhere F: Fn(&[Index]) -> Result<R> + Send + Sync + 'static, :: fn from(recipe: GeneratedNative<R, F>) -> Self"
         ]
       }
     },
@@ -3193,11 +3154,13 @@
           "impl Debug for Initializer :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
         "method.from": [
+          "impl From<&EncodedObject> for Initializer :: fn from(source: &EncodedObject) -> Self",
           "impl From<&Matrix> for Initializer :: fn from(source: &Matrix) -> Self",
           "impl From<&Scalar> for Initializer :: fn from(source: &Scalar) -> Self",
           "impl From<&Tensor> for Initializer :: fn from(source: &Tensor) -> Self",
           "impl From<&Vector> for Initializer :: fn from(source: &Vector) -> Self",
           "impl From<ArithmeticProgression> for Initializer :: fn from(recipe: ArithmeticProgression) -> Self",
+          "impl From<EncodedObject> for Initializer :: fn from(source: EncodedObject) -> Self",
           "impl From<IndexedBernoulli> for Initializer :: fn from(recipe: IndexedBernoulli) -> Self",
           "impl From<IndexedNormal> for Initializer :: fn from(recipe: IndexedNormal) -> Self",
           "impl From<IndexedUniform> for Initializer :: fn from(recipe: IndexedUniform) -> Self",
@@ -3210,8 +3173,10 @@
           "impl From<Tensor> for Initializer :: fn from(source: Tensor) -> Self",
           "impl From<Vector> for Initializer :: fn from(source: Vector) -> Self",
           "impl<R: EncodedRepresentation> From<EncodedInput<R>> for Initializer :: fn from(source: EncodedInput<R>) -> Self",
-          "impl<R: Representation, F> From<GeneratedNative<R, F>> for Initializerwhere F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn from(recipe: GeneratedNative<R, F>) -> Self",
-          "impl<R: Representation> From<NativeEntries<R>> for Initializer :: fn from(recipe: NativeEntries<R>) -> Self",
+          "impl<R: Representation, F> From<GeneratedNative<R, F>> for Initializerwhere F: Fn(&[Index]) -> Result<R> + Send + Sync + 'static, :: fn from(recipe: GeneratedNative<R, F>) -> Self",
+          "impl<R: Representation> From<R> for Initializer :: fn from(value: R) -> Self",
+          "impl<R: Representation> From<Vec<(Vec<Index>, R)>> for Initializer :: fn from(entries: Vec<(Vec<Index>, R)>) -> Self",
+          "impl<R: Representation> From<Vec<R>> for Initializer :: fn from(values: Vec<R>) -> Self",
           "impl<Recipe> From<CanonicalEntries<Recipe>> for Initializerwhere Recipe: InitializerRecipe<Tensor> + Clone + Send + Sync + 'static, :: fn from(recipe: CanonicalEntries<Recipe>) -> Self"
         ],
         "method.from_integer_decimal": [
@@ -3230,6 +3195,11 @@
       "declaration": "pub trait InitializerRecipe<Object>: Sized { // Required method fn define(self, axes: &[Axis]) -> Result<Object>; }",
       "fields_and_variants": [],
       "methods": {
+        "method.define": [
+          "impl<R: Representation> InitializerRecipe<Scalar> for Vec<R> :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+          "impl<R: Representation> InitializerRecipe<Tensor> for Vec<(Vec<Index>, R)> :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
+          "impl<R: Representation> InitializerRecipe<Tensor> for Vec<R> :: fn define(self, axes: &[Axis]) -> Result<Tensor>"
+        ],
         "tymethod.define": [
           " :: fn define(self, axes: &[Axis]) -> Result<Object>"
         ]
@@ -3295,24 +3265,6 @@
       "fields_and_variants": [],
       "methods": {}
     },
-    "input/fn.native_entries.html": {
-      "chapter": "9. Observation, sparse traversal and persistence",
-      "declaration": "pub fn native_entries<R: Representation>( entries: Vec<(Vec<Index>, R)>, ) -> NativeEntries<R>",
-      "fields_and_variants": [],
-      "methods": {}
-    },
-    "input/fn.native_value.html": {
-      "chapter": "9. Observation, sparse traversal and persistence",
-      "declaration": "pub fn native_value<R: Representation>(value: R) -> Initializer",
-      "fields_and_variants": [],
-      "methods": {}
-    },
-    "input/fn.native_values.html": {
-      "chapter": "9. Observation, sparse traversal and persistence",
-      "declaration": "pub fn native_values<R: Representation>(values: Vec<R>) -> Initializer",
-      "fields_and_variants": [],
-      "methods": {}
-    },
     "input/struct.EncodedInput.html": {
       "chapter": "9. Observation, sparse traversal and persistence",
       "declaration": "pub struct EncodedInput<R: EncodedRepresentation> { /* private fields */ }",
@@ -3361,17 +3313,19 @@
         "method.compact_storage": [
           "impl EncodedObject :: pub fn compact_storage(&self) -> Option<Storage>"
         ],
-        "method.converted_matrix_definition": [
-          "impl EncodedObject :: pub fn converted_matrix_definition<T: Representation>(&self) -> Result<Matrix>"
+        "method.convert_as": [
+          "impl EncodedObject :: pub fn convert_as<T: Representation>(self) -> Initializer"
         ],
-        "method.converted_scalar_definition": [
-          "impl EncodedObject :: pub fn converted_scalar_definition<T: Representation>(&self) -> Result<Scalar>"
+        "method.convert_exact_as": [
+          "impl EncodedObject :: pub fn convert_exact_as<T: Representation>(self) -> Initializer"
         ],
-        "method.converted_tensor_definition": [
-          "impl EncodedObject :: pub fn converted_tensor_definition<T: Representation>(&self) -> Result<Tensor>"
-        ],
-        "method.converted_vector_definition": [
-          "impl EncodedObject :: pub fn converted_vector_definition<T: Representation>(&self) -> Result<Vector>"
+        "method.define": [
+          "impl InitializerRecipe<Scalar> for &EncodedObject :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+          "impl InitializerRecipe<Scalar> for EncodedObject :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+          "impl InitializerRecipe<Tensor> for &EncodedObject :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
+          "impl InitializerRecipe<Tensor> for EncodedObject :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
+          "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
+          "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
         ],
         "method.deserialize": [
           "impl<'de> Deserialize<'de> for EncodedObject :: fn deserialize<__D>(__deserializer: __D) -> Result<Self, __D::Error>where __D: Deserializer<'de>,"
@@ -3379,20 +3333,12 @@
         "method.encoded_bytes": [
           "impl EncodedObject :: pub fn encoded_bytes(&self) -> &[u8] \u24d8"
         ],
-        "method.exactly_converted_matrix_definition": [
-          "impl EncodedObject :: pub fn exactly_converted_matrix_definition<T: Representation>( &self, ) -> Result<Matrix>"
-        ],
-        "method.exactly_converted_scalar_definition": [
-          "impl EncodedObject :: pub fn exactly_converted_scalar_definition<T: Representation>( &self, ) -> Result<Scalar>"
-        ],
-        "method.exactly_converted_tensor_definition": [
-          "impl EncodedObject :: pub fn exactly_converted_tensor_definition<T: Representation>( &self, ) -> Result<Tensor>"
-        ],
-        "method.exactly_converted_vector_definition": [
-          "impl EncodedObject :: pub fn exactly_converted_vector_definition<T: Representation>( &self, ) -> Result<Vector>"
-        ],
         "method.fmt": [
           "impl Debug for EncodedObject :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.from": [
+          "impl From<&EncodedObject> for Initializer :: fn from(source: &EncodedObject) -> Self",
+          "impl From<EncodedObject> for Initializer :: fn from(source: EncodedObject) -> Self"
         ],
         "method.from_compact_parts": [
           "impl EncodedObject :: pub fn from_compact_parts( storage: Storage, source_representation: SourceRepresentation, axes: impl IntoIterator<Item = Axis>, integer_bounds: Option<IntegerBounds>, bytes: impl Into<Arc<[u8]>>, ) -> Result<Self>"
@@ -3409,12 +3355,6 @@
         "method.is_sparse": [
           "impl EncodedObject :: pub fn is_sparse(&self) -> bool"
         ],
-        "method.matrix_definition": [
-          "impl EncodedObject :: pub fn matrix_definition(&self) -> Result<Matrix>"
-        ],
-        "method.scalar_definition": [
-          "impl EncodedObject :: pub fn scalar_definition(&self) -> Result<Scalar>"
-        ],
         "method.schema_version": [
           "impl EncodedObject :: pub fn schema_version(&self) -> u32"
         ],
@@ -3423,33 +3363,6 @@
         ],
         "method.source_representation": [
           "impl EncodedObject :: pub fn source_representation(&self) -> SourceRepresentation"
-        ],
-        "method.tensor_definition": [
-          "impl EncodedObject :: pub fn tensor_definition(&self) -> Result<Tensor>"
-        ],
-        "method.vector_definition": [
-          "impl EncodedObject :: pub fn vector_definition(&self) -> Result<Vector>"
-        ]
-      }
-    },
-    "input/struct.NativeEntries.html": {
-      "chapter": "9. Observation, sparse traversal and persistence",
-      "declaration": "pub struct NativeEntries<R: Representation> { /* private fields */ }",
-      "fields_and_variants": [],
-      "methods": {
-        "method.clone": [
-          "impl<R: Clone + Representation> Clone for NativeEntries<R> :: fn clone(&self) -> NativeEntries<R>"
-        ],
-        "method.define": [
-          "impl<R: Representation> InitializerRecipe<Tensor> for NativeEntries<R> :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
-          "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
-          "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
-        ],
-        "method.fmt": [
-          "impl<R: Debug + Representation> Debug for NativeEntries<R> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.from": [
-          "impl<R: Representation> From<NativeEntries<R>> for Initializer :: fn from(recipe: NativeEntries<R>) -> Self"
         ]
       }
     },
@@ -3531,56 +3444,6 @@
       "declaration": "macro_rules! real { ($value:literal) => { ... }; }",
       "fields_and_variants": [],
       "methods": {}
-    },
-    "scalar/native/struct.ScalarValue.html": {
-      "chapter": "2. Scalar-only programs",
-      "declaration": "pub struct ScalarValue<R: Representation, P: NonFinitePolicy = Finite> { /* private fields */ }",
-      "fields_and_variants": [],
-      "methods": {
-        "associatedtype.Writer": [
-          "impl<R: Representation, P: NonFinitePolicy, Destination> WriteResultTo<Destination> for ScalarValue<R, P> :: type Writer = ResultWriter<ScalarValue<R, P>, Destination>"
-        ],
-        "method.additive_identity": [
-          "impl<R: ScalarArithmetic> ScalarValue<R> :: pub fn additive_identity() -> Self"
-        ],
-        "method.clone": [
-          "impl<R: Clone + Representation, P: Clone + NonFinitePolicy> Clone for ScalarValue<R, P> :: fn clone(&self) -> ScalarValue<R, P>"
-        ],
-        "method.eq": [
-          "impl<R: PartialEq + Representation, P: PartialEq + NonFinitePolicy> PartialEq for ScalarValue<R, P> :: fn eq(&self, other: &ScalarValue<R, P>) -> bool"
-        ],
-        "method.fmt": [
-          "impl<R: Debug + Representation, P: Debug + NonFinitePolicy> Debug for ScalarValue<R, P> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.imaginary_unit": [
-          "impl ScalarValue<ComplexValue<f32>> :: pub fn imaginary_unit() -> Self",
-          "impl ScalarValue<ComplexValue<f64>> :: pub fn imaginary_unit() -> Self"
-        ],
-        "method.multiplicative_identity": [
-          "impl<R: ScalarArithmetic> ScalarValue<R> :: pub fn multiplicative_identity() -> Self"
-        ],
-        "method.native_value": [
-          "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn native_value(self) -> R"
-        ],
-        "method.try_clone_as": [
-          "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn try_clone_as<T: ExplicitConversion<R>>( &self, ) -> Result<ScalarValue<T, P>>"
-        ],
-        "method.try_clone_exact_as": [
-          "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn try_clone_exact_as<T: ExplicitConversion<R>>( &self, ) -> Result<ScalarValue<T, P>>where R: ExplicitConversion<T>,"
-        ],
-        "method.try_from_native": [
-          "impl<R: Representation> ScalarValue<R> :: pub fn try_from_native(value: R) -> Result<Self>"
-        ],
-        "method.try_from_native_with_policy": [
-          "impl<R: Representation> ScalarValue<R> :: pub fn try_from_native_with_policy<P: NonFinitePolicy>( value: R, _: P, ) -> Result<ScalarValue<R, P>>"
-        ],
-        "method.try_into_representation": [
-          "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn try_into_representation<T: ExplicitConversion<R>>( self, ) -> Result<ScalarValue<T, P>, OperationFailure<Self>>"
-        ],
-        "method.write_result_to": [
-          "impl<R: Representation, P: NonFinitePolicy, Destination> WriteResultTo<Destination> for ScalarValue<R, P> :: fn write_result_to(self, destination: Destination) -> Self::Writer"
-        ]
-      }
     },
     "scalar/struct.ComplexValue.html": {
       "chapter": "2. Scalar-only programs",
@@ -3740,6 +3603,9 @@
           "impl EncodedRepresentation for ComplexValue<f32> :: fn decode_element(bytes: &[u8]) -> Result<Self>",
           "impl EncodedRepresentation for ComplexValue<f64> :: fn decode_element(bytes: &[u8]) -> Result<Self>"
         ],
+        "method.define": [
+          "impl<R> InitializerRecipe<Scalar> for Rwhere R: Representation, :: fn define(self, axes: &[Axis]) -> Result<Scalar, Error>"
+        ],
         "method.division": [
           "impl ScalarDivision for ComplexValue<f32> :: fn division(self, right: Self) -> Result<Self>",
           "impl ScalarDivision for ComplexValue<f64> :: fn division(self, right: Self) -> Result<Self>"
@@ -3868,44 +3734,6 @@
         ]
       }
     },
-    "scalar/struct.Finite.html": {
-      "chapter": "2. Scalar-only programs",
-      "declaration": "pub struct Finite;",
-      "fields_and_variants": [],
-      "methods": {
-        "associatedconstant.PROPAGATE_NONFINITE": [
-          "impl NonFinitePolicy for Finite :: const PROPAGATE_NONFINITE: bool = false"
-        ],
-        "method.clone": [
-          "impl Clone for Finite :: fn clone(&self) -> Finite"
-        ],
-        "method.eq": [
-          "impl PartialEq for Finite :: fn eq(&self, other: &Finite) -> bool"
-        ],
-        "method.fmt": [
-          "impl Debug for Finite :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ]
-      }
-    },
-    "scalar/struct.Ieee754Propagation.html": {
-      "chapter": "2. Scalar-only programs",
-      "declaration": "pub struct Ieee754Propagation;",
-      "fields_and_variants": [],
-      "methods": {
-        "associatedconstant.PROPAGATE_NONFINITE": [
-          "impl NonFinitePolicy for Ieee754Propagation :: const PROPAGATE_NONFINITE: bool = true"
-        ],
-        "method.clone": [
-          "impl Clone for Ieee754Propagation :: fn clone(&self) -> Ieee754Propagation"
-        ],
-        "method.eq": [
-          "impl PartialEq for Ieee754Propagation :: fn eq(&self, other: &Ieee754Propagation) -> bool"
-        ],
-        "method.fmt": [
-          "impl Debug for Ieee754Propagation :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ]
-      }
-    },
     "scalar/struct.IntegerBounds.html": {
       "chapter": "2. Scalar-only programs",
       "declaration": "pub struct IntegerBounds { /* private fields */ }",
@@ -3987,8 +3815,10 @@
           "impl Scalar :: pub fn declare() -> Result<Self>"
         ],
         "method.define": [
+          "impl InitializerRecipe<Scalar> for &EncodedObject :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for &Initializer :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for &Scalar :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+          "impl InitializerRecipe<Scalar> for EncodedObject :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for IndexedBernoulli :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for IndexedNormal :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for IndexedUniform :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
@@ -3999,7 +3829,9 @@
           "impl InitializerRecipe<Scalar> for SeededUniform :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for SeededUniformInteger :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl<R: EncodedRepresentation> InitializerRecipe<Scalar> for EncodedInput<R> :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
-          "impl<R: Representation, F> InitializerRecipe<Scalar> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Scalar>"
+          "impl<R: Representation, F> InitializerRecipe<Scalar> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<R> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+          "impl<R: Representation> InitializerRecipe<Scalar> for Vec<R> :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+          "impl<R> InitializerRecipe<Scalar> for Rwhere R: Representation, :: fn define(self, axes: &[Axis]) -> Result<Scalar, Error>"
         ],
         "method.fmt": [
           "impl Debug for Scalar :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
@@ -4013,9 +3845,6 @@
         ],
         "method.imaginary_unit": [
           "impl Scalar :: pub fn imaginary_unit() -> Self"
-        ],
-        "method.instantiate": [
-          "impl Scalar :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<ScalarState>"
         ],
         "method.literal_descriptor": [
           "impl Scalar :: pub fn literal_descriptor(&self) -> Option<&Literal>"
@@ -4145,9 +3974,6 @@
         ],
         "method.from": [
           "impl From<ScalarUpdate> for Update :: fn from(update: ScalarUpdate) -> Self"
-        ],
-        "method.instantiate": [
-          "impl ScalarUpdate :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<UpdateState<ScalarObservation>>"
         ],
         "method.materialize": [
           "impl ScalarUpdate :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
@@ -4726,18 +4552,6 @@
         ]
       }
     },
-    "scalar/trait.NonFinitePolicy.html": {
-      "chapter": "2. Scalar-only programs",
-      "declaration": "pub trait NonFinitePolicy: Sealed + Copy + Debug + PartialEq { const PROPAGATE_NONFINITE: bool; }",
-      "fields_and_variants": [],
-      "methods": {
-        "associatedconstant.PROPAGATE_NONFINITE": [
-          " :: const PROPAGATE_NONFINITE: bool",
-          "impl NonFinitePolicy for Finite :: const PROPAGATE_NONFINITE: bool = false",
-          "impl NonFinitePolicy for Ieee754Propagation :: const PROPAGATE_NONFINITE: bool = true"
-        ]
-      }
-    },
     "scalar/trait.RealRounding.html": {
       "chapter": "2. Scalar-only programs",
       "declaration": "pub trait RealRounding: Representation<Domain = Real> { // Required methods fn floor(self) -> Result<Self>; fn ieee_floor(self) -> Result<Self>; fn ceiling(self) -> Result<Self>; fn ieee_ceiling(self) -> Result<Self>; fn truncation(self) -> Result<Self>; fn ieee_truncation(self) -> Result<Self>; fn nearest_integer(self) -> Result<Self>; fn ieee_nearest_integer(self) -> Result<Self>; }",
@@ -5284,32 +5098,6 @@
           "impl ResultWriter<&ScalarState, &mut ScalarState> :: pub fn absolute_value(self) -> Result<()>",
           "impl ResultWriter<&ScalarState, CodomainDestination<NewObject, Real>> :: pub fn absolute_value(self) -> Result<ScalarState>",
           "impl ResultWriter<&ScalarState, NewObject> :: pub fn absolute_value(self) -> Result<ScalarState>",
-          "impl ResultWriter<&ScalarValue<ComplexValue<f32>>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<ComplexValue<f64>>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i128>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i128>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i16>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i16>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i32>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i32>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i64>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i64>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i8>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i8>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<isize>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<isize>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u128>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u128>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u16>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u16>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u32>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u32>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u64>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u64>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u8>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u8>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<usize>, &mut ScalarValue<f32>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<usize>, &mut ScalarValue<f64>> :: pub fn absolute_value(self) -> Result<()>",
           "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn absolute_value(self) -> Result<TensorUpdate>",
           "impl ResultWriter<&Tensor, CodomainDestination<NewObject, Real>> :: pub fn absolute_value(self) -> Result<Tensor>",
           "impl ResultWriter<&Tensor, NewObject> :: pub fn absolute_value(self) -> Result<Tensor>",
@@ -5352,13 +5140,7 @@
           "impl ResultWriter<Vector, CodomainDestination<NewObject, Real>> :: pub fn absolute_value(self) -> Result<Vector, Box<OperationFailure<Vector>>>",
           "impl ResultWriter<Vector, NewObject> :: pub fn absolute_value(self) -> Result<Vector, Box<OperationFailure<Vector>>>",
           "impl ResultWriter<VectorState, CodomainDestination<NewObject, Real>> :: pub fn absolute_value( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl ResultWriter<VectorState, NewObject> :: pub fn absolute_value( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl<R: ScalarAbsoluteValue, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn absolute_value(self) -> Result<()>",
-          "impl<R: ScalarAbsoluteValue, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn absolute_value(self) -> Result<ScalarValue<R, P>>",
-          "impl<R: ScalarAbsoluteValue, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn absolute_value(self) -> Result<()>",
-          "impl<R: ScalarAbsoluteValue, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn absolute_value( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
-          "impl<R: ScalarMagnitude> ResultWriter<&ScalarValue<R>, CodomainDestination<NewObject, Real>> :: pub fn absolute_value(self) -> Result<ScalarValue<R::Real>>",
-          "impl<R: ScalarMagnitude> ResultWriter<ScalarValue<R>, CodomainDestination<NewObject, Real>> :: pub fn absolute_value( self, ) -> Result<ScalarValue<R::Real>, OperationFailure<ScalarValue<R>>>"
+          "impl ResultWriter<VectorState, NewObject> :: pub fn absolute_value( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
         ],
         "method.assignment": [
           "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn assignment(self) -> Result<MatrixUpdate>",
@@ -5491,40 +5273,40 @@
           "impl ResultWriter<VectorState, NewObject> :: pub fn bilinear_inner_product( self, right: &VectorState, ) -> Result<ScalarState, Box<OperationFailure<VectorState>>>"
         ],
         "method.binary_entrywise_mapping": [
-          "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Matrix, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<MatrixUpdate>",
-          "impl ResultWriter<&Matrix, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Matrix, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Matrix>",
-          "impl ResultWriter<&MatrixState, &mut MatrixState> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &MatrixState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
-          "impl ResultWriter<&MatrixState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &MatrixState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<MatrixState>",
-          "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Tensor, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<TensorUpdate>",
-          "impl ResultWriter<&Tensor, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Tensor, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Tensor>",
-          "impl ResultWriter<&TensorState, &mut TensorState> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &TensorState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
-          "impl ResultWriter<&TensorState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &TensorState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<TensorState>",
-          "impl ResultWriter<&Vector, &mut Vector> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Vector, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<VectorUpdate>",
-          "impl ResultWriter<&Vector, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Vector, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Vector>",
-          "impl ResultWriter<&VectorState, &mut VectorState> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &VectorState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
-          "impl ResultWriter<&VectorState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &VectorState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<VectorState>",
-          "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Matrix, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<MatrixUpdate>",
-          "impl ResultWriter<&mut MatrixState, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &MatrixState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
-          "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Tensor, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<TensorUpdate>",
-          "impl ResultWriter<&mut TensorState, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &TensorState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
-          "impl ResultWriter<&mut Vector, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Vector, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<VectorUpdate>",
-          "impl ResultWriter<&mut VectorState, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &VectorState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
-          "impl ResultWriter<Matrix, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Matrix, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
-          "impl ResultWriter<MatrixState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &MatrixState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<MatrixState, Box<OperationFailure<MatrixState>>>",
-          "impl ResultWriter<Tensor, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Tensor, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
-          "impl ResultWriter<TensorState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &TensorState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
-          "impl ResultWriter<Vector, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Vector, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
-          "impl ResultWriter<VectorState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &VectorState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
+          "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Matrix, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Matrix, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Matrix, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<Matrix>",
+          "impl ResultWriter<&MatrixState, &mut MatrixState> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &MatrixState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
+          "impl ResultWriter<&MatrixState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &MatrixState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<MatrixState>",
+          "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Tensor, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<TensorUpdate>",
+          "impl ResultWriter<&Tensor, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Tensor, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<Tensor>",
+          "impl ResultWriter<&TensorState, &mut TensorState> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &TensorState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
+          "impl ResultWriter<&TensorState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &TensorState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<TensorState>",
+          "impl ResultWriter<&Vector, &mut Vector> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Vector, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<VectorUpdate>",
+          "impl ResultWriter<&Vector, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Vector, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<Vector>",
+          "impl ResultWriter<&VectorState, &mut VectorState> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &VectorState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
+          "impl ResultWriter<&VectorState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &VectorState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<VectorState>",
+          "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Matrix, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&mut MatrixState, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &MatrixState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
+          "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Tensor, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<TensorUpdate>",
+          "impl ResultWriter<&mut TensorState, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &TensorState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
+          "impl ResultWriter<&mut Vector, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Vector, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<VectorUpdate>",
+          "impl ResultWriter<&mut VectorState, ThisObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &VectorState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
+          "impl ResultWriter<Matrix, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Matrix, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
+          "impl ResultWriter<MatrixState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &MatrixState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<MatrixState, Box<OperationFailure<MatrixState>>>",
+          "impl ResultWriter<Tensor, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Tensor, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
+          "impl ResultWriter<TensorState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &TensorState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
+          "impl ResultWriter<Vector, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &Vector, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
+          "impl ResultWriter<VectorState, NewObject> :: pub fn binary_entrywise_mapping<R: Representation>( self, right: &VectorState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
         ],
         "method.binary_function_application": [
-          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn binary_function_application<R: Representation>( self, right: &Scalar, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<ScalarUpdate>",
-          "impl ResultWriter<&Scalar, NewObject> :: pub fn binary_function_application<R: Representation>( self, right: &Scalar, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Scalar>",
-          "impl ResultWriter<&ScalarState, &mut ScalarState> :: pub fn binary_function_application<R: Representation>( self, right: &ScalarState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
-          "impl ResultWriter<&ScalarState, NewObject> :: pub fn binary_function_application<R: Representation>( self, right: &ScalarState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<ScalarState>",
-          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn binary_function_application<R: Representation>( self, right: &Scalar, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<ScalarUpdate>",
-          "impl ResultWriter<&mut ScalarState, ThisObject> :: pub fn binary_function_application<R: Representation>( self, right: &ScalarState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
-          "impl ResultWriter<Scalar, NewObject> :: pub fn binary_function_application<R: Representation>( self, right: &Scalar, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
-          "impl ResultWriter<ScalarState, NewObject> :: pub fn binary_function_application<R: Representation>( self, right: &ScalarState, function: impl Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>"
+          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn binary_function_application<R: Representation>( self, right: &Scalar, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&Scalar, NewObject> :: pub fn binary_function_application<R: Representation>( self, right: &Scalar, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<Scalar>",
+          "impl ResultWriter<&ScalarState, &mut ScalarState> :: pub fn binary_function_application<R: Representation>( self, right: &ScalarState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
+          "impl ResultWriter<&ScalarState, NewObject> :: pub fn binary_function_application<R: Representation>( self, right: &ScalarState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<ScalarState>",
+          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn binary_function_application<R: Representation>( self, right: &Scalar, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&mut ScalarState, ThisObject> :: pub fn binary_function_application<R: Representation>( self, right: &ScalarState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
+          "impl ResultWriter<Scalar, NewObject> :: pub fn binary_function_application<R: Representation>( self, right: &Scalar, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
+          "impl ResultWriter<ScalarState, NewObject> :: pub fn binary_function_application<R: Representation>( self, right: &ScalarState, function: impl Fn(R, R) -> Result<R> + Send + Sync + 'static, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>"
         ],
         "method.broadcasting": [
           "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn broadcasting( self, axes: impl IntoIterator<Item = Axis>, target_arguments: impl IntoIterator<Item = impl Into<AxisSelector>>, ) -> Result<TensorUpdate>",
@@ -5579,11 +5361,7 @@
           "impl ResultWriter<Tensor, NewObject> :: pub fn ceiling(self) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn ceiling(self) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
           "impl ResultWriter<Vector, NewObject> :: pub fn ceiling(self) -> Result<Vector, Box<OperationFailure<Vector>>>",
-          "impl ResultWriter<VectorState, NewObject> :: pub fn ceiling(self) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn ceiling(self) -> Result<()>",
-          "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn ceiling(self) -> Result<ScalarValue<R, P>>",
-          "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn ceiling(self) -> Result<()>",
-          "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn ceiling( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
+          "impl ResultWriter<VectorState, NewObject> :: pub fn ceiling(self) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
         ],
         "method.cholesky_factorization": [
           "impl ResultWriter<&Matrix, NewObject> :: pub fn cholesky_factorization( self, ) -> Result<Factorization<CholeskyFactorization>>",
@@ -5648,11 +5426,7 @@
           "impl ResultWriter<Tensor, NewObject> :: pub fn conjugation(self) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn conjugation( self, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
           "impl ResultWriter<Vector, NewObject> :: pub fn conjugation(self) -> Result<Vector, Box<OperationFailure<Vector>>>",
-          "impl ResultWriter<VectorState, NewObject> :: pub fn conjugation( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn conjugation(self) -> Result<()>",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn conjugation(self) -> Result<ScalarValue<R, P>>",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn conjugation(self) -> Result<()>",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn conjugation( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
+          "impl ResultWriter<VectorState, NewObject> :: pub fn conjugation( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
         ],
         "method.constant_assignment": [
           "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn constant_assignment( self, value: impl ScalarOperand, ) -> Result<MatrixUpdate>",
@@ -5783,9 +5557,7 @@
           "impl<E: NumericDomain> ResultWriter<Tensor, CodomainDestination<NewObject, E>> :: pub fn domain_embedding(self) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl<E: NumericDomain> ResultWriter<TensorState, CodomainDestination<NewObject, E>> :: pub fn domain_embedding( self, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
           "impl<E: NumericDomain> ResultWriter<Vector, CodomainDestination<NewObject, E>> :: pub fn domain_embedding(self) -> Result<Vector, Box<OperationFailure<Vector>>>",
-          "impl<E: NumericDomain> ResultWriter<VectorState, CodomainDestination<NewObject, E>> :: pub fn domain_embedding( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl<R: ScalarEmbedding<D>, D: NumericDomain> ResultWriter<&ScalarValue<R>, CodomainDestination<NewObject, D>> :: pub fn domain_embedding(self) -> Result<ScalarValue<R::Output>>",
-          "impl<R: ScalarEmbedding<D>, D: NumericDomain> ResultWriter<ScalarValue<R>, CodomainDestination<NewObject, D>> :: pub fn domain_embedding( self, ) -> Result<ScalarValue<R::Output>, OperationFailure<ScalarValue<R>>>"
+          "impl<E: NumericDomain> ResultWriter<VectorState, CodomainDestination<NewObject, E>> :: pub fn domain_embedding( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
         ],
         "method.eigendecomposition": [
           "impl ResultWriter<&Matrix, CodomainDestination<NewObject, Complex>> :: pub fn eigendecomposition( self, ) -> Result<Factorization<GeneralEigendecomposition>>",
@@ -5871,30 +5643,30 @@
           "impl<E: NumericDomain> ResultWriter<VectorState, CodomainDestination<NewObject, E>> :: pub fn entrywise_division( self, right: &VectorState, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>where E: FieldDomain,"
         ],
         "method.entrywise_mapping": [
-          "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<MatrixUpdate>",
-          "impl ResultWriter<&Matrix, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Matrix>",
-          "impl ResultWriter<&MatrixState, &mut MatrixState> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
-          "impl ResultWriter<&MatrixState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<MatrixState>",
-          "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<TensorUpdate>",
-          "impl ResultWriter<&Tensor, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Tensor>",
-          "impl ResultWriter<&TensorState, &mut TensorState> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
-          "impl ResultWriter<&TensorState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<TensorState>",
-          "impl ResultWriter<&Vector, &mut Vector> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<VectorUpdate>",
-          "impl ResultWriter<&Vector, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Vector>",
-          "impl ResultWriter<&VectorState, &mut VectorState> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
-          "impl ResultWriter<&VectorState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<VectorState>",
-          "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<MatrixUpdate>",
-          "impl ResultWriter<&mut MatrixState, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
-          "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<TensorUpdate>",
-          "impl ResultWriter<&mut TensorState, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
-          "impl ResultWriter<&mut Vector, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<VectorUpdate>",
-          "impl ResultWriter<&mut VectorState, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
-          "impl ResultWriter<Matrix, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
-          "impl ResultWriter<MatrixState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<MatrixState, Box<OperationFailure<MatrixState>>>",
-          "impl ResultWriter<Tensor, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
-          "impl ResultWriter<TensorState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
-          "impl ResultWriter<Vector, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
-          "impl ResultWriter<VectorState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
+          "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Matrix, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<Matrix>",
+          "impl ResultWriter<&MatrixState, &mut MatrixState> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
+          "impl ResultWriter<&MatrixState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<MatrixState>",
+          "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<TensorUpdate>",
+          "impl ResultWriter<&Tensor, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<Tensor>",
+          "impl ResultWriter<&TensorState, &mut TensorState> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
+          "impl ResultWriter<&TensorState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<TensorState>",
+          "impl ResultWriter<&Vector, &mut Vector> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<VectorUpdate>",
+          "impl ResultWriter<&Vector, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<Vector>",
+          "impl ResultWriter<&VectorState, &mut VectorState> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
+          "impl ResultWriter<&VectorState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<VectorState>",
+          "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&mut MatrixState, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
+          "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<TensorUpdate>",
+          "impl ResultWriter<&mut TensorState, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
+          "impl ResultWriter<&mut Vector, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<VectorUpdate>",
+          "impl ResultWriter<&mut VectorState, ThisObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
+          "impl ResultWriter<Matrix, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
+          "impl ResultWriter<MatrixState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<MatrixState, Box<OperationFailure<MatrixState>>>",
+          "impl ResultWriter<Tensor, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
+          "impl ResultWriter<TensorState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
+          "impl ResultWriter<Vector, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
+          "impl ResultWriter<VectorState, NewObject> :: pub fn entrywise_mapping<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
         ],
         "method.euclidean_division": [
           "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn euclidean_division(self, right: &Matrix) -> Result<MatrixUpdate>",
@@ -5931,11 +5703,7 @@
           "impl ResultWriter<Tensor, NewObject> :: pub fn euclidean_division( self, right: &Tensor, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn euclidean_division( self, right: &TensorState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
           "impl ResultWriter<Vector, NewObject> :: pub fn euclidean_division( self, right: &Vector, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
-          "impl ResultWriter<VectorState, NewObject> :: pub fn euclidean_division( self, right: &VectorState, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn euclidean_division(self, right: &ScalarValue<R, P>) -> Result<()>",
-          "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn euclidean_division( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>>",
-          "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn euclidean_division(self, right: &ScalarValue<R, P>) -> Result<()>",
-          "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn euclidean_division( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
+          "impl ResultWriter<VectorState, NewObject> :: pub fn euclidean_division( self, right: &VectorState, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
         ],
         "method.euclidean_norm": [
           "impl ResultWriter<&Tensor, &mut Scalar> :: pub fn euclidean_norm(self) -> Result<ScalarUpdate>",
@@ -6007,11 +5775,7 @@
           "impl ResultWriter<Tensor, NewObject> :: pub fn euclidean_remainder( self, right: &Tensor, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn euclidean_remainder( self, right: &TensorState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
           "impl ResultWriter<Vector, NewObject> :: pub fn euclidean_remainder( self, right: &Vector, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
-          "impl ResultWriter<VectorState, NewObject> :: pub fn euclidean_remainder( self, right: &VectorState, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn euclidean_remainder(self, right: &ScalarValue<R, P>) -> Result<()>",
-          "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn euclidean_remainder( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>>",
-          "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn euclidean_remainder(self, right: &ScalarValue<R, P>) -> Result<()>",
-          "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn euclidean_remainder( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
+          "impl ResultWriter<VectorState, NewObject> :: pub fn euclidean_remainder( self, right: &VectorState, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
         ],
         "method.exact_conversion": [
           "impl ResultWriter<&Scalar, NewObject> :: pub fn exact_conversion<T: Representation>(self) -> Result<Scalar>",
@@ -6085,11 +5849,7 @@
           "impl ResultWriter<Tensor, NewObject> :: pub fn floor(self) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn floor(self) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
           "impl ResultWriter<Vector, NewObject> :: pub fn floor(self) -> Result<Vector, Box<OperationFailure<Vector>>>",
-          "impl ResultWriter<VectorState, NewObject> :: pub fn floor(self) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn floor(self) -> Result<()>",
-          "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn floor(self) -> Result<ScalarValue<R, P>>",
-          "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn floor(self) -> Result<()>",
-          "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn floor( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
+          "impl ResultWriter<VectorState, NewObject> :: pub fn floor(self) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
         ],
         "method.floor_division": [
           "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn floor_division(self, right: &Matrix) -> Result<MatrixUpdate>",
@@ -6126,11 +5886,7 @@
           "impl ResultWriter<Tensor, NewObject> :: pub fn floor_division( self, right: &Tensor, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn floor_division( self, right: &TensorState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
           "impl ResultWriter<Vector, NewObject> :: pub fn floor_division( self, right: &Vector, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
-          "impl ResultWriter<VectorState, NewObject> :: pub fn floor_division( self, right: &VectorState, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn floor_division(self, right: &ScalarValue<R, P>) -> Result<()>",
-          "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn floor_division( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>>",
-          "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn floor_division(self, right: &ScalarValue<R, P>) -> Result<()>",
-          "impl<R: IntegerArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn floor_division( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
+          "impl ResultWriter<VectorState, NewObject> :: pub fn floor_division( self, right: &VectorState, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
         ],
         "method.frobenius_norm": [
           "impl ResultWriter<&Matrix, &mut Scalar> :: pub fn frobenius_norm(self) -> Result<ScalarUpdate>",
@@ -6151,14 +5907,14 @@
           "impl ResultWriter<MatrixState, NewObject> :: pub fn frobenius_normalization( self, ) -> Result<MatrixState, Box<OperationFailure<MatrixState>>>"
         ],
         "method.function_application": [
-          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn function_application<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<ScalarUpdate>",
-          "impl ResultWriter<&Scalar, NewObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Scalar>",
-          "impl ResultWriter<&ScalarState, &mut ScalarState> :: pub fn function_application<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
-          "impl ResultWriter<&ScalarState, NewObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<ScalarState>",
-          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<ScalarUpdate>",
-          "impl ResultWriter<&mut ScalarState, ThisObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<()>",
-          "impl ResultWriter<Scalar, NewObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
-          "impl ResultWriter<ScalarState, NewObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>"
+          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn function_application<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&Scalar, NewObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<Scalar>",
+          "impl ResultWriter<&ScalarState, &mut ScalarState> :: pub fn function_application<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
+          "impl ResultWriter<&ScalarState, NewObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<ScalarState>",
+          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&mut ScalarState, ThisObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<()>",
+          "impl ResultWriter<Scalar, NewObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
+          "impl ResultWriter<ScalarState, NewObject> :: pub fn function_application<R: Representation>( self, function: impl Fn(R) -> Result<R> + Send + Sync + 'static, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>"
         ],
         "method.hadamard_product": [
           "impl ResultWriter<&Field, &mut Field> :: pub fn hadamard_product(self, right: &Field) -> Result<TensorUpdate>",
@@ -6424,11 +6180,7 @@
           "impl ResultWriter<Tensor, NewObject> :: pub fn logical_conjunction( self, right: &Tensor, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn logical_conjunction( self, right: &TensorState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
           "impl ResultWriter<Vector, NewObject> :: pub fn logical_conjunction( self, right: &Vector, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
-          "impl ResultWriter<VectorState, NewObject> :: pub fn logical_conjunction( self, right: &VectorState, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn logical_conjunction(self, right: &ScalarValue<R, P>) -> Result<()>",
-          "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn logical_conjunction( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>>",
-          "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn logical_conjunction(self, right: &ScalarValue<R, P>) -> Result<()>",
-          "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn logical_conjunction( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
+          "impl ResultWriter<VectorState, NewObject> :: pub fn logical_conjunction( self, right: &VectorState, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
         ],
         "method.logical_disjunction": [
           "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn logical_disjunction(self, right: &Matrix) -> Result<MatrixUpdate>",
@@ -6465,11 +6217,7 @@
           "impl ResultWriter<Tensor, NewObject> :: pub fn logical_disjunction( self, right: &Tensor, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn logical_disjunction( self, right: &TensorState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
           "impl ResultWriter<Vector, NewObject> :: pub fn logical_disjunction( self, right: &Vector, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
-          "impl ResultWriter<VectorState, NewObject> :: pub fn logical_disjunction( self, right: &VectorState, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn logical_disjunction(self, right: &ScalarValue<R, P>) -> Result<()>",
-          "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn logical_disjunction( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>>",
-          "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn logical_disjunction(self, right: &ScalarValue<R, P>) -> Result<()>",
-          "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn logical_disjunction( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
+          "impl ResultWriter<VectorState, NewObject> :: pub fn logical_disjunction( self, right: &VectorState, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
         ],
         "method.logical_negation": [
           "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn logical_negation(self) -> Result<MatrixUpdate>",
@@ -6506,11 +6254,7 @@
           "impl ResultWriter<Tensor, NewObject> :: pub fn logical_negation(self) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn logical_negation( self, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
           "impl ResultWriter<Vector, NewObject> :: pub fn logical_negation(self) -> Result<Vector, Box<OperationFailure<Vector>>>",
-          "impl ResultWriter<VectorState, NewObject> :: pub fn logical_negation( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn logical_negation(self) -> Result<()>",
-          "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn logical_negation(self) -> Result<ScalarValue<R, P>>",
-          "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn logical_negation(self) -> Result<()>",
-          "impl<R: BooleanLogic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn logical_negation( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
+          "impl ResultWriter<VectorState, NewObject> :: pub fn logical_negation( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
         ],
         "method.lower_triangular_factor": [
           "impl ResultWriter<&Factorization<CholeskyFactorization>, &mut Matrix> :: pub fn lower_triangular_factor(self) -> Result<MatrixUpdate>",
@@ -6617,11 +6361,7 @@
           "impl ResultWriter<Tensor, NewObject> :: pub fn nearest_integer(self) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn nearest_integer( self, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
           "impl ResultWriter<Vector, NewObject> :: pub fn nearest_integer(self) -> Result<Vector, Box<OperationFailure<Vector>>>",
-          "impl ResultWriter<VectorState, NewObject> :: pub fn nearest_integer( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn nearest_integer(self) -> Result<()>",
-          "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn nearest_integer(self) -> Result<ScalarValue<R, P>>",
-          "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn nearest_integer(self) -> Result<()>",
-          "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn nearest_integer( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
+          "impl ResultWriter<VectorState, NewObject> :: pub fn nearest_integer( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
         ],
         "method.negation": [
           "impl ResultWriter<&Field, &mut Field> :: pub fn negation(self) -> Result<TensorUpdate>",
@@ -6666,11 +6406,7 @@
           "impl ResultWriter<Tensor, NewObject> :: pub fn negation(self) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn negation(self) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
           "impl ResultWriter<Vector, NewObject> :: pub fn negation(self) -> Result<Vector, Box<OperationFailure<Vector>>>",
-          "impl ResultWriter<VectorState, NewObject> :: pub fn negation(self) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn negation(self) -> Result<()>",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn negation(self) -> Result<ScalarValue<R, P>>",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn negation(self) -> Result<()>",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn negation( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
+          "impl ResultWriter<VectorState, NewObject> :: pub fn negation(self) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
         ],
         "method.orthonormal_column_factor": [
           "impl ResultWriter<&Factorization<HouseholderQr>, &mut Matrix> :: pub fn orthonormal_column_factor(self) -> Result<MatrixUpdate>",
@@ -6765,12 +6501,7 @@
           "impl<E: NumericDomain> ResultWriter<Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_addition( self, right: impl ScalarOperand, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<ScalarState, CodomainDestination<NewObject, E>> :: pub fn scalar_addition( self, right: &ScalarState, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<Tensor, CodomainDestination<NewObject, E>> :: pub fn scalar_addition( self, right: &Scalar, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>where E: NumericDomain,",
-          "impl<E: NumericDomain> ResultWriter<TensorState, CodomainDestination<NewObject, E>> :: pub fn scalar_addition( self, right: &ScalarState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>where E: NumericDomain,",
-          "impl<L: Representation, D: Domain> ResultWriter<&ScalarValue<L>, CodomainDestination<NewObject, D>> :: pub fn scalar_addition<R: Representation>( self, right: &ScalarValue<R>, ) -> Result<ScalarValue<<L as DomainArithmetic<R, D>>::Output>>where L: DomainArithmetic<R, D>,",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn scalar_addition(self, right: &ScalarValue<R, P>) -> Result<()>",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn scalar_addition( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>>",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn scalar_addition(self, right: &ScalarValue<R, P>) -> Result<()>",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn scalar_addition( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
+          "impl<E: NumericDomain> ResultWriter<TensorState, CodomainDestination<NewObject, E>> :: pub fn scalar_addition( self, right: &ScalarState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>where E: NumericDomain,"
         ],
         "method.scalar_division": [
           "impl ResultWriter<&Field, &mut Field> :: pub fn scalar_division(self, scalar: impl ScalarOperand) -> Result<TensorUpdate>",
@@ -6823,12 +6554,7 @@
           "impl<E: NumericDomain> ResultWriter<Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_division( self, right: impl ScalarOperand, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>where E: FieldDomain,",
           "impl<E: NumericDomain> ResultWriter<ScalarState, CodomainDestination<NewObject, E>> :: pub fn scalar_division( self, right: &ScalarState, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>where E: FieldDomain,",
           "impl<E: NumericDomain> ResultWriter<Tensor, CodomainDestination<NewObject, E>> :: pub fn scalar_division( self, right: &Scalar, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>where E: FieldDomain,",
-          "impl<E: NumericDomain> ResultWriter<TensorState, CodomainDestination<NewObject, E>> :: pub fn scalar_division( self, right: &ScalarState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>where E: FieldDomain,",
-          "impl<L: Representation, D: Domain> ResultWriter<&ScalarValue<L>, CodomainDestination<NewObject, D>> :: pub fn scalar_division<R: Representation>( self, right: &ScalarValue<R>, ) -> Result<ScalarValue<<L as DomainArithmetic<R, D>>::Output>>where L: DomainArithmetic<R, D>, <L as DomainArithmetic<R, D>>::Output: ScalarDivision,",
-          "impl<R: ScalarDivision, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn scalar_division(self, right: &ScalarValue<R, P>) -> Result<()>",
-          "impl<R: ScalarDivision, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn scalar_division( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>>",
-          "impl<R: ScalarDivision, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn scalar_division(self, right: &ScalarValue<R, P>) -> Result<()>",
-          "impl<R: ScalarDivision, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn scalar_division( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
+          "impl<E: NumericDomain> ResultWriter<TensorState, CodomainDestination<NewObject, E>> :: pub fn scalar_division( self, right: &ScalarState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>where E: FieldDomain,"
         ],
         "method.scalar_multiplication": [
           "impl ResultWriter<&Field, &mut Field> :: pub fn scalar_multiplication( self, scalar: impl ScalarOperand, ) -> Result<TensorUpdate>",
@@ -6881,12 +6607,7 @@
           "impl<E: NumericDomain> ResultWriter<Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_multiplication( self, right: impl ScalarOperand, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<ScalarState, CodomainDestination<NewObject, E>> :: pub fn scalar_multiplication( self, right: &ScalarState, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<Tensor, CodomainDestination<NewObject, E>> :: pub fn scalar_multiplication( self, right: &Scalar, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>where E: NumericDomain,",
-          "impl<E: NumericDomain> ResultWriter<TensorState, CodomainDestination<NewObject, E>> :: pub fn scalar_multiplication( self, right: &ScalarState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>where E: NumericDomain,",
-          "impl<L: Representation, D: Domain> ResultWriter<&ScalarValue<L>, CodomainDestination<NewObject, D>> :: pub fn scalar_multiplication<R: Representation>( self, right: &ScalarValue<R>, ) -> Result<ScalarValue<<L as DomainArithmetic<R, D>>::Output>>where L: DomainArithmetic<R, D>,",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn scalar_multiplication(self, right: &ScalarValue<R, P>) -> Result<()>",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn scalar_multiplication( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>>",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn scalar_multiplication(self, right: &ScalarValue<R, P>) -> Result<()>",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn scalar_multiplication( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
+          "impl<E: NumericDomain> ResultWriter<TensorState, CodomainDestination<NewObject, E>> :: pub fn scalar_multiplication( self, right: &ScalarState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>where E: NumericDomain,"
         ],
         "method.scalar_subtraction": [
           "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn scalar_subtraction( self, right: impl ScalarOperand, ) -> Result<ScalarUpdate>",
@@ -6900,12 +6621,7 @@
           "impl<E: NumericDomain> ResultWriter<&Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_subtraction(self, right: impl ScalarOperand) -> Result<Scalar>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<&ScalarState, CodomainDestination<NewObject, E>> :: pub fn scalar_subtraction(self, right: &ScalarState) -> Result<ScalarState>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_subtraction( self, right: impl ScalarOperand, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>where E: NumericDomain,",
-          "impl<E: NumericDomain> ResultWriter<ScalarState, CodomainDestination<NewObject, E>> :: pub fn scalar_subtraction( self, right: &ScalarState, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>where E: NumericDomain,",
-          "impl<L: Representation, D: Domain> ResultWriter<&ScalarValue<L>, CodomainDestination<NewObject, D>> :: pub fn scalar_subtraction<R: Representation>( self, right: &ScalarValue<R>, ) -> Result<ScalarValue<<L as DomainArithmetic<R, D>>::Output>>where L: DomainArithmetic<R, D>,",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn scalar_subtraction(self, right: &ScalarValue<R, P>) -> Result<()>",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn scalar_subtraction( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>>",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn scalar_subtraction(self, right: &ScalarValue<R, P>) -> Result<()>",
-          "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn scalar_subtraction( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
+          "impl<E: NumericDomain> ResultWriter<ScalarState, CodomainDestination<NewObject, E>> :: pub fn scalar_subtraction( self, right: &ScalarState, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>where E: NumericDomain,"
         ],
         "method.schur_decomposition": [
           "impl ResultWriter<&Matrix, NewObject> :: pub fn schur_decomposition(self) -> Result<Factorization<SchurDecomposition>>",
@@ -7014,13 +6730,7 @@
           "impl<E: NumericDomain> ResultWriter<Tensor, CodomainDestination<NewObject, E>> :: pub fn square_root(self) -> Result<Tensor, Box<OperationFailure<Tensor>>>where E: FieldDomain,",
           "impl<E: NumericDomain> ResultWriter<TensorState, CodomainDestination<NewObject, E>> :: pub fn square_root( self, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>where E: FieldDomain,",
           "impl<E: NumericDomain> ResultWriter<Vector, CodomainDestination<NewObject, E>> :: pub fn square_root(self) -> Result<Vector, Box<OperationFailure<Vector>>>where E: FieldDomain,",
-          "impl<E: NumericDomain> ResultWriter<VectorState, CodomainDestination<NewObject, E>> :: pub fn square_root( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>where E: FieldDomain,",
-          "impl<R: ScalarEmbedding<D>, D: NumericDomain> ResultWriter<&ScalarValue<R>, CodomainDestination<NewObject, D>> :: pub fn square_root(self) -> Result<ScalarValue<R::Output>>where R::Output: ScalarSquareRoot,",
-          "impl<R: ScalarEmbedding<D>, D: NumericDomain> ResultWriter<ScalarValue<R>, CodomainDestination<NewObject, D>> :: pub fn square_root( self, ) -> Result<ScalarValue<R::Output>, OperationFailure<ScalarValue<R>>>where R::Output: ScalarSquareRoot,",
-          "impl<R: ScalarSquareRoot, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn square_root(self) -> Result<()>",
-          "impl<R: ScalarSquareRoot, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn square_root(self) -> Result<ScalarValue<R, P>>",
-          "impl<R: ScalarSquareRoot, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn square_root(self) -> Result<()>",
-          "impl<R: ScalarSquareRoot, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn square_root( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
+          "impl<E: NumericDomain> ResultWriter<VectorState, CodomainDestination<NewObject, E>> :: pub fn square_root( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>where E: FieldDomain,"
         ],
         "method.squared_euclidean_norm": [
           "impl ResultWriter<&Tensor, &mut Scalar> :: pub fn squared_euclidean_norm(self) -> Result<ScalarUpdate>",
@@ -7065,32 +6775,6 @@
           "impl ResultWriter<&ScalarState, &mut ScalarState> :: pub fn squared_magnitude(self) -> Result<()>",
           "impl ResultWriter<&ScalarState, CodomainDestination<NewObject, Real>> :: pub fn squared_magnitude(self) -> Result<ScalarState>",
           "impl ResultWriter<&ScalarState, NewObject> :: pub fn squared_magnitude(self) -> Result<ScalarState>",
-          "impl ResultWriter<&ScalarValue<ComplexValue<f32>>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<ComplexValue<f64>>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i128>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i128>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i16>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i16>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i32>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i32>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i64>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i64>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i8>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<i8>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<isize>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<isize>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u128>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u128>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u16>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u16>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u32>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u32>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u64>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u64>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u8>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<u8>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<usize>, &mut ScalarValue<f32>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl ResultWriter<&ScalarValue<usize>, &mut ScalarValue<f64>> :: pub fn squared_magnitude(self) -> Result<()>",
           "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn squared_magnitude(self) -> Result<TensorUpdate>",
           "impl ResultWriter<&Tensor, CodomainDestination<NewObject, Real>> :: pub fn squared_magnitude(self) -> Result<Tensor>",
           "impl ResultWriter<&Tensor, NewObject> :: pub fn squared_magnitude(self) -> Result<Tensor>",
@@ -7133,13 +6817,7 @@
           "impl ResultWriter<Vector, CodomainDestination<NewObject, Real>> :: pub fn squared_magnitude(self) -> Result<Vector, Box<OperationFailure<Vector>>>",
           "impl ResultWriter<Vector, NewObject> :: pub fn squared_magnitude(self) -> Result<Vector, Box<OperationFailure<Vector>>>",
           "impl ResultWriter<VectorState, CodomainDestination<NewObject, Real>> :: pub fn squared_magnitude( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl ResultWriter<VectorState, NewObject> :: pub fn squared_magnitude( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl<R: ScalarAbsoluteValue, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl<R: ScalarAbsoluteValue, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn squared_magnitude(self) -> Result<ScalarValue<R, P>>",
-          "impl<R: ScalarAbsoluteValue, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn squared_magnitude(self) -> Result<()>",
-          "impl<R: ScalarAbsoluteValue, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn squared_magnitude( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>",
-          "impl<R: ScalarMagnitude> ResultWriter<&ScalarValue<R>, CodomainDestination<NewObject, Real>> :: pub fn squared_magnitude(self) -> Result<ScalarValue<R::Real>>",
-          "impl<R: ScalarMagnitude> ResultWriter<ScalarValue<R>, CodomainDestination<NewObject, Real>> :: pub fn squared_magnitude( self, ) -> Result<ScalarValue<R::Real>, OperationFailure<ScalarValue<R>>>"
+          "impl ResultWriter<VectorState, NewObject> :: pub fn squared_magnitude( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
         ],
         "method.storage_conversion": [
           "impl ResultWriter<&Tensor, NewObject> :: pub fn storage_conversion(self, storage: Storage) -> Result<Tensor>"
@@ -7302,11 +6980,7 @@
           "impl ResultWriter<Tensor, NewObject> :: pub fn truncation(self) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn truncation( self, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
           "impl ResultWriter<Vector, NewObject> :: pub fn truncation(self) -> Result<Vector, Box<OperationFailure<Vector>>>",
-          "impl ResultWriter<VectorState, NewObject> :: pub fn truncation( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn truncation(self) -> Result<()>",
-          "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> :: pub fn truncation(self) -> Result<ScalarValue<R, P>>",
-          "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> :: pub fn truncation(self) -> Result<()>",
-          "impl<R: RealRounding, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn truncation( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
+          "impl ResultWriter<VectorState, NewObject> :: pub fn truncation( self, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
         ],
         "method.upper_triangular_factor": [
           "impl ResultWriter<&Factorization<HouseholderQr>, &mut Matrix> :: pub fn upper_triangular_factor(self) -> Result<MatrixUpdate>",
@@ -7505,9 +7179,6 @@
         ],
         "method.serialize": [
           "impl Serialize for CoordinateSpace :: fn serialize<__S>(&self, __serializer: __S) -> Result<__S::Ok, __S::Error>where __S: Serializer,"
-        ],
-        "method.vector": [
-          "impl CoordinateSpace :: pub fn vector( &self, initializer: impl InitializerRecipe<Vector>, ) -> Result<Vector>"
         ]
       }
     },
@@ -7626,12 +7297,6 @@
         "method.fmt": [
           "impl Debug for NeighborGraph :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
         ],
-        "method.from_ordinal_initializer": [
-          "impl NeighborGraph :: pub fn from_ordinal_initializer( nodes: Axis, edges: impl IntoIterator<Item = [usize; 2]>, initializer: impl InitializerRecipe<Tensor>, ) -> Result<Self>"
-        ],
-        "method.instantiate": [
-          "impl NeighborGraph :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<NeighborGraphState>"
-        ],
         "method.materialize": [
           "impl NeighborGraph :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
         ],
@@ -7735,14 +7400,8 @@
         "method.declare": [
           "impl SpatialIndex :: pub fn declare( point_axis: Axis, component_axis: Axis, minimum: &Vector, maximum: &Vector, cell_width: impl ScalarOperand, ) -> Result<Self>"
         ],
-        "method.instantiate": [
-          "impl SpatialIndex :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<SpatialIndexState>"
-        ],
         "method.materialize": [
           "impl SpatialIndex :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
-        ],
-        "method.new": [
-          "impl SpatialIndex :: pub fn new( positions: &Tensor, minimum: &Vector, maximum: &Vector, cell_width: impl ScalarOperand, ) -> Result<Self>"
         ],
         "method.observe_candidate_pairs": [
           "impl SpatialIndex :: pub fn observe_candidate_pairs(&self) -> Result<Vec<[Index; 2]>>"
@@ -7889,9 +7548,6 @@
         ],
         "method.from_tensor": [
           "impl Matrix :: pub fn from_tensor(source: &Tensor) -> Result<Self>"
-        ],
-        "method.instantiate": [
-          "impl Matrix :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<MatrixState>"
         ],
         "method.into_tensor": [
           "impl Matrix :: pub fn into_tensor(self) -> Tensor"
@@ -8106,9 +7762,6 @@
         "method.from": [
           "impl From<MatrixUpdate> for Update :: fn from(update: MatrixUpdate) -> Self"
         ],
-        "method.instantiate": [
-          "impl MatrixUpdate :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<UpdateState<MatrixObservation>>"
-        ],
         "method.materialize": [
           "impl MatrixUpdate :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
         ],
@@ -8249,11 +7902,13 @@
           "impl Tensor :: pub fn declare(axes: impl IntoIterator<Item = Axis>) -> Result<Self>"
         ],
         "method.define": [
+          "impl InitializerRecipe<Tensor> for &EncodedObject :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for &Initializer :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for &Matrix :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for &Tensor :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for &Vector :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for ArithmeticProgression :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
+          "impl InitializerRecipe<Tensor> for EncodedObject :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for IndexedBernoulli :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for IndexedNormal :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for IndexedUniform :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
@@ -8266,8 +7921,9 @@
           "impl InitializerRecipe<Tensor> for Tensor :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for Vector :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl<R: EncodedRepresentation> InitializerRecipe<Tensor> for EncodedInput<R> :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
-          "impl<R: Representation, F> InitializerRecipe<Tensor> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
-          "impl<R: Representation> InitializerRecipe<Tensor> for NativeEntries<R> :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
+          "impl<R: Representation, F> InitializerRecipe<Tensor> for GeneratedNative<R, F>where F: Fn(&[Index]) -> Result<R> + Send + Sync + 'static, :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
+          "impl<R: Representation> InitializerRecipe<Tensor> for Vec<(Vec<Index>, R)> :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
+          "impl<R: Representation> InitializerRecipe<Tensor> for Vec<R> :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl<Recipe: InitializerRecipe<Tensor>> InitializerRecipe<Tensor> for CanonicalEntries<Recipe> :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
           "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
@@ -8281,9 +7937,6 @@
         "method.from": [
           "impl From<&Tensor> for Initializer :: fn from(source: &Tensor) -> Self",
           "impl From<Tensor> for Initializer :: fn from(source: Tensor) -> Self"
-        ],
-        "method.instantiate": [
-          "impl Tensor :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<TensorState>"
         ],
         "method.materialize": [
           "impl Tensor :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
@@ -8474,9 +8127,6 @@
         "method.from": [
           "impl From<TensorUpdate> for Update :: fn from(update: TensorUpdate) -> Self"
         ],
-        "method.instantiate": [
-          "impl TensorUpdate :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<UpdateState<TensorObservation>>"
-        ],
         "method.materialize": [
           "impl TensorUpdate :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
         ],
@@ -8544,9 +8194,6 @@
         ],
         "method.from_tensor": [
           "impl Vector :: pub fn from_tensor(source: &Tensor) -> Result<Self>"
-        ],
-        "method.instantiate": [
-          "impl Vector :: pub fn instantiate(&self, context: &ExecutionContext) -> Result<VectorState>"
         ],
         "method.into_tensor": [
           "impl Vector :: pub fn into_tensor(self) -> Tensor"
@@ -8752,9 +8399,6 @@
         "method.from": [
           "impl From<VectorUpdate> for Update :: fn from(update: VectorUpdate) -> Self"
         ],
-        "method.instantiate": [
-          "impl VectorUpdate :: pub fn instantiate( &self, context: &ExecutionContext, ) -> Result<UpdateState<VectorObservation>>"
-        ],
         "method.materialize": [
           "impl VectorUpdate :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
         ],
@@ -8797,8 +8441,7 @@
           "impl<Destination> WriteResultTo<Destination> for Vector :: type Writer = ResultWriter<Vector, Destination>",
           "impl<Destination> WriteResultTo<Destination> for VectorState :: type Writer = ResultWriter<VectorState, Destination>",
           "impl<Destination> WriteResultTo<Destination> for WeightedDistribution :: type Writer = ResultWriter<WeightedDistribution, Destination>",
-          "impl<Destination> WriteResultTo<Destination> for WeightedDistributionState :: type Writer = ResultWriter<WeightedDistributionState, Destination>",
-          "impl<R: Representation, P: NonFinitePolicy, Destination> WriteResultTo<Destination> for ScalarValue<R, P> :: type Writer = ResultWriter<ScalarValue<R, P>, Destination>"
+          "impl<Destination> WriteResultTo<Destination> for WeightedDistributionState :: type Writer = ResultWriter<WeightedDistributionState, Destination>"
         ],
         "method.write_result_to": [
           "impl<'a, T: ?Sized, D> WriteResultTo<D> for &'a T :: fn write_result_to(self, destination: D) -> Self::Writer",

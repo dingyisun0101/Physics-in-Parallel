@@ -2,7 +2,7 @@
 use staged_math::{
     ErrorKind, NewObject, WriteResultTo,
     execution::{ExecutionContext, ObjectCollection},
-    input, integer, real,
+    integer, real,
     scalar::{IntegerBounds, Scalar},
 };
 
@@ -24,7 +24,7 @@ fn independent_scalar_objects_select_their_own_minimal_representations() {
         .with_integer_bounds(IntegerBounds::inclusive(0..=1000).unwrap())
         .unwrap();
     let mut active = Scalar::declare().unwrap();
-    active.with_initializer(input::native_value(true)).unwrap();
+    active.with_initializer(true).unwrap();
     let definitions = ObjectCollection::new()
         .include(&temperature)
         .include(&large_value)
@@ -243,10 +243,11 @@ fn any_component_failure_releases_already_initialized_outputs() {
     let context = ExecutionContext::cpu().unwrap();
     let mut finite = staged_math::scalar::Scalar::declare().unwrap();
     finite.with_initializer(real!(1.0)).unwrap();
-    let mut invalid = Scalar::declare().unwrap();
-    invalid
-        .with_initializer(input::native_value(f32::NAN))
+    let mut invalid = Scalar::declare()
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
+    invalid.with_initializer(f32::NAN).unwrap();
     let prepared = ObjectCollection::new()
         .include(&finite)
         .include(&invalid)
@@ -258,12 +259,16 @@ fn any_component_failure_releases_already_initialized_outputs() {
         assert!(error.to_string().contains("object 1"));
         assert_eq!(context.resident_bytes(), 0);
     }
-    let mut maximum = Scalar::declare().unwrap();
-    maximum
-        .with_initializer(input::native_value(i8::MAX))
+    let mut maximum = Scalar::declare()
+        .unwrap()
+        .with_representation::<i8>()
         .unwrap();
-    let mut one = Scalar::declare().unwrap();
-    one.with_initializer(input::native_value(1_i8)).unwrap();
+    maximum.with_initializer(i8::MAX).unwrap();
+    let mut one = Scalar::declare()
+        .unwrap()
+        .with_representation::<i8>()
+        .unwrap();
+    one.with_initializer(1_i8).unwrap();
     let overflow = (&maximum)
         .write_result_to(NewObject)
         .scalar_addition(&one)
@@ -284,8 +289,11 @@ fn every_native_representation_stays_independent_of_default_real_precision() {
     use staged_math::scalar::{ComplexValue, Representation};
     fn check<R: Representation>(value: R) {
         let context = ExecutionContext::cpu().unwrap();
-        let mut typed = Scalar::declare().unwrap();
-        typed.with_initializer(input::native_value(value)).unwrap();
+        let mut typed = Scalar::declare()
+            .unwrap()
+            .with_representation::<R>()
+            .unwrap();
+        typed.with_initializer(value).unwrap();
         let mut ordinary_real = staged_math::scalar::Scalar::declare().unwrap();
         ordinary_real.with_initializer(real!(0.25)).unwrap();
         let prepared = ObjectCollection::new()
@@ -335,7 +343,7 @@ fn memory_admission_failure_in_a_later_component_drops_earlier_outputs() {
     let mut real_value = staged_math::scalar::Scalar::declare().unwrap();
     real_value.with_initializer(real!(1.0)).unwrap();
     let mut flag = Scalar::declare().unwrap();
-    flag.with_initializer(input::native_value(true)).unwrap();
+    flag.with_initializer(true).unwrap();
     let prepared = ObjectCollection::new()
         .include(&real_value)
         .include(&flag)
@@ -418,9 +426,11 @@ fn roots_sharing_a_component_and_views_retain_one_allocation() {
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
     )
+    .unwrap()
+    .with_representation::<f64>()
     .unwrap();
     matrix
-        .with_initializer(input::native_values(vec![1_f64, 2.0, 4.0, 8.0, 16.0, 32.0]))
+        .with_initializer(vec![1_f64, 2.0, 4.0, 8.0, 16.0, 32.0])
         .unwrap();
     let column = matrix
         .view(Selection::new().fix_index("component", "y").unwrap())
@@ -474,10 +484,10 @@ fn roots_sharing_a_component_and_views_retain_one_allocation() {
     let mut unrelated = Tensor::declare([Axis::with_length(1)
         .and_then(|declared_axis| declared_axis.with_name("sample"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<f64>()
     .unwrap();
-    unrelated
-        .with_initializer(input::native_values(vec![1_f64]))
-        .unwrap();
+    unrelated.with_initializer(vec![1_f64]).unwrap();
     assert_eq!(
         state.observe(&unrelated).unwrap_err().kind(),
         ErrorKind::Execution

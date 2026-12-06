@@ -43,18 +43,8 @@ impl NeighborGraph {
         self.weights.with_initializer(recipe)
     }
     /// Begins a graph signature with no edges; weights can attach now or through late initialization.
-    pub(crate) fn on_nodes(nodes: Axis) -> super::NeighborGraphBuilder {
+    pub(in crate::structure::graph) fn on_nodes(nodes: Axis) -> super::NeighborGraphBuilder {
         super::NeighborGraphBuilder::new(nodes)
-    }
-    /// Explicit native interoperability: endpoint numbers are zero-based storage ordinals.
-    pub fn from_ordinal_initializer(
-        nodes: Axis,
-        edges: impl IntoIterator<Item = [usize; 2]>,
-        initializer: impl InitializerRecipe<Tensor>,
-    ) -> Result<Self> {
-        Self::on_nodes(nodes)
-            .with_ordinal_edges(edges)?
-            .with_initializer(initializer)
     }
     /// Borrows the node index set without selecting numerical representation.
     pub fn node_axis(&self) -> &Axis {
@@ -81,13 +71,7 @@ impl NeighborGraph {
             edges: Arc::clone(&self.edges),
         })
     }
-    /// Initializes an independently owned immutable graph cache through compute.
-    pub fn instantiate(
-        &self,
-        context: &crate::execution::ExecutionContext,
-    ) -> Result<NeighborGraphState> {
-        self.prepare(context)?.instantiate()
-    }
+
     /// Binds a late edge-weight recipe without filling it; declared topology and weights' fixed constraints remain.
     pub fn prepare_from(
         &self,

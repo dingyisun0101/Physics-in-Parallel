@@ -2,8 +2,7 @@
 use staged_math::{
     ErrorKind, NewObject, ThisObject, WriteResultTo,
     execution::{CpuResources, ExecutionContext, ObjectCollection, UpdatePlan},
-    initialization, input,
-    scalar::native::ScalarValue,
+    initialization,
     tensor::{Axis, Index, Tensor},
 };
 use std::sync::{
@@ -25,6 +24,8 @@ fn indexed_native_initialization_is_deferred_per_launch_and_preserves_labels() {
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
     ])
+    .unwrap()
+    .with_representation::<i16>()
     .unwrap();
     definition
         .with_initializer(initialization::generated_native(move |indices| {
@@ -35,9 +36,7 @@ fn indexed_native_initialization_is_deferred_per_launch_and_preserves_labels() {
             let Index::Label(ref component) = indices[1] else {
                 panic!("named component");
             };
-            ScalarValue::try_from_native(
-                i16::try_from(site).unwrap() + if component.as_ref() == "x" { 10 } else { 20 },
-            )
+            Ok(i16::try_from(site).unwrap() + if component.as_ref() == "x" { 10 } else { 20 })
         }))
         .unwrap();
     let prepared = definition.prepare(&context).unwrap();
@@ -67,15 +66,20 @@ fn generic_mapping_preserves_every_supported_width_without_casting() {
             let mut definition = Tensor::declare([Axis::with_length(2)
                 .and_then(|declared_axis| declared_axis.with_name("entry"))
                 .unwrap()])
+            .unwrap()
+            .with_representation::<$kind>()
             .unwrap();
             definition
-                .with_initializer(input::native_values(vec![$value as $kind; 2]))
+                .with_initializer(vec![$value as $kind; 2])
                 .unwrap();
             let mapped = (&definition)
                 .write_result_to(NewObject)
                 .entrywise_mapping::<$kind>(Ok)
                 .unwrap();
-            let mut state = mapped.instantiate(&context).unwrap();
+            let mut state = mapped
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             (&mut state)
                 .write_result_to(ThisObject)
                 .entrywise_mapping::<$kind>(Ok)
@@ -108,15 +112,16 @@ fn generic_mapping_preserves_every_supported_width_without_casting() {
             let mut definition = Tensor::declare([Axis::with_length(2)
                 .and_then(|declared_axis| declared_axis.with_name("entry"))
                 .unwrap()])
+            .unwrap()
+            .with_representation::<Native>()
             .unwrap();
-            definition
-                .with_initializer(input::native_values(vec![original; 2]))
-                .unwrap();
+            definition.with_initializer(vec![original; 2]).unwrap();
             let state = (&definition)
                 .write_result_to(NewObject)
                 .entrywise_mapping::<Native>(Ok)
                 .unwrap()
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             assert_eq!(
                 state.observe().unwrap().native_values::<Native>().unwrap(),
@@ -135,19 +140,17 @@ fn mapping_respects_binding_failure_preservation_and_retained_execution() {
     let mut source = Tensor::declare([Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("entry"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
-    source
-        .with_initializer(input::native_values(vec![2_f32, 3.]))
-        .unwrap();
+    source.with_initializer(vec![2_f32, 3.]).unwrap();
     let calls = Arc::new(AtomicUsize::new(0));
     let counter = Arc::clone(&calls);
     let update = (&mut source)
         .write_result_to(ThisObject)
         .entrywise_mapping::<f32>(move |value| {
             counter.fetch_add(1, Ordering::SeqCst);
-            (&value)
-                .write_result_to(NewObject)
-                .scalar_multiplication(&value)
+            staged_math::scalar::ScalarArithmetic::multiplication(value, value)
         })
         .unwrap();
     let prepared = ObjectCollection::new()
@@ -176,7 +179,10 @@ fn mapping_respects_binding_failure_preservation_and_retained_execution() {
             .unwrap(),
         &[16., 81.]
     );
-    let mut source = source.instantiate(&context).unwrap();
+    let mut source = source
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         (&source)
             .write_result_to(NewObject)
@@ -188,13 +194,7 @@ fn mapping_respects_binding_failure_preservation_and_retained_execution() {
     );
     let failure = (&mut source)
         .write_result_to(ThisObject)
-        .entrywise_mapping::<f32>(|value| {
-            if value.native_value() > 2. {
-                ScalarValue::try_from_native(f32::NAN)
-            } else {
-                ScalarValue::try_from_native(7.)
-            }
-        })
+        .entrywise_mapping::<f32>(|value| if value > 2. { Ok(f32::NAN) } else { Ok(7.) })
         .unwrap_err();
     assert_eq!(failure.kind(), ErrorKind::NonFinite);
     assert!(failure.to_string().contains("entry=2"));
@@ -205,7 +205,7 @@ fn mapping_respects_binding_failure_preservation_and_retained_execution() {
     let result = (&source)
         .write_result_to(NewObject)
         .binary_entrywise_mapping::<f32>(&source, |left, right| {
-            (&left).write_result_to(NewObject).scalar_addition(&right)
+            staged_math::scalar::ScalarArithmetic::addition(left, right)
         })
         .unwrap();
     assert_eq!(
@@ -226,30 +226,40 @@ fn generation_respects_admission_empty_shapes_and_numerical_failures() {
     let mut source = Tensor::declare([Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("entry"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
     source
         .with_initializer(initialization::generated_native(move |_| {
             counter.fetch_add(1, Ordering::SeqCst);
-            ScalarValue::try_from_native(1_f32)
+            Ok(1_f32)
         }))
         .unwrap();
-    assert!(source.instantiate(&context).is_err());
+    assert!(
+        source
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .is_err()
+    );
     assert_eq!(calls.load(Ordering::SeqCst), 0);
     assert_eq!(context.resident_bytes(), 0);
     let mut empty = Tensor::declare([Axis::with_length(0)
         .and_then(|declared_axis| declared_axis.with_name("entry"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
     empty
         .with_initializer(initialization::generated_native(
-            |_| -> staged_math::Result<ScalarValue<f32>> {
+            |_| -> staged_math::Result<f32> {
                 panic!("empty initialization must not invoke its generator")
             },
         ))
         .unwrap();
     assert!(
         empty
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()

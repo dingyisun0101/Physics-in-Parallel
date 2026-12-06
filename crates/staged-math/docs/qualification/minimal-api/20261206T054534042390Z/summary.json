@@ -1,0 +1,25 @@
+{
+  "base_revision": "bb429a36d63c76d389657e82e07510dd09207817",
+  "scope": "Minimal public API through composition; no numerical algorithm/fold-order/dependency/baseline changes",
+  "cpu_tests": 464,
+  "doctests": 91,
+  "readme_examples": 4,
+  "scalar_only_tests": 20,
+  "workflow_fixture": "passed for f32/f64",
+  "independent_feature_configurations": 10,
+  "exports": 209,
+  "signatures_and_associated_items": 4377,
+  "all_result_writer_method_families_retained": true,
+  "baseline_manifest_sha256": "b213aba570586bf50e3c7f7c05beb68aa67fcf062bbac33993f4af22c3fc5dc3",
+  "resource_ceiling": 0.3,
+  "gpu_execution_and_performance": "Prior qualification applies only to its recorded source; this round compiles CUDA support",
+  "final_source_files": 770,
+  "final_source_sha256": "d784241a3a7795d4aad9e4252cb386aadd2ddb3b51da031134d2a5e758fedfd8",
+  "git_publication": "This immutable evidence snapshot precedes publication; the delivery records the verified commit and upstream.",
+  "manual_review": {
+    "current": 1,
+    "total": 24,
+    "comments_retained": true
+  },
+  "model_doc_followup": "Three execution examples and four compile-fail contracts passed after simplifying batch literals."
+}

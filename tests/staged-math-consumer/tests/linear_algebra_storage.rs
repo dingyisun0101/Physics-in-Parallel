@@ -4,7 +4,7 @@ use staged_math::{
     ErrorKind, NewObject, WriteResultTo,
     algorithm::{Factorization, FactorizationAlgorithm, PivotedLu},
     execution::{ExecutionContext, ObjectCollection},
-    initialization, input,
+    initialization,
     scalar::{ComplexValue, Representation},
     serialization::{reader, writer},
     tensor::{Axis, Matrix, Storage, Vector},
@@ -22,7 +22,10 @@ fn identity<R: Representation>(storage: Storage) -> Matrix {
         .with_storage(storage)
         .unwrap()
 }
-fn round_trip<A: FactorizationAlgorithm>(recipe: Factorization<A>, context: &ExecutionContext) {
+fn round_trip<A: FactorizationAlgorithm, R: Representation>(
+    recipe: Factorization<A>,
+    context: &ExecutionContext,
+) {
     assert!(matches!(recipe.prepare(context),Err(error) if error.kind()==ErrorKind::Workspace));
     assert_eq!(context.resident_bytes(), 0);
     let recipe = recipe.with_dense_workspace().unwrap();
@@ -51,6 +54,8 @@ fn round_trip<A: FactorizationAlgorithm>(recipe: Factorization<A>, context: &Exe
             .execute()
             .unwrap()
             .with_dense_workspace()
+            .unwrap()
+            .with_representation::<R>()
             .unwrap();
     let reloaded = loaded.prepare(context).unwrap();
     assert_eq!(
@@ -76,17 +81,17 @@ fn round_trip<A: FactorizationAlgorithm>(recipe: Factorization<A>, context: &Exe
 #[test]
 fn every_factorization_covers_sparse_fields_and_reports_admitted_workspace() {
     let context = ExecutionContext::cpu().unwrap();
-    macro_rules! algorithm {($matrix:ident,$context:ident;$($operation:ident),*)=>{$(round_trip((&$matrix).write_result_to(NewObject).$operation().unwrap(),&$context);)*};}
+    macro_rules! algorithm {($matrix:ident,$context:ident,$kind:ty;$($operation:ident),*)=>{$(round_trip::<_, $kind>((&$matrix).write_result_to(NewObject).$operation().unwrap(),&$context);)*};}
     macro_rules! precision {($kind:ty)=>{{
         let matrix=identity::<$kind>(Storage::Sparse);
-        algorithm!(matrix,context;lu_factorization,qr_factorization,cholesky_factorization,singular_value_decomposition,hermitian_eigendecomposition,schur_decomposition);
+        algorithm!(matrix,context,$kind;lu_factorization,qr_factorization,cholesky_factorization,singular_value_decomposition,hermitian_eigendecomposition,schur_decomposition);
     }};}
     precision!(f32);
     precision!(f64);
     precision!(ComplexValue<f32>);
     precision!(ComplexValue<f64>);
     let matrix = identity::<f32>(Storage::Sparse);
-    round_trip(
+    round_trip::<_, ComplexValue<f32>>(
         (&matrix)
             .write_result_to(NewObject.codomain::<staged_math::domain::Complex>())
             .eigendecomposition()
@@ -94,7 +99,7 @@ fn every_factorization_covers_sparse_fields_and_reports_admitted_workspace() {
         &context,
     );
     let matrix = identity::<f64>(Storage::Sparse);
-    round_trip(
+    round_trip::<_, ComplexValue<f64>>(
         (&matrix)
             .write_result_to(NewObject.codomain::<staged_math::domain::Complex>())
             .eigendecomposition()
@@ -108,10 +113,11 @@ fn direct_and_shared_solves_accept_mixed_storage_and_preserve_sparse_destination
     for operator_storage in [Storage::Dense, Storage::Sparse] {
         for rhs_storage in [Storage::Dense, Storage::Sparse] {
             let operator = identity::<f64>(operator_storage);
-            let mut right = Vector::declare(Axis::with_length(3).unwrap()).unwrap();
-            right
-                .with_initializer(input::native_values(vec![1., 0., 3.]))
+            let mut right = Vector::declare(Axis::with_length(3).unwrap())
+                .unwrap()
+                .with_representation::<f64>()
                 .unwrap();
+            right.with_initializer(vec![1., 0., 3.]).unwrap();
             let right = right.with_storage(rhs_storage).unwrap();
             let mut destination = Vector::declare(Axis::with_length(3).unwrap()).unwrap();
             destination
@@ -156,9 +162,18 @@ fn direct_and_shared_solves_accept_mixed_storage_and_preserve_sparse_destination
                 &[1., 0., 3.]
             );
             drop(run);
-            let operator = operator.instantiate(&context).unwrap();
-            let right = right.instantiate(&context).unwrap();
-            let mut destination = destination.instantiate(&context).unwrap();
+            let operator = operator
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
+            let right = right
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
+            let mut destination = destination
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             (&operator)
                 .write_result_to(&mut destination)
                 .with_dense_workspace()
@@ -194,17 +209,19 @@ fn direct_and_shared_solves_accept_mixed_storage_and_preserve_sparse_destination
 fn sparse_triangular_solve_uses_native_storage_and_reports_invalid_structure() {
     let context = ExecutionContext::cpu().unwrap();
     let mut operator =
-        Matrix::declare(Axis::with_length(3).unwrap(), Axis::with_length(3).unwrap()).unwrap();
+        Matrix::declare(Axis::with_length(3).unwrap(), Axis::with_length(3).unwrap())
+            .unwrap()
+            .with_representation::<f64>()
+            .unwrap();
     operator
-        .with_initializer(input::native_values(vec![
-            2., 0., 0., 1., 2., 0., 0., 1., 2.,
-        ]))
+        .with_initializer(vec![2., 0., 0., 1., 2., 0., 0., 1., 2.])
         .unwrap();
     let operator = operator.with_storage(Storage::Sparse).unwrap();
-    let mut right = Vector::declare(Axis::with_length(3).unwrap()).unwrap();
-    right
-        .with_initializer(input::native_values(vec![2., 3., 3.]))
+    let mut right = Vector::declare(Axis::with_length(3).unwrap())
+        .unwrap()
+        .with_representation::<f64>()
         .unwrap();
+    right.with_initializer(vec![2., 3., 3.]).unwrap();
     let right = right.with_storage(Storage::Sparse).unwrap();
     let solution = (&operator)
         .write_result_to(NewObject)
@@ -232,14 +249,17 @@ fn sparse_triangular_solve_uses_native_storage_and_reports_invalid_structure() {
         .write_result_to(NewObject)
         .upper_triangular_solve(&right)
         .unwrap();
-    assert!(matches!(bad.instantiate(&context),Err(error) if error.kind()==ErrorKind::Domain));
+    assert!(
+        matches!(bad.prepare(&context).and_then(|prepared| prepared.instantiate()),Err(error) if error.kind()==ErrorKind::Domain)
+    );
     assert_eq!(context.resident_bytes(), 0);
 }
 #[test]
 fn ready_sparse_factor_errors_preserve_sources_and_report_workspace_before_filling() {
     let context = ExecutionContext::cpu().unwrap();
     let matrix = identity::<f32>(Storage::Sparse)
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert!(
         matches!((&matrix).write_result_to(NewObject).lu_factorization(),Err(error) if error.kind()==ErrorKind::Workspace)
@@ -264,10 +284,10 @@ fn sparse_factor_components_and_explicit_sparse_results_match_dense_arithmetic()
         ($operator:ident,$sparse:ident,$kind:ty,$factorization:ident;$($component:ident),+) => {{
             let dense=(&$operator).write_result_to(NewObject).$factorization().unwrap();
             let sparse=(&$sparse).write_result_to(NewObject).with_dense_workspace().$factorization().unwrap();
-            let ready=sparse.instantiate(&context).unwrap();
+            let ready=sparse.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
             $(
-                let expected=(&dense).write_result_to(NewObject).$component().unwrap().instantiate(&context).unwrap().observe().unwrap();
-                let sparse_output=(&sparse).write_result_to(NewObject).$component().unwrap().with_storage(Storage::Sparse).unwrap().instantiate(&context).unwrap();
+                let expected=(&dense).write_result_to(NewObject).$component().unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap();
+                let sparse_output=(&sparse).write_result_to(NewObject).$component().unwrap().with_storage(Storage::Sparse).unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
                 assert_eq!(sparse_output.storage(),Storage::Sparse);
                 assert_eq!(sparse_output.observe().unwrap().native_values::<$kind>().unwrap(),expected.native_values::<$kind>().unwrap());
                 let ready_output=(&ready).write_result_to(NewObject).$component().unwrap().observe().unwrap();
@@ -278,8 +298,8 @@ fn sparse_factor_components_and_explicit_sparse_results_match_dense_arithmetic()
     macro_rules! precision {($kind:ty)=>{{
         use staged_math::scalar::ScalarArithmetic;
         let one=<$kind>::multiplicative_identity();let two=one.addition(one).unwrap();let three=two.addition(one).unwrap();let four=two.addition(two).unwrap();
-        let mut operator = Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap()).unwrap();
-        operator.with_initializer(input::native_values(vec![four,one,one,three])).unwrap();
+        let mut operator = Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap()).unwrap().with_representation::<$kind>().unwrap();
+        operator.with_initializer(vec![four,one,one,three]).unwrap();
         let sparse=operator.clone().with_storage(Storage::Sparse).unwrap();
         compare!(operator,sparse,$kind,lu_factorization;lower_triangular_factor,upper_triangular_factor,row_permutation,column_permutation);
         compare!(operator,sparse,$kind,qr_factorization;orthonormal_column_factor,upper_triangular_factor,column_permutation);
@@ -316,15 +336,27 @@ fn dense_workspace_admission_fails_without_publishing_partial_factors() {
 #[cfg(feature = "structures")]
 #[test]
 fn sparse_basis_validation_reports_workspace_and_preserves_generating_storage() {
-    use staged_math::{
-        algorithm::coordinates::{Basis, LinearMap},
-        structure::CoordinateSpace,
-    };
+    use staged_math::structure::CoordinateSpace;
     let context = ExecutionContext::cpu().unwrap();
     let space = CoordinateSpace::new(Axis::with_length(3).unwrap());
     let operator = identity::<f64>(Storage::Sparse);
-    let map = LinearMap::new(space.clone(), space.clone(), &operator).unwrap();
-    let basis = Basis::from_linear_map(&map).unwrap();
+    let map = {
+        let mut coordinate_map =
+            staged_math::algorithm::coordinates::LinearMap::declare(space.clone(), space.clone())
+                .unwrap();
+        coordinate_map.with_initializer(&operator).unwrap();
+        coordinate_map
+    };
+    let basis = {
+        let map = &map;
+        let mut basis = staged_math::algorithm::coordinates::Basis::declare(
+            map.source_space().clone(),
+            map.target_space().clone(),
+        )
+        .unwrap();
+        basis.with_initializer(map.coefficients()).unwrap();
+        basis
+    };
     assert!(matches!(basis.prepare(&context),Err(error) if error.kind()==ErrorKind::Workspace));
     let basis = basis.with_dense_workspace().unwrap();
     let prepared = basis.prepare(&context).unwrap();
@@ -340,16 +372,20 @@ fn sparse_basis_validation_reports_workspace_and_preserves_generating_storage() 
         state.generating_map().coefficients().storage(),
         Storage::Sparse
     );
-    let vector = space
-        .vector(input::native_values(vec![1., 2., 3.]))
-        .unwrap();
+    let vector = (|| -> staged_math::Result<staged_math::tensor::Vector> {
+        let mut vector = staged_math::tensor::Vector::declare(space.coordinate_axis().clone())?;
+        vector.with_initializer(vec![1., 2., 3.])?;
+        Ok(vector)
+    })()
+    .unwrap();
     let coordinates = (&basis)
         .write_result_to(NewObject)
         .coordinates_in_basis(&vector)
         .unwrap();
     assert_eq!(
         coordinates
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()

@@ -44,7 +44,7 @@ normally select f32; compatible typed sources and representability requirements
 can require f64. Integer lifetime bounds select a sufficient representation.
 
 Already typed data uses the same declaration: attach
-`input::native_value(value)` or `input::native_values(values)` through
+`value` or `values` through
 `with_initializer`. Its existing dtype is a hard requirement; conflicts error
 without casting. Selecting representation does not change execution timing.
 See the [declaration contract](docs/DECLARATION.md) and [effect contract](docs/EFFECTS.md).
@@ -105,23 +105,15 @@ publishes no partial owner. `prepare` returns a fixed reusable plan; explicit
 and [model inputs](docs/MODEL-INITIALIZATION.md) cover per-run source batches,
 ordered/simultaneous updates, checkpoints and failure semantics.
 
-## Advanced native interoperability
+## Independent scalar kernels
 
-Default features remain empty. The independent native scalar layer depends on
-num-complex and num-traits, without compute, CubeCL, Rayon, tensors or Serde.
-`scalar::native::ScalarValue<R>` is a transparent, already represented value for a native ABI or
-custom kernel. Direct native constructors and capability traits remain advanced
-APIs; ordinary mathematical programs use `declare` even when prescribing a dtype.
-The former `scalar::ScalarValue` export is removed; advanced callers import from
-`scalar::native`. Its implementation module remains private.
-
-Native arithmetic uses the same explicit destination grammar and performs its
-operation immediately. Finite/overflow checks remain required, casts remain
-explicit, and failed consuming conversion returns its source. This is a separate
-execution contract, not a side effect of `with_representation` on a declaration.
-See [the native lesson](docs/TUTORIAL.md#advanced-native-interoperability) for exact
-contracts and examples. The representation/policy types introduce no runtime mode
-field; necessary numerical checks are not claimed to be free.
+Default features remain empty. Checked scalar capability traits operate directly
+on Rust values without compute, CubeCL, Rayon, tensors or Serde. There is no public
+native scalar wrapper or alternate object constructor. Mathematical scalar objects
+use the same declaration grammar as containers, with the optional `deferred` layer.
+See [scalar-only programs](docs/TUTORIAL.md#2-scalar-only-programs) and the
+[minimal API rule](docs/MINIMAL-API.md). Numerical checks and explicit casts retain
+their existing contracts; no runtime numerical type tag enters native kernels.
 
 ## CPU and automatic mixed execution
 

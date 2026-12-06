@@ -141,10 +141,32 @@ def inventory():
                        'methods': {name: sorted(signatures) for name, signatures in sorted(parser.members.items())}}
     modules = re.findall(r'^pub mod ([a-z_]+);', (ROOT / 'crates/staged-math/src/lib.rs').read_text(), re.MULTILINE)
     assert all((DOCS / module / 'index.html').is_file() for module in modules)
-    # Direct native construction is an explicit advanced boundary, not a second
-    # construction route exported beside the ordinary Scalar declaration.
-    assert 'scalar/native/struct.ScalarValue.html' in items
-    assert 'scalar/struct.ScalarValue.html' not in items
+    # One numerical-root declaration, one representation selector, one source attachment.
+    forbidden_exports = {
+        'scalar/native/struct.ScalarValue.html', 'scalar/struct.ScalarValue.html',
+        'input/fn.native_value.html', 'input/fn.native_values.html',
+        'input/fn.native_entries.html', 'input/struct.NativeEntries.html',
+        'structure/struct.NeighborGraphBuilder.html',
+    }
+    assert not forbidden_exports.intersection(items), 'Alternate construction/initialization API reintroduced'
+    roots = {
+        'scalar/struct.Scalar.html', 'tensor/struct.Tensor.html',
+        'tensor/struct.Vector.html', 'tensor/struct.Matrix.html',
+        'formulation/struct.Field.html', 'algorithm/coordinates/struct.LinearMap.html',
+        'algorithm/coordinates/struct.Basis.html', 'algorithm/struct.Factorization.html',
+        'algorithm/sampling/struct.WeightedDistribution.html',
+        'structure/struct.NeighborGraph.html', 'structure/struct.SpatialIndex.html',
+    }
+    forbidden_methods = {'method.new', 'method.from_initializer', 'method.from_weights',
+                         'method.from_linear_map', 'method.from_ordinal_initializer',
+                         'method.instantiate', 'method.try_from_native'}
+    for page in roots:
+        methods = items[page]['methods']
+        assert {'method.declare', 'method.with_representation', 'method.with_initializer'} <= methods.keys(), page
+        assert not forbidden_methods.intersection(methods), (page, forbidden_methods.intersection(methods))
+    assert 'method.vector' not in items['structure/struct.CoordinateSpace.html']['methods']
+    frame_methods = items['input/struct.EncodedObject.html']['methods']
+    assert not any(name.endswith('_definition') for name in frame_methods), 'Per-role encoded constructors reintroduced'
     return {'modules': sorted(modules), 'scope': 'all-feature exported items; own methods include generated overloads and compute re-exports; standard blanket/num-complex methods delegated',
             'items': items}
 

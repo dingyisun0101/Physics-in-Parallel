@@ -1,0 +1,17 @@
+{
+  "before_exports": 217,
+  "after_exports": 209,
+  "after_signatures_and_associated_items": 4377,
+  "removed_exports": [
+    "input/fn.native_entries.html",
+    "input/fn.native_value.html",
+    "input/fn.native_values.html",
+    "input/struct.NativeEntries.html",
+    "scalar/native/struct.ScalarValue.html",
+    "scalar/struct.Finite.html",
+    "scalar/struct.Ieee754Propagation.html",
+    "scalar/trait.NonFinitePolicy.html"
+  ],
+  "removed_result_writer_method_families": [],
+  "notes": "Raw checked numerical capabilities retained; object owners and recipes use the canonical construction grammar."
+}

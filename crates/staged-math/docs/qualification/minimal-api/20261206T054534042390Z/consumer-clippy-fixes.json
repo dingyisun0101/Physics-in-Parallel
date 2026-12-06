@@ -1,0 +1,19 @@
+{
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "clippy",
+    "--fix",
+    "--allow-dirty",
+    "--offline",
+    "-p",
+    "staged-math-consumer",
+    "--all-features",
+    "--all-targets",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "exit_code": 0,
+  "seconds": 15.505460165004479
+}

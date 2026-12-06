@@ -1,0 +1,15 @@
+[
+  {
+    "name": "fmt",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "seconds": 0.9436551250109915,
+    "passed": 0,
+    "failed": 0
+  }
+]

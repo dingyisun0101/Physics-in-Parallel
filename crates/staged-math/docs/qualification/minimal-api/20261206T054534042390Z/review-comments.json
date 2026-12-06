@@ -1,0 +1,702 @@
+{
+  "comments": [
+    {
+      "entry": 1,
+      "user_comment": "why is there a .into()",
+      "explanation": "real! returns Scalar, whereas declare accepts Option<Initializer>; From<Scalar> packages the expression without evaluating or numerically casting it. A concrete optional initializer type keeps declare(None) inferable.",
+      "review_concern": "The canonical initializer wrapper introduces visible conversion ceremony in ordinary literal declarations.",
+      "status": "question discussed; no API change approved"
+    },
+    {
+      "entry": 1,
+      "user_comment": "Let's rethink the API: always require declare(), then call with_initializer(), and make literal macros return an initializer.",
+      "status": "proposal under discussion; no implementation authorized",
+      "analysis": [
+        "Removing the optional initializer from declare removes the None inference constraint. The attachment method can accept InitializerRecipe<Self> directly, including custom or borrowed recipes, with no user-facing .into().",
+        "Literal macros can return scalar initialization recipes while named root objects use declare. Runtime decimal recipe constructors must follow the same source-side contract.",
+        "Prior user requirement remains in-place attachment returning Result<()> with stable declaration identity and write-once source publication. The name with_initializer needs to be assessed against that behavior.",
+        "Scalar literal recipes should compose as inline scalar arguments without a separately declared named constant, numerical cast or implicit tensor broadcast.",
+        "Structural arguments remain on each role declaration. Preparation binds representation and device; materialization fills an independent owner."
+      ],
+      "proposed_spelling": "let mut temperature = Scalar::declare()?;\ntemperature.with_initializer(real!(273.15))?;\nlet temperature_state = temperature.materialize(&execution_context)?;"
+    },
+    {
+      "entry": 1,
+      "user_comment": "do it",
+      "status": "approved, implemented and qualified; comments retained for end discussion",
+      "decision": "Separate declaration and in-place attachment; literal macros return scalar recipes; retain direct scalar operands, independent owners and errors for invalid sources."
+    },
+    {
+      "entry": 1,
+      "user_comment": "ok",
+      "suggestions": [],
+      "status": "accepted revised presentation; retained for end discussion"
+    },
+    {
+      "entry": 2,
+      "user_comment": "ok",
+      "suggestions": [],
+      "status": "accepted integer initializer presentation; retained for end discussion"
+    },
+    {
+      "entry": 3,
+      "user_comment": "ok",
+      "suggestions": [],
+      "status": "accepted Scalar lifecycle presentation; retained for end discussion"
+    },
+    {
+      "entry": 4,
+      "related_entries": [
+        3
+      ],
+      "user_comment": "What about letting .materialize also directly take effect, instead of returning a new type?",
+      "status": "design proposal under discussion; no implementation authorized",
+      "suggestions": [
+        "Keep one public mathematical-role type through declaration and materialization.",
+        "Propose materialize(&mut self, context) -> Result<()> as a one-way transition that binds and fills the existing object.",
+        "Preserve explicit operation effects and joint dependency binding; lifecycle checks occur at object boundaries.",
+        "Treat repeated materialization as an error rather than resetting a live owner.",
+        "Keep independent run state per object instance while reusing immutable model definitions; aliases within an instance share the numerical owner.",
+        "Observation before materialization errors; failed materialization must not publish partially initialized ownership.",
+        "Keep homogeneous specialized kernels; measure any added boundary-check overhead before making a zero-cost claim."
+      ],
+      "proposed_spelling": "let mut temperature = Scalar::declare()?;\ntemperature.with_initializer(real!(273.15))?;\ntemperature.materialize(&execution_context)?;\nlet temperature_value = temperature.observe()?.native_value::<f32>()?;"
+    },
+    {
+      "entry": 4,
+      "user_comment": "agreed",
+      "status": "approved in-place materialization design; now authorized for implementation"
+    },
+    {
+      "entry": 4,
+      "user_comment": "Fix this and do a whole crate audit: what should take effect in place, and what have to return a new value",
+      "status": "implementation and whole-crate audit authorized; review paused"
+    }
+  ],
+  "comment_history": [
+    {
+      "entry": 2,
+      "user_comment": "ok",
+      "suggestions": []
+    },
+    {
+      "entry": 3,
+      "user_comment": "good",
+      "suggestions": []
+    },
+    {
+      "entry": 3,
+      "user_comment": "rewind: can we directly call something like from_real_decimal after scalar",
+      "suggestions": [
+        "Prefer direct Scalar::from_real_decimal construction when initial input is already available; clarify constructor versus method on a declared object."
+      ]
+    },
+    {
+      "entries": [
+        3,
+        4
+      ],
+      "user_comment": "Combine 3 and 4: use the same ::declare() and differ only in when a value attachment method is called.",
+      "suggestions": [
+        "Unify early and late source attachment behind Scalar::declare() followed by with_initializer(...).",
+        "Keep source attachment distinct from materialization and immediate execution.",
+        "Apply the same attachment grammar to native sources without silently changing their representation."
+      ],
+      "status": "proposed API change; not implemented"
+    },
+    {
+      "entries": [
+        3,
+        4
+      ],
+      "user_comment": "with_initializer should modify the declared object in place rather than return a value.",
+      "suggestions": [
+        "Use attach_initializer(&mut self, recipe) -> Result<()> for in-place attachment to an existing declaration.",
+        "Preserve the declared identity so equations already referencing it receive the attached recipe.",
+        "Retain only the recipe until initialization; do not modify prepared plans or numerical states.",
+        "Reject duplicate attachment rather than replacing an initializer implicitly."
+      ],
+      "status": "proposed API refinement; not implemented"
+    },
+    {
+      "entries": [
+        3,
+        4
+      ],
+      "user_comment": "To distinguish two initializers, maybe initialize_now() versus initialize_from_context()?",
+      "suggestions": [
+        "Distinguish an initializer supplied directly from an initializer obtained from a per-run input context.",
+        "Reserve initialize terminology for numerical materialization; initializer attachment remains deferred.",
+        "Prefer names describing source origin rather than mixing source origin and execution timing."
+      ],
+      "status": "naming discussion; not implemented"
+    },
+    {
+      "entries": [
+        3,
+        4
+      ],
+      "user_comment": "The three actions still need better names; attach_initializer, initialize and initialize_from are vague.",
+      "suggestions": [
+        "Use initialization recipe for deferred instructions and materialize for allocating and filling a numerical owner.",
+        "Proposed names: set_initialization_recipe, materialize_from_stored_recipe, materialize_from_supplied_recipe.",
+        "Retain in-place recipe configuration, independent materialized owners, and errors for duplicate or conflicting initializer sources."
+      ],
+      "status": "naming proposal; awaiting review"
+    },
+    {
+      "entries": [
+        3,
+        4
+      ],
+      "user_comment": "Do materialize_from_stored_recipe and materialize_from_supplied_recipe need to be separate? Why not one method with optional input?",
+      "suggestions": [
+        "Use one materialize(execution_context, optional_initializer) method.",
+        "No supplied initializer means use the stored recipe; error if there is none.",
+        "A supplied initializer is scoped to this materialization and does not mutate the declaration.",
+        "Reject supplying an initializer when one is already stored; do not silently replace it.",
+        "The Rust API needs a concrete optional source type so an unannotated None can be inferred."
+      ],
+      "status": "accepted design; not implemented"
+    },
+    {
+      "entries": [
+        3,
+        4
+      ],
+      "user_comment": "ok. then suggest a more concise name for action 1",
+      "suggestions": [
+        "Shorten set_initialization_recipe to set_initializer; retain &mut self and Result<()> semantics."
+      ],
+      "status": "naming proposal; not implemented"
+    },
+    {
+      "entry": 3,
+      "user_comment": "All mathematical objects use declare with an optional initializer: None leaves the initializer unbound; Some attaches it at declaration. An initially unbound object can be initialized later. Discuss.",
+      "status": "proposal under discussion; does not yet supersede approved materialize optional-source contract",
+      "discussion_points": [
+        "Distinguish absence of a recipe from deferred numerical evaluation; both declaration forms remain numerically lazy.",
+        "Optional recipe at declare may allow materialize(context) without an additional optional source argument.",
+        "Keep stable identity for late attachment and preserve per-run batch inputs without mutating reusable declarations.",
+        "Plain None needs a fixed role-specific source boundary; mathematical structure remains role-specific."
+      ]
+    }
+  ],
+  "category_review_history": [
+    {
+      "scope": "One representative example per distinct grammar; shared ownership/precision/rank overloads grouped. New total replaces literal 373-item chat sequence without discarding its comments.",
+      "total": 24,
+      "current": 2,
+      "categories": [
+        {
+          "index": 1,
+          "title": "Declaration, literal recipes and in-place materialization",
+          "status": "settled and implemented: shared declare/attachment machinery; advanced native API explicitly namespaced"
+        },
+        {
+          "index": 2,
+          "title": "Immediate native arithmetic and explicit destinations",
+          "status": "Reopened: eliminate alternate value/representation entry points, including typed-native-input exceptions."
+        },
+        {
+          "index": 3,
+          "title": "Deferred mathematical expressions and update commands",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 4,
+          "title": "Explicit domain and representation conversions",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 5,
+          "title": "Mathematical axes, index sets and selections",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 6,
+          "title": "Borrowed views and exclusive access",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 7,
+          "title": "Initializer composition",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 8,
+          "title": "Custom initializer and callback contracts",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 9,
+          "title": "Batch source binding and model input schemas",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 10,
+          "title": "Preparation and independent instances",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 11,
+          "title": "Retained ordered and simultaneous updates",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 12,
+          "title": "Observation and stored-entry traversal",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 13,
+          "title": "Canonical persistence and deferred I/O",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 14,
+          "title": "Dense, sparse and compact storage",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 15,
+          "title": "Tensor algebra and matrix operations",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 16,
+          "title": "Factorizations and linear solves",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 17,
+          "title": "Fourier transforms",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 18,
+          "title": "Random initialization and explicit random streams",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 19,
+          "title": "Categorical state and weighted selection",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 20,
+          "title": "Topologies, graphs and spatial indices",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 21,
+          "title": "Scalar, vector and tensor fields",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 22,
+          "title": "Coordinate maps and bases",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 23,
+          "title": "Reusable model templates",
+          "status": "settled unchanged by user instruction"
+        },
+        {
+          "index": 24,
+          "title": "Backend environment, resources and mixed placement",
+          "status": "settled unchanged by user instruction"
+        }
+      ],
+      "representative": {
+        "item": "scalar::native::ScalarValue",
+        "operation": "scalar_addition",
+        "focus": "Advanced native-only immediate arithmetic, borrowed independent results and explicit in-place destinations. Ordinary mathematical declarations keep their deferred lifecycle.",
+        "verification": "Matches checked native arithmetic examples in TUTORIAL.md; no new test execution."
+      },
+      "user_comment": "now go back to review. do not go through literally everyone. for those sharing same structure or look, pick one to represent the category",
+      "comments": [
+        {
+          "category": 2,
+          "user_comment": "ok",
+          "status": "accepted; retain for final discussion"
+        },
+        {
+          "category": 3,
+          "related_categories": [
+            1,
+            2
+          ],
+          "user_comment": "I think ::declare should be the universal entry point. native representation needs to be a follow up method. propose a grammar",
+          "status": "proposal requested; not implementation approval",
+          "proposal": {
+            "entry": "Scalar::declare(), and declare(structure) for higher roles",
+            "representation": "with_representation::<R>() as an optional hard first-binding constraint",
+            "initializer": "with_initializer(recipe) in place; typed native input uses input::native_value/values and preserves its existing dtype",
+            "lifecycle": "materialize(&context) in place; representation selection does not change deferred/eager execution",
+            "native_api": "ScalarValue is advanced native interoperability rather than a separate ordinary construction route"
+          }
+        },
+        {
+          "category": 1,
+          "related_categories": [
+            2,
+            3
+          ],
+          "user_comment": "agreed",
+          "status": "accepted declaration-first ordinary grammar; advanced native ABI constructors retained as proposed"
+        },
+        {
+          "user_comment": "settle the rest of categoried unaffected by this change",
+          "categories": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24
+          ],
+          "status": "settled under existing contracts; no claim that individual remaining examples were presented"
+        },
+        {
+          "category": 1,
+          "user_comment": "ok. back to category api review",
+          "status": "Resumed grouped review with the construction category affected by the completed refactor; earlier comments and settlement decisions preserved."
+        },
+        {
+          "category": 1,
+          "user_comment": "ok",
+          "status": "Accepted during resumed category review; preserve for final discussion."
+        },
+        {
+          "category": 2,
+          "user_comment": "didn't we cancelled try_from_native already?",
+          "status": "Correction: universal declare contract takes precedence; retaining a public advanced native constructor did not meet that intent. Current implementation still exposes try_from_native and try_from_native_with_policy. Record as unresolved refactor defect; do not advance review or claim it has been removed.",
+          "required_correction": "Use declaration followed by initializer attachment for user-facing native input. Remove the remaining alternate public construction route consistently while preserving independent scalar-layer use and native-kernel efficiency."
+        },
+        {
+          "category": 2,
+          "related_categories": [
+            1,
+            4,
+            7,
+            8,
+            9,
+            13
+          ],
+          "user_comment": "there is only one method to set value, and one way to set representation, this one you proposed should also get canceled",
+          "status": "User clarification supersedes earlier advanced native constructor and typed-native-input exceptions. No implementation change made during this review.",
+          "contract": {
+            "construction": "Every mathematical root starts with declare(structure).",
+            "value_attachment": "with_initializer(recipe) is the single value/initialization attachment method, acting in place.",
+            "representation_selection": "with_representation::<R>() is the single explicit representation selection method. Default policy remains when omitted.",
+            "remove_exceptions": [
+              "Public try_from_native constructors as alternative construction paths",
+              "input::native_value/native_values as a typed-input path that selects the object representation"
+            ],
+            "separation": "Initializer recipes provide mathematical values and do not implicitly select the object representation; external source format and explicit conversions require consistent handling without silent casts."
+          }
+        },
+        {
+          "category": 2,
+          "applies_to": "All API categories and subsequent refactoring",
+          "user_comment": "we aim for minimal api, in exchange for needing composition",
+          "status": "Standing design principle recorded; no source edits made.",
+          "principle": "Minimize the public API using a small set of orthogonal primitives. Express richer behavior by composing them, accepting additional composition at call sites.",
+          "review_rules": [
+            "One declaration entry point, one explicit representation selection method and one initializer attachment method.",
+            "Compose initializer recipes for richer initialization without adding alternate object constructors or setters.",
+            "A public method must provide distinct semantics or enforce an otherwise unavailable invariant; derivable convenience combinations belong in examples.",
+            "Audit redundant aliases, convenience wrappers and alternate construction paths across all categories.",
+            "Preserve distinct mathematical operations and independent layer use while minimizing lifecycle grammar."
+          ]
+        }
+      ],
+      "status": "All categories settled; implementation verified and pushed",
+      "resumed_category_walkthrough": {
+        "current": 2,
+        "total": 24,
+        "status": "Category 2 open; stricter single attachment and single representation contract recorded.",
+        "accepted": [
+          1
+        ],
+        "preserve_prior_settlement": true
+      },
+      "design_principle": "Minimal orthogonal public API; composition preferred over additional convenience methods."
+    }
+  ],
+  "category_review": {
+    "scope": "One representative per shared grammar, under the minimal API through composition contract",
+    "total": 24,
+    "current": 1,
+    "presented": 1,
+    "categories": [
+      {
+        "index": 1,
+        "title": "Declaration, literal recipes and in-place materialization",
+        "status": "awaiting user comment on revised category 1 example"
+      },
+      {
+        "index": 2,
+        "title": "Scalar arithmetic and explicit destinations",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 3,
+        "title": "Deferred mathematical expressions and update commands",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 4,
+        "title": "Explicit domain and representation conversions",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 5,
+        "title": "Mathematical axes, index sets and selections",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 6,
+        "title": "Borrowed views and exclusive access",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 7,
+        "title": "Initializer composition",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 8,
+        "title": "Custom initializer and callback contracts",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 9,
+        "title": "Batch source binding and model input schemas",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 10,
+        "title": "Preparation and independent instances",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 11,
+        "title": "Retained ordered and simultaneous updates",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 12,
+        "title": "Observation and stored-entry traversal",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 13,
+        "title": "Canonical persistence and deferred I/O",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 14,
+        "title": "Dense, sparse and compact storage",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 15,
+        "title": "Tensor algebra and matrix operations",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 16,
+        "title": "Factorizations and linear solves",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 17,
+        "title": "Fourier transforms",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 18,
+        "title": "Random initialization and explicit random streams",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 19,
+        "title": "Categorical state and weighted selection",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 20,
+        "title": "Topologies, graphs and spatial indices",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 21,
+        "title": "Scalar, vector and tensor fields",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 22,
+        "title": "Coordinate maps and bases",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 23,
+        "title": "Reusable model templates",
+        "status": "pending representative review under the minimal composition contract"
+      },
+      {
+        "index": 24,
+        "title": "Backend environment, resources and mixed placement",
+        "status": "pending representative review under the minimal composition contract"
+      }
+    ],
+    "comments": [
+      {
+        "category": 2,
+        "user_comment": "ok",
+        "status": "accepted; retain for final discussion"
+      },
+      {
+        "category": 3,
+        "related_categories": [
+          1,
+          2
+        ],
+        "user_comment": "I think ::declare should be the universal entry point. native representation needs to be a follow up method. propose a grammar",
+        "status": "proposal requested; not implementation approval",
+        "proposal": {
+          "entry": "Scalar::declare(), and declare(structure) for higher roles",
+          "representation": "with_representation::<R>() as an optional hard first-binding constraint",
+          "initializer": "with_initializer(recipe) in place; typed native input uses input::native_value/values and preserves its existing dtype",
+          "lifecycle": "materialize(&context) in place; representation selection does not change deferred/eager execution",
+          "native_api": "ScalarValue is advanced native interoperability rather than a separate ordinary construction route"
+        }
+      },
+      {
+        "category": 1,
+        "related_categories": [
+          2,
+          3
+        ],
+        "user_comment": "agreed",
+        "status": "accepted declaration-first ordinary grammar; advanced native ABI constructors retained as proposed"
+      },
+      {
+        "user_comment": "settle the rest of categoried unaffected by this change",
+        "categories": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24
+        ],
+        "status": "settled under existing contracts; no claim that individual remaining examples were presented"
+      },
+      {
+        "category": 1,
+        "user_comment": "ok. back to category api review",
+        "status": "Resumed grouped review with the construction category affected by the completed refactor; earlier comments and settlement decisions preserved."
+      },
+      {
+        "category": 1,
+        "user_comment": "ok",
+        "status": "Accepted during resumed category review; preserve for final discussion."
+      },
+      {
+        "category": 2,
+        "user_comment": "didn't we cancelled try_from_native already?",
+        "status": "Correction: universal declare contract takes precedence; retaining a public advanced native constructor did not meet that intent. Current implementation still exposes try_from_native and try_from_native_with_policy. Record as unresolved refactor defect; do not advance review or claim it has been removed.",
+        "required_correction": "Use declaration followed by initializer attachment for user-facing native input. Remove the remaining alternate public construction route consistently while preserving independent scalar-layer use and native-kernel efficiency."
+      },
+      {
+        "category": 2,
+        "related_categories": [
+          1,
+          4,
+          7,
+          8,
+          9,
+          13
+        ],
+        "user_comment": "there is only one method to set value, and one way to set representation, this one you proposed should also get canceled",
+        "status": "User clarification supersedes earlier advanced native constructor and typed-native-input exceptions. No implementation change made during this review.",
+        "contract": {
+          "construction": "Every mathematical root starts with declare(structure).",
+          "value_attachment": "with_initializer(recipe) is the single value/initialization attachment method, acting in place.",
+          "representation_selection": "with_representation::<R>() is the single explicit representation selection method. Default policy remains when omitted.",
+          "remove_exceptions": [
+            "Public try_from_native constructors as alternative construction paths",
+            "input::native_value/native_values as a typed-input path that selects the object representation"
+          ],
+          "separation": "Initializer recipes provide mathematical values and do not implicitly select the object representation; external source format and explicit conversions require consistent handling without silent casts."
+        }
+      },
+      {
+        "category": 2,
+        "applies_to": "All API categories and subsequent refactoring",
+        "user_comment": "we aim for minimal api, in exchange for needing composition",
+        "status": "Standing design principle recorded; no source edits made.",
+        "principle": "Minimize the public API using a small set of orthogonal primitives. Express richer behavior by composing them, accepting additional composition at call sites.",
+        "review_rules": [
+          "One declaration entry point, one explicit representation selection method and one initializer attachment method.",
+          "Compose initializer recipes for richer initialization without adding alternate object constructors or setters.",
+          "A public method must provide distinct semantics or enforce an otherwise unavailable invariant; derivable convenience combinations belong in examples.",
+          "Audit redundant aliases, convenience wrappers and alternate construction paths across all categories.",
+          "Preserve distinct mathematical operations and independent layer use while minimizing lifecycle grammar."
+        ]
+      },
+      {
+        "category": 2,
+        "user_comments": [
+          "didn't we cancelled try_from_native already?",
+          "there is only one method to set value, and one way to set representation, this one you proposed should also get canceled",
+          "we aim for minimal api, in exchange for needing composition",
+          "do auto review and correction based on this principle, then go back to one by one manual review from category one again"
+        ],
+        "disposition": "Implemented the automatic correction; earlier native exceptions superseded. All comments retained for final discussion."
+      }
+    ],
+    "representative": {
+      "item": "scalar::Scalar",
+      "focus": "Declare, attach an initializer later, materialize the same object; optional representation selection follows declaration"
+    },
+    "source_base": "bb429a36d63c76d389657e82e07510dd09207817",
+    "verification": "crates/staged-math/docs/qualification/minimal-api/20261206T054534042390Z"
+  }
+}

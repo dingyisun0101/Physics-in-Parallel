@@ -56,7 +56,7 @@ impl SpatialIndex {
         self.positions_source.with_initializer(recipe)
     }
     /// Declares points and finite rectangular bounds; no precision or cell memberships are chosen.
-    pub fn new(
+    pub(super) fn new(
         positions: &Tensor,
         minimum: &Vector,
         maximum: &Vector,
@@ -137,10 +137,6 @@ impl SpatialIndex {
             selectors,
             axes: self.positions.axes().to_vec().into(),
         })
-    }
-    /// Initializes independently and compiles the admitted index from those same inputs exactly once.
-    pub fn instantiate(&self, context: &ExecutionContext) -> Result<SpatialIndexState> {
-        self.prepare(context)?.instantiate()
     }
 }
 impl PreparedSpatialIndex {

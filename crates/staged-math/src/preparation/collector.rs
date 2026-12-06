@@ -335,7 +335,11 @@ impl Collector {
             }
         }
         if let InstructionKind::Native(values) = &kind {
-            require(&mut required, Some(values.representation))?;
+            let source_domain = super::resolve::representation_domain(values.representation)?;
+            domains = domains.intersection(source_domain.admissible())?;
+            if domain == crate::domain::DomainKind::Unresolved {
+                domain = source_domain;
+            }
         }
         if let InstructionKind::Primitive(operation, inputs) = &kind {
             domains = domains

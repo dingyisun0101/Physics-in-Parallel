@@ -14,7 +14,7 @@ fn measure_fourier_provider_costs() {
     let n = 65536usize;
     macro_rules! check {
         ($r:ty) => {{
-            let source = crate::input::native_values(vec![0.5 as $r; n])
+            let source = crate::input::fixed_width_values(vec![0.5 as $r; n])
                 .into_definition(std::sync::Arc::from([Axis::with_length(n).unwrap()]))
                 .unwrap()
                 .prepare(&context)

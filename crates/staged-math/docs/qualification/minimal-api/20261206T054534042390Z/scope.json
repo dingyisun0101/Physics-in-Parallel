@@ -1,0 +1,25 @@
+{
+  "base_revision": "bb429a36d63c76d389657e82e07510dd09207817",
+  "evidence": "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/crates/staged-math/docs/qualification/minimal-api/20261206T054534042390Z",
+  "phase": "audit and correction",
+  "resource_fraction": 0.3,
+  "active_sessions": [],
+  "contract": [
+    "One declare entry point per mathematical role",
+    "Only with_representation selects object representation",
+    "Only with_initializer attaches numerical sources",
+    "Compose recipes and operations instead of shortcut constructors",
+    "No silent casts; preserve numerical algorithms and frozen reference assets",
+    "Preserve independent layers and internal zero-cost native arithmetic"
+  ],
+  "source_before_sha256": "13d38896ec8aca77fed4f12484391e6253faa784914fa26c9a36ae1ceeaf94b7",
+  "review_comments_preserved": true,
+  "remaining": [
+    "Remove public native scalar wrapper and typed source shortcuts; preserve checked scalar capabilities",
+    "Separate source encoding metadata from representation selection",
+    "Remove compound shortcut constructors and redundant preparation shortcuts",
+    "Migrate consumers and docs; add focused regression coverage",
+    "Run capped static/correctness/docs checks; review diff, commit and push",
+    "Restart manual category review at 1"
+  ]
+}

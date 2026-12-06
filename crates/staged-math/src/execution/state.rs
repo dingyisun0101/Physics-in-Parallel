@@ -22,10 +22,7 @@ impl StatefulObjectCollection {
             prepared: crate::preparation::prepare_retained(&roots, &self.transition, context)?,
         })
     }
-    /// Prepares and initializes one independent state without executing an update.
-    pub fn instantiate(&self, context: &ExecutionContext) -> Result<StatefulObjectCollectionState> {
-        self.prepare(context)?.instantiate()
-    }
+
     /// Resolves the complete source batch and every future update before numerical filling.
     pub fn prepare_from(
         &self,
@@ -134,7 +131,10 @@ impl StatefulObjectCollection {
             roots.extend(self.transition.retained.iter().cloned());
             roots
         };
-        super::materialize_collection(&self.materialized, &roots, || self.instantiate(context))
+        super::materialize_collection(&self.materialized, &roots, || {
+            self.prepare(context)
+                .and_then(|prepared| prepared.instantiate())
+        })
     }
 }
 

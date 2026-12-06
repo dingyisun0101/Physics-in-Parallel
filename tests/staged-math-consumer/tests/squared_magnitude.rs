@@ -2,7 +2,7 @@
 use staged_math::{
     NewObject, ThisObject, WriteResultTo,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
-    initialization, input,
+    initialization,
     scalar::IntegerBounds,
     tensor::{Axis, Matrix, Tensor},
 };
@@ -19,7 +19,10 @@ fn unbound_integer_width_accounts_for_squared_and_absolute_value_ranges() {
         .write_result_to(NewObject)
         .squared_magnitude()
         .unwrap();
-    let state = squared.instantiate(&context).unwrap();
+    let state = squared
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(state.representation_name(), "u16");
     assert_eq!(state.observe().unwrap().native_value::<u16>().unwrap(), 400);
     let mut minimum = staged_math::scalar::Scalar::declare().unwrap();
@@ -33,7 +36,8 @@ fn unbound_integer_width_accounts_for_squared_and_absolute_value_ranges() {
         .write_result_to(NewObject)
         .absolute_value()
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(absolute.representation_name(), "i16");
     assert_eq!(
@@ -53,11 +57,14 @@ fn ranked_and_retained_squared_results_preserve_checked_destination_contracts() 
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
     )
+    .unwrap()
+    .with_representation::<f64>()
     .unwrap();
-    definition
-        .with_initializer(input::native_values(vec![-3_f64, 4.]))
+    definition.with_initializer(vec![-3_f64, 4.]).unwrap();
+    let mut state = definition
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let mut state = definition.instantiate(&context).unwrap();
     (&mut state)
         .write_result_to(ThisObject)
         .squared_magnitude()
@@ -76,10 +83,11 @@ fn ranked_and_retained_squared_results_preserve_checked_destination_contracts() 
     let mut destination = destination
         .with_integer_bounds(IntegerBounds::inclusive(0..=100).unwrap())
         .unwrap();
-    let mut source = Tensor::declare(destination.axes().to_vec()).unwrap();
-    source
-        .with_initializer(input::native_values(vec![3_i16, 4]))
+    let mut source = Tensor::declare(destination.axes().to_vec())
+        .unwrap()
+        .with_representation::<i16>()
         .unwrap();
+    source.with_initializer(vec![3_i16, 4]).unwrap();
     let update = (&source)
         .write_result_to(&mut destination)
         .squared_magnitude()
@@ -88,7 +96,8 @@ fn ranked_and_retained_squared_results_preserve_checked_destination_contracts() 
         .include(&source)
         .include(&destination)
         .with_transition(UpdatePlan::ordered((update,)))
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     state.execute().unwrap();
     assert_eq!(

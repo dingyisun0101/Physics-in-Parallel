@@ -2,7 +2,7 @@
 use staged_math::{
     ErrorKind, NewObject, ThisObject, WriteResultTo,
     execution::{CpuResources, ExecutionContext, ObjectCollection, UpdatePlan},
-    initialization, input, real,
+    initialization, real,
     scalar::{ComplexValue, Scalar},
     tensor::{Axis, Selection, Storage, Tensor, Vector},
 };
@@ -17,15 +17,15 @@ fn fused_pairings_cover_every_numeric_width_and_dense_sparse_operands() {
     ];
     macro_rules! primitives {($($native:ty),*)=>{$(
         for left_format in formats {for right_format in formats {
-            let mut left = Tensor::declare([Axis::with_length(2).and_then(|declared_axis| declared_axis.with_name("row")).unwrap(),Axis::with_length(3).and_then(|declared_axis| declared_axis.with_name("column")).unwrap()]).unwrap();
-            left.with_initializer(input::native_values(vec![1 as $native,2 as $native,3 as $native,4 as $native,5 as $native,6 as $native])).unwrap();
+            let mut left = Tensor::declare([Axis::with_length(2).and_then(|declared_axis| declared_axis.with_name("row")).unwrap(),Axis::with_length(3).and_then(|declared_axis| declared_axis.with_name("column")).unwrap()]).unwrap().with_representation::<$native>().unwrap();
+            left.with_initializer(vec![1 as $native,2 as $native,3 as $native,4 as $native,5 as $native,6 as $native]).unwrap();
             let left = left.with_storage(left_format).unwrap();
-            let mut right = Tensor::declare([Axis::with_length(2).and_then(|declared_axis| declared_axis.with_name("sample")).unwrap(),Axis::with_length(3).and_then(|declared_axis| declared_axis.with_name("component")).unwrap()]).unwrap();
-            right.with_initializer(input::native_values(vec![2 as $native,3 as $native,4 as $native,5 as $native,6 as $native,7 as $native])).unwrap();
+            let mut right = Tensor::declare([Axis::with_length(2).and_then(|declared_axis| declared_axis.with_name("sample")).unwrap(),Axis::with_length(3).and_then(|declared_axis| declared_axis.with_name("component")).unwrap()]).unwrap().with_representation::<$native>().unwrap();
+            right.with_initializer(vec![2 as $native,3 as $native,4 as $native,5 as $native,6 as $native,7 as $native]).unwrap();
             let right = right.with_storage(right_format).unwrap();
             let deferred=(&left).write_result_to(NewObject).bilinear_inner_product(&right).unwrap();
-            assert_eq!(deferred.instantiate(&context).unwrap().observe().unwrap().native_value::<$native>().unwrap(),112 as $native);
-            let left=left.instantiate(&context).unwrap();let right=right.instantiate(&context).unwrap();
+            assert_eq!(deferred.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap().native_value::<$native>().unwrap(),112 as $native);
+            let left=left.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();let right=right.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
             let immediate=(&left).write_result_to(NewObject).hermitian_inner_product(&right).unwrap();
             assert_eq!(immediate.observe().unwrap().native_value::<$native>().unwrap(),112 as $native);
         }}
@@ -35,14 +35,14 @@ fn fused_pairings_cover_every_numeric_width_and_dense_sparse_operands() {
     );
     macro_rules! complex {($($component:ty),*)=>{$(
         for storage in formats {
-            let mut left = Tensor::declare([Axis::with_length(2).and_then(|declared_axis| declared_axis.with_name("entry")).unwrap()]).unwrap();
-            left.with_initializer(input::native_values(vec![ComplexValue::new(1 as $component,1 as $component),ComplexValue::new(2 as $component,-1 as $component)])).unwrap();
+            let mut left = Tensor::declare([Axis::with_length(2).and_then(|declared_axis| declared_axis.with_name("entry")).unwrap()]).unwrap().with_representation::<ComplexValue<$component>>().unwrap();
+            left.with_initializer(vec![ComplexValue::new(1 as $component,1 as $component),ComplexValue::new(2 as $component,-1 as $component)]).unwrap();
             let left = left.with_storage(storage).unwrap();
-            let mut right = Tensor::declare(left.axes().to_vec()).unwrap();
-            right.with_initializer(input::native_values(vec![ComplexValue::new(3 as $component,2 as $component),ComplexValue::new(-1 as $component,4 as $component)])).unwrap();
+            let mut right = Tensor::declare(left.axes().to_vec()).unwrap().with_representation::<ComplexValue<$component>>().unwrap();
+            right.with_initializer(vec![ComplexValue::new(3 as $component,2 as $component),ComplexValue::new(-1 as $component,4 as $component)]).unwrap();
             let bilinear=(&left).write_result_to(NewObject).bilinear_inner_product(&right).unwrap();
-            assert_eq!(bilinear.instantiate(&context).unwrap().observe().unwrap().native_value::<ComplexValue<$component>>().unwrap(),ComplexValue::new(3 as $component,14 as $component));
-            let left=left.instantiate(&context).unwrap();let right=right.instantiate(&context).unwrap();
+            assert_eq!(bilinear.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap().native_value::<ComplexValue<$component>>().unwrap(),ComplexValue::new(3 as $component,14 as $component));
+            let left=left.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();let right=right.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
             let hermitian=(&left).write_result_to(NewObject).hermitian_inner_product(&right).unwrap();
             assert_eq!(hermitian.observe().unwrap().native_value::<ComplexValue<$component>>().unwrap(),ComplexValue::new(-1 as $component,6 as $component));
         }
@@ -65,9 +65,11 @@ fn strided_three_argument_pairing_preserves_fold_order_and_empty_identity() {
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
     ])
+    .unwrap()
+    .with_representation::<f64>()
     .unwrap();
     values
-        .with_initializer(input::native_values((1..=12).map(|v| v as f64).collect()))
+        .with_initializer((1..=12).map(|v| v as f64).collect::<Vec<_>>())
         .unwrap();
     let reversed = values
         .view(
@@ -92,7 +94,10 @@ fn strided_three_argument_pairing_preserves_fold_order_and_empty_identity() {
             .unwrap(),
         650.
     );
-    let values = values.instantiate(&context).unwrap();
+    let values = values
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let selected = values
         .view(
             Selection::new()
@@ -128,7 +133,8 @@ fn strided_three_argument_pairing_preserves_fold_order_and_empty_identity() {
             .write_result_to(NewObject)
             .bilinear_inner_product(&empty)
             .unwrap()
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -137,11 +143,15 @@ fn strided_three_argument_pairing_preserves_fold_order_and_empty_identity() {
             .to_bits(),
         0_f32.to_bits()
     );
-    let mut scalar_tensor = Tensor::declare([]).unwrap();
-    scalar_tensor
-        .with_initializer(input::native_values(vec![3_i16]))
+    let mut scalar_tensor = Tensor::declare([])
+        .unwrap()
+        .with_representation::<i16>()
         .unwrap();
-    let scalar_tensor = scalar_tensor.instantiate(&context).unwrap();
+    scalar_tensor.with_initializer(vec![3_i16]).unwrap();
+    let scalar_tensor = scalar_tensor
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         (&scalar_tensor)
             .write_result_to(NewObject)
@@ -161,20 +171,32 @@ fn ownership_destinations_validate_before_writing_and_recover_consumed_sources()
     let mut left = Tensor::declare([Axis::with_integer_indices(-1..=1)
         .and_then(|declared_axis| declared_axis.with_name("entry"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<i8>()
     .unwrap();
-    left.with_initializer(input::native_values(vec![100_i8, 100, -100]))
+    left.with_initializer(vec![100_i8, 100, -100]).unwrap();
+    let left = left
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let left = left.instantiate(&context).unwrap();
-    let mut right = Tensor::declare(left.axes().to_vec()).unwrap();
-    right
-        .with_initializer(input::native_values(vec![1_i8; 3]))
+    let mut right = Tensor::declare(left.axes().to_vec())
+        .unwrap()
+        .with_representation::<i8>()
         .unwrap();
-    let right = right.instantiate(&context).unwrap();
-    let mut destination = Scalar::declare().unwrap();
-    destination
-        .with_initializer(input::native_value(7_i8))
+    right.with_initializer(vec![1_i8; 3]).unwrap();
+    let right = right
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let mut destination = destination.instantiate(&context).unwrap();
+    let mut destination = Scalar::declare()
+        .unwrap()
+        .with_representation::<i8>()
+        .unwrap();
+    destination.with_initializer(7_i8).unwrap();
+    let mut destination = destination
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let error = (&left)
         .write_result_to(&mut destination)
         .bilinear_inner_product(&right)
@@ -199,14 +221,21 @@ fn ownership_destinations_validate_before_writing_and_recover_consumed_sources()
     let mut left = Tensor::declare([Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("entry"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<f64>()
     .unwrap();
-    left.with_initializer(input::native_values(vec![2_f64, 3.]))
+    left.with_initializer(vec![2_f64, 3.]).unwrap();
+    let left = left
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let left = left.instantiate(&context).unwrap();
     let right = left.try_clone().unwrap();
     let mut wrong_width = staged_math::scalar::Scalar::declare().unwrap();
     wrong_width.with_initializer(real!(5)).unwrap();
-    let mut wrong_width = wrong_width.instantiate(&context).unwrap();
+    let mut wrong_width = wrong_width
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         (&left)
             .write_result_to(&mut wrong_width)
@@ -223,11 +252,15 @@ fn ownership_destinations_validate_before_writing_and_recover_consumed_sources()
             .unwrap(),
         5.
     );
-    let mut destination = Scalar::declare().unwrap();
-    destination
-        .with_initializer(input::native_value(0_f64))
+    let mut destination = Scalar::declare()
+        .unwrap()
+        .with_representation::<f64>()
         .unwrap();
-    let mut destination = destination.instantiate(&context).unwrap();
+    destination.with_initializer(0_f64).unwrap();
+    let mut destination = destination
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     (&left)
         .write_result_to(&mut destination)
         .hermitian_inner_product(&right)
@@ -259,13 +292,15 @@ fn retained_scalar_destinations_read_live_tensor_values_in_the_declared_order() 
         let mut left = Tensor::declare([Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("entry"))
             .unwrap()])
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
-        left.with_initializer(input::native_values(vec![1_f32, 2.]))
+        left.with_initializer(vec![1_f32, 2.]).unwrap();
+        let mut right = Tensor::declare(left.axes().to_vec())
+            .unwrap()
+            .with_representation::<f32>()
             .unwrap();
-        let mut right = Tensor::declare(left.axes().to_vec()).unwrap();
-        right
-            .with_initializer(input::native_values(vec![3_f32, 4.]))
-            .unwrap();
+        right.with_initializer(vec![3_f32, 4.]).unwrap();
         let mut result = staged_math::scalar::Scalar::declare().unwrap();
         result.with_initializer(real!(0)).unwrap();
         let update = (&mut left)
@@ -288,7 +323,8 @@ fn retained_scalar_destinations_read_live_tensor_values_in_the_declared_order() 
             .include(&right)
             .include(&result)
             .with_transition(plan)
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap();
         state.execute().unwrap();
         assert_eq!(
@@ -324,10 +360,14 @@ fn fused_execution_fits_only_inputs_and_scalar_and_preserves_vector_behavior() {
     let mut left = Tensor::declare([Axis::with_length(entries)
         .and_then(|declared_axis| declared_axis.with_name("entry"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<f64>()
     .unwrap();
-    left.with_initializer(input::native_values(vec![2_f64; entries]))
+    left.with_initializer(vec![2_f64; entries]).unwrap();
+    let left = left
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let left = left.instantiate(&context).unwrap();
     let right = left.try_clone().unwrap();
     let result = (&left)
         .write_result_to(NewObject)
@@ -348,17 +388,18 @@ fn fused_execution_fits_only_inputs_and_scalar_and_preserves_vector_behavior() {
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
     )
+    .unwrap()
+    .with_representation::<f64>()
     .unwrap();
-    vector
-        .with_initializer(input::native_values(vec![3_f64, 4.]))
-        .unwrap();
+    vector.with_initializer(vec![3_f64, 4.]).unwrap();
     let result = (&vector)
         .write_result_to(NewObject)
         .bilinear_inner_product(&vector)
         .unwrap();
     assert_eq!(
         result
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -366,7 +407,10 @@ fn fused_execution_fits_only_inputs_and_scalar_and_preserves_vector_behavior() {
             .unwrap(),
         25.
     );
-    let vector = vector.instantiate(&context).unwrap();
+    let vector = vector
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         (&vector)
             .write_result_to(NewObject)
@@ -386,16 +430,17 @@ fn unequal_index_sets_and_fixed_representations_are_rejected() {
     let mut left = Tensor::declare([Axis::with_integer_indices(-1..=1)
         .and_then(|declared_axis| declared_axis.with_name("entry"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
-    left.with_initializer(input::native_values(vec![1_f32; 3]))
-        .unwrap();
+    left.with_initializer(vec![1_f32; 3]).unwrap();
     let mut unequal = Tensor::declare([Axis::with_length(3)
         .and_then(|declared_axis| declared_axis.with_name("entry"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
-    unequal
-        .with_initializer(input::native_values(vec![1_f32; 3]))
-        .unwrap();
+    unequal.with_initializer(vec![1_f32; 3]).unwrap();
     assert_eq!(
         (&left)
             .write_result_to(NewObject)
@@ -404,9 +449,11 @@ fn unequal_index_sets_and_fixed_representations_are_rejected() {
             .kind(),
         ErrorKind::Indices
     );
-    let mut wide = Tensor::declare(left.axes().to_vec()).unwrap();
-    wide.with_initializer(input::native_values(vec![1_f64; 3]))
+    let mut wide = Tensor::declare(left.axes().to_vec())
+        .unwrap()
+        .with_representation::<f64>()
         .unwrap();
+    wide.with_initializer(vec![1_f64; 3]).unwrap();
     assert_eq!(
         (&left)
             .write_result_to(NewObject)
@@ -441,12 +488,12 @@ fn deferred_finite_validation_matches_checked_field_order_and_first_failure() {
                 if !product.is_finite()||!sum.is_finite() {reference=Err(ordinal+1);break;}
                 reference=Ok(sum);
             }
-            let mut left = Tensor::declare([Axis::with_length(left_values.len()).and_then(|declared_axis| declared_axis.with_name("entry")).unwrap()]).unwrap();
-            left.with_initializer(input::native_values(left_values)).unwrap();
-            let left = left.instantiate(&context).unwrap();
-            let mut right = Tensor::declare(left.axes().to_vec()).unwrap();
-            right.with_initializer(input::native_values(right_values)).unwrap();
-            let right = right.instantiate(&context).unwrap();
+            let mut left = Tensor::declare([Axis::with_length(left_values.len()).and_then(|declared_axis| declared_axis.with_name("entry")).unwrap()]).unwrap().with_representation::<$native>().unwrap();
+            left.with_initializer(left_values).unwrap();
+            let left = left.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
+            let mut right = Tensor::declare(left.axes().to_vec()).unwrap().with_representation::<$native>().unwrap();
+            right.with_initializer(right_values).unwrap();
+            let right = right.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
             let actual=(&left).write_result_to(NewObject).bilinear_inner_product(&right);
             match reference {
                 Ok(expected)=>assert_eq!(actual.unwrap().observe().unwrap().native_value::<$native>().unwrap().to_bits(),expected.to_bits()),
@@ -467,12 +514,12 @@ fn deferred_finite_validation_matches_checked_field_order_and_first_failure() {
                 if !product.re.is_finite()||!product.im.is_finite()||!sum.re.is_finite()||!sum.im.is_finite() {reference=Err(ordinal+1);break;}
                 reference=Ok(sum);
             }
-            let mut left = Tensor::declare([Axis::with_length(left_values.len()).and_then(|declared_axis| declared_axis.with_name("entry")).unwrap()]).unwrap();
-            left.with_initializer(input::native_values(left_values.clone())).unwrap();
-            let left = left.instantiate(&context).unwrap();
-            let mut right = Tensor::declare(left.axes().to_vec()).unwrap();
-            right.with_initializer(input::native_values(right_values.clone())).unwrap();
-            let right = right.instantiate(&context).unwrap();
+            let mut left = Tensor::declare([Axis::with_length(left_values.len()).and_then(|declared_axis| declared_axis.with_name("entry")).unwrap()]).unwrap().with_representation::<ComplexValue<$native>>().unwrap();
+            left.with_initializer(left_values.clone()).unwrap();
+            let left = left.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
+            let mut right = Tensor::declare(left.axes().to_vec()).unwrap().with_representation::<ComplexValue<$native>>().unwrap();
+            right.with_initializer(right_values.clone()).unwrap();
+            let right = right.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
             let actual=if conjugate {(&left).write_result_to(NewObject).hermitian_inner_product(&right)} else {(&left).write_result_to(NewObject).bilinear_inner_product(&right)};
             match reference {
                 Ok(expected)=>{let actual=actual.unwrap().observe().unwrap().native_value::<ComplexValue<$native>>().unwrap();assert_eq!(actual.re.to_bits(),expected.re.to_bits());assert_eq!(actual.im.to_bits(),expected.im.to_bits());}

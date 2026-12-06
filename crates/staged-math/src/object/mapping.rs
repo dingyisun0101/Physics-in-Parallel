@@ -3,17 +3,17 @@
 macro_rules! host_mappings {
     ($object:ident,$state:ident,$update:ident,$unary:ident,$binary:ident $(,$field:ident)?) => {
         impl crate::ResultWriter<&$object, crate::NewObject> {
-            /// Defines a checked native host callback; its input type is an explicit binding requirement.
+            /// Defines a checked native host callback; its ABI must match the object’s independently selected representation.
             pub fn $unary<R: crate::scalar::Representation>(
                 self,
                 function: impl Fn(
-                    crate::scalar::native::ScalarValue<R>,
-                ) -> crate::Result<crate::scalar::native::ScalarValue<R>>
+                    R,
+                ) -> crate::Result<R>
                 + Send
                 + Sync
                 + 'static,
             ) -> crate::Result<$object> {
-                let source = self.source.$($field.)?definition.clone().with_representation::<R>()?;
+                let source = self.source.$($field.)?definition.clone();
                 Ok($object::from_definition(
                     crate::object::InferredDefinition::primitive(
                         source.axes().into(),
@@ -22,8 +22,7 @@ macro_rules! host_mappings {
                             function: std::sync::Arc::new(function),
                             representation: std::marker::PhantomData::<R>,
                         },
-                    )?
-                    .with_representation::<R>()?,
+                    )?,
                 ))
             }
             /// Defines a binary callback over equal logical index sets, with no casts or implicit broadcasting.
@@ -31,9 +30,9 @@ macro_rules! host_mappings {
                 self,
                 right: &$object,
                 function: impl Fn(
-                    crate::scalar::native::ScalarValue<R>,
-                    crate::scalar::native::ScalarValue<R>,
-                ) -> crate::Result<crate::scalar::native::ScalarValue<R>>
+                    R,
+                    R,
+                ) -> crate::Result<R>
                 + Send
                 + Sync
                 + 'static,
@@ -42,8 +41,8 @@ macro_rules! host_mappings {
                     self.source.$($field.)?definition.axes(),
                     right.$($field.)?definition.axes(),
                 )?;
-                let left = self.source.$($field.)?definition.clone().with_representation::<R>()?;
-                let right = right.$($field.)?definition.clone().with_representation::<R>()?;
+                let left = self.source.$($field.)?definition.clone();
+                let right = right.$($field.)?definition.clone();
                 Ok($object::from_definition(
                     crate::object::InferredDefinition::primitive(
                         left.axes().into(),
@@ -55,8 +54,7 @@ macro_rules! host_mappings {
                             function: std::sync::Arc::new(function),
                             representation: std::marker::PhantomData::<R>,
                         },
-                    )?
-                    .with_representation::<R>()?,
+                    )?,
                 ))
             }
         }
@@ -65,8 +63,8 @@ macro_rules! host_mappings {
             pub fn $unary<R: crate::scalar::Representation>(
                 self,
                 function: impl Fn(
-                    crate::scalar::native::ScalarValue<R>,
-                ) -> crate::Result<crate::scalar::native::ScalarValue<R>>
+                    R,
+                ) -> crate::Result<R>
                 + Send
                 + Sync
                 + 'static,
@@ -88,9 +86,9 @@ macro_rules! host_mappings {
                 self,
                 right: &$state,
                 function: impl Fn(
-                    crate::scalar::native::ScalarValue<R>,
-                    crate::scalar::native::ScalarValue<R>,
-                ) -> crate::Result<crate::scalar::native::ScalarValue<R>>
+                    R,
+                    R,
+                ) -> crate::Result<R>
                 + Send
                 + Sync
                 + 'static,
@@ -117,8 +115,8 @@ macro_rules! host_mappings {
             pub fn $unary<R: crate::scalar::Representation>(
                 self,
                 function: impl Fn(
-                    crate::scalar::native::ScalarValue<R>,
-                ) -> crate::Result<crate::scalar::native::ScalarValue<R>>
+                    R,
+                ) -> crate::Result<R>
                 + Send
                 + Sync
                 + 'static,
@@ -135,9 +133,9 @@ macro_rules! host_mappings {
                 self,
                 right: &$object,
                 function: impl Fn(
-                    crate::scalar::native::ScalarValue<R>,
-                    crate::scalar::native::ScalarValue<R>,
-                ) -> crate::Result<crate::scalar::native::ScalarValue<R>>
+                    R,
+                    R,
+                ) -> crate::Result<R>
                 + Send
                 + Sync
                 + 'static,
@@ -155,8 +153,8 @@ macro_rules! host_mappings {
             pub fn $unary<R: crate::scalar::Representation>(
                 self,
                 function: impl Fn(
-                    crate::scalar::native::ScalarValue<R>,
-                ) -> crate::Result<crate::scalar::native::ScalarValue<R>>
+                    R,
+                ) -> crate::Result<R>
                 + Send
                 + Sync
                 + 'static,
@@ -173,9 +171,9 @@ macro_rules! host_mappings {
                 self,
                 right: &$object,
                 function: impl Fn(
-                    crate::scalar::native::ScalarValue<R>,
-                    crate::scalar::native::ScalarValue<R>,
-                ) -> crate::Result<crate::scalar::native::ScalarValue<R>>
+                    R,
+                    R,
+                ) -> crate::Result<R>
                 + Send
                 + Sync
                 + 'static,
@@ -193,8 +191,8 @@ macro_rules! host_mappings {
             pub fn $unary<R: crate::scalar::Representation>(
                 self,
                 function: impl Fn(
-                    crate::scalar::native::ScalarValue<R>,
-                ) -> crate::Result<crate::scalar::native::ScalarValue<R>>
+                    R,
+                ) -> crate::Result<R>
                 + Send
                 + Sync
                 + 'static,
@@ -211,9 +209,9 @@ macro_rules! host_mappings {
                 self,
                 right: &$state,
                 function: impl Fn(
-                    crate::scalar::native::ScalarValue<R>,
-                    crate::scalar::native::ScalarValue<R>,
-                ) -> crate::Result<crate::scalar::native::ScalarValue<R>>
+                    R,
+                    R,
+                ) -> crate::Result<R>
                 + Send
                 + Sync
                 + 'static,
@@ -231,8 +229,8 @@ macro_rules! host_mappings {
             pub fn $unary<R: crate::scalar::Representation>(
                 self,
                 function: impl Fn(
-                    crate::scalar::native::ScalarValue<R>,
-                ) -> crate::Result<crate::scalar::native::ScalarValue<R>>
+                    R,
+                ) -> crate::Result<R>
                 + Send
                 + Sync
                 + 'static,
@@ -249,9 +247,9 @@ macro_rules! host_mappings {
                 self,
                 right: &$state,
                 function: impl Fn(
-                    crate::scalar::native::ScalarValue<R>,
-                    crate::scalar::native::ScalarValue<R>,
-                ) -> crate::Result<crate::scalar::native::ScalarValue<R>>
+                    R,
+                    R,
+                ) -> crate::Result<R>
                 + Send
                 + Sync
                 + 'static,
@@ -269,8 +267,8 @@ macro_rules! host_mappings {
             pub fn $unary<R: crate::scalar::Representation>(
                 self,
                 function: impl Fn(
-                    crate::scalar::native::ScalarValue<R>,
-                ) -> crate::Result<crate::scalar::native::ScalarValue<R>>
+                    R,
+                ) -> crate::Result<R>
                 + Send
                 + Sync
                 + 'static,
@@ -287,9 +285,9 @@ macro_rules! host_mappings {
                 self,
                 right: &$object,
                 function: impl Fn(
-                    crate::scalar::native::ScalarValue<R>,
-                    crate::scalar::native::ScalarValue<R>,
-                ) -> crate::Result<crate::scalar::native::ScalarValue<R>>
+                    R,
+                    R,
+                ) -> crate::Result<R>
                 + Send
                 + Sync
                 + 'static,
@@ -307,8 +305,8 @@ macro_rules! host_mappings {
             pub fn $unary<R: crate::scalar::Representation>(
                 self,
                 function: impl Fn(
-                    crate::scalar::native::ScalarValue<R>,
-                ) -> crate::Result<crate::scalar::native::ScalarValue<R>>
+                    R,
+                ) -> crate::Result<R>
                 + Send
                 + Sync
                 + 'static,
@@ -325,9 +323,9 @@ macro_rules! host_mappings {
                 self,
                 right: &$state,
                 function: impl Fn(
-                    crate::scalar::native::ScalarValue<R>,
-                    crate::scalar::native::ScalarValue<R>,
-                ) -> crate::Result<crate::scalar::native::ScalarValue<R>>
+                    R,
+                    R,
+                ) -> crate::Result<R>
                 + Send
                 + Sync
                 + 'static,

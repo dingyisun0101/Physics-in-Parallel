@@ -1,0 +1,1100 @@
+    Checking staged-math v0.1.0 (/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/crates/staged-math)
+warning: unused imports: `native_value` and `native_values`
+  --> crates/staged-math/src/input.rs:12:25
+   |
+12 | pub(crate) use native::{native_value, native_values};
+   |                         ^^^^^^^^^^^^  ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `destination` is never read
+  --> crates/staged-math/src/destination/writer.rs:12:16
+   |
+10 | pub struct CodomainDestination<Destination, D: crate::domain::Domain> {
+   |            ------------------- field in this struct
+11 |     /// Original result destination, retaining its ownership semantics.
+12 |     pub(crate) destination: Destination,
+   |                ^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `scalar_addition`, `scalar_subtraction`, `scalar_multiplication`, and `scalar_division` are never used
+  --> crates/staged-math/src/scalar/codomain.rs:60:19
+   |
+56 | / impl<L: Representation, D: Domain>
+57 | |     ResultWriter<&ScalarValue<L>, CodomainDestination<NewObject, D>>
+   | |____________________________________________________________________- methods in this implementation
+...
+60 |       pub(crate) fn scalar_addition<R: Representation>(
+   |                     ^^^^^^^^^^^^^^^
+...
+72 |       pub(crate) fn scalar_subtraction<R: Representation>(
+   |                     ^^^^^^^^^^^^^^^^^^
+...
+83 |       pub(crate) fn scalar_multiplication<R: Representation>(
+   |                     ^^^^^^^^^^^^^^^^^^^^^
+...
+94 |       pub(crate) fn scalar_division<R: Representation>(
+   |                     ^^^^^^^^^^^^^^^
+
+warning: methods `domain_embedding` and `square_root` are never used
+  --> crates/staged-math/src/scalar/codomain/embedding.rs:47:19
+   |
+43 | / impl<R: ScalarEmbedding<D>, D: NumericDomain>
+44 | |     ResultWriter<&ScalarValue<R>, CodomainDestination<NewObject, D>>
+   | |____________________________________________________________________- methods in this implementation
+...
+47 |       pub(crate) fn domain_embedding(self) -> Result<ScalarValue<R::Output>> {
+   |                     ^^^^^^^^^^^^^^^^
+...
+51 |       pub(crate) fn square_root(self) -> Result<ScalarValue<R::Output>>
+   |                     ^^^^^^^^^^^
+
+warning: methods `domain_embedding` and `square_root` are never used
+  --> crates/staged-math/src/scalar/codomain/embedding.rs:67:19
+   |
+63 | / impl<R: ScalarEmbedding<D>, D: NumericDomain>
+64 | |     ResultWriter<ScalarValue<R>, CodomainDestination<NewObject, D>>
+   | |___________________________________________________________________- methods in this implementation
+...
+67 |       pub(crate) fn domain_embedding(
+   |                     ^^^^^^^^^^^^^^^^
+...
+78 |       pub(crate) fn square_root(
+   |                     ^^^^^^^^^^^
+
+warning: methods `try_clone_exact_as`, `try_clone_as`, and `try_into_representation` are never used
+  --> crates/staged-math/src/scalar/conversion/numeric.rs:16:19
+   |
+14 | impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> {
+   | ------------------------------------------------------------- methods in this implementation
+15 |     /// Converts only if the mathematical value can be preserved exactly.
+16 |     pub(crate) fn try_clone_exact_as<T: ExplicitConversion<R>>(&self) -> Result<ScalarValue<T, P>>
+   |                   ^^^^^^^^^^^^^^^^^^
+...
+36 |     pub(crate) fn try_clone_as<T: ExplicitConversion<R>>(&self) -> Result<ScalarValue<T, P>> {
+   |                   ^^^^^^^^^^^^
+...
+42 |     pub(crate) fn try_into_representation<T: ExplicitConversion<R>>(
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `floor_division` is never used
+  --> crates/staged-math/src/scalar/kernel/binary.rs:70:26
+   |
+70 | pub(in crate::scalar) fn floor_division<R: crate::scalar::IntegerArithmetic>(
+   |                          ^^^^^^^^^^^^^^
+
+warning: function `euclidean_division` is never used
+  --> crates/staged-math/src/scalar/kernel/binary.rs:77:26
+   |
+77 | pub(in crate::scalar) fn euclidean_division<R: crate::scalar::IntegerArithmetic>(
+   |                          ^^^^^^^^^^^^^^^^^^
+
+warning: function `euclidean_remainder` is never used
+  --> crates/staged-math/src/scalar/kernel/binary.rs:84:26
+   |
+84 | pub(in crate::scalar) fn euclidean_remainder<R: crate::scalar::IntegerArithmetic>(
+   |                          ^^^^^^^^^^^^^^^^^^^
+
+warning: function `conjunction` is never used
+  --> crates/staged-math/src/scalar/kernel/binary.rs:91:26
+   |
+91 | pub(in crate::scalar) fn conjunction<R: crate::scalar::BooleanLogic>(
+   |                          ^^^^^^^^^^^
+
+warning: function `disjunction` is never used
+  --> crates/staged-math/src/scalar/kernel/binary.rs:98:26
+   |
+98 | pub(in crate::scalar) fn disjunction<R: crate::scalar::BooleanLogic>(
+   |                          ^^^^^^^^^^^
+
+warning: function `squared_magnitude` is never used
+  --> crates/staged-math/src/scalar/kernel/magnitude.rs:42:26
+   |
+42 | pub(in crate::scalar) fn squared_magnitude<R: ScalarMagnitude>(value: R) -> Result<R::Real> {
+   |                          ^^^^^^^^^^^^^^^^^
+
+warning: methods `absolute_value` and `squared_magnitude` are never used
+  --> crates/staged-math/src/scalar/magnitude.rs:38:19
+   |
+36 | impl<R: ScalarMagnitude> ResultWriter<&ScalarValue<R>, CodomainDestination<NewObject, Real>> {
+   | -------------------------------------------------------------------------------------------- methods in this implementation
+37 |     /// Computes absolute magnitude in the explicitly requested Real codomain.
+38 |     pub(crate) fn absolute_value(self) -> Result<ScalarValue<R::Real>> {
+   |                   ^^^^^^^^^^^^^^
+...
+44 |     pub(crate) fn squared_magnitude(self) -> Result<ScalarValue<R::Real>> {
+   |                   ^^^^^^^^^^^^^^^^^
+
+warning: methods `absolute_value` and `squared_magnitude` are never used
+  --> crates/staged-math/src/scalar/magnitude.rs:52:19
+   |
+50 | impl<R: ScalarMagnitude> ResultWriter<ScalarValue<R>, CodomainDestination<NewObject, Real>> {
+   | ------------------------------------------------------------------------------------------- methods in this implementation
+51 |     /// Consumes on success; magnitude overflow returns the unchanged source.
+52 |     pub(crate) fn absolute_value(
+   |                   ^^^^^^^^^^^^^^
+...
+63 |     pub(crate) fn squared_magnitude(
+   |                   ^^^^^^^^^^^^^^^^^
+
+warning: methods `absolute_value` and `squared_magnitude` are never used
+   --> crates/staged-math/src/scalar/magnitude.rs:82:27
+    |
+ 79 |           impl ResultWriter<&ScalarValue<$source>, &mut ScalarValue<$target>> {
+    |           ------------------------------------------------------------------- methods in this implementation
+...
+ 82 |               pub(crate) fn absolute_value(self) -> Result<()> {
+    |                             ^^^^^^^^^^^^^^
+...
+ 91 |               pub(crate) fn squared_magnitude(self) -> Result<()> {
+    |                             ^^^^^^^^^^^^^^^^^
+...
+106 | / integer_destinations!(
+107 | |     i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize
+108 | | );
+    | |_- in this macro invocation
+    |
+    = note: this warning originates in the macro `real_destination` which comes from the expansion of the macro `integer_destinations` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: methods `absolute_value` and `squared_magnitude` are never used
+   --> crates/staged-math/src/scalar/magnitude.rs:82:27
+    |
+ 79 |         impl ResultWriter<&ScalarValue<$source>, &mut ScalarValue<$target>> {
+    |         ------------------------------------------------------------------- methods in this implementation
+...
+ 82 |             pub(crate) fn absolute_value(self) -> Result<()> {
+    |                           ^^^^^^^^^^^^^^
+...
+ 91 |             pub(crate) fn squared_magnitude(self) -> Result<()> {
+    |                           ^^^^^^^^^^^^^^^^^
+...
+109 | real_destination!(super::ComplexValue<f32> => f32);
+    | -------------------------------------------------- in this macro invocation
+    |
+    = note: this warning originates in the macro `real_destination` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: methods `absolute_value` and `squared_magnitude` are never used
+   --> crates/staged-math/src/scalar/magnitude.rs:82:27
+    |
+ 79 |         impl ResultWriter<&ScalarValue<$source>, &mut ScalarValue<$target>> {
+    |         ------------------------------------------------------------------- methods in this implementation
+...
+ 82 |             pub(crate) fn absolute_value(self) -> Result<()> {
+    |                           ^^^^^^^^^^^^^^
+...
+ 91 |             pub(crate) fn squared_magnitude(self) -> Result<()> {
+    |                           ^^^^^^^^^^^^^^^^^
+...
+110 | real_destination!(super::ComplexValue<f64> => f64);
+    | -------------------------------------------------- in this macro invocation
+    |
+    = note: this warning originates in the macro `real_destination` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: associated functions `try_from_native` and `try_from_native_with_policy` are never used
+  --> crates/staged-math/src/scalar/native/value.rs:24:19
+   |
+22 | impl<R: Representation> ScalarValue<R> {
+   | -------------------------------------- associated functions in this implementation
+23 |     /// Validates already typed input without converting its representation.
+24 |     pub(crate) fn try_from_native(value: R) -> Result<Self> {
+   |                   ^^^^^^^^^^^^^^^
+...
+29 |     pub(crate) fn try_from_native_with_policy<P: NonFinitePolicy>(
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated items `from_validated` and `native_value` are never used
+  --> crates/staged-math/src/scalar/native/value.rs:44:19
+   |
+41 | impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> {
+   | ------------------------------------------------------------- associated items in this implementation
+...
+44 |     pub(crate) fn from_validated(value: R) -> Self {
+   |                   ^^^^^^^^^^^^^^
+...
+52 |     pub(crate) fn native_value(self) -> R {
+   |                   ^^^^^^^^^^^^
+
+warning: associated function `imaginary_unit` is never used
+  --> crates/staged-math/src/scalar/native/value.rs:60:19
+   |
+58 | macro_rules! imaginary_unit {($($component:ty),*)=>{$(impl ScalarValue<crate::scalar::ComplexValue<$component>> {
+   |                                                       --------------------------------------------------------- associated function in this implementation
+59 |     /// Constructs the positive imaginary unit directly in this native component precision.
+60 |     pub(crate) fn imaginary_unit()->Self {Self::from_validated(crate::scalar::ComplexValue::new(0.0,1.0))}
+   |                   ^^^^^^^^^^^^^^
+61 | })*};}
+62 | imaginary_unit!(f32, f64);
+   | ------------------------- in this macro invocation
+   |
+   = note: this warning originates in the macro `imaginary_unit` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `scalar_addition` is never used
+  --> crates/staged-math/src/scalar/operations.rs:69:5
+   |
+ 9 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> {
+   |         ------------------------------------------------------------------------------------ method in this implementation
+...
+69 |     scalar_addition,
+   |     ^^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `scalar_addition` is never used
+  --> crates/staged-math/src/scalar/operations.rs:69:5
+   |
+21 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+   |         ----------------------------------------------------------------------------------- method in this implementation
+...
+69 |     scalar_addition,
+   |     ^^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `scalar_addition` is never used
+  --> crates/staged-math/src/scalar/operations.rs:69:5
+   |
+37 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
+   |         ----------------------------------------------------------------------------------------- method in this implementation
+...
+69 |     scalar_addition,
+   |     ^^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `scalar_addition` is never used
+  --> crates/staged-math/src/scalar/operations.rs:69:5
+   |
+50 | /         impl<R: $capability, P: NonFinitePolicy>
+51 | |             ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>>
+   | |____________________________________________________________________- method in this implementation
+...
+69 |       scalar_addition,
+   |       ^^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `scalar_subtraction` is never used
+  --> crates/staged-math/src/scalar/operations.rs:76:5
+   |
+ 9 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> {
+   |         ------------------------------------------------------------------------------------ method in this implementation
+...
+76 |     scalar_subtraction,
+   |     ^^^^^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `scalar_subtraction` is never used
+  --> crates/staged-math/src/scalar/operations.rs:76:5
+   |
+21 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+   |         ----------------------------------------------------------------------------------- method in this implementation
+...
+76 |     scalar_subtraction,
+   |     ^^^^^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `scalar_subtraction` is never used
+  --> crates/staged-math/src/scalar/operations.rs:76:5
+   |
+37 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
+   |         ----------------------------------------------------------------------------------------- method in this implementation
+...
+76 |     scalar_subtraction,
+   |     ^^^^^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `scalar_subtraction` is never used
+  --> crates/staged-math/src/scalar/operations.rs:76:5
+   |
+50 | /         impl<R: $capability, P: NonFinitePolicy>
+51 | |             ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>>
+   | |____________________________________________________________________- method in this implementation
+...
+76 |       scalar_subtraction,
+   |       ^^^^^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `scalar_multiplication` is never used
+  --> crates/staged-math/src/scalar/operations.rs:83:5
+   |
+ 9 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> {
+   |         ------------------------------------------------------------------------------------ method in this implementation
+...
+83 |     scalar_multiplication,
+   |     ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `scalar_multiplication` is never used
+  --> crates/staged-math/src/scalar/operations.rs:83:5
+   |
+21 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+   |         ----------------------------------------------------------------------------------- method in this implementation
+...
+83 |     scalar_multiplication,
+   |     ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `scalar_multiplication` is never used
+  --> crates/staged-math/src/scalar/operations.rs:83:5
+   |
+37 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
+   |         ----------------------------------------------------------------------------------------- method in this implementation
+...
+83 |     scalar_multiplication,
+   |     ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `scalar_multiplication` is never used
+  --> crates/staged-math/src/scalar/operations.rs:83:5
+   |
+50 | /         impl<R: $capability, P: NonFinitePolicy>
+51 | |             ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>>
+   | |____________________________________________________________________- method in this implementation
+...
+83 |       scalar_multiplication,
+   |       ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `scalar_division` is never used
+  --> crates/staged-math/src/scalar/operations.rs:90:5
+   |
+ 9 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> {
+   |         ------------------------------------------------------------------------------------ method in this implementation
+...
+90 |     scalar_division,
+   |     ^^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `scalar_division` is never used
+  --> crates/staged-math/src/scalar/operations.rs:90:5
+   |
+21 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+   |         ----------------------------------------------------------------------------------- method in this implementation
+...
+90 |     scalar_division,
+   |     ^^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `scalar_division` is never used
+  --> crates/staged-math/src/scalar/operations.rs:90:5
+   |
+37 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
+   |         ----------------------------------------------------------------------------------------- method in this implementation
+...
+90 |     scalar_division,
+   |     ^^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `scalar_division` is never used
+  --> crates/staged-math/src/scalar/operations.rs:90:5
+   |
+50 | /         impl<R: $capability, P: NonFinitePolicy>
+51 | |             ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>>
+   | |____________________________________________________________________- method in this implementation
+...
+90 |       scalar_division,
+   |       ^^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `floor_division` is never used
+  --> crates/staged-math/src/scalar/operations.rs:97:5
+   |
+ 9 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> {
+   |         ------------------------------------------------------------------------------------ method in this implementation
+...
+97 |     floor_division,
+   |     ^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `floor_division` is never used
+  --> crates/staged-math/src/scalar/operations.rs:97:5
+   |
+21 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+   |         ----------------------------------------------------------------------------------- method in this implementation
+...
+97 |     floor_division,
+   |     ^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `floor_division` is never used
+  --> crates/staged-math/src/scalar/operations.rs:97:5
+   |
+37 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
+   |         ----------------------------------------------------------------------------------------- method in this implementation
+...
+97 |     floor_division,
+   |     ^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `floor_division` is never used
+  --> crates/staged-math/src/scalar/operations.rs:97:5
+   |
+50 | /         impl<R: $capability, P: NonFinitePolicy>
+51 | |             ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>>
+   | |____________________________________________________________________- method in this implementation
+...
+97 |       floor_division,
+   |       ^^^^^^^^^^^^^^
+   |
+   = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `logical_conjunction` is never used
+   --> crates/staged-math/src/scalar/operations.rs:104:5
+    |
+  9 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> {
+    |         ------------------------------------------------------------------------------------ method in this implementation
+...
+104 |     logical_conjunction,
+    |     ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `logical_conjunction` is never used
+   --> crates/staged-math/src/scalar/operations.rs:104:5
+    |
+ 21 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+    |         ----------------------------------------------------------------------------------- method in this implementation
+...
+104 |     logical_conjunction,
+    |     ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `logical_conjunction` is never used
+   --> crates/staged-math/src/scalar/operations.rs:104:5
+    |
+ 37 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
+    |         ----------------------------------------------------------------------------------------- method in this implementation
+...
+104 |     logical_conjunction,
+    |     ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `logical_conjunction` is never used
+   --> crates/staged-math/src/scalar/operations.rs:104:5
+    |
+ 50 | /         impl<R: $capability, P: NonFinitePolicy>
+ 51 | |             ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>>
+    | |____________________________________________________________________- method in this implementation
+...
+104 |       logical_conjunction,
+    |       ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `logical_disjunction` is never used
+   --> crates/staged-math/src/scalar/operations.rs:111:5
+    |
+  9 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> {
+    |         ------------------------------------------------------------------------------------ method in this implementation
+...
+111 |     logical_disjunction,
+    |     ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `logical_disjunction` is never used
+   --> crates/staged-math/src/scalar/operations.rs:111:5
+    |
+ 21 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+    |         ----------------------------------------------------------------------------------- method in this implementation
+...
+111 |     logical_disjunction,
+    |     ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `logical_disjunction` is never used
+   --> crates/staged-math/src/scalar/operations.rs:111:5
+    |
+ 37 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
+    |         ----------------------------------------------------------------------------------------- method in this implementation
+...
+111 |     logical_disjunction,
+    |     ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `logical_disjunction` is never used
+   --> crates/staged-math/src/scalar/operations.rs:111:5
+    |
+ 50 | /         impl<R: $capability, P: NonFinitePolicy>
+ 51 | |             ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>>
+    | |____________________________________________________________________- method in this implementation
+...
+111 |       logical_disjunction,
+    |       ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `euclidean_division` is never used
+   --> crates/staged-math/src/scalar/operations.rs:118:5
+    |
+  9 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> {
+    |         ------------------------------------------------------------------------------------ method in this implementation
+...
+118 |     euclidean_division,
+    |     ^^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `euclidean_division` is never used
+   --> crates/staged-math/src/scalar/operations.rs:118:5
+    |
+ 21 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+    |         ----------------------------------------------------------------------------------- method in this implementation
+...
+118 |     euclidean_division,
+    |     ^^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `euclidean_division` is never used
+   --> crates/staged-math/src/scalar/operations.rs:118:5
+    |
+ 37 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
+    |         ----------------------------------------------------------------------------------------- method in this implementation
+...
+118 |     euclidean_division,
+    |     ^^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `euclidean_division` is never used
+   --> crates/staged-math/src/scalar/operations.rs:118:5
+    |
+ 50 | /         impl<R: $capability, P: NonFinitePolicy>
+ 51 | |             ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>>
+    | |____________________________________________________________________- method in this implementation
+...
+118 |       euclidean_division,
+    |       ^^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `euclidean_remainder` is never used
+   --> crates/staged-math/src/scalar/operations.rs:125:5
+    |
+  9 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> {
+    |         ------------------------------------------------------------------------------------ method in this implementation
+...
+125 |     euclidean_remainder,
+    |     ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `euclidean_remainder` is never used
+   --> crates/staged-math/src/scalar/operations.rs:125:5
+    |
+ 21 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+    |         ----------------------------------------------------------------------------------- method in this implementation
+...
+125 |     euclidean_remainder,
+    |     ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `euclidean_remainder` is never used
+   --> crates/staged-math/src/scalar/operations.rs:125:5
+    |
+ 37 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
+    |         ----------------------------------------------------------------------------------------- method in this implementation
+...
+125 |     euclidean_remainder,
+    |     ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `euclidean_remainder` is never used
+   --> crates/staged-math/src/scalar/operations.rs:125:5
+    |
+ 50 | /         impl<R: $capability, P: NonFinitePolicy>
+ 51 | |             ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>>
+    | |____________________________________________________________________- method in this implementation
+...
+125 |       euclidean_remainder,
+    |       ^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `operation` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `floor` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:119:5
+    |
+ 65 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> {
+    |         ------------------------------------------------------------------------------------ method in this implementation
+...
+119 |     floor,
+    |     ^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `floor` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:119:5
+    |
+ 75 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+    |         ----------------------------------------------------------------------------------- method in this implementation
+...
+119 |     floor,
+    |     ^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `floor` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:119:5
+    |
+ 89 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
+    |         ----------------------------------------------------------------------------------------- method in this implementation
+...
+119 |     floor,
+    |     ^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `floor` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:119:5
+    |
+101 | /         impl<R: $capability, P: NonFinitePolicy>
+102 | |             ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>>
+    | |____________________________________________________________________- method in this implementation
+...
+119 |       floor,
+    |       ^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `ceiling` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:126:5
+    |
+ 65 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> {
+    |         ------------------------------------------------------------------------------------ method in this implementation
+...
+126 |     ceiling,
+    |     ^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `ceiling` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:126:5
+    |
+ 75 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+    |         ----------------------------------------------------------------------------------- method in this implementation
+...
+126 |     ceiling,
+    |     ^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `ceiling` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:126:5
+    |
+ 89 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
+    |         ----------------------------------------------------------------------------------------- method in this implementation
+...
+126 |     ceiling,
+    |     ^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `ceiling` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:126:5
+    |
+101 | /         impl<R: $capability, P: NonFinitePolicy>
+102 | |             ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>>
+    | |____________________________________________________________________- method in this implementation
+...
+126 |       ceiling,
+    |       ^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `truncation` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:133:5
+    |
+ 65 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> {
+    |         ------------------------------------------------------------------------------------ method in this implementation
+...
+133 |     truncation,
+    |     ^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `truncation` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:133:5
+    |
+ 75 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+    |         ----------------------------------------------------------------------------------- method in this implementation
+...
+133 |     truncation,
+    |     ^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `truncation` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:133:5
+    |
+ 89 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
+    |         ----------------------------------------------------------------------------------------- method in this implementation
+...
+133 |     truncation,
+    |     ^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `truncation` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:133:5
+    |
+101 | /         impl<R: $capability, P: NonFinitePolicy>
+102 | |             ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>>
+    | |____________________________________________________________________- method in this implementation
+...
+133 |       truncation,
+    |       ^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `nearest_integer` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:140:5
+    |
+ 65 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> {
+    |         ------------------------------------------------------------------------------------ method in this implementation
+...
+140 |     nearest_integer,
+    |     ^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `nearest_integer` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:140:5
+    |
+ 75 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+    |         ----------------------------------------------------------------------------------- method in this implementation
+...
+140 |     nearest_integer,
+    |     ^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `nearest_integer` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:140:5
+    |
+ 89 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
+    |         ----------------------------------------------------------------------------------------- method in this implementation
+...
+140 |     nearest_integer,
+    |     ^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `nearest_integer` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:140:5
+    |
+101 | /         impl<R: $capability, P: NonFinitePolicy>
+102 | |             ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>>
+    | |____________________________________________________________________- method in this implementation
+...
+140 |       nearest_integer,
+    |       ^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `logical_negation` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:147:5
+    |
+ 65 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> {
+    |         ------------------------------------------------------------------------------------ method in this implementation
+...
+147 |     logical_negation,
+    |     ^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `logical_negation` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:147:5
+    |
+ 75 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+    |         ----------------------------------------------------------------------------------- method in this implementation
+...
+147 |     logical_negation,
+    |     ^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `logical_negation` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:147:5
+    |
+ 89 |         impl<R: $capability, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
+    |         ----------------------------------------------------------------------------------------- method in this implementation
+...
+147 |     logical_negation,
+    |     ^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `logical_negation` is never used
+   --> crates/staged-math/src/scalar/rounding.rs:147:5
+    |
+101 | /         impl<R: $capability, P: NonFinitePolicy>
+102 | |             ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>>
+    | |____________________________________________________________________- method in this implementation
+...
+147 |       logical_negation,
+    |       ^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: associated functions `additive_identity` and `multiplicative_identity` are never used
+  --> crates/staged-math/src/scalar/unary.rs:52:19
+   |
+50 | impl<R: ScalarArithmetic> ScalarValue<R> {
+   | ---------------------------------------- associated functions in this implementation
+51 |     /// Creates zero directly in the already selected native representation.
+52 |     pub(crate) fn additive_identity() -> Self {
+   |                   ^^^^^^^^^^^^^^^^^
+...
+56 |     pub(crate) fn multiplicative_identity() -> Self {
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `negation` is never used
+   --> crates/staged-math/src/scalar/unary.rs:122:5
+    |
+ 63 |         impl<R: $bound, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> {
+    |         ------------------------------------------------------------------------------- method in this implementation
+...
+122 |     negation,
+    |     ^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `negation` is never used
+   --> crates/staged-math/src/scalar/unary.rs:122:5
+    |
+ 75 |         impl<R: $bound, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
+    |         ------------------------------------------------------------------------------------ method in this implementation
+...
+122 |     negation,
+    |     ^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `negation` is never used
+   --> crates/staged-math/src/scalar/unary.rs:122:5
+    |
+ 88 | /         impl<R: $bound, P: NonFinitePolicy>
+ 89 | |             ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>>
+    | |____________________________________________________________________- method in this implementation
+...
+122 |       negation,
+    |       ^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `negation` is never used
+   --> crates/staged-math/src/scalar/unary.rs:122:5
+    |
+103 |         impl<R: $bound, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+    |         ------------------------------------------------------------------------------ method in this implementation
+...
+122 |     negation,
+    |     ^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `conjugation` is never used
+   --> crates/staged-math/src/scalar/unary.rs:129:5
+    |
+ 63 |         impl<R: $bound, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> {
+    |         ------------------------------------------------------------------------------- method in this implementation
+...
+129 |     conjugation,
+    |     ^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `conjugation` is never used
+   --> crates/staged-math/src/scalar/unary.rs:129:5
+    |
+ 75 |         impl<R: $bound, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
+    |         ------------------------------------------------------------------------------------ method in this implementation
+...
+129 |     conjugation,
+    |     ^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `conjugation` is never used
+   --> crates/staged-math/src/scalar/unary.rs:129:5
+    |
+ 88 | /         impl<R: $bound, P: NonFinitePolicy>
+ 89 | |             ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>>
+    | |____________________________________________________________________- method in this implementation
+...
+129 |       conjugation,
+    |       ^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `conjugation` is never used
+   --> crates/staged-math/src/scalar/unary.rs:129:5
+    |
+103 |         impl<R: $bound, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+    |         ------------------------------------------------------------------------------ method in this implementation
+...
+129 |     conjugation,
+    |     ^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `absolute_value` is never used
+   --> crates/staged-math/src/scalar/unary.rs:136:5
+    |
+ 63 |         impl<R: $bound, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> {
+    |         ------------------------------------------------------------------------------- method in this implementation
+...
+136 |     absolute_value,
+    |     ^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `absolute_value` is never used
+   --> crates/staged-math/src/scalar/unary.rs:136:5
+    |
+ 75 |         impl<R: $bound, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
+    |         ------------------------------------------------------------------------------------ method in this implementation
+...
+136 |     absolute_value,
+    |     ^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `absolute_value` is never used
+   --> crates/staged-math/src/scalar/unary.rs:136:5
+    |
+ 88 | /         impl<R: $bound, P: NonFinitePolicy>
+ 89 | |             ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>>
+    | |____________________________________________________________________- method in this implementation
+...
+136 |       absolute_value,
+    |       ^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `absolute_value` is never used
+   --> crates/staged-math/src/scalar/unary.rs:136:5
+    |
+103 |         impl<R: $bound, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+    |         ------------------------------------------------------------------------------ method in this implementation
+...
+136 |     absolute_value,
+    |     ^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `squared_magnitude` is never used
+   --> crates/staged-math/src/scalar/unary.rs:143:5
+    |
+ 63 |         impl<R: $bound, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> {
+    |         ------------------------------------------------------------------------------- method in this implementation
+...
+143 |     squared_magnitude,
+    |     ^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `squared_magnitude` is never used
+   --> crates/staged-math/src/scalar/unary.rs:143:5
+    |
+ 75 |         impl<R: $bound, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
+    |         ------------------------------------------------------------------------------------ method in this implementation
+...
+143 |     squared_magnitude,
+    |     ^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `squared_magnitude` is never used
+   --> crates/staged-math/src/scalar/unary.rs:143:5
+    |
+ 88 | /         impl<R: $bound, P: NonFinitePolicy>
+ 89 | |             ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>>
+    | |____________________________________________________________________- method in this implementation
+...
+143 |       squared_magnitude,
+    |       ^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `squared_magnitude` is never used
+   --> crates/staged-math/src/scalar/unary.rs:143:5
+    |
+103 |         impl<R: $bound, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+    |         ------------------------------------------------------------------------------ method in this implementation
+...
+143 |     squared_magnitude,
+    |     ^^^^^^^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `square_root` is never used
+   --> crates/staged-math/src/scalar/unary.rs:150:5
+    |
+ 63 |         impl<R: $bound, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, NewObject> {
+    |         ------------------------------------------------------------------------------- method in this implementation
+...
+150 |     square_root,
+    |     ^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `square_root` is never used
+   --> crates/staged-math/src/scalar/unary.rs:150:5
+    |
+ 75 |         impl<R: $bound, P: NonFinitePolicy> ResultWriter<&mut ScalarValue<R, P>, ThisObject> {
+    |         ------------------------------------------------------------------------------------ method in this implementation
+...
+150 |     square_root,
+    |     ^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `square_root` is never used
+   --> crates/staged-math/src/scalar/unary.rs:150:5
+    |
+ 88 | /         impl<R: $bound, P: NonFinitePolicy>
+ 89 | |             ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>>
+    | |____________________________________________________________________- method in this implementation
+...
+150 |       square_root,
+    |       ^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: method `square_root` is never used
+   --> crates/staged-math/src/scalar/unary.rs:150:5
+    |
+103 |         impl<R: $bound, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> {
+    |         ------------------------------------------------------------------------------ method in this implementation
+...
+150 |     square_root,
+    |     ^^^^^^^^^^^
+    |
+    = note: this warning originates in the macro `unary` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `staged-math` (lib) generated 121 warnings (24 duplicates) (run `cargo fix --lib -p staged-math` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.89s

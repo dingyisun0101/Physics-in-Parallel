@@ -255,13 +255,11 @@ impl SourceRepresentation {
             bytes: Arc<[u8]>,
             axes: Arc<[Axis]>,
         ) -> Result<crate::object::InferredDefinition> {
-            let mut definition = crate::object::InferredDefinition::primitive(
+            let definition = crate::object::InferredDefinition::primitive(
                 axes,
                 vec![],
                 crate::preparation::IndexedEncoded::<R>::new(bytes),
             )?;
-            // The public frame contract already checked its mathematical domain.
-            definition.representation = Some(std::any::type_name::<R>());
             Ok(definition)
         }
         match self {

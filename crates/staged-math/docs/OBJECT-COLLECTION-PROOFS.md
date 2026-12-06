@@ -32,8 +32,8 @@ fn include_ready(state: &ScalarState) {
 An observed object retains its frontend role:
 
 ```compile_fail
-use staged_math::{domain::Real, execution::ObjectCollectionState, scalar::{Scalar, native::ScalarValue}};
-fn change_role(state: &ObjectCollectionState, scalar: &Scalar) -> ScalarValue<f32> {
+use staged_math::{execution::ObjectCollectionState, scalar::Scalar, tensor::TensorObservation};
+fn change_role(state: &ObjectCollectionState, scalar: &Scalar) -> TensorObservation {
     state.observe(scalar).unwrap()
 }
 ```

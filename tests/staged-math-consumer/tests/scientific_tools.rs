@@ -11,7 +11,7 @@ use staged_math::{
         sampling::NativeWeightedIndex,
     },
     execution::ExecutionContext,
-    initialization, input, real,
+    initialization, real,
     scalar::ComplexValue,
     structure::{CartesianLattice, NativeNeighborGraph, NeighborGraph},
     tensor::{Axis, Storage, Tensor},
@@ -183,13 +183,17 @@ fn deferred_graph_binding_cache_copies_and_sparse_destinations_agree() {
     let nodes = Axis::with_integer_indices(-1..=2)
         .and_then(|declared_axis| declared_axis.with_name("node"))
         .unwrap();
-    let mut graph = NeighborGraph::declare(nodes.clone(), [[-1, 1], [0, 1], [-1, 0]]).unwrap();
-    graph
-        .with_initializer(input::native_values(vec![2u8, 3, 1]))
+    let mut graph = NeighborGraph::declare(nodes.clone(), [[-1, 1], [0, 1], [-1, 0]])
+        .unwrap()
+        .with_representation::<u8>()
         .unwrap();
-    let mut selected = Tensor::declare([nodes.clone()]).unwrap();
+    graph.with_initializer(vec![2u8, 3, 1]).unwrap();
+    let mut selected = Tensor::declare([nodes.clone()])
+        .unwrap()
+        .with_representation::<bool>()
+        .unwrap();
     selected
-        .with_initializer(input::native_values(vec![true, false, true, true]))
+        .with_initializer(vec![true, false, true, true])
         .unwrap();
     let result = (&graph)
         .write_result_to(NewObject)
@@ -198,12 +202,16 @@ fn deferred_graph_binding_cache_copies_and_sparse_destinations_agree() {
     let prepared = graph.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
     let ready = prepared.instantiate().unwrap();
-    let selected = selected.instantiate(&context).unwrap();
+    let selected = selected
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(ready.representation_name(), "u8");
     let expected = [2u8, 4, 2, 0];
     assert_eq!(
         result
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -229,7 +237,8 @@ fn deferred_graph_binding_cache_copies_and_sparse_destinations_agree() {
                 .clone()
                 .with_storage(Storage::Sparse)
                 .unwrap()
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap()
                 .observe()
                 .unwrap()
@@ -246,7 +255,8 @@ fn deferred_graph_binding_cache_copies_and_sparse_destinations_agree() {
             .unwrap()
             .with_storage(Storage::Sparse)
             .unwrap()
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap();
         (&ready)
             .write_result_to(&mut destination)
@@ -329,7 +339,8 @@ fn indexed_initializers_are_deferred_replayable_and_native_precision() {
         definition
             .with_representation::<f64>()
             .unwrap()
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -350,7 +361,8 @@ fn indexed_initializers_are_deferred_replayable_and_native_precision() {
         .collect::<Vec<_>>();
     assert_eq!(
         normal
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -365,7 +377,11 @@ fn indexed_initializers_are_deferred_replayable_and_native_precision() {
             .standard_deviation(real!(-1)),
     )
     .unwrap();
-    assert!(bad.instantiate(&context).is_err());
+    assert!(
+        bad.prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .is_err()
+    );
     let mut bad = Tensor::declare([axis(0)]).unwrap();
     bad.with_initializer(
         IndexedUniform::new(random, coordinates)
@@ -373,7 +389,11 @@ fn indexed_initializers_are_deferred_replayable_and_native_precision() {
             .maximum(real!(1)),
     )
     .unwrap();
-    assert!(bad.instantiate(&context).is_err());
+    assert!(
+        bad.prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .is_err()
+    );
 }
 
 #[test]
@@ -388,7 +408,7 @@ fn bernoulli_supports_every_numerical_width_and_boolean_without_casts() {
         definition.with_initializer(IndexedBernoulli::new(rng(), coordinates).probability(real!(0.25))).unwrap();
         let definition = definition.with_representation::<$native>().unwrap();
         let numeric_expected=expected.iter().map(|&v|if v {1 as $native}else{0 as $native}).collect::<Vec<_>>();
-        assert_eq!(definition.instantiate(&context).unwrap().observe().unwrap().native_values::<$native>().unwrap(),numeric_expected);
+        assert_eq!(definition.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap().native_values::<$native>().unwrap(),numeric_expected);
     )*};}
     check!(
         i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize, f32, f64
@@ -402,7 +422,8 @@ fn bernoulli_supports_every_numerical_width_and_boolean_without_casts() {
         .unwrap();
     assert_eq!(
         definition
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -415,7 +436,11 @@ fn bernoulli_supports_every_numerical_width_and_boolean_without_casts() {
         bad.with_initializer(IndexedBernoulli::new(rng(), coordinates).probability(probability))
             .unwrap();
         let bad = bad.with_domain::<staged_math::domain::Boolean>().unwrap();
-        assert!(bad.instantiate(&context).is_err());
+        assert!(
+            bad.prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .is_err()
+        );
     }
 }
 
@@ -621,7 +646,8 @@ fn graph_consuming_failure_and_independent_cache_copy_preserve_weights_and_topol
         .write_result_to(NewObject)
         .independent_copy()
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let copy = (&graph)
         .write_result_to(NewObject)
@@ -635,7 +661,8 @@ fn graph_consuming_failure_and_independent_cache_copy_preserve_weights_and_topol
     let invalid = invalid
         .with_domain::<staged_math::domain::Boolean>()
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let failure = copy
         .write_result_to(NewObject)
@@ -663,7 +690,7 @@ fn complex_component_precisions_support_bernoulli_and_checked_graph_field_operat
         let context=ExecutionContext::cpu().unwrap();let coordinates=RandomCoordinates::new(7,domain("test.complex.bernoulli.v1"));
         let mut values = Tensor::declare([Axis::with_length(19).and_then(|declared_axis| declared_axis.with_name("entry")).unwrap()]).unwrap();
         values.with_initializer(IndexedBernoulli::new(rng(), coordinates).probability(real!(0.37))).unwrap();
-        let values = values.with_representation::<ComplexValue<$native>>().unwrap().instantiate(&context).unwrap();
+        let values = values.with_representation::<ComplexValue<$native>>().unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
         let actual=values.observe().unwrap();let actual=actual.native_values::<ComplexValue<$native>>().unwrap();for (entry,&value) in actual.iter().enumerate() {let expected=if rng().unit_as::<$native>(7,coordinates.stream,entry as u64,0,0)<0.37 as $native {1 as $native}else{0 as $native};assert_eq!(value,ComplexValue::new(expected,0 as $native));}
         let weight=ComplexValue::new(2 as $native,-1 as $native);let graph=NativeNeighborGraph::new(3,[([0,1],weight),([1,2],weight)]).unwrap();let mut sums=vec![ComplexValue::new(0 as $native,0 as $native);3];graph.mean_selected_into(&[true,false,true],&mut sums,|&value|value).unwrap();assert_eq!(sums,[ComplexValue::new(0 as $native,0 as $native),weight,ComplexValue::new(0 as $native,0 as $native)]);
     })*};}

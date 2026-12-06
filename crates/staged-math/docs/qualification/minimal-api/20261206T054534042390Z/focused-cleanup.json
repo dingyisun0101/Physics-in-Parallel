@@ -1,0 +1,74 @@
+[
+  {
+    "path": "target/staged-build/debug/deps/staged_math-8b550ef6f7380a7d",
+    "bytes": 513858824,
+    "sha256": "9fceeddfe5550aef06d7bdd5d3edf758b4f5b039a3439c4a2bb241deb15fa084",
+    "reason": "completed focused CPU regression executable; source, logs, dependencies and frozen baselines retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/unified_declaration-e415427cebecb8aa",
+    "bytes": 603057312,
+    "sha256": "0d5dfa6ddbb534ec0b3985fb2de935e6760766e2578b8c330bd27bdfcf983be0",
+    "reason": "completed focused CPU regression executable; source, logs, dependencies and frozen baselines retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/host_functions-10c5cea01784e14e",
+    "bytes": 590724520,
+    "sha256": "821c48e59aa68ebaa149d80e23b6cb40fa376400b585860cc17891b875bdc0da",
+    "reason": "completed focused CPU regression executable; source, logs, dependencies and frozen baselines retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/batch_initialization-98747f6555cdce56",
+    "bytes": 588783416,
+    "sha256": "a0c728f6111b54b051b6fd4cdec451166d7e56150df8f6a5f4d865b11aa5336f",
+    "reason": "completed focused CPU regression executable; source, logs, dependencies and frozen baselines retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/model_input_schema-c550ab445d928592",
+    "bytes": 601369448,
+    "sha256": "09ec3348910852b63828dea8919821dc4afb77327782a362af4ac40e4c53f84d",
+    "reason": "completed focused CPU regression executable; source, logs, dependencies and frozen baselines retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/containers-9a91ed5cd727656e",
+    "bytes": 583290488,
+    "sha256": "303817f10e0a806b649d2cd3e14e8b184f8620813c87010e1729ca41379f2165",
+    "reason": "completed focused CPU regression executable; source, logs, dependencies and frozen baselines retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/recipe_grammar-919061a907d7349a",
+    "bytes": 602349416,
+    "sha256": "f2ded36cbb101b1baa71fc55d4124ce6a52e7e46e626944edf79dbdfc7b32a21",
+    "reason": "completed focused CPU regression executable; source, logs, dependencies and frozen baselines retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/scalar_deferred-fc94b1f650def20c",
+    "bytes": 583408328,
+    "sha256": "c501e7606b71130fbabd051778719078c1f8f99d5b70a9375b828e289e4a51b0",
+    "reason": "completed focused CPU regression executable; source, logs, dependencies and frozen baselines retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/sparse-6b504ac81f71e807",
+    "bytes": 629947640,
+    "sha256": "63537435bf73e23bdd3bd49f6998827f6abb26da3419703f1828883df5df2446",
+    "reason": "completed focused CPU regression executable; source, logs, dependencies and frozen baselines retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/coordinates-8cc11aafaa1c2aa3",
+    "bytes": 610099664,
+    "sha256": "8fde74957c90b6c6c3d125bd6ab2044381627ece35159da55ed67fbd28dbd877",
+    "reason": "completed focused CPU regression executable; source, logs, dependencies and frozen baselines retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/spatial-08fba90e8df79e0a",
+    "bytes": 593890808,
+    "sha256": "d822515cbcdaf7d73b5b804d5e5cbd4b892d812ddc933dcaba24bb2460a88623",
+    "reason": "completed focused CPU regression executable; source, logs, dependencies and frozen baselines retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/weighted_distribution-fa34f4de5952ff9d",
+    "bytes": 611150072,
+    "sha256": "dd7c58b9846c28ad3979af2eef181aa302fffcbdffd223dc155c611eabcdc3f8",
+    "reason": "completed focused CPU regression executable; source, logs, dependencies and frozen baselines retained"
+  }
+]

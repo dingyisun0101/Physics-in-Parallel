@@ -4,7 +4,7 @@ mod benchmark_context;
 use physics_in_parallel::advanced::DiagonalMatrix;
 use serde_json::{Value, json};
 use staged_math::{
-    NewObject, WriteResultTo, initialization, input, real,
+    NewObject, WriteResultTo, initialization, real,
     tensor::{Axis, Matrix, Storage, Vector},
 };
 use std::{hint::black_box, time::Instant};
@@ -31,10 +31,10 @@ macro_rules! profile {($native:ty,$entries:expr,$ledger:ident,$profiles:ident)=>
     let row=Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("row")).unwrap();
     let mut matrix = Matrix::declare(row.clone(), row.with_name("column").unwrap()).unwrap();
     matrix.with_initializer(initialization::canonical_entries(Storage::Diagonal,initialization::constant(real!(2)))).unwrap();
-    let matrix = matrix.with_representation::<$native>().unwrap().instantiate(&context).unwrap();
-    let mut vector = Vector::declare(row).unwrap();
-    vector.with_initializer(input::native_values(vec![3 as $native;entries])).unwrap();
-    let vector = vector.instantiate(&context).unwrap();
+    let matrix = matrix.with_representation::<$native>().unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
+    let mut vector = Vector::declare(row).unwrap().with_representation::<$native>().unwrap();
+    vector.with_initializer(vec![3 as $native;entries]).unwrap();
+    let vector = vector.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
     let coefficients=vec![2 as $native;entries];let right=vec![3 as $native;entries];
     let native_matrix=nalgebra::DVector::from_vec(coefficients.clone());let native_vector=nalgebra::DVector::from_vec(right.clone());
     let mut pip=DiagonalMatrix::<$native>::empty(entries,entries);pip.fill(2 as $native);

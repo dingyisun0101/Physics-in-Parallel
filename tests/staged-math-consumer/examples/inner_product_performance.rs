@@ -4,7 +4,7 @@ mod benchmark_context;
 use physics_in_parallel::math::{Backend, Tensor as PipTensor};
 use serde_json::{Value, json};
 use staged_math::{
-    NewObject, WriteResultTo, input,
+    NewObject, WriteResultTo,
     scalar::Scalar,
     tensor::{Axis, Tensor},
 };
@@ -34,19 +34,19 @@ macro_rules! profile {($native:ty,$entries:expr,$ledger:ident,$results:ident)=>{
     let right_values=vec![3 as $native;entries];
     let expected=(6*entries) as $native;
     let start=Instant::now();
-    let mut left = Tensor::declare([Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("entry")).unwrap()]).unwrap();
-    left.with_initializer(input::native_values(left_values.clone())).unwrap();
-    let mut right = Tensor::declare(left.axes().to_vec()).unwrap();
-    right.with_initializer(input::native_values(right_values.clone())).unwrap();
+    let mut left = Tensor::declare([Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("entry")).unwrap()]).unwrap().with_representation::<$native>().unwrap();
+    left.with_initializer(left_values.clone()).unwrap();
+    let mut right = Tensor::declare(left.axes().to_vec()).unwrap().with_representation::<$native>().unwrap();
+    right.with_initializer(right_values.clone()).unwrap();
     let definition=(&left).write_result_to(NewObject).bilinear_inner_product(&right).unwrap();
     let construction=start.elapsed().as_nanos();
     let start=Instant::now();let prepared=definition.prepare(&context).unwrap();let preparation=start.elapsed().as_nanos();
     let start=Instant::now();let first=prepared.instantiate().unwrap();let first_initialization=start.elapsed().as_nanos();
     assert_eq!(first.observe().unwrap().native_value::<$native>().unwrap(),expected);drop(first);
-    let left=left.instantiate(&context).unwrap();let right=right.instantiate(&context).unwrap();
-    let mut destination = Scalar::declare().unwrap();
-    destination.with_initializer(input::native_value(0 as $native)).unwrap();
-    let mut destination = destination.instantiate(&context).unwrap();
+    let left=left.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();let right=right.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
+    let mut destination = Scalar::declare().unwrap().with_representation::<$native>().unwrap();
+    destination.with_initializer(0 as $native).unwrap();
+    let mut destination = destination.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
     let native_left=nalgebra::DVector::from_vec(left_values.clone());
     let native_right=nalgebra::DVector::from_vec(right_values.clone());
     let pip_left=PipTensor::from_values(&[entries],Backend::Dense,left_values.clone()).unwrap();

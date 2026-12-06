@@ -1,3 +1,8 @@
+> Current contract: [minimal API through composition](MINIMAL-API.md). The later
+> user correction cancels both the advanced native constructor exception and
+> typed-source representation inference recorded below. Earlier examples and
+> approvals are historical review evidence, not current API instructions.
+
 # User-facing module API review
 
 Started 2026-12-02 against the qualified staged-math test branch.
@@ -2315,3 +2320,22 @@ series model, precision and independent-run semantics.
 The settled contracts in categories 3–24 remain unchanged. Qualification records
 static/default-feature checks, existing CPU regressions, frozen verification and
 the repeated Workflow fixture separately from historical GPU/performance work.
+
+## 2026-12-05: minimal API correction and category restart
+
+At category 2 the user challenged the remaining try_from_native example, required
+one initializer attachment method and one representation-selection method, and
+stated: “we aim for minimal api, in exchange for needing composition”. The user
+then authorized automatic review/correction followed by restarting category 1.
+This supersedes the earlier advanced native exception.
+
+The public native owner, native input factories, redundant compound construction
+helpers, per-rank encoded-source factories and direct root/model launch shortcuts
+are removed. Ordinary raw values, buffers, indexed entries and encoded frames
+attach through with_initializer; their format validates the independently selected
+representation. Prepared plans retain independent-instance construction. Raw checked
+kernel traits and all mathematical operation families remain available.
+
+[Qualification](qualification/minimal-api/20261206T054534042390Z/README.md) records the corrected surface and checks.
+The revised manual sequence is **1 / 24**, awaiting the user’s comment. Every
+preceding comment remains retained for discussion after the representative review.

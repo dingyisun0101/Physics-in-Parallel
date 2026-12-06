@@ -69,100 +69,42 @@ The crate is unpublished; use its repository path while working on this branch.
 
 ## 2. Scalar-only programs
 
-Start ordinary mathematical objects with `declare`, including when a concrete
-native representation is required. Scalar declarations require `deferred`;
-execution requires `cpu` or an admitted backend, without enabling tensors.
+Mathematical Scalar objects use `Scalar::declare()` with the `deferred` feature;
+tensors and algorithms remain optional. Enable `cpu` only when executing on CPU.
+The [declaration contract](DECLARATION.md) applies unchanged to scalar-only objects.
+
+### Checked Rust kernel capabilities
+
+The default build has no compute runtime, tensor or worker-pool dependency. Its
+checked capability traits operate directly on Rust values in an existing native
+kernel. They do not construct another kind of mathematical object or introduce a
+second declaration, representation or initializer API.
 
 ```rust
-# #[cfg(feature="cpu")] {
-use staged_math::{execution::ExecutionContext, integer, scalar::Scalar};
-let mut particle_count = Scalar::declare()?.with_representation::<u16>()?;
-particle_count.with_initializer(integer!(1200))?;
-let execution_context = ExecutionContext::cpu()?;
-particle_count.materialize(&execution_context)?;
-assert_eq!(particle_count.observe()?.native_value::<u16>()?, 1200);
-# }
+use staged_math::scalar::ScalarArithmetic;
+fn squared_sum<Representation: ScalarArithmetic>(first: Representation, second: Representation)
+    -> staged_math::Result<Representation>
+{
+    let sum = first.addition(second)?;
+    sum.multiplication(sum)
+}
+assert_eq!(squared_sum(2_i16, 3_i16)?, 25_i16);
+assert_eq!(squared_sum(2_f32, 3_f32)?, 25_f32);
 # Ok::<(), staged_math::Error>(())
 ```
 
-Omit `with_representation` when no concrete width is required. An already typed
-source uses `with_initializer(input::native_value(value))` and preserves its dtype;
-it does not need another constructor or a duplicate width annotation. Representation
-selection never makes deferred mathematical operations execute immediately.
+The kernel traits are `Representation`, `ScalarArithmetic`, `ScalarDivision`,
+`IntegerArithmetic`, `ScalarAbsoluteValue`, `ScalarSquareRoot`, `ScalarMagnitude`,
+`RealRounding`, `BooleanLogic`, `ExplicitConversion`, `ScalarEmbedding` and
+`DomainArithmetic`. They validate native arguments, reject invalid numerical
+results and remain specialized by Rust's representation type. Explicit `ieee_*`
+capabilities admit documented real/complex exceptional values; integer overflow
+and explicit conversion checks remain in force. `ComplexValue` delegates its
+native payload operations to num-complex. These are raw kernel capabilities;
+ordinary models use the mathematical object lifecycle below.
 
-### Advanced native interoperability
-
-`scalar::native::ScalarValue<R>` is an already represented native value. Its policy parameter uses
-`Finite` as the default numerical policy. It is transparent over R, stores no
-runtime type tag and allocates no numerical storage. It is available independently
-in the default build for an existing native ABI or custom numerical kernel.
-It is not the ordinary way to request a dtype on a mathematical declaration.
-
-```rust
-use staged_math::{NewObject, ThisObject, WriteResultTo, scalar::native::ScalarValue};
-
-let particles_per_cell = ScalarValue::try_from_native(12_u16)?;
-let cell_count = ScalarValue::try_from_native(4_u16)?;
-let mut total_particles = (&particles_per_cell)
-    .write_result_to(NewObject)
-    .scalar_multiplication(&cell_count)?;
-let correction = ScalarValue::try_from_native(2_u16)?;
-(&mut total_particles)
-    .write_result_to(ThisObject)
-    .scalar_addition(&correction)?;
-assert_eq!(total_particles.native_value(), 50);
-
-// Explicit conversion creates a new representation and consumes on success.
-let compact_total = total_particles
-    .try_into_representation::<i8>()
-    .map_err(staged_math::Error::from)?;
-assert_eq!(compact_total.native_value(), 50_i8);
-# Ok::<(), staged_math::Error>(())
-```
-
-All 12 primitive integer representations, f32/f64 and `ComplexValue<f32/f64>`
-have the same applicable arithmetic methods. `bool` has separate logical
-methods. `ScalarValue::additive_identity`, `multiplicative_identity` and the
-Complex `imaginary_unit` construct identities directly in a selected native type.
-`try_from_native_with_policy` explicitly selects `Ieee754Propagation` for native
-real/complex propagation. That policy does not relax integer overflow or casts.
-Deferred owners currently require finite values.
-
-| Method family | Mathematical meaning and limits |
-| --- | --- |
-| `scalar_addition`, `scalar_subtraction`, `scalar_multiplication` | Same domain and representation; checked integer intermediates |
-| `scalar_division` | Field division; a nonzero denominator is required |
-| `floor_division` | Integer quotient rounded toward negative infinity |
-| `euclidean_division`, `euclidean_remainder` | Integer quotient/remainder with nonnegative remainder |
-| `negation`, `conjugation` | Additive inverse and complex conjugation; unsigned nonzero negation can overflow |
-| `absolute_value` | Same-domain absolute value for ordered domains |
-| `square_root` | Principal real/complex square root; a negative Real needs an explicit Complex codomain |
-| `squared_magnitude` | Same-domain squares for Integer/Real, or explicitly requested Real magnitude squared |
-| `floor`, `ceiling`, `truncation`, `nearest_integer` | Real rounding in unchanged native storage; nearest uses ties to even |
-| `logical_conjunction`, `logical_disjunction`, `logical_negation` | Boolean logic, with no numerical embedding |
-
-`NewObject.codomain::<Real>()` or `::<Complex>()` requests a mathematically
-admissible inclusion and result domain, not a license to change an existing
-field width. Integer division into Real is explicit. Complex magnitude is Real.
-The [domain embedding guide](DOMAIN-EMBEDDINGS.md) demonstrates these cases.
-`try_clone_as`, `try_clone_exact_as`, `try_into_representation`, `conversion`
-and `exact_conversion` describe numerical casts; exactness means the documented
-native round-trip check. A domain inclusion and a numerical cast are different
-requests. Complex-to-Real is a projection and is not a canonical inclusion.
-
-The public native capability traits support generic numerical helpers:
-`Representation`, `ScalarArithmetic`, `ScalarDivision`, `IntegerArithmetic`,
-`ScalarAbsoluteValue`, `ScalarSquareRoot`, `ScalarMagnitude`, `RealRounding`,
-`BooleanLogic`, `ExplicitConversion`, `ScalarEmbedding` and `DomainArithmetic`.
-Their checked methods validate raw native arguments. The explicitly named
-`ieee_*` methods are the propagation alternatives where admitted. These are
-lower-level capabilities for already represented values; ordinary object code
-declares mathematical objects and uses the shared destination grammar. The supported representation registry is
-sealed. `Domain`, `NumericDomain`, `OrderedNumericDomain`, `FieldDomain` and
-`EmbedsInto` are bounds, not hooks for inventing contradictory domain rules.
-`ComplexValue` is the num-complex native payload re-export, with its upstream
-interoperability API; use our checked destination methods for this crate's
-numerical contract.
+The library has no public `ScalarValue`, `try_from_native`, native input factory
+or combined declaration/initialization shortcut. Compose the [minimal primitives](MINIMAL-API.md).
 
 ## 3. Definitions, initializers and source data
 
@@ -207,7 +149,7 @@ assert_eq!(
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-A typed native source is a hard representation requirement. Exact literals are
+A typed source validates the chosen object representation. Exact literals are
 mathematical sources; Real defaults to f32 unless a compatible requirement needs
 f64. Declare Integer lifetime bounds when automatic minimal width selection is
 wanted: `inclusive`, `contains` and `representation_name` describe/check that
@@ -252,7 +194,7 @@ let doubled_coordinate = (&coordinate)
 let context = ExecutionContext::cpu()?;
 assert_eq!(
     doubled_coordinate
-        .instantiate(&context)?
+        .prepare(&context)?.instantiate()?
         .observe()?
         .native_values::<f32>()?,
     &[0.5, 0.5, 1.5, 1.5, 2.5, 2.5]
@@ -270,8 +212,7 @@ composed initializer. `GeneratedNative` from `generated_native::<R>` is an
 explicit typed host callback that receives mathematical coordinates per launch.
 It does not infer a device implementation or a representation-independent ABI.
 
-`input::native_value` and `native_values` retain already rounded native sources.
-`native_entries` takes complete mathematical coordinates and selects sparse
+`with_initializer(value_or_values)` retains already rounded source values without selecting the object dtype. Indexed `(coordinates, value)` entries describe sparse
 storage; duplicate coordinates error. `encoded_values::<R>` binds raw immutable
 bytes in the package's canonical element format, validates their structural size and decodes only on launch.
 Its `EncodedInput` exposes `len`/`is_empty` and explicit `convert_as` /
@@ -300,19 +241,19 @@ use staged_math::{
     input,
     tensor::{Axis, Selection, Tensor},
 };
-let mut positions = Tensor::declare([Axis::with_integer_indices(-2..=2)?.with_name("site")?])?;
-positions.with_initializer(input::native_values(vec![10_i16, 20, 30, 40, 50]))?;
+let mut positions = Tensor::declare([Axis::with_integer_indices(-2..=2)?.with_name("site")?])?.with_representation::<i16>()?;
+positions.with_initializer(vec![10_i16, 20, 30, 40, 50])?;
 let reversed_odd_sites =
     positions.view(Selection::new().select_progression("site", 1, -2, 2)?)?;
 let context = ExecutionContext::cpu()?;
 assert_eq!(
     reversed_odd_sites
-        .instantiate(&context)?
+        .prepare(&context)?.instantiate()?
         .observe()?
         .native_values::<i16>()?,
     &[40, 20]
 );
-let mut state = positions.instantiate(&context)?;
+let mut state = positions.prepare(&context)?.instantiate()?;
 let mut regions = state.split_views_mut([
     Selection::new().select_progression("site", -2, 2, 3)?,
     Selection::new().select_progression("site", -1, 2, 2)?,
@@ -449,7 +390,7 @@ let execution_context = ExecutionContext::builder()
     .mode(ExecutionMode::Mixed)
     .build()?;
 let mut coefficient_matrix = Matrix::declare(Axis::with_length(2)?, Axis::with_length(2)?)?;
-coefficient_matrix.with_initializer(input::native_values(vec![2.0_f32, 0.0, 0.0, 3.0]))?;
+coefficient_matrix.with_initializer(vec![2.0_f32, 0.0, 0.0, 3.0])?;
 let squared_operator = (&coefficient_matrix)
     .write_result_to(NewObject)
     .matrix_multiplication(&coefficient_matrix)?;
@@ -506,16 +447,20 @@ corresponding destination-driven operations. Ready owners expose an
 `execution_context` handle for further admitted work, not a backend buffer.
 
 ```rust
-use staged_math::{ErrorKind, NewObject, WriteResultTo, scalar::native::ScalarValue};
-let maximum = ScalarValue::try_from_native(u8::MAX)?;
-let one = ScalarValue::try_from_native(1_u8)?;
-let failure = maximum
-    .write_result_to(NewObject)
-    .scalar_addition(&one)
-    .unwrap_err();
+# #[cfg(feature="cpu")] {
+use staged_math::{ErrorKind, NewObject, WriteResultTo, execution::ExecutionContext, scalar::Scalar};
+let execution_context = ExecutionContext::cpu()?;
+let mut maximum = Scalar::declare()?.with_representation::<u8>()?;
+maximum.with_initializer(u8::MAX)?;
+let maximum = maximum.prepare(&execution_context)?.instantiate()?;
+let mut one = Scalar::declare()?.with_representation::<u8>()?;
+one.with_initializer(1_u8)?;
+let one = one.prepare(&execution_context)?.instantiate()?;
+let failure = maximum.write_result_to(NewObject).scalar_addition(&one).err().unwrap();
 assert_eq!(failure.error().kind(), ErrorKind::Overflow);
 let recovered = failure.into_source();
-assert_eq!(recovered.native_value(), u8::MAX);
+assert_eq!(recovered.observe()?.native_value::<u8>()?, u8::MAX);
+# }
 # Ok::<(), staged_math::Error>(())
 ```
 
@@ -568,16 +513,16 @@ use staged_math::{
 let equation = Axis::with_integer_indices(-1..=0)?.with_name("equation")?;
 let component = Axis::with_labels(["x", "y"])?.with_name("component")?;
 let mut operator = Matrix::declare(equation, component.clone())?;
-operator.with_initializer(input::native_values(vec![2_f32, 1., 0., 3.]))?;
+operator.with_initializer(vec![2_f32, 1., 0., 3.])?;
 let mut displacement = Vector::declare(component)?;
-displacement.with_initializer(input::native_values(vec![4_f32, 5.]))?;
+displacement.with_initializer(vec![4_f32, 5.])?;
 let response = (&operator)
     .write_result_to(NewObject)
     .matrix_vector_multiplication(&displacement)?;
 let context = ExecutionContext::cpu()?;
 assert_eq!(
     response
-        .instantiate(&context)?
+        .prepare(&context)?.instantiate()?
         .observe()?
         .native_values::<f32>()?,
     &[13., 15.]
@@ -587,7 +532,7 @@ let magnitude_squared = (&displacement)
     .bilinear_inner_product(&displacement)?;
 assert_eq!(
     magnitude_squared
-        .instantiate(&context)?
+        .prepare(&context)?.instantiate()?
         .observe()?
         .native_value::<f32>()?,
     41.
@@ -638,10 +583,10 @@ use staged_math::{
 };
 let equation = Axis::with_length(2)?.with_name("equation")?;
 let unknown = equation.with_name("unknown")?;
-let mut stiffness = Matrix::declare(equation.clone(), unknown)?;
-stiffness.with_initializer(input::native_values(vec![4_f64, 1., 1., 3.]))?;
-let mut force = Vector::declare(equation)?;
-force.with_initializer(input::native_values(vec![1_f64, 2.]))?;
+let mut stiffness = Matrix::declare(equation.clone(), unknown)?.with_representation::<f64>()?;
+stiffness.with_initializer(vec![4_f64, 1., 1., 3.])?;
+let mut force = Vector::declare(equation)?.with_representation::<f64>()?;
+force.with_initializer(vec![1_f64, 2.])?;
 let factors = (&stiffness).write_result_to(NewObject).lu_factorization()?;
 let displacement = (&factors).write_result_to(NewObject).linear_solve(&force)?;
 let upper_factor = (&factors)
@@ -652,7 +597,7 @@ let context = ExecutionContext::cpu()?;
 let results = ObjectCollection::new()
     .include(&displacement)
     .include(&upper_factor)
-    .instantiate(&context)?;
+    .prepare(&context)?.instantiate()?;
 for (actual, expected) in results
     .observe(&displacement)?
     .native_values::<f64>()?
@@ -791,7 +736,7 @@ let execution_context = ExecutionContext::cpu()?;
 let mut velocity_definition =
     Vector::declare(Axis::with_labels(["horizontal", "vertical"])?.with_name("component")?)?;
 velocity_definition.with_initializer(constant(real!(1.5)))?;
-let velocity_state = velocity_definition.instantiate(&execution_context)?;
+let velocity_state = velocity_definition.prepare(&execution_context)?.instantiate()?;
 let mut saved_velocity = Vec::new();
 velocity_state
     .prepare_serialization_to(serialization::writer(&mut saved_velocity))?
@@ -802,7 +747,7 @@ let velocity_source =
 // A declaration can receive the source directly; there is one initialization call.
 let mut restored_definition = Vector::declare(velocity_state.component_axis().clone())?;
 restored_definition.with_initializer(velocity_source)?;
-let restored_velocity = restored_definition.instantiate(&execution_context)?;
+let restored_velocity = restored_definition.prepare(&execution_context)?.instantiate()?;
 assert_eq!(restored_velocity.representation_name(), "f32");
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
@@ -831,7 +776,8 @@ retain the independent feature layers. Whole-model input schemas and canonical
 batch files are covered in lesson 16. See [canonical encoding](CANONICAL-ENCODING.md).
 For standalone factors, `Factorization::<PivotedLu>::prepare_deserialization_from`
 selects the mathematical algorithm rather than a dtype. The saved native
-precision remains fixed unless one explicit load conversion requests a new owner.
+format must match the object’s selected representation unless one explicit load
+conversion requests a new numerical value.
 
 For low-level numerical envelopes and explicit source conversions:
 
@@ -844,30 +790,32 @@ use staged_math::{
 };
 let context = ExecutionContext::cpu()?;
 let mut velocity = Vector::declare(Axis::with_labels(["x", "y"])?.with_name("component")?)?;
-velocity.with_initializer(input::native_values(vec![-0_f32, 1.5]))?;
-let velocity = velocity.instantiate(&context)?;
+velocity.with_initializer(vec![-0_f32, 1.5])?;
+let velocity = velocity.prepare(&context)?.instantiate()?;
 let saved = velocity.encoded_object()?;
-let restored_definition = saved.vector_definition()?;
+let mut restored_definition = Vector::declare(velocity.component_axis().clone())?;
+restored_definition.with_initializer(&saved)?;
 // Values stay encoded until initialization.
-let restored = restored_definition.instantiate(&context)?.observe()?;
+let restored = restored_definition.prepare(&context)?.instantiate()?.observe()?;
 assert_eq!(
     restored.native_values::<f32>()?[0].to_bits(),
     (-0_f32).to_bits()
 );
 assert_eq!(restored.native_values::<f32>()?[1], 1.5);
-let wider = saved
-    .converted_vector_definition::<f64>()?
-    .instantiate(&context)?;
+let mut wider = Vector::declare(velocity.component_axis().clone())?.with_representation::<f64>()?;
+wider.with_initializer(saved.convert_as::<f64>())?;
+let wider = wider.prepare(&context)?.instantiate()?;
 assert_eq!(wider.representation_name(), "f64");
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-`scalar_definition`, `tensor_definition`, `vector_definition` and
-`matrix_definition` restore roles with checked shape/domain. The
-`converted_*_definition::<T>` and `exactly_converted_*_definition::<T>` families
-request explicit launch-time conversion. Serde serializes `EncodedObject` and
-validated metadata descriptors; numerical bytes still decode at initialization.
+An `EncodedObject` is an initializer recipe. Declare the required mathematical
+role, select a representation when needed, then attach that source with
+`with_initializer`. Rank, axes, storage and source format are checked before
+publication. `convert_as::<T>` and `convert_exact_as::<T>` request explicit
+launch-time source conversions. Serde serializes the canonical envelope and
+validated metadata; numerical bytes still decode at initialization.
 The application chooses locations, timing, model revisions and schema migration.
 An encoded view restores an independent object,
 not its unsaved parent alias. A saved array alone does not identify a retained program. Use the checkpoint
@@ -1063,12 +1011,12 @@ use staged_math::{
     input,
     tensor::{Axis, Tensor},
 };
-let mut categories = Tensor::declare([Axis::with_integer_indices(-1..=2)?.with_name("site")?])?;
-categories.with_initializer(input::native_values(vec![1_i16, 3, 1, 2]))?;
+let mut categories = Tensor::declare([Axis::with_integer_indices(-1..=2)?.with_name("site")?])?.with_representation::<i16>()?;
+categories.with_initializer(vec![1_i16, 3, 1, 2])?;
 let counts = (&categories)
     .write_result_to(NewObject)
     .category_counts(Axis::with_length(3)?.with_name("category")?)?
-    .instantiate(&ExecutionContext::cpu()?)?;
+    .prepare(&ExecutionContext::cpu()?)?.instantiate()?;
 assert_eq!(counts.representation_name(), "u8");
 assert_eq!(counts.observe()?.native_values::<u8>()?, [2, 1, 1]);
 # }
@@ -1094,7 +1042,7 @@ immediately; `new` is the usize interoperability convenience. Explicit
 and category domain, not only today's nonzero counts. Failure returns the owner.
 `LabelError` distinguishes category, site, overflow, underflow and mismatch.
 
-`WeightedDistribution::from_weights(&counts)` describes exact Integer-weighted
+`WeightedDistribution::declare(items)` followed by `with_initializer(weights)` describes exact Integer-weighted
 sampling over a Vector's mathematical indices. A borrowed
 `write_result_to(NewObject).weighted_sampling(&random, coordinates)` defines a
 `SampledIndex`; materialize it once and `observe()` returns a mathematical `Index`,
@@ -1275,7 +1223,7 @@ let node_axis = Axis::with_labels(["left", "middle", "right"])?.with_name("node"
 let mut neighbor_graph =
     NeighborGraph::declare(node_axis, [["left", "middle"], ["middle", "right"]])?;
 neighbor_graph.with_initializer(ones())?;
-let graph_state = neighbor_graph.instantiate(&execution_context)?;
+let graph_state = neighbor_graph.prepare(&execution_context)?.instantiate()?;
 let mut saved_graph = Vec::new();
 graph_state
     .prepare_serialization_to(writer(&mut saved_graph))?
@@ -1283,7 +1231,7 @@ graph_state
 let restored_graph =
     NeighborGraph::prepare_deserialization_from(reader(Cursor::new(saved_graph)))?
         .execute()?
-        .instantiate(&execution_context)?;
+        .prepare(&execution_context)?.instantiate()?;
 assert_eq!(restored_graph.edge_count(), 2);
 assert_eq!(restored_graph.representation_name(), "f32");
 # }
@@ -1298,7 +1246,7 @@ no numeric representation. Axis names are local tensor argument roles. Ordered
 labels identify components; names alone do not establish physical frame identity,
 orientation, units or a metric. Applications own those scientific meanings.
 
-`LinearMap::new(source, target, coefficients)` declares a linear map:
+`LinearMap::declare(source, target)` declares a linear map; attach coefficient initialization with `with_initializer`:
 coefficient **rows are target**, columns are source. The ordered index sets must
 match those roles. An endomorphism may use the same space on both sides while
 its matrix uses distinct local row/column names. `source_space`, `target_space`
@@ -1315,7 +1263,7 @@ use staged_math::{
     execution::ExecutionContext,
     initialization,
     structure::CoordinateSpace,
-    tensor::{Axis, Matrix},
+    tensor::{Axis, Matrix, Vector},
 };
 let space = CoordinateSpace::new(Axis::with_labels(["x", "y"])?.with_name("coordinate")?);
 let mut identity = Matrix::declare(
@@ -1323,12 +1271,15 @@ let mut identity = Matrix::declare(
     space.coordinate_axis().with_name("source")?,
 )?;
 identity.with_initializer(initialization::identity_matrix())?;
-let map = LinearMap::new(space.clone(), space.clone(), &identity)?;
+let mut map = LinearMap::declare(space.clone(), space.clone())?;
+map.with_initializer(&identity)?;
 let context = ExecutionContext::cpu()?;
-let basis = Basis::from_linear_map(&map)?.instantiate(&context)?;
-let ambient = space
-    .vector(initialization::ones())?
-    .instantiate(&context)?;
+let mut basis = Basis::declare(space.clone(), space.clone())?;
+basis.with_initializer(map.coefficients())?;
+let basis = basis.prepare(&context)?.instantiate()?;
+let mut ambient = Vector::declare(space.coordinate_axis().clone())?;
+ambient.with_initializer(initialization::ones())?;
+let ambient = ambient.prepare(&context)?.instantiate()?;
 let coordinates = (&basis)
     .write_result_to(NewObject)
     .coordinates_in_basis(&ambient)?;
@@ -1383,7 +1334,7 @@ use staged_math::{
     tensor::{Axis, Tensor},
 };
 let mut signal = Tensor::declare([Axis::with_length(4)?.with_name("sample")?])?;
-signal.with_initializer(input::native_values(vec![1_f32, 2., 3., 4.]))?;
+signal.with_initializer(vec![1_f32, 2., 3., 4.])?;
 let spectrum = (&signal)
     .write_result_to(NewObject.codomain::<Complex>())
     .discrete_fourier_transform(
@@ -1398,7 +1349,7 @@ let restored = (&spectrum)
         Axis::with_length(4)?.with_name("sample")?,
         FourierNormalization::Inverse,
     )?
-    .instantiate(&ExecutionContext::cpu()?)?;
+    .prepare(&ExecutionContext::cpu()?)?.instantiate()?;
 assert_eq!(
     restored.observe()?.native_values::<f32>()?,
     [1., 2., 3., 4.]
@@ -1446,12 +1397,12 @@ use staged_math::{
 };
 let sample_axis = Axis::with_length(4)?.with_name("sample")?;
 let mut wave = Vector::declare(sample_axis.clone())?;
-wave.with_initializer(input::native_values(vec![
+wave.with_initializer(vec![
     ComplexValue::new(1_f32, 2.),
     ComplexValue::new(3., -1.),
     ComplexValue::new(0., 0.),
     ComplexValue::new(0., 0.),
-]))?;
+])?;
 let spectrum = (&wave)
     .write_result_to(NewObject)
     .discrete_fourier_transform(
@@ -1466,7 +1417,7 @@ let restored = spectrum
         sample_axis,
         FourierNormalization::Inverse,
     )?
-    .instantiate(&ExecutionContext::cpu()?)?;
+    .prepare(&ExecutionContext::cpu()?)?.instantiate()?;
 assert_eq!(
     restored.observe()?.native_values::<ComplexValue<f32>>()?,
     [
@@ -1509,7 +1460,7 @@ worker pool; RustFFT is an optional internal implementation dependency.
 
 Store plain mathematical handles in a model, build its updates once, and supply
 all initial conditions at task startup with
-`model.instantiate(inputs, &execution_context)`.
+`model.prepare_from(inputs, &execution_context).and_then(|prepared| prepared.instantiate())`.
 Individual numerical declarations accept `with_initializer` in place; their
 optional `prepare_from` path exposes binding diagnostics and independent run-local sources
 without filling values. `MathematicalModel` supplies

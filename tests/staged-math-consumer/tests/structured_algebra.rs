@@ -2,7 +2,7 @@
 use staged_math::{
     ErrorKind, NewObject, WriteResultTo,
     execution::ExecutionContext,
-    initialization, input,
+    initialization,
     tensor::{Axis, Matrix, Storage, Vector},
 };
 
@@ -33,7 +33,10 @@ fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
             .write_result_to(NewObject)
             .matrix_multiplication(&diagonal)
             .unwrap();
-        let initialized = square.instantiate(&context).unwrap();
+        let initialized = square
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap();
         assert_eq!(initialized.representation_name(), "u8");
         assert!(
             initialized
@@ -48,9 +51,13 @@ fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
         square
             .with_representation::<u8>()
             .unwrap()
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap();
-        let values = diagonal.instantiate(&context).unwrap();
+        let values = diagonal
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap();
         assert_eq!(values.representation_name(), "u8");
         let square = (&values)
             .write_result_to(NewObject)
@@ -65,14 +72,18 @@ fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
             .write_result_to(NewObject)
             .matrix_vector_multiplication(&vector)
             .unwrap()
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap();
         assert_eq!(action.representation_name(), "u8");
         assert_eq!(
             action.observe().unwrap().native_values::<u8>().unwrap(),
             vec![49; length]
         );
-        let vector = vector.instantiate(&context).unwrap();
+        let vector = vector
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap();
         let action = (&values)
             .write_result_to(NewObject)
             .matrix_vector_multiplication(&vector)
@@ -110,15 +121,22 @@ fn diagonal_width_proofs_distinguish_right_operand_from_complete_pairing() {
         .write_result_to(NewObject)
         .matrix_multiplication(&diagonal)
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(product.representation_name(), "u8");
     assert_eq!(
         product.observe().unwrap().native_values::<u8>().unwrap(),
         &[49; 36]
     );
-    let values = dense.instantiate(&context).unwrap();
-    let diagonal_values = diagonal.instantiate(&context).unwrap();
+    let values = dense
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
+    let diagonal_values = diagonal
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let product = (&values)
         .write_result_to(NewObject)
         .matrix_multiplication(&diagonal_values)
@@ -133,7 +151,10 @@ fn diagonal_width_proofs_distinguish_right_operand_from_complete_pairing() {
         .write_result_to(NewObject)
         .contraction(diagonal.as_tensor(), [("row", "row"), ("column", "column")])
         .unwrap();
-    let result = pairing.instantiate(&context).unwrap();
+    let result = pairing
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         result.observe().unwrap().native_values::<u16>().unwrap(),
         &[294]
@@ -171,7 +192,10 @@ fn compact_products_match_independent_logical_references_and_vector_actions() {
             ))
             .unwrap();
         let definition = definition.with_representation::<f64>().unwrap();
-        let coefficients = definition.instantiate(&context).unwrap();
+        let coefficients = definition
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap();
         let dense = coefficients
             .observe()
             .unwrap()
@@ -195,11 +219,15 @@ fn compact_products_match_independent_logical_references_and_vector_actions() {
             expected
         );
         assert_eq!(product.storage(), storage);
-        let mut vector = Vector::declare(axis.with_name("component").unwrap()).unwrap();
-        vector
-            .with_initializer(input::native_values(vec![1_f64, 2., 3., 4.]))
+        let mut vector = Vector::declare(axis.with_name("component").unwrap())
+            .unwrap()
+            .with_representation::<f64>()
             .unwrap();
-        let vector = vector.instantiate(&context).unwrap();
+        vector.with_initializer(vec![1_f64, 2., 3., 4.]).unwrap();
+        let vector = vector
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap();
         let action = (&coefficients)
             .write_result_to(NewObject)
             .matrix_vector_multiplication(&vector)
@@ -227,7 +255,10 @@ fn million_entry_diagonal_products_and_substitution_do_not_expand_the_operator()
             initialization::constant(staged_math::real!(2)),
         ))
         .unwrap();
-    let values = definition.instantiate(&context).unwrap();
+    let values = definition
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let product = (&values)
         .write_result_to(NewObject)
         .matrix_multiplication(&values)
@@ -236,7 +267,10 @@ fn million_entry_diagonal_products_and_substitution_do_not_expand_the_operator()
     assert_eq!(context.resident_bytes(), 8_000_000);
     let mut right = Vector::declare(axis).unwrap();
     right.with_initializer(initialization::ones()).unwrap();
-    let right = right.instantiate(&context).unwrap();
+    let right = right
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let solution = (&values)
         .write_result_to(NewObject)
         .lower_triangular_solve(&right)
@@ -286,7 +320,10 @@ fn triangular_solves_cover_compact_rhs_precisions_and_structural_failures() {
                     ]
                 };
                 let mut operator =
-                    Matrix::declare(axis.clone(), axis.with_name("unknown").unwrap()).unwrap();
+                    Matrix::declare(axis.clone(), axis.with_name("unknown").unwrap())
+                        .unwrap()
+                        .with_representation::<$native>()
+                        .unwrap();
                 operator
                     .with_initializer(initialization::canonical_entries(
                         if upper {
@@ -294,12 +331,13 @@ fn triangular_solves_cover_compact_rhs_precisions_and_structural_failures() {
                         } else {
                             Storage::LowerTriangular
                         },
-                        input::native_values(entries),
+                        entries,
                     ))
                     .unwrap();
                 let expected = [value(1.), value(2.), value(3.)];
                 let dense = operator
-                    .instantiate(&context)
+                    .prepare(&context)
+                    .and_then(|prepared| prepared.instantiate())
                     .unwrap()
                     .observe()
                     .unwrap()
@@ -313,8 +351,11 @@ fn triangular_solves_cover_compact_rhs_precisions_and_structural_failures() {
                         })
                     })
                     .collect();
-                let mut right = Vector::declare(axis).unwrap();
-                right.with_initializer(input::native_values(rhs)).unwrap();
+                let mut right = Vector::declare(axis)
+                    .unwrap()
+                    .with_representation::<$native>()
+                    .unwrap();
+                right.with_initializer(rhs).unwrap();
                 let solution = if upper {
                     (&operator)
                         .write_result_to(NewObject)
@@ -325,7 +366,8 @@ fn triangular_solves_cover_compact_rhs_precisions_and_structural_failures() {
                         .lower_triangular_solve(&right)
                 }
                 .unwrap()
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
                 for (actual, expected) in solution
                     .observe()
@@ -369,7 +411,12 @@ fn triangular_solves_cover_compact_rhs_precisions_and_structural_failures() {
         .upper_triangular_solve(&right)
         .unwrap();
     assert_eq!(
-        solve.instantiate(&context).err().unwrap().kind(),
+        solve
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .err()
+            .unwrap()
+            .kind(),
         ErrorKind::Domain
     );
     assert_eq!(context.resident_bytes(), 0);
@@ -383,19 +430,29 @@ fn direct_canonical_products_validate_overflow_and_preserve_ordered_zero_bits() 
             let row = Axis::with_length(1)
                 .and_then(|declared_axis| declared_axis.with_name("row"))
                 .unwrap();
-            let mut operator =
-                Matrix::declare(row.clone(), row.with_name("column").unwrap()).unwrap();
+            let mut operator = Matrix::declare(row.clone(), row.with_name("column").unwrap())
+                .unwrap()
+                .with_representation::<$native>()
+                .unwrap();
             operator
                 .with_initializer(initialization::canonical_entries(
                     Storage::Diagonal,
-                    input::native_values(vec![$maximum]),
+                    vec![$maximum],
                 ))
                 .unwrap();
-            let operator = operator.instantiate(&context).unwrap();
-            let mut two = Vector::declare(row).unwrap();
-            two.with_initializer(input::native_values(vec![2 as $native]))
+            let operator = operator
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap();
-            let two = two.instantiate(&context).unwrap();
+            let mut two = Vector::declare(row)
+                .unwrap()
+                .with_representation::<$native>()
+                .unwrap();
+            two.with_initializer(vec![2 as $native]).unwrap();
+            let two = two
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             let error = (&operator)
                 .write_result_to(NewObject)
                 .matrix_vector_multiplication(&two)
@@ -428,18 +485,29 @@ fn direct_canonical_products_validate_overflow_and_preserve_ordered_zero_bits() 
     let row = Axis::with_length(1)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let mut operator = Matrix::declare(row.clone(), row.with_name("column").unwrap()).unwrap();
+    let mut operator = Matrix::declare(row.clone(), row.with_name("column").unwrap())
+        .unwrap()
+        .with_representation::<f64>()
+        .unwrap();
     operator
         .with_initializer(initialization::canonical_entries(
             Storage::Diagonal,
-            input::native_values(vec![-0_f64]),
+            vec![-0_f64],
         ))
         .unwrap();
-    let operator = operator.instantiate(&context).unwrap();
-    let mut one = Vector::declare(row).unwrap();
-    one.with_initializer(input::native_values(vec![1_f64]))
+    let operator = operator
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let one = one.instantiate(&context).unwrap();
+    let mut one = Vector::declare(row)
+        .unwrap()
+        .with_representation::<f64>()
+        .unwrap();
+    one.with_initializer(vec![1_f64]).unwrap();
+    let one = one
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let result = (&operator)
         .write_result_to(NewObject)
         .matrix_vector_multiplication(&one)

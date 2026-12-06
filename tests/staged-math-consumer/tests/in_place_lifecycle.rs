@@ -3,7 +3,7 @@
 use staged_math::{
     NewObject, Result, ThisObject, WriteResultTo,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
-    initialization, input, real,
+    initialization, real,
     scalar::Scalar,
     tensor::{Axis, Matrix, Tensor, Vector},
 };
@@ -47,9 +47,7 @@ fn ranked_aliases_and_preexisting_conflicting_requirements_share_one_binding() {
     let context = ExecutionContext::cpu().unwrap();
     let axis = Axis::with_length(2).unwrap();
     let mut tensor = Tensor::declare([axis.clone(), axis]).unwrap();
-    tensor
-        .with_initializer(input::native_values(vec![1_f32, 2., 3., 4.]))
-        .unwrap();
+    tensor.with_initializer(vec![1_f32, 2., 3., 4.]).unwrap();
     let mut matrix = Matrix::from_tensor(&tensor).unwrap();
     let conflicting = tensor.clone().with_representation::<f64>().unwrap();
     let initialized: Result<()> = matrix.materialize(&context);
@@ -126,7 +124,10 @@ fn retained_updates_change_the_existing_run_and_original_alias_observations() {
     assert!(another.materialize(&context).is_err());
     assert_eq!(count.observe().unwrap().native_value::<f32>().unwrap(), 4.);
     // Explicit independent factories retain the immutable declaration/recipe semantics.
-    let independent = program.instantiate(&context).unwrap();
+    let independent = program
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         independent
             .observe(&count)
@@ -172,7 +173,8 @@ fn independent_prepared_instances_keep_exact_results_within_each_precision() {
                 .scalar_addition(real!(0.1))
                 .unwrap();
             let expected = doubled
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap()
                 .observe()
                 .unwrap()
@@ -185,7 +187,10 @@ fn independent_prepared_instances_keep_exact_results_within_each_precision() {
                 .native_value::<$representation>()
                 .unwrap();
             assert_eq!(actual.to_bits(), expected.to_bits());
-            let mut independent = doubled.instantiate(&context).unwrap();
+            let mut independent = doubled
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             independent
                 .write_native_value(9 as $representation)
                 .unwrap();
@@ -235,16 +240,17 @@ fn failed_callback_rolls_back_the_batch_and_releases_partial_numerical_storage()
     let gate = succeed.clone();
     let mut first = Scalar::declare().unwrap();
     first.with_initializer(real!(2)).unwrap();
-    let mut second = Scalar::declare().unwrap();
+    let mut second = Scalar::declare()
+        .unwrap()
+        .with_representation::<f32>()
+        .unwrap();
     second
         .with_initializer(initialization::generated_native::<f32, _>(move |_| {
-            staged_math::scalar::native::ScalarValue::try_from_native(
-                if gate.load(Ordering::Acquire) {
-                    5.
-                } else {
-                    f32::NAN
-                },
-            )
+            Ok(if gate.load(Ordering::Acquire) {
+                5.
+            } else {
+                f32::NAN
+            })
         }))
         .unwrap();
     let mut collection = ObjectCollection::new().include(&first).include(&second);
@@ -277,10 +283,11 @@ fn sampled_indices_and_distribution_aliases_observe_one_batch_owner() {
         component: 0,
     };
     let mut distribution =
-        WeightedDistribution::declare(Axis::with_labels(["west", "east"]).unwrap()).unwrap();
-    distribution
-        .with_initializer(input::native_values(vec![0_u16, 4]))
-        .unwrap();
+        WeightedDistribution::declare(Axis::with_labels(["west", "east"]).unwrap())
+            .unwrap()
+            .with_representation::<u16>()
+            .unwrap();
+    distribution.with_initializer(vec![0_u16, 4]).unwrap();
     let selection = (&distribution)
         .write_result_to(NewObject)
         .weighted_sampling(&random, coordinates)
@@ -305,10 +312,10 @@ fn dense_and_sparse_vectors_keep_the_same_in_place_contract() {
         let mut vector = Vector::declare(Axis::with_length(3).unwrap())
             .unwrap()
             .with_storage(storage)
+            .unwrap()
+            .with_representation::<i16>()
             .unwrap();
-        vector
-            .with_initializer(input::native_values(vec![0_i16, -2, 0]))
-            .unwrap();
+        vector.with_initializer(vec![0_i16, -2, 0]).unwrap();
         vector.materialize(&context).unwrap();
         assert_eq!(
             vector.observe().unwrap().native_values::<i16>().unwrap(),
@@ -345,10 +352,11 @@ fn fields_and_graphs_materialize_their_existing_mathematical_roles() {
             .unwrap(),
         &[4.; 3]
     );
-    let mut graph = NeighborGraph::declare(nodes, [[1, 2], [2, 3]]).unwrap();
-    graph
-        .with_initializer(input::native_values(vec![2_f64, 3.]))
+    let mut graph = NeighborGraph::declare(nodes, [[1, 2], [2, 3]])
+        .unwrap()
+        .with_representation::<f64>()
         .unwrap();
+    graph.with_initializer(vec![2_f64, 3.]).unwrap();
     graph.materialize(&context).unwrap();
     assert!(graph.materialize(&context).is_err());
 }
@@ -387,24 +395,29 @@ fn algorithm_objects_initialize_caches_and_report_results_on_the_same_objects() 
         .unwrap();
     factors.materialize(&context).unwrap();
     assert!(factors.diagnostics().is_ok());
-    let mut distribution = WeightedDistribution::declare(axis.clone()).unwrap();
-    distribution
-        .with_initializer(input::native_values(vec![1_u8, 2]))
+    let mut distribution = WeightedDistribution::declare(axis.clone())
+        .unwrap()
+        .with_representation::<u8>()
         .unwrap();
+    distribution.with_initializer(vec![1_u8, 2]).unwrap();
     distribution.materialize(&context).unwrap();
     assert_eq!(distribution.observe().unwrap().summary().total_weight, 3);
-    let mut minimum = Vector::declare(axis.clone()).unwrap();
-    minimum
-        .with_initializer(input::native_values(vec![0_f32, 0.]))
+    let mut minimum = Vector::declare(axis.clone())
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
-    let mut maximum = Vector::declare(axis.clone()).unwrap();
-    maximum
-        .with_initializer(input::native_values(vec![2_f32, 2.]))
+    minimum.with_initializer(vec![0_f32, 0.]).unwrap();
+    let mut maximum = Vector::declare(axis.clone())
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
-    let mut index =
-        SpatialIndex::declare(axis.clone(), axis, &minimum, &maximum, real!(1)).unwrap();
+    maximum.with_initializer(vec![2_f32, 2.]).unwrap();
+    let mut index = SpatialIndex::declare(axis.clone(), axis, &minimum, &maximum, real!(1))
+        .unwrap()
+        .with_representation::<f32>()
+        .unwrap();
     index
-        .with_initializer(input::native_values(vec![0.25_f32, 0.5, 1.25, 1.5]))
+        .with_initializer(vec![0.25_f32, 0.5, 1.25, 1.5])
         .unwrap();
     index.materialize(&context).unwrap();
     assert_eq!(

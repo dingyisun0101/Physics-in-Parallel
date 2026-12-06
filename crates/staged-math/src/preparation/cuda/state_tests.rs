@@ -19,7 +19,7 @@ fn native_owner_device_writes_preserve_unselected_values_and_cpu_edits() {
     macro_rules! check {
         ($r:ty) => {{
             let axes: Arc<[Axis]> = Arc::from([Axis::with_length(4).unwrap()]);
-            let definition = input::native_values(vec![10 as $r, 20., 30., 40.])
+            let definition = input::fixed_width_values(vec![10 as $r, 20., 30., 40.])
                 .into_definition(Arc::clone(&axes))
                 .unwrap();
             let mut destination = definition
@@ -33,7 +33,7 @@ fn native_owner_device_writes_preserve_unselected_values_and_cpu_edits() {
                 .unwrap()
                 .resolve(&axes)
                 .unwrap();
-            let source = input::native_values(vec![7 as $r, 8.])
+            let source = input::fixed_width_values(vec![7 as $r, 8.])
                 .into_definition(Arc::clone(&selection.axes))
                 .unwrap();
             let result = device(
@@ -110,7 +110,7 @@ fn native_owner_device_writes_preserve_unselected_values_and_cpu_edits() {
                 &[1., 7., 30., 8.]
             );
             // A complete-input square proof must not survive a device write.
-            let mut bounded = input::native_values(vec![2 as $r; 4])
+            let mut bounded = input::fixed_width_values(vec![2 as $r; 4])
                 .into_definition(Arc::clone(&axes))
                 .unwrap()
                 .prepare(&context)
@@ -118,7 +118,7 @@ fn native_owner_device_writes_preserve_unselected_values_and_cpu_edits() {
                 .compute
                 .initialize()
                 .unwrap();
-            let large = input::native_values(vec![<$r>::MAX; 4])
+            let large = input::fixed_width_values(vec![<$r>::MAX; 4])
                 .into_definition(Arc::clone(&axes))
                 .unwrap();
             let large =
@@ -169,7 +169,7 @@ fn failed_gpu_calculation_does_not_poison_authoritative_native_inputs() {
         .build()
         .unwrap();
     let axes: Arc<[Axis]> = Arc::from([Axis::with_length(2).unwrap()]);
-    let input = input::native_values(vec![-1f32, 4.])
+    let input = input::fixed_width_values(vec![-1f32, 4.])
         .into_definition(axes)
         .unwrap();
     let source = input
@@ -242,7 +242,7 @@ fn rejected_write_workspace_preserves_the_native_destination() {
         .unwrap()
         .resolve(&axes)
         .unwrap();
-    let input = input::native_values(vec![1f32; 256])
+    let input = input::fixed_width_values(vec![1f32; 256])
         .into_definition(Arc::clone(&axes))
         .unwrap();
     let mut destination = input
@@ -255,7 +255,7 @@ fn rejected_write_workspace_preserves_the_native_destination() {
     // evaluator's transient allocations consuming the tiny workspace budget.
     let metadata =
         crate::preparation::graph::bind(&[crate::preparation::collector::CapturedObject::new(
-            input::native_values(vec![2f32; 128])
+            input::fixed_width_values(vec![2f32; 128])
                 .into_definition(Arc::clone(&selected.axes))
                 .unwrap(),
         )])

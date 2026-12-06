@@ -6,7 +6,7 @@ use staged_math::{
     NewObject, WriteResultTo,
     domain::Real,
     execution::{CpuResources, ObjectCollection},
-    input, integer,
+    integer,
     scalar::{IntegerBounds, Representation, Scalar, ScalarArithmetic},
     tensor::{Axis, Tensor},
 };
@@ -45,10 +45,10 @@ fn measure<R: Element>(length: usize, steps: usize) {
     let mut initial = Tensor::declare([Axis::with_length(length)
         .and_then(|declared_axis| declared_axis.with_name("sample"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<R>()
     .unwrap();
-    initial
-        .with_initializer(input::native_values(source.clone()))
-        .unwrap();
+    initial.with_initializer(source.clone()).unwrap();
     let mut values = initial.clone();
     for _ in 0..steps {
         values = (&values)
@@ -62,7 +62,7 @@ fn measure<R: Element>(length: usize, steps: usize) {
         .with_integer_bounds(IntegerBounds::inclusive(0..=100).unwrap())
         .unwrap();
     let mut active = Scalar::declare().unwrap();
-    active.with_initializer(input::native_value(true)).unwrap();
+    active.with_initializer(true).unwrap();
     let definitions = ObjectCollection::new()
         .include(&values)
         .include(&count)

@@ -26,7 +26,7 @@ pub struct Scalar {
 impl Scalar {
     /// Declares a scalar identity without a recipe, numerical owner or selected device.
     /// Native representation requirements follow through `with_representation`;
-    /// typed sources use `with_initializer(input::native_value(value))`.
+    /// typed source values attach through `with_initializer` and do not select the object width.
     pub fn declare() -> crate::Result<Self> {
         crate::initialization::declare([])
     }

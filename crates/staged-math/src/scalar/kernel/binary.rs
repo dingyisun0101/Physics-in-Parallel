@@ -1,7 +1,7 @@
 //! Sealed native kernels consume a proof that operand validation already happened.
 use super::ValidatedScalar;
 use crate::Result;
-use crate::scalar::{Representation, ScalarArithmetic, ScalarDivision};
+use crate::scalar::{Representation, ScalarArithmetic};
 
 /// A pair constructed only after native input validation or from finite scalars.
 /// Private fields prevent callers of public capability traits bypassing validation.
@@ -48,11 +48,13 @@ pub trait DivisionKernel: Representation {
 
 /// Validated scalar objects and dense sources avoid repeating input checks.
 #[inline]
+#[cfg(any(test, feature = "deferred"))]
 pub(crate) fn addition<R: ScalarArithmetic>(left: R, right: R) -> Result<R> {
     R::addition_validated(ValidatedPair::new(left, right))
 }
 /// Validated scalar operands, with a checked native result.
 #[inline]
+#[cfg(any(test, feature = "deferred"))]
 pub(crate) fn subtraction<R: ScalarArithmetic>(left: R, right: R) -> Result<R> {
     R::subtraction_validated(ValidatedPair::new(left, right))
 }
@@ -63,10 +65,12 @@ pub(crate) fn multiplication<R: ScalarArithmetic>(left: R, right: R) -> Result<R
 }
 /// Validated scalar operands, retaining domain and algorithm checks.
 #[inline]
-pub(crate) fn division<R: ScalarDivision>(left: R, right: R) -> Result<R> {
+#[cfg(any(test, feature = "deferred"))]
+pub(crate) fn division<R: crate::scalar::ScalarDivision>(left: R, right: R) -> Result<R> {
     R::division_validated(ValidatedPair::new(left, right))
 }
 /// Integer inputs have no nonfinite policy or additional input validation.
+#[cfg(test)]
 pub(in crate::scalar) fn floor_division<R: crate::scalar::IntegerArithmetic>(
     left: R,
     right: R,
@@ -74,6 +78,7 @@ pub(in crate::scalar) fn floor_division<R: crate::scalar::IntegerArithmetic>(
     left.floor_division(right)
 }
 /// Integer inputs have no nonfinite policy or additional input validation.
+#[cfg(test)]
 pub(in crate::scalar) fn euclidean_division<R: crate::scalar::IntegerArithmetic>(
     left: R,
     right: R,
@@ -81,6 +86,7 @@ pub(in crate::scalar) fn euclidean_division<R: crate::scalar::IntegerArithmetic>
     left.euclidean_division(right)
 }
 /// Integer inputs have no nonfinite policy or additional input validation.
+#[cfg(test)]
 pub(in crate::scalar) fn euclidean_remainder<R: crate::scalar::IntegerArithmetic>(
     left: R,
     right: R,
@@ -88,6 +94,7 @@ pub(in crate::scalar) fn euclidean_remainder<R: crate::scalar::IntegerArithmetic
     left.euclidean_remainder(right)
 }
 /// Boolean values have no invalid native bit patterns or arithmetic overflow.
+#[cfg(test)]
 pub(in crate::scalar) fn conjunction<R: crate::scalar::BooleanLogic>(
     left: R,
     right: R,
@@ -95,6 +102,7 @@ pub(in crate::scalar) fn conjunction<R: crate::scalar::BooleanLogic>(
     left.conjunction(right)
 }
 /// Boolean values have no invalid native bit patterns or arithmetic overflow.
+#[cfg(test)]
 pub(in crate::scalar) fn disjunction<R: crate::scalar::BooleanLogic>(
     left: R,
     right: R,

@@ -27,7 +27,10 @@ fn decoding_is_deferred_and_never_hides_a_source_type_conversion() {
         scalar.prepare(&context).err().unwrap().kind(),
         ErrorKind::Representation
     );
-    let mut exact = Scalar::declare().unwrap();
+    let mut exact = Scalar::declare()
+        .unwrap()
+        .with_representation::<f32>()
+        .unwrap();
     exact
         .with_initializer(source.clone().convert_exact_as::<f32>())
         .unwrap();
@@ -36,11 +39,17 @@ fn decoding_is_deferred_and_never_hides_a_source_type_conversion() {
         exact.instantiate().err().unwrap().kind(),
         ErrorKind::Inexact
     );
-    let mut rounded = Scalar::declare().unwrap();
+    let mut rounded = Scalar::declare()
+        .unwrap()
+        .with_representation::<f32>()
+        .unwrap();
     rounded
         .with_initializer(source.convert_as::<f32>())
         .unwrap();
-    let rounded = rounded.instantiate(&context).unwrap();
+    let rounded = rounded
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         rounded.observe().unwrap().native_value::<f32>().unwrap(),
         0.1_f32
@@ -54,6 +63,8 @@ fn encoded_wide_integers_complex_components_and_independent_launches_are_preserv
     let mut definition = Tensor::declare([Axis::with_integer_indices(-1..=0)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<u128>()
     .unwrap();
     definition
         .with_initializer(
@@ -75,9 +86,15 @@ fn encoded_wide_integers_complex_components_and_independent_launches_are_preserv
         [(-0_f32).to_le_bytes(), f32::from_bits(1).to_le_bytes()].concat(),
     )
     .unwrap();
-    let mut scalar = Scalar::declare().unwrap();
+    let mut scalar = Scalar::declare()
+        .unwrap()
+        .with_representation::<ComplexValue<f32>>()
+        .unwrap();
     scalar.with_initializer(source).unwrap();
-    let scalar = scalar.instantiate(&context).unwrap();
+    let scalar = scalar
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let value = scalar
         .observe()
         .unwrap()

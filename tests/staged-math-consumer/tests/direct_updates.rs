@@ -4,7 +4,7 @@ use staged_math::{
     domain::{Axis, Selection},
     execution::{ExecutionContext, UpdatePlan},
     initialization::constant,
-    input, real,
+    real,
     tensor::{Matrix, Tensor, Vector},
 };
 
@@ -51,7 +51,8 @@ fn heterogeneous_tuple_updates_need_no_manual_conversion_or_collection() {
         .negation()
         .unwrap();
     let mut run = UpdatePlan::ordered((scalar_update, vector_update, matrix_update))
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     run.execute().unwrap();
     assert_eq!(
@@ -92,7 +93,10 @@ fn ordered_and_simultaneous_groups_keep_their_read_semantics() {
         } else {
             UpdatePlan::ordered((assign_left, assign_right))
         };
-        let mut run = plan.instantiate(&context).unwrap();
+        let mut run = plan
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap();
         run.execute().unwrap();
         assert_eq!(
             run.observe(&left).unwrap().native_value::<f32>().unwrap(),
@@ -108,10 +112,11 @@ fn ordered_and_simultaneous_groups_keep_their_read_semantics() {
 #[test]
 fn selected_updates_capture_the_whole_owner_and_default_to_the_selected_observation() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut source = Tensor::declare([Axis::with_length(4).unwrap()]).unwrap();
-    source
-        .with_initializer(input::native_values(vec![1_f32, 2., 3., 4.]))
+    let mut source = Tensor::declare([Axis::with_length(4).unwrap()])
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
+    source.with_initializer(vec![1_f32, 2., 3., 4.]).unwrap();
     let mut selected = source
         .view(Selection::new().select_range(1, 2..=3).unwrap())
         .unwrap();
@@ -119,7 +124,10 @@ fn selected_updates_capture_the_whole_owner_and_default_to_the_selected_observat
         .write_result_to(ThisObject)
         .scalar_addition(&real!(10))
         .unwrap();
-    let mut run = update.instantiate(&context).unwrap();
+    let mut run = update
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     run.execute().unwrap();
     assert_eq!(
         run.observe().unwrap().native_values::<f32>().unwrap(),
@@ -138,20 +146,29 @@ fn selected_updates_capture_the_whole_owner_and_default_to_the_selected_observat
 fn permutation_aliases_capture_the_owner_without_copying_or_losing_the_mapping() {
     let context = ExecutionContext::cpu().unwrap();
     let mut source =
-        Tensor::declare([Axis::with_length(2).unwrap(), Axis::with_length(3).unwrap()]).unwrap();
+        Tensor::declare([Axis::with_length(2).unwrap(), Axis::with_length(3).unwrap()])
+            .unwrap()
+            .with_representation::<f32>()
+            .unwrap();
     source
-        .with_initializer(input::native_values(vec![1_f32, 2., 3., 4., 5., 6.]))
+        .with_initializer(vec![1_f32, 2., 3., 4., 5., 6.])
         .unwrap();
     let mut transposed = source.permuted_view([2, 1]).unwrap();
-    let mut additions = Tensor::declare(transposed.axes().to_vec()).unwrap();
+    let mut additions = Tensor::declare(transposed.axes().to_vec())
+        .unwrap()
+        .with_representation::<f32>()
+        .unwrap();
     additions
-        .with_initializer(input::native_values(vec![10_f32, 20., 30., 40., 50., 60.]))
+        .with_initializer(vec![10_f32, 20., 30., 40., 50., 60.])
         .unwrap();
     let update = (&mut transposed)
         .write_result_to(ThisObject)
         .tensor_addition(&additions)
         .unwrap();
-    let mut run = update.instantiate(&context).unwrap();
+    let mut run = update
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     run.execute().unwrap();
     assert_eq!(
         run.observe_object(&source)
@@ -175,7 +192,8 @@ fn read_only_outputs_are_retained_explicitly_and_overlapping_writes_are_rejected
         .unwrap();
     let run = UpdatePlan::ordered((update.clone(),))
         .retain(&increment)
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         run.observe(&increment)
@@ -189,7 +207,12 @@ fn read_only_outputs_are_retained_explicitly_and_overlapping_writes_are_rejected
         .err()
         .unwrap();
     assert!(error.to_string().contains("overlap"));
-    assert!(UpdatePlan::ordered(()).instantiate(&context).is_err());
+    assert!(
+        UpdatePlan::ordered(())
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .is_err()
+    );
 }
 
 #[test]
@@ -201,7 +224,10 @@ fn single_update_failure_uses_the_common_poisoned_state_contract() {
         .write_result_to(ThisObject)
         .scalar_division(&real!(0))
         .unwrap();
-    let mut run = update.instantiate(&context).unwrap();
+    let mut run = update
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert!(run.execute().is_err());
     assert!(run.is_failed());
     assert_eq!(run.completed_steps(), 0);

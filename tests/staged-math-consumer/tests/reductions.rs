@@ -2,7 +2,7 @@
 use staged_math::{
     NewObject, WriteResultTo,
     execution::ExecutionContext,
-    initialization, input,
+    initialization,
     scalar::{ComplexValue, IntegerBounds, Scalar},
     tensor::{Axis, Selection, Tensor},
 };
@@ -33,7 +33,10 @@ fn selected_integer_sums_bind_for_every_partial_sum_before_execution() {
         .write_result_to(NewObject)
         .axis_summation(["column"])
         .unwrap();
-    let values = rows.instantiate(&context).unwrap();
+    let values = rows
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(values.representation_name(), "u16");
     assert_eq!(
         values.observe().unwrap().native_values::<u16>().unwrap(),
@@ -43,7 +46,8 @@ fn selected_integer_sums_bind_for_every_partial_sum_before_execution() {
         .write_result_to(NewObject)
         .axis_summation(["row"])
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(columns.representation_name(), "u8");
     assert_eq!(
@@ -54,7 +58,8 @@ fn selected_integer_sums_bind_for_every_partial_sum_before_execution() {
         .write_result_to(NewObject)
         .axis_summation(["row", "column"])
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         total.observe().unwrap().native_values::<u16>().unwrap(),
@@ -70,7 +75,10 @@ fn selected_integer_sums_bind_for_every_partial_sum_before_execution() {
         staged_math::ErrorKind::Representation
     );
 
-    let ready = source.instantiate(&context).unwrap();
+    let ready = source
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(ready.representation_name(), "u8");
     let error = (&ready)
         .write_result_to(NewObject)
@@ -112,7 +120,8 @@ fn selected_integer_sums_bind_for_every_partial_sum_before_execution() {
         .write_result_to(NewObject)
         .axis_summation(["term"])
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         sum.observe().unwrap().native_values::<i16>().unwrap(),
@@ -145,7 +154,8 @@ fn diagonal_integer_axis_sums_use_one_contribution_but_full_sums_need_more() {
             .write_result_to(NewObject)
             .axis_summation([name])
             .unwrap()
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap();
         assert_eq!(reduced.representation_name(), "u8");
         assert_eq!(
@@ -157,7 +167,8 @@ fn diagonal_integer_axis_sums_use_one_contribution_but_full_sums_need_more() {
         .write_result_to(NewObject)
         .axis_summation(["row", "column"])
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         total.observe().unwrap().native_values::<u16>().unwrap(),
@@ -183,7 +194,8 @@ fn selected_integer_sum_proofs_handle_order_zero_and_empty_huge_metadata() {
         .write_result_to(NewObject)
         .axis_summation([] as [&str; 0])
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         sum.observe().unwrap().native_values::<u8>().unwrap(),
@@ -208,7 +220,8 @@ fn selected_integer_sum_proofs_handle_order_zero_and_empty_huge_metadata() {
         .write_result_to(NewObject)
         .axis_summation(["first", "second"])
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert!(
         reduced
@@ -222,7 +235,8 @@ fn selected_integer_sum_proofs_handle_order_zero_and_empty_huge_metadata() {
         .write_result_to(NewObject)
         .axis_summation(["empty", "first", "second"])
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         total.observe().unwrap().native_values::<u8>().unwrap(),
@@ -236,9 +250,11 @@ fn full_summation_returns_a_scalar_in_logical_order_and_source_precision() {
     let mut source = Tensor::declare([Axis::with_length(4)
         .and_then(|declared_axis| declared_axis.with_name("sample"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
     source
-        .with_initializer(input::native_values(vec![1e20_f32, 1.0, -1e20, 3.0]))
+        .with_initializer(vec![1e20_f32, 1.0, -1e20, 3.0])
         .unwrap();
     let total = (&source).write_result_to(NewObject).summation().unwrap();
     let plan = total.prepare(&context).unwrap();
@@ -260,19 +276,22 @@ fn full_summation_returns_a_scalar_in_logical_order_and_source_precision() {
     let mut complex = Tensor::declare([Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("sample"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<staged_math::scalar::ComplexValue<f64>>()
     .unwrap();
     complex
-        .with_initializer(input::native_values(vec![
+        .with_initializer(vec![
             ComplexValue::new(1_f64, 2.0),
             ComplexValue::new(3_f64, -4.0),
-        ]))
+        ])
         .unwrap();
     assert_eq!(
         (&complex)
             .write_result_to(NewObject)
             .summation()
             .unwrap()
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -293,9 +312,11 @@ fn strided_and_empty_summation_follow_mathematical_selection() {
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
     ])
+    .unwrap()
+    .with_representation::<f64>()
     .unwrap();
     source
-        .with_initializer(input::native_values((0..10).map(f64::from).collect()))
+        .with_initializer((0..10).map(f64::from).collect::<Vec<_>>())
         .unwrap();
     let component = source
         .view(Selection::new().fix_index("component", "y").unwrap())
@@ -304,7 +325,8 @@ fn strided_and_empty_summation_follow_mathematical_selection() {
         .write_result_to(NewObject)
         .summation()
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         state.observe().unwrap().native_value::<f64>().unwrap(),
@@ -326,7 +348,8 @@ fn strided_and_empty_summation_follow_mathematical_selection() {
         .write_result_to(NewObject)
         .summation()
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         state
@@ -399,14 +422,17 @@ fn intermediate_overflow_never_masquerades_as_a_valid_final_sum() {
     let mut floats = Tensor::declare([Axis::with_length(3)
         .and_then(|declared_axis| declared_axis.with_name("sample"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
     floats
-        .with_initializer(input::native_values(vec![f32::MAX, f32::MAX, -f32::MAX]))
+        .with_initializer(vec![f32::MAX, f32::MAX, -f32::MAX])
         .unwrap();
     let total = (&floats).write_result_to(NewObject).summation().unwrap();
     assert!(
         total
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .err()
             .unwrap()
             .to_string()
@@ -417,15 +443,16 @@ fn intermediate_overflow_never_masquerades_as_a_valid_final_sum() {
     let mut integers = Tensor::declare([Axis::with_length(3)
         .and_then(|declared_axis| declared_axis.with_name("sample"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<i8>()
     .unwrap();
-    integers
-        .with_initializer(input::native_values(vec![i8::MAX, 1, -1]))
-        .unwrap();
+    integers.with_initializer(vec![i8::MAX, 1, -1]).unwrap();
     let total = (&integers).write_result_to(NewObject).summation().unwrap();
     for _ in 0..2 {
         assert!(
             total
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .err()
                 .unwrap()
                 .to_string()

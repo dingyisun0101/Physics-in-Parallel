@@ -20,10 +20,10 @@ fn exclusive_chains_preserve_precision_errors_and_shared_roots() {
             let axes: Arc<[Axis]> =
                 Arc::from([Axis::with_length(7).unwrap().with_name("entry").unwrap()]);
             let values: Vec<$r> = vec![-2., -0.5, -0., 0., 0.5, 2., <$r>::from_bits(1)];
-            let source = input::native_values(values.clone())
+            let source = input::fixed_width_values(values.clone())
                 .into_definition(axes.clone())
                 .unwrap();
-            let parameter = input::native_values(vec![2 as $r])
+            let parameter = input::fixed_width_values(vec![2 as $r])
                 .into_definition(Arc::from([]))
                 .unwrap();
             let scaled = source
@@ -104,7 +104,7 @@ fn exclusive_chains_preserve_precision_errors_and_shared_roots() {
                     .region_count(),
                 1
             ); // multiplication + negation; final result is a separate root
-            let bad = input::native_values(vec![-1 as $r, 4., 9., 16., 25., 36., 49.])
+            let bad = input::fixed_width_values(vec![-1 as $r, 4., 9., 16., 25., 36., 49.])
                 .into_definition(axes)
                 .unwrap()
                 .unary(Unary::SquareRoot)
@@ -121,7 +121,7 @@ fn exclusive_chains_preserve_precision_errors_and_shared_roots() {
     check!(f32);
     check!(f64);
     // A scalar used as both recurrence input and parameter has a distinct slot.
-    let scalar = input::native_values(vec![2f32])
+    let scalar = input::fixed_width_values(vec![2f32])
         .into_definition(Arc::from([]))
         .unwrap();
     let result = scalar

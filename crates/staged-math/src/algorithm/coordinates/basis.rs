@@ -55,7 +55,7 @@ impl Basis {
     /// Declares a square coordinate basis; the two frames may use different component labels.
     /// Ordered component labels identify coordinates; local axis names are argument roles.
     /// Rank is checked after manifestation.
-    pub fn from_linear_map(map: &LinearMap) -> Result<Self> {
+    pub(super) fn from_linear_map(map: &LinearMap) -> Result<Self> {
         if map.source_space().dimension() != map.target_space().dimension() {
             return Err(Error::new(
                 ErrorKind::Indices,
@@ -102,10 +102,6 @@ impl Basis {
             dense_workspace: self.factors.dense_workspace_allowed(),
             report: factors.binding_report().clone(),
         })
-    }
-    /// Manifests vectors and rejects numerical rank deficiency before returning a basis owner.
-    pub fn instantiate(&self, context: &ExecutionContext) -> Result<BasisState> {
-        self.prepare(context)?.instantiate()
     }
 }
 impl PreparedBasis {
@@ -225,11 +221,8 @@ impl ResultWriter<&Basis, NewObject> {
         let result = (&map)
             .write_result_to(NewObject)
             .linear_transformation(coefficients)?;
-        let zeros = self
-            .source
-            .map
-            .target_space()
-            .vector(crate::initialization::zeros())?;
+        let mut zeros = Vector::declare(self.source.map.target_space().coordinate_axis().clone())?;
+        zeros.with_initializer(crate::initialization::zeros())?;
         let validation = self
             .source
             .factors

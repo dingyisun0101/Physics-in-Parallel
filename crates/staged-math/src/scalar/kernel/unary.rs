@@ -1,8 +1,6 @@
 use crate::{
     Error, ErrorKind, Result,
-    scalar::{
-        ComplexValue, Representation, ScalarAbsoluteValue, ScalarArithmetic, ScalarSquareRoot,
-    },
+    scalar::{ComplexValue, Representation, ScalarAbsoluteValue},
 };
 
 /// Unforgeable finite/IEEE input proof; the selected operation enforces its output policy.
@@ -29,19 +27,23 @@ pub trait SquareRootKernel: Representation {
     fn square_root_validated(value: ValidatedScalar<Self>) -> Result<Self>;
 }
 #[inline]
-pub(crate) fn negation<R: ScalarArithmetic>(value: R) -> Result<R> {
+#[cfg(any(test, feature = "deferred"))]
+pub(crate) fn negation<R: crate::scalar::ScalarArithmetic>(value: R) -> Result<R> {
     R::negation_validated(ValidatedScalar::new(value))
 }
 #[inline]
-pub(crate) fn conjugation<R: ScalarArithmetic>(value: R) -> Result<R> {
+#[cfg(any(test, feature = "deferred"))]
+pub(crate) fn conjugation<R: crate::scalar::ScalarArithmetic>(value: R) -> Result<R> {
     R::conjugation_validated(ValidatedScalar::new(value))
 }
 #[inline]
+#[cfg(any(test, feature = "deferred"))]
 pub(crate) fn absolute_value<R: ScalarAbsoluteValue>(value: R) -> Result<R> {
     R::absolute_value_validated(ValidatedScalar::new(value))
 }
 #[inline]
-pub(crate) fn square_root<R: ScalarSquareRoot>(value: R) -> Result<R> {
+#[cfg(any(test, feature = "deferred"))]
+pub(crate) fn square_root<R: crate::scalar::ScalarSquareRoot>(value: R) -> Result<R> {
     R::square_root_validated(ValidatedScalar::new(value))
 }
 /// The unchanged ordered domain squares directly; signed minima need no prior absolute value.

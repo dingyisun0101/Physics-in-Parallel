@@ -81,10 +81,7 @@ impl Field {
             values: self.values.prepare(context)?,
         })
     }
-    /// Initializes independently through the common compute owner.
-    pub fn instantiate(&self, context: &ExecutionContext) -> Result<FieldState> {
-        self.prepare(context)?.instantiate()
-    }
+
     /// Binds late field values and reports their requirements without numerical filling.
     pub fn prepare_from(
         &self,

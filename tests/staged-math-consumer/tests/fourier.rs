@@ -5,7 +5,7 @@ use staged_math::{
     algorithm::fourier::{FourierNormalization as Normalization, NativeRealFourierPlan},
     domain::{Complex, Real},
     execution::ExecutionContext,
-    initialization, input,
+    initialization,
     scalar::ComplexValue,
     tensor::{Axis, Storage, Tensor},
 };
@@ -23,7 +23,7 @@ fn native_real_transforms_match_direct_dft_and_all_normalizations_in_both_precis
             let signal=(0..length).map(|sample|((sample*7%13) as $native-6 as $native)/7 as $native).collect::<Vec<_>>();
             for normalization in [Normalization::Unnormalized,Normalization::Inverse,Normalization::Unitary] {
                 let mut input=signal.clone();let mut output=plan.zeroed_spectrum();let mut scratch=plan.forward_scratch();
-                plan.real_to_complex_workspace(&mut input,&mut output,&mut scratch).discrete_fourier_transform(normalization).unwrap();
+                plan.real_to_complex_workspace(&mut input, &mut output,&mut scratch).discrete_fourier_transform(normalization).unwrap();
                 let scale=if normalization==Normalization::Unitary {1f64/(length as f64).sqrt()}else{1.};
                 for (frequency,actual) in output.iter().enumerate() {
                     let expected=signal.iter().enumerate().fold(ComplexValue::new(0f64,0.),|sum,(sample,&value)| {
@@ -82,10 +82,11 @@ fn deferred_transforms_preserve_axis_labels_precision_borrowing_and_sparse_stora
     let frequency = Axis::with_integer_indices(0..=2)
         .and_then(|declared_axis| declared_axis.with_name("frequency"))
         .unwrap();
-    let mut signal = Tensor::declare([samples.clone()]).unwrap();
-    signal
-        .with_initializer(input::native_values(vec![1f64, 2., 3., 4., 5.]))
+    let mut signal = Tensor::declare([samples.clone()])
+        .unwrap()
+        .with_representation::<f64>()
         .unwrap();
+    signal.with_initializer(vec![1f64, 2., 3., 4., 5.]).unwrap();
     let spectrum = (&signal)
         .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform("time", frequency.clone(), Normalization::Inverse)
@@ -115,14 +116,18 @@ fn deferred_transforms_preserve_axis_labels_precision_borrowing_and_sparse_stora
             .prepare(&context)
             .is_err()
     );
-    let ready = signal.instantiate(&context).unwrap();
+    let ready = signal
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let spectrum_ready = (&ready)
         .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform("time", frequency.clone(), Normalization::Inverse)
         .unwrap();
     assert_eq!(
         spectrum
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -145,7 +150,8 @@ fn deferred_transforms_preserve_axis_labels_precision_borrowing_and_sparse_stora
     let mut destination = destination
         .with_representation::<f64>()
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&spectrum_ready)
         .write_result_to(&mut destination)
@@ -165,7 +171,8 @@ fn deferred_transforms_preserve_axis_labels_precision_borrowing_and_sparse_stora
             .clone()
             .with_storage(Storage::Sparse)
             .unwrap()
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap();
         assert_eq!(sparse.storage(), Storage::Sparse);
         assert_eq!(
@@ -203,11 +210,11 @@ fn middle_axis_batches_follow_each_declared_lane_and_fail_transactionally() {
     let values = (0..30)
         .map(|ordinal| ordinal as f32 - 15.)
         .collect::<Vec<_>>();
-    let mut signal =
-        Tensor::declare([axis("batch", 2), samples.clone(), axis("component", 3)]).unwrap();
-    signal
-        .with_initializer(input::native_values(values.clone()))
+    let mut signal = Tensor::declare([axis("batch", 2), samples.clone(), axis("component", 3)])
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
+    signal.with_initializer(values.clone()).unwrap();
     let spectrum = (&signal)
         .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform("sample", frequencies.clone(), Normalization::Inverse)
@@ -217,7 +224,8 @@ fn middle_axis_batches_follow_each_declared_lane_and_fail_transactionally() {
         .inverse_discrete_fourier_transform("frequency", samples, Normalization::Inverse)
         .unwrap();
     for (actual, expected) in restored
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap()
         .observe()
         .unwrap()
@@ -228,21 +236,31 @@ fn middle_axis_batches_follow_each_declared_lane_and_fail_transactionally() {
     {
         assert!((actual - expected).abs() < 2e-5);
     }
-    let mut invalid = Tensor::declare([frequencies]).unwrap();
+    let mut invalid = Tensor::declare([frequencies])
+        .unwrap()
+        .with_representation::<staged_math::scalar::ComplexValue<f32>>()
+        .unwrap();
     invalid
-        .with_initializer(input::native_values(vec![
+        .with_initializer(vec![
             ComplexValue::new(1f32, 1.),
             ComplexValue::new(0., 0.),
             ComplexValue::new(0., 0.),
-        ]))
+        ])
         .unwrap();
-    let invalid = invalid.instantiate(&context).unwrap();
+    let invalid = invalid
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let samples = axis("sample", 5);
-    let mut destination = Tensor::declare([samples.clone()]).unwrap();
-    destination
-        .with_initializer(input::native_values(vec![7f32; 5]))
+    let mut destination = Tensor::declare([samples.clone()])
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
-    let mut destination = destination.instantiate(&context).unwrap();
+    destination.with_initializer(vec![7f32; 5]).unwrap();
+    let mut destination = destination
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert!(
         (&invalid)
             .write_result_to(&mut destination)
@@ -262,10 +280,11 @@ fn middle_axis_batches_follow_each_declared_lane_and_fail_transactionally() {
 #[test]
 fn prepared_transforms_reuse_only_immutable_plans_and_release_the_cache_with_the_plan() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut signal = Tensor::declare([axis("sample", 5)]).unwrap();
-    signal
-        .with_initializer(input::native_values(vec![1f32, 2., 3., 4., 5.]))
+    let mut signal = Tensor::declare([axis("sample", 5)])
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
+    signal.with_initializer(vec![1f32, 2., 3., 4., 5.]).unwrap();
     let spectrum = (&signal)
         .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform("sample", axis("frequency", 3), Normalization::Inverse)
@@ -302,11 +321,15 @@ fn prepared_transforms_reuse_only_immutable_plans_and_release_the_cache_with_the
 #[test]
 fn consuming_fourier_failure_returns_the_original_domain_and_impossible_lengths_error() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut source = Tensor::declare([axis("time", 4)]).unwrap();
-    source
-        .with_initializer(input::native_values(vec![1f32, 2., 3., 4.]))
+    let mut source = Tensor::declare([axis("time", 4)])
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
-    let source = source.instantiate(&context).unwrap();
+    source.with_initializer(vec![1f32, 2., 3., 4.]).unwrap();
+    let source = source
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let failure = source
         .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform("time", axis("frequency", 5), Normalization::Inverse)

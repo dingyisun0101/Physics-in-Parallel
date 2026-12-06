@@ -50,7 +50,7 @@ impl LinearMap {
         self.coefficients.with_initializer(recipe)
     }
     /// Declares orientation: rows are target coordinates, columns are source coordinates.
-    pub fn new(
+    pub(super) fn new(
         source: CoordinateSpace,
         target: CoordinateSpace,
         coefficients: &Matrix,
@@ -93,10 +93,6 @@ impl LinearMap {
             target: self.target.clone(),
             coefficients: self.coefficients.prepare(context)?,
         })
-    }
-    /// Initializes an independent numerical map in one representation.
-    pub fn instantiate(&self, context: &ExecutionContext) -> Result<LinearMapState> {
-        self.prepare(context)?.instantiate()
     }
 }
 impl PreparedLinearMap {

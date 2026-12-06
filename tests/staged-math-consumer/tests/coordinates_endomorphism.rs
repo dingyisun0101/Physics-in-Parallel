@@ -1,7 +1,6 @@
 #![cfg(all(feature = "algorithms", feature = "structures", feature = "cpu"))]
 use staged_math::{
     NewObject, WriteResultTo,
-    algorithm::coordinates::LinearMap,
     execution::ExecutionContext,
     initialization,
     structure::CoordinateSpace,
@@ -23,14 +22,26 @@ fn one_space_admits_an_endomorphism_with_distinct_local_matrix_arguments() {
     matrix
         .with_initializer(initialization::identity_matrix())
         .unwrap();
-    let map = LinearMap::new(space.clone(), space.clone(), &matrix).unwrap();
-    let vector = space.vector(initialization::ones()).unwrap();
+    let map = {
+        let mut coordinate_map =
+            staged_math::algorithm::coordinates::LinearMap::declare(space.clone(), space.clone())
+                .unwrap();
+        coordinate_map.with_initializer(&matrix).unwrap();
+        coordinate_map
+    };
+    let vector = (|| -> staged_math::Result<staged_math::tensor::Vector> {
+        let mut vector = staged_math::tensor::Vector::declare(space.coordinate_axis().clone())?;
+        vector.with_initializer(initialization::ones())?;
+        Ok(vector)
+    })()
+    .unwrap();
     assert_eq!(
         (&map)
             .write_result_to(NewObject)
             .linear_transformation(&vector)
             .unwrap()
-            .instantiate(&ExecutionContext::cpu().unwrap())
+            .prepare(&ExecutionContext::cpu().unwrap())
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -42,7 +53,6 @@ fn one_space_admits_an_endomorphism_with_distinct_local_matrix_arguments() {
 
 #[test]
 fn independent_maps_and_bases_share_no_mutable_owner_and_consuming_failures_restore_source() {
-    use staged_math::algorithm::coordinates::Basis;
     let context = ExecutionContext::cpu().unwrap();
     let space = CoordinateSpace::new(
         Axis::with_labels(["x", "y"])
@@ -57,28 +67,46 @@ fn independent_maps_and_bases_share_no_mutable_owner_and_consuming_failures_rest
     matrix
         .with_initializer(initialization::identity_matrix())
         .unwrap();
-    let map = LinearMap::new(space.clone(), space.clone(), &matrix).unwrap();
-    let basis = Basis::from_linear_map(&map).unwrap();
+    let map = {
+        let mut coordinate_map =
+            staged_math::algorithm::coordinates::LinearMap::declare(space.clone(), space.clone())
+                .unwrap();
+        coordinate_map.with_initializer(&matrix).unwrap();
+        coordinate_map
+    };
+    let basis = {
+        let map = &map;
+        let mut basis = staged_math::algorithm::coordinates::Basis::declare(
+            map.source_space().clone(),
+            map.target_space().clone(),
+        )
+        .unwrap();
+        basis.with_initializer(map.coefficients()).unwrap();
+        basis
+    };
     let map_copy = (&map)
         .write_result_to(NewObject)
         .independent_copy()
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let basis_copy = (&basis)
         .write_result_to(NewObject)
         .independent_copy()
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let basis_copy = (&basis_copy)
         .write_result_to(NewObject)
         .independent_copy()
         .unwrap();
-    let vector = space
-        .vector(initialization::ones())
-        .unwrap()
-        .instantiate(&context)
+    let mut vector = staged_math::tensor::Vector::declare(space.coordinate_axis().clone()).unwrap();
+    vector.with_initializer(initialization::ones()).unwrap();
+    let vector = vector
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         basis_copy
@@ -91,15 +119,18 @@ fn independent_maps_and_bases_share_no_mutable_owner_and_consuming_failures_rest
             .unwrap(),
         [1., 1.]
     );
-    let wrong = CoordinateSpace::new(
+    let mut wrong = staged_math::tensor::Vector::declare(
         Axis::with_labels(["u", "v"])
-            .and_then(|declared_axis| declared_axis.with_name("coordinate"))
+            .unwrap()
+            .with_name("coordinate")
             .unwrap(),
     )
-    .vector(initialization::ones())
-    .unwrap()
-    .instantiate(&context)
     .unwrap();
+    wrong.with_initializer(initialization::ones()).unwrap();
+    let wrong = wrong
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let failure = map_copy
         .write_result_to(NewObject)
         .linear_transformation(&wrong)

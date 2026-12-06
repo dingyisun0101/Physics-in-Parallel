@@ -1,9 +1,6 @@
 //! Paired single-thread native measurements, with policy and facade cost separate.
 use physics_in_parallel::math::scalar::Scalar as PipScalar;
-use staged_math::{
-    NewObject, ThisObject, WriteResultTo,
-    scalar::{ComplexValue, ScalarArithmetic, native::ScalarValue},
-};
+use staged_math::scalar::{ComplexValue, ScalarArithmetic};
 use std::{hint::black_box, io::Write, time::Instant};
 
 /// Bounds-safe exact fixture values, without any runtime numerical cast in loops.
@@ -80,30 +77,20 @@ fn checked_kernel<R: Element>(left: &[R], right: &[R], destination: &mut [R]) {
 /// One typed destination selected at monomorphization, without a mode field.
 #[inline(never)]
 fn facade_kernel<R: Element, const DESTINATION: u8>(
-    left: &[ScalarValue<R>],
-    right: &[ScalarValue<R>],
-    destination: &mut [ScalarValue<R>],
+    left: &[R],
+    right: &[R],
+    destination: &mut [R],
 ) {
     for ((left, right), destination) in left.iter().zip(right).zip(destination) {
+        // The public scalar capability checks raw arguments; Rust owns these buffers.
+        // Static variants retain the existing measurement schema without a public wrapper.
         match DESTINATION {
-            0 => left
-                .write_result_to(destination)
-                .scalar_addition(right)
-                .unwrap(),
-            1 => {
-                *destination = left
-                    .write_result_to(NewObject)
-                    .scalar_addition(right)
-                    .unwrap()
-            }
+            0 | 1 => *destination = ScalarArithmetic::addition(*left, *right).unwrap(),
             2 => {
                 *destination = *left;
-                (&mut *destination)
-                    .write_result_to(ThisObject)
-                    .scalar_addition(right)
-                    .unwrap();
+                *destination = ScalarArithmetic::addition(*destination, *right).unwrap();
             }
-            _ => unreachable!("only benchmarked static destination variants are instantiated"),
+            _ => unreachable!(),
         }
     }
 }
@@ -115,29 +102,13 @@ fn median(values: &[f64]) -> f64 {
     sorted[sorted.len() / 2]
 }
 
-/// Borrows the identical input allocation for primitive and facade measurements.
-fn native_slice<R: Element>(values: &[ScalarValue<R>]) -> &[R] {
-    // SAFETY: ScalarValue is repr(transparent) over R with only a zero-sized
-    // policy marker. Alignment, length and the immutable borrow are preserved.
-    unsafe { std::slice::from_raw_parts(values.as_ptr().cast::<R>(), values.len()) }
-}
-
-/// Runs a reference on the same storage, avoiding allocation/cache-color bias.
+/// Runs each reference on the same plain Rust buffers without layout casts.
 #[inline(always)]
 fn reference_on_same_buffers<R: Element, const CHECKED: bool>(
-    left: &[ScalarValue<R>],
-    right: &[ScalarValue<R>],
-    destination: &mut [ScalarValue<R>],
+    left: &[R],
+    right: &[R],
+    destination: &mut [R],
 ) {
-    let left = native_slice(left);
-    let right = native_slice(right);
-    // SAFETY: Transparent layout preserves alignment and element count. This
-    // exclusive reborrow ends before another facade access. Every instantiated
-    // fixture contains components in 0..=2 (imaginary parts 0.5), so reference
-    // addition writes only finite/in-range values and preserves wrapper invariants.
-    let destination = unsafe {
-        std::slice::from_raw_parts_mut(destination.as_mut_ptr().cast::<R>(), destination.len())
-    };
     if CHECKED {
         checked_kernel(left, right, destination);
     } else {
@@ -150,35 +121,25 @@ fn measure<R: Element, const DESTINATION: u8>(length: usize) {
     let setup_start = Instant::now();
     let left: Vec<_> = (0..length).map(R::sample).collect();
     let right: Vec<_> = (0..length).map(|index| R::sample(index + 1)).collect();
-    let native_left: Vec<_> = left
-        .iter()
-        .map(|value| ScalarValue::try_from_native(*value).unwrap())
-        .collect();
-    let native_right: Vec<_> = right
-        .iter()
-        .map(|value| ScalarValue::try_from_native(*value).unwrap())
-        .collect();
-    let mut destination = vec![ScalarValue::try_from_native(R::sample(0)).unwrap(); length];
-    drop((left, right));
+    let native_left = left;
+    let native_right = right;
+    let mut destination = vec![R::sample(0); length];
     let setup_ns = setup_start.elapsed().as_nanos();
     reference_on_same_buffers::<R, false>(&native_left, &native_right, &mut destination);
-    let reference: Vec<_> = destination
-        .iter()
-        .map(|value| value.native_value())
-        .collect();
+    let reference: Vec<_> = destination.to_vec();
     facade_kernel::<R, DESTINATION>(&native_left, &native_right, &mut destination);
     assert!(
         reference
             .iter()
             .zip(&destination)
-            .all(|(expected, actual)| *expected == actual.native_value())
+            .all(|(expected, actual)| *expected == *actual)
     );
     reference_on_same_buffers::<R, true>(&native_left, &native_right, &mut destination);
     assert!(
         reference
             .iter()
             .zip(&destination)
-            .all(|(expected, actual)| *expected == actual.native_value())
+            .all(|(expected, actual)| *expected == *actual)
     );
     drop(reference);
 

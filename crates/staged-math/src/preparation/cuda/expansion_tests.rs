@@ -21,7 +21,7 @@ fn integer_and_boolean_operations_keep_native_widths() {
         .unwrap();
     macro_rules! signed {($($r:ty),*)=>{$({
         let values:Vec<$r>=vec![-7,-1,0,1,7];let axes=Arc::from([axis(values.len())]);
-        let source=input::native_values(values.clone()).into_definition(Arc::clone(&axes)).unwrap();let right=input::native_values(vec![3 as $r;values.len()]).into_definition(axes).unwrap();
+        let source=input::fixed_width_values(values.clone()).into_definition(Arc::clone(&axes)).unwrap();let right=input::fixed_width_values(vec![3 as $r;values.len()]).into_definition(axes).unwrap();
         for operation in [BinaryArithmetic::Addition,BinaryArithmetic::Subtraction,BinaryArithmetic::Multiplication,BinaryArithmetic::FloorDivision,BinaryArithmetic::EuclideanDivision,BinaryArithmetic::EuclideanRemainder] {
             let state=device(source.binary(&right,operation,false).unwrap(),&context).unwrap();let observed=state.observe().unwrap();
             for (&actual,&value) in observed.values.native_values::<$r>().unwrap().iter().zip(&values) {let expected=match operation {BinaryArithmetic::Addition=>value+3,BinaryArithmetic::Subtraction=>value-3,BinaryArithmetic::Multiplication=>value*3,BinaryArithmetic::EuclideanDivision=>value.div_euclid(3),BinaryArithmetic::EuclideanRemainder=>value.rem_euclid(3),_=>{let q=value/3;let r=value%3;q-if r<0 {1}else{0}}};assert_eq!(actual,expected,"{operation:?}");}
@@ -29,11 +29,11 @@ fn integer_and_boolean_operations_keep_native_widths() {
     })*};}
     signed!(i8, i16, i32, i64, isize);
     macro_rules! unsigned {($($r:ty),*)=>{$({
-        let values:Vec<$r>=vec![3,4,5,6];let axes=Arc::from([axis(4)]);let source=input::native_values(values.clone()).into_definition(Arc::clone(&axes)).unwrap();let right=input::native_values(vec![2 as $r;4]).into_definition(axes).unwrap();
+        let values:Vec<$r>=vec![3,4,5,6];let axes=Arc::from([axis(4)]);let source=input::fixed_width_values(values.clone()).into_definition(Arc::clone(&axes)).unwrap();let right=input::fixed_width_values(vec![2 as $r;4]).into_definition(axes).unwrap();
         for operation in [BinaryArithmetic::Addition,BinaryArithmetic::Subtraction,BinaryArithmetic::Multiplication,BinaryArithmetic::EuclideanDivision,BinaryArithmetic::EuclideanRemainder] {let state=device(source.binary(&right,operation,false).unwrap(),&context).unwrap();let observed=state.observe().unwrap();for (&actual,&value) in observed.values.native_values::<$r>().unwrap().iter().zip(&values) {assert_eq!(actual,match operation {BinaryArithmetic::Addition=>value+2,BinaryArithmetic::Subtraction=>value-2,BinaryArithmetic::Multiplication=>value*2,BinaryArithmetic::EuclideanDivision=>value/2,_=>value%2});}}
     })*};}
     unsigned!(u8, u16, u32, u64, usize);
-    let values = input::native_values(vec![false, true])
+    let values = input::fixed_width_values(vec![false, true])
         .into_definition(Arc::from([axis(2)]))
         .unwrap();
     let state = device(
@@ -51,10 +51,10 @@ fn integer_and_boolean_operations_keep_native_widths() {
         &[true, false]
     );
     drop(state);
-    let left = input::native_values(vec![false, false, true, true])
+    let left = input::fixed_width_values(vec![false, false, true, true])
         .into_definition(Arc::from([axis(4)]))
         .unwrap();
-    let right = input::native_values(vec![false, true, false, true])
+    let right = input::fixed_width_values(vec![false, true, false, true])
         .into_definition(Arc::from([axis(4)]))
         .unwrap();
     for (operation, expected) in [
@@ -90,10 +90,10 @@ fn complex_arithmetic_and_conjugation_keep_component_precision() {
                 ComplexValue::new(0 as $r, 1 as $r),
             ];
             let axes = Arc::from([axis(3)]);
-            let source = input::native_values(values.clone())
+            let source = input::fixed_width_values(values.clone())
                 .into_definition(Arc::clone(&axes))
                 .unwrap();
-            let right = input::native_values(vec![ComplexValue::new(2 as $r, 1 as $r); 3])
+            let right = input::fixed_width_values(vec![ComplexValue::new(2 as $r, 1 as $r); 3])
                 .into_definition(axes)
                 .unwrap();
             for operation in [
@@ -182,18 +182,18 @@ fn integer_edges_and_lifetime_constraints_fail_before_publication() {
         .unwrap();
     macro_rules! signed {($($r:ty),*)=>{$({
         for (a,b,operation) in [(<$r>::MAX,1 as $r,BinaryArithmetic::Addition),(<$r>::MIN,-1 as $r,BinaryArithmetic::EuclideanDivision),(<$r>::MAX,2 as $r,BinaryArithmetic::Multiplication)] {
-            let left=input::native_values(vec![a]).into_definition(Arc::from([])).unwrap();let right=input::native_values(vec![b]).into_definition(Arc::from([])).unwrap();let error=device(left.binary(&right,operation,false).unwrap(),&context).err().unwrap();assert!(error.to_string().contains("exceeds"),"{error}");
+            let left=input::fixed_width_values(vec![a]).into_definition(Arc::from([])).unwrap();let right=input::fixed_width_values(vec![b]).into_definition(Arc::from([])).unwrap();let error=device(left.binary(&right,operation,false).unwrap(),&context).err().unwrap();assert!(error.to_string().contains("exceeds"),"{error}");
         }
-        let source=input::native_values(vec![<$r>::MIN]).into_definition(Arc::from([])).unwrap();assert!(device(source.unary(UnaryArithmetic::Negation).unwrap(),&context).is_err());
+        let source=input::fixed_width_values(vec![<$r>::MIN]).into_definition(Arc::from([])).unwrap();assert!(device(source.unary(UnaryArithmetic::Negation).unwrap(),&context).is_err());
     })*};}
     signed!(i8, i16, i32, i64, isize);
     macro_rules! unsigned {($($r:ty),*)=>{$({
         for (a,b,operation) in [(<$r>::MAX,1 as $r,BinaryArithmetic::Addition),(0 as $r,1 as $r,BinaryArithmetic::Subtraction),(<$r>::MAX,2 as $r,BinaryArithmetic::Multiplication)] {
-            let left=input::native_values(vec![a]).into_definition(Arc::from([])).unwrap();let right=input::native_values(vec![b]).into_definition(Arc::from([])).unwrap();assert!(device(left.binary(&right,operation,false).unwrap(),&context).is_err());
+            let left=input::fixed_width_values(vec![a]).into_definition(Arc::from([])).unwrap();let right=input::fixed_width_values(vec![b]).into_definition(Arc::from([])).unwrap();assert!(device(left.binary(&right,operation,false).unwrap(),&context).is_err());
         }
     })*};}
     unsigned!(u8, u16, u32, u64, usize);
-    let source = input::native_values(vec![-2i16, -1, 0])
+    let source = input::fixed_width_values(vec![-2i16, -1, 0])
         .into_definition(Arc::from([axis(3)]))
         .unwrap();
     let bounds = crate::scalar::IntegerBounds::inclusive(0i16..=2).unwrap();

@@ -18,7 +18,7 @@ fn compressed_actions_use_only_stored_source_entries() {
         .unwrap();
     macro_rules! check {
         ($r:ty) => {{
-            let matrix = input::native_values(vec![2 as $r, 0., 3., 0., 4., 0.])
+            let matrix = input::fixed_width_values(vec![2 as $r, 0., 3., 0., 4., 0.])
                 .into_definition(Arc::from([
                     Axis::with_length(2).unwrap(),
                     Axis::with_length(3).unwrap(),
@@ -27,7 +27,7 @@ fn compressed_actions_use_only_stored_source_entries() {
                 .with_storage(Storage::Sparse)
                 .unwrap()
                 .into_inferred();
-            let right = input::native_values(vec![1 as $r, 2., 3.])
+            let right = input::fixed_width_values(vec![1 as $r, 2., 3.])
                 .into_definition(Arc::from([Axis::with_length(3).unwrap()]))
                 .unwrap()
                 .into_inferred();
@@ -103,7 +103,7 @@ fn measure_compressed_provider_costs() {
                 .compute
                 .initialize()
                 .unwrap();
-            let definition = input::native_values(vec![1 as $r; n])
+            let definition = input::fixed_width_values(vec![1 as $r; n])
                 .into_definition(Arc::from([Axis::with_length(n).unwrap()]))
                 .unwrap();
             let right = definition

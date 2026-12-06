@@ -18,10 +18,12 @@ pub use operand::ScalarOperand;
 #[cfg(feature = "deferred")]
 pub(crate) use operand::{ScalarSource, scalar_operand, scalar_source};
 mod magnitude;
-pub mod native;
-mod operations;
+#[cfg(test)]
+pub(crate) mod native;
+
 #[cfg(feature = "serde")]
 mod persistence;
+#[cfg(test)]
 mod policy;
 mod representation;
 mod rounding;
@@ -49,9 +51,11 @@ pub(crate) use kernel::{
 pub use literal::valid_token as valid_literal_token;
 #[cfg(feature = "deferred")]
 pub use literal::{Literal, Scalar};
+#[cfg(test)]
 pub(crate) use native::ScalarValue;
 pub use num_complex::Complex as ComplexValue;
-pub use policy::{Finite, Ieee754Propagation, NonFinitePolicy};
+#[cfg(test)]
+pub(crate) use policy::{Finite, Ieee754Propagation, NonFinitePolicy};
 pub use representation::{IntegerArithmetic, Representation, ScalarArithmetic, ScalarDivision};
 pub use rounding::{BooleanLogic, RealRounding};
 #[cfg(feature = "deferred")]

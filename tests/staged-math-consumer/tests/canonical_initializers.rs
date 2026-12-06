@@ -3,7 +3,7 @@ use staged_math::{
     NewObject, Result, WriteResultTo,
     execution::ExecutionContext,
     initialization::{self, InitializerRecipe},
-    input, real,
+    real,
     scalar::IntegerBounds,
     tensor::{Axis, Matrix, Storage, Tensor},
 };
@@ -48,7 +48,8 @@ fn canonical_recipes_compose_and_precision_is_selected_only_at_preparation() {
         let wide = definition
             .with_representation::<f64>()
             .unwrap()
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap();
         assert_eq!(narrow.storage(), storage);
         assert_eq!(narrow.representation_name(), "f32");
@@ -105,7 +106,10 @@ fn million_entry_diagonal_uses_compact_work_and_native_input_is_not_cast() {
     let definition = definition
         .with_integer_bounds(IntegerBounds::inclusive(0_u8..=7).unwrap())
         .unwrap();
-    let matrix = definition.instantiate(&context).unwrap();
+    let matrix = definition
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(matrix.representation_name(), "u8");
     assert_eq!(context.resident_bytes(), 1_000_000);
     assert_eq!(matrix.observe().unwrap().stored_entry_count(), 1_000_000);
@@ -113,22 +117,21 @@ fn million_entry_diagonal_uses_compact_work_and_native_input_is_not_cast() {
     let axis = Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let mut definition = Matrix::declare(axis.clone(), axis.with_name("column").unwrap()).unwrap();
+    let mut definition = Matrix::declare(axis.clone(), axis.with_name("column").unwrap())
+        .unwrap()
+        .with_representation::<i16>()
+        .unwrap();
     definition
         .with_initializer(initialization::canonical_entries(
             Storage::Diagonal,
-            input::native_values(vec![2_i16, 7]),
+            vec![2_i16, 7],
         ))
         .unwrap();
-    assert!(
-        definition
-            .clone()
-            .with_representation::<i32>()
-            .unwrap()
-            .prepare(&context)
-            .is_err()
-    );
-    let matrix = definition.instantiate(&context).unwrap();
+    assert!(definition.clone().with_representation::<i32>().is_err());
+    let matrix = definition
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         matrix.observe().unwrap().native_values::<i16>().unwrap(),
         &[2, 0, 0, 7]
@@ -173,20 +176,26 @@ fn canonical_recipe_validates_shape_cardinality_and_empty_support() {
             .and_then(|mut declaration| {
                 declaration.with_initializer(initialization::canonical_entries(
                     Storage::UpperTriangular,
-                    input::native_values(vec![1_f32; 4]),
+                    vec![1_f32; 4],
                 ))?;
                 Ok(declaration)
             })
             .is_err()
     );
-    let mut matrix = Tensor::declare(axes).unwrap();
+    let mut matrix = Tensor::declare(axes)
+        .unwrap()
+        .with_representation::<f32>()
+        .unwrap();
     matrix
         .with_initializer(initialization::canonical_entries(
             Storage::UpperTriangular,
-            input::native_values(vec![1_f32, 2., 3., 4., 5.]),
+            vec![1_f32, 2., 3., 4., 5.],
         ))
         .unwrap();
-    let matrix = matrix.instantiate(&context).unwrap();
+    let matrix = matrix
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         matrix.observe().unwrap().native_values::<f32>().unwrap(),
         &[1., 2., 3., 0., 4., 5.]
@@ -206,7 +215,10 @@ fn canonical_recipe_validates_shape_cardinality_and_empty_support() {
             initialization::ones(),
         ))
         .unwrap();
-    let empty = empty.instantiate(&context).unwrap();
+    let empty = empty
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert!(
         empty
             .observe()

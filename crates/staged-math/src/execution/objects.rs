@@ -45,10 +45,7 @@ impl ObjectCollection {
             prepared: prepare_collection(&self.roots, context)?,
         })
     }
-    /// Prepares and initializes one independent collection owner.
-    pub fn instantiate(&self, context: &ExecutionContext) -> Result<ObjectCollectionState> {
-        self.prepare(context)?.instantiate()
-    }
+
     /// Jointly binds a whole source set and retains each initialized input once.
     /// The collection and its declarations remain reusable for independent launches.
     pub fn prepare_from(
@@ -141,7 +138,10 @@ impl ObjectCollection {
     /// Initializes this collection/program in place and binds all selected aliases to its owner.
     pub fn materialize(&mut self, context: &super::ExecutionContext) -> crate::Result<()> {
         let roots = self.roots.clone();
-        super::materialize_collection(&self.materialized, &roots, || self.instantiate(context))
+        super::materialize_collection(&self.materialized, &roots, || {
+            self.prepare(context)
+                .and_then(|prepared| prepared.instantiate())
+        })
     }
 }
 

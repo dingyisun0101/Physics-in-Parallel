@@ -19,6 +19,11 @@ impl<R: Representation> Primitive for IndexedNative<R> {
     fn binding(&self) -> BindingRelation {
         BindingRelation::Independent
     }
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainKind::of::<R::Domain>()
+            .expect("registered representation domain")
+            .admissible()
+    }
     fn storage(&self) -> StorageRule {
         StorageRule::Fixed(Storage::Sparse)
     }
@@ -73,6 +78,11 @@ impl<R: crate::input::EncodedRepresentation> Primitive for IndexedEncoded<R> {
     }
     fn binding(&self) -> BindingRelation {
         BindingRelation::Independent
+    }
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainKind::of::<R::Domain>()
+            .expect("registered representation domain")
+            .admissible()
     }
     fn storage(&self) -> StorageRule {
         StorageRule::Fixed(Storage::Sparse)

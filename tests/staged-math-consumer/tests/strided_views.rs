@@ -2,8 +2,8 @@
 use staged_math::{
     ErrorKind, NewObject, ThisObject, WriteResultTo,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
-    initialization, input,
-    scalar::{IntegerBounds, native::ScalarValue},
+    initialization,
+    scalar::IntegerBounds,
     tensor::{Axis, Index, IndexSet, Selection, Tensor},
 };
 
@@ -18,11 +18,11 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
     ])
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
     source
-        .with_initializer(input::native_values(
-            (0..20).map(|entry| entry as f32).collect(),
-        ))
+        .with_initializer((0..20).map(|entry| entry as f32).collect::<Vec<_>>())
         .unwrap();
     let selected = source
         .view(
@@ -54,7 +54,8 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
         .unwrap();
     assert_eq!(
         nested
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -64,7 +65,8 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
     );
     let sum = (&nested).write_result_to(NewObject).summation().unwrap();
     assert_eq!(
-        sum.instantiate(&context)
+        sum.prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -87,7 +89,8 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
         .unwrap();
     assert!(
         empty
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -96,7 +99,10 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
             .is_empty()
     );
     // A fresh dense result may reuse immutable geometry but must own its values.
-    let full = source.instantiate(&context).unwrap();
+    let full = source
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let mut negated = (&full).write_result_to(NewObject).negation().unwrap();
     assert_eq!(negated.axes(), full.axes());
     assert_eq!(
@@ -118,7 +124,10 @@ fn interleaved_mutable_selections_are_exactly_disjoint_and_writes_follow_declare
         .unwrap()])
     .unwrap();
     source.with_initializer(initialization::zeros()).unwrap();
-    let mut ready = source.instantiate(&context).unwrap();
+    let mut ready = source
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let odd = Selection::new()
         .select_progression("site", 1, 2, 4)
         .unwrap();
@@ -265,20 +274,23 @@ fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
     let mut source = Tensor::declare([Axis::with_index_progression(i128::MIN, i128::MAX, 3)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<i128>()
     .unwrap();
     source
         .with_initializer(initialization::generated_native(|indices| {
             let Index::Integer(site) = indices[0] else {
                 unreachable!()
             };
-            ScalarValue::try_from_native(site)
+            Ok(site)
         }))
         .unwrap();
     let last = source
         .view(Selection::new().fix_index("site", i128::MAX - 1).unwrap())
         .unwrap();
     assert_eq!(
-        last.instantiate(&context)
+        last.prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -289,6 +301,8 @@ fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
     let mut gaps = Tensor::declare([Axis::with_index_progression(1, 2, 4)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<i128>()
     .unwrap();
     gaps.with_initializer(initialization::zeros()).unwrap();
     assert!(
@@ -314,9 +328,11 @@ fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
     let mut exceptional = Tensor::declare([Axis::with_length(4)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
     exceptional
-        .with_initializer(input::native_values(vec![0_f32, f32::MAX, 0., f32::MAX]))
+        .with_initializer(vec![0_f32, f32::MAX, 0., f32::MAX])
         .unwrap();
     let selected = exceptional
         .view(
@@ -329,7 +345,11 @@ fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
         .write_result_to(NewObject)
         .tensor_addition(&selected)
         .unwrap();
-    let error = invalid.instantiate(&context).err().unwrap();
+    let error = invalid
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .err()
+        .unwrap();
     assert_eq!(error.kind(), ErrorKind::Overflow);
     assert!(error.to_string().contains("site=4"), "{error}");
 }
@@ -342,11 +362,14 @@ fn progression_encoding_preserves_direction_full_width_steps_and_current_values(
     let mut source = Tensor::declare([Axis::with_index_progression(i128::MIN, i128::MAX, 3)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<i16>()
     .unwrap();
-    source
-        .with_initializer(input::native_values(vec![1_i16, 2, 3]))
+    source.with_initializer(vec![1_i16, 2, 3]).unwrap();
+    let source = source
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let source = source.instantiate(&context).unwrap();
     let encoded = source.encoded_object().unwrap();
     let text = serde_json::to_string(&encoded).unwrap();
     assert!(text.contains(&format!("\"{}\"", i128::MAX)));
@@ -354,15 +377,21 @@ fn progression_encoding_preserves_direction_full_width_steps_and_current_values(
     let restored: EncodedObject = serde_json::from_value(value).unwrap();
     assert_eq!(restored.axes(), source.axes());
     assert_eq!(
-        restored
-            .tensor_definition()
-            .unwrap()
-            .instantiate(&context)
-            .unwrap()
-            .observe()
-            .unwrap()
-            .native_values::<i16>()
-            .unwrap(),
+        (|| -> staged_math::Result<staged_math::tensor::Tensor> {
+            let source = &restored;
+            let mut declaration = staged_math::tensor::Tensor::declare(source.axes().to_vec())?
+                .with_representation::<i16>()?;
+            declaration.with_initializer(source.clone())?;
+            Ok(declaration)
+        })()
+        .unwrap()
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap()
+        .observe()
+        .unwrap()
+        .native_values::<i16>()
+        .unwrap(),
         &[1, 2, 3]
     );
     let malformed = text.replace(&format!("\"step\":\"{}\"", i128::MAX), "\"step\":\"0\"");

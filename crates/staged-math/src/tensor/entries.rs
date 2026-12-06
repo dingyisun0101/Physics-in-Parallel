@@ -32,8 +32,7 @@ impl<R: Representation> crate::initialization::InitializerRecipe<super::Tensor>
                 crate::preparation::IndexedNative {
                     entries: entries.into(),
                 },
-            )?
-            .with_representation::<R>()?,
+            )?,
         ))
     }
 }

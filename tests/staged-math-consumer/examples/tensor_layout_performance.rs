@@ -7,7 +7,6 @@ use measurement::paired;
 use staged_math::{
     NewObject, WriteResultTo,
     domain::Real,
-    input,
     tensor::{Axis, Matrix, Storage, Tensor, Vector},
 };
 use std::hint::black_box;
@@ -22,21 +21,34 @@ macro_rules! profile {
         let component = axis(8, "component");
         let left_values = vec![2.0 as $r; length];
         let right_values = vec![4.0 as $r; 8];
-        let mut left = Tensor::declare([row.clone()]).unwrap();
-        left.with_initializer(input::native_values(left_values.clone()))
+        let mut left = Tensor::declare([row.clone()])
+            .unwrap()
+            .with_representation::<$r>()
             .unwrap();
-        let left = left.instantiate(&context).unwrap();
-        let mut right = Tensor::declare([component.clone()]).unwrap();
-        right
-            .with_initializer(input::native_values(right_values.clone()))
+        left.with_initializer(left_values.clone()).unwrap();
+        let left = left
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap();
-        let right = right.instantiate(&context).unwrap();
+        let mut right = Tensor::declare([component.clone()])
+            .unwrap()
+            .with_representation::<$r>()
+            .unwrap();
+        right.with_initializer(right_values.clone()).unwrap();
+        let right = right
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap();
         let values = vec![2.0 as $r; length * 8];
-        let mut source = Tensor::declare([row.clone(), component.clone()]).unwrap();
-        source
-            .with_initializer(input::native_values(values.clone()))
+        let mut source = Tensor::declare([row.clone(), component.clone()])
+            .unwrap()
+            .with_representation::<$r>()
             .unwrap();
-        let source = source.instantiate(&context).unwrap();
+        source.with_initializer(values.clone()).unwrap();
+        let source = source
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap();
         let actual = (&left)
             .write_result_to(NewObject)
             .tensor_product(&right)
@@ -300,11 +312,15 @@ macro_rules! small {
         let n = $n;
         let context = benchmark_context::benchmark_context();
         let values = vec![2.0 as $r; n * n];
-        let mut matrix = Matrix::declare(axis(n, "row"), axis(n, "column")).unwrap();
-        matrix
-            .with_initializer(input::native_values(values.clone()))
+        let mut matrix = Matrix::declare(axis(n, "row"), axis(n, "column"))
+            .unwrap()
+            .with_representation::<$r>()
             .unwrap();
-        let matrix = matrix.instantiate(&context).unwrap();
+        matrix.with_initializer(values.clone()).unwrap();
+        let matrix = matrix
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap();
         paired(
             "trace",
             stringify!($r),
@@ -320,15 +336,24 @@ macro_rules! small {
         );
         let a = vec![2.0 as $r; n];
         let b = vec![4.0 as $r; n];
-        let mut left = Vector::declare(axis(n, "component")).unwrap();
-        left.with_initializer(input::native_values(a.clone()))
+        let mut left = Vector::declare(axis(n, "component"))
+            .unwrap()
+            .with_representation::<$r>()
             .unwrap();
-        let left = left.instantiate(&context).unwrap();
-        let mut right = Vector::declare(axis(n, "component")).unwrap();
-        right
-            .with_initializer(input::native_values(b.clone()))
+        left.with_initializer(a.clone()).unwrap();
+        let left = left
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap();
-        let right = right.instantiate(&context).unwrap();
+        let mut right = Vector::declare(axis(n, "component"))
+            .unwrap()
+            .with_representation::<$r>()
+            .unwrap();
+        right.with_initializer(b.clone()).unwrap();
+        let right = right
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap();
         paired(
             "exterior_product",
             stringify!($r),

@@ -66,17 +66,6 @@ impl<R: crate::input::EncodedRepresentation> InitializerRecipe<Tensor>
     }
 }
 
-#[cfg(feature = "sparse")]
-impl<R: crate::scalar::Representation> From<crate::input::NativeEntries<R>>
-    for crate::initialization::Initializer
-{
-    fn from(recipe: crate::input::NativeEntries<R>) -> Self {
-        Self::composed(move |axes| {
-            Ok(InitializerRecipe::<Tensor>::define(recipe.clone(), axes)?.definition)
-        })
-    }
-}
-
 impl<Recipe> From<crate::initialization::CanonicalEntries<Recipe>>
     for crate::initialization::Initializer
 where
@@ -104,5 +93,38 @@ impl<Recipe: InitializerRecipe<Tensor>> InitializerRecipe<Tensor>
                 Ok(Tensor::from_initializer(entries.to_vec(), recipe)?.definition)
             })?,
         ))
+    }
+}
+
+impl<R: crate::scalar::Representation> InitializerRecipe<Tensor> for Vec<R> {
+    fn define(self, axes: &[Axis]) -> Result<Tensor> {
+        InitializerRecipe::define(crate::initialization::Initializer::from(self), axes)
+    }
+}
+
+#[cfg(feature = "sparse")]
+impl<R: crate::scalar::Representation> InitializerRecipe<Tensor>
+    for Vec<(Vec<crate::domain::Index>, R)>
+{
+    fn define(self, axes: &[Axis]) -> Result<Tensor> {
+        crate::input::NativeEntries { entries: self }.define(axes)
+    }
+}
+#[cfg(feature = "sparse")]
+impl<R: crate::scalar::Representation> From<Vec<(Vec<crate::domain::Index>, R)>>
+    for crate::initialization::Initializer
+{
+    fn from(entries: Vec<(Vec<crate::domain::Index>, R)>) -> Self {
+        Self::composed(move |axes| {
+            Ok(
+                <crate::input::NativeEntries<R> as InitializerRecipe<Tensor>>::define(
+                    crate::input::NativeEntries {
+                        entries: entries.clone(),
+                    },
+                    axes,
+                )?
+                .definition,
+            )
+        })
     }
 }

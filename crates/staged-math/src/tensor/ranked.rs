@@ -114,13 +114,7 @@ macro_rules! ranked_container {
             pub fn observe(&self) -> crate::Result<$observation> {
                 Ok($observation { tensor: self.tensor.observe()? })
             }
-            /// Prepares and initializes one independent numerical owner.
-            pub fn instantiate(
-                &self,
-                context: &crate::execution::ExecutionContext,
-            ) -> crate::Result<$state> {
-                self.prepare(context)?.instantiate()
-            }
+
 
             /// Binds a late source and reports its requirements without numerical filling.
             pub fn prepare_from(
@@ -370,10 +364,7 @@ macro_rules! ranked_container {
             pub fn execute(&mut self) -> crate::Result<()> { self.tensor.execute() }
             /// Observes the retained written values with the ranked mathematical role.
             pub fn observe(&self) -> crate::Result<$observation> { Ok($observation { tensor: self.tensor.observe()? }) }
-            /// Initializes independent starting state; `execute` applies the update once.
-            pub fn instantiate(&self, context: &crate::execution::ExecutionContext) -> crate::Result<crate::execution::UpdateState<$observation>> {
-                self.prepare(context)?.instantiate()
-            }
+
         }
         impl From<$update> for crate::execution::Update {
             fn from(update: $update) -> Self { update.tensor.into() }

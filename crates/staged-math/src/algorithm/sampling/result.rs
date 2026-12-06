@@ -67,10 +67,6 @@ impl SampledIndex {
             items: self.items.clone(),
         })
     }
-    /// Initializes one independent indexed draw and its numerical dependencies.
-    pub fn instantiate(&self, context: &ExecutionContext) -> Result<SampledIndexState> {
-        self.prepare(context)?.instantiate()
-    }
 }
 impl PreparedSampledIndex {
     /// Explains admitted dependency bindings; the ordinal carrier is an internal implementation detail.

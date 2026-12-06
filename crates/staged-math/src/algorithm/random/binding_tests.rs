@@ -12,7 +12,10 @@ use crate::{
 #[test]
 fn polymorphic_bernoulli_couples_field_precision_without_coercing_other_domains() {
     let context = ExecutionContext::cpu().unwrap();
-    let probability = Scalar::from_initializer(crate::input::native_value(0.5_f64)).unwrap();
+    let probability = Scalar::from_initializer(crate::input::fixed_width_value(0.5_f64))
+        .unwrap()
+        .with_representation::<f64>()
+        .unwrap();
     let random = IndexedRng::new(ResolvedRng::new(781, RngMethod::IndexedSplitMix64)).unwrap();
     let recipe =
         IndexedBernoulli::new(random, RandomCoordinates::new(0, 91)).probability(probability);

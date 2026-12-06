@@ -71,7 +71,7 @@ use staged_math::{
     tensor::{Axis, Vector},
 };
 let mut flags = Vector::declare(Axis::with_length(0)?)?;
-flags.with_initializer(input::native_values(Vec::<bool>::new()))?;
+flags.with_initializer(Vec::<bool>::new())?;
 let result = (&flags)
     .write_result_to(NewObject)
     .tensor_addition(&flags)?;

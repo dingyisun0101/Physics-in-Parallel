@@ -5,7 +5,7 @@ use staged_math::{
     domain::Axis,
     execution::ExecutionContext,
     initialization::{self, InitializerRecipe},
-    input, real,
+    real,
     tensor::Vector,
 };
 
@@ -74,7 +74,7 @@ fn native_sources_do_not_silently_change_declared_precision() {
         .unwrap();
     assert!(
         positions
-            .prepare_from(input::native_values(vec![1_f64, 2.]), &context)
+            .prepare_from(vec![1_f64, 2.], &context)
             .and_then(|prepared| prepared.instantiate())
             .is_err()
     );
@@ -93,7 +93,10 @@ fn named_progression_parameters_and_positional_argument_selection_compose() {
                 .along_axis(1),
         )
         .unwrap();
-    let coordinates = coordinates.instantiate(&context).unwrap();
+    let coordinates = coordinates
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         coordinates
             .observe()
@@ -134,10 +137,7 @@ fn fields_use_the_same_late_source_and_trailing_component_signature() {
 
 #[test]
 fn late_preparation_for_all_container_roles_runs_no_generator_until_initialization() {
-    use staged_math::{
-        scalar::native::ScalarValue,
-        tensor::{Matrix, Tensor},
-    };
+    use staged_math::tensor::{Matrix, Tensor};
     use std::sync::{
         Arc,
         atomic::{AtomicUsize, Ordering},
@@ -148,7 +148,7 @@ fn late_preparation_for_all_container_roles_runs_no_generator_until_initializati
         let count = Arc::clone(&calls);
         initialization::generated_native(move |_| {
             count.fetch_add(1, Ordering::SeqCst);
-            ScalarValue::try_from_native(2_f32)
+            Ok(2_f32)
         })
     };
     let vector = Vector::declare(Axis::with_length(2).unwrap()).unwrap();
@@ -202,11 +202,14 @@ fn serialized_late_sources_keep_the_declarations_local_names_and_fixed_precision
             .unwrap()
             .with_name("saved_axis")
             .unwrap()])
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
-        original
-            .with_initializer(input::native_values(vec![2_f32, 3.]))
+        original.with_initializer(vec![2_f32, 3.]).unwrap();
+        let original = original
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap();
-        let original = original.instantiate(&context).unwrap();
         original
             .prepare_serialization_to(writer(&mut bytes))
             .unwrap()

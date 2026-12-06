@@ -3,7 +3,6 @@ use super::{NeighborGraph, kernel};
 use crate::{
     Result,
     domain::{Axis, DomainSet, Index},
-    initialization::InitializerRecipe,
     tensor::Tensor,
 };
 use std::sync::Arc;
@@ -11,7 +10,7 @@ use std::sync::Arc;
 /// Unfilled graph signature with optional node labels and ordered, validated undirected edges.
 /// Starting with no edges defines isolated nodes; no numerical representation is selected here.
 #[derive(Debug)]
-pub struct NeighborGraphBuilder {
+pub(super) struct NeighborGraphBuilder {
     nodes: Axis,
     edges: Arc<[[usize; 2]]>,
 }
@@ -24,7 +23,7 @@ impl NeighborGraphBuilder {
     }
     /// Replaces the edge set using mathematical node indices; rejects loops, duplicates and unknown endpoints.
     /// Supplied orientation and edge order remain fixed for deterministic numerical reductions.
-    pub fn with_edges<I: Into<Index>>(
+    pub(super) fn with_edges<I: Into<Index>>(
         self,
         edges: impl IntoIterator<Item = [I; 2]>,
     ) -> Result<Self> {
@@ -54,15 +53,16 @@ impl NeighborGraphBuilder {
         Axis::with_length(self.edges.len())?.with_name("edge")
     }
     /// Attaches a deferred edge-weight recipe; no numbers are filled and no cache is built.
-    pub fn with_initializer(
+    #[cfg(all(test, feature = "cuda"))]
+    pub(super) fn with_initializer(
         self,
-        initializer: impl InitializerRecipe<Tensor>,
+        initializer: impl crate::initialization::InitializerRecipe<Tensor>,
     ) -> Result<NeighborGraph> {
         let weights = Tensor::from_initializer([self.weight_axis()?], initializer)?;
         self.finish(weights)
     }
     /// Declares edge weights to supply later through `with_initializer` or `prepare_from`.
-    pub fn declare(self) -> Result<NeighborGraph> {
+    pub(super) fn declare(self) -> Result<NeighborGraph> {
         let weights = Tensor::declare([self.weight_axis()?])?;
         self.finish(weights)
     }

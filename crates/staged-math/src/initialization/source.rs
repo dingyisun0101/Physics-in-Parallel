@@ -17,7 +17,7 @@ enum Source {
 /// Immutable typed input; erasure is resolved once outside numerical loops.
 #[derive(Clone)]
 pub(crate) struct NativeValues {
-    /// Source dtype is a hard binding constraint, never a preferred conversion.
+    /// Source format must match the separately selected object dtype; it never selects that dtype.
     pub(crate) representation: &'static str,
     /// Known cardinality can be checked without inspecting or decoding entries.
     pub(crate) length: usize,
@@ -96,7 +96,11 @@ impl<R: Representation> BoundSource<R> {
         if source.representation != std::any::type_name::<R>() {
             return Err(Error::new(
                 ErrorKind::Representation,
-                "source binding would require an implicit cast",
+                format!(
+                    "source uses {}; object uses {}; select a matching representation or request an explicit conversion",
+                    source.representation,
+                    std::any::type_name::<R>()
+                ),
             ));
         }
         Ok(Self {

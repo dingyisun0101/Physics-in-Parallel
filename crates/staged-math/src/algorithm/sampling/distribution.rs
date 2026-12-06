@@ -44,7 +44,7 @@ impl WeightedDistribution {
         self.total_bounds
     }
     /// Captures a nonempty mathematical item set and an Integer weight recipe without filling it.
-    pub fn from_weights(weights: &Vector) -> Result<Self> {
+    pub(super) fn from_weights(weights: &Vector) -> Result<Self> {
         if weights.as_tensor().axes()[0].is_empty() {
             return Err(Error::new(
                 ErrorKind::Domain,
@@ -101,13 +101,7 @@ impl WeightedDistribution {
             total_bounds: self.total_bounds,
         })
     }
-    /// Fills and indexes one independently owned weight snapshot.
-    pub fn instantiate(
-        &self,
-        context: &ExecutionContext,
-    ) -> Result<super::WeightedDistributionState> {
-        self.prepare(context)?.instantiate()
-    }
+
     fn sampling(
         &self,
         random: &IndexedRng,

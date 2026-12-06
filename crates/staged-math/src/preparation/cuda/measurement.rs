@@ -127,14 +127,14 @@ fn complete_provider_costs_cover_native_domains_metrics_and_products() {
     let axes: Arc<[crate::domain::Axis]> =
         Arc::from([crate::domain::Axis::with_length(262144).unwrap()]);
     macro_rules! native {($($r:ty),*)=>{$({
-        let definition=crate::input::native_values(vec![2 as $r;262144]).into_definition(axes.clone()).unwrap();let source=definition.prepare(&context).unwrap().compute.initialize().unwrap();let metadata=source.metadata();
+        let definition=crate::input::fixed_width_values(vec![2 as $r;262144]).into_definition(axes.clone()).unwrap();let source=definition.prepare(&context).unwrap().compute.initialize().unwrap();let metadata=source.metadata();
         let op=crate::preparation::BinaryPrimitive{operation:BinaryArithmetic::Addition,scalar_right:false};let inputs=[metadata.clone(),metadata.clone()];let cpu=op.lower(&metadata,&inputs).unwrap();let gpu=op.cuda_lower(&metadata,&inputs).unwrap().unwrap();compare(&context,&source,metadata.clone(),cpu,gpu,2,"elementwise addition");
         drop(source);
     })*};}
     native!(i8, i16, i32, i64, u8, u16, u32, u64, f32, f64);
     macro_rules! real {
         ($r:ty) => {{
-            let definition = crate::input::native_values(vec![2 as $r; 262144])
+            let definition = crate::input::fixed_width_values(vec![2 as $r; 262144])
                 .into_definition(axes.clone())
                 .unwrap();
             let source = definition
@@ -191,7 +191,7 @@ fn complete_provider_costs_cover_native_domains_metrics_and_products() {
                 crate::domain::Axis::with_length(256).unwrap(),
                 crate::domain::Axis::with_length(256).unwrap(),
             ]);
-            let definition = crate::input::native_values(vec![0.5 as $r; 256 * 256])
+            let definition = crate::input::fixed_width_values(vec![0.5 as $r; 256 * 256])
                 .into_definition(matrix_axes)
                 .unwrap();
             let matrix = definition

@@ -7,7 +7,7 @@ edges. LinearMap/Basis specify coordinate spaces, Factorization its operator axe
 and mathematical algorithm, WeightedDistribution its items, and SpatialIndex its
 point/component axes and geometry. Derived mathematical expressions use operation
 methods. Representation is a follow-up requirement, never a different ordinary
-constructor. Low-level native interoperability owners remain advanced APIs.
+constructor. Raw Rust kernel capability traits remain independently available; there is no public native scalar wrapper or alternate numerical-root constructor.
 
 `with_initializer(recipe)` attaches a recipe to an existing declaration **in
 place** and returns `Result<()>`. It accepts built-in, custom, one-shot and
@@ -50,15 +50,16 @@ requirement, and neither fills numbers nor changes execution timing. It is not a
 cast. Requirements cannot rebind a materialized owner; use an explicit independent
 conversion for an existing numerical value.
 
-Already typed input supplies its own representation evidence through the same
-declaration and attachment grammar. Do not repeat a representation requirement
-unless the model independently requires it:
+Already typed input supplies values through the same attachment method. Its Rust
+type describes the input format and validates the selected object representation;
+it never makes that selection. Choose the object width once when the source format
+requires it:
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{execution::ExecutionContext, input, scalar::Scalar};
-let mut temperature = Scalar::declare()?;
-temperature.with_initializer(input::native_value(-0_f64))?;
+use staged_math::{execution::ExecutionContext, scalar::Scalar};
+let mut temperature = Scalar::declare()?.with_representation::<f64>()?;
+temperature.with_initializer(-0_f64)?;
 let execution_context = ExecutionContext::cpu()?;
 temperature.materialize(&execution_context)?;
 assert_eq!(temperature.observe()?.native_value::<f64>()?.to_bits(), (-0_f64).to_bits());
@@ -72,7 +73,7 @@ Conflicting typed input is an error, not a request to convert it:
 # #[cfg(feature="cpu")] {
 use staged_math::{ErrorKind, execution::ExecutionContext, input, scalar::Scalar};
 let mut temperature = Scalar::declare()?.with_representation::<f32>()?;
-temperature.with_initializer(input::native_value(273.15_f64))?;
+temperature.with_initializer(273.15_f64)?;
 let execution_context = ExecutionContext::cpu()?;
 assert_eq!(temperature.materialize(&execution_context).unwrap_err().kind(), ErrorKind::Representation);
 assert!(temperature.observe().is_err());
@@ -84,11 +85,12 @@ Vector, Matrix and Tensor use the same follow-up requirement after their
 structure-bearing declaration. Compound objects resolve their constituent
 requirements jointly; their role-specific constraints remain in force.
 
-`scalar::native::ScalarValue<R>` and direct native capability traits are advanced interoperability
-tools for an already selected ABI or custom native kernels. They preserve the
-independent, transparent native scalar layer. Ordinary mathematical programs
-start with `Scalar::declare()` even when a native width is required; selecting
-that width does not opt into the advanced immediate-execution API.
+The [minimal API rule](MINIMAL-API.md) applies to every category: compose
+independent primitives instead of adding convenience constructors or setters.
+Only `with_initializer` attaches initial values; only `with_representation`
+explicitly selects an initial representation. Source format and callback ABI
+metadata validate that choice. Explicit mathematical conversions create new
+values and never rebind an existing owner.
 
 Scalar, Vector, Matrix and Tensor use one private declaration function and one
 atomic recipe-attachment path. These validate exact axes/names, preserve identity,
@@ -151,7 +153,7 @@ A literal recipe has no numerical owner to materialize directly:
 ```compile_fail
 use staged_math::{execution::ExecutionContext, real};
 let context = ExecutionContext::cpu().unwrap();
-real!(1).instantiate(&context).unwrap();
+real!(1).prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
 ```
 
 ## Identity, errors, concurrency and representation
@@ -175,8 +177,7 @@ an extra numerical buffer merely because attachment is a separate method.
 
 Preparation resolves domain, representation, storage and placement constraints.
 Real components default to f32 unless compatible evidence requires another
-representation. Native inputs retain their already selected dtype as a hard
-constraint; incompatible widths error. Representation requirements can be placed
+representation. Native input formats never choose the object dtype; incompatible widths error. Representation requirements can be placed
 on the declared object before preparation. Numerical filling happens only at
 materialization. Recipe adaptation stays outside numerical element loops.
 
@@ -188,7 +189,7 @@ Application I/O and callbacks retain their documented external effects.
 ## Complete model inputs at startup
 
 Reusable models can leave input declarations unbound and supply one complete
-structure per run through `model.instantiate(inputs, context)`. Their
+structure per run through `model.prepare_from(inputs, context).and_then(|prepared| prepared.instantiate())`. Their
 `initializers_from` method associates that structure with declared inputs.
 Association remains local to the run, so independent runs can select different
 permitted precisions without mutating shared model declarations.

@@ -67,6 +67,16 @@ mod sealed {
             self.clone().source()
         }
     }
+    impl<R: crate::scalar::Representation> Sealed for R {
+        fn source(self) -> ScalarSource {
+            Initializer::from(self).source()
+        }
+    }
+    impl<R: crate::scalar::Representation> Sealed for Vec<R> {
+        fn source(self) -> ScalarSource {
+            Initializer::from(self).source()
+        }
+    }
 }
 impl ScalarOperand for Scalar {}
 impl ScalarOperand for &Scalar {}
@@ -82,3 +92,6 @@ pub(crate) fn scalar_operand(source: impl ScalarOperand) -> Result<Scalar> {
 pub(crate) fn scalar_source(source: impl ScalarOperand) -> ScalarSource {
     sealed::Sealed::source(source)
 }
+
+impl<R: crate::scalar::Representation> ScalarOperand for R {}
+impl<R: crate::scalar::Representation> ScalarOperand for Vec<R> {}

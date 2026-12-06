@@ -18,6 +18,8 @@ fn native<R: Representation>(value: R) -> ObjectDefinition<Inferred> {
         ObjectExpression::Native(NativeValues::new(vec![value])),
     )
     .unwrap()
+    .with_representation::<R>()
+    .unwrap()
 }
 fn bind(object: ObjectDefinition<Inferred>) -> graph::BoundGraph {
     graph::bind(&[CapturedObject::new(object)]).unwrap()

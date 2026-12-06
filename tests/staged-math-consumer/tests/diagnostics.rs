@@ -1,6 +1,6 @@
 #![cfg(feature = "scalar-cpu")]
 use staged_math::{
-    ErrorKind, NewObject, WriteResultTo, execution::ExecutionContext, input, real, scalar::Scalar,
+    ErrorKind, NewObject, WriteResultTo, execution::ExecutionContext, real, scalar::Scalar,
 };
 
 #[test]
@@ -48,7 +48,8 @@ fn literal_binding_preserves_nonzero_magnitude_or_explains_the_failed_requiremen
             scalar_literal.with_initializer(real!(0e-9999)).unwrap();
             scalar_literal
         }
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap()
         .observe()
         .unwrap()
@@ -62,16 +63,21 @@ fn literal_binding_preserves_nonzero_magnitude_or_explains_the_failed_requiremen
 #[test]
 fn deferred_scalar_failures_preserve_the_numerical_category_and_operation() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut maximum = Scalar::declare().unwrap();
-    maximum
-        .with_initializer(input::native_value(f64::MAX))
+    let mut maximum = Scalar::declare()
+        .unwrap()
+        .with_representation::<f64>()
         .unwrap();
+    maximum.with_initializer(f64::MAX).unwrap();
     let total = (&maximum)
         .write_result_to(NewObject)
         .scalar_addition(&maximum)
         .unwrap();
     for _ in 0..2 {
-        let error = total.instantiate(&context).err().unwrap();
+        let error = total
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .err()
+            .unwrap();
         assert_eq!(error.kind(), ErrorKind::Overflow);
         let text = error.to_string();
         for detail in ["addition", "object", "f64", "entry []"] {
@@ -79,12 +85,18 @@ fn deferred_scalar_failures_preserve_the_numerical_category_and_operation() {
         }
         assert_eq!(context.resident_bytes(), 0);
     }
-    let mut invalid = Scalar::declare().unwrap();
-    invalid
-        .with_initializer(input::native_value(f32::NAN))
+    let mut invalid = Scalar::declare()
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
+    invalid.with_initializer(f32::NAN).unwrap();
     assert_eq!(
-        invalid.instantiate(&context).err().unwrap().kind(),
+        invalid
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .err()
+            .unwrap()
+            .kind(),
         ErrorKind::NonFinite
     );
 }
@@ -105,22 +117,22 @@ fn deferred_tensor_failures_identify_original_logical_labels_and_partial_sum() {
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
     ];
-    let mut values = Tensor::declare(axes).unwrap();
+    let mut values = Tensor::declare(axes)
+        .unwrap()
+        .with_representation::<f32>()
+        .unwrap();
     values
-        .with_initializer(input::native_values(vec![
-            1_f32,
-            1.0,
-            1.0,
-            f32::MAX,
-            1.0,
-            f32::MAX,
-        ]))
+        .with_initializer(vec![1_f32, 1.0, 1.0, f32::MAX, 1.0, f32::MAX])
         .unwrap();
     let component = values
         .view(Selection::new().fix_index("component", "y").unwrap())
         .unwrap();
     let total = (&component).write_result_to(NewObject).summation().unwrap();
-    let error = total.instantiate(&context).err().unwrap();
+    let error = total
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .err()
+        .unwrap();
     assert_eq!(error.kind(), ErrorKind::Overflow);
     assert!(error.to_string().contains("summation partial sum"));
     assert!(error.to_string().contains("site=0"));
@@ -128,20 +140,28 @@ fn deferred_tensor_failures_identify_original_logical_labels_and_partial_sum() {
         .write_result_to(NewObject)
         .tensor_addition(&values)
         .unwrap();
-    let error = combined.instantiate(&context).err().unwrap();
+    let error = combined
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .err()
+        .unwrap();
     assert_eq!(error.kind(), ErrorKind::Overflow);
     assert!(error.to_string().contains("site=-1, component=\"y\""));
     let mut invalid = Tensor::declare([Axis::with_integer_indices(-5..=-3)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<i16>()
     .unwrap();
-    invalid
-        .with_initializer(input::native_values(vec![0_i16, 101, 0]))
-        .unwrap();
+    invalid.with_initializer(vec![0_i16, 101, 0]).unwrap();
     let invalid = invalid
         .with_integer_bounds(IntegerBounds::inclusive(0..=100).unwrap())
         .unwrap();
-    let error = invalid.instantiate(&context).err().unwrap();
+    let error = invalid
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .err()
+        .unwrap();
     assert_eq!(error.kind(), ErrorKind::Domain);
     assert!(error.to_string().contains("site=-4"));
     assert!(error.to_string().contains("101"));
@@ -166,7 +186,11 @@ fn impossible_payload_capacity_returns_an_error_without_publishing_state() {
     let impossible = impossible
         .with_domain::<staged_math::domain::Boolean>()
         .unwrap();
-    let error = impossible.instantiate(&context).err().unwrap();
+    let error = impossible
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .err()
+        .unwrap();
     assert_eq!(error.kind(), ErrorKind::Execution);
     assert!(error.to_string().contains("Resource"), "{error}");
     assert_eq!(context.resident_bytes(), 0);
@@ -185,14 +209,16 @@ fn general_collection_errors_use_the_report_object_instead_of_a_kernel_local_zer
     let axes = [Axis::with_integer_indices(-4..=-3)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()];
-    let mut populations = Tensor::declare(axes.clone()).unwrap();
-    populations
-        .with_initializer(input::native_values(vec![0_u8, 2]))
+    let mut populations = Tensor::declare(axes.clone())
+        .unwrap()
+        .with_representation::<u8>()
         .unwrap();
-    let mut removals = Tensor::declare(axes).unwrap();
-    removals
-        .with_initializer(input::native_values(vec![1_u8, 0]))
+    populations.with_initializer(vec![0_u8, 2]).unwrap();
+    let mut removals = Tensor::declare(axes)
+        .unwrap()
+        .with_representation::<u8>()
         .unwrap();
+    removals.with_initializer(vec![1_u8, 0]).unwrap();
     let result = (&populations)
         .write_result_to(NewObject)
         .tensor_subtraction(&removals)
@@ -233,9 +259,11 @@ fn general_builtin_sums_and_lifetime_checks_keep_original_coordinates() {
     let mut source = Tensor::declare([Axis::with_index_progression(9, -2, 3)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
     source
-        .with_initializer(input::native_values(vec![f32::MAX, f32::MAX, -f32::MAX]))
+        .with_initializer(vec![f32::MAX, f32::MAX, -f32::MAX])
         .unwrap();
     // A primitive forces the general graph's builtin sum rather than its fast-path compiler.
     let conjugated = (&source).write_result_to(NewObject).conjugation().unwrap();
@@ -261,10 +289,10 @@ fn general_builtin_sums_and_lifetime_checks_keep_original_coordinates() {
     let mut source = Tensor::declare([Axis::with_integer_indices(-4..=-3)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<i16>()
     .unwrap();
-    source
-        .with_initializer(input::native_values(vec![0_i16, 5]))
-        .unwrap();
+    source.with_initializer(vec![0_i16, 5]).unwrap();
     let copy = (&source)
         .write_result_to(NewObject)
         .independent_copy()
@@ -302,14 +330,16 @@ fn retained_error_identifies_the_failing_future_operation_and_poisons_once() {
     let axis = Axis::with_integer_indices(-2..=-2)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap();
-    let mut population = Tensor::declare([axis.clone()]).unwrap();
-    population
-        .with_initializer(input::native_values(vec![120_i8]))
+    let mut population = Tensor::declare([axis.clone()])
+        .unwrap()
+        .with_representation::<i8>()
         .unwrap();
-    let mut negative_increment = Tensor::declare([axis]).unwrap();
-    negative_increment
-        .with_initializer(input::native_values(vec![-5_i8]))
+    population.with_initializer(vec![120_i8]).unwrap();
+    let mut negative_increment = Tensor::declare([axis])
+        .unwrap()
+        .with_representation::<i8>()
         .unwrap();
+    negative_increment.with_initializer(vec![-5_i8]).unwrap();
     let update = (&mut population)
         .write_result_to(ThisObject)
         .tensor_subtraction(&negative_increment)
@@ -356,10 +386,10 @@ fn dense_native_product_and_triangular_errors_retain_the_graph_report_identity()
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
     )
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
-    operator
-        .with_initializer(input::native_values(vec![f32::MAX]))
-        .unwrap();
+    operator.with_initializer(vec![f32::MAX]).unwrap();
     let mut right = Matrix::declare(
         Axis::with_labels(["x"])
             .and_then(|declared_axis| declared_axis.with_name("input"))
@@ -368,10 +398,10 @@ fn dense_native_product_and_triangular_errors_retain_the_graph_report_identity()
             .and_then(|declared_axis| declared_axis.with_name("response"))
             .unwrap(),
     )
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
-    right
-        .with_initializer(input::native_values(vec![2_f32]))
-        .unwrap();
+    right.with_initializer(vec![2_f32]).unwrap();
     let result = (&operator)
         .write_result_to(NewObject)
         .matrix_multiplication(&right)
@@ -398,15 +428,16 @@ fn dense_native_product_and_triangular_errors_retain_the_graph_report_identity()
     let equation = Axis::with_integer_indices(-1..=0)
         .and_then(|declared_axis| declared_axis.with_name("equation"))
         .unwrap();
-    let mut operator =
-        Matrix::declare(equation.clone(), equation.with_name("unknown").unwrap()).unwrap();
-    operator
-        .with_initializer(input::native_values(vec![1_f64, 0., 1., 1.]))
+    let mut operator = Matrix::declare(equation.clone(), equation.with_name("unknown").unwrap())
+        .unwrap()
+        .with_representation::<f64>()
         .unwrap();
-    let mut right = Vector::declare(equation).unwrap();
-    right
-        .with_initializer(input::native_values(vec![1_f64, 1.]))
+    operator.with_initializer(vec![1_f64, 0., 1., 1.]).unwrap();
+    let mut right = Vector::declare(equation)
+        .unwrap()
+        .with_representation::<f64>()
         .unwrap();
+    right.with_initializer(vec![1_f64, 1.]).unwrap();
     let result = (&operator)
         .write_result_to(NewObject)
         .upper_triangular_solve(&right)

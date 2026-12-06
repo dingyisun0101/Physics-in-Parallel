@@ -1,0 +1,11 @@
+{
+  "scope": "Final diff review",
+  "restored_unrelated_paths": [
+    "tests/staged-consumer/src/performance/kernel/launch.rs",
+    "tests/staged-consumer/src/performance/native.rs",
+    "tests/staged-consumer/src/performance/state.rs"
+  ],
+  "result": "All three files byte-identical to baseline HEAD; no staged-consumer source modifications remain.",
+  "numerical_regressions": "Five relocated native suites have byte-identical assertions after import migration.",
+  "frozen_assets": "Unmodified; verify-only gates pass."
+}

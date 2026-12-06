@@ -65,7 +65,9 @@ assert_eq!(matrix.storage(), Storage::Diagonal);
 // Schema three retains the structure and canonical values directly.
 let saved = matrix.encoded_object()?;
 assert_eq!(saved.compact_storage(), Some(Storage::Diagonal));
-let restored = saved.tensor_definition()?.instantiate(&context)?;
+let mut restored = Tensor::declare(saved.axes().to_vec())?.with_representation::<f64>()?;
+restored.with_initializer(&saved)?;
+let restored = restored.prepare(&context)?.instantiate()?;
 assert_eq!(restored.storage(), Storage::Diagonal);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())

@@ -2,7 +2,7 @@
 use staged_math::{
     NewObject, WriteResultTo,
     execution::ExecutionContext,
-    initialization, input, integer, real,
+    initialization, integer, real,
     scalar::{IntegerBounds, Scalar},
 };
 
@@ -42,7 +42,8 @@ fn deferred_scalars_bind_once_and_initialize_independently_without_tensors() {
     let double = combined
         .with_representation::<f64>()
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(double.representation_name(), "f64");
     assert_eq!(
@@ -63,24 +64,22 @@ fn scalar_integer_bounds_and_typed_inputs_use_the_same_rules_as_containers() {
         .write_result_to(NewObject)
         .scalar_addition(&count)
         .unwrap();
-    let state = total.instantiate(&context).unwrap();
+    let state = total
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(state.representation_name(), "u16");
     assert_eq!(state.observe().unwrap().native_value::<u16>().unwrap(), 200);
-    let mut existing = Scalar::declare().unwrap();
-    existing
-        .with_initializer(input::native_value(-0_f64))
+    let mut existing = Scalar::declare()
+        .unwrap()
+        .with_representation::<f64>()
         .unwrap();
-    assert!(
-        existing
-            .clone()
-            .with_representation::<f32>()
-            .unwrap()
-            .prepare(&context)
-            .is_err()
-    );
+    existing.with_initializer(-0_f64).unwrap();
+    assert!(existing.clone().with_representation::<f32>().is_err());
     assert_eq!(
         existing
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -111,28 +110,29 @@ fn custom_scalar_callbacks_and_retained_steps_do_not_require_the_tensor_feature(
     use staged_math::{
         ThisObject,
         execution::{ObjectCollection, UpdatePlan},
-        scalar::native::ScalarValue,
     };
     let context = ExecutionContext::cpu().unwrap();
-    let mut scalar = Scalar::declare().unwrap();
+    let mut scalar = Scalar::declare()
+        .unwrap()
+        .with_representation::<f32>()
+        .unwrap();
     scalar
         .with_initializer(initialization::generated_native(|indices| {
             assert!(indices.is_empty());
-            ScalarValue::try_from_native(2_f32)
+            Ok(2_f32)
         }))
         .unwrap();
     let update = (&mut scalar)
         .write_result_to(ThisObject)
         .function_application::<f32>(|value| {
-            (&value)
-                .write_result_to(NewObject)
-                .scalar_multiplication(&value)
+            staged_math::scalar::ScalarArithmetic::multiplication(value, value)
         })
         .unwrap();
     let mut state = ObjectCollection::new()
         .include(&scalar)
         .with_transition(UpdatePlan::ordered((update,)))
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     state.execute().unwrap();
     state.execute().unwrap();

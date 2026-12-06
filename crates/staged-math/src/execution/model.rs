@@ -1,7 +1,6 @@
 //! A model's complete input structure is the ordinary unit of late initialization.
 use super::{
-    ExecutionContext, Initializers, ModelInputSource, PreparedStatefulObjectCollection,
-    StatefulObjectCollectionState, UpdatePlan,
+    ExecutionContext, Initializers, ModelInputSource, PreparedStatefulObjectCollection, UpdatePlan,
 };
 use crate::Result;
 
@@ -10,7 +9,7 @@ use crate::Result;
 /// The application owns its scientific equations and source structure. This
 /// contract supplies joint binding, admitted initialization and independent runs;
 /// it adds no timestep, scheduling policy or backend handle. Implement the two
-/// describing methods once, then call `model.instantiate(inputs, context)`.
+/// describing methods once, then prepare the complete input set and instantiate its prepared plan.
 pub trait MathematicalModel {
     /// Complete per-task input structure; fields can retain arbitrary deferred recipes.
     type Inputs;
@@ -42,19 +41,5 @@ pub trait MathematicalModel {
     {
         self.computation()
             .prepare_from(inputs.into().initializers_for(self)?, context)
-    }
-
-    /// Materializes one independent run only after all required inputs bind successfully.
-    /// A failed initialization releases partial numerical owners; external callback
-    /// or filesystem effects are outside this numerical-state guarantee.
-    fn instantiate<'source>(
-        &self,
-        inputs: impl Into<ModelInputSource<'source, Self::Inputs>>,
-        context: &ExecutionContext,
-    ) -> Result<StatefulObjectCollectionState>
-    where
-        Self: Sized,
-    {
-        self.prepare_from(inputs, context)?.instantiate()
     }
 }

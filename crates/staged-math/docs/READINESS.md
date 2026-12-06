@@ -1,19 +1,16 @@
 # Mathematical crate readiness
 
-Current construction implementation uses shared declaration and atomic
-initializer-attachment machinery. Advanced direct native values are exposed only
-through `scalar::native::ScalarValue`; ordinary mathematical roots use declare.
-[Construction-refactor verification](qualification/construction-refactor/20261206T041814128220Z/README.md) records the
-CPU/static/docs checks and repeated Workflow fixture. Earlier GPU/performance
-reports retain their original source scope.
+The current [minimal API contract](MINIMAL-API.md) supersedes the earlier native
+constructor exception. New numerical roots use declare, optional
+with_representation and in-place with_initializer. Materialization acts on the
+existing object; independent runs compose prepare with a prepared plan’s instantiate.
+Raw checked scalar capabilities remain independent of compute and tensor layers.
 
-The [grouped API review](API-CATEGORIES.md) settles the unaffected categories and
-records declaration-first native representation selection. The existing object
-implementation supplies this grammar; current ordinary examples use declare,
-optional with_representation and in-place initializer attachment/materialization.
-Direct native value constructors are advanced interoperability APIs.
-[Declaration-first verification](qualification/declaration-first/20261206T040512514822Z/README.md)
-records the focused checks separately from earlier numerical/device campaigns.
+[Current qualification](qualification/minimal-api/20261206T054534042390Z/README.md) records 464 CPU tests, 91 doctests,
+4 README examples, strict static/CUDA compilation checks, independent layers,
+unchanged frozen baseline assets and the repeated f32/f64 Workflow fixture.
+The manual representative review restarts at category 1; prior comments are retained.
+Earlier numerical, GPU and performance reports below apply to their own snapshots.
 
 Current lifecycle: [materialization acts in place](EFFECTS.md), preserving the
 mathematical role and identity. Independent-run factories use `instantiate`;

@@ -16,16 +16,16 @@ fn neighborhood_sums_preserve_edge_order_and_reuse_native_caches() {
             let graph = super::super::NeighborGraph::on_nodes(nodes.clone())
                 .with_edges([[1, 2], [2, 3], [1, 3]])
                 .unwrap()
-                .with_initializer(input::native_values(vec![2 as $r, 3., 5.]))
+                .with_initializer(input::fixed_width_values(vec![2 as $r, 3., 5.]))
                 .unwrap();
             let selected = Tensor::from_initializer(
                 [nodes.clone()],
-                input::native_values(vec![true, false, true, true]),
+                input::fixed_width_values(vec![true, false, true, true]),
             )
             .unwrap();
             let field = Tensor::from_initializer(
                 [nodes.clone()],
-                input::native_values(vec![1 as $r, 2., 4., 8.]),
+                input::fixed_width_values(vec![1 as $r, 2., 4., 8.]),
             )
             .unwrap();
             let sum = (&graph)
@@ -73,8 +73,14 @@ fn neighborhood_sums_preserve_edge_order_and_reuse_native_caches() {
                 &[2.5, 2.5, 2.5, 0.]
             );
             drop(state);
-            let ready = graph.instantiate(&context).unwrap();
-            let field = field.instantiate(&context).unwrap();
+            let ready = graph
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
+            let field = field
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             let field = field.instance().unwrap();
             let mut output = ready.instance.metadata().weights;
             output.axes = vec![nodes].into();
@@ -131,7 +137,7 @@ fn measure_neighborhood_provider_costs() {
     let edges: Arc<[[usize; 2]]> = (0..n).map(|node| [node, (node + 1) % n]).collect();
     macro_rules! check {
         ($r:ty) => {{
-            let definition = input::native_values(vec![1 as $r; n])
+            let definition = input::fixed_width_values(vec![1 as $r; n])
                 .into_definition(Arc::from([nodes.clone()]))
                 .unwrap();
             let source = definition

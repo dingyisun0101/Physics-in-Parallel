@@ -20,7 +20,7 @@ fn scaled_norms_and_normalization_cover_both_real_precisions() {
         ($r:ty) => {{
             let axes: Arc<[Axis]> =
                 Arc::from([Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap()]);
-            let source = input::native_values(vec![3 as $r, 4., 5., 12.])
+            let source = input::fixed_width_values(vec![3 as $r, 4., 5., 12.])
                 .into_definition(axes.clone())
                 .unwrap()
                 .into_inferred();
@@ -66,7 +66,7 @@ fn scaled_norms_and_normalization_cover_both_real_precisions() {
             }
             drop(observed);
             drop(state);
-            let extreme = input::native_values(vec![<$r>::MAX / 4 as $r; 2])
+            let extreme = input::fixed_width_values(vec![<$r>::MAX / 4 as $r; 2])
                 .into_definition(Arc::from([Axis::with_length(2).unwrap()]))
                 .unwrap()
                 .into_inferred();
@@ -83,7 +83,7 @@ fn scaled_norms_and_normalization_cover_both_real_precisions() {
             }
             drop(observed);
             drop(state);
-            let empty = input::native_values(Vec::<$r>::new())
+            let empty = input::fixed_width_values(Vec::<$r>::new())
                 .into_definition(Arc::from([Axis::with_length(0).unwrap()]))
                 .unwrap()
                 .into_inferred();
@@ -108,7 +108,7 @@ fn scaled_norms_and_normalization_cover_both_real_precisions() {
                 &[0.]
             );
             drop(state);
-            let zero = input::native_values(vec![0 as $r; 2])
+            let zero = input::fixed_width_values(vec![0 as $r; 2])
                 .into_definition(Arc::from([Axis::with_length(2).unwrap()]))
                 .unwrap()
                 .into_inferred();
@@ -139,7 +139,7 @@ fn complex_metrics_cover_moduli_maxima_scaling_and_empty_errors() {
     macro_rules! check {
         ($r:ty) => {{
             let axes: Arc<[Axis]> = Arc::from([Axis::with_length(2).unwrap()]);
-            let source = input::native_values(vec![
+            let source = input::fixed_width_values(vec![
                 ComplexValue::new(3 as $r, 4.),
                 ComplexValue::new(5 as $r, 12.),
             ])
@@ -178,7 +178,7 @@ fn complex_metrics_cover_moduli_maxima_scaling_and_empty_errors() {
                     assert!((a - b).abs() <= 128 as $r * <$r>::EPSILON * b);
                 }
             }
-            let empty = input::native_values(Vec::<ComplexValue<$r>>::new())
+            let empty = input::fixed_width_values(Vec::<ComplexValue<$r>>::new())
                 .into_definition(Arc::from([Axis::with_length(0).unwrap()]))
                 .unwrap()
                 .into_inferred();

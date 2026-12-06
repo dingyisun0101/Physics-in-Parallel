@@ -90,8 +90,7 @@ contract; it is not automatically retried.
 
 `instantiate` explicitly creates an independent numerical owner. A prepared plan
 is reusable immutable work, not the mutable object being initialized, so its
-factory must return the new owner. Root convenience factories and reusable model
-definitions use the same spelling. The returned specialized owner type is
+factory must return the new owner. Roots and models compose preparation with this one prepared-plan factory. The returned specialized owner type is
 inferred; an ordinary in-place materialization does not return such a type.
 
 ```rust
@@ -119,7 +118,7 @@ does not materialize or alter the reusable declaration itself.
 
 | API family | Effect | Required result |
 | --- | --- | --- |
-| `declare`, advanced native constructors, input/initializer constructors | Create a new identity, represented value or deferred recipe | New value |
+| `declare`, input/initializer recipes | Create a mathematical identity or deferred recipe | New value |
 | Object `with_initializer(&mut self, recipe)` | Attach one recipe to the existing identity now | `Result<()>` |
 | `materialize(&mut self, context)` | Initialize the existing object or program once | `Result<()>` |
 | `execute`, native writes, cache setters | Change an existing numerical owner | Unit/status; a meaningful change receipt is allowed |

@@ -6,9 +6,9 @@ These handles describe mathematical roles. Their `declare` constructors take
 mathematical structure; `with_initializer` attaches the recipe in place. They carry no public scalar-domain
 parameter. A required native width follows declaration through
 `with_representation::<R>()`; typed input attaches through
-`with_initializer(input::native_value(value))` and preserves its existing dtype.
-Neither changes execution timing. Native `scalar::native::ScalarValue<Representation>` remains
-an independent advanced interoperability tool for an already chosen numerical ABI.
+`with_initializer(value)`. Its source format validates the independently selected
+object dtype. Neither method executes numerical work. Raw checked scalar traits
+remain available for native kernels without introducing another object API.
 
 `materialize(&mut self, context)` initializes that existing mathematical object
 and returns `Result<()>`; observe through the same handle. Explicit `instantiate`
@@ -16,13 +16,13 @@ factories create independent numerical instances. Their specialized `*State`
 result types are inferred and retain the advanced immediate numerical-owner API.
 The [effect contract](EFFECTS.md) distinguishes these two ownership operations.
 
-`real!` and `integer!` express scalar intent. Native inputs preserve their existing
-domain and dtype; saved metadata supplies the same evidence when restoring data.
+`real!` and `integer!` express scalar intent. Native inputs supply mathematical-domain evidence and retain their source
+format; saved metadata does the same. That format validates the independently
+selected object dtype.
 Zero, one and identity initializers are polymorphic. Operation constraints and
 all aliases are resolved together before numerical allocation. Only a component
 with no contrary requirement defaults to Real and then f32. Integer lifetime
-bounds choose the smallest supported sufficient representation; an existing
-native dtype is preserved.
+bounds choose the smallest supported sufficient representation; a typed source must match that selected representation.
 
 ```rust
 # #[cfg(all(feature="tensor", feature="cpu"))] {
@@ -37,13 +37,14 @@ fn squared_components(values: &Vector) -> staged_math::Result<Vector> {
     values.write_result_to(NewObject).squared_magnitude()
 }
 
-let mut velocity = Vector::declare(Axis::with_length(3)?.with_name("component")?)?;
-velocity.with_initializer(input::native_values(vec![3_f64, -4., 0.]))?;
+let mut velocity = Vector::declare(Axis::with_length(3)?.with_name("component")?)?
+    .with_representation::<f64>()?;
+velocity.with_initializer(vec![3_f64, -4., 0.])?;
 let squared_velocity = squared_components(&velocity)?;
 let context = ExecutionContext::cpu()?;
 assert_eq!(
     squared_velocity
-        .instantiate(&context)?
+        .prepare(&context)?.instantiate()?
         .observe()?
         .native_values::<f64>()?,
     [9., 16., 0.]
@@ -66,11 +67,11 @@ use staged_math::{
 let values = Vector::declare(Axis::with_length(2)?)?;
 // Other modules can build equations from this handle before input is available.
 let context = ExecutionContext::cpu()?;
-let integer_run = values
-    .prepare_from(input::native_values(vec![3_i16, 4]), &context)?
+let integer_run = values.clone().with_representation::<i16>()?
+    .prepare_from(vec![3_i16, 4], &context)?
     .instantiate()?;
-let real_run = values
-    .prepare_from(input::native_values(vec![3_f64, 4.]), &context)?
+let real_run = values.with_representation::<f64>()?
+    .prepare_from(vec![3_f64, 4.], &context)?
     .instantiate()?;
 assert_eq!(integer_run.representation_name(), "i16");
 assert_eq!(real_run.representation_name(), "f64");

@@ -15,14 +15,17 @@ fn serialized_raw_sources_preserve_exact_width_labels_bounds_and_signed_zero() {
     let mut source = Tensor::declare([Axis::with_integer_indices(-1..=0)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<u128>()
     .unwrap();
     source
-        .with_initializer(input::native_values(vec![u128::MAX - 1, u128::MAX]))
+        .with_initializer(vec![u128::MAX - 1, u128::MAX])
         .unwrap();
     let source = source
         .with_integer_bounds(IntegerBounds::inclusive((u128::MAX - 1)..=u128::MAX).unwrap())
         .unwrap()
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let encoded = source.encoded_object().unwrap();
     let text = serde_json::to_string(&encoded).unwrap();
@@ -30,7 +33,13 @@ fn serialized_raw_sources_preserve_exact_width_labels_bounds_and_signed_zero() {
     let value: serde_json::Value = serde_json::from_str(&text).unwrap();
     let raw: EncodedObject = serde_json::from_value(value).unwrap();
     assert_eq!(raw.source_representation(), SourceRepresentation::U128);
-    let definition = raw.tensor_definition().unwrap();
+    let definition = (|| -> staged_math::Result<staged_math::tensor::Tensor> {
+        let source = &raw;
+        let mut declaration = staged_math::tensor::Tensor::declare(source.axes().to_vec())?;
+        declaration.with_initializer(source.clone())?;
+        Ok(declaration)
+    })()
+    .unwrap();
     let before = context.resident_bytes();
     let prepared = definition.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), before);
@@ -42,48 +51,77 @@ fn serialized_raw_sources_preserve_exact_width_labels_bounds_and_signed_zero() {
         &[u128::MAX - 1, u128::MAX]
     );
     assert_eq!(
-        raw.exactly_converted_tensor_definition::<f64>()
-            .unwrap()
-            .instantiate(&context)
-            .err()
-            .unwrap()
-            .kind(),
+        (|| -> staged_math::Result<staged_math::tensor::Tensor> {
+            let source = &raw;
+            let mut declaration = staged_math::tensor::Tensor::declare(source.axes().to_vec())?;
+            declaration.with_initializer(source.clone().convert_exact_as::<f64>())?;
+            Ok(declaration)
+        })()
+        .unwrap()
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .err()
+        .unwrap()
+        .kind(),
         ErrorKind::Inexact
     );
     assert_eq!(
-        raw.tensor_definition()
-            .unwrap()
-            .with_domain::<Real>()
-            .unwrap()
-            .prepare(&context)
-            .err()
-            .unwrap()
-            .kind(),
+        (|| -> staged_math::Result<staged_math::tensor::Tensor> {
+            let source = &raw;
+            let mut declaration = staged_math::tensor::Tensor::declare(source.axes().to_vec())?;
+            declaration.with_initializer(source.clone())?;
+            Ok(declaration)
+        })()
+        .unwrap()
+        .with_domain::<Real>()
+        .unwrap()
+        .prepare(&context)
+        .err()
+        .unwrap()
+        .kind(),
         ErrorKind::Domain
     );
     assert!(
-        raw.tensor_definition()
-            .unwrap()
-            .with_representation::<u64>()
-            .unwrap()
-            .prepare(&context)
-            .is_err()
+        (|| -> staged_math::Result<staged_math::tensor::Tensor> {
+            let source = &raw;
+            let mut declaration = staged_math::tensor::Tensor::declare(source.axes().to_vec())?;
+            declaration.with_initializer(source.clone())?;
+            Ok(declaration)
+        })()
+        .unwrap()
+        .with_representation::<u64>()
+        .unwrap()
+        .prepare(&context)
+        .is_err()
     );
-    let mut zero = Scalar::declare().unwrap();
-    zero.with_initializer(input::native_value(-0_f64)).unwrap();
-    let zero = zero.instantiate(&context).unwrap();
+    let mut zero = Scalar::declare()
+        .unwrap()
+        .with_representation::<f64>()
+        .unwrap();
+    zero.with_initializer(-0_f64).unwrap();
+    let zero = zero
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let bytes = serde_json::to_vec(&zero.encoded_object().unwrap()).unwrap();
     let raw: EncodedObject = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(
-        raw.scalar_definition()
-            .unwrap()
-            .instantiate(&context)
-            .unwrap()
-            .observe()
-            .unwrap()
-            .native_value::<f64>()
-            .unwrap()
-            .to_bits(),
+        (|| -> staged_math::Result<staged_math::scalar::Scalar> {
+            let source = &raw;
+            let mut declaration =
+                staged_math::scalar::Scalar::declare()?.with_representation::<f64>()?;
+            declaration.with_initializer(source.clone())?;
+            Ok(declaration)
+        })()
+        .unwrap()
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap()
+        .observe()
+        .unwrap()
+        .native_value::<f64>()
+        .unwrap()
+        .to_bits(),
         (-0_f64).to_bits()
     );
 }
@@ -105,11 +143,15 @@ fn malformed_headers_fail_early_and_invalid_values_fail_at_initialization() {
     .unwrap();
     let json = serde_json::to_value(&encoded).unwrap();
     let source: EncodedObject = serde_json::from_value(json.clone()).unwrap();
-    let plan = source
-        .tensor_definition()
-        .unwrap()
-        .prepare(&context)
-        .unwrap();
+    let plan = (|| -> staged_math::Result<staged_math::tensor::Tensor> {
+        let source = &source;
+        let mut declaration = staged_math::tensor::Tensor::declare(source.axes().to_vec())?;
+        declaration.with_initializer(source.clone())?;
+        Ok(declaration)
+    })()
+    .unwrap()
+    .prepare(&context)
+    .unwrap();
     assert_eq!(context.resident_bytes(), 0);
     assert_eq!(
         plan.instantiate().err().unwrap().kind(),
@@ -131,12 +173,13 @@ fn malformed_headers_fail_early_and_invalid_values_fail_at_initialization() {
     let mut labels = Tensor::declare([Axis::with_labels(["x", "y"])
         .and_then(|declared_axis| declared_axis.with_name("component"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
-    labels
-        .with_initializer(input::native_values(vec![1_f32, 2.]))
-        .unwrap();
+    labels.with_initializer(vec![1_f32, 2.]).unwrap();
     let labels = labels
-        .instantiate(&context)
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap()
         .encoded_object()
         .unwrap();
@@ -154,13 +197,18 @@ fn malformed_headers_fail_early_and_invalid_values_fail_at_initialization() {
     )
     .unwrap();
     assert_eq!(
-        boolean
-            .tensor_definition()
-            .unwrap()
-            .instantiate(&context)
-            .err()
-            .unwrap()
-            .kind(),
+        (|| -> staged_math::Result<staged_math::tensor::Tensor> {
+            let source = &boolean;
+            let mut declaration = staged_math::tensor::Tensor::declare(source.axes().to_vec())?;
+            declaration.with_initializer(source.clone())?;
+            Ok(declaration)
+        })()
+        .unwrap()
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .err()
+        .unwrap()
+        .kind(),
         ErrorKind::Domain
     );
 }
@@ -184,42 +232,68 @@ fn pointer_width_sources_and_all_registered_representations_have_portable_explic
     )
     .unwrap();
     assert_eq!(
-        source.scalar_definition().err().unwrap().kind(),
+        (|| -> staged_math::Result<staged_math::scalar::Scalar> {
+            let source = &source;
+            let mut declaration =
+                staged_math::scalar::Scalar::declare()?.with_representation::<isize>()?;
+            declaration.with_initializer(source.clone())?;
+            Ok(declaration)
+        })()
+        .err()
+        .unwrap()
+        .kind(),
         ErrorKind::Representation
     );
     assert_eq!(
-        source
-            .converted_scalar_definition::<i16>()
-            .unwrap()
-            .instantiate(&context)
-            .unwrap()
-            .observe()
-            .unwrap()
-            .native_value::<i16>()
-            .unwrap(),
+        (|| -> staged_math::Result<staged_math::scalar::Scalar> {
+            let source = &source;
+            let mut declaration =
+                staged_math::scalar::Scalar::declare()?.with_representation::<i16>()?;
+            declaration.with_initializer(source.clone().convert_as::<i16>())?;
+            Ok(declaration)
+        })()
+        .unwrap()
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap()
+        .observe()
+        .unwrap()
+        .native_value::<i16>()
+        .unwrap(),
         7
     );
     macro_rules! check {
         ($kind:ty,$value:expr) => {{
             let original = $value as $kind;
-            let mut source = Scalar::declare().unwrap();
-            source
-                .with_initializer(input::native_value(original))
+            let mut source = Scalar::declare()
+                .unwrap()
+                .with_representation::<$kind>()
                 .unwrap();
-            let source = source.instantiate(&context).unwrap();
+            source.with_initializer(original).unwrap();
+            let source = source
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             let raw: EncodedObject = serde_json::from_slice(
                 &serde_json::to_vec(&source.encoded_object().unwrap()).unwrap(),
             )
             .unwrap();
             assert_eq!(
-                raw.scalar_definition()
-                    .unwrap()
-                    .instantiate(&context)
-                    .unwrap()
-                    .observe()
-                    .unwrap()
-                    .native_value::<$kind>()
-                    .unwrap(),
+                (|| -> staged_math::Result<staged_math::scalar::Scalar> {
+                    let source = &raw;
+                    let mut declaration =
+                        staged_math::scalar::Scalar::declare()?.with_representation::<$kind>()?;
+                    declaration.with_initializer(source.clone())?;
+                    Ok(declaration)
+                })()
+                .unwrap()
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap()
+                .observe()
+                .unwrap()
+                .native_value::<$kind>()
+                .unwrap(),
                 original
             );
         }};
@@ -243,24 +317,34 @@ fn pointer_width_sources_and_all_registered_representations_have_portable_explic
         ($component:ty) => {{
             type Native = staged_math::scalar::ComplexValue<$component>;
             let original = Native::new(-0., 1.25);
-            let mut source = Scalar::declare().unwrap();
-            source
-                .with_initializer(input::native_value(original))
+            let mut source = Scalar::declare()
+                .unwrap()
+                .with_representation::<Native>()
                 .unwrap();
-            let source = source.instantiate(&context).unwrap();
+            source.with_initializer(original).unwrap();
+            let source = source
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
+                .unwrap();
             let raw: EncodedObject = serde_json::from_slice(
                 &serde_json::to_vec(&source.encoded_object().unwrap()).unwrap(),
             )
             .unwrap();
-            let value = raw
-                .scalar_definition()
-                .unwrap()
-                .instantiate(&context)
-                .unwrap()
-                .observe()
-                .unwrap()
-                .native_value::<Native>()
-                .unwrap();
+            let value = (|| -> staged_math::Result<staged_math::scalar::Scalar> {
+                let source = &raw;
+                let mut declaration =
+                    staged_math::scalar::Scalar::declare()?.with_representation::<Native>()?;
+                declaration.with_initializer(source.clone())?;
+                Ok(declaration)
+            })()
+            .unwrap()
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap()
+            .observe()
+            .unwrap()
+            .native_value::<Native>()
+            .unwrap();
             assert_eq!(value.im, original.im);
             assert_eq!(value.re.to_bits(), original.re.to_bits());
         }};
@@ -276,11 +360,14 @@ fn full_width_integer_axis_origins_do_not_pass_through_json_numbers() {
     let mut values = Tensor::declare([Axis::with_integer_indices(i128::MAX..=i128::MAX)
         .and_then(|declared_axis| declared_axis.with_name("site"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<f32>()
     .unwrap();
-    values
-        .with_initializer(input::native_values(vec![1_f32]))
+    values.with_initializer(vec![1_f32]).unwrap();
+    let values = values
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let values = values.instantiate(&context).unwrap();
     let encoded = values.encoded_object().unwrap();
     let value = serde_json::to_value(encoded).unwrap();
     assert_eq!(
@@ -289,12 +376,17 @@ fn full_width_integer_axis_origins_do_not_pass_through_json_numbers() {
     );
     let encoded: EncodedObject = serde_json::from_value(value).unwrap();
     assert_eq!(
-        encoded
-            .tensor_definition()
-            .unwrap()
-            .instantiate(&context)
-            .unwrap()
-            .axes(),
+        (|| -> staged_math::Result<staged_math::tensor::Tensor> {
+            let source = &encoded;
+            let mut declaration = staged_math::tensor::Tensor::declare(source.axes().to_vec())?;
+            declaration.with_initializer(source.clone())?;
+            Ok(declaration)
+        })()
+        .unwrap()
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap()
+        .axes(),
         values.axes()
     );
 }

@@ -159,13 +159,7 @@ impl TensorUpdate {
     ) -> Result<crate::execution::PreparedUpdate<super::TensorObservation>> {
         crate::execution::prepare_single_update(&self.destination, self.clone().into(), context)
     }
-    /// Fills independent starting state; `execute` applies this update once.
-    pub fn instantiate(
-        &self,
-        context: &crate::execution::ExecutionContext,
-    ) -> Result<crate::execution::UpdateState<super::TensorObservation>> {
-        self.prepare(context)?.instantiate()
-    }
+
     /// Borrows the destination's mathematical index signature.
     pub fn destination_axes(&self) -> &[Axis] {
         self.destination.axes()
@@ -893,7 +887,10 @@ impl TensorUpdate {
             &self.materialized,
             self.clone().into(),
             context,
-            || self.instantiate(context),
+            || {
+                self.prepare(context)
+                    .and_then(|prepared| prepared.instantiate())
+            },
         )
     }
     /// Executes this materialized command once against its existing destination owner.

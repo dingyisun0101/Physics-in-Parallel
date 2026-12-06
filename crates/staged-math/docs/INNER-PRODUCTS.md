@@ -23,17 +23,17 @@ let environment = ExecutionContext::cpu()?;
 let mut left = Tensor::declare([
     Axis::with_length(2)?.with_name("row")?,
     Axis::with_labels(["x", "y"])?.with_name("component")?,
-])?;
-left.with_initializer(input::native_values(vec![1_f64, 2., 3., 4.]))?;
+])?.with_representation::<f64>()?;
+left.with_initializer(vec![1_f64, 2., 3., 4.])?;
 let mut right = Tensor::declare([
     Axis::with_length(2)?.with_name("sample")?,
     Axis::with_labels(["x", "y"])?.with_name("direction")?,
-])?;
-right.with_initializer(input::native_values(vec![2_f64, 3., 4., 5.]))?;
+])?.with_representation::<f64>()?;
+right.with_initializer(vec![2_f64, 3., 4., 5.])?;
 let pairing = (&left)
     .write_result_to(NewObject)
     .bilinear_inner_product(&right)?;
-let pairing = pairing.instantiate(&environment)?;
+let pairing = pairing.prepare(&environment)?.instantiate()?;
 assert_eq!(pairing.observe()?.native_value::<f64>()?, 40.);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
@@ -82,11 +82,11 @@ use staged_math::{NewObject, WriteResultTo, input};
 
 let environment = ExecutionContext::cpu()?;
 let mut velocity = Vector::declare(Axis::with_labels(["x", "y"])?.with_name("component")?)?;
-velocity.with_initializer(input::native_values(vec![3_f32, 4.]))?;
-let velocity = velocity.instantiate(&environment)?;
+velocity.with_initializer(vec![3_f32, 4.])?;
+let velocity = velocity.prepare(&environment)?.instantiate()?;
 let mut squared_speed = Scalar::declare()?;
-squared_speed.with_initializer(input::native_value(0_f32))?;
-let mut squared_speed = squared_speed.instantiate(&environment)?;
+squared_speed.with_initializer(0_f32)?;
+let mut squared_speed = squared_speed.prepare(&environment)?.instantiate()?;
 (&velocity)
     .write_result_to(&mut squared_speed)
     .hermitian_inner_product(&velocity)?;

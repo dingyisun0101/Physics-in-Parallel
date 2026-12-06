@@ -1,7 +1,7 @@
 use super::ValidatedScalar;
 use crate::{
     Error, ErrorKind, Result,
-    scalar::{ComplexValue, ExplicitConversion, Representation, ScalarMagnitude},
+    scalar::{ComplexValue, ExplicitConversion, Representation},
 };
 
 /// Sealed validated-input magnitude kernel; public scalar capabilities cannot forge its proof.
@@ -34,12 +34,16 @@ real!(f32, f64);
 
 /// Reuses validated finite input without a second per-entry validation pass.
 #[inline]
-pub(crate) fn magnitude<R: ScalarMagnitude>(value: R) -> Result<R::Real> {
+#[cfg(any(test, feature = "deferred"))]
+pub(crate) fn magnitude<R: crate::scalar::ScalarMagnitude>(value: R) -> Result<R::Real> {
     R::magnitude_validated(ValidatedScalar::new(value))
 }
 /// Squared magnitude checks representability in the explicitly requested real codomain.
 #[inline]
-pub(in crate::scalar) fn squared_magnitude<R: ScalarMagnitude>(value: R) -> Result<R::Real> {
+#[cfg(test)]
+pub(in crate::scalar) fn squared_magnitude<R: crate::scalar::ScalarMagnitude>(
+    value: R,
+) -> Result<R::Real> {
     let magnitude = magnitude(value)?;
     super::multiplication(magnitude, magnitude)
 }

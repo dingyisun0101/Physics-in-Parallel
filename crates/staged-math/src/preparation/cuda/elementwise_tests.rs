@@ -65,7 +65,7 @@ fn real_primitives_match_cpu_bits_and_report_failures_before_publication() {
                 2.5,
                 <$r>::from_bits(1),
             ];
-            let source = input::native_values(data.clone())
+            let source = input::fixed_width_values(data.clone())
                 .into_definition(axes.clone())
                 .unwrap();
             for operation in [
@@ -96,7 +96,7 @@ fn real_primitives_match_cpu_bits_and_report_failures_before_publication() {
                     assert_eq!(a.to_bits(), expected.to_bits(), "{operation:?}: {b:?}");
                 }
             }
-            let right = input::native_values(vec![2 as $r; 9])
+            let right = input::fixed_width_values(vec![2 as $r; 9])
                 .into_definition(axes.clone())
                 .unwrap();
             for operation in [
@@ -129,7 +129,7 @@ fn real_primitives_match_cpu_bits_and_report_failures_before_publication() {
                 .unwrap();
             assert!(error.to_string().contains("nonnegative"), "{error}");
             assert!(error.to_string().contains("entry=1"), "{error}");
-            let maximum = input::native_values(vec![<$r>::MAX; 9])
+            let maximum = input::fixed_width_values(vec![<$r>::MAX; 9])
                 .into_definition(axes)
                 .unwrap();
             let error = device(

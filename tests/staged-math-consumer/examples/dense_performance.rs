@@ -6,7 +6,6 @@ use staged_math::{
     NewObject, WriteResultTo,
     domain::NumericDomain,
     execution::CpuResources,
-    input,
     scalar::{ComplexValue, Representation, ScalarArithmetic},
     tensor::{Axis, Tensor},
 };
@@ -64,10 +63,10 @@ where
     let mut initial = Tensor::declare([Axis::with_length(length)
         .and_then(|declared_axis| declared_axis.with_name("sample"))
         .unwrap()])
+    .unwrap()
+    .with_representation::<R>()
     .unwrap();
-    initial
-        .with_initializer(input::native_values(source.clone()))
-        .unwrap();
+    initial.with_initializer(source.clone()).unwrap();
     let mut definition = initial.clone();
     for _ in 0..steps {
         definition = (&definition)

@@ -2,9 +2,7 @@
 //! Independent coordinate/frame examples distinguish forward maps, inverse coordinates and rank.
 use staged_math::{
     NewObject, WriteResultTo,
-    algorithm::coordinates::{Basis, LinearMap},
     execution::ExecutionContext,
-    input,
     scalar::ComplexValue,
     structure::CoordinateSpace,
     tensor::{Axis, Matrix, Vector},
@@ -29,24 +27,24 @@ fn differently_labelled_frames_transform_and_recover_coordinates_in_each_real_pr
     let context = ExecutionContext::cpu().unwrap();
     macro_rules! check {($($native:ty),*)=>{$({
         let (source,target)=frames();
-        let mut matrix = Matrix::declare(target.coordinate_axis().clone(), source.coordinate_axis().clone()).unwrap();
-        matrix.with_initializer(input::native_values(vec![2 as $native,1 as $native,0 as $native,3 as $native])).unwrap();
-        let map=LinearMap::new(source.clone(),target.clone(),&matrix).unwrap();let basis=Basis::from_linear_map(&map).unwrap();
-        let coefficients=source.vector(input::native_values(vec![2 as $native,4 as $native])).unwrap();
+        let mut matrix = Matrix::declare(target.coordinate_axis().clone(), source.coordinate_axis().clone()).unwrap().with_representation::<$native>().unwrap();
+        matrix.with_initializer(vec![2 as $native,1 as $native,0 as $native,3 as $native]).unwrap();
+        let map={ let mut coordinate_map = staged_math::algorithm::coordinates::LinearMap::declare(source.clone(), target.clone()).unwrap(); coordinate_map.with_initializer(&matrix).unwrap(); coordinate_map };let basis={ let map = &map; let mut basis = staged_math::algorithm::coordinates::Basis::declare(map.source_space().clone(), map.target_space().clone()).unwrap(); basis.with_initializer(map.coefficients()).unwrap(); basis };
+        let coefficients=(|| -> staged_math::Result<staged_math::tensor::Vector> { let mut vector = staged_math::tensor::Vector::declare(source.coordinate_axis().clone())?.with_representation::<$native>()?; vector.with_initializer(vec![2 as $native,4 as $native])?; Ok(vector) })().unwrap();
         let transformed=(&map).write_result_to(NewObject).linear_transformation(&coefficients).unwrap();
         let basis_combination=(&basis).write_result_to(NewObject).linear_combination(&coefficients).unwrap();
-        assert_eq!(transformed.instantiate(&context).unwrap().observe().unwrap().native_values::<$native>().unwrap(),[8 as $native,12 as $native]);
-        assert_eq!(basis_combination.instantiate(&context).unwrap().observe().unwrap().native_values::<$native>().unwrap(),[8 as $native,12 as $native]);
-        let recovered=(&basis).write_result_to(NewObject).coordinates_in_basis(&transformed).unwrap().instantiate(&context).unwrap();
+        assert_eq!(transformed.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap().native_values::<$native>().unwrap(),[8 as $native,12 as $native]);
+        assert_eq!(basis_combination.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap().native_values::<$native>().unwrap(),[8 as $native,12 as $native]);
+        let recovered=(&basis).write_result_to(NewObject).coordinates_in_basis(&transformed).unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
         for (&actual,expected) in recovered.observe().unwrap().native_values::<$native>().unwrap().iter().zip([2 as $native,4 as $native]) {assert!((actual-expected).abs()<64 as $native*<$native>::EPSILON);}
         let prepared=basis.prepare(&context).unwrap();let ready=prepared.instantiate().unwrap();assert_eq!(ready.diagnostics().unwrap().numerical_rank,Some(2));
-        let coefficients=coefficients.instantiate(&context).unwrap();let vector=(&ready).write_result_to(NewObject).linear_combination(&coefficients).unwrap();
+        let coefficients=coefficients.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();let vector=(&ready).write_result_to(NewObject).linear_combination(&coefficients).unwrap();
         let recovered=(&ready).write_result_to(NewObject).coordinates_in_basis(&vector).unwrap();for (&actual,expected) in recovered.observe().unwrap().native_values::<$native>().unwrap().iter().zip([2 as $native,4 as $native]) {assert!((actual-expected).abs()<64 as $native*<$native>::EPSILON);}
         let mut independent=(&ready).write_result_to(NewObject).linear_combination(&coefficients).unwrap();
         assert_eq!(independent.component_axis(),target.coordinate_axis());
         independent.write_native_values(&[0 as $native;2]).unwrap();
         assert_eq!(coefficients.observe().unwrap().native_values::<$native>().unwrap(),[2 as $native,4 as $native]);
-        let mut destination=source.vector(input::native_values(vec![0 as $native;2])).unwrap().instantiate(&context).unwrap();
+        let mut destination=(|| -> staged_math::Result<staged_math::tensor::Vector> { let mut vector = staged_math::tensor::Vector::declare(source.coordinate_axis().clone())?.with_representation::<$native>()?; vector.with_initializer(vec![0 as $native;2])?; Ok(vector) })().unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
         (&ready).write_result_to(&mut destination).coordinates_in_basis(&vector).unwrap();assert_eq!(destination.observe().unwrap().native_values::<$native>().unwrap(),recovered.observe().unwrap().native_values::<$native>().unwrap());
         assert_eq!(ready.try_clone_as::<f64>().unwrap().generating_map().source_space(),&source);
     })*};}
@@ -59,10 +57,10 @@ fn complex_bases_use_field_arithmetic_and_preserve_ambient_component_names() {
     let context = ExecutionContext::cpu().unwrap();
     macro_rules! check {($($component:ty),*)=>{$(
         let (source,target)=frames();let c=|re,im|ComplexValue::<$component>::new(re,im);
-        let mut matrix = Matrix::declare(target.coordinate_axis().clone(), source.coordinate_axis().clone()).unwrap();
-        matrix.with_initializer(input::native_values(vec![c(1.,1.),c(2.,0.),c(0.,0.),c(1.,-1.)])).unwrap();
-        let map=LinearMap::new(source.clone(),target.clone(),&matrix).unwrap();let basis=Basis::from_linear_map(&map).unwrap().instantiate(&context).unwrap();
-        let original=vec![c(1.,-1.),c(2.,1.)];let coordinates=source.vector(input::native_values(original.clone())).unwrap().instantiate(&context).unwrap();let physical=(&basis).write_result_to(NewObject).linear_combination(&coordinates).unwrap();
+        let mut matrix = Matrix::declare(target.coordinate_axis().clone(), source.coordinate_axis().clone()).unwrap().with_representation::<ComplexValue<$component>>().unwrap();
+        matrix.with_initializer(vec![c(1.,1.),c(2.,0.),c(0.,0.),c(1.,-1.)]).unwrap();
+        let map={ let mut coordinate_map = staged_math::algorithm::coordinates::LinearMap::declare(source.clone(), target.clone()).unwrap(); coordinate_map.with_initializer(&matrix).unwrap(); coordinate_map };let basis={ let map = &map; let mut basis = staged_math::algorithm::coordinates::Basis::declare(map.source_space().clone(), map.target_space().clone()).unwrap(); basis.with_initializer(map.coefficients()).unwrap(); basis }.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
+        let original=vec![c(1.,-1.),c(2.,1.)];let coordinates=(|| -> staged_math::Result<staged_math::tensor::Vector> { let mut vector = staged_math::tensor::Vector::declare(source.coordinate_axis().clone())?.with_representation::<ComplexValue<$component>>()?; vector.with_initializer(original.clone())?; Ok(vector) })().unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();let physical=(&basis).write_result_to(NewObject).linear_combination(&coordinates).unwrap();
         assert_eq!(physical.component_axis(),target.coordinate_axis());assert_eq!(physical.observe().unwrap().native_values::<ComplexValue<$component>>().unwrap(),[c(6.,2.),c(3.,-1.)]);
         let recovered=(&basis).write_result_to(NewObject).coordinates_in_basis(&physical).unwrap();
         for (&actual,expected) in recovered.observe().unwrap().native_values::<ComplexValue<$component>>().unwrap().iter().zip(original) {assert!((actual-expected).norm()<128 as $component*<$component>::EPSILON);}
@@ -78,20 +76,46 @@ fn singular_bases_wrong_coordinate_sets_and_fixed_precision_conflicts_report_err
         target.coordinate_axis().clone(),
         source.coordinate_axis().clone(),
     )
+    .unwrap()
+    .with_representation::<f64>()
     .unwrap();
-    matrix
-        .with_initializer(input::native_values(vec![1f64, 2., 2., 4.]))
+    matrix.with_initializer(vec![1f64, 2., 2., 4.]).unwrap();
+    let map = {
+        let mut coordinate_map =
+            staged_math::algorithm::coordinates::LinearMap::declare(source.clone(), target.clone())
+                .unwrap();
+        coordinate_map.with_initializer(&matrix).unwrap();
+        coordinate_map
+    };
+    let basis = {
+        let map = &map;
+        let mut basis = staged_math::algorithm::coordinates::Basis::declare(
+            map.source_space().clone(),
+            map.target_space().clone(),
+        )
         .unwrap();
-    let map = LinearMap::new(source.clone(), target.clone(), &matrix).unwrap();
-    let basis = Basis::from_linear_map(&map).unwrap();
-    let coefficients = source.vector(input::native_values(vec![1f64, 1.])).unwrap();
-    assert!(basis.instantiate(&context).is_err());
+        basis.with_initializer(map.coefficients()).unwrap();
+        basis
+    };
+    let coefficients = (|| -> staged_math::Result<staged_math::tensor::Vector> {
+        let mut vector = staged_math::tensor::Vector::declare(source.coordinate_axis().clone())?;
+        vector.with_initializer(vec![1f64, 1.])?;
+        Ok(vector)
+    })()
+    .unwrap();
+    assert!(
+        basis
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .is_err()
+    );
     assert!(
         (&basis)
             .write_result_to(NewObject)
             .linear_combination(&coefficients)
             .unwrap()
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .is_err()
     );
     let mut wrong = Vector::declare(
@@ -99,17 +123,22 @@ fn singular_bases_wrong_coordinate_sets_and_fixed_precision_conflicts_report_err
             .and_then(|declared_axis| declared_axis.with_name("another-frame"))
             .unwrap(),
     )
+    .unwrap()
+    .with_representation::<f64>()
     .unwrap();
-    wrong
-        .with_initializer(input::native_values(vec![1f64, 1.]))
-        .unwrap();
+    wrong.with_initializer(vec![1f64, 1.]).unwrap();
     assert!(
         (&map)
             .write_result_to(NewObject)
             .linear_transformation(&wrong)
             .is_err()
     );
-    let different = source.vector(input::native_values(vec![1f32, 1.])).unwrap();
+    let different = (|| -> staged_math::Result<staged_math::tensor::Vector> {
+        let mut vector = staged_math::tensor::Vector::declare(source.coordinate_axis().clone())?;
+        vector.with_initializer(vec![1f32, 1.])?;
+        Ok(vector)
+    })()
+    .unwrap();
     assert!(
         (&map)
             .write_result_to(NewObject)

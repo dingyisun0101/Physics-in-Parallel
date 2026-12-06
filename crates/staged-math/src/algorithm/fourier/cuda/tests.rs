@@ -33,7 +33,7 @@ fn batched_real_and_complex_fourier_transforms_use_native_plans() {
                         .collect::<Vec<_>>();
                     let source = Tensor::from_initializer(
                         axes.clone(),
-                        input::native_values(values.clone()),
+                        input::fixed_width_values(values.clone()),
                     )
                     .unwrap();
                     for full in [false, true] {
@@ -49,7 +49,8 @@ fn batched_real_and_complex_fourier_transforms_use_native_plans() {
                         let observed = state.observe().unwrap();
                         let actual = observed.values.native_values::<ComplexValue<$r>>().unwrap();
                         let cpu = spectrum
-                            .instantiate(&ExecutionContext::cpu().unwrap())
+                            .prepare(&ExecutionContext::cpu().unwrap())
+                            .and_then(|prepared| prepared.instantiate())
                             .unwrap()
                             .observe()
                             .unwrap();
@@ -119,9 +120,11 @@ fn complex_fourier_transforms_cover_both_directions_and_all_normalizations() {
                 let values = (0..length)
                     .map(|i| ComplexValue::new((i % 7) as $r / 4 as $r, (i % 3) as $r / 3 as $r))
                     .collect::<Vec<_>>();
-                let source =
-                    Tensor::from_initializer([axis(length)], input::native_values(values.clone()))
-                        .unwrap();
+                let source = Tensor::from_initializer(
+                    [axis(length)],
+                    input::fixed_width_values(values.clone()),
+                )
+                .unwrap();
                 for normalization in [
                     Normalization::Unnormalized,
                     Normalization::Inverse,
@@ -133,7 +136,12 @@ fn complex_fourier_transforms_cover_both_directions_and_all_normalizations() {
                         .unwrap();
                     let state = device(spectrum.definition.clone(), &context).unwrap();
                     let actual = state.observe().unwrap();
-                    let expected = spectrum.instantiate(&cpu).unwrap().observe().unwrap();
+                    let expected = spectrum
+                        .prepare(&cpu)
+                        .and_then(|prepared| prepared.instantiate())
+                        .unwrap()
+                        .observe()
+                        .unwrap();
                     let tolerance = 256 as $r * <$r>::EPSILON * length as $r;
                     for (&a, &b) in actual
                         .values

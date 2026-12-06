@@ -3,7 +3,7 @@ use super::{general::failure, value::ObjectMetadata};
 use crate::{
     Result,
     object::{BindingRelation, PreparedPrimitive, Primitive},
-    scalar::{Representation, native::ScalarValue},
+    scalar::Representation,
 };
 use std::sync::Arc;
 
@@ -21,13 +21,18 @@ impl<R: Representation, F> std::fmt::Debug for GeneratedNative<R, F> {
 }
 impl<R: Representation, F> Primitive for GeneratedNative<R, F>
 where
-    F: Fn(&[crate::domain::Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static,
+    F: Fn(&[crate::domain::Index]) -> Result<R> + Send + Sync + 'static,
 {
     fn name(&self) -> &'static str {
         "custom indexed native initialization"
     }
     fn binding(&self) -> BindingRelation {
         BindingRelation::Independent
+    }
+    fn result_domains(&self) -> crate::domain::DomainSet {
+        crate::domain::DomainKind::of::<R::Domain>()
+            .expect("registered representation domain")
+            .admissible()
     }
     fn lower(&self, output: &ObjectMetadata, _: &[ObjectMetadata]) -> Result<PreparedPrimitive> {
         require::<R>(output)?;
@@ -52,6 +57,10 @@ where
                     indices.reverse();
                     values.push_checked(
                         function(&indices)
+                            .and_then(|value| {
+                                value.validate()?;
+                                Ok(value)
+                            })
                             .map_err(|error| {
                                 failure(super::diagnostic::at_local_entry::<R>(
                                     error,
@@ -59,8 +68,7 @@ where
                                     entry,
                                     &axes,
                                 ))
-                            })?
-                            .native_value(),
+                            })?,
                     )?;
                 }
                 Ok(())
@@ -82,7 +90,7 @@ impl<R: Representation, F> std::fmt::Debug for UnaryMapping<R, F> {
 }
 impl<R: Representation, F> Primitive for UnaryMapping<R, F>
 where
-    F: Fn(ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static,
+    F: Fn(R) -> Result<R> + Send + Sync + 'static,
 {
     fn storage(&self) -> crate::object::StorageRule {
         crate::object::StorageRule::Input(0)
@@ -108,7 +116,11 @@ where
             produce_generated!(R, context, storage, &axes, |values| {
                 let mut evaluate = |entry, value| {
                     values.push_checked(
-                        function(ScalarValue::from_validated(value))
+                        function(value)
+                            .and_then(|value| {
+                                value.validate()?;
+                                Ok(value)
+                            })
                             .map_err(|error| {
                                 failure(super::diagnostic::at_local_entry::<R>(
                                     error,
@@ -116,8 +128,7 @@ where
                                     entry,
                                     &axes,
                                 ))
-                            })?
-                            .native_value(),
+                            })?,
                     )?;
                     Ok::<(), staged_compute::Error>(())
                 };
@@ -149,7 +160,7 @@ impl<R: Representation, F> std::fmt::Debug for BinaryMapping<R, F> {
 }
 impl<R: Representation, F> Primitive for BinaryMapping<R, F>
 where
-    F: Fn(ScalarValue<R>, ScalarValue<R>) -> Result<ScalarValue<R>> + Send + Sync + 'static,
+    F: Fn(R, R) -> Result<R> + Send + Sync + 'static,
 {
     fn storage(&self) -> crate::object::StorageRule {
         crate::object::StorageRule::Input(0)
@@ -179,19 +190,19 @@ where
             produce_generated!(R, context, storage, &axes, |values| {
                 let mut evaluate = |entry, left, right| {
                     values.push_checked(
-                        function(
-                            ScalarValue::from_validated(left),
-                            ScalarValue::from_validated(right),
-                        )
-                        .map_err(|error| {
-                            failure(super::diagnostic::at_local_entry::<R>(
-                                error,
-                                "custom binary mapping",
-                                entry,
-                                &axes,
-                            ))
-                        })?
-                        .native_value(),
+                        function(left, right)
+                            .and_then(|value| {
+                                value.validate()?;
+                                Ok(value)
+                            })
+                            .map_err(|error| {
+                                failure(super::diagnostic::at_local_entry::<R>(
+                                    error,
+                                    "custom binary mapping",
+                                    entry,
+                                    &axes,
+                                ))
+                            })?,
                     )?;
                     Ok::<(), staged_compute::Error>(())
                 };

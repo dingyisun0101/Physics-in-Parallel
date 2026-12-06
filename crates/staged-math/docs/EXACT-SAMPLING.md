@@ -22,10 +22,11 @@ use staged_math::{
     tensor::{Axis, Vector},
 };
 let categories = Axis::with_labels(["west", "east", "north"])?.with_name("category")?;
-// This native input is the representation boundary; the Vector has no domain/dtype label.
-let mut category_counts = Vector::declare(categories)?;
-category_counts.with_initializer(input::native_values(vec![2_u8, 1, 1]))?;
-let distribution = WeightedDistribution::from_weights(&category_counts)?;
+// Source format validates the representation selected once on the object.
+let mut category_counts = Vector::declare(categories)?.with_representation::<u8>()?;
+category_counts.with_initializer(vec![2_u8, 1, 1])?;
+let mut distribution = WeightedDistribution::declare(category_counts.component_axis().clone())?;
+distribution.with_initializer(&category_counts)?;
 let indexed_random = IndexedRng::new(ResolvedRng::new(731, RngMethod::IndexedSplitMix64))?;
 let selection_coordinates = SamplingCoordinates {
     iteration: 0,
@@ -37,7 +38,7 @@ let selected_category = (&distribution)
     .write_result_to(NewObject)
     .weighted_sampling(&indexed_random, selection_coordinates)?;
 let execution_context = ExecutionContext::cpu()?;
-let selected_category_state = selected_category.instantiate(&execution_context)?;
+let selected_category_state = selected_category.prepare(&execution_context)?.instantiate()?;
 let category_index = selected_category_state.observe()?;
 let known_categories = ["west", "east", "north"].map(staged_math::domain::Index::from);
 assert!(known_categories.contains(&category_index));
@@ -84,13 +85,14 @@ use staged_math::{
     tensor::{Axis, Vector},
 };
 let execution_context = ExecutionContext::cpu()?;
-let mut weights = Vector::declare(Axis::with_labels(["west", "east", "north"])?)?;
-weights.with_initializer(input::native_values(vec![2_u8, 1, 1]))?;
-let distribution = WeightedDistribution::from_weights(&weights)?;
-let mut distribution_state = distribution.instantiate(&execution_context)?;
-let mut unit_weight = Scalar::declare()?;
-unit_weight.with_initializer(input::native_value(1_u8))?;
-let unit_weight = unit_weight.instantiate(&execution_context)?;
+let mut weights = Vector::declare(Axis::with_labels(["west", "east", "north"])?)?.with_representation::<u8>()?;
+weights.with_initializer(vec![2_u8, 1, 1])?;
+let mut distribution = WeightedDistribution::declare(weights.component_axis().clone())?;
+distribution.with_initializer(&weights)?;
+let mut distribution_state = distribution.prepare(&execution_context)?.instantiate()?;
+let mut unit_weight = Scalar::declare()?.with_representation::<u8>()?;
+unit_weight.with_initializer(1_u8)?;
+let unit_weight = unit_weight.prepare(&execution_context)?.instantiate()?;
 (&mut distribution_state)
     .write_result_to(ThisObject)
     .weight_transfer("west", "north", &unit_weight)?;
@@ -161,10 +163,11 @@ use staged_math::{
 };
 use std::io::Cursor;
 let execution_context = ExecutionContext::cpu()?;
-let mut weights = Vector::declare(Axis::with_length(2)?)?;
-weights.with_initializer(input::native_values(vec![2_u8, 1]))?;
-let distribution_state =
-    WeightedDistribution::from_weights(&weights)?.instantiate(&execution_context)?;
+let mut weights = Vector::declare(Axis::with_length(2)?)?.with_representation::<u8>()?;
+weights.with_initializer(vec![2_u8, 1])?;
+let mut distribution = WeightedDistribution::declare(weights.component_axis().clone())?;
+distribution.with_initializer(&weights)?;
+let distribution_state = distribution.prepare(&execution_context)?.instantiate()?;
 let mut canonical_bytes = Vec::new();
 distribution_state
     .prepare_serialization_to(writer(&mut canonical_bytes))?
@@ -173,7 +176,7 @@ let restored_definition =
     WeightedDistribution::prepare_deserialization_from(reader(Cursor::new(canonical_bytes)))?
         .with_exact_conversion_to::<u16>()?
         .execute()?;
-let restored_state = restored_definition.instantiate(&execution_context)?;
+let restored_state = restored_definition.prepare(&execution_context)?.instantiate()?;
 assert_eq!(restored_state.observe()?.weight_representation, "u16");
 assert_eq!(restored_state.observe()?.total_weight, 3);
 # }

@@ -4,8 +4,8 @@ use staged_math::{
     ErrorKind, NewObject, Result, WriteResultTo,
     execution::{ExecutionContext, Initializers, ObjectCollection},
     initialization::{self, InitializerRecipe},
-    input, real,
-    scalar::{Scalar, native::ScalarValue},
+    real,
+    scalar::Scalar,
 };
 use std::sync::{
     Arc, Barrier,
@@ -17,10 +17,13 @@ fn early_and_late_sources_preserve_native_bits_without_casts() {
     let context = ExecutionContext::cpu().unwrap();
     for value in [-0_f32, 0.1_f32, f32::MIN_POSITIVE] {
         let mut early = Scalar::declare().unwrap();
-        early.with_initializer(input::native_value(value)).unwrap();
-        let early = early.instantiate(&context).unwrap();
+        early.with_initializer(value).unwrap();
+        let early = early
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap();
         let mut late = Scalar::declare().unwrap();
-        late.with_initializer(input::native_value(value)).unwrap();
+        late.with_initializer(value).unwrap();
         assert_eq!(
             early
                 .observe()
@@ -31,7 +34,8 @@ fn early_and_late_sources_preserve_native_bits_without_casts() {
             value.to_bits()
         );
         assert_eq!(
-            late.instantiate(&context)
+            late.prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap()
                 .observe()
                 .unwrap()
@@ -42,11 +46,15 @@ fn early_and_late_sources_preserve_native_bits_without_casts() {
         );
     }
     for value in [-0_f64, 0.1_f64, f64::MIN_POSITIVE] {
-        let mut source = Scalar::declare().unwrap();
-        source.with_initializer(input::native_value(value)).unwrap();
+        let mut source = Scalar::declare()
+            .unwrap()
+            .with_representation::<f64>()
+            .unwrap();
+        source.with_initializer(value).unwrap();
         assert_eq!(
             source
-                .instantiate(&context)
+                .prepare(&context)
+                .and_then(|prepared| prepared.instantiate())
                 .unwrap()
                 .observe()
                 .unwrap()
@@ -57,9 +65,7 @@ fn early_and_late_sources_preserve_native_bits_without_casts() {
         );
     }
     let mut conflict = Scalar::declare().unwrap();
-    conflict
-        .with_initializer(input::native_value(1_f64))
-        .unwrap();
+    conflict.with_initializer(1_f64).unwrap();
     let conflict = conflict.with_representation::<f32>().unwrap();
     assert_eq!(
         conflict.prepare(&context).err().unwrap().kind(),
@@ -81,7 +87,10 @@ fn attaching_after_equation_construction_preserves_alias_identity() {
         ErrorKind::Domain
     );
     temperature.with_initializer(real!(273.15)).unwrap();
-    let state = increase.instantiate(&context).unwrap();
+    let state = increase
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(
         state
             .observe()
@@ -92,7 +101,11 @@ fn attaching_after_equation_construction_preserves_alias_identity() {
         (273.15_f32 + 2_f32).to_bits()
     );
     assert_eq!(
-        alias.instantiate(&context).unwrap().representation_name(),
+        alias
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap()
+            .representation_name(),
         "f32"
     );
     assert_eq!(
@@ -106,11 +119,14 @@ fn supplied_recipe_never_fills_numbers_before_materialization_and_runs_are_indep
     let context = ExecutionContext::cpu().unwrap();
     let calls = Arc::new(AtomicUsize::new(0));
     let observed = Arc::clone(&calls);
-    let mut source = Scalar::declare().unwrap();
+    let mut source = Scalar::declare()
+        .unwrap()
+        .with_representation::<i16>()
+        .unwrap();
     source
         .with_initializer(initialization::generated_native(move |_| {
             observed.fetch_add(1, Ordering::SeqCst);
-            ScalarValue::try_from_native(7_i16)
+            Ok(7_i16)
         }))
         .unwrap();
     let prepared = source.prepare(&context).unwrap();
@@ -158,7 +174,8 @@ fn rejected_cycles_do_not_publish_sources_and_mutual_attachment_is_atomic() {
     }
     assert_eq!(
         first
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -168,7 +185,8 @@ fn rejected_cycles_do_not_publish_sources_and_mutual_attachment_is_atomic() {
     );
     assert_eq!(
         second
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -183,12 +201,16 @@ fn prepared_snapshot_stays_fixed_and_new_run_sources_cannot_override_attachment(
     let context = ExecutionContext::cpu().unwrap();
     let mut source = Scalar::declare().unwrap();
     let prepared = source
-        .prepare_from(input::native_value(2_i16), &context)
+        .clone()
+        .with_representation::<i16>()
+        .unwrap()
+        .prepare_from(2_i16, &context)
         .unwrap();
     let bindings = Initializers::new()
-        .with_initializer(&source, input::native_value(9_i16))
+        .with_initializer(&source, 9_i16)
         .unwrap();
-    source.with_initializer(input::native_value(3_f64)).unwrap();
+    source.with_initializer(3_f64).unwrap();
+    let source = source.with_representation::<f64>().unwrap();
     assert_eq!(
         prepared
             .instantiate()
@@ -201,7 +223,8 @@ fn prepared_snapshot_stays_fixed_and_new_run_sources_cannot_override_attachment(
     );
     assert_eq!(
         source
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -209,11 +232,7 @@ fn prepared_snapshot_stays_fixed_and_new_run_sources_cannot_override_attachment(
             .unwrap(),
         3.
     );
-    assert!(
-        source
-            .prepare_from(input::native_value(4_f64), &context)
-            .is_err()
-    );
+    assert!(source.prepare_from(4_f64, &context).is_err());
     assert!(
         ObjectCollection::new()
             .include(&source)
@@ -239,7 +258,8 @@ fn custom_borrowed_recipe_is_consumed_before_its_configuration_expires() {
     let context = ExecutionContext::cpu().unwrap();
     assert_eq!(
         source
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -277,19 +297,24 @@ fn scalar_vector_matrix_tensor_share_optional_declaration_and_late_attachment() 
     };
     let context = ExecutionContext::cpu().unwrap();
     let axis = Axis::with_length(2).unwrap();
-    let mut vector = Vector::declare(axis.clone()).unwrap();
-    vector
-        .with_initializer(input::native_values(vec![1_i8, -2]))
+    let mut vector = Vector::declare(axis.clone())
+        .unwrap()
+        .with_representation::<i8>()
         .unwrap();
+    vector.with_initializer(vec![1_i8, -2]).unwrap();
     let mut matrix = Matrix::declare(axis.clone(), axis.clone()).unwrap();
     matrix
         .with_initializer(initialization::identity_matrix())
         .unwrap();
-    let mut tensor = Tensor::declare([axis]).unwrap();
+    let mut tensor = Tensor::declare([axis])
+        .unwrap()
+        .with_representation::<i8>()
+        .unwrap();
     tensor.with_initializer(vector.clone()).unwrap();
     assert_eq!(
         vector
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -299,7 +324,8 @@ fn scalar_vector_matrix_tensor_share_optional_declaration_and_late_attachment() 
     );
     assert_eq!(
         tensor
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -309,7 +335,8 @@ fn scalar_vector_matrix_tensor_share_optional_declaration_and_late_attachment() 
     );
     assert_eq!(
         matrix
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
@@ -320,7 +347,7 @@ fn scalar_vector_matrix_tensor_share_optional_declaration_and_late_attachment() 
     assert!(
         Tensor::declare([Axis::with_length(3).unwrap()])
             .and_then(|mut declaration| {
-                declaration.with_initializer(input::native_values(vec![1_f32, 2.]))?;
+                declaration.with_initializer(vec![1_f32, 2.])?;
                 Ok(declaration)
             })
             .is_err()
@@ -342,7 +369,7 @@ fn field_and_graph_sources_preserve_predeclared_structure_in_joint_batches() {
     let mut field = Field::declare(lattice.clone(), []).unwrap();
     let collection = ObjectCollection::new().include(&graph).include(&field);
     let sources = Initializers::new()
-        .with_initializer(&graph, input::native_values(vec![2_f32, 3.]))
+        .with_initializer(&graph, vec![2_f32, 3.])
         .unwrap()
         .with_initializer(&field, initialization::constant(real!(4)))
         .unwrap();
@@ -369,9 +396,21 @@ fn field_and_graph_sources_preserve_predeclared_structure_in_joint_batches() {
     );
     graph.with_initializer(initialization::ones()).unwrap();
     field.with_initializer(initialization::zeros()).unwrap();
-    assert_eq!(graph.instantiate(&context).unwrap().edge_count(), 2);
     assert_eq!(
-        field.instantiate(&context).unwrap().topology().axes(),
+        graph
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap()
+            .edge_count(),
+        2
+    );
+    assert_eq!(
+        field
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap()
+            .topology()
+            .axes(),
         lattice.axes()
     );
     assert_eq!(
@@ -412,7 +451,8 @@ fn mathematical_algorithm_roles_accept_declaration_before_their_values_exist() {
         .with_initializer(initialization::identity_matrix())
         .unwrap();
     assert_eq!(
-        map.instantiate(&context)
+        map.prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .coefficients()
             .observe()
@@ -421,40 +461,56 @@ fn mathematical_algorithm_roles_accept_declaration_before_their_values_exist() {
             .unwrap(),
         [1., 0., 0., 1.]
     );
-    assert!(basis.instantiate(&context).is_ok());
+    assert!(
+        basis
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .is_ok()
+    );
     assert_eq!(
-        factors.instantiate(&context).unwrap().representation_name(),
+        factors
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
+            .unwrap()
+            .representation_name(),
         "f32"
     );
-    let mut distribution = WeightedDistribution::declare(axis.clone()).unwrap();
-    distribution
-        .with_initializer(input::native_values(vec![1_u8, 2]))
+    let mut distribution = WeightedDistribution::declare(axis.clone())
+        .unwrap()
+        .with_representation::<u8>()
         .unwrap();
+    distribution.with_initializer(vec![1_u8, 2]).unwrap();
     assert_eq!(
         distribution
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe()
             .unwrap()
             .total_weight,
         3
     );
-    let mut minimum = Vector::declare(axis.clone()).unwrap();
-    minimum
-        .with_initializer(input::native_values(vec![0_f32, 0.]))
+    let mut minimum = Vector::declare(axis.clone())
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
-    let mut maximum = Vector::declare(axis.clone()).unwrap();
-    maximum
-        .with_initializer(input::native_values(vec![2_f32, 2.]))
+    minimum.with_initializer(vec![0_f32, 0.]).unwrap();
+    let mut maximum = Vector::declare(axis.clone())
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
-    let mut index =
-        SpatialIndex::declare(axis.clone(), axis, &minimum, &maximum, &real!(1)).unwrap();
+    maximum.with_initializer(vec![2_f32, 2.]).unwrap();
+    let mut index = SpatialIndex::declare(axis.clone(), axis, &minimum, &maximum, &real!(1))
+        .unwrap()
+        .with_representation::<f32>()
+        .unwrap();
     index
-        .with_initializer(input::native_values(vec![0.25_f32, 0.5, 1.25, 1.5]))
+        .with_initializer(vec![0.25_f32, 0.5, 1.25, 1.5])
         .unwrap();
     assert_eq!(
         index
-            .instantiate(&context)
+            .prepare(&context)
+            .and_then(|prepared| prepared.instantiate())
             .unwrap()
             .observe_positions()
             .unwrap()
@@ -474,7 +530,10 @@ fn canonical_graph_batches_check_topology_and_restore_an_independent_run() {
         structure::NeighborGraph,
     };
     let context = ExecutionContext::cpu().unwrap();
-    let graph = NeighborGraph::declare(Axis::with_length(3).unwrap(), [[1, 2], [2, 3]]).unwrap();
+    let graph = NeighborGraph::declare(Axis::with_length(3).unwrap(), [[1, 2], [2, 3]])
+        .unwrap()
+        .with_representation::<i16>()
+        .unwrap();
     let mut clock = staged_math::scalar::Scalar::declare().unwrap();
     clock.with_initializer(real!(0)).unwrap();
     let update = (&mut clock)
@@ -490,7 +549,7 @@ fn canonical_graph_batches_check_topology_and_restore_an_independent_run() {
         .with_input("weights", &graph)
         .unwrap();
     let inputs = Initializers::new()
-        .with_initializer(&graph, input::native_values(vec![2_i16, 3]))
+        .with_initializer(&graph, vec![2_i16, 3])
         .unwrap();
     let first = model
         .prepare_from(inputs, &context)
@@ -536,12 +595,15 @@ fn canonical_file_initializers_keep_declaration_names_and_native_bits() {
     use staged_math::{domain::Axis, serialization, tensor::Vector};
     use std::io::Cursor;
     let context = ExecutionContext::cpu().unwrap();
-    let mut source =
-        Vector::declare(Axis::with_length(2).unwrap().with_name("saved").unwrap()).unwrap();
-    source
-        .with_initializer(input::native_values(vec![-0_f32, 1.25]))
+    let mut source = Vector::declare(Axis::with_length(2).unwrap().with_name("saved").unwrap())
+        .unwrap()
+        .with_representation::<f32>()
         .unwrap();
-    let source = source.instantiate(&context).unwrap();
+    source.with_initializer(vec![-0_f32, 1.25]).unwrap();
+    let source = source
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     let mut bytes = Vec::new();
     source
         .prepare_serialization_to(serialization::writer(&mut bytes))
@@ -553,7 +615,10 @@ fn canonical_file_initializers_keep_declaration_names_and_native_bits() {
     let mut destination =
         Vector::declare(Axis::with_length(2).unwrap().with_name("declared").unwrap()).unwrap();
     destination.with_initializer(saved).unwrap();
-    let restored = destination.instantiate(&context).unwrap();
+    let restored = destination
+        .prepare(&context)
+        .and_then(|prepared| prepared.instantiate())
+        .unwrap();
     assert_eq!(restored.component_axis().name(), Some("declared"));
     let observed = restored.observe().unwrap();
     let values = observed.native_values::<f32>().unwrap();

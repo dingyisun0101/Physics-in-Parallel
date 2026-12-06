@@ -1,0 +1,38 @@
+[
+  {
+    "name": "format",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "fmt",
+      "-p",
+      "staged-math",
+      "-p",
+      "staged-math-consumer",
+      "-p",
+      "staged-consumer"
+    ],
+    "exit_code": 0,
+    "seconds": 0.6970985959924292,
+    "passed": 0,
+    "failed": 0
+  },
+  {
+    "name": "library",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+      "--lib"
+    ],
+    "exit_code": 101,
+    "seconds": 1.214788318000501,
+    "passed": 0,
+    "failed": 0
+  }
+]

@@ -97,10 +97,6 @@ impl Scalar {
             prepared: self.definition.prepare(context)?,
         })
     }
-    /// Prepares and initializes once without enabling the tensor layer.
-    pub fn instantiate(&self, context: &ExecutionContext) -> Result<ScalarState> {
-        self.prepare(context)?.instantiate()
-    }
 
     /// Binds a late scalar source without numerical filling or the tensor layer.
     pub fn prepare_from(

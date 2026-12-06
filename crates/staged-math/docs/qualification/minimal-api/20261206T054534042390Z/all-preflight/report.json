@@ -1,0 +1,1362 @@
+[
+  {
+    "name": "fmt",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "seconds": 0.9819181670027319,
+    "passed": 0,
+    "failed": 0
+  },
+  {
+    "name": "doctests",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+      "--doc"
+    ],
+    "exit_code": 101,
+    "seconds": 12.573829467000905,
+    "passed": 89,
+    "failed": 1
+  },
+  {
+    "name": "library",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+      "--lib"
+    ],
+    "exit_code": 0,
+    "seconds": 8.027182074001757,
+    "passed": 44,
+    "failed": 0
+  },
+  {
+    "name": "algebra",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "algebra"
+    ],
+    "exit_code": 0,
+    "seconds": 63.67341416599811,
+    "passed": 7,
+    "failed": 0
+  },
+  {
+    "name": "argument_selection",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "argument_selection"
+    ],
+    "exit_code": 0,
+    "seconds": 1.4620768630120438,
+    "passed": 7,
+    "failed": 0
+  },
+  {
+    "name": "batch_initialization",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "batch_initialization"
+    ],
+    "exit_code": 0,
+    "seconds": 1.4084690460003912,
+    "passed": 9,
+    "failed": 0
+  },
+  {
+    "name": "batched_matrix_actions",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "batched_matrix_actions"
+    ],
+    "exit_code": 101,
+    "seconds": 1.3019471929874271,
+    "passed": 0,
+    "failed": 1
+  },
+  {
+    "name": "canonical_encoding",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "canonical_encoding"
+    ],
+    "exit_code": 101,
+    "seconds": 1.2638860669976566,
+    "passed": 1,
+    "failed": 1
+  },
+  {
+    "name": "canonical_initializers",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "canonical_initializers"
+    ],
+    "exit_code": 101,
+    "seconds": 1.50520835199859,
+    "passed": 2,
+    "failed": 1
+  },
+  {
+    "name": "canonical_io",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "canonical_io"
+    ],
+    "exit_code": 101,
+    "seconds": 2.029808759019943,
+    "passed": 7,
+    "failed": 6
+  },
+  {
+    "name": "categorical",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "categorical"
+    ],
+    "exit_code": 0,
+    "seconds": 1.307611091004219,
+    "passed": 3,
+    "failed": 0
+  },
+  {
+    "name": "checkpoints",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "checkpoints"
+    ],
+    "exit_code": 0,
+    "seconds": 1.9395929360180162,
+    "passed": 5,
+    "failed": 0
+  },
+  {
+    "name": "compact_encoding",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "compact_encoding"
+    ],
+    "exit_code": 101,
+    "seconds": 1.526833975018235,
+    "passed": 0,
+    "failed": 1
+  },
+  {
+    "name": "compact_reductions",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "compact_reductions"
+    ],
+    "exit_code": 101,
+    "seconds": 1.6962623760045972,
+    "passed": 7,
+    "failed": 1
+  },
+  {
+    "name": "complex_fourier",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "complex_fourier"
+    ],
+    "exit_code": 101,
+    "seconds": 1.5956291820039041,
+    "passed": 7,
+    "failed": 3
+  },
+  {
+    "name": "containers",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "containers"
+    ],
+    "exit_code": 0,
+    "seconds": 1.614884640002856,
+    "passed": 7,
+    "failed": 0
+  },
+  {
+    "name": "coordinates",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "coordinates"
+    ],
+    "exit_code": 0,
+    "seconds": 1.4641142089967616,
+    "passed": 3,
+    "failed": 0
+  },
+  {
+    "name": "coordinates_endomorphism",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "coordinates_endomorphism"
+    ],
+    "exit_code": 0,
+    "seconds": 2.020334239001386,
+    "passed": 2,
+    "failed": 0
+  },
+  {
+    "name": "cpu",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "cpu"
+    ],
+    "exit_code": 101,
+    "seconds": 1.573282861005282,
+    "passed": 9,
+    "failed": 1
+  },
+  {
+    "name": "declarations",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "declarations"
+    ],
+    "exit_code": 0,
+    "seconds": 1.7026037089817692,
+    "passed": 7,
+    "failed": 0
+  },
+  {
+    "name": "definitions",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "definitions"
+    ],
+    "exit_code": 0,
+    "seconds": 1.1679312989872415,
+    "passed": 2,
+    "failed": 0
+  },
+  {
+    "name": "destinations",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "destinations"
+    ],
+    "exit_code": 0,
+    "seconds": 1.5337614919990301,
+    "passed": 4,
+    "failed": 0
+  },
+  {
+    "name": "diagnostics",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "diagnostics"
+    ],
+    "exit_code": 0,
+    "seconds": 2.0317260960000567,
+    "passed": 8,
+    "failed": 0
+  },
+  {
+    "name": "direct_updates",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "direct_updates"
+    ],
+    "exit_code": 0,
+    "seconds": 1.3807554809900466,
+    "passed": 7,
+    "failed": 0
+  },
+  {
+    "name": "domain_embedding",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "domain_embedding"
+    ],
+    "exit_code": 101,
+    "seconds": 1.5869755540043116,
+    "passed": 3,
+    "failed": 1
+  },
+  {
+    "name": "encoded",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "encoded"
+    ],
+    "exit_code": 101,
+    "seconds": 1.2738821340026334,
+    "passed": 0,
+    "failed": 2
+  },
+  {
+    "name": "factor_ownership",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "factor_ownership"
+    ],
+    "exit_code": 101,
+    "seconds": 1.5095732329937164,
+    "passed": 3,
+    "failed": 1
+  },
+  {
+    "name": "factorization_io",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "factorization_io"
+    ],
+    "exit_code": 101,
+    "seconds": 1.5298350529919844,
+    "passed": 1,
+    "failed": 2
+  },
+  {
+    "name": "field_operations",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "field_operations"
+    ],
+    "exit_code": 0,
+    "seconds": 1.5644637719960883,
+    "passed": 7,
+    "failed": 0
+  },
+  {
+    "name": "filling_and_metrics",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "filling_and_metrics"
+    ],
+    "exit_code": 101,
+    "seconds": 2.3272678799985442,
+    "passed": 7,
+    "failed": 3
+  },
+  {
+    "name": "formulations",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "formulations"
+    ],
+    "exit_code": 0,
+    "seconds": 1.9731190979946405,
+    "passed": 5,
+    "failed": 0
+  },
+  {
+    "name": "fourier",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "fourier"
+    ],
+    "exit_code": 0,
+    "seconds": 1.4284202790004201,
+    "passed": 6,
+    "failed": 0
+  },
+  {
+    "name": "gpu",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "gpu"
+    ],
+    "exit_code": 0,
+    "seconds": 0.42783563100965694,
+    "passed": 0,
+    "failed": 0
+  },
+  {
+    "name": "host_functions",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "host_functions"
+    ],
+    "exit_code": 0,
+    "seconds": 2.3466954590112437,
+    "passed": 4,
+    "failed": 0
+  },
+  {
+    "name": "in_place_lifecycle",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "in_place_lifecycle"
+    ],
+    "exit_code": 101,
+    "seconds": 1.6536814009887166,
+    "passed": 11,
+    "failed": 1
+  },
+  {
+    "name": "inferred_handles",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "inferred_handles"
+    ],
+    "exit_code": 101,
+    "seconds": 1.198469244001899,
+    "passed": 3,
+    "failed": 2
+  },
+  {
+    "name": "initializers",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "initializers"
+    ],
+    "exit_code": 0,
+    "seconds": 1.2868185420229565,
+    "passed": 3,
+    "failed": 0
+  },
+  {
+    "name": "kernel_regressions",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "kernel_regressions"
+    ],
+    "exit_code": 101,
+    "seconds": 5.068789370008744,
+    "passed": 17,
+    "failed": 6
+  },
+  {
+    "name": "linear_algebra",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "linear_algebra"
+    ],
+    "exit_code": 101,
+    "seconds": 1.4159114790090825,
+    "passed": 1,
+    "failed": 4
+  },
+  {
+    "name": "linear_algebra_storage",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "linear_algebra_storage"
+    ],
+    "exit_code": 101,
+    "seconds": 1.8246881010127254,
+    "passed": 5,
+    "failed": 2
+  },
+  {
+    "name": "minimal_api",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "minimal_api"
+    ],
+    "exit_code": 0,
+    "seconds": 1.3676737799833063,
+    "passed": 4,
+    "failed": 0
+  },
+  {
+    "name": "model_input_schema",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "model_input_schema"
+    ],
+    "exit_code": 0,
+    "seconds": 1.6040792950079776,
+    "passed": 7,
+    "failed": 0
+  },
+  {
+    "name": "object_collection",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "object_collection"
+    ],
+    "exit_code": 101,
+    "seconds": 1.3757973670144565,
+    "passed": 7,
+    "failed": 1
+  },
+  {
+    "name": "packed",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "packed"
+    ],
+    "exit_code": 101,
+    "seconds": 2.3907132419990376,
+    "passed": 8,
+    "failed": 2
+  },
+  {
+    "name": "progressions",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "progressions"
+    ],
+    "exit_code": 101,
+    "seconds": 1.5677728909940924,
+    "passed": 3,
+    "failed": 3
+  },
+  {
+    "name": "random_builders",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "random_builders"
+    ],
+    "exit_code": 0,
+    "seconds": 1.0912380189984106,
+    "passed": 2,
+    "failed": 0
+  },
+  {
+    "name": "random_streams",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "random_streams"
+    ],
+    "exit_code": 0,
+    "seconds": 1.7462248369993176,
+    "passed": 5,
+    "failed": 0
+  },
+  {
+    "name": "ranked_destinations",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "ranked_destinations"
+    ],
+    "exit_code": 101,
+    "seconds": 1.401626559003489,
+    "passed": 3,
+    "failed": 1
+  },
+  {
+    "name": "ready_writes",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "ready_writes"
+    ],
+    "exit_code": 0,
+    "seconds": 1.5698804830026347,
+    "passed": 7,
+    "failed": 0
+  },
+  {
+    "name": "recipe_grammar",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "recipe_grammar"
+    ],
+    "exit_code": 0,
+    "seconds": 1.5683815150114242,
+    "passed": 6,
+    "failed": 0
+  },
+  {
+    "name": "reductions",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "reductions"
+    ],
+    "exit_code": 0,
+    "seconds": 1.433631110994611,
+    "passed": 7,
+    "failed": 0
+  },
+  {
+    "name": "reflected",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "reflected"
+    ],
+    "exit_code": 101,
+    "seconds": 1.8331102899974212,
+    "passed": 3,
+    "failed": 1
+  },
+  {
+    "name": "reindex_access",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "reindex_access"
+    ],
+    "exit_code": 0,
+    "seconds": 1.4117584060004447,
+    "passed": 4,
+    "failed": 0
+  },
+  {
+    "name": "retained",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "retained"
+    ],
+    "exit_code": 0,
+    "seconds": 1.3105809240078088,
+    "passed": 6,
+    "failed": 0
+  },
+  {
+    "name": "sampling_orders",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "sampling_orders"
+    ],
+    "exit_code": 0,
+    "seconds": 1.2476441330218222,
+    "passed": 3,
+    "failed": 0
+  },
+  {
+    "name": "scalar_deferred",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "scalar_deferred"
+    ],
+    "exit_code": 0,
+    "seconds": 1.2773988750122953,
+    "passed": 3,
+    "failed": 0
+  },
+  {
+    "name": "scalar_sources",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "scalar_sources"
+    ],
+    "exit_code": 0,
+    "seconds": 1.3159876370045822,
+    "passed": 6,
+    "failed": 0
+  },
+  {
+    "name": "scientific_tools",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "scientific_tools"
+    ],
+    "exit_code": 0,
+    "seconds": 2.815259311988484,
+    "passed": 13,
+    "failed": 0
+  },
+  {
+    "name": "serialization",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "serialization"
+    ],
+    "exit_code": 101,
+    "seconds": 1.5131499530107249,
+    "passed": 2,
+    "failed": 2
+  },
+  {
+    "name": "shared_factorization",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "shared_factorization"
+    ],
+    "exit_code": 101,
+    "seconds": 1.4752361499995459,
+    "passed": 1,
+    "failed": 7
+  },
+  {
+    "name": "sparse",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "sparse"
+    ],
+    "exit_code": 0,
+    "seconds": 2.2584791159897577,
+    "passed": 15,
+    "failed": 0
+  },
+  {
+    "name": "spatial",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "spatial"
+    ],
+    "exit_code": 0,
+    "seconds": 1.4268020569870714,
+    "passed": 3,
+    "failed": 0
+  },
+  {
+    "name": "squared_magnitude",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "squared_magnitude"
+    ],
+    "exit_code": 0,
+    "seconds": 1.133711548987776,
+    "passed": 2,
+    "failed": 0
+  },
+  {
+    "name": "stored_entries",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "stored_entries"
+    ],
+    "exit_code": 101,
+    "seconds": 1.6568054230010603,
+    "passed": 5,
+    "failed": 1
+  },
+  {
+    "name": "strided_views",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "strided_views"
+    ],
+    "exit_code": 101,
+    "seconds": 1.5822216449887492,
+    "passed": 3,
+    "failed": 2
+  },
+  {
+    "name": "structure_io",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "structure_io"
+    ],
+    "exit_code": 101,
+    "seconds": 2.07552435999969,
+    "passed": 3,
+    "failed": 7
+  },
+  {
+    "name": "structured_algebra",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "structured_algebra"
+    ],
+    "exit_code": 101,
+    "seconds": 2.0313918399915565,
+    "passed": 4,
+    "failed": 2
+  },
+  {
+    "name": "systems",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "systems"
+    ],
+    "exit_code": 101,
+    "seconds": 1.2762642390152905,
+    "passed": 1,
+    "failed": 2
+  },
+  {
+    "name": "tensor_inner_products",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "tensor_inner_products"
+    ],
+    "exit_code": 101,
+    "seconds": 1.5523843609844334,
+    "passed": 5,
+    "failed": 2
+  },
+  {
+    "name": "unified_declaration",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "unified_declaration"
+    ],
+    "exit_code": 0,
+    "seconds": 1.5984953220176976,
+    "passed": 11,
+    "failed": 0
+  },
+  {
+    "name": "vector_systems",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "vector_systems"
+    ],
+    "exit_code": 101,
+    "seconds": 1.3385573000123259,
+    "passed": 2,
+    "failed": 1
+  },
+  {
+    "name": "weighted_distribution",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+      "--test",
+      "weighted_distribution"
+    ],
+    "exit_code": 0,
+    "seconds": 1.76632264899672,
+    "passed": 12,
+    "failed": 0
+  }
+]

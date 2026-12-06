@@ -5,6 +5,12 @@ receiver and review every public API's effect and required return value.
 [EFFECTS](EFFECTS.md) is the user-facing contract. This report records the review;
 historical qualification remains evidence for its captured revision.
 
+The numerical counts below describe the earlier materialization audit. The
+[minimal API audit](MINIMAL-API.md) removes duplicate construction paths; the
+current regenerated ledger contains 209 exports and 4,377 signatures/associated
+items, including 19 in-place initialization signatures and 16 independent-instance
+signatures. The current ledger and EFFECTS contract govern the reduced surface.
+
 ## Coverage and method
 
 The all-feature rustdoc inventory contains **217 exported items and 4,566 own
