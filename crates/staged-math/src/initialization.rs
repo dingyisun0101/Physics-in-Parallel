@@ -21,6 +21,5 @@ pub use recipe::identity_matrix;
 pub use recipe::{Initializer, constant, ones, zeros};
 pub(crate) use source::BoundSource;
 pub(crate) use source::NativeValues;
-mod builder;
-pub(crate) use builder::Declarable;
-pub(crate) use builder::ObjectBuilder;
+mod declaration;
+pub(crate) use declaration::{Declarable, declare};

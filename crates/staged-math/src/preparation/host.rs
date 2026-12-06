@@ -3,7 +3,7 @@ use super::{general::failure, value::ObjectMetadata};
 use crate::{
     Result,
     object::{BindingRelation, PreparedPrimitive, Primitive},
-    scalar::{Representation, ScalarValue},
+    scalar::{Representation, native::ScalarValue},
 };
 use std::sync::Arc;
 

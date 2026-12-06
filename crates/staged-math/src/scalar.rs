@@ -1,4 +1,4 @@
-//! Direct native scalar values and narrowly scoped numerical capabilities.
+//! Scalar declarations, explicit native interoperability and numerical capabilities.
 #![doc=include_str!("../docs/DOMAIN-EMBEDDINGS.md")]
 #![cfg_attr(feature = "deferred", doc = include_str!("../docs/SCALAR-PROOFS.md"))]
 #![cfg_attr(all(feature = "deferred", not(feature = "tensor")), doc = include_str!("../docs/SCALAR-INDEPENDENCE.md"))]
@@ -18,7 +18,7 @@ pub use operand::ScalarOperand;
 #[cfg(feature = "deferred")]
 pub(crate) use operand::{ScalarSource, scalar_operand, scalar_source};
 mod magnitude;
-mod native;
+pub mod native;
 mod operations;
 #[cfg(feature = "serde")]
 mod persistence;
@@ -49,7 +49,7 @@ pub(crate) use kernel::{
 pub use literal::valid_token as valid_literal_token;
 #[cfg(feature = "deferred")]
 pub use literal::{Literal, Scalar};
-pub use native::ScalarValue;
+pub(crate) use native::ScalarValue;
 pub use num_complex::Complex as ComplexValue;
 pub use policy::{Finite, Ieee754Propagation, NonFinitePolicy};
 pub use representation::{IntegerArithmetic, Representation, ScalarArithmetic, ScalarDivision};

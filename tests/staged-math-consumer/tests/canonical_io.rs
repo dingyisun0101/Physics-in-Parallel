@@ -900,7 +900,7 @@ fn known_nonfield_basis_and_factor_domains_fail_before_source_callbacks() {
     coefficients
         .with_initializer(generated_native::<i16, _>(move |_| {
             callback_calls.fetch_add(1, Ordering::Relaxed);
-            staged_math::scalar::ScalarValue::try_from_native(1)
+            staged_math::scalar::native::ScalarValue::try_from_native(1)
         }))
         .unwrap();
     let factorization = (&coefficients)

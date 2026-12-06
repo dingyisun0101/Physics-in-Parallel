@@ -1,0 +1,29 @@
+{
+  "scope": "Shared declaration/attachment machinery and explicit scalar::native advanced boundary; unchanged numerical algorithms.",
+  "base_commit": "a961e24d766f463db1451bf90d99cac85df76a59",
+  "all_passed": true,
+  "cpu_tests": 459,
+  "cpu_failed": 0,
+  "cpu_ignored": 0,
+  "consumer_suites": 73,
+  "crate_doctests": 101,
+  "readme_examples": 4,
+  "workflow_fixture_tests": 1,
+  "workflow_precisions": [
+    "f32",
+    "f64"
+  ],
+  "exports": 217,
+  "effect_entries": 4566,
+  "effect_violations": [],
+  "native_api": "staged_math::scalar::native::ScalarValue",
+  "old_root_export_removed": true,
+  "native_implementation_unchanged_except_imports_and_relocation": true,
+  "existing_consumer_files_with_unchanged_bodies": 22,
+  "source_unchanged_during_regression": true,
+  "baseline_manifest_sha256": "b213aba570586bf50e3c7f7c05beb68aa67fcf062bbac33993f4af22c3fc5dc3",
+  "cleanup_bytes_discarded": 53904842408,
+  "regression": "crates/staged-math/docs/qualification/refactor-foundation/20261206T042823127644Z",
+  "resource_fraction": 0.3,
+  "limits": "CPU correctness and repeated finite Workflow fixture; CUDA compilation only, no new GPU runtime or performance campaign"
+}

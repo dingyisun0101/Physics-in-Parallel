@@ -84,11 +84,17 @@ Vector, Matrix and Tensor use the same follow-up requirement after their
 structure-bearing declaration. Compound objects resolve their constituent
 requirements jointly; their role-specific constraints remain in force.
 
-`ScalarValue<R>` and direct native capability traits are advanced interoperability
+`scalar::native::ScalarValue<R>` and direct native capability traits are advanced interoperability
 tools for an already selected ABI or custom native kernels. They preserve the
 independent, transparent native scalar layer. Ordinary mathematical programs
 start with `Scalar::declare()` even when a native width is required; selecting
 that width does not opt into the advanced immediate-execution API.
+
+Scalar, Vector, Matrix and Tensor use one private declaration function and one
+atomic recipe-attachment path. These validate exact axes/names, preserve identity,
+reject duplicate/cyclic sources and recheck live claims at publication. Compound
+roles delegate to their authoritative scalar/container object. No public builder
+or alternate native constructor is needed beside the ordinary declaration API.
 
 ## Literal recipes and mathematical operands
 

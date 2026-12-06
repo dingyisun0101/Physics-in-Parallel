@@ -13,7 +13,7 @@ ranked_container!(
 impl Matrix {
     /// Declares row/column indices and identity without selecting values or dtype.
     pub fn declare(row: Axis, column: Axis) -> Result<Self> {
-        Self::from_tensor(&super::Tensor::declare([row, column])?)
+        crate::initialization::declare([row, column])
     }
     /// Describes row-then-column indices; tensor order is distinct from algebraic rank.
     #[cfg(feature = "algorithms")]

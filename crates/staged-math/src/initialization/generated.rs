@@ -1,7 +1,7 @@
 use crate::{
     Result,
     domain::Axis,
-    scalar::{Representation, ScalarValue},
+    scalar::{Representation, native::ScalarValue},
 };
 use std::{marker::PhantomData, sync::Arc};
 

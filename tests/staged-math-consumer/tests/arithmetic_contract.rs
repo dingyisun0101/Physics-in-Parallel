@@ -2,7 +2,7 @@ use staged_math::{
     ErrorKind, NewObject, ThisObject, WriteResultTo,
     scalar::{
         ComplexValue, Ieee754Propagation, IntegerArithmetic, ScalarArithmetic, ScalarDivision,
-        ScalarValue,
+        native::ScalarValue,
     },
 };
 

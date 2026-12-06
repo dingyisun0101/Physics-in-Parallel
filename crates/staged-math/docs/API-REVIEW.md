@@ -2295,3 +2295,23 @@ change". [API-CATEGORIES](API-CATEGORIES.md) records categories 3–24 as settle
 under their existing approved contracts, without claiming individual presentation
 of every remaining example. All previous comments and historical presentations
 are preserved. No further walkthrough of unchanged overloads is required.
+
+## 2026-12-05: construction refactor implemented
+
+The user's "ok. refactor" authorizes implementation of the settled construction
+contracts. Scalar/Vector/Matrix/Tensor now share a closed declaration function and
+an exact-signature, lifecycle-checked atomic attachment path. The obsolete private
+ObjectBuilder and frontend attachment duplication are removed. Compound roles
+continue to delegate to their authoritative numerical objects.
+
+Advanced direct native values move to the explicit `scalar::native::ScalarValue`
+boundary. The ordinary `scalar` namespace no longer exports that alternate
+construction type; no compatibility export is retained. Payload layout, native
+arithmetic, representation policy and independent scalar-only availability remain.
+Current examples/consumers are migrated. The Workflow math consumer also replaces
+stale pre-declaration construction and initialize calls while keeping its recorded
+series model, precision and independent-run semantics.
+
+The settled contracts in categories 3–24 remain unchanged. Qualification records
+static/default-feature checks, existing CPU regressions, frozen verification and
+the repeated Workflow fixture separately from historical GPU/performance work.

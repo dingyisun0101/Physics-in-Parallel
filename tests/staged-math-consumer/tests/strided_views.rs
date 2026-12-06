@@ -3,7 +3,7 @@ use staged_math::{
     ErrorKind, NewObject, ThisObject, WriteResultTo,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization, input,
-    scalar::{IntegerBounds, ScalarValue},
+    scalar::{IntegerBounds, native::ScalarValue},
     tensor::{Axis, Index, IndexSet, Selection, Tensor},
 };
 

@@ -78,7 +78,7 @@ integer remains unchanged. This applies to native values, deferred definitions
 and initialized scalar/tensor/ranked objects.
 
 ```rust
-use staged_math::{WriteResultTo, scalar::ScalarValue};
+use staged_math::{WriteResultTo, scalar::native::ScalarValue};
 
 let exact_count = ScalarValue::try_from_native(u128::MAX)?;
 let mut magnitude = ScalarValue::try_from_native(0_f64)?;

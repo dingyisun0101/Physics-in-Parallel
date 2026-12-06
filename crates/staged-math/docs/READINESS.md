@@ -1,5 +1,12 @@
 # Mathematical crate readiness
 
+Current construction implementation uses shared declaration and atomic
+initializer-attachment machinery. Advanced direct native values are exposed only
+through `scalar::native::ScalarValue`; ordinary mathematical roots use declare.
+[Construction-refactor verification](qualification/construction-refactor/20261206T041814128220Z/README.md) records the
+CPU/static/docs checks and repeated Workflow fixture. Earlier GPU/performance
+reports retain their original source scope.
+
 The [grouped API review](API-CATEGORIES.md) settles the unaffected categories and
 records declaration-first native representation selection. The existing object
 implementation supplies this grammar; current ordinary examples use declare,

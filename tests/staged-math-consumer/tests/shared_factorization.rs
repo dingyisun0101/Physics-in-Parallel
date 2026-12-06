@@ -154,7 +154,7 @@ fn checkpoint_rebuilds_the_saved_factor_operator_not_the_updated_matrix() {
             } else {
                 3.
             };
-            staged_math::scalar::ScalarValue::try_from_native(value)
+            staged_math::scalar::native::ScalarValue::try_from_native(value)
         }))
         .unwrap();
     let factors = (&operator)

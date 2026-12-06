@@ -3,7 +3,7 @@ use staged_math::{
     ErrorKind, ThisObject, WriteResultTo,
     execution::{ExecutionContext, ObjectCollection, StateCheckpoint, UpdatePlan},
     initialization, input,
-    scalar::{Scalar, ScalarValue},
+    scalar::{Scalar, native::ScalarValue},
     tensor::{Axis, Selection, Storage, Tensor},
 };
 use std::sync::{

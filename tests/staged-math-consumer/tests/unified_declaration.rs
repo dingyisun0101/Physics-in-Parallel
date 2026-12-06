@@ -5,7 +5,7 @@ use staged_math::{
     execution::{ExecutionContext, Initializers, ObjectCollection},
     initialization::{self, InitializerRecipe},
     input, real,
-    scalar::{Scalar, ScalarValue},
+    scalar::{Scalar, native::ScalarValue},
 };
 use std::sync::{
     Arc, Barrier,

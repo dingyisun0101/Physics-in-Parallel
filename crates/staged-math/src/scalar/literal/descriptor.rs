@@ -28,7 +28,7 @@ impl Scalar {
     /// Native representation requirements follow through `with_representation`;
     /// typed sources use `with_initializer(input::native_value(value))`.
     pub fn declare() -> crate::Result<Self> {
-        crate::initialization::ObjectBuilder::new([]).declare()
+        crate::initialization::declare([])
     }
     /// Attaches one deferred recipe in place without replacing identity used by earlier equations.
     /// Duplicate sources, a changed signature or a dependency cycle leave the declaration unchanged.
@@ -36,9 +36,8 @@ impl Scalar {
         &mut self,
         recipe: impl crate::initialization::InitializerRecipe<Self>,
     ) -> crate::Result<()> {
-        crate::execution::ensure_unmaterialized(self)?;
-        let source = recipe.define(&[])?;
-        self.definition.set_initializer(source.definition)
+        self.definition
+            .attach_initializer(|axes| Ok(recipe.define(axes)?.definition))
     }
     /// Retains exact source text without selecting a machine representation.
     pub(crate) fn token<SourceDomain: Domain>(text: &str) -> Self {

@@ -648,7 +648,7 @@ fn graph_builder_separates_topology_declaration_from_late_batched_weight_filling
         .prepare_from(
             initialization::generated_native(move |_| {
                 counted.fetch_add(1, Ordering::SeqCst);
-                staged_math::scalar::ScalarValue::try_from_native(7_f32)
+                staged_math::scalar::native::ScalarValue::try_from_native(7_f32)
             }),
             &context,
         )

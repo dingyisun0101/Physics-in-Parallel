@@ -3532,6 +3532,56 @@
       "fields_and_variants": [],
       "methods": {}
     },
+    "scalar/native/struct.ScalarValue.html": {
+      "chapter": "2. Scalar-only programs",
+      "declaration": "pub struct ScalarValue<R: Representation, P: NonFinitePolicy = Finite> { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "associatedtype.Writer": [
+          "impl<R: Representation, P: NonFinitePolicy, Destination> WriteResultTo<Destination> for ScalarValue<R, P> :: type Writer = ResultWriter<ScalarValue<R, P>, Destination>"
+        ],
+        "method.additive_identity": [
+          "impl<R: ScalarArithmetic> ScalarValue<R> :: pub fn additive_identity() -> Self"
+        ],
+        "method.clone": [
+          "impl<R: Clone + Representation, P: Clone + NonFinitePolicy> Clone for ScalarValue<R, P> :: fn clone(&self) -> ScalarValue<R, P>"
+        ],
+        "method.eq": [
+          "impl<R: PartialEq + Representation, P: PartialEq + NonFinitePolicy> PartialEq for ScalarValue<R, P> :: fn eq(&self, other: &ScalarValue<R, P>) -> bool"
+        ],
+        "method.fmt": [
+          "impl<R: Debug + Representation, P: Debug + NonFinitePolicy> Debug for ScalarValue<R, P> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
+        ],
+        "method.imaginary_unit": [
+          "impl ScalarValue<ComplexValue<f32>> :: pub fn imaginary_unit() -> Self",
+          "impl ScalarValue<ComplexValue<f64>> :: pub fn imaginary_unit() -> Self"
+        ],
+        "method.multiplicative_identity": [
+          "impl<R: ScalarArithmetic> ScalarValue<R> :: pub fn multiplicative_identity() -> Self"
+        ],
+        "method.native_value": [
+          "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn native_value(self) -> R"
+        ],
+        "method.try_clone_as": [
+          "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn try_clone_as<T: ExplicitConversion<R>>( &self, ) -> Result<ScalarValue<T, P>>"
+        ],
+        "method.try_clone_exact_as": [
+          "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn try_clone_exact_as<T: ExplicitConversion<R>>( &self, ) -> Result<ScalarValue<T, P>>where R: ExplicitConversion<T>,"
+        ],
+        "method.try_from_native": [
+          "impl<R: Representation> ScalarValue<R> :: pub fn try_from_native(value: R) -> Result<Self>"
+        ],
+        "method.try_from_native_with_policy": [
+          "impl<R: Representation> ScalarValue<R> :: pub fn try_from_native_with_policy<P: NonFinitePolicy>( value: R, _: P, ) -> Result<ScalarValue<R, P>>"
+        ],
+        "method.try_into_representation": [
+          "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn try_into_representation<T: ExplicitConversion<R>>( self, ) -> Result<ScalarValue<T, P>, OperationFailure<Self>>"
+        ],
+        "method.write_result_to": [
+          "impl<R: Representation, P: NonFinitePolicy, Destination> WriteResultTo<Destination> for ScalarValue<R, P> :: fn write_result_to(self, destination: Destination) -> Self::Writer"
+        ]
+      }
+    },
     "scalar/struct.ComplexValue.html": {
       "chapter": "2. Scalar-only programs",
       "declaration": "#[repr(C)]pub struct ComplexValue<T> { pub re: T, pub im: T, }",
@@ -4110,56 +4160,6 @@
         ],
         "method.values": [
           "impl ScalarUpdate :: pub fn values(&self) -> &Scalar"
-        ]
-      }
-    },
-    "scalar/struct.ScalarValue.html": {
-      "chapter": "2. Scalar-only programs",
-      "declaration": "pub struct ScalarValue<R: Representation, P: NonFinitePolicy = Finite> { /* private fields */ }",
-      "fields_and_variants": [],
-      "methods": {
-        "associatedtype.Writer": [
-          "impl<R: Representation, P: NonFinitePolicy, Destination> WriteResultTo<Destination> for ScalarValue<R, P> :: type Writer = ResultWriter<ScalarValue<R, P>, Destination>"
-        ],
-        "method.additive_identity": [
-          "impl<R: ScalarArithmetic> ScalarValue<R> :: pub fn additive_identity() -> Self"
-        ],
-        "method.clone": [
-          "impl<R: Clone + Representation, P: Clone + NonFinitePolicy> Clone for ScalarValue<R, P> :: fn clone(&self) -> ScalarValue<R, P>"
-        ],
-        "method.eq": [
-          "impl<R: PartialEq + Representation, P: PartialEq + NonFinitePolicy> PartialEq for ScalarValue<R, P> :: fn eq(&self, other: &ScalarValue<R, P>) -> bool"
-        ],
-        "method.fmt": [
-          "impl<R: Debug + Representation, P: Debug + NonFinitePolicy> Debug for ScalarValue<R, P> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.imaginary_unit": [
-          "impl ScalarValue<ComplexValue<f32>> :: pub fn imaginary_unit() -> Self",
-          "impl ScalarValue<ComplexValue<f64>> :: pub fn imaginary_unit() -> Self"
-        ],
-        "method.multiplicative_identity": [
-          "impl<R: ScalarArithmetic> ScalarValue<R> :: pub fn multiplicative_identity() -> Self"
-        ],
-        "method.native_value": [
-          "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn native_value(self) -> R"
-        ],
-        "method.try_clone_as": [
-          "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn try_clone_as<T: ExplicitConversion<R>>( &self, ) -> Result<ScalarValue<T, P>>"
-        ],
-        "method.try_clone_exact_as": [
-          "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn try_clone_exact_as<T: ExplicitConversion<R>>( &self, ) -> Result<ScalarValue<T, P>>where R: ExplicitConversion<T>,"
-        ],
-        "method.try_from_native": [
-          "impl<R: Representation> ScalarValue<R> :: pub fn try_from_native(value: R) -> Result<Self>"
-        ],
-        "method.try_from_native_with_policy": [
-          "impl<R: Representation> ScalarValue<R> :: pub fn try_from_native_with_policy<P: NonFinitePolicy>( value: R, _: P, ) -> Result<ScalarValue<R, P>>"
-        ],
-        "method.try_into_representation": [
-          "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn try_into_representation<T: ExplicitConversion<R>>( self, ) -> Result<ScalarValue<T, P>, OperationFailure<Self>>"
-        ],
-        "method.write_result_to": [
-          "impl<R: Representation, P: NonFinitePolicy, Destination> WriteResultTo<Destination> for ScalarValue<R, P> :: fn write_result_to(self, destination: Destination) -> Self::Writer"
         ]
       }
     },

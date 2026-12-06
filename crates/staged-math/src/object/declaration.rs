@@ -57,9 +57,24 @@ impl Declaration {
 }
 
 impl<D: Domain> ObjectDefinition<D> {
-    /// Attaches once without replacing this node or selecting numerical representation.
-    pub(crate) fn set_initializer(&self, source: InferredDefinition) -> Result<()> {
-        crate::domain::compatible_axes(self.axes(), source.axes())?;
+    /// Defines and validates one recipe before atomic attachment to this identity.
+    /// Scalar and ranked/unranked containers share exact axis/name checks and the
+    /// same lifecycle guard. Definition runs outside the configuration lock; the
+    /// final publication rechecks the live claim, duplicates and cycles under it.
+    pub(crate) fn attach_initializer(
+        &self,
+        define: impl FnOnce(&[crate::domain::Axis]) -> Result<InferredDefinition>,
+    ) -> Result<()> {
+        if let Some(materialized) = self.node.materialized.get() {
+            materialized.ensure_unmaterialized()?;
+        }
+        let source = define(self.axes())?;
+        if source.axes() != self.axes() {
+            return Err(Error::new(
+                ErrorKind::Indices,
+                "initializer returned different logical axes or names from those requested",
+            ));
+        }
         match &self.node.expression {
             ObjectExpression::Input(declaration) => declaration.attach(self, source),
             _ => Err(Error::new(

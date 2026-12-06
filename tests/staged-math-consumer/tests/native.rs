@@ -1,6 +1,6 @@
 use staged_math::{
     ErrorKind, NewObject, ThisObject, WriteResultTo,
-    scalar::{ScalarArithmetic, ScalarValue},
+    scalar::{ScalarArithmetic, native::ScalarValue},
 };
 
 /// One generic algorithm has the same meaning at every supported numeric width.

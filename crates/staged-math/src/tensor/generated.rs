@@ -3,7 +3,7 @@ use crate::{
     Result,
     domain::Axis,
     initialization::GeneratedNative,
-    scalar::{Representation, ScalarValue},
+    scalar::{Representation, native::ScalarValue},
 };
 impl<R: Representation, F> crate::initialization::InitializerRecipe<crate::tensor::Tensor>
     for GeneratedNative<R, F>

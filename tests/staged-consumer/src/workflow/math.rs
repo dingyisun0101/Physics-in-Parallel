@@ -9,8 +9,7 @@ use serde::Deserialize;
 use staged_math::{
     ThisObject, WriteResultTo,
     execution::{StatefulObjectCollectionState, UpdatePlan},
-    initialization,
-    scalar::Scalar,
+    initialization::{self, Initializer},
     tensor::{Axis, Tensor},
 };
 
@@ -42,18 +41,19 @@ impl Simulation for Experiment {
         )
     }
     fn define(parameters: Parameters) -> UnitResult<Self> {
-        let mut values = Tensor::from_initializer(
-            [Axis::with_length(parameters.entries)?.with_name("entry")?],
-            initialization::constant(Scalar::from_real_decimal(parameters.initial_value)?),
-        )?;
+        let mut values =
+            Tensor::declare([Axis::with_length(parameters.entries)?.with_name("entry")?])?;
+        values.with_initializer(initialization::constant(Initializer::from_real_decimal(
+            parameters.initial_value,
+        )?))?;
         values = match parameters.precision {
             Precision::F32 => values.with_representation::<f32>()?,
             Precision::F64 => values.with_representation::<f64>()?,
         };
-        let increment = Tensor::from_initializer(
-            values.axes().to_vec(),
-            initialization::constant(Scalar::from_real_decimal(parameters.increment)?),
-        )?;
+        let mut increment = Tensor::declare(values.axes().to_vec())?;
+        increment.with_initializer(initialization::constant(Initializer::from_real_decimal(
+            parameters.increment,
+        )?))?;
         let update = (&mut values)
             .write_result_to(ThisObject)
             .tensor_addition(&increment)?;
@@ -66,7 +66,7 @@ impl Simulation for Experiment {
     }
     fn start(self, initialization: &InitializationContext) -> UnitResult<Self::Running> {
         let context = super::unit::execution_context(initialization)?;
-        let state = self.computation.prepare(&context)?.initialize()?;
+        let state = self.computation.prepare(&context)?.instantiate()?;
         let expected = match self.precision {
             Precision::F32 => std::any::type_name::<f32>(),
             Precision::F64 => std::any::type_name::<f64>(),

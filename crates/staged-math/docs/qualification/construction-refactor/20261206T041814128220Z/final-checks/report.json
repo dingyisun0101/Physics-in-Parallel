@@ -1,0 +1,304 @@
+{
+  "commands": [
+    {
+      "name": "format",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "fmt",
+        "-p",
+        "staged-math",
+        "-p",
+        "staged-math-consumer",
+        "-p",
+        "staged-consumer"
+      ],
+      "exit_code": 0,
+      "seconds": 0.749939422996249,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "library-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--all-features",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 10.339655905001564,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "math-consumer-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math-consumer",
+        "--all-features",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 13.490333952999208,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "workflow-consumer-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-consumer",
+        "--features",
+        "math-workflow",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 68.90161072800402,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "default-scalar-docs",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "doc",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--no-deps"
+      ],
+      "exit_code": 0,
+      "seconds": 1.8596725540119223,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "all-feature-docs",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "doc",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--all-features",
+        "--no-deps"
+      ],
+      "exit_code": 0,
+      "seconds": 6.413401079014875,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "doctests",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--features",
+        "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+        "--doc"
+      ],
+      "exit_code": 0,
+      "seconds": 11.378781072009588,
+      "passed": 101,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "readme-library",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "build",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--features",
+        "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+        "--message-format=json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.16182218500762247,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "readme-examples",
+      "command": [
+        "rustdoc",
+        "+1.97.0",
+        "--test",
+        "crates/staged-math/README.md",
+        "--edition",
+        "2024",
+        "--extern",
+        "staged_math=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/debug/libstaged_math.rlib",
+        "-L",
+        "dependency=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/debug/deps"
+      ],
+      "exit_code": 0,
+      "seconds": 0.9394739999843296,
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "api-generate",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_public_api.py",
+        "--write"
+      ],
+      "exit_code": 0,
+      "seconds": 1.0545148389937822,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "api-check",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_public_api.py"
+      ],
+      "exit_code": 0,
+      "seconds": 1.0331455419945996,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "effect-generate",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_effects.py",
+        "--write"
+      ],
+      "exit_code": 0,
+      "seconds": 0.04865474297548644,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "effect-check",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_effects.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.046908068004995584,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "boundaries",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/check_boundaries.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.806983159010997,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "workflow-fixture",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-consumer",
+        "--features",
+        "math-workflow",
+        "--test",
+        "workflow",
+        "mathematical_definitions_run_in_workflow_with_fixed_precision_and_no_host_state_mirror",
+        "--",
+        "--exact"
+      ],
+      "exit_code": 0,
+      "seconds": 270.3604271149961,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    }
+  ],
+  "all_passed": true,
+  "resource_limits": {
+    "policy": "one active task job; verified physical CPU/RAM ceiling; record actual mixed placement",
+    "resource_fraction": 0.3,
+    "command": [
+      "python3",
+      "/tmp/staged-construction-final.py"
+    ],
+    "visible_cpu_count": 32,
+    "physical_memory_bytes": 32881119232,
+    "allowed_cpus": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cpu_equivalents": 9,
+    "memory_limit_bytes": 8589934592,
+    "verified": {
+      "cpu.max": [
+        900000,
+        100000
+      ],
+      "memory.max": 8589934592,
+      "cgroup": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/codex-staged-math-20261206T042058074990Z.scope"
+    },
+    "exit_code": 0,
+    "usage": {
+      "cpu.stat": "usage_usec 354902055\nuser_usec 316618746\nsystem_usec 38283308\nnice_usec 0\ncore_sched.force_idle_usec 0\nnr_periods 3744\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+      "memory.peak": "6699216896",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0"
+    }
+  }
+}

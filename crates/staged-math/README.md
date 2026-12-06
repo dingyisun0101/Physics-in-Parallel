@@ -109,9 +109,11 @@ ordered/simultaneous updates, checkpoints and failure semantics.
 
 Default features remain empty. The independent native scalar layer depends on
 num-complex and num-traits, without compute, CubeCL, Rayon, tensors or Serde.
-`ScalarValue<R>` is a transparent, already represented value for a native ABI or
+`scalar::native::ScalarValue<R>` is a transparent, already represented value for a native ABI or
 custom kernel. Direct native constructors and capability traits remain advanced
 APIs; ordinary mathematical programs use `declare` even when prescribing a dtype.
+The former `scalar::ScalarValue` export is removed; advanced callers import from
+`scalar::native`. Its implementation module remains private.
 
 Native arithmetic uses the same explicit destination grammar and performs its
 operation immediately. Finite/overflow checks remain required, casts remain

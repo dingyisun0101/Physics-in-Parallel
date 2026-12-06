@@ -288,7 +288,7 @@ fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
 
 #[test]
 fn consuming_operations_preserve_an_owner_on_failure_and_move_on_success() {
-    use staged_math::{NewObject, WriteResultTo, scalar::ScalarValue};
+    use staged_math::{NewObject, WriteResultTo, scalar::native::ScalarValue};
     let context = ExecutionContext::cpu().unwrap();
     let mut source = Tensor::declare([Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("entry"))

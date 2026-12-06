@@ -52,7 +52,7 @@ fn shared_deferred_draws_capture_one_cache_and_preserve_mathematical_labels() {
     weights
         .with_initializer(initialization::generated_native::<u8, _>(move |indices| {
             calls.fetch_add(1, Ordering::SeqCst);
-            staged_math::scalar::ScalarValue::try_from_native(
+            staged_math::scalar::native::ScalarValue::try_from_native(
                 if indices[0] == Index::from("west") {
                     2
                 } else {

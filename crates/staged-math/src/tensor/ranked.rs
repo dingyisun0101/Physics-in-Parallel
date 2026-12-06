@@ -56,12 +56,7 @@ macro_rules! ranked_container {
             }
             /// Attaches a deferred recipe in place, preserving the ranked object's shared identity.
             pub fn with_initializer(&mut self, recipe: impl crate::initialization::InitializerRecipe<Self>) -> crate::Result<()> {
-                self.tensor.ensure_unmaterialized()?;
-                let source = recipe.define(self.axes())?;
-                if source.axes() != self.axes() {
-                    return Err(crate::Error::new(crate::ErrorKind::Indices, "initializer returned different logical axes or names from those requested"));
-                }
-                self.tensor.definition.set_initializer(source.tensor.definition)
+                self.tensor.definition.attach_initializer(|axes| Ok(recipe.define(axes)?.tensor.definition))
             }
             /// Explicitly borrows the general tensor interface without copying data.
             pub fn as_tensor(&self) -> &crate::tensor::Tensor {

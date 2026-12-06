@@ -7,7 +7,7 @@ mathematical structure; `with_initializer` attaches the recipe in place. They ca
 parameter. A required native width follows declaration through
 `with_representation::<R>()`; typed input attaches through
 `with_initializer(input::native_value(value))` and preserves its existing dtype.
-Neither changes execution timing. Native `ScalarValue<Representation>` remains
+Neither changes execution timing. Native `scalar::native::ScalarValue<Representation>` remains
 an independent advanced interoperability tool for an already chosen numerical ABI.
 
 `materialize(&mut self, context)` initializes that existing mathematical object

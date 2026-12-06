@@ -1,7 +1,7 @@
 use staged_math::{
     ErrorKind, NewObject, WriteResultTo,
     domain::{Complex, Real},
-    scalar::{ComplexValue, ScalarValue},
+    scalar::{ComplexValue, native::ScalarValue},
 };
 
 #[test]

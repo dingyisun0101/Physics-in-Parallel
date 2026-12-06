@@ -1,7 +1,7 @@
 {
   "format": "staged-math.public-effects.v1",
   "scope": "all-feature exported items; own methods include generated overloads and compute re-exports; standard blanket/num-complex methods delegated",
-  "source_catalog_sha256": "ef1e819f6d88463700039e1899eab8e5c038af80d1ee963300cade396ceea562",
+  "source_catalog_sha256": "326ff817ceec1179de3dab8cf5529de511650b4e9b06cb293f3d1e35cab979c7",
   "exported_items": 217,
   "signatures_and_associated_items": 4566,
   "classified": 4566,
@@ -619,6 +619,10 @@
       "declarations_and_data": 0
     },
     {
+      "item": "scalar/native/struct.ScalarValue.html",
+      "declarations_and_data": 0
+    },
+    {
       "item": "scalar/struct.ComplexValue.html",
       "declarations_and_data": 2
     },
@@ -656,10 +660,6 @@
     },
     {
       "item": "scalar/struct.ScalarUpdate.html",
-      "declarations_and_data": 0
-    },
-    {
-      "item": "scalar/struct.ScalarValue.html",
       "declarations_and_data": 0
     },
     {
@@ -9001,6 +9001,111 @@
       "returned_value": "unit_status_or_meaningful_receipt"
     },
     {
+      "item": "scalar/native/struct.ScalarValue.html",
+      "member": "associatedtype.Writer",
+      "signature": "impl<R: Representation, P: NonFinitePolicy, Destination> WriteResultTo<Destination> for ScalarValue<R, P> :: type Writer = ResultWriter<ScalarValue<R, P>, Destination>",
+      "effect": "associated_metadata",
+      "returned_value": "metadata_or_type_contract"
+    },
+    {
+      "item": "scalar/native/struct.ScalarValue.html",
+      "member": "method.additive_identity",
+      "signature": "impl<R: ScalarArithmetic> ScalarValue<R> :: pub fn additive_identity() -> Self",
+      "effect": "construct_value_or_evaluate_native_capability",
+      "returned_value": "new_descriptor_or_native_value"
+    },
+    {
+      "item": "scalar/native/struct.ScalarValue.html",
+      "member": "method.clone",
+      "signature": "impl<R: Clone + Representation, P: Clone + NonFinitePolicy> Clone for ScalarValue<R, P> :: fn clone(&self) -> ScalarValue<R, P>",
+      "effect": "language_protocol",
+      "returned_value": "standard_trait_contract"
+    },
+    {
+      "item": "scalar/native/struct.ScalarValue.html",
+      "member": "method.eq",
+      "signature": "impl<R: PartialEq + Representation, P: PartialEq + NonFinitePolicy> PartialEq for ScalarValue<R, P> :: fn eq(&self, other: &ScalarValue<R, P>) -> bool",
+      "effect": "language_protocol",
+      "returned_value": "standard_trait_contract"
+    },
+    {
+      "item": "scalar/native/struct.ScalarValue.html",
+      "member": "method.fmt",
+      "signature": "impl<R: Debug + Representation, P: Debug + NonFinitePolicy> Debug for ScalarValue<R, P> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result",
+      "effect": "language_protocol",
+      "returned_value": "standard_trait_contract"
+    },
+    {
+      "item": "scalar/native/struct.ScalarValue.html",
+      "member": "method.imaginary_unit",
+      "signature": "impl ScalarValue<ComplexValue<f32>> :: pub fn imaginary_unit() -> Self",
+      "effect": "construct_value_or_evaluate_native_capability",
+      "returned_value": "new_descriptor_or_native_value"
+    },
+    {
+      "item": "scalar/native/struct.ScalarValue.html",
+      "member": "method.imaginary_unit",
+      "signature": "impl ScalarValue<ComplexValue<f64>> :: pub fn imaginary_unit() -> Self",
+      "effect": "construct_value_or_evaluate_native_capability",
+      "returned_value": "new_descriptor_or_native_value"
+    },
+    {
+      "item": "scalar/native/struct.ScalarValue.html",
+      "member": "method.multiplicative_identity",
+      "signature": "impl<R: ScalarArithmetic> ScalarValue<R> :: pub fn multiplicative_identity() -> Self",
+      "effect": "construct_value_or_evaluate_native_capability",
+      "returned_value": "new_descriptor_or_native_value"
+    },
+    {
+      "item": "scalar/native/struct.ScalarValue.html",
+      "member": "method.native_value",
+      "signature": "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn native_value(self) -> R",
+      "effect": "inspect_or_extract_value",
+      "returned_value": "metadata_or_represented_value"
+    },
+    {
+      "item": "scalar/native/struct.ScalarValue.html",
+      "member": "method.try_clone_as",
+      "signature": "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn try_clone_as<T: ExplicitConversion<R>>( &self, ) -> Result<ScalarValue<T, P>>",
+      "effect": "create_independent_result",
+      "returned_value": "new_owner_or_definition"
+    },
+    {
+      "item": "scalar/native/struct.ScalarValue.html",
+      "member": "method.try_clone_exact_as",
+      "signature": "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn try_clone_exact_as<T: ExplicitConversion<R>>( &self, ) -> Result<ScalarValue<T, P>>where R: ExplicitConversion<T>,",
+      "effect": "create_independent_result",
+      "returned_value": "new_owner_or_definition"
+    },
+    {
+      "item": "scalar/native/struct.ScalarValue.html",
+      "member": "method.try_from_native",
+      "signature": "impl<R: Representation> ScalarValue<R> :: pub fn try_from_native(value: R) -> Result<Self>",
+      "effect": "construct_value_or_evaluate_native_capability",
+      "returned_value": "new_descriptor_or_native_value"
+    },
+    {
+      "item": "scalar/native/struct.ScalarValue.html",
+      "member": "method.try_from_native_with_policy",
+      "signature": "impl<R: Representation> ScalarValue<R> :: pub fn try_from_native_with_policy<P: NonFinitePolicy>( value: R, _: P, ) -> Result<ScalarValue<R, P>>",
+      "effect": "construct_value_or_evaluate_native_capability",
+      "returned_value": "new_descriptor_or_native_value"
+    },
+    {
+      "item": "scalar/native/struct.ScalarValue.html",
+      "member": "method.try_into_representation",
+      "signature": "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn try_into_representation<T: ExplicitConversion<R>>( self, ) -> Result<ScalarValue<T, P>, OperationFailure<Self>>",
+      "effect": "consume_and_transfer_or_convert",
+      "returned_value": "moved_value_or_new_owner"
+    },
+    {
+      "item": "scalar/native/struct.ScalarValue.html",
+      "member": "method.write_result_to",
+      "signature": "impl<R: Representation, P: NonFinitePolicy, Destination> WriteResultTo<Destination> for ScalarValue<R, P> :: fn write_result_to(self, destination: Destination) -> Self::Writer",
+      "effect": "select_explicit_result_destination",
+      "returned_value": "new_request_or_access_capability"
+    },
+    {
       "item": "scalar/struct.ComplexValue.html",
       "member": "associatedconstant.ELEMENT_BYTES",
       "signature": "impl EncodedRepresentation for ComplexValue<f32> :: const ELEMENT_BYTES: usize",
@@ -11141,111 +11246,6 @@
       "signature": "impl ScalarUpdate :: pub fn values(&self) -> &Scalar",
       "effect": "inspect_existing_value_or_evaluate_readonly_request",
       "returned_value": "borrowed_metadata_or_computed_value"
-    },
-    {
-      "item": "scalar/struct.ScalarValue.html",
-      "member": "associatedtype.Writer",
-      "signature": "impl<R: Representation, P: NonFinitePolicy, Destination> WriteResultTo<Destination> for ScalarValue<R, P> :: type Writer = ResultWriter<ScalarValue<R, P>, Destination>",
-      "effect": "associated_metadata",
-      "returned_value": "metadata_or_type_contract"
-    },
-    {
-      "item": "scalar/struct.ScalarValue.html",
-      "member": "method.additive_identity",
-      "signature": "impl<R: ScalarArithmetic> ScalarValue<R> :: pub fn additive_identity() -> Self",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "scalar/struct.ScalarValue.html",
-      "member": "method.clone",
-      "signature": "impl<R: Clone + Representation, P: Clone + NonFinitePolicy> Clone for ScalarValue<R, P> :: fn clone(&self) -> ScalarValue<R, P>",
-      "effect": "language_protocol",
-      "returned_value": "standard_trait_contract"
-    },
-    {
-      "item": "scalar/struct.ScalarValue.html",
-      "member": "method.eq",
-      "signature": "impl<R: PartialEq + Representation, P: PartialEq + NonFinitePolicy> PartialEq for ScalarValue<R, P> :: fn eq(&self, other: &ScalarValue<R, P>) -> bool",
-      "effect": "language_protocol",
-      "returned_value": "standard_trait_contract"
-    },
-    {
-      "item": "scalar/struct.ScalarValue.html",
-      "member": "method.fmt",
-      "signature": "impl<R: Debug + Representation, P: Debug + NonFinitePolicy> Debug for ScalarValue<R, P> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result",
-      "effect": "language_protocol",
-      "returned_value": "standard_trait_contract"
-    },
-    {
-      "item": "scalar/struct.ScalarValue.html",
-      "member": "method.imaginary_unit",
-      "signature": "impl ScalarValue<ComplexValue<f32>> :: pub fn imaginary_unit() -> Self",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "scalar/struct.ScalarValue.html",
-      "member": "method.imaginary_unit",
-      "signature": "impl ScalarValue<ComplexValue<f64>> :: pub fn imaginary_unit() -> Self",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "scalar/struct.ScalarValue.html",
-      "member": "method.multiplicative_identity",
-      "signature": "impl<R: ScalarArithmetic> ScalarValue<R> :: pub fn multiplicative_identity() -> Self",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "scalar/struct.ScalarValue.html",
-      "member": "method.native_value",
-      "signature": "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn native_value(self) -> R",
-      "effect": "inspect_or_extract_value",
-      "returned_value": "metadata_or_represented_value"
-    },
-    {
-      "item": "scalar/struct.ScalarValue.html",
-      "member": "method.try_clone_as",
-      "signature": "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn try_clone_as<T: ExplicitConversion<R>>( &self, ) -> Result<ScalarValue<T, P>>",
-      "effect": "create_independent_result",
-      "returned_value": "new_owner_or_definition"
-    },
-    {
-      "item": "scalar/struct.ScalarValue.html",
-      "member": "method.try_clone_exact_as",
-      "signature": "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn try_clone_exact_as<T: ExplicitConversion<R>>( &self, ) -> Result<ScalarValue<T, P>>where R: ExplicitConversion<T>,",
-      "effect": "create_independent_result",
-      "returned_value": "new_owner_or_definition"
-    },
-    {
-      "item": "scalar/struct.ScalarValue.html",
-      "member": "method.try_from_native",
-      "signature": "impl<R: Representation> ScalarValue<R> :: pub fn try_from_native(value: R) -> Result<Self>",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "scalar/struct.ScalarValue.html",
-      "member": "method.try_from_native_with_policy",
-      "signature": "impl<R: Representation> ScalarValue<R> :: pub fn try_from_native_with_policy<P: NonFinitePolicy>( value: R, _: P, ) -> Result<ScalarValue<R, P>>",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "scalar/struct.ScalarValue.html",
-      "member": "method.try_into_representation",
-      "signature": "impl<R: Representation, P: NonFinitePolicy> ScalarValue<R, P> :: pub fn try_into_representation<T: ExplicitConversion<R>>( self, ) -> Result<ScalarValue<T, P>, OperationFailure<Self>>",
-      "effect": "consume_and_transfer_or_convert",
-      "returned_value": "moved_value_or_new_owner"
-    },
-    {
-      "item": "scalar/struct.ScalarValue.html",
-      "member": "method.write_result_to",
-      "signature": "impl<R: Representation, P: NonFinitePolicy, Destination> WriteResultTo<Destination> for ScalarValue<R, P> :: fn write_result_to(self, destination: Destination) -> Self::Writer",
-      "effect": "select_explicit_result_destination",
-      "returned_value": "new_request_or_access_capability"
     },
     {
       "item": "scalar/trait.BooleanLogic.html",

@@ -111,7 +111,7 @@ fn custom_scalar_callbacks_and_retained_steps_do_not_require_the_tensor_feature(
     use staged_math::{
         ThisObject,
         execution::{ObjectCollection, UpdatePlan},
-        scalar::ScalarValue,
+        scalar::native::ScalarValue,
     };
     let context = ExecutionContext::cpu().unwrap();
     let mut scalar = Scalar::declare().unwrap();

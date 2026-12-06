@@ -2,7 +2,7 @@
 use physics_in_parallel::math::scalar::Scalar as PipScalar;
 use staged_math::{
     NewObject, ThisObject, WriteResultTo,
-    scalar::{ComplexValue, ScalarArithmetic, ScalarValue},
+    scalar::{ComplexValue, ScalarArithmetic, native::ScalarValue},
 };
 use std::{hint::black_box, io::Write, time::Instant};
 

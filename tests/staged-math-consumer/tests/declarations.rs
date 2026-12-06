@@ -135,7 +135,7 @@ fn fields_use_the_same_late_source_and_trailing_component_signature() {
 #[test]
 fn late_preparation_for_all_container_roles_runs_no_generator_until_initialization() {
     use staged_math::{
-        scalar::ScalarValue,
+        scalar::native::ScalarValue,
         tensor::{Matrix, Tensor},
     };
     use std::sync::{

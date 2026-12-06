@@ -141,6 +141,10 @@ def inventory():
                        'methods': {name: sorted(signatures) for name, signatures in sorted(parser.members.items())}}
     modules = re.findall(r'^pub mod ([a-z_]+);', (ROOT / 'crates/staged-math/src/lib.rs').read_text(), re.MULTILINE)
     assert all((DOCS / module / 'index.html').is_file() for module in modules)
+    # Direct native construction is an explicit advanced boundary, not a second
+    # construction route exported beside the ordinary Scalar declaration.
+    assert 'scalar/native/struct.ScalarValue.html' in items
+    assert 'scalar/struct.ScalarValue.html' not in items
     return {'modules': sorted(modules), 'scope': 'all-feature exported items; own methods include generated overloads and compute re-exports; standard blanket/num-complex methods delegated',
             'items': items}
 

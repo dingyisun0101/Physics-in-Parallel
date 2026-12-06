@@ -2,7 +2,7 @@ use staged_math::{
     ErrorKind, NewObject, ThisObject, WriteResultTo,
     scalar::{
         ComplexValue, Ieee754Propagation, ScalarAbsoluteValue, ScalarArithmetic, ScalarSquareRoot,
-        ScalarValue,
+        native::ScalarValue,
     },
 };
 
@@ -170,7 +170,7 @@ fn unchanged_domain_squared_magnitude_checks_every_ordered_native_width() {
 
 #[test]
 fn native_real_metric_destinations_select_integer_field_width_without_an_intermediate() {
-    use staged_math::{WriteResultTo, scalar::ScalarValue};
+    use staged_math::{WriteResultTo, scalar::native::ScalarValue};
     let source = ScalarValue::try_from_native(u128::MAX).unwrap();
     let mut double = ScalarValue::try_from_native(0_f64).unwrap();
     (&source)

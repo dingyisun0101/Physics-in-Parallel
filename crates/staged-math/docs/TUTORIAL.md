@@ -92,14 +92,14 @@ selection never makes deferred mathematical operations execute immediately.
 
 ### Advanced native interoperability
 
-`ScalarValue<R>` is an already represented native value. Its policy parameter uses
+`scalar::native::ScalarValue<R>` is an already represented native value. Its policy parameter uses
 `Finite` as the default numerical policy. It is transparent over R, stores no
 runtime type tag and allocates no numerical storage. It is available independently
 in the default build for an existing native ABI or custom numerical kernel.
 It is not the ordinary way to request a dtype on a mathematical declaration.
 
 ```rust
-use staged_math::{NewObject, ThisObject, WriteResultTo, scalar::ScalarValue};
+use staged_math::{NewObject, ThisObject, WriteResultTo, scalar::native::ScalarValue};
 
 let particles_per_cell = ScalarValue::try_from_native(12_u16)?;
 let cell_count = ScalarValue::try_from_native(4_u16)?;
@@ -506,7 +506,7 @@ corresponding destination-driven operations. Ready owners expose an
 `execution_context` handle for further admitted work, not a backend buffer.
 
 ```rust
-use staged_math::{ErrorKind, NewObject, WriteResultTo, scalar::ScalarValue};
+use staged_math::{ErrorKind, NewObject, WriteResultTo, scalar::native::ScalarValue};
 let maximum = ScalarValue::try_from_native(u8::MAX)?;
 let one = ScalarValue::try_from_native(1_u8)?;
 let failure = maximum

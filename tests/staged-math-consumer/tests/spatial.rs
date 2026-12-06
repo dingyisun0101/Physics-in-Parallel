@@ -69,7 +69,7 @@ fn deferred_spatial_inputs_bind_and_initialize_once_with_mathematical_pair_label
     width
         .with_initializer(initialization::generated_native(move |_| {
             counted.fetch_add(1, Ordering::SeqCst);
-            staged_math::scalar::ScalarValue::try_from_native(1f32)
+            staged_math::scalar::native::ScalarValue::try_from_native(1f32)
         }))
         .unwrap();
     let definition = SpatialIndex::new(&positions, &minimum, &maximum, &width).unwrap();

@@ -5,7 +5,7 @@ use staged_math::{
     execution::{ExecutionContext, Initializers, MathematicalModel, ObjectCollection, UpdatePlan},
     initialization::{self, Initializer, InitializerRecipe},
     input,
-    scalar::{Scalar, ScalarValue},
+    scalar::{Scalar, native::ScalarValue},
 };
 use std::sync::{
     Arc,
@@ -372,7 +372,7 @@ fn field_batch_sources_share_the_ordinary_tensor_initialization_contract() {
 fn scalar_late_preparation_remains_independent_of_containers() {
     use staged_math::{
         initialization,
-        scalar::{Scalar, ScalarValue},
+        scalar::{Scalar, native::ScalarValue},
     };
     use std::sync::{
         Arc,

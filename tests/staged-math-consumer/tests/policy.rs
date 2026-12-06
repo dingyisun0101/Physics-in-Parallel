@@ -1,6 +1,6 @@
 use staged_math::{
     ErrorKind, NewObject, WriteResultTo,
-    scalar::{Ieee754Propagation, ScalarValue},
+    scalar::{Ieee754Propagation, native::ScalarValue},
 };
 
 #[test]

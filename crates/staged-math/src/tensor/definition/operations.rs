@@ -59,20 +59,15 @@ pub struct TensorUpdate {
 impl Tensor {
     /// Declares axes and identity; attach the value recipe separately before materialization.
     pub fn declare(axes: impl IntoIterator<Item = Axis>) -> Result<Self> {
-        let axes = axes.into_iter().collect::<Vec<_>>();
-        crate::domain::validate_axes(&axes)?;
-        Ok(Self::from_definition(InferredDefinition::input(
-            axes.into(),
-        )?))
+        crate::initialization::declare(axes)
     }
     /// Attaches one deferred source while preserving every earlier reference to this identity.
     pub fn with_initializer(
         &mut self,
         recipe: impl crate::initialization::InitializerRecipe<Self>,
     ) -> Result<()> {
-        crate::execution::ensure_unmaterialized(self)?;
-        let source = Self::from_initializer(self.axes().to_vec(), recipe)?;
-        self.definition.set_initializer(source.definition)
+        self.definition
+            .attach_initializer(|axes| Ok(recipe.define(axes)?.definition))
     }
     /// Wraps a shared, shape-validated mathematical definition.
     pub(crate) fn from_definition<SourceDomain: Domain>(
@@ -885,13 +880,6 @@ impl Tensor {
             self,
             crate::execution::observe_object(self)?,
         )
-    }
-}
-
-impl Tensor {
-    /// Ranked wrappers validate the shared lifecycle before publishing a recipe.
-    pub(in crate::tensor) fn ensure_unmaterialized(&self) -> Result<()> {
-        crate::execution::ensure_unmaterialized(self)
     }
 }
 

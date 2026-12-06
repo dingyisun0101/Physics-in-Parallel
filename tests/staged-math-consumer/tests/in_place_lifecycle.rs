@@ -238,11 +238,13 @@ fn failed_callback_rolls_back_the_batch_and_releases_partial_numerical_storage()
     let mut second = Scalar::declare().unwrap();
     second
         .with_initializer(initialization::generated_native::<f32, _>(move |_| {
-            staged_math::scalar::ScalarValue::try_from_native(if gate.load(Ordering::Acquire) {
-                5.
-            } else {
-                f32::NAN
-            })
+            staged_math::scalar::native::ScalarValue::try_from_native(
+                if gate.load(Ordering::Acquire) {
+                    5.
+                } else {
+                    f32::NAN
+                },
+            )
         }))
         .unwrap();
     let mut collection = ObjectCollection::new().include(&first).include(&second);

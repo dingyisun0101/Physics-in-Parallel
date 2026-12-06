@@ -14,13 +14,19 @@ roots start with the mathematical role's `declare(...)`. A required width follow
 through `with_representation::<R>()`; an already typed source retains its dtype
 through `with_initializer(input::native_value/values(...))`. Initializer attachment
 and materialization act in place. Representation selection never selects eager
-execution. `ScalarValue<R>` remains advanced native interoperability, including
+execution. `scalar::native::ScalarValue<R>` provides advanced native interoperability, including
 the independent runtime-free scalar layer.
 
-The existing object implementation already supports this grammar. Current
-tutorial/README examples and native API documentation now identify it as the
-canonical ordinary construction route. No numerical kernels, operation signatures,
-representation-selection policy, manifests or dependencies change for this update.
+The construction refactor implements one closed declaration path for Scalar,
+Vector, Matrix and Tensor and one atomic initializer attachment path. Compound
+objects delegate to those numerical roles. The obsolete internal builder and
+duplicated frontend attachment checks are removed.
+
+Direct native construction now lives behind the explicit public `scalar::native`
+boundary. The former `scalar::ScalarValue` export is removed; migrate advanced
+imports to `scalar::native::ScalarValue`. Its transparent payload and immediate
+checked arithmetic are unchanged. Numerical kernels, operation names, binding
+policy, manifests and dependencies retain their existing contracts.
 
 ## Category disposition
 

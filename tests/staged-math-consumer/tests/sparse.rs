@@ -4,7 +4,7 @@ use staged_math::{
     domain::Real,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization, input,
-    scalar::{ComplexValue, ScalarValue},
+    scalar::{ComplexValue, native::ScalarValue},
     tensor::{Axis, Index, Matrix, Selection, Storage, Tensor},
 };
 

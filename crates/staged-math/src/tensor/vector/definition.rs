@@ -13,7 +13,7 @@ ranked_container!(
 impl Vector {
     /// Declares component indices and identity without selecting values or dtype.
     pub fn declare(axis: Axis) -> Result<Self> {
-        Self::from_tensor(&super::Tensor::declare([axis])?)
+        crate::initialization::declare([axis])
     }
     /// Describes a vector on one declared component index set, without filling values.
     #[cfg(feature = "structures")]

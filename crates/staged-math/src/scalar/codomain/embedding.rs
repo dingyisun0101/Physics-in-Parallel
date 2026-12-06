@@ -1,7 +1,9 @@
 use crate::{
     CodomainDestination, NewObject, Result, ResultWriter,
     domain::{Complex, Integer, NumericDomain, Real},
-    scalar::{ComplexValue, ExplicitConversion, ScalarArithmetic, ScalarSquareRoot, ScalarValue},
+    scalar::{
+        ComplexValue, ExplicitConversion, ScalarArithmetic, ScalarSquareRoot, native::ScalarValue,
+    },
 };
 
 /// Canonical native inclusion into an explicitly chosen mathematical domain.

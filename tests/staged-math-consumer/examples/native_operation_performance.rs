@@ -1,7 +1,9 @@
 //! Native scalar operation coverage; fixed homogeneous representations, no execution context.
 use staged_math::{
     NewObject, WriteResultTo,
-    scalar::{ComplexValue, ScalarArithmetic, ScalarDivision, ScalarSquareRoot, ScalarValue},
+    scalar::{
+        ComplexValue, ScalarArithmetic, ScalarDivision, ScalarSquareRoot, native::ScalarValue,
+    },
 };
 use std::hint::black_box;
 #[path = "support/measurement.rs"]
