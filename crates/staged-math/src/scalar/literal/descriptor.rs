@@ -25,6 +25,8 @@ pub struct Scalar {
 }
 impl Scalar {
     /// Declares a scalar identity without a recipe, numerical owner or selected device.
+    /// Native representation requirements follow through `with_representation`;
+    /// typed sources use `with_initializer(input::native_value(value))`.
     pub fn declare() -> crate::Result<Self> {
         crate::initialization::ObjectBuilder::new([]).declare()
     }
@@ -67,7 +69,8 @@ impl Scalar {
     pub fn literal_descriptor(&self) -> Option<&Literal> {
         self.literal.as_ref()
     }
-    /// Adds a hard first-binding requirement, never an implicit cast.
+    /// Returns this identity's configured handle with a hard first-binding requirement.
+    /// This does not fill numerical values or select immediate execution, and is never a cast.
     pub fn with_representation<R: crate::scalar::Representation>(self) -> crate::Result<Self> {
         crate::execution::ensure_unmaterialized(&self)?;
         Ok(Self {

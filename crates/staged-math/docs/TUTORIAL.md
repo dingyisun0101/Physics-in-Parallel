@@ -69,10 +69,34 @@ The crate is unpublished; use its repository path while working on this branch.
 
 ## 2. Scalar-only programs
 
+Start ordinary mathematical objects with `declare`, including when a concrete
+native representation is required. Scalar declarations require `deferred`;
+execution requires `cpu` or an admitted backend, without enabling tensors.
+
+```rust
+# #[cfg(feature="cpu")] {
+use staged_math::{execution::ExecutionContext, integer, scalar::Scalar};
+let mut particle_count = Scalar::declare()?.with_representation::<u16>()?;
+particle_count.with_initializer(integer!(1200))?;
+let execution_context = ExecutionContext::cpu()?;
+particle_count.materialize(&execution_context)?;
+assert_eq!(particle_count.observe()?.native_value::<u16>()?, 1200);
+# }
+# Ok::<(), staged_math::Error>(())
+```
+
+Omit `with_representation` when no concrete width is required. An already typed
+source uses `with_initializer(input::native_value(value))` and preserves its dtype;
+it does not need another constructor or a duplicate width annotation. Representation
+selection never makes deferred mathematical operations execute immediately.
+
+### Advanced native interoperability
+
 `ScalarValue<R>` is an already represented native value. Its policy parameter uses
 `Finite` as the default numerical policy. It is transparent over R, stores no
-runtime type tag and allocates no numerical storage. Use it when your program
-already has a native ABI or intentionally chooses a representation immediately.
+runtime type tag and allocates no numerical storage. It is available independently
+in the default build for an existing native ABI or custom numerical kernel.
+It is not the ordinary way to request a dtype on a mathematical declaration.
 
 ```rust
 use staged_math::{NewObject, ThisObject, WriteResultTo, scalar::ScalarValue};
@@ -133,7 +157,7 @@ The public native capability traits support generic numerical helpers:
 Their checked methods validate raw native arguments. The explicitly named
 `ieee_*` methods are the propagation alternatives where admitted. These are
 lower-level capabilities for already represented values; ordinary object code
-uses the destination grammar above. The supported representation registry is
+declares mathematical objects and uses the shared destination grammar. The supported representation registry is
 sealed. `Domain`, `NumericDomain`, `OrderedNumericDomain`, `FieldDomain` and
 `EmbedsInto` are bounds, not hooks for inventing contradictory domain rules.
 `ComplexValue` is the num-complex native payload re-export, with its upstream

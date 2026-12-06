@@ -3,6 +3,11 @@ use crate::Result;
 
 /// A validated scalar whose numerical representation is selected exactly once.
 ///
+/// This is an advanced native interoperability value. Ordinary mathematical
+/// objects use `Scalar::declare()` (with the `deferred` feature), optionally
+/// followed by `with_representation::<R>()`, initializer attachment and materialization.
+/// Selecting a representation on that declaration does not select immediate execution.
+///
 /// This is a transparent native value, with no graph, allocation or mode flag.
 /// Copying it copies the value rather than creating an alias of mutable state.
 #[repr(transparent)]

@@ -1,5 +1,13 @@
 # Mathematical crate readiness
 
+The [grouped API review](API-CATEGORIES.md) settles the unaffected categories and
+records declaration-first native representation selection. The existing object
+implementation supplies this grammar; current ordinary examples use declare,
+optional with_representation and in-place initializer attachment/materialization.
+Direct native value constructors are advanced interoperability APIs.
+[Declaration-first verification](qualification/declaration-first/20261206T040512514822Z/README.md)
+records the focused checks separately from earlier numerical/device campaigns.
+
 Current lifecycle: [materialization acts in place](EFFECTS.md), preserving the
 mathematical role and identity. Independent-run factories use `instantiate`;
 prepared checkpoint restoration uses `instantiate_from_checkpoint`. The

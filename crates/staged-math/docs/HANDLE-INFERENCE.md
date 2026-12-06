@@ -4,8 +4,11 @@ Use plain `Scalar`, `Vector`, `Matrix`, `Tensor`, `Field`, `Basis`, `LinearMap`
 in declarations, model fields and function signatures.
 These handles describe mathematical roles. Their `declare` constructors take
 mathematical structure; `with_initializer` attaches the recipe in place. They carry no public scalar-domain
-parameter. Native `ScalarValue<Representation>` remains available independently
-when a concrete numerical ABI is already part of the requirement.
+parameter. A required native width follows declaration through
+`with_representation::<R>()`; typed input attaches through
+`with_initializer(input::native_value(value))` and preserves its existing dtype.
+Neither changes execution timing. Native `ScalarValue<Representation>` remains
+an independent advanced interoperability tool for an already chosen numerical ABI.
 
 `materialize(&mut self, context)` initializes that existing mathematical object
 and returns `Result<()>`; observe through the same handle. Explicit `instantiate`

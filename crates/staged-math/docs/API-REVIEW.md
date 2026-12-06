@@ -2272,3 +2272,26 @@ whole-crate review; the walkthrough stays paused at **4 / 373**.
 The [effect contract](EFFECTS.md), [source review](EFFECT-AUDIT.md) and complete
 signature ledger record the decisions. All preceding user comments remain
 collected for discussion at the end; this change does not advance the review.
+
+## 2026-12-05: representative categories and declaration-first representation
+
+After implementation of in-place materialization, the user requested one
+representative per shared API grammar rather than a literal review of every
+export. The sequence became 24 categories; declaration/materialization was
+already covered, and the native arithmetic example represented category 2.
+The user's "ok" is retained with that presentation. At category 3, the user
+proposed: "::declare should be the universal entry point. native representation
+needs to be a follow up method." The proposed grammar was accepted with "agreed".
+
+Ordinary mathematical roots use declare, optional with_representation, in-place
+with_initializer and in-place materialize. Typed input attaches through the same
+boundary and retains its dtype; representation selection does not select eager
+execution. Existing ScalarValue constructors remain advanced ABI/kernel
+interoperability. The object layer already implements these contracts; this update
+makes the ordinary/advanced distinction explicit in current examples and docs.
+
+The user then instructed "settle the rest of categoried unaffected by this
+change". [API-CATEGORIES](API-CATEGORIES.md) records categories 3–24 as settled
+under their existing approved contracts, without claiming individual presentation
+of every remaining example. All previous comments and historical presentations
+are preserved. No further walkthrough of unchanged overloads is required.

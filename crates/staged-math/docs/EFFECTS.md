@@ -119,7 +119,7 @@ does not materialize or alter the reusable declaration itself.
 
 | API family | Effect | Required result |
 | --- | --- | --- |
-| `declare`, native constructors, input/initializer constructors | Create a new identity, represented value or deferred recipe | New value |
+| `declare`, advanced native constructors, input/initializer constructors | Create a new identity, represented value or deferred recipe | New value |
 | Object `with_initializer(&mut self, recipe)` | Attach one recipe to the existing identity now | `Result<()>` |
 | `materialize(&mut self, context)` | Initialize the existing object or program once | `Result<()>` |
 | `execute`, native writes, cache setters | Change an existing numerical owner | Unit/status; a meaningful change receipt is allowed |
@@ -144,6 +144,12 @@ requests such as dense-workspace selection. They do not cast numerical values or
 reconfigure a live owner. Some construct a new mathematical definition, so a
 blanket conversion to `&mut self -> ()` would change existing expression identity
 and invalidate earlier equations.
+
+Ordinary construction always starts with the role's `declare(...)` method.
+`with_representation::<R>()` is an optional follow-up first-binding requirement,
+not a cast or an immediate-execution switch. Typed native input supplies dtype
+evidence through the ordinary initializer attachment boundary. Direct native
+constructors remain advanced interoperability APIs.
 
 An in-place operation may legitimately return a receipt: categorical replacement
 returns the old/new labels, and an RNG step returns its sampled value while

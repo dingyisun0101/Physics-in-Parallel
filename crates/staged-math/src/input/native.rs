@@ -11,6 +11,8 @@ pub fn native_values<R: Representation>(values: Vec<R>) -> Initializer {
 }
 
 /// Retains one already typed scalar input without requiring a one-entry Vec.
+/// Attach it to `Scalar::declare()` with `with_initializer`; the input fixes its
+/// existing dtype but does not materialize the object or implicitly cast it.
 pub fn native_value<R: Representation>(value: R) -> Initializer {
     native_values(vec![value])
 }

@@ -1,0 +1,17 @@
+{
+  "scope": "Canonical declaration-first ordinary construction; direct native API remains advanced; unchanged categories 3-24 settled",
+  "base_commit": "b96d0cbf169d1e391d983dee8e2ef552e353959e",
+  "all_passed": true,
+  "cpu_tests": 39,
+  "crate_doctests": 100,
+  "readme_examples": 4,
+  "documentation_examples_total": 104,
+  "public_signatures_unchanged": true,
+  "rust_executable_code_unchanged": true,
+  "baseline_manifest_sha256": "b213aba570586bf50e3c7f7c05beb68aa67fcf062bbac33993f4af22c3fc5dc3",
+  "categories_3_through_24_settled_unchanged": true,
+  "resource_fraction": 0.3,
+  "memory_peak_bytes": 4081172480,
+  "cleanup_bytes": 4242474233,
+  "qualification_limits": "Focused CPU/static/docs checks only; no new GPU runtime or performance campaign"
+}

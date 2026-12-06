@@ -6,7 +6,8 @@ a topology and trailing component axes; NeighborGraph specifies nodes and ordere
 edges. LinearMap/Basis specify coordinate spaces, Factorization its operator axes
 and mathematical algorithm, WeightedDistribution its items, and SpatialIndex its
 point/component axes and geometry. Derived mathematical expressions use operation
-methods. Native interoperability owners retain their explicitly represented APIs.
+methods. Representation is a follow-up requirement, never a different ordinary
+constructor. Low-level native interoperability owners remain advanced APIs.
 
 `with_initializer(recipe)` attaches a recipe to an existing declaration **in
 place** and returns `Result<()>`. It accepts built-in, custom, one-shot and
@@ -25,6 +26,69 @@ assert_eq!(temperature.observe()?.representation_name(), "f32");
 # }
 # Ok::<(), staged_math::Error>(())
 ```
+
+## Select a representation only when required
+
+The same declaration can carry an explicit native representation requirement:
+
+```rust
+# #[cfg(feature="cpu")] {
+use staged_math::{execution::ExecutionContext, integer, scalar::Scalar};
+let mut particle_count = Scalar::declare()?.with_representation::<u16>()?;
+particle_count.with_initializer(integer!(1200))?;
+assert!(particle_count.observe().is_err());
+let execution_context = ExecutionContext::cpu()?;
+particle_count.materialize(&execution_context)?;
+assert_eq!(particle_count.observe()?.native_value::<u16>()?, 1200);
+# }
+# Ok::<(), staged_math::Error>(())
+```
+
+`with_representation::<R>()` consumes the configuration handle and returns its
+replacement. It preserves mathematical identity, records a hard first-binding
+requirement, and neither fills numbers nor changes execution timing. It is not a
+cast. Requirements cannot rebind a materialized owner; use an explicit independent
+conversion for an existing numerical value.
+
+Already typed input supplies its own representation evidence through the same
+declaration and attachment grammar. Do not repeat a representation requirement
+unless the model independently requires it:
+
+```rust
+# #[cfg(feature="cpu")] {
+use staged_math::{execution::ExecutionContext, input, scalar::Scalar};
+let mut temperature = Scalar::declare()?;
+temperature.with_initializer(input::native_value(-0_f64))?;
+let execution_context = ExecutionContext::cpu()?;
+temperature.materialize(&execution_context)?;
+assert_eq!(temperature.observe()?.native_value::<f64>()?.to_bits(), (-0_f64).to_bits());
+# }
+# Ok::<(), staged_math::Error>(())
+```
+
+Conflicting typed input is an error, not a request to convert it:
+
+```rust
+# #[cfg(feature="cpu")] {
+use staged_math::{ErrorKind, execution::ExecutionContext, input, scalar::Scalar};
+let mut temperature = Scalar::declare()?.with_representation::<f32>()?;
+temperature.with_initializer(input::native_value(273.15_f64))?;
+let execution_context = ExecutionContext::cpu()?;
+assert_eq!(temperature.materialize(&execution_context).unwrap_err().kind(), ErrorKind::Representation);
+assert!(temperature.observe().is_err());
+# }
+# Ok::<(), staged_math::Error>(())
+```
+
+Vector, Matrix and Tensor use the same follow-up requirement after their
+structure-bearing declaration. Compound objects resolve their constituent
+requirements jointly; their role-specific constraints remain in force.
+
+`ScalarValue<R>` and direct native capability traits are advanced interoperability
+tools for an already selected ABI or custom native kernels. They preserve the
+independent, transparent native scalar layer. Ordinary mathematical programs
+start with `Scalar::declare()` even when a native width is required; selecting
+that width does not opt into the advanced immediate-execution API.
 
 ## Literal recipes and mathematical operands
 
