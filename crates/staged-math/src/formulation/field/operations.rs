@@ -2,9 +2,7 @@
 use super::{Field, FieldState};
 use crate::{
     NewObject, OperationFailure, Result, ResultWriter, ThisObject, WriteResultTo,
-    scalar::{Scalar, ScalarState},
-    structure::CartesianLattice,
-    tensor::TensorUpdate,
+    scalar::ScalarState, structure::CartesianLattice, tensor::TensorUpdate,
 };
 
 fn compatible_lattices(left: &CartesianLattice, right: &CartesianLattice) -> Result<()> {
@@ -128,10 +126,10 @@ binary_operations!(FieldState, ();
 );
 
 macro_rules! scalar_operations {
-    ($object:ident, $scalar:ident, $mutation:ty; $($method:ident: $bound:ident),* $(,)?) => {$ (
+    ($object:ident, $scalar:ty, $mutation:ty; $($method:ident: $bound:ident),* $(,)?) => {$ (
         impl ResultWriter<&$object, NewObject> {
             #[doc = concat!("Applies ", stringify!($method), " to every value while preserving the lattice.")]
-            pub fn $method(self, scalar: &$scalar) -> Result<$object> {
+            pub fn $method(self, scalar: $scalar) -> Result<$object> {
                 Ok($object {
                     topology: self.source.topology.clone(),
                     values: (&self.source.values).write_result_to(NewObject).$method(scalar)?,
@@ -140,29 +138,29 @@ macro_rules! scalar_operations {
         }
         impl ResultWriter<$object, NewObject> {
             #[doc = concat!("Consumes the field for ", stringify!($method), "; failure returns the unchanged source.")]
-            pub fn $method(self, scalar: &$scalar) -> std::result::Result<$object, Box<OperationFailure<$object>>> {
+            pub fn $method(self, scalar: $scalar) -> std::result::Result<$object, Box<OperationFailure<$object>>> {
                 (&self.source).write_result_to(NewObject).$method(scalar)
                     .map_err(|error| Box::new(OperationFailure::new(error, self.source)))
             }
         }
         impl ResultWriter<&mut $object, ThisObject> {
             #[doc = concat!("Applies ", stringify!($method), " to this field without changing its binding.")]
-            pub fn $method(self, scalar: &$scalar) -> Result<$mutation> {
+            pub fn $method(self, scalar: $scalar) -> Result<$mutation> {
                 (&mut self.source.values).write_result_to(ThisObject).$method(scalar)
             }
         }
         impl ResultWriter<&$object, &mut $object> {
             #[doc = concat!("Writes ", stringify!($method), " into a field with the same lattice.")]
-            pub fn $method(self, scalar: &$scalar) -> Result<$mutation> {
+            pub fn $method(self, scalar: $scalar) -> Result<$mutation> {
                 compatible_lattices(&self.source.topology, &self.destination.topology)?;
                 (&self.source.values).write_result_to(&mut self.destination.values).$method(scalar)
             }
         }
     )*};
 }
-scalar_operations!(Field, Scalar, TensorUpdate;
+scalar_operations!(Field, impl crate::scalar::ScalarOperand, TensorUpdate;
     scalar_addition: NumericDomain, scalar_multiplication: NumericDomain, scalar_division: FieldDomain,
 );
-scalar_operations!(FieldState, ScalarState, ();
+scalar_operations!(FieldState, &ScalarState, ();
     scalar_addition: NumericDomain, scalar_multiplication: NumericDomain, scalar_division: FieldDomain,
 );

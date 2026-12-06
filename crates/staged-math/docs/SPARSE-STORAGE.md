@@ -17,13 +17,12 @@ use staged_math::tensor::{Axis, Storage, Tensor};
 use staged_math::{NewObject, WriteResultTo, input};
 
 let environment = ExecutionContext::cpu()?;
-let displacement = Tensor::declare(
-    [Axis::with_integer_indices(-2..=2)?.with_name("site")?],
-    Some(
-        input::native_entries(vec![(vec![(-1).into()], 3_f32), (vec![2.into()], -0_f32)])
-            .into(),
-    ),
-)?;
+let mut displacement =
+    Tensor::declare([Axis::with_integer_indices(-2..=2)?.with_name("site")?])?;
+displacement.with_initializer(input::native_entries(vec![
+    (vec![(-1).into()], 3_f32),
+    (vec![2.into()], -0_f32),
+]))?;
 let mut displacement_state = displacement.materialize(&environment)?;
 assert_eq!(displacement_state.storage(), Storage::Sparse);
 
@@ -103,10 +102,8 @@ use staged_math::input;
 use staged_math::tensor::{Axis, Storage, Tensor};
 
 let environment = ExecutionContext::cpu()?;
-let temperature = Tensor::declare(
-    [Axis::with_length(1_000_000)?.with_name("site")?],
-    Some(input::native_entries(vec![(vec![750_000.into()], 2_f32)]).into()),
-)?;
+let mut temperature = Tensor::declare([Axis::with_length(1_000_000)?.with_name("site")?])?;
+temperature.with_initializer(input::native_entries(vec![(vec![750_000.into()], 2_f32)]))?;
 let state = temperature.materialize(&environment)?;
 let encoded = state.encoded_object()?;
 assert_eq!(encoded.encoded_bytes().len(), 12);
@@ -154,11 +151,12 @@ use staged_math::{
 };
 
 let context = ExecutionContext::cpu()?;
-let charge = Tensor::declare(
-    [Axis::with_length(1_000_000_000)?.with_name("site")?],
-    Some(input::native_entries(vec![(vec![999_999_999.into()], 4_f32)]).into()),
-)?
-.materialize(&context)?;
+let mut charge = Tensor::declare([Axis::with_length(1_000_000_000)?.with_name("site")?])?;
+charge.with_initializer(input::native_entries(vec![(
+    vec![999_999_999.into()],
+    4_f32,
+)]))?;
+let charge = charge.materialize(&context)?;
 let observed_charge = charge.observe()?;
 let compressed_bytes = observed_charge.byte_len();
 assert_eq!(observed_charge.stored_entry_count(), 1);

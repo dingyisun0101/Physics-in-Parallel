@@ -23,8 +23,8 @@ use staged_math::{
 };
 let categories = Axis::with_labels(["west", "east", "north"])?.with_name("category")?;
 // This native input is the representation boundary; the Vector has no domain/dtype label.
-let category_counts =
-    Vector::declare(categories, Some(input::native_values(vec![2_u8, 1, 1])))?;
+let mut category_counts = Vector::declare(categories)?;
+category_counts.with_initializer(input::native_values(vec![2_u8, 1, 1]))?;
 let distribution = WeightedDistribution::from_weights(&category_counts)?;
 let indexed_random = IndexedRng::new(ResolvedRng::new(731, RngMethod::IndexedSplitMix64))?;
 let selection_coordinates = SamplingCoordinates {
@@ -84,14 +84,13 @@ use staged_math::{
     tensor::{Axis, Vector},
 };
 let execution_context = ExecutionContext::cpu()?;
-let weights = Vector::declare(
-    Axis::with_labels(["west", "east", "north"])?,
-    Some(input::native_values(vec![2_u8, 1, 1])),
-)?;
+let mut weights = Vector::declare(Axis::with_labels(["west", "east", "north"])?)?;
+weights.with_initializer(input::native_values(vec![2_u8, 1, 1]))?;
 let distribution = WeightedDistribution::from_weights(&weights)?;
 let mut distribution_state = distribution.materialize(&execution_context)?;
-let unit_weight =
-    Scalar::declare(Some(input::native_value(1_u8)))?.materialize(&execution_context)?;
+let mut unit_weight = Scalar::declare()?;
+unit_weight.with_initializer(input::native_value(1_u8))?;
+let unit_weight = unit_weight.materialize(&execution_context)?;
 (&mut distribution_state)
     .write_result_to(ThisObject)
     .weight_transfer("west", "north", &unit_weight)?;
@@ -162,10 +161,8 @@ use staged_math::{
 };
 use std::io::Cursor;
 let execution_context = ExecutionContext::cpu()?;
-let weights = Vector::declare(
-    Axis::with_length(2)?,
-    Some(input::native_values(vec![2_u8, 1])),
-)?;
+let mut weights = Vector::declare(Axis::with_length(2)?)?;
+weights.with_initializer(input::native_values(vec![2_u8, 1]))?;
 let distribution_state =
     WeightedDistribution::from_weights(&weights)?.materialize(&execution_context)?;
 let mut canonical_bytes = Vec::new();

@@ -33,16 +33,15 @@ impl Basis {
     pub fn declare(
         source: crate::structure::CoordinateSpace,
         target: crate::structure::CoordinateSpace,
-        initializer: Option<crate::initialization::Initializer>,
     ) -> Result<Self> {
-        Self::from_linear_map(&LinearMap::declare(source, target, initializer)?)
+        Self::from_linear_map(&LinearMap::declare(source, target)?)
     }
     /// Attaches generating coefficients; previously constructed coordinate operations retain their identity.
-    pub fn set_initializer(
+    pub fn with_initializer(
         &mut self,
         recipe: impl crate::initialization::InitializerRecipe<crate::tensor::Matrix>,
     ) -> Result<()> {
-        self.map.set_initializer(recipe)
+        self.map.with_initializer(recipe)
     }
     /// Allows the pivoted-QR rank/coordinate solver to use admitted dense workspace.
     /// Generating vectors keep their original storage and precision.

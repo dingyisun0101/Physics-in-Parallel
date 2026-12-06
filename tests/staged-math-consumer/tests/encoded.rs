@@ -11,7 +11,8 @@ use staged_math::{
 fn decoding_is_deferred_and_never_hides_a_source_type_conversion() {
     let context = ExecutionContext::cpu().unwrap();
     let invalid = input::encoded_values::<bool>(vec![2]).unwrap();
-    let boolean = Scalar::declare(Some((invalid).into())).unwrap();
+    let mut boolean = Scalar::declare().unwrap();
+    boolean.with_initializer(invalid).unwrap();
     let plan = boolean.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
     assert_eq!(plan.materialize().err().unwrap().kind(), ErrorKind::Domain);
@@ -19,26 +20,27 @@ fn decoding_is_deferred_and_never_hides_a_source_type_conversion() {
     let bytes = 0.1_f64.to_le_bytes().to_vec();
     let source = input::encoded_values::<f64>(bytes.clone()).unwrap();
     assert_eq!(source.len(), 1);
-    let scalar = Scalar::declare(Some((source.clone()).into()))
-        .unwrap()
-        .with_representation::<f32>()
-        .unwrap();
+    let mut scalar = Scalar::declare().unwrap();
+    scalar.with_initializer(source.clone()).unwrap();
+    let scalar = scalar.with_representation::<f32>().unwrap();
     assert_eq!(
         scalar.prepare(&context).err().unwrap().kind(),
         ErrorKind::Representation
     );
-    let exact = Scalar::declare(Some(source.clone().convert_exact_as::<f32>()))
-        .unwrap()
-        .prepare(&context)
+    let mut exact = Scalar::declare().unwrap();
+    exact
+        .with_initializer(source.clone().convert_exact_as::<f32>())
         .unwrap();
+    let exact = exact.prepare(&context).unwrap();
     assert_eq!(
         exact.materialize().err().unwrap().kind(),
         ErrorKind::Inexact
     );
-    let rounded = Scalar::declare(Some(source.convert_as::<f32>()))
-        .unwrap()
-        .materialize(&context)
+    let mut rounded = Scalar::declare().unwrap();
+    rounded
+        .with_initializer(source.convert_as::<f32>())
         .unwrap();
+    let rounded = rounded.materialize(&context).unwrap();
     assert_eq!(
         rounded.observe().unwrap().native_value::<f32>().unwrap(),
         0.1_f32
@@ -49,19 +51,18 @@ fn decoding_is_deferred_and_never_hides_a_source_type_conversion() {
 #[test]
 fn encoded_wide_integers_complex_components_and_independent_launches_are_preserved() {
     let context = ExecutionContext::cpu().unwrap();
-    let definition = Tensor::declare(
-        [Axis::with_integer_indices(-1..=0)
-            .and_then(|declared_axis| declared_axis.with_name("site"))
-            .unwrap()],
-        Some(
-            (input::encoded_values::<u128>(
+    let mut definition = Tensor::declare([Axis::with_integer_indices(-1..=0)
+        .and_then(|declared_axis| declared_axis.with_name("site"))
+        .unwrap()])
+    .unwrap();
+    definition
+        .with_initializer(
+            input::encoded_values::<u128>(
                 [u128::MAX.to_le_bytes(), (u128::MAX - 1).to_le_bytes()].concat(),
             )
-            .unwrap())
-            .into(),
-        ),
-    )
-    .unwrap();
+            .unwrap(),
+        )
+        .unwrap();
     let plan = definition.prepare(&context).unwrap();
     let mut first = plan.materialize().unwrap();
     let second = plan.materialize().unwrap();
@@ -74,10 +75,9 @@ fn encoded_wide_integers_complex_components_and_independent_launches_are_preserv
         [(-0_f32).to_le_bytes(), f32::from_bits(1).to_le_bytes()].concat(),
     )
     .unwrap();
-    let scalar = Scalar::declare(Some((source).into()))
-        .unwrap()
-        .materialize(&context)
-        .unwrap();
+    let mut scalar = Scalar::declare().unwrap();
+    scalar.with_initializer(source).unwrap();
+    let scalar = scalar.materialize(&context).unwrap();
     let value = scalar
         .observe()
         .unwrap()

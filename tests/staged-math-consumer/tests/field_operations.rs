@@ -17,13 +17,11 @@ fn lattice(periodic: bool) -> CartesianLattice {
 #[test]
 fn pointwise_fields_keep_lattice_component_axes_and_native_precision() {
     let context = ExecutionContext::cpu().unwrap();
-    let density = Field::declare(
-        lattice(true),
-        [Axis::with_labels(["x", "y"]).unwrap()],
-        Some(constant(real!(1.25))),
-    )
-    .unwrap();
-    let scale = real!(2);
+    let mut density =
+        Field::declare(lattice(true), [Axis::with_labels(["x", "y"]).unwrap()]).unwrap();
+    density.with_initializer(constant(real!(1.25))).unwrap();
+    let mut scale = staged_math::scalar::Scalar::declare().unwrap();
+    scale.with_initializer(real!(2)).unwrap();
     let scaled = (&density)
         .write_result_to(NewObject)
         .scalar_multiplication(&scale)
@@ -52,8 +50,10 @@ fn pointwise_fields_keep_lattice_component_axes_and_native_precision() {
 #[test]
 fn deferred_field_updates_share_the_tensor_owner_and_execute_once() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut density = Field::declare(lattice(false), [], Some(constant(real!(2)))).unwrap();
-    let addition = Field::declare(lattice(false), [], Some(constant(real!(3)))).unwrap();
+    let mut density = Field::declare(lattice(false), []).unwrap();
+    density.with_initializer(constant(real!(2))).unwrap();
+    let mut addition = Field::declare(lattice(false), []).unwrap();
+    addition.with_initializer(constant(real!(3))).unwrap();
     let update = (&mut density)
         .write_result_to(ThisObject)
         .field_addition(&addition)
@@ -84,8 +84,10 @@ fn deferred_field_updates_share_the_tensor_owner_and_execute_once() {
 #[test]
 fn same_axes_with_different_periodicity_cannot_be_combined_or_written() {
     let context = ExecutionContext::cpu().unwrap();
-    let periodic = Field::declare(lattice(true), [], Some(constant(real!(2)))).unwrap();
-    let bounded = Field::declare(lattice(false), [], Some(constant(real!(3)))).unwrap();
+    let mut periodic = Field::declare(lattice(true), []).unwrap();
+    periodic.with_initializer(constant(real!(2))).unwrap();
+    let mut bounded = Field::declare(lattice(false), []).unwrap();
+    bounded.with_initializer(constant(real!(3))).unwrap();
     assert!(
         (&periodic)
             .write_result_to(NewObject)
@@ -111,18 +113,15 @@ fn same_axes_with_different_periodicity_cannot_be_combined_or_written() {
 #[test]
 fn supplied_and_consuming_ready_operations_are_transactional() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Field::declare(lattice(true), [], Some(constant(real!(2))))
-        .unwrap()
-        .materialize(&context)
-        .unwrap();
-    let addition = Field::declare(lattice(true), [], Some(constant(real!(3))))
-        .unwrap()
-        .materialize(&context)
-        .unwrap();
-    let mut destination = Field::declare(lattice(true), [], Some(constant(real!(7))))
-        .unwrap()
-        .materialize(&context)
-        .unwrap();
+    let mut source = Field::declare(lattice(true), []).unwrap();
+    source.with_initializer(constant(real!(2))).unwrap();
+    let source = source.materialize(&context).unwrap();
+    let mut addition = Field::declare(lattice(true), []).unwrap();
+    addition.with_initializer(constant(real!(3))).unwrap();
+    let addition = addition.materialize(&context).unwrap();
+    let mut destination = Field::declare(lattice(true), []).unwrap();
+    destination.with_initializer(constant(real!(7))).unwrap();
+    let mut destination = destination.materialize(&context).unwrap();
     (&source)
         .write_result_to(&mut destination)
         .field_addition(&addition)
@@ -136,7 +135,9 @@ fn supplied_and_consuming_ready_operations_are_transactional() {
         &[5.; 3]
     );
 
-    let zero = real!(0).materialize(&context).unwrap();
+    let mut zero = staged_math::scalar::Scalar::declare().unwrap();
+    zero.with_initializer(real!(0)).unwrap();
+    let zero = zero.materialize(&context).unwrap();
     let failure = destination
         .write_result_to(NewObject)
         .scalar_division(&zero)
@@ -152,7 +153,8 @@ fn supplied_and_consuming_ready_operations_are_transactional() {
 #[test]
 fn explicit_codomain_changes_values_and_retains_the_lattice() {
     let context = ExecutionContext::cpu().unwrap();
-    let negative = Field::declare(lattice(true), [], Some(constant(real!(-4)))).unwrap();
+    let mut negative = Field::declare(lattice(true), []).unwrap();
+    negative.with_initializer(constant(real!(-4))).unwrap();
     let root = (&negative)
         .write_result_to(NewObject.codomain::<Complex>())
         .square_root()
@@ -180,22 +182,20 @@ fn optional_local_axis_names_do_not_change_field_domains_or_shared_tensor_identi
     let context = ExecutionContext::cpu().unwrap();
     let site = Axis::with_length(2).unwrap();
     let components = Axis::with_labels(["x", "y"]).unwrap();
-    let values = Tensor::declare(
-        [
-            site.with_name("point").unwrap(),
-            components.with_name("component").unwrap(),
-        ],
-        Some(constant(real!(3))),
-    )
+    let mut values = Tensor::declare([
+        site.with_name("point").unwrap(),
+        components.with_name("component").unwrap(),
+    ])
     .unwrap();
+    values.with_initializer(constant(real!(3))).unwrap();
     let topology = CartesianLattice::new([site.with_name("site").unwrap()], [true]).unwrap();
     let associated = Field::from_tensor(topology, &values).unwrap();
-    let other = Field::declare(
+    let mut other = Field::declare(
         CartesianLattice::new([site.with_name("cell").unwrap()], [true]).unwrap(),
         [components.with_name("direction").unwrap()],
-        Some(constant(real!(2))),
     )
     .unwrap();
+    other.with_initializer(constant(real!(2))).unwrap();
     let shared = ObjectCollection::new()
         .include(&associated)
         .include(&values)
@@ -265,7 +265,7 @@ fn optional_local_axis_names_do_not_change_field_domains_or_shared_tensor_identi
 fn field_storage_and_late_preparation_use_the_single_tensor_binding() {
     use staged_math::{input, tensor::Storage};
     let context = ExecutionContext::cpu().unwrap();
-    let declaration = Field::declare(lattice(false), [], None)
+    let declaration = Field::declare(lattice(false), [])
         .unwrap()
         .with_storage(Storage::Sparse)
         .unwrap();

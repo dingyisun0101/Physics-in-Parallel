@@ -12,18 +12,19 @@ fn all_native_representations_use_mathematical_coordinates_and_include_dense_zer
     let context = ExecutionContext::cpu().unwrap();
     macro_rules! check {
         ($native:ty,$zero:expr,$value:expr) => {{
-            let source = Matrix::declare(
+            let mut source = Matrix::declare(
                 Axis::with_integer_indices(-1..=0)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
                     .unwrap(),
                 Axis::with_labels(["x", "y"])
                     .and_then(|declared_axis| declared_axis.with_name("component"))
                     .unwrap(),
-                Some((input::native_values(vec![$zero, $value, $value, $zero])).into()),
             )
-            .unwrap()
-            .materialize(&context)
             .unwrap();
+            source
+                .with_initializer(input::native_values(vec![$zero, $value, $value, $zero]))
+                .unwrap();
+            let source = source.materialize(&context).unwrap();
             let observed = source.observe().unwrap();
             let bytes = observed.byte_len();
             assert_eq!(observed.stored_entry_count(), 4);
@@ -86,15 +87,16 @@ fn all_native_representations_use_mathematical_coordinates_and_include_dense_zer
 #[test]
 fn wrong_representation_precedes_callbacks_and_callback_failure_stops_at_exact_prefix() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Vector::declare(
+    let mut source = Vector::declare(
         Axis::with_length(4)
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        Some(input::native_values(vec![1_u8, 2, 3, 4])),
     )
-    .unwrap()
-    .materialize(&context)
     .unwrap();
+    source
+        .with_initializer(input::native_values(vec![1_u8, 2, 3, 4]))
+        .unwrap();
+    let source = source.materialize(&context).unwrap();
     let observed = source.observe().unwrap();
     let mut visits = 0;
     assert_eq!(
@@ -127,17 +129,12 @@ fn wrong_representation_precedes_callbacks_and_callback_failure_stops_at_exact_p
 #[test]
 fn empty_and_order_zero_observations_have_exact_traversal_cardinality() {
     let context = ExecutionContext::cpu().unwrap();
-    let empty = Tensor::declare(
-        [Axis::with_length(0)
-            .and_then(|declared_axis| declared_axis.with_name("site"))
-            .unwrap()],
-        Some(initialization::zeros()),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap()
-    .observe()
+    let mut empty = Tensor::declare([Axis::with_length(0)
+        .and_then(|declared_axis| declared_axis.with_name("site"))
+        .unwrap()])
     .unwrap();
+    empty.with_initializer(initialization::zeros()).unwrap();
+    let empty = empty.materialize(&context).unwrap().observe().unwrap();
     assert_eq!(empty.stored_entry_count(), 0);
     assert!(empty.stored_entries::<f32>().unwrap().is_empty());
     // A type mismatch still fails when there are no entries to visit.
@@ -145,12 +142,11 @@ fn empty_and_order_zero_observations_have_exact_traversal_cardinality() {
         empty.stored_entries::<f64>().unwrap_err().kind(),
         ErrorKind::Representation
     );
-    let scalar = Tensor::declare([], Some(input::native_values(vec![9_i32])))
-        .unwrap()
-        .materialize(&context)
-        .unwrap()
-        .observe()
+    let mut scalar = Tensor::declare([]).unwrap();
+    scalar
+        .with_initializer(input::native_values(vec![9_i32]))
         .unwrap();
+    let scalar = scalar.materialize(&context).unwrap().observe().unwrap();
     let entries = scalar.stored_entries::<i32>().unwrap();
     assert_eq!(entries.len(), 1);
     assert!(entries[0].indices().is_empty());
@@ -162,17 +158,21 @@ fn empty_and_order_zero_observations_have_exact_traversal_cardinality() {
 fn huge_sparse_observation_avoids_dense_cache_for_count_point_and_visits() {
     use staged_math::tensor::Storage;
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::declare(
-        [Axis::with_length(1_000_000_000)
-            .and_then(|declared_axis| declared_axis.with_name("site"))
-            .unwrap()],
-        Some((input::native_entries(vec![(vec![Index::Integer(999_999_999)], u128::MAX)])).into()),
-    )
-    .unwrap()
-    .with_storage(Storage::Sparse)
-    .unwrap()
-    .materialize(&context)
+    let mut source = Tensor::declare([Axis::with_length(1_000_000_000)
+        .and_then(|declared_axis| declared_axis.with_name("site"))
+        .unwrap()])
     .unwrap();
+    source
+        .with_initializer(input::native_entries(vec![(
+            vec![Index::Integer(999_999_999)],
+            u128::MAX,
+        )]))
+        .unwrap();
+    let source = source
+        .with_storage(Storage::Sparse)
+        .unwrap()
+        .materialize(&context)
+        .unwrap();
     let observed = source.observe().unwrap();
     let bytes = observed.byte_len();
     assert!(bytes < 128);
@@ -209,22 +209,21 @@ fn dense_sparse_and_strided_permuted_observations_follow_their_local_labels() {
     use staged_math::tensor::Storage;
     let context = ExecutionContext::cpu().unwrap();
     for storage in [Storage::Dense, Storage::Sparse] {
-        let source = Tensor::declare(
-            [
-                Axis::with_integer_indices(-1..=1)
-                    .and_then(|declared_axis| declared_axis.with_name("row"))
-                    .unwrap(),
-                Axis::with_length(4)
-                    .and_then(|declared_axis| declared_axis.with_name("column"))
-                    .unwrap(),
-            ],
-            Some(input::native_values(vec![
-                0_i16, 1, 0, 2, 3, 0, 4, 0, 0, 5, 0, 6,
-            ])),
-        )
-        .unwrap()
-        .with_storage(storage)
+        let mut source = Tensor::declare([
+            Axis::with_integer_indices(-1..=1)
+                .and_then(|declared_axis| declared_axis.with_name("row"))
+                .unwrap(),
+            Axis::with_length(4)
+                .and_then(|declared_axis| declared_axis.with_name("column"))
+                .unwrap(),
+        ])
         .unwrap();
+        source
+            .with_initializer(input::native_values(vec![
+                0_i16, 1, 0, 2, 3, 0, 4, 0, 0, 5, 0, 6,
+            ]))
+            .unwrap();
+        let source = source.with_storage(storage).unwrap();
         let selected = source
             .view(
                 Selection::new()
@@ -266,22 +265,23 @@ fn sparse_stored_count_includes_signed_zero_and_is_independent_of_dense_cache() 
     use staged_math::tensor::Storage;
     let context = ExecutionContext::cpu().unwrap();
     for storage in [Storage::Dense, Storage::Sparse] {
-        let source = Tensor::declare(
-            [Axis::with_length(4)
-                .and_then(|declared_axis| declared_axis.with_name("entry"))
-                .unwrap()],
-            Some(input::native_values(vec![
+        let mut source = Tensor::declare([Axis::with_length(4)
+            .and_then(|declared_axis| declared_axis.with_name("entry"))
+            .unwrap()])
+        .unwrap();
+        source
+            .with_initializer(input::native_values(vec![
                 ComplexValue::new(0_f64, 0.),
                 ComplexValue::new(-0_f64, 0.),
                 ComplexValue::new(0_f64, -0.),
                 ComplexValue::new(2_f64, 0.),
-            ])),
-        )
-        .unwrap()
-        .with_storage(storage)
-        .unwrap()
-        .materialize(&context)
-        .unwrap();
+            ]))
+            .unwrap();
+        let source = source
+            .with_storage(storage)
+            .unwrap()
+            .materialize(&context)
+            .unwrap();
         let observed = source.observe().unwrap();
         let count = if storage == Storage::Dense { 4 } else { 3 };
         assert_eq!(observed.stored_entry_count(), count);

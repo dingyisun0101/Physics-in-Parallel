@@ -24,17 +24,13 @@ pub struct Scalar {
     literal: Option<Literal>,
 }
 impl Scalar {
-    /// Declares a scalar with an optional deferred recipe; None leaves its source unbound.
-    /// Neither form fills a numerical owner or selects a device.
-    pub fn declare(initializer: Option<crate::initialization::Initializer>) -> crate::Result<Self> {
-        match initializer {
-            Some(initializer) => Self::from_initializer(initializer),
-            None => crate::initialization::ObjectBuilder::new([]).declare(),
-        }
+    /// Declares a scalar identity without a recipe, numerical owner or selected device.
+    pub fn declare() -> crate::Result<Self> {
+        crate::initialization::ObjectBuilder::new([]).declare()
     }
     /// Attaches one deferred recipe in place without replacing identity used by earlier equations.
     /// Duplicate sources, a changed signature or a dependency cycle leave the declaration unchanged.
-    pub fn set_initializer(
+    pub fn with_initializer(
         &mut self,
         recipe: impl crate::initialization::InitializerRecipe<Self>,
     ) -> crate::Result<()> {
@@ -160,7 +156,7 @@ pub const fn valid_token(text: &str, real: bool) -> bool {
     digits > 0 && (!exponent || exponent_digits > 0)
 }
 
-impl Scalar {
+impl crate::initialization::Initializer {
     /// Retains a validated decimal/scientific token from configuration without parsing through f64.
     /// Numerical representability is checked when preparation selects the first binding.
     pub fn from_real_decimal(text: impl AsRef<str>) -> crate::Result<Self> {
@@ -171,15 +167,23 @@ impl Scalar {
                 "real decimal source requires an unsuffixed finite decimal or scientific token",
             ));
         }
-        Ok(Self::token::<Real>(text))
+        Ok(Self {
+            kind: crate::initialization::InitializerKind::ScalarLiteral(Scalar::token::<Real>(
+                text,
+            )),
+        })
     }
     /// Creates a descriptor from validated macro tokens, with no intermediate f64.
     #[doc(hidden)]
     pub fn from_real_token(token: &'static str) -> Self {
-        Self::token::<Real>(token)
+        Self {
+            kind: crate::initialization::InitializerKind::ScalarLiteral(Scalar::token::<Real>(
+                token,
+            )),
+        }
     }
 }
-impl Scalar {
+impl crate::initialization::Initializer {
     /// Retains an exact decimal integer from configuration without selecting a machine width.
     /// Supply lifetime bounds or an explicit representation before standalone initialization.
     pub fn from_integer_decimal(text: impl AsRef<str>) -> crate::Result<Self> {
@@ -190,12 +194,20 @@ impl Scalar {
                 "integer decimal source requires an unsuffixed decimal integer token",
             ));
         }
-        Ok(Self::token::<Integer>(text))
+        Ok(Self {
+            kind: crate::initialization::InitializerKind::ScalarLiteral(Scalar::token::<Integer>(
+                text,
+            )),
+        })
     }
     /// Creates an exact integer descriptor from validated macro tokens.
     #[doc(hidden)]
     pub fn from_integer_token(token: &'static str) -> Self {
-        Self::token::<Integer>(token)
+        Self {
+            kind: crate::initialization::InitializerKind::ScalarLiteral(Scalar::token::<Integer>(
+                token,
+            )),
+        }
     }
 }
 
@@ -207,7 +219,7 @@ macro_rules! real {
             $crate::scalar::valid_literal_token(stringify!($value), true),
             "real! requires an unsuffixed decimal literal"
         );
-        $crate::scalar::Scalar::from_real_token(stringify!($value))
+        $crate::initialization::Initializer::from_real_token(stringify!($value))
     }};
 }
 
@@ -219,7 +231,7 @@ macro_rules! integer {
             $crate::scalar::valid_literal_token(stringify!($value), false),
             "integer! requires an unsuffixed decimal integer literal"
         );
-        $crate::scalar::Scalar::from_integer_token(stringify!($value))
+        $crate::initialization::Initializer::from_integer_token(stringify!($value))
     }};
 }
 

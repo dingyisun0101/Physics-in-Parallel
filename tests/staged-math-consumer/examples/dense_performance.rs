@@ -61,13 +61,13 @@ where
             .with_memory_limit(3 * length * std::mem::size_of::<R>()),
     );
     let construction = Instant::now();
-    let initial = Tensor::declare(
-        [Axis::with_length(length)
-            .and_then(|declared_axis| declared_axis.with_name("sample"))
-            .unwrap()],
-        Some(input::native_values(source.clone())),
-    )
+    let mut initial = Tensor::declare([Axis::with_length(length)
+        .and_then(|declared_axis| declared_axis.with_name("sample"))
+        .unwrap()])
     .unwrap();
+    initial
+        .with_initializer(input::native_values(source.clone()))
+        .unwrap();
     let mut definition = initial.clone();
     for _ in 0..steps {
         definition = (&definition)

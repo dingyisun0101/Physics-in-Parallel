@@ -11,16 +11,16 @@ use staged_math::{
 };
 use std::io::Cursor;
 fn identity<R: Representation>(storage: Storage) -> Matrix {
-    Matrix::declare(
-        Axis::with_length(3).unwrap(),
-        Axis::with_length(3).unwrap(),
-        Some(initialization::identity_matrix()),
-    )
-    .unwrap()
-    .with_representation::<R>()
-    .unwrap()
-    .with_storage(storage)
-    .unwrap()
+    Matrix::declare(Axis::with_length(3).unwrap(), Axis::with_length(3).unwrap())
+        .and_then(|mut declaration| {
+            declaration.with_initializer(initialization::identity_matrix())?;
+            Ok(declaration)
+        })
+        .unwrap()
+        .with_representation::<R>()
+        .unwrap()
+        .with_storage(storage)
+        .unwrap()
 }
 fn round_trip<A: FactorizationAlgorithm>(recipe: Factorization<A>, context: &ExecutionContext) {
     assert!(matches!(recipe.prepare(context),Err(error) if error.kind()==ErrorKind::Workspace));
@@ -108,20 +108,20 @@ fn direct_and_shared_solves_accept_mixed_storage_and_preserve_sparse_destination
     for operator_storage in [Storage::Dense, Storage::Sparse] {
         for rhs_storage in [Storage::Dense, Storage::Sparse] {
             let operator = identity::<f64>(operator_storage);
-            let right = Vector::declare(
-                Axis::with_length(3).unwrap(),
-                Some(input::native_values(vec![1., 0., 3.])),
-            )
-            .unwrap()
-            .with_storage(rhs_storage)
-            .unwrap();
-            let mut destination =
-                Vector::declare(Axis::with_length(3).unwrap(), Some(initialization::zeros()))
-                    .unwrap()
-                    .with_representation::<f64>()
-                    .unwrap()
-                    .with_storage(Storage::Sparse)
-                    .unwrap();
+            let mut right = Vector::declare(Axis::with_length(3).unwrap()).unwrap();
+            right
+                .with_initializer(input::native_values(vec![1., 0., 3.]))
+                .unwrap();
+            let right = right.with_storage(rhs_storage).unwrap();
+            let mut destination = Vector::declare(Axis::with_length(3).unwrap()).unwrap();
+            destination
+                .with_initializer(initialization::zeros())
+                .unwrap();
+            let mut destination = destination
+                .with_representation::<f64>()
+                .unwrap()
+                .with_storage(Storage::Sparse)
+                .unwrap();
             let update = (&operator)
                 .write_result_to(&mut destination)
                 .with_dense_workspace()
@@ -193,23 +193,19 @@ fn direct_and_shared_solves_accept_mixed_storage_and_preserve_sparse_destination
 #[test]
 fn sparse_triangular_solve_uses_native_storage_and_reports_invalid_structure() {
     let context = ExecutionContext::cpu().unwrap();
-    let operator = Matrix::declare(
-        Axis::with_length(3).unwrap(),
-        Axis::with_length(3).unwrap(),
-        Some(input::native_values(vec![
+    let mut operator =
+        Matrix::declare(Axis::with_length(3).unwrap(), Axis::with_length(3).unwrap()).unwrap();
+    operator
+        .with_initializer(input::native_values(vec![
             2., 0., 0., 1., 2., 0., 0., 1., 2.,
-        ])),
-    )
-    .unwrap()
-    .with_storage(Storage::Sparse)
-    .unwrap();
-    let right = Vector::declare(
-        Axis::with_length(3).unwrap(),
-        Some(input::native_values(vec![2., 3., 3.])),
-    )
-    .unwrap()
-    .with_storage(Storage::Sparse)
-    .unwrap();
+        ]))
+        .unwrap();
+    let operator = operator.with_storage(Storage::Sparse).unwrap();
+    let mut right = Vector::declare(Axis::with_length(3).unwrap()).unwrap();
+    right
+        .with_initializer(input::native_values(vec![2., 3., 3.]))
+        .unwrap();
+    let right = right.with_storage(Storage::Sparse).unwrap();
     let solution = (&operator)
         .write_result_to(NewObject)
         .lower_triangular_solve(&right)
@@ -282,7 +278,8 @@ fn sparse_factor_components_and_explicit_sparse_results_match_dense_arithmetic()
     macro_rules! precision {($kind:ty)=>{{
         use staged_math::scalar::ScalarArithmetic;
         let one=<$kind>::multiplicative_identity();let two=one.addition(one).unwrap();let three=two.addition(one).unwrap();let four=two.addition(two).unwrap();
-        let operator=Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap(), Some((input::native_values(vec![four,one,one,three])).into())).unwrap();
+        let mut operator = Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap()).unwrap();
+        operator.with_initializer(input::native_values(vec![four,one,one,three])).unwrap();
         let sparse=operator.clone().with_storage(Storage::Sparse).unwrap();
         compare!(operator,sparse,$kind,lu_factorization;lower_triangular_factor,upper_triangular_factor,row_permutation,column_permutation);
         compare!(operator,sparse,$kind,qr_factorization;orthonormal_column_factor,upper_triangular_factor,column_permutation);

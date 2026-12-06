@@ -45,7 +45,8 @@ impl ScalarUpdate {
 }
 impl ResultWriter<&Scalar, NewObject> {
     /// Defines addition before either operand's representation is selected.
-    pub fn scalar_addition(self, right: &Scalar) -> Result<Scalar> {
+    pub fn scalar_addition(self, right: impl crate::scalar::ScalarOperand) -> Result<Scalar> {
+        let right = crate::scalar::scalar_operand(right)?;
         Ok(Scalar::from_definition(
             self.source.definition.addition(&right.definition)?,
         ))
@@ -53,7 +54,7 @@ impl ResultWriter<&Scalar, NewObject> {
 }
 impl ResultWriter<&mut Scalar, ThisObject> {
     /// Describes an owned future update rather than mutating during construction.
-    pub fn scalar_addition(self, right: &Scalar) -> Result<ScalarUpdate> {
+    pub fn scalar_addition(self, right: impl crate::scalar::ScalarOperand) -> Result<ScalarUpdate> {
         let values = ResultWriter {
             source: &*self.source,
             destination: NewObject,
@@ -67,7 +68,7 @@ impl ResultWriter<&mut Scalar, ThisObject> {
 }
 impl ResultWriter<&Scalar, &mut Scalar> {
     /// Describes writing into an existing same-domain scalar definition.
-    pub fn scalar_addition(self, right: &Scalar) -> Result<ScalarUpdate> {
+    pub fn scalar_addition(self, right: impl crate::scalar::ScalarOperand) -> Result<ScalarUpdate> {
         let values = ResultWriter {
             source: self.source,
             destination: NewObject,
@@ -154,7 +155,8 @@ definition_copies!(Scalar);
 
 impl crate::ResultWriter<&Scalar, crate::NewObject> {
     /// Describes floor division in the unchanged mathematical domain.
-    pub fn floor_division(self, right: &Scalar) -> crate::Result<Scalar> {
+    pub fn floor_division(self, right: impl crate::scalar::ScalarOperand) -> crate::Result<Scalar> {
+        let right = crate::scalar::scalar_operand(right)?;
         Ok(Scalar::from_definition(self.source.definition.binary(
             &right.definition,
             crate::object::BinaryArithmetic::FloorDivision,
@@ -164,7 +166,10 @@ impl crate::ResultWriter<&Scalar, crate::NewObject> {
 }
 impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
     /// Describes a checked deferred floor division update.
-    pub fn floor_division(self, right: &Scalar) -> crate::Result<ScalarUpdate> {
+    pub fn floor_division(
+        self,
+        right: impl crate::scalar::ScalarOperand,
+    ) -> crate::Result<ScalarUpdate> {
         let values = crate::ResultWriter {
             source: &*self.source,
             destination: crate::NewObject,
@@ -178,7 +183,10 @@ impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
 }
 impl crate::ResultWriter<&Scalar, &mut Scalar> {
     /// Describes writing floor division into a compatible existing object.
-    pub fn floor_division(self, right: &Scalar) -> crate::Result<ScalarUpdate> {
+    pub fn floor_division(
+        self,
+        right: impl crate::scalar::ScalarOperand,
+    ) -> crate::Result<ScalarUpdate> {
         crate::domain::compatible_axes(
             self.source.definition.axes(),
             self.destination.definition.axes(),
@@ -197,7 +205,11 @@ impl crate::ResultWriter<&Scalar, &mut Scalar> {
 
 impl crate::ResultWriter<&Scalar, crate::NewObject> {
     /// Describes euclidean division in the unchanged mathematical domain.
-    pub fn euclidean_division(self, right: &Scalar) -> crate::Result<Scalar> {
+    pub fn euclidean_division(
+        self,
+        right: impl crate::scalar::ScalarOperand,
+    ) -> crate::Result<Scalar> {
+        let right = crate::scalar::scalar_operand(right)?;
         Ok(Scalar::from_definition(self.source.definition.binary(
             &right.definition,
             crate::object::BinaryArithmetic::EuclideanDivision,
@@ -207,7 +219,10 @@ impl crate::ResultWriter<&Scalar, crate::NewObject> {
 }
 impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
     /// Describes a checked deferred euclidean division update.
-    pub fn euclidean_division(self, right: &Scalar) -> crate::Result<ScalarUpdate> {
+    pub fn euclidean_division(
+        self,
+        right: impl crate::scalar::ScalarOperand,
+    ) -> crate::Result<ScalarUpdate> {
         let values = crate::ResultWriter {
             source: &*self.source,
             destination: crate::NewObject,
@@ -221,7 +236,10 @@ impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
 }
 impl crate::ResultWriter<&Scalar, &mut Scalar> {
     /// Describes writing euclidean division into a compatible existing object.
-    pub fn euclidean_division(self, right: &Scalar) -> crate::Result<ScalarUpdate> {
+    pub fn euclidean_division(
+        self,
+        right: impl crate::scalar::ScalarOperand,
+    ) -> crate::Result<ScalarUpdate> {
         crate::domain::compatible_axes(
             self.source.definition.axes(),
             self.destination.definition.axes(),
@@ -240,7 +258,11 @@ impl crate::ResultWriter<&Scalar, &mut Scalar> {
 
 impl crate::ResultWriter<&Scalar, crate::NewObject> {
     /// Describes euclidean remainder in the unchanged mathematical domain.
-    pub fn euclidean_remainder(self, right: &Scalar) -> crate::Result<Scalar> {
+    pub fn euclidean_remainder(
+        self,
+        right: impl crate::scalar::ScalarOperand,
+    ) -> crate::Result<Scalar> {
+        let right = crate::scalar::scalar_operand(right)?;
         Ok(Scalar::from_definition(self.source.definition.binary(
             &right.definition,
             crate::object::BinaryArithmetic::EuclideanRemainder,
@@ -250,7 +272,10 @@ impl crate::ResultWriter<&Scalar, crate::NewObject> {
 }
 impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
     /// Describes a checked deferred euclidean remainder update.
-    pub fn euclidean_remainder(self, right: &Scalar) -> crate::Result<ScalarUpdate> {
+    pub fn euclidean_remainder(
+        self,
+        right: impl crate::scalar::ScalarOperand,
+    ) -> crate::Result<ScalarUpdate> {
         let values = crate::ResultWriter {
             source: &*self.source,
             destination: crate::NewObject,
@@ -264,7 +289,10 @@ impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
 }
 impl crate::ResultWriter<&Scalar, &mut Scalar> {
     /// Describes writing euclidean remainder into a compatible existing object.
-    pub fn euclidean_remainder(self, right: &Scalar) -> crate::Result<ScalarUpdate> {
+    pub fn euclidean_remainder(
+        self,
+        right: impl crate::scalar::ScalarOperand,
+    ) -> crate::Result<ScalarUpdate> {
         crate::domain::compatible_axes(
             self.source.definition.axes(),
             self.destination.definition.axes(),
@@ -283,7 +311,11 @@ impl crate::ResultWriter<&Scalar, &mut Scalar> {
 
 impl crate::ResultWriter<&Scalar, crate::NewObject> {
     /// Describes logical conjunction in the unchanged mathematical domain.
-    pub fn logical_conjunction(self, right: &Scalar) -> crate::Result<Scalar> {
+    pub fn logical_conjunction(
+        self,
+        right: impl crate::scalar::ScalarOperand,
+    ) -> crate::Result<Scalar> {
+        let right = crate::scalar::scalar_operand(right)?;
         Ok(Scalar::from_definition(self.source.definition.binary(
             &right.definition,
             crate::object::BinaryArithmetic::Conjunction,
@@ -293,7 +325,10 @@ impl crate::ResultWriter<&Scalar, crate::NewObject> {
 }
 impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
     /// Describes a checked deferred logical conjunction update.
-    pub fn logical_conjunction(self, right: &Scalar) -> crate::Result<ScalarUpdate> {
+    pub fn logical_conjunction(
+        self,
+        right: impl crate::scalar::ScalarOperand,
+    ) -> crate::Result<ScalarUpdate> {
         let values = crate::ResultWriter {
             source: &*self.source,
             destination: crate::NewObject,
@@ -307,7 +342,10 @@ impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
 }
 impl crate::ResultWriter<&Scalar, &mut Scalar> {
     /// Describes writing logical conjunction into a compatible existing object.
-    pub fn logical_conjunction(self, right: &Scalar) -> crate::Result<ScalarUpdate> {
+    pub fn logical_conjunction(
+        self,
+        right: impl crate::scalar::ScalarOperand,
+    ) -> crate::Result<ScalarUpdate> {
         crate::domain::compatible_axes(
             self.source.definition.axes(),
             self.destination.definition.axes(),
@@ -326,7 +364,11 @@ impl crate::ResultWriter<&Scalar, &mut Scalar> {
 
 impl crate::ResultWriter<&Scalar, crate::NewObject> {
     /// Describes logical disjunction in the unchanged mathematical domain.
-    pub fn logical_disjunction(self, right: &Scalar) -> crate::Result<Scalar> {
+    pub fn logical_disjunction(
+        self,
+        right: impl crate::scalar::ScalarOperand,
+    ) -> crate::Result<Scalar> {
+        let right = crate::scalar::scalar_operand(right)?;
         Ok(Scalar::from_definition(self.source.definition.binary(
             &right.definition,
             crate::object::BinaryArithmetic::Disjunction,
@@ -336,7 +378,10 @@ impl crate::ResultWriter<&Scalar, crate::NewObject> {
 }
 impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
     /// Describes a checked deferred logical disjunction update.
-    pub fn logical_disjunction(self, right: &Scalar) -> crate::Result<ScalarUpdate> {
+    pub fn logical_disjunction(
+        self,
+        right: impl crate::scalar::ScalarOperand,
+    ) -> crate::Result<ScalarUpdate> {
         let values = crate::ResultWriter {
             source: &*self.source,
             destination: crate::NewObject,
@@ -350,7 +395,10 @@ impl crate::ResultWriter<&mut Scalar, crate::ThisObject> {
 }
 impl crate::ResultWriter<&Scalar, &mut Scalar> {
     /// Describes writing logical disjunction into a compatible existing object.
-    pub fn logical_disjunction(self, right: &Scalar) -> crate::Result<ScalarUpdate> {
+    pub fn logical_disjunction(
+        self,
+        right: impl crate::scalar::ScalarOperand,
+    ) -> crate::Result<ScalarUpdate> {
         crate::domain::compatible_axes(
             self.source.definition.axes(),
             self.destination.definition.axes(),

@@ -6,6 +6,12 @@ use crate::{
     initialization::{ArithmeticProgression, InitializerRecipe},
 };
 
+impl InitializerRecipe<Tensor> for &crate::initialization::Initializer {
+    fn define(self, axes: &[Axis]) -> Result<Tensor> {
+        self.clone().define(axes)
+    }
+}
+
 impl InitializerRecipe<Tensor> for Tensor {
     /// An expression initializer describes independent values, distinct from an explicit view alias.
     fn define(self, axes: &[Axis]) -> Result<Tensor> {

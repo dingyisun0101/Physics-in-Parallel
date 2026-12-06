@@ -2207,3 +2207,41 @@ The [declaration contract](DECLARATION.md) is authoritative for the implemented
 grammar. The manual review remains at entry 3 until the user advances; its
 comments are retained for discussion at the end. Source/catalog qualification
 records the actual verification separately from historical performance evidence.
+
+## 2026-12-05: approved separate declaration and literal recipes
+
+The user restarted the walkthrough from its first entry and questioned the
+`.into()` in ordinary scalar initialization. After the explanation of the
+concrete optional source boundary, the user proposed always declaring an object,
+then calling `with_initializer`, with literal macros returning recipes. The
+assistant presented that grammar, its in-place semantics and inline-constant
+support. The user instructed "do it".
+
+This approved revision supersedes the optional-initializer declaration above:
+
+- Every numerical root uses `declare(structure)` with no optional source.
+- `with_initializer(&mut self, recipe) -> Result<()>` attaches once in place.
+  It preserves existing references and accepts built-in, custom and borrowed
+  recipes directly, without `Some`, `None` or `.into()` at the boundary.
+- `real!` and `integer!` return Initializer recipes. Runtime decimal constructors
+  and literal-source descriptors belong to Initializer. A scalar recipe has an
+  order-zero signature; `constant(...)` supplies an explicit array fill.
+- Deferred scalar arguments accept Scalar objects or recipes, owned or borrowed.
+  Existing objects retain identity, and adaptation performs no numerical copy,
+  cast, precision selection or element-loop dispatch. Invalid shapes error.
+- Initializer composition retains scalar recipes until graph construction, so
+  reusable recipes can initialize independent f32/f64 objects. Existing Scalar
+  parameters retain their own shared identity and constraints. Invalid parameter
+  signatures error when the containing recipe is defined or attached.
+- Fresh, unshared initializer results with compatible requirements use the
+  declared owner's allocation slot;
+  existing objects and aliases preserve independent copying. The original
+  two-array identity/admission test guards against an extra initialization owner.
+- Materialization, fixed ready-owner representations, configuration snapshots,
+  duplicate/cycle errors and complete per-run model inputs retain their contracts.
+
+The [current declaration contract](DECLARATION.md) and executable tutorial teach
+this grammar. The manual walkthrough remains at entry 1; the earlier comments
+and the new proposal are retained for discussion at the end. The
+[verification record](qualification/recipe-grammar/20261205T235253602586Z/README.md) separates this API migration from earlier
+performance and device campaigns.

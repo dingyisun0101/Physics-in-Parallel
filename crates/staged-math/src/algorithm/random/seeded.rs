@@ -11,7 +11,7 @@ use crate::{
     preparation::{
         CapturedObject, KernelElement, kernel_failure as failure, value::ObjectMetadata,
     },
-    scalar::{ComplexValue, IntegerBounds, Scalar},
+    scalar::{ComplexValue, IntegerBounds, Scalar, ScalarSource},
     tensor::Tensor,
 };
 
@@ -48,7 +48,7 @@ macro_rules! named_recipe {
         #[derive(Clone)]
         pub struct $builder {
             identity: ResolvedRng,
-            $($parameter: Option<Scalar>),+
+            $($parameter: Option<ScalarSource>),+
         }
         /// Starts a seeded recipe; supply its named parameters before using it as an initializer.
         pub fn $constructor(identity: ResolvedRng) -> $builder {
@@ -57,15 +57,15 @@ macro_rules! named_recipe {
         impl $builder {
             $(
                 #[doc = concat!("Supplies the deferred ", $label, "; no sample is drawn or precision selected.")]
-                pub fn $parameter(mut self, value: Scalar) -> Self {
-                    self.$parameter = Some(value);
+                pub fn $parameter(mut self, value: impl crate::scalar::ScalarOperand) -> Self {
+                    self.$parameter = Some(crate::scalar::scalar_source(value));
                     self
                 }
             )+
             fn finish(self) -> Result<SeededInitialization> {
                 Ok(recipe(self.identity, Kind::$kind, vec![$(
                     CapturedObject::new(self.$parameter.ok_or_else(|| Error::new(ErrorKind::Domain,
-                        concat!(stringify!($constructor), " requires ", $label)))?.definition)
+                        concat!(stringify!($constructor), " requires ", $label)))?.into_expression()?.definition)
                 ),+]))
             }
         }
@@ -85,7 +85,7 @@ named_recipe!(SeededUniformInteger, seeded_uniform_integer, Integer, Integer; mi
 #[derive(Clone)]
 pub struct SeededBernoulli {
     identity: ResolvedRng,
-    probability: Option<Scalar>,
+    probability: Option<ScalarSource>,
 }
 /// Starts Bernoulli initialization without selecting the result's mathematical domain or width.
 pub fn seeded_bernoulli(identity: ResolvedRng) -> SeededBernoulli {
@@ -96,14 +96,15 @@ pub fn seeded_bernoulli(identity: ResolvedRng) -> SeededBernoulli {
 }
 impl SeededBernoulli {
     /// Supplies a deferred Real probability; zero/one outcomes bind with the result object.
-    pub fn probability(mut self, probability: Scalar) -> Self {
-        self.probability = Some(probability);
+    pub fn probability(mut self, probability: impl crate::scalar::ScalarOperand) -> Self {
+        self.probability = Some(crate::scalar::scalar_source(probability));
         self
     }
     fn finish(self) -> Result<SeededInitialization> {
-        let probability = self.probability.ok_or_else(|| {
-            Error::new(ErrorKind::Domain, "seeded_bernoulli requires probability")
-        })?;
+        let probability = self
+            .probability
+            .ok_or_else(|| Error::new(ErrorKind::Domain, "seeded_bernoulli requires probability"))?
+            .into_expression()?;
         Ok(recipe(
             self.identity,
             Kind::Bernoulli,

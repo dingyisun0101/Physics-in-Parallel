@@ -36,12 +36,11 @@ use staged_math::{
 };
 let context = ExecutionContext::cpu()?;
 let sites = Axis::with_integer_indices(-1..=1)?.with_name("row")?;
-let definition = Tensor::declare(
-    [sites.clone(), sites.with_name("column")?],
-    Some(initialization::identity_matrix()),
-)?
-.with_storage(Storage::Diagonal)?
-.with_representation::<f64>()?;
+let mut definition = Tensor::declare([sites.clone(), sites.with_name("column")?])?;
+definition.with_initializer(initialization::identity_matrix())?;
+let definition = definition
+    .with_storage(Storage::Diagonal)?
+    .with_representation::<f64>()?;
 let prepared = definition.prepare(&context)?;
 assert_eq!(context.resident_bytes(), 0);
 let mut matrix = prepared.materialize()?;

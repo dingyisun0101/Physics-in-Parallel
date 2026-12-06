@@ -55,7 +55,9 @@ fn full_complex_transforms_match_direct_dft_in_both_precisions_and_storage_forma
             let reference=values.iter().map(|value|ComplexValue::new(value.re as f64,value.im as f64)).collect::<Vec<_>>();
             let tolerance=128.*<$native>::EPSILON as f64*length as f64;
             for storage in storages {
-                let signal=Tensor::declare([Axis::with_length(length).unwrap()], Some((input::native_values(values.clone())).into())).unwrap().with_storage(storage).unwrap();
+                let mut signal = Tensor::declare([Axis::with_length(length).unwrap()]).unwrap();
+                signal.with_initializer(input::native_values(values.clone())).unwrap();
+                let signal = signal.with_storage(storage).unwrap();
                 for normalization in [Normalization::Unnormalized,Normalization::Inverse,Normalization::Unitary] {
                     let spectrum=(&signal).write_result_to(NewObject)
                         .discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization).unwrap().with_storage(storage).unwrap();
@@ -98,7 +100,8 @@ fn real_full_spectra_preserve_half_spectrum_bits_and_hermitian_symmetry() {
     macro_rules! check {($($native:ty),*)=>{$(
         for length in [1usize,2,3,4,5,8,11,16] {
             let values=(0..length).map(|sample|(sample*7%13) as $native/7 as $native-0.5 as $native).collect::<Vec<_>>();
-            let signal=Tensor::declare([Axis::with_length(length).unwrap()], Some((input::native_values(values.clone())).into())).unwrap();
+            let mut signal = Tensor::declare([Axis::with_length(length).unwrap()]).unwrap();
+            signal.with_initializer(input::native_values(values.clone())).unwrap();
             let reference=values.iter().map(|&value|ComplexValue::new(value as f64,0.)).collect::<Vec<_>>();
             for normalization in [Normalization::Unnormalized,Normalization::Inverse,Normalization::Unitary] {
                 let full=(&signal).write_result_to(NewObject.codomain::<Complex>())
@@ -141,23 +144,24 @@ fn middle_argument_batches_follow_mathematical_order_and_write_sparse_destinatio
     let values = (0..12)
         .map(|sample| ComplexValue::new(sample as f64 / 3., 1. - sample as f64 / 7.))
         .collect::<Vec<_>>();
-    let signal = Tensor::declare(axes.clone(), Some(input::native_values(values.clone())))
-        .unwrap()
-        .materialize(&context)
+    let mut signal = Tensor::declare(axes.clone()).unwrap();
+    signal
+        .with_initializer(input::native_values(values.clone()))
         .unwrap();
+    let signal = signal.materialize(&context).unwrap();
     #[cfg(feature = "sparse")]
     let destination_storage = Storage::Sparse;
     #[cfg(not(feature = "sparse"))]
     let destination_storage = Storage::Dense;
-    let mut destination = Tensor::declare(
-        axes.clone(),
-        Some(input::native_values(vec![ComplexValue::new(0_f64, 0.); 12])),
-    )
-    .unwrap()
-    .with_storage(destination_storage)
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+    let mut destination = Tensor::declare(axes.clone()).unwrap();
+    destination
+        .with_initializer(input::native_values(vec![ComplexValue::new(0_f64, 0.); 12]))
+        .unwrap();
+    let mut destination = destination
+        .with_storage(destination_storage)
+        .unwrap()
+        .materialize(&context)
+        .unwrap();
     (&signal)
         .write_result_to(&mut destination)
         .discrete_fourier_transform(2, axes[1].clone(), Normalization::Inverse)
@@ -197,10 +201,11 @@ fn full_complex_transforms_support_in_place_retained_and_consuming_effects() {
         ComplexValue::new(2., -1.),
         ComplexValue::new(0., 3.),
     ];
-    let mut signal = Tensor::declare([axis.clone()], Some(input::native_values(original.clone())))
-        .unwrap()
-        .materialize(&context)
+    let mut signal = Tensor::declare([axis.clone()]).unwrap();
+    signal
+        .with_initializer(input::native_values(original.clone()))
         .unwrap();
+    let mut signal = signal.materialize(&context).unwrap();
     (&mut signal)
         .write_result_to(ThisObject)
         .discrete_fourier_transform(1, axis.clone(), Normalization::Inverse)
@@ -244,8 +249,10 @@ fn full_complex_transforms_support_in_place_retained_and_consuming_effects() {
     {
         assert!((*actual - *expected).norm() < 1e-5);
     }
-    let mut declaration =
-        Tensor::declare([axis.clone()], Some(input::native_values(original.clone()))).unwrap();
+    let mut declaration = Tensor::declare([axis.clone()]).unwrap();
+    declaration
+        .with_initializer(input::native_values(original.clone()))
+        .unwrap();
     let update = (&mut declaration)
         .write_result_to(ThisObject)
         .discrete_fourier_transform(1, axis, Normalization::Inverse)
@@ -272,9 +279,14 @@ fn supplied_polymorphic_inverse_destination_infers_complex_domain_from_full_shap
         ComplexValue::new(2., -1.),
         ComplexValue::new(0., 3.),
     ];
-    let spectrum =
-        Tensor::declare([axis.clone()], Some(input::native_values(values.clone()))).unwrap();
-    let mut destination = Tensor::declare([axis.clone()], Some(initialization::zeros())).unwrap();
+    let mut spectrum = Tensor::declare([axis.clone()]).unwrap();
+    spectrum
+        .with_initializer(input::native_values(values.clone()))
+        .unwrap();
+    let mut destination = Tensor::declare([axis.clone()]).unwrap();
+    destination
+        .with_initializer(initialization::zeros())
+        .unwrap();
     let update = (&spectrum)
         .write_result_to(&mut destination)
         .inverse_discrete_fourier_transform(1, axis, Normalization::Inverse)
@@ -295,11 +307,10 @@ fn supplied_polymorphic_inverse_destination_infers_complex_domain_from_full_shap
 #[test]
 fn unsupported_domains_shapes_and_widths_fail_without_modifying_destinations() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::declare(
-        [Axis::with_length(3).unwrap()],
-        Some(input::native_values(vec![ComplexValue::new(1_f64, 2.); 3])),
-    )
-    .unwrap();
+    let mut source = Tensor::declare([Axis::with_length(3).unwrap()]).unwrap();
+    source
+        .with_initializer(input::native_values(vec![ComplexValue::new(1_f64, 2.); 3]))
+        .unwrap();
     assert!(
         (&source)
             .write_result_to(NewObject)
@@ -315,13 +326,11 @@ fn unsupported_domains_shapes_and_widths_fail_without_modifying_destinations() {
         ErrorKind::Domain
     );
     let source = source.materialize(&context).unwrap();
-    let mut destination = Tensor::declare(
-        source.axes().to_vec(),
-        Some(input::native_values(vec![ComplexValue::new(7_f32, 8.); 3])),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+    let mut destination = Tensor::declare(source.axes().to_vec()).unwrap();
+    destination
+        .with_initializer(input::native_values(vec![ComplexValue::new(7_f32, 8.); 3]))
+        .unwrap();
+    let mut destination = destination.materialize(&context).unwrap();
     let resident_before = context.resident_bytes();
     assert_eq!(
         (&source)
@@ -341,16 +350,18 @@ fn unsupported_domains_shapes_and_widths_fail_without_modifying_destinations() {
         [ComplexValue::new(7., 8.); 3]
     );
     for definition in [
-        Tensor::declare(
-            [Axis::with_length(0).unwrap(), Axis::with_length(3).unwrap()],
-            Some(input::native_values(Vec::<bool>::new())),
-        )
-        .unwrap(),
-        Tensor::declare(
-            [Axis::with_length(0).unwrap(), Axis::with_length(3).unwrap()],
-            Some(input::native_values(Vec::<i8>::new())),
-        )
-        .unwrap(),
+        Tensor::declare([Axis::with_length(0).unwrap(), Axis::with_length(3).unwrap()])
+            .and_then(|mut declaration| {
+                declaration.with_initializer(input::native_values(Vec::<bool>::new()))?;
+                Ok(declaration)
+            })
+            .unwrap(),
+        Tensor::declare([Axis::with_length(0).unwrap(), Axis::with_length(3).unwrap()])
+            .and_then(|mut declaration| {
+                declaration.with_initializer(input::native_values(Vec::<i8>::new()))?;
+                Ok(declaration)
+            })
+            .unwrap(),
     ] {
         let invalid = (&definition)
             .write_result_to(NewObject.codomain::<Complex>())
@@ -376,12 +387,19 @@ fn empty_batches_skip_unused_strides_plans_and_workspaces() {
         Axis::with_length(257).unwrap(),
     ];
     for definition in [
-        Tensor::declare(axes.clone(), Some(input::native_values(Vec::<f32>::new()))).unwrap(),
-        Tensor::declare(
-            axes,
-            Some(input::native_values(Vec::<ComplexValue<f32>>::new())),
-        )
-        .unwrap(),
+        Tensor::declare(axes.clone())
+            .and_then(|mut declaration| {
+                declaration.with_initializer(input::native_values(Vec::<f32>::new()))?;
+                Ok(declaration)
+            })
+            .unwrap(),
+        Tensor::declare(axes)
+            .and_then(|mut declaration| {
+                declaration
+                    .with_initializer(input::native_values(Vec::<ComplexValue<f32>>::new()))?;
+                Ok(declaration)
+            })
+            .unwrap(),
     ] {
         let spectrum = (&definition)
             .write_result_to(NewObject.codomain::<Complex>())
@@ -407,11 +425,10 @@ fn ranked_transforms_preserve_vector_and_matrix_roles_with_the_same_destination_
     };
     let context = ExecutionContext::cpu().unwrap();
     let component = Axis::with_length(4).unwrap();
-    let vector = Vector::declare(
-        component.clone(),
-        Some(input::native_values(vec![1_f32, 2., 3., 4.])),
-    )
-    .unwrap();
+    let mut vector = Vector::declare(component.clone()).unwrap();
+    vector
+        .with_initializer(input::native_values(vec![1_f32, 2., 3., 4.]))
+        .unwrap();
     let spectrum = (&vector)
         .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform(1, Axis::with_length(3).unwrap(), Normalization::Inverse)
@@ -442,12 +459,10 @@ fn ranked_transforms_preserve_vector_and_matrix_roles_with_the_same_destination_
     let values = (0..6)
         .map(|sample| ComplexValue::new(sample as f64, 1. - sample as f64 / 3.))
         .collect::<Vec<_>>();
-    let definition = Matrix::declare(
-        row.clone(),
-        column.clone(),
-        Some(input::native_values(values.clone())),
-    )
-    .unwrap();
+    let mut definition = Matrix::declare(row.clone(), column.clone()).unwrap();
+    definition
+        .with_initializer(input::native_values(values.clone()))
+        .unwrap();
     let transformed = (&definition)
         .write_result_to(NewObject)
         .discrete_fourier_transform("component", frequency.clone(), Normalization::Inverse)
@@ -455,14 +470,11 @@ fn ranked_transforms_preserve_vector_and_matrix_roles_with_the_same_destination_
     assert_eq!(transformed.row_axis(), &row);
     assert_eq!(transformed.column_axis(), &frequency);
     let source = definition.materialize(&context).unwrap();
-    let mut destination = Matrix::declare(
-        row,
-        frequency.clone(),
-        Some(input::native_values(vec![ComplexValue::new(0_f64, 0.); 6])),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+    let mut destination = Matrix::declare(row, frequency.clone()).unwrap();
+    destination
+        .with_initializer(input::native_values(vec![ComplexValue::new(0_f64, 0.); 6]))
+        .unwrap();
+    let mut destination = destination.materialize(&context).unwrap();
     (&source)
         .write_result_to(&mut destination)
         .discrete_fourier_transform("component", frequency, Normalization::Inverse)
@@ -506,13 +518,11 @@ fn ranked_transforms_preserve_vector_and_matrix_roles_with_the_same_destination_
 fn numerical_failure_recovers_consumed_source_and_releases_partial_transform_storage() {
     let context = ExecutionContext::cpu().unwrap();
     let original = vec![ComplexValue::new(f32::MAX, 0.); 4];
-    let source = Tensor::declare(
-        [Axis::with_length(4).unwrap()],
-        Some(input::native_values(original.clone())),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+    let mut source = Tensor::declare([Axis::with_length(4).unwrap()]).unwrap();
+    source
+        .with_initializer(input::native_values(original.clone()))
+        .unwrap();
+    let source = source.materialize(&context).unwrap();
     let resident_before = context.resident_bytes();
     let failure = source
         .write_result_to(NewObject)
@@ -535,14 +545,13 @@ fn numerical_failure_recovers_consumed_source_and_releases_partial_transform_sto
     );
     assert_eq!(context.resident_bytes(), resident_before);
     drop(source);
-    let invalid = Tensor::declare(
-        [Axis::with_length(2).unwrap()],
-        Some(input::native_values(vec![
+    let mut invalid = Tensor::declare([Axis::with_length(2).unwrap()]).unwrap();
+    invalid
+        .with_initializer(input::native_values(vec![
             ComplexValue::new(1_f32, 0.),
             ComplexValue::new(f32::NAN, 0.),
-        ])),
-    )
-    .unwrap();
+        ]))
+        .unwrap();
     let transform = (&invalid)
         .write_result_to(NewObject)
         .discrete_fourier_transform(1, Axis::with_length(2).unwrap(), Normalization::Inverse)
@@ -562,10 +571,14 @@ fn ambiguous_short_inverse_shapes_preserve_complex_unless_real_is_required() {
         let values = (0..length)
             .map(|sample| ComplexValue::new(1_f32 + sample as f32, 1. - 3. * sample as f32))
             .collect::<Vec<_>>();
-        let source =
-            Tensor::declare([axis.clone()], Some(input::native_values(values.clone()))).unwrap();
-        let mut destination =
-            Tensor::declare([axis.clone()], Some(initialization::zeros())).unwrap();
+        let mut source = Tensor::declare([axis.clone()]).unwrap();
+        source
+            .with_initializer(input::native_values(values.clone()))
+            .unwrap();
+        let mut destination = Tensor::declare([axis.clone()]).unwrap();
+        destination
+            .with_initializer(initialization::zeros())
+            .unwrap();
         let update = (&source)
             .write_result_to(&mut destination)
             .inverse_discrete_fourier_transform(1, axis.clone(), Normalization::Inverse)
@@ -586,20 +599,18 @@ fn ambiguous_short_inverse_shapes_preserve_complex_unless_real_is_required() {
             assert!((actual.re as f64 - expected.re).abs() < 1e-6);
             assert!((actual.im as f64 - expected.im).abs() < 1e-6);
         }
-        let real_spectrum = Tensor::declare(
-            [axis.clone()],
-            Some(input::native_values(
+        let mut real_spectrum = Tensor::declare([axis.clone()]).unwrap();
+        real_spectrum
+            .with_initializer(input::native_values(
                 (0..length)
                     .map(|sample| ComplexValue::new(1_f32 + sample as f32, 0.))
                     .collect(),
-            )),
-        )
-        .unwrap();
-        let mut real_destination = Tensor::declare(
-            [axis.clone()],
-            Some(initialization::constant(staged_math::real!(0))),
-        )
-        .unwrap();
+            ))
+            .unwrap();
+        let mut real_destination = Tensor::declare([axis.clone()]).unwrap();
+        real_destination
+            .with_initializer(initialization::constant(staged_math::real!(0)))
+            .unwrap();
         let update = (&real_spectrum)
             .write_result_to(&mut real_destination)
             .inverse_discrete_fourier_transform(1, axis, Normalization::Inverse)

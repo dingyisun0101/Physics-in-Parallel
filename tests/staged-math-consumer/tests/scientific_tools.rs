@@ -183,17 +183,14 @@ fn deferred_graph_binding_cache_copies_and_sparse_destinations_agree() {
     let nodes = Axis::with_integer_indices(-1..=2)
         .and_then(|declared_axis| declared_axis.with_name("node"))
         .unwrap();
-    let graph = NeighborGraph::declare(
-        nodes.clone(),
-        [[-1, 1], [0, 1], [-1, 0]],
-        Some(input::native_values(vec![2u8, 3, 1])),
-    )
-    .unwrap();
-    let selected = Tensor::declare(
-        [nodes.clone()],
-        Some(input::native_values(vec![true, false, true, true])),
-    )
-    .unwrap();
+    let mut graph = NeighborGraph::declare(nodes.clone(), [[-1, 1], [0, 1], [-1, 0]]).unwrap();
+    graph
+        .with_initializer(input::native_values(vec![2u8, 3, 1]))
+        .unwrap();
+    let mut selected = Tensor::declare([nodes.clone()]).unwrap();
+    selected
+        .with_initializer(input::native_values(vec![true, false, true, true]))
+        .unwrap();
     let result = (&graph)
         .write_result_to(NewObject)
         .selected_neighborhood_summation(&selected)
@@ -240,8 +237,11 @@ fn deferred_graph_binding_cache_copies_and_sparse_destinations_agree() {
                 .unwrap(),
             expected
         );
-        let mut destination = Tensor::declare([nodes.clone()], Some(initialization::zeros()))
-            .unwrap()
+        let mut destination = Tensor::declare([nodes.clone()]).unwrap();
+        destination
+            .with_initializer(initialization::zeros())
+            .unwrap();
+        let mut destination = destination
             .with_representation::<u8>()
             .unwrap()
             .with_storage(Storage::Sparse)
@@ -289,16 +289,14 @@ fn indexed_initializers_are_deferred_replayable_and_native_precision() {
     let coordinates = RandomCoordinates::new(7, domain("tests.initialization"))
         .with_components(3)
         .unwrap();
-    let definition = Tensor::declare(
-        [axis(12)],
-        Some(
-            (IndexedUniform::new(random, coordinates)
+    let mut definition = Tensor::declare([axis(12)]).unwrap();
+    definition
+        .with_initializer(
+            IndexedUniform::new(random, coordinates)
                 .minimum(real!(-2))
-                .maximum(real!(3)))
-            .into(),
-        ),
-    )
-    .unwrap();
+                .maximum(real!(3)),
+        )
+        .unwrap();
     let prepared = definition.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
     let expected = (0..12)
@@ -339,16 +337,14 @@ fn indexed_initializers_are_deferred_replayable_and_native_precision() {
             .unwrap(),
         expected
     );
-    let normal = Tensor::declare(
-        [axis(12)],
-        Some(
-            (IndexedNormal::new(random, coordinates)
+    let mut normal = Tensor::declare([axis(12)]).unwrap();
+    normal
+        .with_initializer(
+            IndexedNormal::new(random, coordinates)
                 .mean(real!(2))
-                .standard_deviation(real!(0.5)))
-            .into(),
-        ),
-    )
-    .unwrap();
+                .standard_deviation(real!(0.5)),
+        )
+        .unwrap();
     let expected = (0..12)
         .map(|i| 2f32 + 0.5 * random.standard_normal_as::<f32>(7, coordinates.stream, i / 3, i % 3))
         .collect::<Vec<_>>();
@@ -362,25 +358,19 @@ fn indexed_initializers_are_deferred_replayable_and_native_precision() {
             .unwrap(),
         expected
     );
-    let bad = Tensor::declare(
-        [axis(0)],
-        Some(
-            (IndexedNormal::new(random, coordinates)
-                .mean(real!(0))
-                .standard_deviation(real!(-1)))
-            .into(),
-        ),
+    let mut bad = Tensor::declare([axis(0)]).unwrap();
+    bad.with_initializer(
+        IndexedNormal::new(random, coordinates)
+            .mean(real!(0))
+            .standard_deviation(real!(-1)),
     )
     .unwrap();
     assert!(bad.materialize(&context).is_err());
-    let bad = Tensor::declare(
-        [axis(0)],
-        Some(
-            (IndexedUniform::new(random, coordinates)
-                .minimum(real!(2))
-                .maximum(real!(1)))
-            .into(),
-        ),
+    let mut bad = Tensor::declare([axis(0)]).unwrap();
+    bad.with_initializer(
+        IndexedUniform::new(random, coordinates)
+            .minimum(real!(2))
+            .maximum(real!(1)),
     )
     .unwrap();
     assert!(bad.materialize(&context).is_err());
@@ -394,20 +384,22 @@ fn bernoulli_supports_every_numerical_width_and_boolean_without_casts() {
         .map(|item| rng().unit_as::<f32>(0, 124, item, 0, 0) < 0.25)
         .collect::<Vec<_>>();
     macro_rules! check {($($native:ty),*)=>{$(
-        let definition=Tensor::declare([axis(20)], Some((IndexedBernoulli::new(rng(), coordinates).probability(real!(0.25))).into())).unwrap().with_representation::<$native>().unwrap();
+        let mut definition = Tensor::declare([axis(20)]).unwrap();
+        definition.with_initializer(IndexedBernoulli::new(rng(), coordinates).probability(real!(0.25))).unwrap();
+        let definition = definition.with_representation::<$native>().unwrap();
         let numeric_expected=expected.iter().map(|&v|if v {1 as $native}else{0 as $native}).collect::<Vec<_>>();
         assert_eq!(definition.materialize(&context).unwrap().observe().unwrap().native_values::<$native>().unwrap(),numeric_expected);
     )*};}
     check!(
         i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize, f32, f64
     );
-    let definition = Tensor::declare(
-        [axis(20)],
-        Some((IndexedBernoulli::new(rng(), coordinates).probability(real!(0.25))).into()),
-    )
-    .unwrap()
-    .with_domain::<staged_math::domain::Boolean>()
-    .unwrap();
+    let mut definition = Tensor::declare([axis(20)]).unwrap();
+    definition
+        .with_initializer(IndexedBernoulli::new(rng(), coordinates).probability(real!(0.25)))
+        .unwrap();
+    let definition = definition
+        .with_domain::<staged_math::domain::Boolean>()
+        .unwrap();
     assert_eq!(
         definition
             .materialize(&context)
@@ -419,13 +411,10 @@ fn bernoulli_supports_every_numerical_width_and_boolean_without_casts() {
         expected
     );
     for probability in [real!(-0.1), real!(1.1)] {
-        let bad = Tensor::declare(
-            [axis(0)],
-            Some((IndexedBernoulli::new(rng(), coordinates).probability(probability)).into()),
-        )
-        .unwrap()
-        .with_domain::<staged_math::domain::Boolean>()
-        .unwrap();
+        let mut bad = Tensor::declare([axis(0)]).unwrap();
+        bad.with_initializer(IndexedBernoulli::new(rng(), coordinates).probability(probability))
+            .unwrap();
+        let bad = bad.with_domain::<staged_math::domain::Boolean>().unwrap();
         assert!(bad.materialize(&context).is_err());
     }
 }
@@ -483,21 +472,22 @@ fn retained_random_coordinates_follow_authoritative_counters_and_checkpoint_rest
     };
     let context = ExecutionContext::cpu().unwrap();
     for ordered in [false, true] {
-        let mut counter = integer!(0)
+        let mut counter = staged_math::scalar::Scalar::declare().unwrap();
+        counter.with_initializer(integer!(0)).unwrap();
+        let mut counter = counter
             .with_integer_bounds(IntegerBounds::inclusive(0..=1000).unwrap())
             .unwrap();
-        let mut values = Tensor::declare([axis(8)], Some(initialization::zeros())).unwrap();
-        let random_values = Tensor::declare(
-            [axis(8)],
-            Some(
-                (IndexedUniform::new(rng(), RandomCoordinates::new(0, 771))
+        let mut values = Tensor::declare([axis(8)]).unwrap();
+        values.with_initializer(initialization::zeros()).unwrap();
+        let mut random_values = Tensor::declare([axis(8)]).unwrap();
+        random_values
+            .with_initializer(
+                IndexedUniform::new(rng(), RandomCoordinates::new(0, 771))
                     .minimum(real!(0))
                     .maximum(real!(1))
-                    .with_iteration_counter(&counter))
-                .into(),
-            ),
-        )
-        .unwrap();
+                    .with_iteration_counter(&counter),
+            )
+            .unwrap();
         let increment = (&mut counter)
             .write_result_to(ThisObject)
             .scalar_addition(&integer!(1))
@@ -617,14 +607,14 @@ fn indexed_identity_matches_unchanged_pip_in_both_precisions() {
 #[test]
 fn graph_consuming_failure_and_independent_cache_copy_preserve_weights_and_topology() {
     let context = ExecutionContext::cpu().unwrap();
-    let graph = NeighborGraph::declare(
+    let mut graph = NeighborGraph::declare(
         Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("node"))
             .unwrap(),
         [[1, 2], [2, 3]],
-        Some(initialization::ones()),
     )
     .unwrap();
+    graph.with_initializer(initialization::ones()).unwrap();
     let graph = (&graph)
         .write_result_to(NewObject)
         .independent_copy()
@@ -635,17 +625,16 @@ fn graph_consuming_failure_and_independent_cache_copy_preserve_weights_and_topol
         .write_result_to(NewObject)
         .independent_copy()
         .unwrap();
-    let invalid = Tensor::declare(
-        [Axis::with_length(2)
-            .and_then(|declared_axis| declared_axis.with_name("node"))
-            .unwrap()],
-        Some(initialization::ones()),
-    )
-    .unwrap()
-    .with_domain::<staged_math::domain::Boolean>()
-    .unwrap()
-    .materialize(&context)
+    let mut invalid = Tensor::declare([Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("node"))
+        .unwrap()])
     .unwrap();
+    invalid.with_initializer(initialization::ones()).unwrap();
+    let invalid = invalid
+        .with_domain::<staged_math::domain::Boolean>()
+        .unwrap()
+        .materialize(&context)
+        .unwrap();
     let failure = copy
         .write_result_to(NewObject)
         .degree_normalized_selected_neighborhood_summation(&invalid)
@@ -670,7 +659,9 @@ fn graph_consuming_failure_and_independent_cache_copy_preserve_weights_and_topol
 fn complex_component_precisions_support_bernoulli_and_checked_graph_field_operations() {
     macro_rules! check {($($native:ty),*)=>{$({
         let context=ExecutionContext::cpu().unwrap();let coordinates=RandomCoordinates::new(7,domain("test.complex.bernoulli.v1"));
-        let values=Tensor::declare([Axis::with_length(19).and_then(|declared_axis| declared_axis.with_name("entry")).unwrap()], Some((IndexedBernoulli::new(rng(), coordinates).probability(real!(0.37))).into())).unwrap().with_representation::<ComplexValue<$native>>().unwrap().materialize(&context).unwrap();
+        let mut values = Tensor::declare([Axis::with_length(19).and_then(|declared_axis| declared_axis.with_name("entry")).unwrap()]).unwrap();
+        values.with_initializer(IndexedBernoulli::new(rng(), coordinates).probability(real!(0.37))).unwrap();
+        let values = values.with_representation::<ComplexValue<$native>>().unwrap().materialize(&context).unwrap();
         let actual=values.observe().unwrap();let actual=actual.native_values::<ComplexValue<$native>>().unwrap();for (entry,&value) in actual.iter().enumerate() {let expected=if rng().unit_as::<$native>(7,coordinates.stream,entry as u64,0,0)<0.37 as $native {1 as $native}else{0 as $native};assert_eq!(value,ComplexValue::new(expected,0 as $native));}
         let weight=ComplexValue::new(2 as $native,-1 as $native);let graph=NativeNeighborGraph::new(3,[([0,1],weight),([1,2],weight)]).unwrap();let mut sums=vec![ComplexValue::new(0 as $native,0 as $native);3];graph.mean_selected_into(&[true,false,true],&mut sums,|&value|value).unwrap();assert_eq!(sums,[ComplexValue::new(0 as $native,0 as $native),weight,ComplexValue::new(0 as $native,0 as $native)]);
     })*};}

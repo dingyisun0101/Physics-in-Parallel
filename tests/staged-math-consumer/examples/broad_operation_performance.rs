@@ -24,23 +24,22 @@ macro_rules! vectors {
             let raw = vec![2 as $kind; entries];
             let other = vec![1 as $kind; entries];
             for storage in [Storage::Dense, Storage::Sparse] {
-                let definition = Tensor::declare(
-                    [Axis::with_length(entries).unwrap()],
-                    Some((input::native_values(raw.clone())).into()),
-                )
-                .unwrap()
-                .with_storage(storage)
-                .unwrap();
+                let mut definition =
+                    Tensor::declare([Axis::with_length(entries).unwrap()]).unwrap();
+                definition
+                    .with_initializer(input::native_values(raw.clone()))
+                    .unwrap();
+                let definition = definition.with_storage(storage).unwrap();
                 let source = definition.materialize(&context).unwrap();
-                let right = Tensor::declare(
-                    definition.axes().to_vec(),
-                    Some((input::native_values(other.clone())).into()),
-                )
-                .unwrap()
-                .with_storage(storage)
-                .unwrap()
-                .materialize(&context)
-                .unwrap();
+                let mut right = Tensor::declare(definition.axes().to_vec()).unwrap();
+                right
+                    .with_initializer(input::native_values(other.clone()))
+                    .unwrap();
+                let right = right
+                    .with_storage(storage)
+                    .unwrap()
+                    .materialize(&context)
+                    .unwrap();
                 let backend = if storage == Storage::Sparse {
                     PipBackend::Sparse
                 } else {
@@ -50,10 +49,11 @@ macro_rules! vectors {
                     PipTensor::<$kind>::from_values(&[entries], backend, raw.clone()).unwrap();
                 let pip_right =
                     PipTensor::<$kind>::from_values(&[entries], backend, other.clone()).unwrap();
-                let scalar = Scalar::declare(Some((input::native_value(2 as $kind)).into()))
-                    .unwrap()
-                    .materialize(&context)
+                let mut scalar = Scalar::declare().unwrap();
+                scalar
+                    .with_initializer(input::native_value(2 as $kind))
                     .unwrap();
+                let scalar = scalar.materialize(&context).unwrap();
                 macro_rules! unary {
                     ($name:ident,$reference:expr) => {{
                         let result = (&source)
@@ -324,23 +324,24 @@ macro_rules! matrices {
             let native =
                 nalgebra::DMatrix::<$kind>::from_row_slice(dimension, dimension, &coefficients);
             for storage in [Storage::Dense, Storage::Sparse] {
-                let source = Matrix::declare(
+                let mut source = Matrix::declare(
                     Axis::with_length(dimension).unwrap(),
                     Axis::with_length(dimension).unwrap(),
-                    Some((input::native_values(coefficients.clone())).into()),
                 )
-                .unwrap()
-                .with_storage(storage)
-                .unwrap()
-                .materialize(&context)
                 .unwrap();
-                let vector = Vector::declare(
-                    Axis::with_length(dimension).unwrap(),
-                    Some((input::native_values(vec![1 as $kind; dimension])).into()),
-                )
-                .unwrap()
-                .materialize(&context)
-                .unwrap();
+                source
+                    .with_initializer(input::native_values(coefficients.clone()))
+                    .unwrap();
+                let source = source
+                    .with_storage(storage)
+                    .unwrap()
+                    .materialize(&context)
+                    .unwrap();
+                let mut vector = Vector::declare(Axis::with_length(dimension).unwrap()).unwrap();
+                vector
+                    .with_initializer(input::native_values(vec![1 as $kind; dimension]))
+                    .unwrap();
+                let vector = vector.materialize(&context).unwrap();
                 let native_vector = nalgebra::DVector::<$kind>::from_element(dimension, 1 as $kind);
                 paired(
                     "matrix_multiplication",
@@ -579,13 +580,11 @@ macro_rules! transforms {
             let values = (0..entries)
                 .map(|sample| (sample % 8) as $kind / 8 as $kind)
                 .collect::<Vec<_>>();
-            let source = Vector::declare(
-                samples.clone(),
-                Some((input::native_values(values.clone())).into()),
-            )
-            .unwrap()
-            .materialize(&context)
-            .unwrap();
+            let mut source = Vector::declare(samples.clone()).unwrap();
+            source
+                .with_initializer(input::native_values(values.clone()))
+                .unwrap();
+            let source = source.materialize(&context).unwrap();
             for normalization in [
                 Normalization::Unnormalized,
                 Normalization::Inverse,
@@ -676,25 +675,22 @@ fn distributions() {
     let random = IndexedRng::new(ResolvedRng::new(5431, RngMethod::IndexedSplitMix64)).unwrap();
     for items in [16_usize, 4096, 65536] {
         let weights = vec![2u32; items];
-        let source = Vector::declare(
-            Axis::with_length(items).unwrap(),
-            Some((input::native_values(weights.clone())).into()),
-        )
-        .unwrap();
+        let mut source = Vector::declare(Axis::with_length(items).unwrap()).unwrap();
+        source
+            .with_initializer(input::native_values(weights.clone()))
+            .unwrap();
         let recipe = WeightedDistribution::from_weights(&source)
             .unwrap()
             .with_total_bounds(IntegerBounds::inclusive(0u32..=4 * items as u32).unwrap())
             .unwrap();
         let mut distribution = recipe.materialize(&context).unwrap();
         let mut native = NativeWeightedIndex::new(&weights).unwrap();
-        let one = Scalar::declare(Some((input::native_value(1u32)).into()))
-            .unwrap()
-            .materialize(&context)
-            .unwrap();
-        let two = Scalar::declare(Some((input::native_value(2u32)).into()))
-            .unwrap()
-            .materialize(&context)
-            .unwrap();
+        let mut one = Scalar::declare().unwrap();
+        one.with_initializer(input::native_value(1u32)).unwrap();
+        let one = one.materialize(&context).unwrap();
+        let mut two = Scalar::declare().unwrap();
+        two.with_initializer(input::native_value(2u32)).unwrap();
+        let two = two.materialize(&context).unwrap();
         let coordinates = SamplingCoordinates {
             iteration: 7,
             stream: 91,

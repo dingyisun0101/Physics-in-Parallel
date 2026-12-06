@@ -16,14 +16,14 @@ use std::{
     },
 };
 fn identity<R: Representation>() -> Matrix {
-    Matrix::declare(
-        Axis::with_length(2).unwrap(),
-        Axis::with_length(2).unwrap(),
-        Some(initialization::identity_matrix()),
-    )
-    .unwrap()
-    .with_representation::<R>()
-    .unwrap()
+    Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap())
+        .and_then(|mut declaration| {
+            declaration.with_initializer(initialization::identity_matrix())?;
+            Ok(declaration)
+        })
+        .unwrap()
+        .with_representation::<R>()
+        .unwrap()
 }
 fn round_trip<A: FactorizationAlgorithm>(
     factors: Factorization<A>,
@@ -115,12 +115,11 @@ impl Read for CountedReader {
     }
 }
 fn saved_operator(context: &ExecutionContext) -> Vec<u8> {
-    let operator = Matrix::declare(
-        Axis::with_length(2).unwrap(),
-        Axis::with_length(2).unwrap(),
-        Some(input::native_values(vec![0.1_f64, 0., 0., 2.])),
-    )
-    .unwrap();
+    let mut operator =
+        Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap()).unwrap();
+    operator
+        .with_initializer(input::native_values(vec![0.1_f64, 0., 0., 2.]))
+        .unwrap();
     let state = operator
         .write_result_to(NewObject)
         .lu_factorization()

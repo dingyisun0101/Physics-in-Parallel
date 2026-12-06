@@ -132,36 +132,42 @@ where
             prepared
         }};
     }
-    let tensor = prepare!(
-        Tensor::declare(
-            [Axis::with_length(length)
-                .and_then(|declared_axis| declared_axis.with_name("sample"))
-                .unwrap()],
-            Some(initializer.clone())
-        )
-        .unwrap()
-    );
-    let vector = prepare!(
-        Vector::declare(
+    let tensor = prepare!({
+        let mut initial_values = Tensor::declare([Axis::with_length(length)
+            .unwrap()
+            .with_name("sample")
+            .unwrap()])
+        .unwrap();
+        initial_values
+            .with_initializer(initializer.clone())
+            .unwrap();
+        initial_values
+    });
+    let vector = prepare!({
+        let mut initial_values = Vector::declare(
             Axis::with_length(length)
-                .and_then(|declared_axis| declared_axis.with_name("sample"))
+                .unwrap()
+                .with_name("sample")
                 .unwrap(),
-            Some(initializer.clone())
         )
-        .unwrap()
-    );
-    let matrix = prepare!(
-        Matrix::declare(
-            Axis::with_length(1)
-                .and_then(|declared_axis| declared_axis.with_name("row"))
-                .unwrap(),
+        .unwrap();
+        initial_values
+            .with_initializer(initializer.clone())
+            .unwrap();
+        initial_values
+    });
+    let matrix = prepare!({
+        let mut initial_values = Matrix::declare(
+            Axis::with_length(1).unwrap().with_name("row").unwrap(),
             Axis::with_length(length)
-                .and_then(|declared_axis| declared_axis.with_name("sample"))
+                .unwrap()
+                .with_name("sample")
                 .unwrap(),
-            Some(initializer)
         )
-        .unwrap()
-    );
+        .unwrap();
+        initial_values.with_initializer(initializer).unwrap();
+        initial_values
+    });
     assert_eq!(context.resident_bytes(), 0);
     let reference = pip_initialize(&source, steps);
     let expected: Vec<_> = reference.values().collect();

@@ -9,15 +9,22 @@ use staged_math::{
 #[test]
 fn independent_scalar_objects_select_their_own_minimal_representations() {
     let context = ExecutionContext::cpu().unwrap();
-    let temperature = real!(0.25);
-    let large_value = real!(1e300);
-    let count = integer!(7)
+    let mut temperature = staged_math::scalar::Scalar::declare().unwrap();
+    temperature.with_initializer(real!(0.25)).unwrap();
+    let mut large_value = staged_math::scalar::Scalar::declare().unwrap();
+    large_value.with_initializer(real!(1e300)).unwrap();
+    let mut count = staged_math::scalar::Scalar::declare().unwrap();
+    count.with_initializer(integer!(7)).unwrap();
+    let count = count
         .with_integer_bounds(IntegerBounds::inclusive(0..=100).unwrap())
         .unwrap();
-    let large_count = integer!(1000)
+    let mut large_count = staged_math::scalar::Scalar::declare().unwrap();
+    large_count.with_initializer(integer!(1000)).unwrap();
+    let large_count = large_count
         .with_integer_bounds(IntegerBounds::inclusive(0..=1000).unwrap())
         .unwrap();
-    let active = Scalar::declare(Some(input::native_value(true))).unwrap();
+    let mut active = Scalar::declare().unwrap();
+    active.with_initializer(input::native_value(true)).unwrap();
     let definitions = ObjectCollection::new()
         .include(&temperature)
         .include(&large_value)
@@ -92,7 +99,8 @@ fn independent_scalar_objects_select_their_own_minimal_representations() {
 #[test]
 fn all_alias_constraints_resolve_before_selection_and_never_rebind_ready_values() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = real!(0.25);
+    let mut source = staged_math::scalar::Scalar::declare().unwrap();
+    source.with_initializer(real!(0.25)).unwrap();
     let doubled = (&source)
         .write_result_to(NewObject)
         .scalar_addition(&source)
@@ -160,7 +168,8 @@ fn all_alias_constraints_resolve_before_selection_and_never_rebind_ready_values(
             .kind(),
         ErrorKind::Representation
     );
-    let outsider = real!(0.25);
+    let mut outsider = staged_math::scalar::Scalar::declare().unwrap();
+    outsider.with_initializer(real!(0.25)).unwrap();
     assert_eq!(
         state.observe(&outsider).unwrap_err().kind(),
         ErrorKind::Execution
@@ -172,7 +181,8 @@ fn all_alias_constraints_resolve_before_selection_and_never_rebind_ready_values(
 #[test]
 fn late_alias_bounds_participate_in_derived_integer_result_requirements() {
     let context = ExecutionContext::cpu().unwrap();
-    let count = integer!(100);
+    let mut count = staged_math::scalar::Scalar::declare().unwrap();
+    count.with_initializer(integer!(100)).unwrap();
     let doubled = (&count)
         .write_result_to(NewObject)
         .scalar_addition(&count)
@@ -231,8 +241,12 @@ fn late_alias_bounds_participate_in_derived_integer_result_requirements() {
 #[test]
 fn any_component_failure_releases_already_initialized_outputs() {
     let context = ExecutionContext::cpu().unwrap();
-    let finite = real!(1.0);
-    let invalid = Scalar::declare(Some(input::native_value(f32::NAN))).unwrap();
+    let mut finite = staged_math::scalar::Scalar::declare().unwrap();
+    finite.with_initializer(real!(1.0)).unwrap();
+    let mut invalid = Scalar::declare().unwrap();
+    invalid
+        .with_initializer(input::native_value(f32::NAN))
+        .unwrap();
     let prepared = ObjectCollection::new()
         .include(&finite)
         .include(&invalid)
@@ -244,8 +258,12 @@ fn any_component_failure_releases_already_initialized_outputs() {
         assert!(error.to_string().contains("object 1"));
         assert_eq!(context.resident_bytes(), 0);
     }
-    let maximum = Scalar::declare(Some(input::native_value(i8::MAX))).unwrap();
-    let one = Scalar::declare(Some(input::native_value(1_i8))).unwrap();
+    let mut maximum = Scalar::declare().unwrap();
+    maximum
+        .with_initializer(input::native_value(i8::MAX))
+        .unwrap();
+    let mut one = Scalar::declare().unwrap();
+    one.with_initializer(input::native_value(1_i8)).unwrap();
     let overflow = (&maximum)
         .write_result_to(NewObject)
         .scalar_addition(&one)
@@ -266,8 +284,10 @@ fn every_native_representation_stays_independent_of_default_real_precision() {
     use staged_math::scalar::{ComplexValue, Representation};
     fn check<R: Representation>(value: R) {
         let context = ExecutionContext::cpu().unwrap();
-        let typed = Scalar::declare(Some(input::native_value(value))).unwrap();
-        let ordinary_real = real!(0.25);
+        let mut typed = Scalar::declare().unwrap();
+        typed.with_initializer(input::native_value(value)).unwrap();
+        let mut ordinary_real = staged_math::scalar::Scalar::declare().unwrap();
+        ordinary_real.with_initializer(real!(0.25)).unwrap();
         let prepared = ObjectCollection::new()
             .include(&typed)
             .include(&ordinary_real)
@@ -312,8 +332,10 @@ fn memory_admission_failure_in_a_later_component_drops_earlier_outputs() {
         .cpu_resources(CpuResources::process().unwrap().with_memory_limit(4))
         .build()
         .unwrap();
-    let real_value = real!(1.0);
-    let flag = Scalar::declare(Some(input::native_value(true))).unwrap();
+    let mut real_value = staged_math::scalar::Scalar::declare().unwrap();
+    real_value.with_initializer(real!(1.0)).unwrap();
+    let mut flag = Scalar::declare().unwrap();
+    flag.with_initializer(input::native_value(true)).unwrap();
     let prepared = ObjectCollection::new()
         .include(&real_value)
         .include(&flag)
@@ -330,12 +352,15 @@ fn memory_admission_failure_in_a_later_component_drops_earlier_outputs() {
 #[test]
 fn interleaved_outputs_keep_include_order_while_shared_components_are_evaluated_once() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = real!(0.25);
+    let mut source = staged_math::scalar::Scalar::declare().unwrap();
+    source.with_initializer(real!(0.25)).unwrap();
     let doubled = (&source)
         .write_result_to(NewObject)
         .scalar_addition(&source)
         .unwrap();
-    let count = integer!(7)
+    let mut count = staged_math::scalar::Scalar::declare().unwrap();
+    count.with_initializer(integer!(7)).unwrap();
+    let count = count
         .with_integer_bounds(IntegerBounds::inclusive(0..=100).unwrap())
         .unwrap();
     let double_source = source.clone().with_representation::<f64>().unwrap();
@@ -385,16 +410,18 @@ fn roots_sharing_a_component_and_views_retain_one_allocation() {
         )
         .build()
         .unwrap();
-    let matrix = Matrix::declare(
+    let mut matrix = Matrix::declare(
         Axis::with_integer_indices(-1..=0)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap(),
         Axis::with_labels(["x", "y", "z"])
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        Some(input::native_values(vec![1_f64, 2.0, 4.0, 8.0, 16.0, 32.0])),
     )
     .unwrap();
+    matrix
+        .with_initializer(input::native_values(vec![1_f64, 2.0, 4.0, 8.0, 16.0, 32.0]))
+        .unwrap();
     let column = matrix
         .view(Selection::new().fix_index("component", "y").unwrap())
         .unwrap();
@@ -444,13 +471,13 @@ fn roots_sharing_a_component_and_views_retain_one_allocation() {
             .unwrap(),
         18.0
     );
-    let unrelated = Tensor::declare(
-        [Axis::with_length(1)
-            .and_then(|declared_axis| declared_axis.with_name("sample"))
-            .unwrap()],
-        Some(input::native_values(vec![1_f64])),
-    )
+    let mut unrelated = Tensor::declare([Axis::with_length(1)
+        .and_then(|declared_axis| declared_axis.with_name("sample"))
+        .unwrap()])
     .unwrap();
+    unrelated
+        .with_initializer(input::native_values(vec![1_f64]))
+        .unwrap();
     assert_eq!(
         state.observe(&unrelated).unwrap_err().kind(),
         ErrorKind::Execution

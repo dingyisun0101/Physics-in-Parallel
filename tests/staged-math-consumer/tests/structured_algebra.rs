@@ -10,25 +10,25 @@ use staged_math::{
 fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
     use staged_math::scalar::IntegerBounds;
     let context = ExecutionContext::cpu().unwrap();
-    let coefficient = staged_math::integer!(7)
+    let mut coefficient = staged_math::scalar::Scalar::declare().unwrap();
+    coefficient
+        .with_initializer(staged_math::integer!(7))
+        .unwrap();
+    let coefficient = coefficient
         .with_integer_bounds(IntegerBounds::inclusive(0..=7).unwrap())
         .unwrap();
     for length in [0, 5_000] {
         let axis = Axis::with_length(length)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap();
-        let diagonal = Matrix::declare(
-            axis.clone(),
-            axis.with_name("column").unwrap(),
-            Some(
-                (initialization::canonical_entries(
-                    Storage::Diagonal,
-                    initialization::constant(coefficient.clone()),
-                ))
-                .into(),
-            ),
-        )
-        .unwrap();
+        let mut diagonal =
+            Matrix::declare(axis.clone(), axis.with_name("column").unwrap()).unwrap();
+        diagonal
+            .with_initializer(initialization::canonical_entries(
+                Storage::Diagonal,
+                initialization::constant(coefficient.clone()),
+            ))
+            .unwrap();
         let square = (&diagonal)
             .write_result_to(NewObject)
             .matrix_multiplication(&diagonal)
@@ -57,8 +57,10 @@ fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
             .matrix_multiplication(&values)
             .unwrap();
         assert_eq!(square.representation_name(), "u8");
-        let vector =
-            Vector::declare(axis, Some(initialization::constant(coefficient.clone()))).unwrap();
+        let mut vector = Vector::declare(axis).unwrap();
+        vector
+            .with_initializer(initialization::constant(coefficient.clone()))
+            .unwrap();
         let action = (&diagonal)
             .write_result_to(NewObject)
             .matrix_vector_multiplication(&vector)
@@ -83,30 +85,27 @@ fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
 fn diagonal_width_proofs_distinguish_right_operand_from_complete_pairing() {
     use staged_math::scalar::IntegerBounds;
     let context = ExecutionContext::cpu().unwrap();
-    let coefficient = staged_math::integer!(7)
+    let mut coefficient = staged_math::scalar::Scalar::declare().unwrap();
+    coefficient
+        .with_initializer(staged_math::integer!(7))
+        .unwrap();
+    let coefficient = coefficient
         .with_integer_bounds(IntegerBounds::inclusive(0..=7).unwrap())
         .unwrap();
     let axis = Axis::with_length(6)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let diagonal = Matrix::declare(
-        axis.clone(),
-        axis.with_name("column").unwrap(),
-        Some(
-            (initialization::canonical_entries(
-                Storage::Diagonal,
-                initialization::constant(coefficient.clone()),
-            ))
-            .into(),
-        ),
-    )
-    .unwrap();
-    let dense = Matrix::declare(
-        axis.clone(),
-        axis.with_name("column").unwrap(),
-        Some(initialization::constant(coefficient)),
-    )
-    .unwrap();
+    let mut diagonal = Matrix::declare(axis.clone(), axis.with_name("column").unwrap()).unwrap();
+    diagonal
+        .with_initializer(initialization::canonical_entries(
+            Storage::Diagonal,
+            initialization::constant(coefficient.clone()),
+        ))
+        .unwrap();
+    let mut dense = Matrix::declare(axis.clone(), axis.with_name("column").unwrap()).unwrap();
+    dense
+        .with_initializer(initialization::constant(coefficient))
+        .unwrap();
     let product = (&dense)
         .write_result_to(NewObject)
         .matrix_multiplication(&diagonal)
@@ -161,22 +160,17 @@ fn compact_products_match_independent_logical_references_and_vector_actions() {
         let axis = Axis::with_integer_indices(-1..=2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap();
-        let definition = Matrix::declare(
-            axis.clone(),
-            axis.with_name("column").unwrap(),
-            Some(
-                (initialization::canonical_entries(
-                    storage,
-                    initialization::arithmetic_progression()
-                        .first_term(staged_math::real!(1))
-                        .common_difference(staged_math::real!(1)),
-                ))
-                .into(),
-            ),
-        )
-        .unwrap()
-        .with_representation::<f64>()
-        .unwrap();
+        let mut definition =
+            Matrix::declare(axis.clone(), axis.with_name("column").unwrap()).unwrap();
+        definition
+            .with_initializer(initialization::canonical_entries(
+                storage,
+                initialization::arithmetic_progression()
+                    .first_term(staged_math::real!(1))
+                    .common_difference(staged_math::real!(1)),
+            ))
+            .unwrap();
+        let definition = definition.with_representation::<f64>().unwrap();
         let coefficients = definition.materialize(&context).unwrap();
         let dense = coefficients
             .observe()
@@ -201,13 +195,11 @@ fn compact_products_match_independent_logical_references_and_vector_actions() {
             expected
         );
         assert_eq!(product.storage(), storage);
-        let vector = Vector::declare(
-            axis.with_name("component").unwrap(),
-            Some(input::native_values(vec![1_f64, 2., 3., 4.])),
-        )
-        .unwrap()
-        .materialize(&context)
-        .unwrap();
+        let mut vector = Vector::declare(axis.with_name("component").unwrap()).unwrap();
+        vector
+            .with_initializer(input::native_values(vec![1_f64, 2., 3., 4.]))
+            .unwrap();
+        let vector = vector.materialize(&context).unwrap();
         let action = (&coefficients)
             .write_result_to(NewObject)
             .matrix_vector_multiplication(&vector)
@@ -228,18 +220,13 @@ fn million_entry_diagonal_products_and_substitution_do_not_expand_the_operator()
     let axis = Axis::with_length(1_000_000)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let definition = Matrix::declare(
-        axis.clone(),
-        axis.with_name("column").unwrap(),
-        Some(
-            (initialization::canonical_entries(
-                Storage::Diagonal,
-                initialization::constant(staged_math::real!(2)),
-            ))
-            .into(),
-        ),
-    )
-    .unwrap();
+    let mut definition = Matrix::declare(axis.clone(), axis.with_name("column").unwrap()).unwrap();
+    definition
+        .with_initializer(initialization::canonical_entries(
+            Storage::Diagonal,
+            initialization::constant(staged_math::real!(2)),
+        ))
+        .unwrap();
     let values = definition.materialize(&context).unwrap();
     let product = (&values)
         .write_result_to(NewObject)
@@ -247,10 +234,9 @@ fn million_entry_diagonal_products_and_substitution_do_not_expand_the_operator()
         .unwrap();
     assert_eq!(product.storage(), Storage::Diagonal);
     assert_eq!(context.resident_bytes(), 8_000_000);
-    let right = Vector::declare(axis, Some(initialization::ones()))
-        .unwrap()
-        .materialize(&context)
-        .unwrap();
+    let mut right = Vector::declare(axis).unwrap();
+    right.with_initializer(initialization::ones()).unwrap();
+    let right = right.materialize(&context).unwrap();
     let solution = (&values)
         .write_result_to(NewObject)
         .lower_triangular_solve(&right)
@@ -299,22 +285,18 @@ fn triangular_solves_cover_compact_rhs_precisions_and_structural_failures() {
                         value(4.),
                     ]
                 };
-                let operator = Matrix::declare(
-                    axis.clone(),
-                    axis.with_name("unknown").unwrap(),
-                    Some(
-                        (initialization::canonical_entries(
-                            if upper {
-                                Storage::UpperTriangular
-                            } else {
-                                Storage::LowerTriangular
-                            },
-                            input::native_values(entries),
-                        ))
-                        .into(),
-                    ),
-                )
-                .unwrap();
+                let mut operator =
+                    Matrix::declare(axis.clone(), axis.with_name("unknown").unwrap()).unwrap();
+                operator
+                    .with_initializer(initialization::canonical_entries(
+                        if upper {
+                            Storage::UpperTriangular
+                        } else {
+                            Storage::LowerTriangular
+                        },
+                        input::native_values(entries),
+                    ))
+                    .unwrap();
                 let expected = [value(1.), value(2.), value(3.)];
                 let dense = operator
                     .materialize(&context)
@@ -331,8 +313,8 @@ fn triangular_solves_cover_compact_rhs_precisions_and_structural_failures() {
                         })
                     })
                     .collect();
-                let right =
-                    Vector::declare(axis, Some((input::native_values(rhs)).into())).unwrap();
+                let mut right = Vector::declare(axis).unwrap();
+                right.with_initializer(input::native_values(rhs)).unwrap();
                 let solution = if upper {
                     (&operator)
                         .write_result_to(NewObject)
@@ -375,15 +357,13 @@ fn triangular_solves_cover_compact_rhs_precisions_and_structural_failures() {
     let axis = Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let singular = Matrix::declare(
-        axis.clone(),
-        axis.with_name("column").unwrap(),
-        Some(initialization::zeros()),
-    )
-    .unwrap()
-    .with_storage(Storage::StrictUpperTriangular)
-    .unwrap();
-    let right = Vector::declare(axis, Some(initialization::ones())).unwrap();
+    let mut singular = Matrix::declare(axis.clone(), axis.with_name("column").unwrap()).unwrap();
+    singular.with_initializer(initialization::zeros()).unwrap();
+    let singular = singular
+        .with_storage(Storage::StrictUpperTriangular)
+        .unwrap();
+    let mut right = Vector::declare(axis).unwrap();
+    right.with_initializer(initialization::ones()).unwrap();
     let solve = (&singular)
         .write_result_to(NewObject)
         .upper_triangular_solve(&right)
@@ -403,24 +383,19 @@ fn direct_canonical_products_validate_overflow_and_preserve_ordered_zero_bits() 
             let row = Axis::with_length(1)
                 .and_then(|declared_axis| declared_axis.with_name("row"))
                 .unwrap();
-            let operator = Matrix::declare(
-                row.clone(),
-                row.with_name("column").unwrap(),
-                Some(
-                    (initialization::canonical_entries(
-                        Storage::Diagonal,
-                        input::native_values(vec![$maximum]),
-                    ))
-                    .into(),
-                ),
-            )
-            .unwrap()
-            .materialize(&context)
-            .unwrap();
-            let two = Vector::declare(row, Some((input::native_values(vec![2 as $native])).into()))
-                .unwrap()
-                .materialize(&context)
+            let mut operator =
+                Matrix::declare(row.clone(), row.with_name("column").unwrap()).unwrap();
+            operator
+                .with_initializer(initialization::canonical_entries(
+                    Storage::Diagonal,
+                    input::native_values(vec![$maximum]),
+                ))
                 .unwrap();
+            let operator = operator.materialize(&context).unwrap();
+            let mut two = Vector::declare(row).unwrap();
+            two.with_initializer(input::native_values(vec![2 as $native]))
+                .unwrap();
+            let two = two.materialize(&context).unwrap();
             let error = (&operator)
                 .write_result_to(NewObject)
                 .matrix_vector_multiplication(&two)
@@ -453,24 +428,18 @@ fn direct_canonical_products_validate_overflow_and_preserve_ordered_zero_bits() 
     let row = Axis::with_length(1)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let operator = Matrix::declare(
-        row.clone(),
-        row.with_name("column").unwrap(),
-        Some(
-            (initialization::canonical_entries(
-                Storage::Diagonal,
-                input::native_values(vec![-0_f64]),
-            ))
-            .into(),
-        ),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
-    let one = Vector::declare(row, Some(input::native_values(vec![1_f64])))
-        .unwrap()
-        .materialize(&context)
+    let mut operator = Matrix::declare(row.clone(), row.with_name("column").unwrap()).unwrap();
+    operator
+        .with_initializer(initialization::canonical_entries(
+            Storage::Diagonal,
+            input::native_values(vec![-0_f64]),
+        ))
         .unwrap();
+    let operator = operator.materialize(&context).unwrap();
+    let mut one = Vector::declare(row).unwrap();
+    one.with_initializer(input::native_values(vec![1_f64]))
+        .unwrap();
+    let one = one.materialize(&context).unwrap();
     let result = (&operator)
         .write_result_to(NewObject)
         .matrix_vector_multiplication(&one)

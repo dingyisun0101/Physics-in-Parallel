@@ -15,8 +15,11 @@ fn matrix(values: Vec<f64>, rows: usize, columns: usize) -> Matrix {
         Axis::with_length(columns)
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
-        Some(input::native_values(values)),
     )
+    .and_then(|mut declaration| {
+        declaration.with_initializer(input::native_values(values))?;
+        Ok(declaration)
+    })
     .unwrap()
 }
 fn rhs(values: Vec<f64>, rows: usize, columns: usize) -> Matrix {
@@ -27,8 +30,11 @@ fn rhs(values: Vec<f64>, rows: usize, columns: usize) -> Matrix {
         Axis::with_length(columns)
             .and_then(|declared_axis| declared_axis.with_name("right_hand_side"))
             .unwrap(),
-        Some(input::native_values(values)),
     )
+    .and_then(|mut declaration| {
+        declaration.with_initializer(input::native_values(values))?;
+        Ok(declaration)
+    })
     .unwrap()
 }
 fn close(left: &[f64], right: &[f64], tolerance: f64) {
@@ -411,20 +417,21 @@ fn qr_svd_and_spectral_factors_reconstruct_independent_references() {
 fn complex_f32_hermitian_svd_and_solves_keep_the_component_precision() {
     let environment = ExecutionContext::cpu().unwrap();
     let c = ComplexValue::<f32>::new;
-    let a = Matrix::declare(
+    let mut a = Matrix::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
-        Some(input::native_values(vec![
-            c(4., 0.),
-            c(0., 1.),
-            c(0., -1.),
-            c(3., 0.),
-        ])),
     )
+    .unwrap();
+    a.with_initializer(input::native_values(vec![
+        c(4., 0.),
+        c(0., 1.),
+        c(0., -1.),
+        c(3., 0.),
+    ]))
     .unwrap();
     let eig = (&a)
         .write_result_to(NewObject)
@@ -446,18 +453,18 @@ fn complex_f32_hermitian_svd_and_solves_keep_the_component_precision() {
         .unwrap()
         .materialize(&environment)
         .unwrap();
-    let rhs = Matrix::declare(
+    let mut rhs = Matrix::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
         Axis::with_length(1)
             .and_then(|declared_axis| declared_axis.with_name("rhs"))
             .unwrap(),
-        Some(input::native_values(vec![c(1., 0.), c(2., 0.)])),
     )
-    .unwrap()
-    .materialize(&environment)
     .unwrap();
+    rhs.with_initializer(input::native_values(vec![c(1., 0.), c(2., 0.)]))
+        .unwrap();
+    let rhs = rhs.materialize(&environment).unwrap();
     let x = (&factors)
         .write_result_to(NewObject)
         .linear_solve(&rhs)
@@ -663,26 +670,28 @@ fn empty_operators_have_exact_factors_solves_and_rectangular_minimum_norm_soluti
         .materialize(&environment)
         .unwrap();
     assert_eq!(eig.diagnostics().unwrap().numerical_rank, Some(0));
-    let a = Matrix::declare(
+    let mut a = Matrix::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
         Axis::with_length(0)
             .and_then(|declared_axis| declared_axis.with_name("contracted"))
             .unwrap(),
-        Some(input::native_values(Vec::<f64>::new())),
     )
     .unwrap();
-    let b = Matrix::declare(
+    a.with_initializer(input::native_values(Vec::<f64>::new()))
+        .unwrap();
+    let mut b = Matrix::declare(
         Axis::with_length(0)
             .and_then(|declared_axis| declared_axis.with_name("contracted"))
             .unwrap(),
         Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
-        Some(input::native_values(Vec::<f64>::new())),
     )
     .unwrap();
+    b.with_initializer(input::native_values(Vec::<f64>::new()))
+        .unwrap();
     assert_eq!(
         (&a).write_result_to(NewObject)
             .matrix_multiplication(&b)

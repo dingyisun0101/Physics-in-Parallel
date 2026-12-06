@@ -1,23 +1,25 @@
 # Initializers describe values before execution
 
-An initializer is a recipe. `declare(arguments, optional_initializer)` checks the
-mathematical signature and records supplied dependencies. `None` leaves the
-initializer unbound; `Some` supplies a deferred recipe. Both forms defer numerical
-execution. `set_initializer(recipe)` attaches a source in place later, preserving
-the identity already referenced by equations. `prepare` selects representations, storage and
-execution resources. `materialize` fills a new independent owner. Reusing a
-prepared definition creates another owner; it does not share mutable values.
+An initializer describes values. `declare(arguments)` checks mathematical structure
+and creates an unbound identity. `with_initializer(recipe)` attaches a recipe in
+place and returns `Result<()>`, preserving references already used by equations.
+These steps may happen far apart. `prepare` selects representations, storage and
+execution resources; `materialize` fills a new independent owner. Reusing a
+prepared definition creates another owner with independent mutable values.
 
-Tensor, Vector and Matrix expressions are also initializer recipes, owned or
-borrowed. They retain the requested argument names and define independent values;
-changing the initialized destination cannot mutate the source expression's owner.
-Use explicit view constructors when shared numerical identity is intended.
-Late declarations accept the same recipes through `set_initializer`. When you
-need to inspect binding/resource requirements or reuse a preparation, use
-`prepare_from(source, context)` followed by `materialize()`. Scalar, Tensor,
-Vector, Matrix, Field and NeighborGraph share the declaration/attachment lifecycle.
-`materialize(context)` needs no second optional initializer. Source binding preserves the declaration's local axis names; ordered
-index sets must agree, and native dtype changes require an explicit conversion.
+`real!` and `integer!` return scalar recipes. Runtime decimal text uses
+`Initializer::from_real_decimal` and `Initializer::from_integer_decimal`.
+Arrays use explicit `constant(scalar_or_literal)` fills. Scalar literal recipes
+also work as deferred scalar operands and initializer parameters; invalid scalar
+signatures report errors without a silent broadcast or numerical cast.
+
+Tensor, Vector, Matrix and Scalar expressions are initializer recipes too, owned
+or borrowed. Their destination retains its requested argument names and receives
+independent values. Use explicit views when shared numerical identity is intended.
+Built-in, custom and borrowed recipes pass directly to `with_initializer`;
+no Option wrapper or `.into()` is required. Advanced independent per-run sources
+use `prepare_from(source, context)` followed by `materialize()`. Ordered index
+sets must agree; native dtype changes require explicit conversion.
 
 Use built-in mathematical recipes when precision should remain unresolved:
 
@@ -50,16 +52,13 @@ use staged_math::{execution::ExecutionContext, initialization, real};
 
 let environment = ExecutionContext::cpu()?;
 let component_axis = Axis::with_labels(["x", "y", "z"])?.with_name("component")?;
-let coordinates = Vector::declare(
-    component_axis,
-    Some(
-        initialization::arithmetic_progression()
-            .first_term(real!(0))
-            .common_difference(real!(0.25))
-            .into(),
-    ),
-)?
-.with_representation::<f64>()?;
+let mut coordinates = Vector::declare(component_axis)?;
+coordinates.with_initializer(
+    initialization::arithmetic_progression()
+        .first_term(real!(0))
+        .common_difference(real!(0.25)),
+)?;
+let coordinates = coordinates.with_representation::<f64>()?;
 let prepared = coordinates.prepare(&environment)?;
 assert_eq!(environment.resident_bytes(), 0);
 let coordinates = prepared.materialize()?;
@@ -68,18 +67,17 @@ assert_eq!(
     &[0., 0.25, 0.5]
 );
 
-let profiles = Matrix::declare(
+let mut profiles = Matrix::declare(
     Axis::with_labels(["first", "second"])?.with_name("sample")?,
     Axis::with_index_progression(3, -2, 3)?.with_name("position")?,
-    Some(
-        initialization::arithmetic_progression()
-            .first_term(real!(2))
-            .common_difference(real!(-0.5))
-            .along_axis("position")
-            .into(),
-    ),
-)?
-.materialize(&environment)?;
+)?;
+profiles.with_initializer(
+    initialization::arithmetic_progression()
+        .first_term(real!(2))
+        .common_difference(real!(-0.5))
+        .along_axis("position"),
+)?;
+let profiles = profiles.materialize(&environment)?;
 assert_eq!(
     profiles.observe()?.native_values::<f32>()?,
     &[2., 1.5, 1., 2., 1.5, 1.]
@@ -102,16 +100,17 @@ use staged_math::scalar::IntegerBounds;
 use staged_math::tensor::{Axis, Vector};
 use staged_math::{execution::ExecutionContext, initialization, integer};
 
-let first_term = integer!(0).with_integer_bounds(IntegerBounds::inclusive(0_u8..=0)?)?;
-let difference = integer!(2).with_integer_bounds(IntegerBounds::inclusive(2_u8..=2)?)?;
-let sequence = Vector::declare(
-    Axis::with_length(200)?.with_name("term")?,
-    Some(
-        initialization::arithmetic_progression()
-            .first_term(first_term)
-            .common_difference(difference)
-            .into(),
-    ),
+let mut first_term = staged_math::scalar::Scalar::declare()?;
+first_term.with_initializer(integer!(0))?;
+let first_term = first_term.with_integer_bounds(IntegerBounds::inclusive(0_u8..=0)?)?;
+let mut difference = staged_math::scalar::Scalar::declare()?;
+difference.with_initializer(integer!(2))?;
+let difference = difference.with_integer_bounds(IntegerBounds::inclusive(2_u8..=2)?)?;
+let mut sequence = Vector::declare(Axis::with_length(200)?.with_name("term")?)?;
+sequence.with_initializer(
+    initialization::arithmetic_progression()
+        .first_term(first_term)
+        .common_difference(difference),
 )?;
 let sequence = sequence.materialize(&ExecutionContext::cpu()?)?;
 assert_eq!(sequence.representation_name(), "u16");
@@ -139,26 +138,27 @@ struct SquaredProfile {
 }
 impl InitializerRecipe<Tensor> for &SquaredProfile {
     fn define(self, axes: &[Axis]) -> Result<Tensor> {
-        let coordinates = Tensor::declare(
-            axes.to_vec(),
-            Some(
-                initialization::arithmetic_progression()
-                    .first_term(self.initial_coordinate.clone())
-                    .common_difference(self.coordinate_difference.clone())
-                    .into(),
-            ),
+        let mut coordinates = Tensor::declare(axes.to_vec())?;
+        coordinates.with_initializer(
+            initialization::arithmetic_progression()
+                .first_term(self.initial_coordinate.clone())
+                .common_difference(self.coordinate_difference.clone()),
         )?;
         (&coordinates)
             .write_result_to(NewObject)
             .hadamard_product(&coordinates)
     }
 }
+let mut initial_coordinate = Scalar::declare()?;
+initial_coordinate.with_initializer(real!(1))?;
+let mut coordinate_difference = Scalar::declare()?;
+coordinate_difference.with_initializer(real!(0.5))?;
 let profile = SquaredProfile {
-    initial_coordinate: real!(1),
-    coordinate_difference: real!(0.5),
+    initial_coordinate,
+    coordinate_difference,
 };
-let mut values = Tensor::declare([Axis::with_length(3)?.with_name("position")?], None)?;
-values.set_initializer(&profile)?;
+let mut values = Tensor::declare([Axis::with_length(3)?.with_name("position")?])?;
+values.with_initializer(&profile)?;
 let values = values.materialize(&staged_math::execution::ExecutionContext::cpu()?)?;
 assert_eq!(values.observe()?.native_values::<f32>()?, &[1., 2.25, 4.]);
 # }
@@ -196,21 +196,16 @@ use staged_math::{
     tensor::{Axis, Matrix, Storage},
 };
 let rows = Axis::with_integer_indices(-1..=1)?.with_name("row")?;
-let diagonal = Matrix::declare(
-    rows.clone(),
-    rows.with_name("column")?,
-    Some(
-        initialization::canonical_entries(
-            Storage::Diagonal,
-            initialization::arithmetic_progression()
-                .first_term(real!(1))
-                .common_difference(real!(1)),
-        )
-        .into(),
-    ),
-)?
-.with_representation::<f64>()?
-.materialize(&ExecutionContext::cpu()?)?;
+let mut diagonal = Matrix::declare(rows.clone(), rows.with_name("column")?)?;
+diagonal.with_initializer(initialization::canonical_entries(
+    Storage::Diagonal,
+    initialization::arithmetic_progression()
+        .first_term(real!(1))
+        .common_difference(real!(1)),
+))?;
+let diagonal = diagonal
+    .with_representation::<f64>()?
+    .materialize(&ExecutionContext::cpu()?)?;
 assert_eq!(
     diagonal.observe()?.native_values::<f64>()?,
     &[1., 0., 0., 0., 2., 0., 0., 0., 3.]

@@ -3,8 +3,11 @@ Joint preparation describes roots without filling numbers:
 
 ```
 use staged_math::{execution::ObjectCollection, integer, real, scalar::IntegerBounds};
-let temperature = real!(0.25);
-let count = integer!(7).with_integer_bounds(IntegerBounds::inclusive(0..=100)?)?;
+let mut temperature = staged_math::scalar::Scalar::declare()?;
+temperature.with_initializer(real!(0.25))?;
+let mut count = staged_math::scalar::Scalar::declare()?;
+count.with_initializer(integer!(7))?;
+let count = count.with_integer_bounds(IntegerBounds::inclusive(0..=100)?)?;
 let definitions = ObjectCollection::new().include(&temperature).include(&count);
 # let _ = definitions;
 # Ok::<(), staged_math::Error>(())

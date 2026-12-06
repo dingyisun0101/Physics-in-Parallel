@@ -24,8 +24,8 @@ struct InitialValues {
 }
 impl Accumulation {
     fn declare() -> Result<Self> {
-        let mut total = Scalar::declare(None)?;
-        let increment = Scalar::declare(None)?;
+        let mut total = Scalar::declare()?;
+        let increment = Scalar::declare()?;
         let update = (&mut total).write_result_to(ThisObject).scalar_addition(&increment)?;
         Ok(Self { total, increment, computation: UpdatePlan::ordered((update,)) })
     }

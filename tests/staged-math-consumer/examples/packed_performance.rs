@@ -29,7 +29,9 @@ macro_rules! profile { ($r:ty,$entries:expr,$fixture:expr,$ledger:ident,$profile
     let entries=$entries;
     let context=benchmark_context::benchmark_context();
     let start=Instant::now();
-    let definition=Tensor::declare([Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("row")).unwrap(),Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("column")).unwrap()], Some((initialization::zeros()).into())).unwrap().with_storage(Storage::Diagonal).unwrap().with_representation::<$r>().unwrap();
+    let mut definition = Tensor::declare([Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("row")).unwrap(),Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("column")).unwrap()]).unwrap();
+    definition.with_initializer(initialization::zeros()).unwrap();
+    let definition = definition.with_storage(Storage::Diagonal).unwrap().with_representation::<$r>().unwrap();
     let construction=start.elapsed().as_nanos();
     let start=Instant::now();let prepared=definition.prepare(&context).unwrap();let preparation=start.elapsed().as_nanos();
     assert_eq!(context.resident_bytes(),0);
@@ -39,7 +41,9 @@ macro_rules! profile { ($r:ty,$entries:expr,$fixture:expr,$ledger:ident,$profile
     let expected=match $fixture { "positive_zero"=>0 as $r,"one"=>1 as $r,_=>panic!("unregistered fixture") };
     let ready=if $fixture=="one" {
         drop(ready);
-        Tensor::declare(definition.axes().to_vec(), Some((initialization::identity_matrix()).into())).unwrap().with_storage(Storage::Diagonal).unwrap().with_representation::<$r>().unwrap().materialize(&context).unwrap()
+        let mut nonzero_source = Tensor::declare(definition.axes().to_vec()).unwrap().with_storage(Storage::Diagonal).unwrap().with_representation::<$r>().unwrap();
+        nonzero_source.with_initializer(initialization::identity_matrix()).unwrap();
+        nonzero_source.materialize(&context).unwrap()
     } else {ready};
     let native=vec![expected;entries];
     let mut pip=PipDiagonal::<$r>::empty(entries,entries);

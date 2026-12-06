@@ -13,12 +13,10 @@ fn factorization_precision_remains_unresolved_until_an_explicit_first_binding_re
     let axis = Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let matrix = Matrix::declare(
-        axis.clone(),
-        axis.with_name("column").unwrap(),
-        Some(staged_math::initialization::identity_matrix()),
-    )
-    .unwrap();
+    let mut matrix = Matrix::declare(axis.clone(), axis.with_name("column").unwrap()).unwrap();
+    matrix
+        .with_initializer(staged_math::initialization::identity_matrix())
+        .unwrap();
     let definition = matrix
         .write_result_to(NewObject)
         .lu_factorization()
@@ -40,12 +38,10 @@ fn factorization_precision_remains_unresolved_until_an_explicit_first_binding_re
             .unwrap(),
         &[1., 0., 0., 1.]
     );
-    let matrix = Matrix::declare(
-        axis.clone(),
-        axis.with_name("column").unwrap(),
-        Some(input::native_values(vec![1_f32, 0., 0., 1.])),
-    )
-    .unwrap();
+    let mut matrix = Matrix::declare(axis.clone(), axis.with_name("column").unwrap()).unwrap();
+    matrix
+        .with_initializer(input::native_values(vec![1_f32, 0., 0., 1.]))
+        .unwrap();
     assert!(
         matrix
             .write_result_to(NewObject)
@@ -64,20 +60,20 @@ fn retained_factors_support_vector_destinations_and_consuming_extraction() {
     let axis = Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let operator = Matrix::declare(
-        axis.clone(),
-        axis.with_name("column").unwrap(),
-        Some(input::native_values(vec![2_f64, 0., 0., 4.])),
-    )
-    .unwrap();
-    let right = Vector::declare(axis.clone(), Some(input::native_values(vec![2_f64, 8.])))
-        .unwrap()
-        .materialize(&context)
+    let mut operator = Matrix::declare(axis.clone(), axis.with_name("column").unwrap()).unwrap();
+    operator
+        .with_initializer(input::native_values(vec![2_f64, 0., 0., 4.]))
         .unwrap();
-    let mut destination = Vector::declare(axis.clone(), Some(input::native_values(vec![0_f64; 2])))
-        .unwrap()
-        .materialize(&context)
+    let mut right = Vector::declare(axis.clone()).unwrap();
+    right
+        .with_initializer(input::native_values(vec![2_f64, 8.]))
         .unwrap();
+    let right = right.materialize(&context).unwrap();
+    let mut destination = Vector::declare(axis.clone()).unwrap();
+    destination
+        .with_initializer(input::native_values(vec![0_f64; 2]))
+        .unwrap();
+    let mut destination = destination.materialize(&context).unwrap();
     let factors = operator
         .clone()
         .materialize(&context)
@@ -97,14 +93,11 @@ fn retained_factors_support_vector_destinations_and_consuming_extraction() {
             .unwrap(),
         &[1., 2.]
     );
-    let mut upper = Matrix::declare(
-        axis.clone(),
-        axis.with_name("column").unwrap(),
-        Some(input::native_values(vec![0_f64; 4])),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+    let mut upper = Matrix::declare(axis.clone(), axis.with_name("column").unwrap()).unwrap();
+    upper
+        .with_initializer(input::native_values(vec![0_f64; 4]))
+        .unwrap();
+    let mut upper = upper.materialize(&context).unwrap();
     (&factors)
         .write_result_to(&mut upper)
         .upper_triangular_factor()
@@ -131,10 +124,11 @@ fn retained_factors_support_vector_destinations_and_consuming_extraction() {
         .write_result_to(NewObject)
         .singular_value_decomposition()
         .unwrap();
-    let mut values = Vector::declare(axis, Some(input::native_values(vec![0_f64; 2])))
-        .unwrap()
-        .materialize(&context)
+    let mut values = Vector::declare(axis).unwrap();
+    values
+        .with_initializer(input::native_values(vec![0_f64; 2]))
         .unwrap();
+    let mut values = values.materialize(&context).unwrap();
     (&singular)
         .write_result_to(&mut values)
         .singular_values()
@@ -159,14 +153,11 @@ fn failed_consuming_factorization_and_solving_return_the_original_owners() {
     let axis = Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let operator = Matrix::declare(
-        axis.clone(),
-        axis.with_name("column").unwrap(),
-        Some(input::native_values(vec![1_f64, 2., 2., 1.])),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+    let mut operator = Matrix::declare(axis.clone(), axis.with_name("column").unwrap()).unwrap();
+    operator
+        .with_initializer(input::native_values(vec![1_f64, 2., 2., 1.]))
+        .unwrap();
+    let operator = operator.materialize(&context).unwrap();
     let failure = operator
         .write_result_to(NewObject)
         .cholesky_factorization()
@@ -182,22 +173,20 @@ fn failed_consuming_factorization_and_solving_return_the_original_owners() {
             .unwrap(),
         &[1., 2., 2., 1.]
     );
-    let singular = Matrix::declare(
-        axis.clone(),
-        axis.with_name("column").unwrap(),
-        Some(input::native_values(vec![1_f64, 2., 2., 4.])),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+    let mut singular = Matrix::declare(axis.clone(), axis.with_name("column").unwrap()).unwrap();
+    singular
+        .with_initializer(input::native_values(vec![1_f64, 2., 2., 4.]))
+        .unwrap();
+    let singular = singular.materialize(&context).unwrap();
     let factors = singular
         .write_result_to(NewObject)
         .lu_factorization()
         .unwrap();
-    let right = Vector::declare(axis, Some(input::native_values(vec![3_f64, 6.])))
-        .unwrap()
-        .materialize(&context)
+    let mut right = Vector::declare(axis).unwrap();
+    right
+        .with_initializer(input::native_values(vec![3_f64, 6.]))
         .unwrap();
+    let right = right.materialize(&context).unwrap();
     let failure = factors
         .write_result_to(NewObject)
         .linear_solve(&right)
@@ -220,15 +209,18 @@ fn factor_recipes_write_vector_solutions_through_explicit_retained_updates() {
     let axis = Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
-    let operator = Matrix::declare(
-        axis.clone(),
-        axis.with_name("column").unwrap(),
-        Some(input::native_values(vec![2_f64, 0., 0., 4.])),
-    )
-    .unwrap();
-    let right = Vector::declare(axis.clone(), Some(input::native_values(vec![2_f64, 8.]))).unwrap();
-    let mut destination =
-        Vector::declare(axis, Some(input::native_values(vec![0_f64; 2]))).unwrap();
+    let mut operator = Matrix::declare(axis.clone(), axis.with_name("column").unwrap()).unwrap();
+    operator
+        .with_initializer(input::native_values(vec![2_f64, 0., 0., 4.]))
+        .unwrap();
+    let mut right = Vector::declare(axis.clone()).unwrap();
+    right
+        .with_initializer(input::native_values(vec![2_f64, 8.]))
+        .unwrap();
+    let mut destination = Vector::declare(axis).unwrap();
+    destination
+        .with_initializer(input::native_values(vec![0_f64; 2]))
+        .unwrap();
     let factor = (&operator)
         .write_result_to(NewObject)
         .lu_factorization()

@@ -11,7 +11,8 @@ use staged_math::{
 #[test]
 fn scalar_update_initialization_and_execution_have_distinct_effects() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut amplitude = real!(1);
+    let mut amplitude = staged_math::scalar::Scalar::declare().unwrap();
+    amplitude.with_initializer(real!(1)).unwrap();
     let update = (&mut amplitude)
         .write_result_to(ThisObject)
         .scalar_addition(&real!(0.5))
@@ -30,23 +31,21 @@ fn scalar_update_initialization_and_execution_have_distinct_effects() {
 #[test]
 fn heterogeneous_tuple_updates_need_no_manual_conversion_or_collection() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut amplitude = real!(1);
+    let mut amplitude = staged_math::scalar::Scalar::declare().unwrap();
+    amplitude.with_initializer(real!(1)).unwrap();
     let scalar_update = (&mut amplitude)
         .write_result_to(ThisObject)
         .scalar_addition(&real!(2))
         .unwrap();
-    let mut vector =
-        Vector::declare(Axis::with_length(2).unwrap(), Some(constant(real!(3)))).unwrap();
+    let mut vector = Vector::declare(Axis::with_length(2).unwrap()).unwrap();
+    vector.with_initializer(constant(real!(3))).unwrap();
     let vector_update = (&mut vector)
         .write_result_to(ThisObject)
         .scalar_multiplication(&real!(2))
         .unwrap();
-    let mut matrix = Matrix::declare(
-        Axis::with_length(1).unwrap(),
-        Axis::with_length(2).unwrap(),
-        Some(constant(real!(5))),
-    )
-    .unwrap();
+    let mut matrix =
+        Matrix::declare(Axis::with_length(1).unwrap(), Axis::with_length(2).unwrap()).unwrap();
+    matrix.with_initializer(constant(real!(5))).unwrap();
     let matrix_update = (&mut matrix)
         .write_result_to(ThisObject)
         .negation()
@@ -82,8 +81,10 @@ fn heterogeneous_tuple_updates_need_no_manual_conversion_or_collection() {
 fn ordered_and_simultaneous_groups_keep_their_read_semantics() {
     let context = ExecutionContext::cpu().unwrap();
     for simultaneous in [false, true] {
-        let mut left = real!(1);
-        let mut right = real!(2);
+        let mut left = staged_math::scalar::Scalar::declare().unwrap();
+        left.with_initializer(real!(1)).unwrap();
+        let mut right = staged_math::scalar::Scalar::declare().unwrap();
+        right.with_initializer(real!(2)).unwrap();
         let assign_left = (&right).write_result_to(&mut left).assignment().unwrap();
         let assign_right = (&left).write_result_to(&mut right).assignment().unwrap();
         let plan = if simultaneous {
@@ -107,11 +108,10 @@ fn ordered_and_simultaneous_groups_keep_their_read_semantics() {
 #[test]
 fn selected_updates_capture_the_whole_owner_and_default_to_the_selected_observation() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::declare(
-        [Axis::with_length(4).unwrap()],
-        Some(input::native_values(vec![1_f32, 2., 3., 4.])),
-    )
-    .unwrap();
+    let mut source = Tensor::declare([Axis::with_length(4).unwrap()]).unwrap();
+    source
+        .with_initializer(input::native_values(vec![1_f32, 2., 3., 4.]))
+        .unwrap();
     let mut selected = source
         .view(Selection::new().select_range(1, 2..=3).unwrap())
         .unwrap();
@@ -137,17 +137,16 @@ fn selected_updates_capture_the_whole_owner_and_default_to_the_selected_observat
 #[test]
 fn permutation_aliases_capture_the_owner_without_copying_or_losing_the_mapping() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::declare(
-        [Axis::with_length(2).unwrap(), Axis::with_length(3).unwrap()],
-        Some(input::native_values(vec![1_f32, 2., 3., 4., 5., 6.])),
-    )
-    .unwrap();
+    let mut source =
+        Tensor::declare([Axis::with_length(2).unwrap(), Axis::with_length(3).unwrap()]).unwrap();
+    source
+        .with_initializer(input::native_values(vec![1_f32, 2., 3., 4., 5., 6.]))
+        .unwrap();
     let mut transposed = source.permuted_view([2, 1]).unwrap();
-    let additions = Tensor::declare(
-        transposed.axes().to_vec(),
-        Some(input::native_values(vec![10_f32, 20., 30., 40., 50., 60.])),
-    )
-    .unwrap();
+    let mut additions = Tensor::declare(transposed.axes().to_vec()).unwrap();
+    additions
+        .with_initializer(input::native_values(vec![10_f32, 20., 30., 40., 50., 60.]))
+        .unwrap();
     let update = (&mut transposed)
         .write_result_to(ThisObject)
         .tensor_addition(&additions)
@@ -166,8 +165,10 @@ fn permutation_aliases_capture_the_owner_without_copying_or_losing_the_mapping()
 #[test]
 fn read_only_outputs_are_retained_explicitly_and_overlapping_writes_are_rejected() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut amplitude = real!(1);
-    let increment = real!(0.5);
+    let mut amplitude = staged_math::scalar::Scalar::declare().unwrap();
+    amplitude.with_initializer(real!(1)).unwrap();
+    let mut increment = staged_math::scalar::Scalar::declare().unwrap();
+    increment.with_initializer(real!(0.5)).unwrap();
     let update = (&mut amplitude)
         .write_result_to(ThisObject)
         .scalar_addition(&increment)
@@ -194,7 +195,8 @@ fn read_only_outputs_are_retained_explicitly_and_overlapping_writes_are_rejected
 #[test]
 fn single_update_failure_uses_the_common_poisoned_state_contract() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut amplitude = real!(1);
+    let mut amplitude = staged_math::scalar::Scalar::declare().unwrap();
+    amplitude.with_initializer(real!(1)).unwrap();
     let update = (&mut amplitude)
         .write_result_to(ThisObject)
         .scalar_division(&real!(0))

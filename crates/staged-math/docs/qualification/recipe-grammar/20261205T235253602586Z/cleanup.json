@@ -1,0 +1,44 @@
+{
+  "qualification_receipts": [
+    {
+      "path": "refactor-foundation/20261206T000309593851Z/cleanup.json",
+      "bytes_removed": 11367424293,
+      "executables": 14,
+      "incremental_directories": 42
+    },
+    {
+      "path": "refactor-foundation/20261206T001923847823Z/cleanup.json",
+      "bytes_removed": 16277750039,
+      "executables": 20,
+      "incremental_directories": 56
+    },
+    {
+      "path": "refactor-foundation/20261206T002405485892Z/cleanup.json",
+      "bytes_removed": 44072382308,
+      "executables": 73,
+      "incremental_directories": 128
+    }
+  ],
+  "additional_executables": [
+    {
+      "path": "target/staged-build/debug/deps/containers-9a91ed5cd727656e",
+      "bytes_removed": 579690568,
+      "sha256": "78b5d0d8205a843c621e8ca1a6202e38b8be9292ace09b5ef9ebe7c9ade20619",
+      "reason": "completed focused API-regression executable; source, logs and dependency caches retained"
+    },
+    {
+      "path": "target/staged-build/debug/deps/recipe_grammar-919061a907d7349a",
+      "bytes_removed": 599336200,
+      "sha256": "75a6d9dc6cac8c9eeee00bb33bcfe5925326922e747ee5ca5c6ffeadd64f4e0e",
+      "reason": "completed focused API-regression executable; source, logs and dependency caches retained"
+    },
+    {
+      "path": "target/staged-build/debug/deps/unified_declaration-e415427cebecb8aa",
+      "bytes_removed": 599866616,
+      "sha256": "a4ef94152b44d1e9a9e923659bcf202e58b322005fd02141bd7c2cae1a630201",
+      "reason": "completed focused API-regression executable; source, logs and dependency caches retained"
+    }
+  ],
+  "total_bytes_removed": 73496450024,
+  "preserved": "frozen baselines, source archives, logs, reports and shared dependency caches"
+}

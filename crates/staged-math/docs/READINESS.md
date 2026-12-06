@@ -5,7 +5,12 @@ duplicate exports/RNG entry points, makes model-source association private and
 allows Scalar expressions to compose as initializer recipes. Its
 [focused evidence](qualification/ergonomics-surface/20261205T202422535608Z/summary.json)
 is separate from the earlier full numerical/device/performance qualification.
-The accepted `set_initializer`/`materialize` lifecycle remains a proposal.
+The [declaration and literal-recipe contract](DECLARATION.md) now uses
+structure-only `declare`, in-place `with_initializer`, and `materialize`.
+The qualified optional-source implementation at `922bdad` is retained in
+[its checkpoint](qualification/refactor-foundation/20261205T223820795679Z/README.md).
+[Current API migration verification](qualification/recipe-grammar/20261205T235253602586Z/README.md) is recorded separately
+from device/performance evidence below.
 
 The approved CUDA expansion completed at `114c9b4` on
 `codex/scalar-preparation-test`. The
@@ -24,8 +29,9 @@ frozen references. The earlier three-phase refactor remains qualified in its
 | Frozen downstream compatibility | 36 exact comparisons; f32/f64, workers 1/4 | [Report](qualification/downstream/20261205T174235182114Z/report.json) |
 | Workflow integration | Exact engine/socket/admission/recording test in both precisions | [Report](qualification/workflow-final/20261205T174634131606Z/report.json) |
 
-The current public [tutorial](TUTORIAL.md) and [API index](PUBLIC-API.md) cover 219 exports
-and 4,452 own signatures. Independent scalar-only, deferred, tensor, algorithm,
+The public [tutorial](TUTORIAL.md) and generated [API index](PUBLIC-API.md)
+identify the current exports and signatures. The earlier API snapshot below
+contains 219 exports and 4,452 signatures. Independent scalar-only, deferred, tensor, algorithm,
 sparse, structure, formulation, transform, random-stream and Serde configurations
 pass. Lower layers do not depend on physics or Workflow. Definitions infer domains,
 bind a representation once per owner, reject silent conversions and require

@@ -2,11 +2,23 @@
 /// Generates one mathematical operation for borrowed and deferred write destinations.
 macro_rules! binary_method {
     ($object:ident,$update:ident,$bound:path,$method:ident,$operation:ident,$doc:literal) => {
+        crate::object::binary_method!(@select $object,$update,$bound,$method,$operation,$doc);
+    };
+    (@select Scalar,$update:ident,$bound:path,$method:ident,$operation:ident,$doc:literal) => {
+        crate::object::binary_method!(@emit Scalar,$update,$bound,$method,$operation,$doc,
+            right, impl crate::scalar::ScalarOperand, [let right = crate::scalar::scalar_operand(right)?;]);
+    };
+    (@select $object:ident,$update:ident,$bound:path,$method:ident,$operation:ident,$doc:literal) => {
+        crate::object::binary_method!(@emit $object,$update,$bound,$method,$operation,$doc,
+            right, &$object, []);
+    };
+    (@emit $object:ident,$update:ident,$bound:path,$method:ident,$operation:ident,$doc:literal,$right:ident,$argument:ty,[$($normalize:tt)*]) => {
         impl crate::ResultWriter<&$object, crate::NewObject> {
             #[doc=$doc]
-            pub fn $method(self, right: &$object) -> crate::Result<$object> {
+            pub fn $method(self, $right: $argument) -> crate::Result<$object> {
+                $($normalize)*
                 Ok($object::from_definition(self.source.definition.binary(
-                    &right.definition,
+                    &$right.definition,
                     crate::object::BinaryArithmetic::$operation,
                     false,
                 )?))
@@ -14,12 +26,12 @@ macro_rules! binary_method {
         }
         impl crate::ResultWriter<&mut $object, crate::ThisObject> {
             #[doc=$doc]
-            pub fn $method(self, right: &$object) -> crate::Result<$update> {
+            pub fn $method(self, $right: $argument) -> crate::Result<$update> {
                 let values = crate::ResultWriter {
                     source: &*self.source,
                     destination: crate::NewObject,
                 }
-                .$method(right)?;
+                .$method($right)?;
                 Ok($update {
                     destination: self.source.clone(),
                     values,
@@ -28,7 +40,7 @@ macro_rules! binary_method {
         }
         impl crate::ResultWriter<&$object, &mut $object> {
             #[doc=$doc]
-            pub fn $method(self, right: &$object) -> crate::Result<$update> {
+            pub fn $method(self, $right: $argument) -> crate::Result<$update> {
                 crate::domain::compatible_axes(
                     self.source.definition.axes(),
                     self.destination.definition.axes(),
@@ -37,7 +49,7 @@ macro_rules! binary_method {
                     source: self.source,
                     destination: crate::NewObject,
                 }
-                .$method(right)?;
+                .$method($right)?;
                 Ok($update {
                     destination: self.destination.clone(),
                     values,

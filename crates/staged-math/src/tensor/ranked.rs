@@ -55,7 +55,7 @@ macro_rules! ranked_container {
                 self.tensor.axes()
             }
             /// Attaches a deferred recipe in place, preserving the ranked object's shared identity.
-            pub fn set_initializer(&mut self, recipe: impl crate::initialization::InitializerRecipe<Self>) -> crate::Result<()> {
+            pub fn with_initializer(&mut self, recipe: impl crate::initialization::InitializerRecipe<Self>) -> crate::Result<()> {
                 let source = recipe.define(self.axes())?;
                 if source.axes() != self.axes() {
                     return Err(crate::Error::new(crate::ErrorKind::Indices, "initializer returned different logical axes or names from those requested"));

@@ -70,10 +70,11 @@ impl Drop for Directory {
 #[test]
 fn stream_preparation_does_no_io_and_numbers_decode_only_at_initialization() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Scalar::declare(Some(input::native_value(1.5_f32)))
-        .unwrap()
-        .materialize(&context)
+    let mut source = Scalar::declare().unwrap();
+    source
+        .with_initializer(input::native_value(1.5_f32))
         .unwrap();
+    let source = source.materialize(&context).unwrap();
     let output = Arc::new(Mutex::new(Vec::new()));
     let save = source
         .prepare_serialization_to(serialization::writer(CountedWriter {
@@ -130,10 +131,11 @@ fn every_native_representation_round_trips_without_an_extra_type_choice() {
     macro_rules! check {
         ($value:expr) => {{
             let original = $value;
-            let state = Scalar::declare(Some((input::native_value(original)).into()))
-                .unwrap()
-                .materialize(&context)
+            let mut state = Scalar::declare().unwrap();
+            state
+                .with_initializer(input::native_value(original))
                 .unwrap();
+            let state = state.materialize(&context).unwrap();
             let mut bytes = Vec::new();
             state
                 .prepare_serialization_to(serialization::writer(&mut bytes))
@@ -176,10 +178,9 @@ fn every_native_representation_round_trips_without_an_extra_type_choice() {
 #[test]
 fn malformed_records_and_byte_limits_fail_without_numerical_owners() {
     let context = ExecutionContext::cpu().unwrap();
-    let state = Scalar::declare(Some(input::native_value(7_u128)))
-        .unwrap()
-        .materialize(&context)
-        .unwrap();
+    let mut state = Scalar::declare().unwrap();
+    state.with_initializer(input::native_value(7_u128)).unwrap();
+    let state = state.materialize(&context).unwrap();
     let mut bytes = Vec::new();
     state
         .prepare_serialization_to(serialization::writer(&mut bytes))
@@ -228,12 +229,13 @@ fn malformed_records_and_byte_limits_fail_without_numerical_owners() {
 fn a_prepared_file_source_initializes_a_remote_declaration_in_one_call() {
     let directory = Directory::new();
     let path = directory.0.join("initial-amplitude.staged");
-    let declaration = Scalar::declare(None).unwrap();
+    let declaration = Scalar::declare().unwrap();
     let context = ExecutionContext::cpu().unwrap();
-    let source = Scalar::declare(Some(input::native_value(0.125_f64)))
-        .unwrap()
-        .materialize(&context)
+    let mut source = Scalar::declare().unwrap();
+    source
+        .with_initializer(input::native_value(0.125_f64))
         .unwrap();
+    let source = source.materialize(&context).unwrap();
     source
         .prepare_serialization_to(&path)
         .unwrap()
@@ -253,7 +255,7 @@ fn a_prepared_file_source_initializes_a_remote_declaration_in_one_call() {
         0.125
     );
     drop(ready);
-    let incompatible = Scalar::declare(None)
+    let incompatible = Scalar::declare()
         .unwrap()
         .with_representation::<f32>()
         .unwrap();
@@ -272,10 +274,11 @@ fn a_prepared_file_source_initializes_a_remote_declaration_in_one_call() {
 #[test]
 fn load_conversion_is_explicit_deferred_and_chosen_once() {
     let context = ExecutionContext::cpu().unwrap();
-    let state = Scalar::declare(Some(input::native_value(0.1_f64)))
-        .unwrap()
-        .materialize(&context)
+    let mut state = Scalar::declare().unwrap();
+    state
+        .with_initializer(input::native_value(0.1_f64))
         .unwrap();
+    let state = state.materialize(&context).unwrap();
     let mut bytes = Vec::new();
     state
         .prepare_serialization_to(serialization::writer(&mut bytes))
@@ -330,10 +333,11 @@ fn load_conversion_is_explicit_deferred_and_chosen_once() {
 #[test]
 fn foreign_pointer_width_requires_an_explicit_load_conversion() {
     let context = ExecutionContext::cpu().unwrap();
-    let state = Scalar::declare(Some(input::native_value(7_usize)))
-        .unwrap()
-        .materialize(&context)
+    let mut state = Scalar::declare().unwrap();
+    state
+        .with_initializer(input::native_value(7_usize))
         .unwrap();
+    let state = state.materialize(&context).unwrap();
     let mut bytes = Vec::new();
     state
         .prepare_serialization_to(serialization::writer(&mut bytes))
@@ -384,10 +388,9 @@ fn file_endpoints_are_deferred_and_match_the_canonical_stream_bytes() {
     let load = Scalar::prepare_deserialization_from(&path).unwrap();
     assert!(!path.exists());
     let context = ExecutionContext::cpu().unwrap();
-    let state = Scalar::declare(Some(input::native_value(-0_f64)))
-        .unwrap()
-        .materialize(&context)
-        .unwrap();
+    let mut state = Scalar::declare().unwrap();
+    state.with_initializer(input::native_value(-0_f64)).unwrap();
+    let state = state.materialize(&context).unwrap();
     let save = state.prepare_serialization_to(&path).unwrap();
     assert!(!path.exists());
     save.execute().unwrap();
@@ -431,10 +434,11 @@ fn file_endpoints_are_deferred_and_match_the_canonical_stream_bytes() {
 #[test]
 fn failed_writes_preserve_the_source_and_clean_unpublished_temporary_files() {
     let context = ExecutionContext::cpu().unwrap();
-    let state = Scalar::declare(Some(input::native_value(1.25_f32)))
-        .unwrap()
-        .materialize(&context)
+    let mut state = Scalar::declare().unwrap();
+    state
+        .with_initializer(input::native_value(1.25_f32))
         .unwrap();
+    let state = state.materialize(&context).unwrap();
     let output = Arc::new(Mutex::new(Vec::new()));
     let destination = serialization::writer(CountedWriter {
         data: output.clone(),
@@ -478,16 +482,16 @@ fn container_roles_and_storage_survive_the_same_file_grammar() {
     use staged_math::tensor::{Axis, Matrix, Storage, Tensor, Vector};
     let context = ExecutionContext::cpu().unwrap();
     for storage in [Storage::Dense, Storage::Sparse, Storage::Diagonal] {
-        let state = Matrix::declare(
-            Axis::with_length(2).unwrap(),
-            Axis::with_length(2).unwrap(),
-            Some(input::native_values(vec![1.5_f64, 0., 0., -0.])),
-        )
-        .unwrap()
-        .with_storage(storage)
-        .unwrap()
-        .materialize(&context)
-        .unwrap();
+        let mut state =
+            Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap()).unwrap();
+        state
+            .with_initializer(input::native_values(vec![1.5_f64, 0., 0., -0.]))
+            .unwrap();
+        let state = state
+            .with_storage(storage)
+            .unwrap()
+            .materialize(&context)
+            .unwrap();
         let mut bytes = Vec::new();
         state
             .prepare_serialization_to(serialization::writer(&mut bytes))
@@ -514,13 +518,11 @@ fn container_roles_and_storage_survive_the_same_file_grammar() {
             state.encoded_object().unwrap().encoded_bytes()
         );
     }
-    let state = Vector::declare(
-        Axis::with_labels(["x", "y"]).unwrap(),
-        Some(input::native_values(vec![3_i16, 5])),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+    let mut state = Vector::declare(Axis::with_labels(["x", "y"]).unwrap()).unwrap();
+    state
+        .with_initializer(input::native_values(vec![3_i16, 5]))
+        .unwrap();
+    let state = state.materialize(&context).unwrap();
     let mut bytes = Vec::new();
     state
         .observe()
@@ -554,14 +556,14 @@ fn structural_roles_fields_maps_and_bases_restore_without_early_filling() {
     let context = ExecutionContext::cpu().unwrap();
     let topology =
         CartesianLattice::new([Axis::with_integer_indices(-1..=0).unwrap()], [true]).unwrap();
-    let values = Tensor::declare(
-        [
-            topology.axes()[0].clone(),
-            Axis::with_labels(["x", "y"]).unwrap(),
-        ],
-        Some(input::native_values(vec![1_f64, 2., 3., 4.])),
-    )
+    let mut values = Tensor::declare([
+        topology.axes()[0].clone(),
+        Axis::with_labels(["x", "y"]).unwrap(),
+    ])
     .unwrap();
+    values
+        .with_initializer(input::native_values(vec![1_f64, 2., 3., 4.]))
+        .unwrap();
     let field = Field::from_tensor(topology.clone(), &values)
         .unwrap()
         .materialize(&context)
@@ -636,12 +638,14 @@ fn structural_roles_fields_maps_and_bases_restore_without_early_filling() {
         .unwrap(),
         source
     );
-    let coefficients = Matrix::declare(
+    let mut coefficients = Matrix::declare(
         target.coordinate_axis().with_name("row").unwrap(),
         source.coordinate_axis().with_name("column").unwrap(),
-        Some(input::native_values(vec![1_f64, 0., 0., 1.])),
     )
     .unwrap();
+    coefficients
+        .with_initializer(input::native_values(vec![1_f64, 0., 0., 1.]))
+        .unwrap();
     let map = LinearMap::new(source.clone(), target.clone(), &coefficients).unwrap();
     let ready = map.materialize(&context).unwrap();
     let mut map_bytes = Vec::new();
@@ -709,7 +713,8 @@ fn canonical_checkpoint_io_restores_the_retained_program_state() {
         real,
     };
     let context = ExecutionContext::cpu().unwrap();
-    let mut counter = real!(1);
+    let mut counter = staged_math::scalar::Scalar::declare().unwrap();
+    counter.with_initializer(real!(1)).unwrap();
     let step = (&mut counter)
         .write_result_to(ThisObject)
         .scalar_addition(&real!(2))
@@ -781,13 +786,11 @@ fn explicit_load_conversion_preserves_every_numeric_role_and_storage_contract() 
         }};
     }
     let components = Axis::with_labels(["x", "y"]).unwrap();
-    let tensor = Tensor::declare(
-        [components.clone()],
-        Some(input::native_values(vec![0.5_f64, -0.])),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+    let mut tensor = Tensor::declare([components.clone()]).unwrap();
+    tensor
+        .with_initializer(input::native_values(vec![0.5_f64, -0.]))
+        .unwrap();
+    let tensor = tensor.materialize(&context).unwrap();
     converted!(Tensor, tensor, restored, {
         assert_eq!(restored.representation_name(), "f32");
         assert_eq!(restored.axes(), tensor.axes());
@@ -796,28 +799,25 @@ fn explicit_load_conversion_preserves_every_numeric_role_and_storage_contract() 
             (-0_f32).to_bits()
         );
     });
-    let vector = Vector::declare(
-        components.clone(),
-        Some(input::native_values(vec![1_f64, 2.])),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+    let mut vector = Vector::declare(components.clone()).unwrap();
+    vector
+        .with_initializer(input::native_values(vec![1_f64, 2.]))
+        .unwrap();
+    let vector = vector.materialize(&context).unwrap();
     converted!(Vector, vector, restored, {
         assert_eq!(restored.representation_name(), "f32");
         assert_eq!(restored.component_axis(), &components);
     });
     for storage in [Storage::Dense, Storage::Sparse, Storage::Diagonal] {
-        let matrix = Matrix::declare(
-            components.clone(),
-            components.clone(),
-            Some(input::native_values(vec![1_f64, 0., 0., 2.])),
-        )
-        .unwrap()
-        .with_storage(storage)
-        .unwrap()
-        .materialize(&context)
-        .unwrap();
+        let mut matrix = Matrix::declare(components.clone(), components.clone()).unwrap();
+        matrix
+            .with_initializer(input::native_values(vec![1_f64, 0., 0., 2.]))
+            .unwrap();
+        let matrix = matrix
+            .with_storage(storage)
+            .unwrap()
+            .materialize(&context)
+            .unwrap();
         converted!(Matrix, matrix, restored, {
             assert_eq!(restored.representation_name(), "f32");
             assert_eq!(restored.storage(), storage);
@@ -830,11 +830,12 @@ fn explicit_load_conversion_preserves_every_numeric_role_and_storage_contract() 
     let topology = CartesianLattice::periodic([components.clone()]).unwrap();
     let field = Field::from_tensor(
         topology.clone(),
-        &Tensor::declare(
-            [components.clone()],
-            Some(input::native_values(vec![1_f64, 2.])),
-        )
-        .unwrap(),
+        &Tensor::declare([components.clone()])
+            .and_then(|mut declaration| {
+                declaration.with_initializer(input::native_values(vec![1_f64, 2.]))?;
+                Ok(declaration)
+            })
+            .unwrap(),
     )
     .unwrap()
     .materialize(&context)
@@ -851,12 +852,12 @@ fn explicit_load_conversion_preserves_every_numeric_role_and_storage_contract() 
     let map = LinearMap::new(
         space.clone(),
         space.clone(),
-        &Matrix::declare(
-            components.clone(),
-            components,
-            Some(input::native_values(vec![1_f64, 0., 0., 1.])),
-        )
-        .unwrap(),
+        &Matrix::declare(components.clone(), components)
+            .and_then(|mut declaration| {
+                declaration.with_initializer(input::native_values(vec![1_f64, 0., 0., 1.]))?;
+                Ok(declaration)
+            })
+            .unwrap(),
     )
     .unwrap();
     let ready_map = map.materialize(&context).unwrap();
@@ -895,18 +896,13 @@ fn known_nonfield_basis_and_factor_domains_fail_before_source_callbacks() {
     let calls = Arc::new(AtomicUsize::new(0));
     let callback_calls = calls.clone();
     let components = Axis::with_labels(["x", "y"]).unwrap();
-    let coefficients = Matrix::declare(
-        components.clone(),
-        components.clone(),
-        Some(
-            generated_native::<i16, _>(move |_| {
-                callback_calls.fetch_add(1, Ordering::Relaxed);
-                staged_math::scalar::ScalarValue::try_from_native(1)
-            })
-            .into(),
-        ),
-    )
-    .unwrap();
+    let mut coefficients = Matrix::declare(components.clone(), components.clone()).unwrap();
+    coefficients
+        .with_initializer(generated_native::<i16, _>(move |_| {
+            callback_calls.fetch_add(1, Ordering::Relaxed);
+            staged_math::scalar::ScalarValue::try_from_native(1)
+        }))
+        .unwrap();
     let factorization = (&coefficients)
         .write_result_to(NewObject)
         .lu_factorization()

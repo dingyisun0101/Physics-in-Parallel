@@ -3,7 +3,6 @@ use super::{SampledIndex, SampledIndexState};
 use crate::{
     Error, ErrorKind, Result,
     domain::Axis,
-    scalar::Scalar,
     serialization::{
         PreparedDeserialization, PreparedSerialization, Record, SerializationDestination,
         SerializationSource,
@@ -31,7 +30,11 @@ impl SampledIndex {
             })?;
             descriptor.items.index_set().at_position(position)?;
             Self::from_ordinal(
-                Scalar::from_integer_decimal(descriptor.selected_position.to_string())?,
+                crate::scalar::scalar_operand(
+                    crate::initialization::Initializer::from_integer_decimal(
+                        descriptor.selected_position.to_string(),
+                    )?,
+                )?,
                 descriptor.items,
             )
         })

@@ -20,20 +20,16 @@ use staged_math::tensor::{Axis, Tensor};
 use staged_math::{NewObject, WriteResultTo, input};
 
 let environment = ExecutionContext::cpu()?;
-let left = Tensor::declare(
-    [
-        Axis::with_length(2)?.with_name("row")?,
-        Axis::with_labels(["x", "y"])?.with_name("component")?,
-    ],
-    Some(input::native_values(vec![1_f64, 2., 3., 4.])),
-)?;
-let right = Tensor::declare(
-    [
-        Axis::with_length(2)?.with_name("sample")?,
-        Axis::with_labels(["x", "y"])?.with_name("direction")?,
-    ],
-    Some(input::native_values(vec![2_f64, 3., 4., 5.])),
-)?;
+let mut left = Tensor::declare([
+    Axis::with_length(2)?.with_name("row")?,
+    Axis::with_labels(["x", "y"])?.with_name("component")?,
+])?;
+left.with_initializer(input::native_values(vec![1_f64, 2., 3., 4.]))?;
+let mut right = Tensor::declare([
+    Axis::with_length(2)?.with_name("sample")?,
+    Axis::with_labels(["x", "y"])?.with_name("direction")?,
+])?;
+right.with_initializer(input::native_values(vec![2_f64, 3., 4., 5.]))?;
 let pairing = (&left)
     .write_result_to(NewObject)
     .bilinear_inner_product(&right)?;
@@ -85,13 +81,12 @@ use staged_math::tensor::{Axis, Vector};
 use staged_math::{NewObject, WriteResultTo, input};
 
 let environment = ExecutionContext::cpu()?;
-let velocity = Vector::declare(
-    Axis::with_labels(["x", "y"])?.with_name("component")?,
-    Some(input::native_values(vec![3_f32, 4.])),
-)?
-.materialize(&environment)?;
-let mut squared_speed =
-    Scalar::declare(Some(input::native_value(0_f32)))?.materialize(&environment)?;
+let mut velocity = Vector::declare(Axis::with_labels(["x", "y"])?.with_name("component")?)?;
+velocity.with_initializer(input::native_values(vec![3_f32, 4.]))?;
+let velocity = velocity.materialize(&environment)?;
+let mut squared_speed = Scalar::declare()?;
+squared_speed.with_initializer(input::native_value(0_f32))?;
+let mut squared_speed = squared_speed.materialize(&environment)?;
 (&velocity)
     .write_result_to(&mut squared_speed)
     .hermitian_inner_product(&velocity)?;

@@ -53,24 +53,16 @@ pub struct TensorUpdate {
 }
 
 impl Tensor {
-    /// Declares axes and an optional deferred initializer; None leaves values unbound.
-    pub fn declare(
-        axes: impl IntoIterator<Item = Axis>,
-        initializer: Option<crate::initialization::Initializer>,
-    ) -> Result<Self> {
+    /// Declares axes and identity; attach the value recipe separately before materialization.
+    pub fn declare(axes: impl IntoIterator<Item = Axis>) -> Result<Self> {
         let axes = axes.into_iter().collect::<Vec<_>>();
-        match initializer {
-            Some(initializer) => Self::from_initializer(axes, initializer),
-            None => {
-                crate::domain::validate_axes(&axes)?;
-                Ok(Self::from_definition(InferredDefinition::input(
-                    axes.into(),
-                )?))
-            }
-        }
+        crate::domain::validate_axes(&axes)?;
+        Ok(Self::from_definition(InferredDefinition::input(
+            axes.into(),
+        )?))
     }
     /// Attaches one deferred source while preserving every earlier reference to this identity.
-    pub fn set_initializer(
+    pub fn with_initializer(
         &mut self,
         recipe: impl crate::initialization::InitializerRecipe<Self>,
     ) -> Result<()> {
@@ -821,7 +813,10 @@ crate::object::host_mappings!(
 
 impl ResultWriter<&mut super::TensorViewMut<'_>, crate::ThisObject> {
     /// Describes a constant assignment confined to this selected destination.
-    pub fn constant_assignment(self, value: &Scalar) -> Result<super::TensorUpdate> {
+    pub fn constant_assignment(
+        self,
+        value: impl crate::scalar::ScalarOperand,
+    ) -> Result<super::TensorUpdate> {
         ResultWriter {
             source: &mut self.source.definition,
             destination: crate::ThisObject,

@@ -20,14 +20,11 @@ use staged_math::{
 };
 let equations = Axis::with_length(3)?.with_name("equation")?;
 let unknowns = equations.clone().with_name("unknown")?;
-let operator = Matrix::declare(
-    equations.clone(),
-    unknowns,
-    Some(initialization::identity_matrix()),
-)?
-.with_storage(Storage::Sparse)?;
-let right_hand_side =
-    Vector::declare(equations, Some(input::native_values(vec![1_f32, 0., 3.])))?;
+let mut operator = Matrix::declare(equations.clone(), unknowns)?;
+operator.with_initializer(initialization::identity_matrix())?;
+let operator = operator.with_storage(Storage::Sparse)?;
+let mut right_hand_side = Vector::declare(equations)?;
+right_hand_side.with_initializer(input::native_values(vec![1_f32, 0., 3.]))?;
 let factorization = (&operator)
     .write_result_to(NewObject)
     .lu_factorization()?

@@ -16,23 +16,21 @@ fn restoration_skips_initializers_preserves_aliases_and_continues_the_transition
     let context = ExecutionContext::cpu().unwrap();
     let calls = Arc::new(AtomicUsize::new(0));
     let count = Arc::clone(&calls);
-    let mut values = Tensor::declare(
-        [Axis::with_integer_indices(-1..=1)
-            .and_then(|declared_axis| declared_axis.with_name("site"))
-            .unwrap()],
-        Some(
-            (initialization::generated_native(move |_| {
-                count.fetch_add(1, Ordering::SeqCst);
-                ScalarValue::try_from_native(1_f32)
-            }))
-            .into(),
-        ),
-    )
+    let mut values = Tensor::declare([Axis::with_integer_indices(-1..=1)
+        .and_then(|declared_axis| declared_axis.with_name("site"))
+        .unwrap()])
     .unwrap();
+    values
+        .with_initializer(initialization::generated_native(move |_| {
+            count.fetch_add(1, Ordering::SeqCst);
+            ScalarValue::try_from_native(1_f32)
+        }))
+        .unwrap();
     let selected = values
         .view(Selection::new().fix_index("site", 0).unwrap())
         .unwrap();
-    let increment = Tensor::declare(values.axes().to_vec(), Some(initialization::ones())).unwrap();
+    let mut increment = Tensor::declare(values.axes().to_vec()).unwrap();
+    increment.with_initializer(initialization::ones()).unwrap();
     let update = (&mut values)
         .write_result_to(ThisObject)
         .tensor_addition(&increment)
@@ -135,17 +133,20 @@ fn restoration_skips_initializers_preserves_aliases_and_continues_the_transition
 #[test]
 fn an_included_alias_restores_its_hidden_owner_without_exposing_new_roots() {
     let context = ExecutionContext::cpu().unwrap();
-    let owner = Tensor::declare(
-        [Axis::with_integer_indices(-1..=1)
-            .and_then(|declared_axis| declared_axis.with_name("site"))
-            .unwrap()],
-        Some(input::native_values(vec![2_i16, 4, 6])),
-    )
+    let mut owner = Tensor::declare([Axis::with_integer_indices(-1..=1)
+        .and_then(|declared_axis| declared_axis.with_name("site"))
+        .unwrap()])
     .unwrap();
+    owner
+        .with_initializer(input::native_values(vec![2_i16, 4, 6]))
+        .unwrap();
     let mut selected = owner
         .view(Selection::new().fix_index("site", 0).unwrap())
         .unwrap();
-    let increment = Tensor::declare([], Some(input::native_values(vec![1_i16]))).unwrap();
+    let mut increment = Tensor::declare([]).unwrap();
+    increment
+        .with_initializer(input::native_values(vec![1_i16]))
+        .unwrap();
     let update = (&mut selected)
         .write_result_to(ThisObject)
         .tensor_addition(&increment)
@@ -200,24 +201,25 @@ fn compact_and_native_pointer_width_owners_restore_exactly_without_rebinding() {
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
     ];
-    let mut matrix = Tensor::declare(
-        axes.clone(),
-        Some(
-            (initialization::canonical_entries(
-                Storage::Symmetric,
-                input::native_values(vec![1_f64, -0., 3.]),
-            ))
-            .into(),
-        ),
-    )
-    .unwrap();
-    let mut integer = Scalar::declare(Some(input::native_value(4_isize))).unwrap();
-    let one = Scalar::declare(Some(input::native_value(1_isize))).unwrap();
+    let mut matrix = Tensor::declare(axes.clone()).unwrap();
+    matrix
+        .with_initializer(initialization::canonical_entries(
+            Storage::Symmetric,
+            input::native_values(vec![1_f64, -0., 3.]),
+        ))
+        .unwrap();
+    let mut integer = Scalar::declare().unwrap();
+    integer
+        .with_initializer(input::native_value(4_isize))
+        .unwrap();
+    let mut one = Scalar::declare().unwrap();
+    one.with_initializer(input::native_value(1_isize)).unwrap();
     let integer_update = (&mut integer)
         .write_result_to(ThisObject)
         .scalar_addition(&one)
         .unwrap();
-    let zeros = Tensor::declare(axes, Some(initialization::zeros())).unwrap();
+    let mut zeros = Tensor::declare(axes).unwrap();
+    zeros.with_initializer(initialization::zeros()).unwrap();
     let matrix_update = (&mut matrix)
         .write_result_to(ThisObject)
         .tensor_addition(&zeros)
@@ -268,8 +270,12 @@ fn compact_and_native_pointer_width_owners_restore_exactly_without_rebinding() {
 #[test]
 fn poisoned_states_and_transition_counter_overflow_cannot_produce_false_checkpoints() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut value = Scalar::declare(Some(input::native_value(i8::MAX))).unwrap();
-    let one = Scalar::declare(Some(input::native_value(1_i8))).unwrap();
+    let mut value = Scalar::declare().unwrap();
+    value
+        .with_initializer(input::native_value(i8::MAX))
+        .unwrap();
+    let mut one = Scalar::declare().unwrap();
+    one.with_initializer(input::native_value(1_i8)).unwrap();
     let update = (&mut value)
         .write_result_to(ThisObject)
         .scalar_addition(&one)
@@ -306,8 +312,12 @@ fn poisoned_states_and_transition_counter_overflow_cannot_produce_false_checkpoi
 #[test]
 fn serialized_checkpoint_headers_validate_before_numerical_restoration() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut value = Scalar::declare(Some(input::native_value(1_f32))).unwrap();
-    let increment = Scalar::declare(Some(input::native_value(2_f32))).unwrap();
+    let mut value = Scalar::declare().unwrap();
+    value.with_initializer(input::native_value(1_f32)).unwrap();
+    let mut increment = Scalar::declare().unwrap();
+    increment
+        .with_initializer(input::native_value(2_f32))
+        .unwrap();
     let update = (&mut value)
         .write_result_to(ThisObject)
         .scalar_addition(&increment)

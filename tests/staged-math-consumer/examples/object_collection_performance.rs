@@ -42,13 +42,13 @@ fn measure<R: Element>(length: usize, steps: usize) {
             .with_memory_limit(3 * length * std::mem::size_of::<R>() + 2),
     );
     let started = Instant::now();
-    let initial = Tensor::declare(
-        [Axis::with_length(length)
-            .and_then(|declared_axis| declared_axis.with_name("sample"))
-            .unwrap()],
-        Some(input::native_values(source.clone())),
-    )
+    let mut initial = Tensor::declare([Axis::with_length(length)
+        .and_then(|declared_axis| declared_axis.with_name("sample"))
+        .unwrap()])
     .unwrap();
+    initial
+        .with_initializer(input::native_values(source.clone()))
+        .unwrap();
     let mut values = initial.clone();
     for _ in 0..steps {
         values = (&values)
@@ -56,10 +56,13 @@ fn measure<R: Element>(length: usize, steps: usize) {
             .tensor_addition(&initial)
             .unwrap();
     }
-    let count = integer!(7)
+    let mut count = staged_math::scalar::Scalar::declare().unwrap();
+    count.with_initializer(integer!(7)).unwrap();
+    let count = count
         .with_integer_bounds(IntegerBounds::inclusive(0..=100).unwrap())
         .unwrap();
-    let active = Scalar::declare(Some(input::native_value(true))).unwrap();
+    let mut active = Scalar::declare().unwrap();
+    active.with_initializer(input::native_value(true)).unwrap();
     let definitions = ObjectCollection::new()
         .include(&values)
         .include(&count)

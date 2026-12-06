@@ -15,12 +15,14 @@ fn one_space_admits_an_endomorphism_with_distinct_local_matrix_arguments() {
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
     );
-    let matrix = Matrix::declare(
+    let mut matrix = Matrix::declare(
         space.coordinate_axis().with_name("row").unwrap(),
         space.coordinate_axis().with_name("column").unwrap(),
-        Some(initialization::identity_matrix()),
     )
     .unwrap();
+    matrix
+        .with_initializer(initialization::identity_matrix())
+        .unwrap();
     let map = LinearMap::new(space.clone(), space.clone(), &matrix).unwrap();
     let vector = space.vector(initialization::ones()).unwrap();
     assert_eq!(
@@ -47,12 +49,14 @@ fn independent_maps_and_bases_share_no_mutable_owner_and_consuming_failures_rest
             .and_then(|declared_axis| declared_axis.with_name("coordinate"))
             .unwrap(),
     );
-    let matrix = Matrix::declare(
+    let mut matrix = Matrix::declare(
         space.coordinate_axis().with_name("row").unwrap(),
         space.coordinate_axis().with_name("column").unwrap(),
-        Some(initialization::identity_matrix()),
     )
     .unwrap();
+    matrix
+        .with_initializer(initialization::identity_matrix())
+        .unwrap();
     let map = LinearMap::new(space.clone(), space.clone(), &matrix).unwrap();
     let basis = Basis::from_linear_map(&map).unwrap();
     let map_copy = (&map)

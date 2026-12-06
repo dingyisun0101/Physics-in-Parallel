@@ -11,12 +11,9 @@ ranked_container!(
 );
 
 impl Vector {
-    /// Declares a component axis and an optional deferred initializer without choosing dtype.
-    pub fn declare(
-        axis: Axis,
-        initializer: Option<crate::initialization::Initializer>,
-    ) -> Result<Self> {
-        Self::from_tensor(&super::Tensor::declare([axis], initializer)?)
+    /// Declares component indices and identity without selecting values or dtype.
+    pub fn declare(axis: Axis) -> Result<Self> {
+        Self::from_tensor(&super::Tensor::declare([axis])?)
     }
     /// Describes a vector on one declared component index set, without filling values.
     #[cfg(feature = "structures")]

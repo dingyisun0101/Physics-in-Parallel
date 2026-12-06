@@ -5,12 +5,13 @@ use crate::{
     domain::Axis,
     object::InferredDefinition,
     preparation::{AxisScalarMultiplication, CapturedObject, ConstantAssignment},
-    scalar::{Scalar, ScalarState},
+    scalar::ScalarState,
 };
 
 impl ResultWriter<&Tensor, NewObject> {
     /// Defines the same constant at every index, preserving the receiver's representation and storage.
-    pub fn constant_assignment(self, value: &Scalar) -> Result<Tensor> {
+    pub fn constant_assignment(self, value: impl crate::scalar::ScalarOperand) -> Result<Tensor> {
+        let value = crate::scalar::scalar_operand(value)?;
         Ok(Tensor::from_definition(InferredDefinition::primitive(
             self.source.axes().to_vec().into(),
             vec![

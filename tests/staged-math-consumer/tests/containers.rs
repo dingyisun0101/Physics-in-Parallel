@@ -43,8 +43,8 @@ fn constructors_preserve_mathematical_arguments_and_reject_invalid_orders() {
     let columns = Axis::with_labels(["x", "y", "z"])
         .and_then(|declared_axis| declared_axis.with_name("component"))
         .unwrap();
-    let matrix =
-        Matrix::declare(rows.clone(), columns.clone(), Some(initialization::zeros())).unwrap();
+    let mut matrix = Matrix::declare(rows.clone(), columns.clone()).unwrap();
+    matrix.with_initializer(initialization::zeros()).unwrap();
     assert_eq!(matrix.row_axis(), &rows);
     assert_eq!(matrix.column_axis(), &columns);
     assert_eq!(matrix.axes(), &[rows.clone(), columns.clone()]);
@@ -57,7 +57,8 @@ fn constructors_preserve_mathematical_arguments_and_reject_invalid_orders() {
         ErrorKind::Indices
     );
     assert_eq!(matrix.axes().len(), 2);
-    let vector = Vector::declare(columns.clone(), Some(initialization::ones())).unwrap();
+    let mut vector = Vector::declare(columns.clone()).unwrap();
+    vector.with_initializer(initialization::ones()).unwrap();
     assert_eq!(vector.component_axis(), &columns);
     assert_eq!(
         Vector::from_tensor(vector.as_tensor()).unwrap().axes(),
@@ -67,19 +68,36 @@ fn constructors_preserve_mathematical_arguments_and_reject_invalid_orders() {
         Matrix::from_tensor(vector.as_tensor()).unwrap_err().kind(),
         ErrorKind::Indices
     );
-    let scalar_tensor = Tensor::declare([], Some(initialization::zeros())).unwrap();
+    let mut scalar_tensor = Tensor::declare([]).unwrap();
+    scalar_tensor
+        .with_initializer(initialization::zeros())
+        .unwrap();
     assert!(Vector::from_tensor(&scalar_tensor).is_err());
     assert!(Matrix::from_tensor(&scalar_tensor).is_err());
-    assert!(Matrix::declare(rows.clone(), rows, Some(initialization::zeros())).is_err());
     assert!(
-        Matrix::declare(
-            matrix.row_axis().clone(),
-            columns.clone(),
-            Some(input::native_values(vec![1_f32; 5]))
-        )
-        .is_err()
+        Matrix::declare(rows.clone(), rows)
+            .and_then(|mut declaration| {
+                declaration.with_initializer(initialization::zeros())?;
+                Ok(declaration)
+            })
+            .is_err()
     );
-    assert!(Vector::declare(columns, Some(input::native_values(vec![1_f32; 2]))).is_err());
+    assert!(
+        Matrix::declare(matrix.row_axis().clone(), columns.clone())
+            .and_then(|mut declaration| {
+                declaration.with_initializer(input::native_values(vec![1_f32; 5]))?;
+                Ok(declaration)
+            })
+            .is_err()
+    );
+    assert!(
+        Vector::declare(columns)
+            .and_then(|mut declaration| {
+                declaration.with_initializer(input::native_values(vec![1_f32; 2]))?;
+                Ok(declaration)
+            })
+            .is_err()
+    );
 }
 
 #[test]
@@ -88,9 +106,12 @@ fn wrappers_use_the_same_destination_grammar_and_keep_updates_owned() {
     let axis = Axis::with_length(3)
         .and_then(|declared_axis| declared_axis.with_name("component"))
         .unwrap();
-    let mut vector = Vector::declare(axis.clone(), Some(initialization::zeros())).unwrap();
-    let increment =
-        Vector::declare(axis.clone(), Some(initialization::constant(real!(0.5)))).unwrap();
+    let mut vector = Vector::declare(axis.clone()).unwrap();
+    vector.with_initializer(initialization::zeros()).unwrap();
+    let mut increment = Vector::declare(axis.clone()).unwrap();
+    increment
+        .with_initializer(initialization::constant(real!(0.5)))
+        .unwrap();
     let update = (&mut vector)
         .write_result_to(ThisObject)
         .tensor_addition(&increment)
@@ -112,9 +133,9 @@ fn wrappers_use_the_same_destination_grammar_and_keep_updates_owned() {
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        Some(initialization::zeros()),
     )
     .unwrap();
+    wrong.with_initializer(initialization::zeros()).unwrap();
     assert_eq!(
         (&vector)
             .write_result_to(&mut wrong)
@@ -129,9 +150,9 @@ fn wrappers_use_the_same_destination_grammar_and_keep_updates_owned() {
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
         axis,
-        Some(initialization::zeros()),
     )
     .unwrap();
+    matrix.with_initializer(initialization::zeros()).unwrap();
     let increment = matrix.clone();
     let update = (&mut matrix)
         .write_result_to(ThisObject)
@@ -171,13 +192,15 @@ fn vector_and_matrix_execution_preserve_every_native_numerical_representation() 
         R::Domain: NumericDomain,
     {
         let context = ExecutionContext::cpu().unwrap();
-        let vector = Vector::declare(
+        let mut vector = Vector::declare(
             Axis::with_labels(["x", "y"])
                 .and_then(|declared_axis| declared_axis.with_name("component"))
                 .unwrap(),
-            Some(input::native_values(source.clone())),
         )
         .unwrap();
+        vector
+            .with_initializer(input::native_values(source.clone()))
+            .unwrap();
         let sum = (&vector)
             .write_result_to(NewObject)
             .tensor_addition(&vector)
@@ -215,14 +238,16 @@ fn vector_and_matrix_execution_preserve_every_native_numerical_representation() 
                 .unwrap(),
             total
         );
-        let matrix = Matrix::declare(
+        let mut matrix = Matrix::declare(
             Axis::with_integer_indices(-1..=-1)
                 .and_then(|declared_axis| declared_axis.with_name("row"))
                 .unwrap(),
             vector.component_axis().clone(),
-            Some(input::native_values(source)),
         )
         .unwrap();
+        matrix
+            .with_initializer(input::native_values(source))
+            .unwrap();
         let doubled_matrix: Matrix = (&matrix)
             .write_result_to(NewObject)
             .tensor_addition(&matrix)
@@ -271,16 +296,18 @@ fn vector_and_matrix_execution_preserve_every_native_numerical_representation() 
 fn matrix_order_and_ready_borrows_follow_rows_then_columns() {
     use staged_math::execution::ExecutionContext;
     let context = ExecutionContext::cpu().unwrap();
-    let matrix = Matrix::declare(
+    let mut matrix = Matrix::declare(
         Axis::with_integer_indices(-1..=0)
             .and_then(|declared_axis| declared_axis.with_name("site"))
             .unwrap(),
         Axis::with_labels(["x", "y", "z"])
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        Some(input::native_values(vec![1_f64, 2.0, 4.0, 8.0, 16.0, 32.0])),
     )
     .unwrap();
+    matrix
+        .with_initializer(input::native_values(vec![1_f64, 2.0, 4.0, 8.0, 16.0, 32.0]))
+        .unwrap();
     let mut state = matrix.materialize(&context).unwrap();
     let observation = state.observe().unwrap();
     assert_eq!(
@@ -338,13 +365,13 @@ fn wrapping_a_definition_preserves_shared_identity_and_single_initialization() {
         )
         .build()
         .unwrap();
-    let tensor = Tensor::declare(
-        [Axis::with_labels(["x", "y"])
-            .and_then(|declared_axis| declared_axis.with_name("component"))
-            .unwrap()],
-        Some(input::native_values(vec![1_f64, 2.0])),
-    )
+    let mut tensor = Tensor::declare([Axis::with_labels(["x", "y"])
+        .and_then(|declared_axis| declared_axis.with_name("component"))
+        .unwrap()])
     .unwrap();
+    tensor
+        .with_initializer(input::native_values(vec![1_f64, 2.0]))
+        .unwrap();
     let vector = Vector::from_tensor(&tensor).unwrap();
     let sum = (&tensor)
         .write_result_to(NewObject)
@@ -375,15 +402,18 @@ fn wrapping_a_definition_preserves_shared_identity_and_single_initialization() {
 fn binding_empty_cases_and_failure_diagnostics_are_identical_to_tensor_execution() {
     use staged_math::{execution::ExecutionContext, integer, scalar::IntegerBounds};
     let context = ExecutionContext::cpu().unwrap();
-    let counts = Vector::declare(
+    let mut counts = Vector::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        Some(initialization::constant(integer!(100))),
     )
-    .unwrap()
-    .with_integer_bounds(IntegerBounds::inclusive(0..=200).unwrap())
     .unwrap();
+    counts
+        .with_initializer(initialization::constant(integer!(100)))
+        .unwrap();
+    let counts = counts
+        .with_integer_bounds(IntegerBounds::inclusive(0..=200).unwrap())
+        .unwrap();
     let doubled = (&counts)
         .write_result_to(NewObject)
         .tensor_addition(&counts)
@@ -399,13 +429,15 @@ fn binding_empty_cases_and_failure_diagnostics_are_identical_to_tensor_execution
             .prepare(&context)
             .is_err()
     );
-    let flags = Vector::declare(
+    let mut flags = Vector::declare(
         Axis::with_labels(["active", "visible"])
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        Some(input::native_values(vec![false, true])),
     )
     .unwrap();
+    flags
+        .with_initializer(input::native_values(vec![false, true]))
+        .unwrap();
     assert_eq!(
         flags
             .materialize(&context)
@@ -416,29 +448,31 @@ fn binding_empty_cases_and_failure_diagnostics_are_identical_to_tensor_execution
             .unwrap(),
         &[false, true]
     );
-    let invalid = Matrix::declare(
+    let mut invalid = Matrix::declare(
         Axis::with_integer_indices(-1..=-1)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
         Axis::with_labels(["bad"])
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
-        Some(input::native_values(vec![f32::NAN])),
     )
     .unwrap();
+    invalid
+        .with_initializer(input::native_values(vec![f32::NAN]))
+        .unwrap();
     let error = invalid.materialize(&context).err().unwrap();
     assert_eq!(error.kind(), ErrorKind::NonFinite);
     assert!(error.to_string().contains("row=-1, column=\"bad\""));
-    let matrix = Matrix::declare(
+    let mut matrix = Matrix::declare(
         Axis::with_length(0)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
         Axis::with_length(usize::MAX)
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
-        Some(initialization::zeros()),
     )
     .unwrap();
+    matrix.with_initializer(initialization::zeros()).unwrap();
     assert!(
         matrix
             .materialize(&context)

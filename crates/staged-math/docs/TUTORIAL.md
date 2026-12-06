@@ -142,25 +142,37 @@ numerical contract.
 
 ## 3. Definitions, initializers and source data
 
-`Scalar` describes a future scalar. `real!` and `integer!` preserve their exact
-tokens rather than evaluating an intermediate f64. `Scalar::from_real_decimal`
-and `Scalar::from_integer_decimal` accept the corresponding mathematical intent
-as text at runtime. `literal_descriptor()` returns `Some(Literal)` for a literal,
-whose `token()` exposes the retained source text; a computed Scalar has no literal.
-`Scalar::from_cartesian` composes Real definitions of equal component
-width, and `imaginary_unit` leaves that width unresolved.
+`Scalar` describes a future scalar object. `real!` and `integer!` return
+initializer recipes that preserve exact decimal tokens. Runtime text uses
+`Initializer::from_real_decimal` and `Initializer::from_integer_decimal`.
+A literal recipe's `literal_descriptor()` returns its retained source token.
+Declare a scalar identity first, then attach the recipe in place.
+`ScalarOperand` accepts scalar objects and recipes in deferred scalar arguments;
+it resolves signatures during graph construction, preserving existing identities
+and numerical representation constraints. `Scalar::from_cartesian` composes Real
+components, and `imaginary_unit` describes a derived mathematical constant.
 
 ```rust
 # #[cfg(feature="cpu")] {
 use staged_math::{execution::ExecutionContext, integer, real, scalar::IntegerBounds};
 let context = ExecutionContext::cpu()?;
-let temperature = real!(0.1);
-assert_eq!(temperature.literal_descriptor().unwrap().token(), "0.1");
+let temperature_initializer = real!(0.1);
+assert_eq!(
+    temperature_initializer
+        .literal_descriptor()
+        .unwrap()
+        .token(),
+    "0.1"
+);
+let mut temperature = staged_math::scalar::Scalar::declare()?;
+temperature.with_initializer(temperature_initializer)?;
 assert_eq!(
     temperature.materialize(&context)?.representation_name(),
     "f32"
 );
-let population = integer!(7).with_integer_bounds(IntegerBounds::inclusive(0..=1_000)?)?;
+let mut population = staged_math::scalar::Scalar::declare()?;
+population.with_initializer(integer!(7))?;
+let population = population.with_integer_bounds(IntegerBounds::inclusive(0..=1_000)?)?;
 assert_eq!(
     population.materialize(&context)?.representation_name(),
     "u16"
@@ -183,14 +195,13 @@ not force a wider type. Ready objects keep their existing representation;
 if the sum's proven range needs more width, explicitly clone or convert the
 source before summing. The library never widens a ready source silently.
 
-Numerical inputs use `declare(structure, optional_initializer)` across object roles.
-`None` leaves the recipe unbound; `Some` supplies its deferred meaning.
-Use `set_initializer(recipe)` in place when a source becomes available later.
-Built-in canonical recipes pass directly; expression and other built-in recipes
-use `.into()` in the optional argument without casting their numerical values.
-`InitializerRecipe::define` is the custom recipe extension contract. Tensor takes
-an ordered list of axes; Vector takes one component axis; Matrix takes row then
-column axes. Recipes compose by building ordinary mathematical definitions.
+Numerical roots use `declare(structure)` across object roles, then
+`with_initializer(recipe)` when input is available. The attachment method mutates
+the declaration in place and returns `Result<()>`. Built-in, expression, custom
+and borrowed recipes pass directly. `InitializerRecipe::define` is the custom
+recipe extension contract. Tensor takes ordered axes; Vector takes one component
+axis; Matrix takes row then column axes. Recipes compose through deferred
+mathematical expressions, with representation and placement resolved later.
 
 ```rust
 # #[cfg(all(feature="tensor",feature="cpu"))] {
@@ -202,16 +213,12 @@ use staged_math::{
 };
 let row = Axis::with_integer_indices(-1..=1)?.with_name("site")?;
 let component = Axis::with_labels(["x", "y"])?.with_name("component")?;
-let coordinate = Matrix::declare(
-    row,
-    component,
-    Some(
-        initialization::arithmetic_progression()
-            .first_term(real!(0.25))
-            .common_difference(real!(0.5))
-            .along_axis("site")
-            .into(),
-    ),
+let mut coordinate = Matrix::declare(row, component)?;
+coordinate.with_initializer(
+    initialization::arithmetic_progression()
+        .first_term(real!(0.25))
+        .common_difference(real!(0.5))
+        .along_axis("site"),
 )?;
 let doubled_coordinate = (&coordinate)
     .write_result_to(NewObject)
@@ -267,10 +274,8 @@ use staged_math::{
     input,
     tensor::{Axis, Selection, Tensor},
 };
-let positions = Tensor::declare(
-    [Axis::with_integer_indices(-2..=2)?.with_name("site")?],
-    Some(input::native_values(vec![10_i16, 20, 30, 40, 50])),
-)?;
+let mut positions = Tensor::declare([Axis::with_integer_indices(-2..=2)?.with_name("site")?])?;
+positions.with_initializer(input::native_values(vec![10_i16, 20, 30, 40, 50]))?;
 let reversed_odd_sites =
     positions.view(Selection::new().select_progression("site", 1, -2, 2)?)?;
 let context = ExecutionContext::cpu()?;
@@ -338,11 +343,11 @@ use staged_math::{
 // This grant limits compute participation/payload, not total process RAM or CPU time.
 let resources = CpuResources::process()?.with_memory_limit(16 * 1024 * 1024);
 let context = ExecutionContext::cpu_with_resources(resources, None)?;
-let pressure = Tensor::declare(
-    [Axis::with_length(8)?.with_name("site")?],
-    Some(initialization::constant(real!(0.25))),
-)?;
-let reference_pressure = real!(0.25).with_representation::<f64>()?;
+let mut pressure = Tensor::declare([Axis::with_length(8)?.with_name("site")?])?;
+pressure.with_initializer(initialization::constant(real!(0.25)))?;
+let mut reference_pressure = staged_math::scalar::Scalar::declare()?;
+reference_pressure.with_initializer(real!(0.25))?;
+let reference_pressure = reference_pressure.with_representation::<f64>()?;
 let prepared = ObjectCollection::new()
     .include(&pressure)
     .include(&reference_pressure)
@@ -415,11 +420,8 @@ use staged_math::{NewObject, WriteResultTo, input};
 let execution_context = ExecutionContext::builder()
     .mode(ExecutionMode::Mixed)
     .build()?;
-let coefficient_matrix = Matrix::declare(
-    Axis::with_length(2)?,
-    Axis::with_length(2)?,
-    Some(input::native_values(vec![2.0_f32, 0.0, 0.0, 3.0])),
-)?;
+let mut coefficient_matrix = Matrix::declare(Axis::with_length(2)?, Axis::with_length(2)?)?;
+coefficient_matrix.with_initializer(input::native_values(vec![2.0_f32, 0.0, 0.0, 3.0]))?;
 let squared_operator = (&coefficient_matrix)
     .write_result_to(NewObject)
     .matrix_multiplication(&coefficient_matrix)?;
@@ -537,12 +539,10 @@ use staged_math::{
 };
 let equation = Axis::with_integer_indices(-1..=0)?.with_name("equation")?;
 let component = Axis::with_labels(["x", "y"])?.with_name("component")?;
-let operator = Matrix::declare(
-    equation,
-    component.clone(),
-    Some(input::native_values(vec![2_f32, 1., 0., 3.])),
-)?;
-let displacement = Vector::declare(component, Some(input::native_values(vec![4_f32, 5.])))?;
+let mut operator = Matrix::declare(equation, component.clone())?;
+operator.with_initializer(input::native_values(vec![2_f32, 1., 0., 3.]))?;
+let mut displacement = Vector::declare(component)?;
+displacement.with_initializer(input::native_values(vec![4_f32, 5.]))?;
 let response = (&operator)
     .write_result_to(NewObject)
     .matrix_vector_multiplication(&displacement)?;
@@ -610,12 +610,10 @@ use staged_math::{
 };
 let equation = Axis::with_length(2)?.with_name("equation")?;
 let unknown = equation.with_name("unknown")?;
-let stiffness = Matrix::declare(
-    equation.clone(),
-    unknown,
-    Some(input::native_values(vec![4_f64, 1., 1., 3.])),
-)?;
-let force = Vector::declare(equation, Some(input::native_values(vec![1_f64, 2.])))?;
+let mut stiffness = Matrix::declare(equation.clone(), unknown)?;
+stiffness.with_initializer(input::native_values(vec![4_f64, 1., 1., 3.]))?;
+let mut force = Vector::declare(equation)?;
+force.with_initializer(input::native_values(vec![1_f64, 2.]))?;
 let factors = (&stiffness).write_result_to(NewObject).lu_factorization()?;
 let displacement = (&factors).write_result_to(NewObject).linear_solve(&force)?;
 let upper_factor = (&factors)
@@ -762,10 +760,9 @@ use staged_math::{
 };
 use std::io::Cursor;
 let execution_context = ExecutionContext::cpu()?;
-let velocity_definition = Vector::declare(
-    Axis::with_labels(["horizontal", "vertical"])?.with_name("component")?,
-    Some(constant(real!(1.5))),
-)?;
+let mut velocity_definition =
+    Vector::declare(Axis::with_labels(["horizontal", "vertical"])?.with_name("component")?)?;
+velocity_definition.with_initializer(constant(real!(1.5)))?;
 let velocity_state = velocity_definition.materialize(&execution_context)?;
 let mut saved_velocity = Vec::new();
 velocity_state
@@ -775,15 +772,15 @@ velocity_state
 let velocity_source =
     Vector::prepare_deserialization_from(serialization::reader(Cursor::new(saved_velocity)))?;
 // A declaration can receive the source directly; there is one initialization call.
-let mut restored_definition = Vector::declare(velocity_state.component_axis().clone(), None)?;
-restored_definition.set_initializer(velocity_source)?;
+let mut restored_definition = Vector::declare(velocity_state.component_axis().clone())?;
+restored_definition.with_initializer(velocity_source)?;
 let restored_velocity = restored_definition.materialize(&execution_context)?;
 assert_eq!(restored_velocity.representation_name(), "f32");
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-Loading returns a deferred definition, or supplies a recipe through `set_initializer`;
+Loading returns a deferred definition, or supplies a recipe through `with_initializer`;
 metadata parsing precedes joint binding and numerical decoding. The saved native
 dtype remains a hard source requirement. A conflicting precision request errors;
 it does not cast the input. Numerical load plans support
@@ -818,11 +815,9 @@ use staged_math::{
     tensor::{Axis, Vector},
 };
 let context = ExecutionContext::cpu()?;
-let velocity = Vector::declare(
-    Axis::with_labels(["x", "y"])?.with_name("component")?,
-    Some(input::native_values(vec![-0_f32, 1.5])),
-)?
-.materialize(&context)?;
+let mut velocity = Vector::declare(Axis::with_labels(["x", "y"])?.with_name("component")?)?;
+velocity.with_initializer(input::native_values(vec![-0_f32, 1.5]))?;
+let velocity = velocity.materialize(&context)?;
 let saved = velocity.encoded_object()?;
 let restored_definition = saved.vector_definition()?;
 // Values stay encoded until initialization.
@@ -866,8 +861,10 @@ use staged_math::{
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     real,
 };
-let mut population = real!(1);
-let increment = real!(0.5);
+let mut population = staged_math::scalar::Scalar::declare()?;
+population.with_initializer(real!(1))?;
+let mut increment = staged_math::scalar::Scalar::declare()?;
+increment.with_initializer(real!(0.5))?;
 let update = (&mut population)
     .write_result_to(ThisObject)
     .scalar_addition(&increment)?;
@@ -928,17 +925,15 @@ use staged_math::{
     tensor::{Axis, Vector},
 };
 let random = IndexedRng::new(ResolvedRng::new(7182, RngMethod::IndexedSplitMix64))?;
-let velocity = Vector::declare(
-    Axis::with_labels(["x", "y", "z"])?.with_name("component")?,
-    Some(
-        IndexedNormal::new(
-            random,
-            RandomCoordinates::new(0, domain("tutorial.initial_velocity.v1")),
-        )
-        .mean(real!(0))
-        .standard_deviation(real!(0.25))
-        .into(),
-    ),
+let mut velocity =
+    Vector::declare(Axis::with_labels(["x", "y", "z"])?.with_name("component")?)?;
+velocity.with_initializer(
+    IndexedNormal::new(
+        random,
+        RandomCoordinates::new(0, domain("tutorial.initial_velocity.v1")),
+    )
+    .mean(real!(0))
+    .standard_deviation(real!(0.25)),
 )?;
 let prepared = velocity.prepare(&ExecutionContext::cpu()?)?;
 let first = prepared.materialize()?;
@@ -1040,10 +1035,8 @@ use staged_math::{
     input,
     tensor::{Axis, Tensor},
 };
-let categories = Tensor::declare(
-    [Axis::with_integer_indices(-1..=2)?.with_name("site")?],
-    Some(input::native_values(vec![1_i16, 3, 1, 2])),
-)?;
+let mut categories = Tensor::declare([Axis::with_integer_indices(-1..=2)?.with_name("site")?])?;
+categories.with_initializer(input::native_values(vec![1_i16, 3, 1, 2]))?;
 let counts = (&categories)
     .write_result_to(NewObject)
     .category_counts(Axis::with_length(3)?.with_name("category")?)?
@@ -1148,7 +1141,8 @@ use staged_math::{
 };
 let lattice =
     CartesianLattice::periodic([Axis::with_integer_indices(-2..=2)?.with_name("site")?])?;
-let density = Field::declare(lattice, [], Some(initialization::constant(real!(1.25))))?;
+let mut density = Field::declare(lattice, [])?;
+density.with_initializer(initialization::constant(real!(1.25)))?;
 let prepared = density.prepare(&ExecutionContext::cpu()?)?;
 let state = prepared.materialize()?;
 assert_eq!(state.observe()?.native_values::<f32>()?, [1.25; 5]);
@@ -1162,7 +1156,7 @@ explicitly describe vector/tensor value components. Periodicity applies only to
 the topology axes. `values()` borrows the ordinary definition/state and
 `topology()` borrows metadata. `with_storage` selects the underlying tensor's
 storage before binding; ready `storage()` reports that fixed choice. Field
-`set_initializer` attaches late values; `prepare_from` supports independent per-run
+`with_initializer` attaches late values; `prepare_from` supports independent per-run
 sources for inspection/reuse. `materialize(context)` fills an owner. Include a Field and its Tensor view in a collection:
 they retain one identity, one binding and one checkpoint owner. `field_assignment`
 requires identical ordered value index sets and fixed representation. Optional
@@ -1174,8 +1168,8 @@ creates a separate definition/owner. Ready `try_clone_as` and consuming
 No field constructor chooses an evolution equation or scheduling policy.
 
 `NeighborGraph` describes a simple undirected topology, ordered edges and
-late-bound edge weights. Use `NeighborGraph::declare(node_axis, edges, initializer)`.
-`None` leaves weights unbound; `set_initializer(recipe)` attaches them later.
+late-bound edge weights. Use `NeighborGraph::declare(node_axis, edges)`.
+`with_initializer(recipe)` attaches edge weights in place later.
 Optional `prepare_from` binds a per-run source without modifying the template;
 preparation fills nothing and materialization builds an independent admitted cache.
 An empty edge set means isolated nodes. Edge endpoints are mathematical node indices.
@@ -1250,11 +1244,9 @@ use staged_math::{
 use std::io::Cursor;
 let execution_context = ExecutionContext::cpu()?;
 let node_axis = Axis::with_labels(["left", "middle", "right"])?.with_name("node")?;
-let neighbor_graph = NeighborGraph::declare(
-    node_axis,
-    [["left", "middle"], ["middle", "right"]],
-    Some(ones()),
-)?;
+let mut neighbor_graph =
+    NeighborGraph::declare(node_axis, [["left", "middle"], ["middle", "right"]])?;
+neighbor_graph.with_initializer(ones())?;
 let graph_state = neighbor_graph.materialize(&execution_context)?;
 let mut saved_graph = Vec::new();
 graph_state
@@ -1298,11 +1290,11 @@ use staged_math::{
     tensor::{Axis, Matrix},
 };
 let space = CoordinateSpace::new(Axis::with_labels(["x", "y"])?.with_name("coordinate")?);
-let identity = Matrix::declare(
+let mut identity = Matrix::declare(
     space.coordinate_axis().with_name("target")?,
     space.coordinate_axis().with_name("source")?,
-    Some(initialization::identity_matrix()),
 )?;
+identity.with_initializer(initialization::identity_matrix())?;
 let map = LinearMap::new(space.clone(), space.clone(), &identity)?;
 let context = ExecutionContext::cpu()?;
 let basis = Basis::from_linear_map(&map)?.materialize(&context)?;
@@ -1362,10 +1354,8 @@ use staged_math::{
     input,
     tensor::{Axis, Tensor},
 };
-let signal = Tensor::declare(
-    [Axis::with_length(4)?.with_name("sample")?],
-    Some(input::native_values(vec![1_f32, 2., 3., 4.])),
-)?;
+let mut signal = Tensor::declare([Axis::with_length(4)?.with_name("sample")?])?;
+signal.with_initializer(input::native_values(vec![1_f32, 2., 3., 4.]))?;
 let spectrum = (&signal)
     .write_result_to(NewObject.codomain::<Complex>())
     .discrete_fourier_transform(
@@ -1427,15 +1417,13 @@ use staged_math::{
     tensor::{Axis, Vector},
 };
 let sample_axis = Axis::with_length(4)?.with_name("sample")?;
-let wave = Vector::declare(
-    sample_axis.clone(),
-    Some(input::native_values(vec![
-        ComplexValue::new(1_f32, 2.),
-        ComplexValue::new(3., -1.),
-        ComplexValue::new(0., 0.),
-        ComplexValue::new(0., 0.),
-    ])),
-)?;
+let mut wave = Vector::declare(sample_axis.clone())?;
+wave.with_initializer(input::native_values(vec![
+    ComplexValue::new(1_f32, 2.),
+    ComplexValue::new(3., -1.),
+    ComplexValue::new(0., 0.),
+    ComplexValue::new(0., 0.),
+]))?;
 let spectrum = (&wave)
     .write_result_to(NewObject)
     .discrete_fourier_transform(
@@ -1494,7 +1482,7 @@ worker pool; RustFFT is an optional internal implementation dependency.
 Store plain mathematical handles in a model, build its updates once, and supply
 all initial conditions at task startup with
 `model.materialize(inputs, &execution_context)`.
-Individual numerical declarations accept `set_initializer` in place; their
+Individual numerical declarations accept `with_initializer` in place; their
 optional `prepare_from` path exposes binding diagnostics and independent run-local sources
 without filling values. `MathematicalModel` supplies
 the shared lifecycle; the model author associates their complete source structure

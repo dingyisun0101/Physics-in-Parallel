@@ -4,7 +4,7 @@ use crate::{
     domain::Axis,
     object::InferredDefinition,
     preparation::{ArithmeticProgression as ProgressionPrimitive, CapturedObject},
-    scalar::Scalar,
+    scalar::ScalarSource,
 };
 
 /// Deferred arithmetic progression in the declared order of one mathematical axis.
@@ -15,9 +15,9 @@ use crate::{
 #[derive(Clone, Debug)]
 pub struct ArithmeticProgression {
     /// Scalar dependencies remain ordinary mathematical definitions.
-    first: Option<Scalar>,
+    first: Option<ScalarSource>,
     /// Shares the result's representation through normal first-binding constraints.
-    difference: Option<Scalar>,
+    difference: Option<ScalarSource>,
     /// A single-axis signature is unambiguous; higher order requires an explicit name.
     axis_name: Option<crate::domain::AxisSelector>,
 }
@@ -37,13 +37,13 @@ pub fn arithmetic_progression() -> ArithmeticProgression {
 
 impl ArithmeticProgression {
     /// Declares the first mathematical term without filling a numerical object.
-    pub fn first_term(mut self, first: Scalar) -> Self {
-        self.first = Some(first);
+    pub fn first_term(mut self, first: impl crate::scalar::ScalarOperand) -> Self {
+        self.first = Some(crate::scalar::scalar_source(first));
         self
     }
     /// Declares the difference added once between successive terms.
-    pub fn common_difference(mut self, difference: Scalar) -> Self {
-        self.difference = Some(difference);
+    pub fn common_difference(mut self, difference: impl crate::scalar::ScalarOperand) -> Self {
+        self.difference = Some(crate::scalar::scalar_source(difference));
         self
     }
     /// Selects the progression axis explicitly; all other index arguments repeat it.
@@ -55,18 +55,24 @@ impl ArithmeticProgression {
 
     /// Builds only shared graph machinery; higher layers own their object adapters.
     pub(crate) fn definition(self, axes: &[Axis]) -> Result<InferredDefinition> {
-        let first = self.first.ok_or_else(|| {
-            Error::new(
-                ErrorKind::Domain,
-                "arithmetic progression requires first_term",
-            )
-        })?;
-        let difference = self.difference.ok_or_else(|| {
-            Error::new(
-                ErrorKind::Domain,
-                "arithmetic progression requires common_difference",
-            )
-        })?;
+        let first = self
+            .first
+            .ok_or_else(|| {
+                Error::new(
+                    ErrorKind::Domain,
+                    "arithmetic progression requires first_term",
+                )
+            })?
+            .into_expression()?;
+        let difference = self
+            .difference
+            .ok_or_else(|| {
+                Error::new(
+                    ErrorKind::Domain,
+                    "arithmetic progression requires common_difference",
+                )
+            })?
+            .into_expression()?;
         let length = crate::domain::validate_axes(axes)?;
         let selected = match self.axis_name {
             Some(name) => name.resolve(axes)?,

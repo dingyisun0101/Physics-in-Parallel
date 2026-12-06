@@ -62,14 +62,14 @@ macro_rules! ranked_method {
 macro_rules! ranked_operations {
     ($object:ident,$state:ident,$update:ident) => {
         super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Inferred; independent_copy());
-        super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Inferred; constant_assignment(value:&crate::scalar::Scalar => &crate::scalar::ScalarState; value));
+        super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Inferred; constant_assignment(value:impl crate::scalar::ScalarOperand => &crate::scalar::ScalarState; value));
         super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Inferred; tensor_addition(right:&$object => &$state; &right.tensor));
         super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Inferred; tensor_subtraction(right:&$object => &$state; &right.tensor));
         super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Inferred; hadamard_product(right:&$object => &$state; &right.tensor));
         super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Inferred; entrywise_division(right:&$object => &$state; &right.tensor));
-        super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Inferred; scalar_addition(right:&crate::scalar::Scalar => &crate::scalar::ScalarState; right));
-        super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Inferred; scalar_multiplication(right:&crate::scalar::Scalar => &crate::scalar::ScalarState; right));
-        super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Inferred; scalar_division(right:&crate::scalar::Scalar => &crate::scalar::ScalarState; right));
+        super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Inferred; scalar_addition(right:impl crate::scalar::ScalarOperand => &crate::scalar::ScalarState; right));
+        super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Inferred; scalar_multiplication(right:impl crate::scalar::ScalarOperand => &crate::scalar::ScalarState; right));
+        super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Inferred; scalar_division(right:impl crate::scalar::ScalarOperand => &crate::scalar::ScalarState; right));
         super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Inferred; negation());
         super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Inferred; conjugation());
         super::ranked_operations::ranked_method!($object,$state,$update; [] crate::domain::Inferred; absolute_value());

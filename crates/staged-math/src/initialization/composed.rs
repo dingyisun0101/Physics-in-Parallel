@@ -1,4 +1,4 @@
-//! Canonical optional sources erase recipe types, never numerical elements.
+//! Composed recipes erase construction types, never numerical elements.
 use super::{Initializer, InitializerKind};
 use crate::{Result, domain::Axis, object::InferredDefinition, scalar::Scalar};
 use std::sync::Arc;

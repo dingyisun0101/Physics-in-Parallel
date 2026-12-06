@@ -82,11 +82,10 @@ fn deferred_transforms_preserve_axis_labels_precision_borrowing_and_sparse_stora
     let frequency = Axis::with_integer_indices(0..=2)
         .and_then(|declared_axis| declared_axis.with_name("frequency"))
         .unwrap();
-    let signal = Tensor::declare(
-        [samples.clone()],
-        Some(input::native_values(vec![1f64, 2., 3., 4., 5.])),
-    )
-    .unwrap();
+    let mut signal = Tensor::declare([samples.clone()]).unwrap();
+    signal
+        .with_initializer(input::native_values(vec![1f64, 2., 3., 4., 5.]))
+        .unwrap();
     let spectrum = (&signal)
         .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform("time", frequency.clone(), Normalization::Inverse)
@@ -139,8 +138,11 @@ fn deferred_transforms_preserve_axis_labels_precision_borrowing_and_sparse_stora
         ready.observe().unwrap().native_values::<f64>().unwrap(),
         [1., 2., 3., 4., 5.]
     );
-    let mut destination = Tensor::declare([samples.clone()], Some(initialization::zeros()))
-        .unwrap()
+    let mut destination = Tensor::declare([samples.clone()]).unwrap();
+    destination
+        .with_initializer(initialization::zeros())
+        .unwrap();
+    let mut destination = destination
         .with_representation::<f64>()
         .unwrap()
         .materialize(&context)
@@ -201,11 +203,11 @@ fn middle_axis_batches_follow_each_declared_lane_and_fail_transactionally() {
     let values = (0..30)
         .map(|ordinal| ordinal as f32 - 15.)
         .collect::<Vec<_>>();
-    let signal = Tensor::declare(
-        [axis("batch", 2), samples.clone(), axis("component", 3)],
-        Some(input::native_values(values.clone())),
-    )
-    .unwrap();
+    let mut signal =
+        Tensor::declare([axis("batch", 2), samples.clone(), axis("component", 3)]).unwrap();
+    signal
+        .with_initializer(input::native_values(values.clone()))
+        .unwrap();
     let spectrum = (&signal)
         .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform("sample", frequencies.clone(), Normalization::Inverse)
@@ -226,23 +228,21 @@ fn middle_axis_batches_follow_each_declared_lane_and_fail_transactionally() {
     {
         assert!((actual - expected).abs() < 2e-5);
     }
-    let invalid = Tensor::declare(
-        [frequencies],
-        Some(input::native_values(vec![
+    let mut invalid = Tensor::declare([frequencies]).unwrap();
+    invalid
+        .with_initializer(input::native_values(vec![
             ComplexValue::new(1f32, 1.),
             ComplexValue::new(0., 0.),
             ComplexValue::new(0., 0.),
-        ])),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+        ]))
+        .unwrap();
+    let invalid = invalid.materialize(&context).unwrap();
     let samples = axis("sample", 5);
-    let mut destination =
-        Tensor::declare([samples.clone()], Some(input::native_values(vec![7f32; 5])))
-            .unwrap()
-            .materialize(&context)
-            .unwrap();
+    let mut destination = Tensor::declare([samples.clone()]).unwrap();
+    destination
+        .with_initializer(input::native_values(vec![7f32; 5]))
+        .unwrap();
+    let mut destination = destination.materialize(&context).unwrap();
     assert!(
         (&invalid)
             .write_result_to(&mut destination)
@@ -262,11 +262,10 @@ fn middle_axis_batches_follow_each_declared_lane_and_fail_transactionally() {
 #[test]
 fn prepared_transforms_reuse_only_immutable_plans_and_release_the_cache_with_the_plan() {
     let context = ExecutionContext::cpu().unwrap();
-    let signal = Tensor::declare(
-        [axis("sample", 5)],
-        Some(input::native_values(vec![1f32, 2., 3., 4., 5.])),
-    )
-    .unwrap();
+    let mut signal = Tensor::declare([axis("sample", 5)]).unwrap();
+    signal
+        .with_initializer(input::native_values(vec![1f32, 2., 3., 4., 5.]))
+        .unwrap();
     let spectrum = (&signal)
         .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform("sample", axis("frequency", 3), Normalization::Inverse)
@@ -303,13 +302,11 @@ fn prepared_transforms_reuse_only_immutable_plans_and_release_the_cache_with_the
 #[test]
 fn consuming_fourier_failure_returns_the_original_domain_and_impossible_lengths_error() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::declare(
-        [axis("time", 4)],
-        Some(input::native_values(vec![1f32, 2., 3., 4.])),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+    let mut source = Tensor::declare([axis("time", 4)]).unwrap();
+    source
+        .with_initializer(input::native_values(vec![1f32, 2., 3., 4.]))
+        .unwrap();
+    let source = source.materialize(&context).unwrap();
     let failure = source
         .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform("time", axis("frequency", 5), Normalization::Inverse)

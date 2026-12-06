@@ -8,7 +8,8 @@ effects or simplify complete user code.
 
 Implementation follow-up: the later
 [uniform declaration contract](../crates/staged-math/docs/DECLARATION.md)
-implements `declare`, `set_initializer` and `materialize`. Lifecycle spellings
+implements structure-only `declare`, in-place `with_initializer`, literal recipes
+and `materialize`. Lifecycle spellings
 and inventory counts below describe the first-pass revision, not that update.
 
 This is the automatic review requested during the scalar API walkthrough on

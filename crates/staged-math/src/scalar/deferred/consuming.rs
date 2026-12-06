@@ -4,7 +4,7 @@ impl crate::ResultWriter<Scalar, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn scalar_addition(
         self,
-        right: &Scalar,
+        right: impl crate::scalar::ScalarOperand,
     ) -> std::result::Result<Scalar, Box<crate::OperationFailure<Scalar>>> {
         crate::ResultWriter {
             source: &self.source,
@@ -18,7 +18,7 @@ impl crate::ResultWriter<Scalar, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn scalar_subtraction(
         self,
-        right: &Scalar,
+        right: impl crate::scalar::ScalarOperand,
     ) -> std::result::Result<Scalar, Box<crate::OperationFailure<Scalar>>> {
         crate::ResultWriter {
             source: &self.source,
@@ -32,7 +32,7 @@ impl crate::ResultWriter<Scalar, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn scalar_multiplication(
         self,
-        right: &Scalar,
+        right: impl crate::scalar::ScalarOperand,
     ) -> std::result::Result<Scalar, Box<crate::OperationFailure<Scalar>>> {
         crate::ResultWriter {
             source: &self.source,
@@ -46,7 +46,7 @@ impl crate::ResultWriter<Scalar, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn scalar_division(
         self,
-        right: &Scalar,
+        right: impl crate::scalar::ScalarOperand,
     ) -> std::result::Result<Scalar, Box<crate::OperationFailure<Scalar>>> {
         crate::ResultWriter {
             source: &self.source,
@@ -60,7 +60,7 @@ impl crate::ResultWriter<Scalar, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn floor_division(
         self,
-        right: &Scalar,
+        right: impl crate::scalar::ScalarOperand,
     ) -> std::result::Result<Scalar, Box<crate::OperationFailure<Scalar>>> {
         crate::ResultWriter {
             source: &self.source,
@@ -74,7 +74,7 @@ impl crate::ResultWriter<Scalar, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn euclidean_division(
         self,
-        right: &Scalar,
+        right: impl crate::scalar::ScalarOperand,
     ) -> std::result::Result<Scalar, Box<crate::OperationFailure<Scalar>>> {
         crate::ResultWriter {
             source: &self.source,
@@ -88,7 +88,7 @@ impl crate::ResultWriter<Scalar, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn euclidean_remainder(
         self,
-        right: &Scalar,
+        right: impl crate::scalar::ScalarOperand,
     ) -> std::result::Result<Scalar, Box<crate::OperationFailure<Scalar>>> {
         crate::ResultWriter {
             source: &self.source,
@@ -102,7 +102,7 @@ impl crate::ResultWriter<Scalar, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn logical_conjunction(
         self,
-        right: &Scalar,
+        right: impl crate::scalar::ScalarOperand,
     ) -> std::result::Result<Scalar, Box<crate::OperationFailure<Scalar>>> {
         crate::ResultWriter {
             source: &self.source,
@@ -116,7 +116,7 @@ impl crate::ResultWriter<Scalar, crate::NewObject> {
     /// Consumes the receiver on success; failure retains its source owner.
     pub fn logical_disjunction(
         self,
-        right: &Scalar,
+        right: impl crate::scalar::ScalarOperand,
     ) -> std::result::Result<Scalar, Box<crate::OperationFailure<Scalar>>> {
         crate::ResultWriter {
             source: &self.source,

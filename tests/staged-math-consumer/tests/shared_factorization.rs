@@ -7,19 +7,20 @@ use staged_math::{
     tensor::{Axis, Matrix, Vector},
 };
 fn matrix(values: Vec<f64>) -> Matrix {
-    Matrix::declare(
-        Axis::with_length(2).unwrap(),
-        Axis::with_length(2).unwrap(),
-        Some(input::native_values(values)),
-    )
-    .unwrap()
+    Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap())
+        .and_then(|mut declaration| {
+            declaration.with_initializer(input::native_values(values))?;
+            Ok(declaration)
+        })
+        .unwrap()
 }
 fn vector(values: Vec<f64>) -> Vector {
-    Vector::declare(
-        Axis::with_length(2).unwrap(),
-        Some(input::native_values(values)),
-    )
-    .unwrap()
+    Vector::declare(Axis::with_length(2).unwrap())
+        .and_then(|mut declaration| {
+            declaration.with_initializer(input::native_values(values))?;
+            Ok(declaration)
+        })
+        .unwrap()
 }
 fn close(actual: &[f64], expected: &[f64]) {
     assert_eq!(actual.len(), expected.len());
@@ -141,25 +142,21 @@ fn checkpoint_rebuilds_the_saved_factor_operator_not_the_updated_matrix() {
     };
     let calls = Arc::new(AtomicUsize::new(0));
     let count = Arc::clone(&calls);
-    let mut operator = Matrix::declare(
-        Axis::with_length(2).unwrap(),
-        Axis::with_length(2).unwrap(),
-        Some(
-            initialization::generated_native::<f64, _>(move |indices| {
-                count.fetch_add(1, Ordering::SeqCst);
-                let value = if indices[0] != indices[1] {
-                    1.
-                } else if indices[0] == 1.into() {
-                    4.
-                } else {
-                    3.
-                };
-                staged_math::scalar::ScalarValue::try_from_native(value)
-            })
-            .into(),
-        ),
-    )
-    .unwrap();
+    let mut operator =
+        Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap()).unwrap();
+    operator
+        .with_initializer(initialization::generated_native::<f64, _>(move |indices| {
+            count.fetch_add(1, Ordering::SeqCst);
+            let value = if indices[0] != indices[1] {
+                1.
+            } else if indices[0] == 1.into() {
+                4.
+            } else {
+                3.
+            };
+            staged_math::scalar::ScalarValue::try_from_native(value)
+        }))
+        .unwrap();
     let factors = (&operator)
         .write_result_to(NewObject)
         .lu_factorization()
@@ -372,9 +369,9 @@ fn supplied_and_consuming_deferred_components_use_shared_dependencies() {
             .unwrap()
             .with_name("spectral_index")
             .unwrap(),
-        Some(initialization::zeros()),
     )
     .unwrap();
+    values.with_initializer(initialization::zeros()).unwrap();
     let update = (&svd)
         .write_result_to(&mut values)
         .singular_values()

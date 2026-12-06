@@ -5,8 +5,10 @@ Vectors and matrices preserve their mathematical index slots through preparation
 use staged_math::{domain::Real, initialization, tensor::{Axis, Matrix, Vector}, NewObject, WriteResultTo};
 let row_axis = Axis::with_integer_indices(-1..=1)?.with_name("row")?;
 let component_axis = Axis::with_labels(["x", "y"])?.with_name("component")?;
-let field = Matrix::declare(row_axis, component_axis.clone(), Some((initialization::zeros()).into()))?;
-let offset = Vector::declare(component_axis, Some((initialization::ones()).into()))?;
+let mut field = Matrix::declare(row_axis, component_axis.clone())?;
+field.with_initializer(initialization::zeros())?;
+let mut offset = Vector::declare(component_axis)?;
+offset.with_initializer(initialization::ones())?;
 let shifted_offset: Vector = (&offset).write_result_to(NewObject).tensor_addition(&offset)?;
 assert_eq!(field.row_axis().len(), 3);
 assert_eq!(shifted_offset.component_axis().len(), 2);
@@ -68,10 +70,8 @@ use staged_math::{
     input,
     tensor::{Axis, Vector},
 };
-let flags = Vector::declare(
-    Axis::with_length(0)?,
-    Some(input::native_values(Vec::<bool>::new())),
-)?;
+let mut flags = Vector::declare(Axis::with_length(0)?)?;
+flags.with_initializer(input::native_values(Vec::<bool>::new()))?;
 let result = (&flags)
     .write_result_to(NewObject)
     .tensor_addition(&flags)?;

@@ -14,7 +14,12 @@ impl Scalar {
     }
     /// Defines Cartesian components directly, preserving signed zero and leaving precision unresolved.
     /// Already represented real components must agree; no silent widening is permitted.
-    pub fn from_cartesian(real: &Scalar, imaginary: &Scalar) -> Result<Self> {
+    pub fn from_cartesian(
+        real: impl super::super::ScalarOperand,
+        imaginary: impl super::super::ScalarOperand,
+    ) -> Result<Self> {
+        let real = crate::scalar::scalar_operand(real)?;
+        let imaginary = crate::scalar::scalar_operand(imaginary)?;
         Ok(Self::from_definition(
             crate::object::InferredDefinition::primitive(
                 std::sync::Arc::from([]),

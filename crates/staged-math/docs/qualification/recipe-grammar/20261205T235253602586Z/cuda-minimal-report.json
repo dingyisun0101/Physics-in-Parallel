@@ -1,0 +1,20 @@
+{
+  "command": [
+    "cargo",
+    "+1.97.0",
+    "clippy",
+    "--offline",
+    "-p",
+    "staged-math-consumer",
+    "--no-default-features",
+    "--features",
+    "cuda",
+    "--test",
+    "gpu",
+    "--",
+    "-D",
+    "warnings"
+  ],
+  "exit_code": 0,
+  "seconds": 23.40464419600903
+}

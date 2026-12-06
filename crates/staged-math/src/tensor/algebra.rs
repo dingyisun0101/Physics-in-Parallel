@@ -5,7 +5,6 @@ use crate::{
     domain::{Axis, Real},
     object::InferredDefinition,
     preparation::{BroadcastPrimitive, CapturedObject, ProductPrimitive, ReductionPrimitive},
-    scalar::Scalar,
 };
 /// Resolves a local mathematical axis name, never a storage offset.
 fn axis(axes: &[Axis], selector: impl Into<crate::domain::AxisSelector>) -> Result<usize> {
@@ -140,7 +139,8 @@ impl ResultWriter<&Tensor, NewObject> {
         )?))
     }
     /// Applies multiplication by a mathematical scalar, without changing representation.
-    pub fn scalar_multiplication(self, right: &Scalar) -> Result<Tensor> {
+    pub fn scalar_multiplication(self, right: impl crate::scalar::ScalarOperand) -> Result<Tensor> {
+        let right = crate::scalar::scalar_operand(right)?;
         Ok(Tensor::from_definition(self.source.definition.binary(
             &right.definition,
             crate::object::BinaryArithmetic::Multiplication,
@@ -148,10 +148,10 @@ impl ResultWriter<&Tensor, NewObject> {
         )?))
     }
     /// Applies addition by a mathematical scalar with checked arithmetic.
-    pub fn scalar_addition(self, right: &Scalar) -> Result<Tensor> {
+    pub fn scalar_addition(self, right: impl crate::scalar::ScalarOperand) -> Result<Tensor> {
         let scalar = Tensor::from_initializer(
             self.source.axes().to_vec(),
-            crate::initialization::constant(right.clone()),
+            crate::initialization::constant(right),
         )?;
         Ok(Tensor::from_definition(
             self.source.definition.addition(&scalar.definition)?,
@@ -160,7 +160,8 @@ impl ResultWriter<&Tensor, NewObject> {
 }
 impl ResultWriter<&Tensor, NewObject> {
     /// Divides by a nonzero mathematical scalar in the unchanged field domain.
-    pub fn scalar_division(self, right: &Scalar) -> Result<Tensor> {
+    pub fn scalar_division(self, right: impl crate::scalar::ScalarOperand) -> Result<Tensor> {
+        let right = crate::scalar::scalar_operand(right)?;
         Ok(Tensor::from_definition(self.source.definition.binary(
             &right.definition,
             crate::object::BinaryArithmetic::Division,

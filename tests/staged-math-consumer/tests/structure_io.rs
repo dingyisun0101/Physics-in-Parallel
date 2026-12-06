@@ -24,12 +24,12 @@ fn nodes() -> Axis {
         .unwrap()
 }
 fn graph<R: Representation>(weights: Vec<R>) -> NeighborGraph {
-    NeighborGraph::declare(
-        nodes(),
-        [["north", "east"], ["east", "west"]],
-        Some(input::native_values(weights)),
-    )
-    .unwrap()
+    NeighborGraph::declare(nodes(), [["north", "east"], ["east", "west"]])
+        .and_then(|mut declaration| {
+            declaration.with_initializer(input::native_values(weights))?;
+            Ok(declaration)
+        })
+        .unwrap()
 }
 fn graph_round_trip<R: GraphWeight>(weights: Vec<R>, context: &ExecutionContext) {
     let state = graph(weights).materialize(context).unwrap();
@@ -68,10 +68,11 @@ fn graph_round_trip<R: GraphWeight>(weights: Vec<R>, context: &ExecutionContext)
         rewritten, bytes,
         "native bits, edge orientation/order and labels must survive"
     );
-    let selected = Tensor::declare([nodes()], Some(input::native_values(vec![true; 4])))
-        .unwrap()
-        .materialize(context)
+    let mut selected = Tensor::declare([nodes()]).unwrap();
+    selected
+        .with_initializer(input::native_values(vec![true; 4]))
         .unwrap();
+    let selected = selected.materialize(context).unwrap();
     let expected = (&state)
         .write_result_to(NewObject)
         .selected_neighborhood_summation(&selected)
@@ -113,20 +114,19 @@ fn sparse_edge_weights_keep_their_storage_and_lifetime_bounds() {
     use staged_math::{scalar::IntegerBounds, tensor::Storage};
     let context = ExecutionContext::cpu().unwrap();
     let weight_axis = Axis::with_length(2).unwrap().with_name("edge").unwrap();
-    let weights = Tensor::declare([weight_axis], Some(input::native_values(vec![0_u16, 3])))
-        .unwrap()
+    let mut weights = Tensor::declare([weight_axis]).unwrap();
+    weights
+        .with_initializer(input::native_values(vec![0_u16, 3]))
+        .unwrap();
+    let weights = weights
         .with_storage(Storage::Sparse)
         .unwrap()
         .with_integer_bounds(IntegerBounds::inclusive(0..=100).unwrap())
         .unwrap();
-    let original = NeighborGraph::declare(
-        nodes(),
-        [["north", "east"], ["east", "west"]],
-        Some((weights).into()),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+    let mut original =
+        NeighborGraph::declare(nodes(), [["north", "east"], ["east", "west"]]).unwrap();
+    original.with_initializer(weights).unwrap();
+    let original = original.materialize(&context).unwrap();
     let mut bytes = Vec::new();
     original
         .prepare_serialization_to(writer(&mut bytes))
@@ -319,36 +319,34 @@ fn spatial(wide: bool, empty: bool) -> SpatialIndex {
         .with_name("coordinate")
         .unwrap();
     let positions = if wide {
-        Tensor::declare(
-            [point, component.clone()],
-            Some(input::native_values(if empty {
-                vec![]
-            } else {
-                vec![-0_f64, 0., 0.5, 0.5, 3.5, 3.5]
-            })),
-        )
-        .unwrap()
+        Tensor::declare([point, component.clone()])
+            .and_then(|mut declaration| {
+                declaration.with_initializer(input::native_values(if empty {
+                    vec![]
+                } else {
+                    vec![-0_f64, 0., 0.5, 0.5, 3.5, 3.5]
+                }))?;
+                Ok(declaration)
+            })
+            .unwrap()
     } else {
-        Tensor::declare(
-            [point, component.clone()],
-            Some(input::native_values(if empty {
-                vec![]
-            } else {
-                vec![-0_f32, 0., 0.5, 0.5, 3.5, 3.5]
-            })),
-        )
-        .unwrap()
+        Tensor::declare([point, component.clone()])
+            .and_then(|mut declaration| {
+                declaration.with_initializer(input::native_values(if empty {
+                    vec![]
+                } else {
+                    vec![-0_f32, 0., 0.5, 0.5, 3.5, 3.5]
+                }))?;
+                Ok(declaration)
+            })
+            .unwrap()
     };
-    let minimum = Vector::declare(
-        component.clone().with_name("lower bound").unwrap(),
-        Some(initialization::zeros()),
-    )
-    .unwrap();
-    let maximum = Vector::declare(
-        component.with_name("upper bound").unwrap(),
-        Some(initialization::constant(staged_math::real!(4))),
-    )
-    .unwrap();
+    let mut minimum = Vector::declare(component.clone().with_name("lower bound").unwrap()).unwrap();
+    minimum.with_initializer(initialization::zeros()).unwrap();
+    let mut maximum = Vector::declare(component.with_name("upper bound").unwrap()).unwrap();
+    maximum
+        .with_initializer(initialization::constant(staged_math::real!(4)))
+        .unwrap();
     SpatialIndex::new(&positions, &minimum, &maximum, &staged_math::real!(1)).unwrap()
 }
 
@@ -549,18 +547,23 @@ fn invalid_spatial_geometry_remains_deferred_and_failures_release_all_inputs() {
             .execute()
             .is_err()
     );
-    let integer_positions = Tensor::declare(
-        [Axis::with_length(1).unwrap(), Axis::with_length(1).unwrap()],
-        Some(input::native_values(vec![0_i32])),
-    )
-    .unwrap();
-    let bound =
-        Vector::declare(Axis::with_length(1).unwrap(), Some(initialization::zeros())).unwrap();
+    let mut integer_positions =
+        Tensor::declare([Axis::with_length(1).unwrap(), Axis::with_length(1).unwrap()]).unwrap();
+    integer_positions
+        .with_initializer(input::native_values(vec![0_i32]))
+        .unwrap();
+    let mut bound = Vector::declare(Axis::with_length(1).unwrap()).unwrap();
+    bound.with_initializer(initialization::zeros()).unwrap();
     let integer_index = SpatialIndex::new(
         &integer_positions,
         &bound,
         &bound,
-        &Scalar::declare(Some(initialization::ones())).unwrap(),
+        Scalar::declare()
+            .and_then(|mut declaration| {
+                declaration.with_initializer(initialization::ones())?;
+                Ok(declaration)
+            })
+            .unwrap(),
     )
     .unwrap();
     assert_eq!(
@@ -584,14 +587,11 @@ fn anonymous_empty_graphs_round_trip_and_undersized_admission_releases_partial_c
         .build()
         .unwrap();
     for count in [0, 1, 4] {
-        let state = NeighborGraph::declare(
-            Axis::with_length(count).unwrap(),
-            Vec::<[i32; 2]>::new(),
-            Some(initialization::zeros()),
-        )
-        .unwrap()
-        .materialize(&context)
-        .unwrap();
+        let mut state =
+            NeighborGraph::declare(Axis::with_length(count).unwrap(), Vec::<[i32; 2]>::new())
+                .unwrap();
+        state.with_initializer(initialization::zeros()).unwrap();
+        let state = state.materialize(&context).unwrap();
         let mut bytes = Vec::new();
         state
             .prepare_serialization_to(writer(&mut bytes))
@@ -639,7 +639,7 @@ fn anonymous_empty_graphs_round_trip_and_undersized_admission_releases_partial_c
 fn graph_builder_separates_topology_declaration_from_late_batched_weight_filling() {
     let context = ExecutionContext::cpu().unwrap();
     let declaration =
-        NeighborGraph::declare(Axis::with_length(3).unwrap(), [[1, 2], [2, 3]], None).unwrap();
+        NeighborGraph::declare(Axis::with_length(3).unwrap(), [[1, 2], [2, 3]]).unwrap();
     assert!(declaration.prepare(&context).is_err());
     assert_eq!(context.resident_bytes(), 0);
     let calls = Arc::new(AtomicUsize::new(0));
@@ -657,13 +657,11 @@ fn graph_builder_separates_topology_declaration_from_late_batched_weight_filling
     let first = prepared.materialize().unwrap();
     let second = prepared.materialize().unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 4);
-    let selected = Tensor::declare(
-        [Axis::with_length(3).unwrap()],
-        Some(input::native_values(vec![true; 3])),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+    let mut selected = Tensor::declare([Axis::with_length(3).unwrap()]).unwrap();
+    selected
+        .with_initializer(input::native_values(vec![true; 3]))
+        .unwrap();
+    let selected = selected.materialize(&context).unwrap();
     assert_eq!(
         (&first)
             .write_result_to(NewObject)
@@ -681,18 +679,14 @@ fn graph_builder_separates_topology_declaration_from_late_batched_weight_filling
         .unwrap();
     assert_eq!(wide.representation_name(), "f64");
     assert_eq!(second.representation_name(), "f32");
-    let no_edges = NeighborGraph::declare(
-        Axis::with_length(2).unwrap(),
-        [] as [[u32; 2]; 0],
-        Some(initialization::zeros()),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+    let mut no_edges =
+        NeighborGraph::declare(Axis::with_length(2).unwrap(), [] as [[u32; 2]; 0]).unwrap();
+    no_edges.with_initializer(initialization::zeros()).unwrap();
+    let no_edges = no_edges.materialize(&context).unwrap();
     assert_eq!(no_edges.edge_count(), 0);
     for invalid in [vec![[1, 1]], vec![[1, 4]], vec![[1, 2], [2, 1]]] {
         assert_eq!(
-            NeighborGraph::declare(Axis::with_length(3).unwrap(), invalid, None)
+            NeighborGraph::declare(Axis::with_length(3).unwrap(), invalid)
                 .err()
                 .unwrap()
                 .kind(),
@@ -709,22 +703,19 @@ fn spatial_snapshots_preserve_mixed_sparse_and_dense_authoritative_sources() {
     use staged_math::tensor::Storage;
     let context = ExecutionContext::cpu().unwrap();
     let component = Axis::with_labels(["x", "y"]).unwrap();
-    let positions = Tensor::declare(
-        [Axis::with_length(3).unwrap(), component.clone()],
-        Some(input::native_values(vec![0_f32, 0., 0.5, 0.5, 3.5, 3.5])),
-    )
-    .unwrap()
-    .with_storage(Storage::Sparse)
-    .unwrap();
-    let minimum = Vector::declare(component.clone(), Some(initialization::zeros()))
-        .unwrap()
-        .with_storage(Storage::Sparse)
+    let mut positions =
+        Tensor::declare([Axis::with_length(3).unwrap(), component.clone()]).unwrap();
+    positions
+        .with_initializer(input::native_values(vec![0_f32, 0., 0.5, 0.5, 3.5, 3.5]))
         .unwrap();
-    let maximum = Vector::declare(
-        component,
-        Some(initialization::constant(staged_math::real!(4))),
-    )
-    .unwrap();
+    let positions = positions.with_storage(Storage::Sparse).unwrap();
+    let mut minimum = Vector::declare(component.clone()).unwrap();
+    minimum.with_initializer(initialization::zeros()).unwrap();
+    let minimum = minimum.with_storage(Storage::Sparse).unwrap();
+    let mut maximum = Vector::declare(component).unwrap();
+    maximum
+        .with_initializer(initialization::constant(staged_math::real!(4)))
+        .unwrap();
     let state = SpatialIndex::new(&positions, &minimum, &maximum, &staged_math::real!(1))
         .unwrap()
         .materialize(&context)

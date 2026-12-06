@@ -96,7 +96,7 @@ def chapter(page):
     if prefix == 'domain':
         return '4. Mathematical indices and borrowed views' if item in ['Axis', 'Index', 'IndexSet', 'Selection'] else '2. Scalar-only programs'
     if prefix == 'scalar':
-        if item in ['Scalar', 'Literal']:
+        if item in ['Scalar', 'Literal', 'ScalarOperand']:
             return '3. Definitions, initializers and source data'
         if item in ['ScalarState', 'ScalarObservation', 'PreparedScalar', 'ScalarUpdate', 'BindingReport', 'ObjectBinding']:
             return '5. Preparation, environment and joint binding'

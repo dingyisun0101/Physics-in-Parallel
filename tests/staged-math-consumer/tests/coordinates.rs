@@ -29,7 +29,8 @@ fn differently_labelled_frames_transform_and_recover_coordinates_in_each_real_pr
     let context = ExecutionContext::cpu().unwrap();
     macro_rules! check {($($native:ty),*)=>{$({
         let (source,target)=frames();
-        let matrix=Matrix::declare(target.coordinate_axis().clone(), source.coordinate_axis().clone(), Some((input::native_values(vec![2 as $native,1 as $native,0 as $native,3 as $native])).into())).unwrap();
+        let mut matrix = Matrix::declare(target.coordinate_axis().clone(), source.coordinate_axis().clone()).unwrap();
+        matrix.with_initializer(input::native_values(vec![2 as $native,1 as $native,0 as $native,3 as $native])).unwrap();
         let map=LinearMap::new(source.clone(),target.clone(),&matrix).unwrap();let basis=Basis::from_linear_map(&map).unwrap();
         let coefficients=source.vector(input::native_values(vec![2 as $native,4 as $native])).unwrap();
         let transformed=(&map).write_result_to(NewObject).linear_transformation(&coefficients).unwrap();
@@ -58,7 +59,8 @@ fn complex_bases_use_field_arithmetic_and_preserve_ambient_component_names() {
     let context = ExecutionContext::cpu().unwrap();
     macro_rules! check {($($component:ty),*)=>{$(
         let (source,target)=frames();let c=|re,im|ComplexValue::<$component>::new(re,im);
-        let matrix=Matrix::declare(target.coordinate_axis().clone(), source.coordinate_axis().clone(), Some((input::native_values(vec![c(1.,1.),c(2.,0.),c(0.,0.),c(1.,-1.)])).into())).unwrap();
+        let mut matrix = Matrix::declare(target.coordinate_axis().clone(), source.coordinate_axis().clone()).unwrap();
+        matrix.with_initializer(input::native_values(vec![c(1.,1.),c(2.,0.),c(0.,0.),c(1.,-1.)])).unwrap();
         let map=LinearMap::new(source.clone(),target.clone(),&matrix).unwrap();let basis=Basis::from_linear_map(&map).unwrap().materialize(&context).unwrap();
         let original=vec![c(1.,-1.),c(2.,1.)];let coordinates=source.vector(input::native_values(original.clone())).unwrap().materialize(&context).unwrap();let physical=(&basis).write_result_to(NewObject).linear_combination(&coordinates).unwrap();
         assert_eq!(physical.component_axis(),target.coordinate_axis());assert_eq!(physical.observe().unwrap().native_values::<ComplexValue<$component>>().unwrap(),[c(6.,2.),c(3.,-1.)]);
@@ -72,12 +74,14 @@ fn complex_bases_use_field_arithmetic_and_preserve_ambient_component_names() {
 fn singular_bases_wrong_coordinate_sets_and_fixed_precision_conflicts_report_errors() {
     let context = ExecutionContext::cpu().unwrap();
     let (source, target) = frames();
-    let matrix = Matrix::declare(
+    let mut matrix = Matrix::declare(
         target.coordinate_axis().clone(),
         source.coordinate_axis().clone(),
-        Some(input::native_values(vec![1f64, 2., 2., 4.])),
     )
     .unwrap();
+    matrix
+        .with_initializer(input::native_values(vec![1f64, 2., 2., 4.]))
+        .unwrap();
     let map = LinearMap::new(source.clone(), target.clone(), &matrix).unwrap();
     let basis = Basis::from_linear_map(&map).unwrap();
     let coefficients = source.vector(input::native_values(vec![1f64, 1.])).unwrap();
@@ -90,13 +94,15 @@ fn singular_bases_wrong_coordinate_sets_and_fixed_precision_conflicts_report_err
             .materialize(&context)
             .is_err()
     );
-    let wrong = Vector::declare(
+    let mut wrong = Vector::declare(
         Axis::with_labels(["u", "v"])
             .and_then(|declared_axis| declared_axis.with_name("another-frame"))
             .unwrap(),
-        Some(input::native_values(vec![1f64, 1.])),
     )
     .unwrap();
+    wrong
+        .with_initializer(input::native_values(vec![1f64, 1.]))
+        .unwrap();
     assert!(
         (&map)
             .write_result_to(NewObject)

@@ -1,0 +1,168 @@
+{
+  "commands": [
+    {
+      "name": "format",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "fmt",
+        "-p",
+        "staged-math",
+        "-p",
+        "staged-math-consumer"
+      ],
+      "exit_code": 0,
+      "seconds": 0.6787512090086238
+    },
+    {
+      "name": "all-features-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--all-features",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 6.603908017001231
+    },
+    {
+      "name": "consumer-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math-consumer",
+        "--features",
+        "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms,performance",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 8.848254502008785
+    },
+    {
+      "name": "containers",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-math-consumer",
+        "--features",
+        "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+        "--test",
+        "containers"
+      ],
+      "exit_code": 0,
+      "seconds": 7.551413755005342
+    },
+    {
+      "name": "recipe-grammar",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-math-consumer",
+        "--features",
+        "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+        "--test",
+        "recipe_grammar"
+      ],
+      "exit_code": 0,
+      "seconds": 3.095865291004884
+    },
+    {
+      "name": "unified-declaration",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-math-consumer",
+        "--features",
+        "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+        "--test",
+        "unified_declaration"
+      ],
+      "exit_code": 0,
+      "seconds": 1.6419148959976155
+    },
+    {
+      "name": "doctests",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--features",
+        "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+        "--doc"
+      ],
+      "exit_code": 0,
+      "seconds": 2.9599835760018323
+    },
+    {
+      "name": "public-docs",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "doc",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--all-features",
+        "--no-deps"
+      ],
+      "exit_code": 0,
+      "seconds": 9.865175964994705
+    },
+    {
+      "name": "api-generate",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_public_api.py",
+        "--write"
+      ],
+      "exit_code": 0,
+      "seconds": 1.0294647730042925
+    },
+    {
+      "name": "api-check",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_public_api.py"
+      ],
+      "exit_code": 0,
+      "seconds": 1.0406633160018828
+    },
+    {
+      "name": "api-reduction",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/review_api_reduction.py",
+        "--output",
+        "/tmp/staged-recipe-preflight/api-surface.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.03771834900544491
+    }
+  ],
+  "all_passed": true
+}

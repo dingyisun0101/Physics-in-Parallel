@@ -28,12 +28,8 @@ pub struct LinearMapState {
     pub(super) coefficients: MatrixState,
 }
 impl LinearMap {
-    /// Declares source/target coordinate spaces and optional deferred coefficients.
-    pub fn declare(
-        source: CoordinateSpace,
-        target: CoordinateSpace,
-        initializer: Option<crate::initialization::Initializer>,
-    ) -> Result<Self> {
+    /// Declares source/target coordinate spaces before coefficient initialization.
+    pub fn declare(source: CoordinateSpace, target: CoordinateSpace) -> Result<Self> {
         let mut rows = target.coordinate_axis().clone();
         let mut columns = source.coordinate_axis().clone();
         // Space names have separate scopes. A shared name cannot identify both
@@ -42,15 +38,15 @@ impl LinearMap {
             rows = rows.without_name();
             columns = columns.without_name();
         }
-        let coefficients = Matrix::declare(rows, columns, initializer)?;
+        let coefficients = Matrix::declare(rows, columns)?;
         Self::new(source, target, &coefficients)
     }
     /// Attaches coefficients without changing the map's coordinate roles or shared identity.
-    pub fn set_initializer(
+    pub fn with_initializer(
         &mut self,
         recipe: impl crate::initialization::InitializerRecipe<Matrix>,
     ) -> Result<()> {
-        self.coefficients.set_initializer(recipe)
+        self.coefficients.with_initializer(recipe)
     }
     /// Declares orientation: rows are target coordinates, columns are source coordinates.
     pub fn new(

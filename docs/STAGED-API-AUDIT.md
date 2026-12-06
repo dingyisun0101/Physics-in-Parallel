@@ -3,7 +3,8 @@
 Implementation follow-up: the user-approved uniform declaration lifecycle now
 has its [own contract](../crates/staged-math/docs/DECLARATION.md). This report
 remains evidence about the reviewed revision below; A1's former API spelling is
-historical. Conversion-effect completion (A2) and backend isolation (A3) are
+historical. Its revised grammar separates declaration and attachment and makes
+literal macros return recipes. Conversion-effect completion (A2) and backend isolation (A3) are
 separate recommendations, outside that declaration change.
 
 Reviewed source: PiP `94aa419ed70ca2ff02dfde5ee31738b32fbfff99`, 2026-12-05.

@@ -11,11 +11,11 @@ use staged_math::{
 #[test]
 fn unnamed_views_preserve_argument_roles_and_native_writes() {
     let context = ExecutionContext::cpu().unwrap();
-    let values = Tensor::declare(
-        [Axis::with_length(2).unwrap(), Axis::with_length(3).unwrap()],
-        Some(input::native_values(vec![1_i16, 2, 3, 4, 5, 6])),
-    )
-    .unwrap();
+    let mut values =
+        Tensor::declare([Axis::with_length(2).unwrap(), Axis::with_length(3).unwrap()]).unwrap();
+    values
+        .with_initializer(input::native_values(vec![1_i16, 2, 3, 4, 5, 6]))
+        .unwrap();
     let mut state = values.materialize(&context).unwrap();
     let second_row = state
         .view(Selection::new().fix_index(1, 2).unwrap())
@@ -49,12 +49,11 @@ fn unnamed_views_preserve_argument_roles_and_native_writes() {
 #[test]
 fn unnamed_matrix_products_and_permutations_use_mathematical_positions() {
     let context = ExecutionContext::cpu().unwrap();
-    let matrix = Matrix::declare(
-        Axis::with_length(2).unwrap(),
-        Axis::with_length(3).unwrap(),
-        Some(input::native_values(vec![1_i16, 2, 3, 4, 5, 6])),
-    )
-    .unwrap();
+    let mut matrix =
+        Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(3).unwrap()).unwrap();
+    matrix
+        .with_initializer(input::native_values(vec![1_i16, 2, 3, 4, 5, 6]))
+        .unwrap();
     let transpose = (&matrix).write_result_to(NewObject).transpose().unwrap();
     let result = (&matrix)
         .write_result_to(NewObject)
@@ -88,7 +87,10 @@ fn names_and_positions_are_independent_and_duplicate_aliases_error() {
     assert!(row.with_name("").is_err());
     assert!(Selection::new().fix_index(0, 1).is_err());
     assert!(Selection::new().fix_index(-1, 1).is_err());
-    let values = Tensor::declare([row, column], Some(input::native_values(vec![1_i8; 4]))).unwrap();
+    let mut values = Tensor::declare([row, column]).unwrap();
+    values
+        .with_initializer(input::native_values(vec![1_i8; 4]))
+        .unwrap();
     let duplicate = Selection::new()
         .fix_index("row", 1)
         .unwrap()
@@ -111,11 +113,10 @@ fn fourier_selection_keeps_zero_frequency_labels_separate_from_axis_positions() 
     };
     let context = ExecutionContext::cpu().unwrap();
     let signal_axis = Axis::with_length(4).unwrap();
-    let signal = Tensor::declare(
-        [signal_axis.clone()],
-        Some(input::native_values(vec![1_f32, 2., 3., 4.])),
-    )
-    .unwrap();
+    let mut signal = Tensor::declare([signal_axis.clone()]).unwrap();
+    signal
+        .with_initializer(input::native_values(vec![1_f32, 2., 3., 4.]))
+        .unwrap();
     let spectrum = (&signal)
         .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform(
@@ -156,8 +157,10 @@ fn broadcasting_uses_explicit_argument_maps_even_when_names_suggest_another_map(
         .unwrap()
         .with_name("component")
         .unwrap();
-    let source =
-        Tensor::declare([named.clone()], Some(input::native_values(vec![1_f32, 2.]))).unwrap();
+    let mut source = Tensor::declare([named.clone()]).unwrap();
+    source
+        .with_initializer(input::native_values(vec![1_f32, 2.]))
+        .unwrap();
     let target = [named.clone(), named.with_name("copy").unwrap()];
     let broadcast = (&source)
         .write_result_to(NewObject)
@@ -205,17 +208,15 @@ fn broadcasting_uses_explicit_argument_maps_even_when_names_suggest_another_map(
 #[test]
 fn matrix_and_selected_ready_scaling_accept_positions_without_names() {
     let context = ExecutionContext::cpu().unwrap();
-    let matrix = Matrix::declare(
-        Axis::with_length(2).unwrap(),
-        Axis::with_length(2).unwrap(),
-        Some(input::native_values(vec![1_f32, 2., 3., 4.])),
-    )
-    .unwrap();
-    let scales = Vector::declare(
-        Axis::with_length(2).unwrap(),
-        Some(input::native_values(vec![10_f32, 20.])),
-    )
-    .unwrap();
+    let mut matrix =
+        Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap()).unwrap();
+    matrix
+        .with_initializer(input::native_values(vec![1_f32, 2., 3., 4.]))
+        .unwrap();
+    let mut scales = Vector::declare(Axis::with_length(2).unwrap()).unwrap();
+    scales
+        .with_initializer(input::native_values(vec![10_f32, 20.]))
+        .unwrap();
     let scaled = (&matrix)
         .write_result_to(NewObject)
         .axis_scalar_multiplication(2, &scales)
@@ -231,13 +232,11 @@ fn matrix_and_selected_ready_scaling_accept_positions_without_names() {
         &[10., 20., 60., 80.]
     );
     let mut matrix = matrix.materialize(&context).unwrap();
-    let selected_scale = Tensor::declare(
-        [Axis::with_length(1).unwrap()],
-        Some(input::native_values(vec![10_f32])),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+    let mut selected_scale = Tensor::declare([Axis::with_length(1).unwrap()]).unwrap();
+    selected_scale
+        .with_initializer(input::native_values(vec![10_f32]))
+        .unwrap();
+    let selected_scale = selected_scale.materialize(&context).unwrap();
     {
         let mut selected = matrix
             .view_mut(Selection::new().select_range(1, 1..=1).unwrap())

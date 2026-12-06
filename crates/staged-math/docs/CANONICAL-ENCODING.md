@@ -39,7 +39,7 @@ the corresponding definition type supplies `prepare_deserialization_from(source)
 Both return one-shot operations. Preparation performs no reads or writes; owned
 streams retain their ordinary Rust drop behavior. Saving observes values only at execution.
 Loading retains validated raw sources; the returned definition still initializes
-through compute. Prepared reads can also attach with `set_initializer`, or supply
+through compute. Prepared reads can also attach with `with_initializer`, or supply
 independent per-run plans through `prepare_from`.
 Numerical load plans accept one explicit `with_conversion_to::<T>()` or
 `with_exact_conversion_to::<T>()` request. This also supports foreign pointer-width

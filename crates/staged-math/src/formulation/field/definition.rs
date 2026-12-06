@@ -19,11 +19,10 @@ pub struct FieldState {
     pub(super) values: TensorState,
 }
 impl Field {
-    /// Declares lattice sites, trailing component axes and an optional deferred value recipe.
+    /// Declares lattice sites and trailing component axes without a numerical value recipe.
     pub fn declare(
         topology: CartesianLattice,
         component_axes: impl IntoIterator<Item = crate::domain::Axis>,
-        initializer: Option<crate::initialization::Initializer>,
     ) -> Result<Self> {
         let axes = topology
             .axes()
@@ -31,12 +30,12 @@ impl Field {
             .cloned()
             .chain(component_axes)
             .collect::<Vec<_>>();
-        let values = Tensor::declare(axes, initializer)?;
+        let values = Tensor::declare(axes)?;
         Self::from_tensor(topology, &values)
     }
     /// Attaches deferred values in place while preserving the field's topology and identity.
-    pub fn set_initializer(&mut self, recipe: impl InitializerRecipe<Tensor>) -> Result<()> {
-        self.values.set_initializer(recipe)
+    pub fn with_initializer(&mut self, recipe: impl InitializerRecipe<Tensor>) -> Result<()> {
+        self.values.with_initializer(recipe)
     }
     /// Associates values whose leading ordered index sets match the topology.
     /// Optional local argument names may differ without changing the domain.

@@ -47,13 +47,15 @@ fn measure<R: Element>(length: usize, additions: usize) {
         .build()
         .unwrap();
     let started = Instant::now();
-    let initial = Tensor::declare(
-        [Axis::with_length(length)
-            .and_then(|declared_axis| declared_axis.with_name("entry"))
-            .unwrap()],
-        Some((initialization::constant(real!(0.25).with_representation::<R>().unwrap())).into()),
-    )
+    let mut initial = Tensor::declare([Axis::with_length(length)
+        .and_then(|declared_axis| declared_axis.with_name("entry"))
+        .unwrap()])
+    .unwrap()
+    .with_representation::<R>()
     .unwrap();
+    initial
+        .with_initializer(initialization::constant(real!(0.25)))
+        .unwrap();
     let mut result = initial.clone();
     for _ in 0..additions {
         result = (&result)

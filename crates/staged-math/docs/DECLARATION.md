@@ -1,117 +1,138 @@
-# Declare first, supply a recipe when available, materialize at execution
+# Declare an object, attach its recipe, materialize at execution
 
-Every numerical declaration uses `declare(structure, optional_initializer)`.
-Scalar has no structural arguments. Vector/Matrix/Tensor declare ordered axes,
-Field declares topology and trailing component axes, and NeighborGraph declares
-nodes and ordered mathematical edges. LinearMap/Basis declare coordinate spaces;
-WeightedDistribution declares items, SpatialIndex declares point/component axes
-and geometry, and Factorization declares operator axes plus its mathematical
-algorithm. Derived expressions still use their mathematical operation methods.
-Coordinate spaces retain their own display names. When source and target spaces
-share an axis name, the map's local coefficient arguments use positional slots;
-their ordered index sets are unchanged.
+Every numerical root uses `declare(structure)`. Scalar has no structural
+arguments; Vector/Matrix/Tensor specify ordered mathematical axes. Field specifies
+a topology and trailing component axes; NeighborGraph specifies nodes and ordered
+edges. LinearMap/Basis specify coordinate spaces, Factorization its operator axes
+and mathematical algorithm, WeightedDistribution its items, and SpatialIndex its
+point/component axes and geometry. Derived mathematical expressions use operation
+methods. Native interoperability owners retain their explicitly represented APIs.
 
-`None` means that no initialization recipe has been supplied. `Some(recipe)`
-records a recipe. Neither option fills a numerical owner, chooses an execution
-device or silently selects a native source dtype. Default mathematical Real
-components bind to f32 at preparation unless compatible evidence requires another
-representation. Native inputs retain their existing dtype as a hard constraint.
+`with_initializer(recipe)` attaches a recipe to an existing declaration **in
+place** and returns `Result<()>`. It accepts built-in, custom, one-shot and
+borrowed `InitializerRecipe<Object>` values directly. Declaration and attachment
+can happen in different modules, long before execution. No Option wrapper,
+representation annotation or `.into()` is needed at this boundary.
 
 ```rust
 # #[cfg(feature="cpu")] {
 use staged_math::{execution::ExecutionContext, real, scalar::Scalar};
-let temperature = Scalar::declare(Some(real!(273.15).into()))?;
-let mut pressure = Scalar::declare(None)?;
-// Equations may already refer to pressure here, in another module.
-pressure.set_initializer(Scalar::from_real_decimal("101325")?)?;
+let mut temperature = Scalar::declare()?;
+temperature.with_initializer(real!(273.15))?;
 let execution_context = ExecutionContext::cpu()?;
 let temperature_state = temperature.materialize(&execution_context)?;
-let pressure_state = pressure.materialize(&execution_context)?;
 assert_eq!(temperature_state.representation_name(), "f32");
-assert_eq!(pressure_state.observe()?.native_value::<f32>()?, 101325.);
 # }
 # Ok::<(), staged_math::Error>(())
 ```
 
-## One source boundary, no dtype annotations for None
+## Literal recipes and mathematical operands
 
-The optional parameter has the concrete type `Option<initialization::Initializer>`.
-This is why ordinary `None` needs no `None::<SomeType>` annotation. Built-in
-`zeros`, `ones`, `constant`, `identity_matrix` and native-value sources already
-return this canonical type. Other built-in recipes and Scalar/Tensor/Vector/Matrix
-expressions convert with `.into()`. That conversion only wraps a recipe; it does
-not evaluate values, cast precision or broadcast a scalar implicitly.
+`real!` and `integer!` return `Initializer` recipes, preserving their exact decimal
+tokens without evaluating a native intermediate. Runtime text uses
+`Initializer::from_real_decimal` or `Initializer::from_integer_decimal`.
+`literal_descriptor().map(|literal| literal.token())` inspects a literal recipe's
+source. A declaration retains its own identity, independently of that recipe.
 
-Use `set_initializer(recipe)` directly for arbitrary custom recipes, one-shot
-recipes and borrowed configuration. The recipe's `define` consumes configuration
-while constructing a graph that owns its runtime dependencies. It must not fill
-numerical buffers. There is no new Clone or static-lifetime requirement on the
-InitializerRecipe extension contract. Saved scalar/container file and stream
-plans can attach through the same method; metadata reads precede type binding
-and numerical decoding. Compound objects retain their role-specific topology
-and value recipes; canonical whole-model batches validate both together.
-Source I/O and arbitrary application callbacks retain their documented external
-effects and cannot be rolled back by a numerical error.
+Literals describe scalar values. Filling an array requires an explicit
+`constant(...)` recipe; attaching a bare scalar literal to an array is a signature
+error. Zero, one and identity-matrix recipes already describe their own fills.
 
 ```rust
 # #[cfg(all(feature="tensor",feature="cpu"))] {
-use staged_math::{
-    domain::Axis,
-    initialization, input,
-    tensor::{Matrix, Vector},
-};
+use staged_math::{domain::Axis, initialization, real, tensor::Vector};
 let component_axis = Axis::with_labels(["x", "y", "z"])?.with_name("component")?;
-let mut velocity = Vector::declare(component_axis.clone(), None)?;
-velocity.set_initializer(input::native_values(vec![1_f32, 2., 3.]))?;
-let identity = Matrix::declare(
-    component_axis.clone().with_name("row")?,
-    component_axis.with_name("column")?,
-    Some(initialization::identity_matrix()),
-)?;
-# let _ = identity;
+let mut velocity = Vector::declare(component_axis)?;
+velocity.with_initializer(initialization::constant(real!(0)))?;
 # }
 # Ok::<(), staged_math::Error>(())
 ```
 
-## Identity, failure and concurrency
+Deferred scalar arguments also accept literal recipes directly:
 
-- Attaching a recipe modifies the existing declaration in place and returns
-  Result<()>; previously constructed aliases and equations see the attachment.
-- A declaration accepts one initializer. Duplicate attachment and attachment to
-  an already defined expression report an error, without replacing its source.
-- Invalid signatures and mathematical dependency cycles report an error before
-  the source is published. Concurrent mutually dependent attachments cannot
-  publish a strong graph cycle.
-- Preparation snapshots all required sources consistently. A prepared plan's
-  representation and instructions cannot be changed by later configuration.
-  The short configuration lock is released before numerical lowering/execution;
-  it is never acquired inside an element loop or while filling numerical state.
-- Materializing an unbound declaration reports its missing initialization source.
-  Every successful materialization returns independent mutable numerical storage.
-  There is no initializer setter on ready owners and no silent rebinding.
+```rust
+# #[cfg(feature="cpu")] {
+use staged_math::{NewObject, WriteResultTo, real, scalar::Scalar};
+let mut temperature = Scalar::declare()?;
+let increased_temperature = (&temperature)
+    .write_result_to(NewObject)
+    .scalar_addition(real!(2))?;
+temperature.with_initializer(real!(273.15))?;
+# let _ = increased_temperature;
+# }
+# Ok::<(), staged_math::Error>(())
+```
 
-Initializers supplied at declaration lower directly to their graph, preserving
-the former built-in initialization path. Late source attachment uses the existing
-independent-source copying semantics. Canonical recipe adapters are erased during
-graph construction; numerical arrays and element kernels remain concretely typed.
-These structural properties are not a new universal performance claim.
+The sealed `ScalarOperand` protocol accepts existing Scalar expressions and
+Initializer recipes, owned or borrowed. It resolves the scalar signature during
+graph construction. Existing objects keep identity; this path does not request an
+independent numerical copy, bind precision or cast values. Invalid recipe shapes
+report an error. Recipe builders such as arithmetic progressions and distribution
+parameters retain scalar recipes until the enclosing recipe is attached or
+defined, then validate their signatures without substituting a value. Reusing a
+literal or composed recipe creates fresh graph nodes for each use, so independent
+objects can select different permitted precisions. Existing Scalar parameters
+retain their shared identity and binding constraints. Ready owners keep their fixed represented
+operand contracts. Custom recipes attach through `with_initializer`, without a
+new Clone or static-lifetime requirement on the extension trait.
 
-## Complete inputs at model startup
+A literal recipe has no numerical owner to materialize directly:
 
-A reusable model can leave all input declarations unbound and supply a complete
-input structure for each independent run with `model.materialize(inputs, context)`.
-The model's `initializers_from` associates that structure once with its declared
-inputs. Source association is local to that run and does not call setters on the
-shared model. Different runs can bind different permitted precisions.
+```compile_fail
+use staged_math::{execution::ExecutionContext, real};
+let context = ExecutionContext::cpu().unwrap();
+real!(1).materialize(&context).unwrap();
+```
 
-Advanced callers can inspect or reuse per-run plans through
-`prepare_from(source_or_batch, context)` then `materialize()`. A stored initializer
-and a run-local source for the same identity are a duplicate-source error.
-NeighborGraph participates directly in Initializers and canonical model schemas:
-its numerical input is the ordered edge-weight tensor and its schema validates
-the declared node indices and topology. Collection observations of a graph return
-weights in edge order; topology remains available on the graph definition.
+## Identity, errors, concurrency and representation
 
-See [initialization](INITIALIZATION.md), [whole-model inputs](MODEL-INITIALIZATION.md)
-and the [tutorial](TUTORIAL.md). Native interoperability owners such as
-ScalarValue and NativeNeighborGraph retain their immediate, explicitly typed APIs.
+- Attaching a recipe preserves aliases and equations built before attachment.
+- Attachment is write-once. Duplicate sources and attachment to an already
+  defined expression report an error without replacing the source.
+- Changed signatures and direct or indirect dependency cycles error before
+  publication. Concurrent mutually dependent attachments cannot publish a cycle.
+- Preparation snapshots required sources consistently. A prepared plan's
+  representation and instructions remain fixed after later configuration. The
+  configuration lock is released before numerical lowering and execution.
+- Materializing a declaration without a source reports a missing-source error.
+  Each successful materialization returns independent mutable numerical storage.
+  Ready owners cannot receive another initialization recipe or silently rebind.
+
+Fresh, unshared recipe results with compatible requirements are constructed directly in the declared owner's
+slot, preserving their domain, representation, storage and range requirements.
+Existing objects and aliases keep an independent copying boundary. This avoids
+an extra numerical buffer merely because attachment is a separate method.
+
+Preparation resolves domain, representation, storage and placement constraints.
+Real components default to f32 unless compatible evidence requires another
+representation. Native inputs retain their already selected dtype as a hard
+constraint; incompatible widths error. Representation requirements can be placed
+on the declared object before preparation. Numerical filling happens only at
+materialization. Recipe adaptation stays outside numerical element loops.
+
+Saved scalar/container file and stream plans use the same attachment method.
+Metadata reads precede binding and numerical decoding. Compound objects retain
+role-specific topology and value recipes; canonical model batches validate both.
+Application I/O and callbacks retain their documented external effects.
+
+## Complete model inputs at startup
+
+Reusable models can leave input declarations unbound and supply one complete
+structure per run through `model.materialize(inputs, context)`. Their
+`initializers_from` method associates that structure with declared inputs.
+Association remains local to the run, so independent runs can select different
+permitted precisions without mutating shared model declarations.
+
+Advanced per-run preparation remains `prepare_from(source_or_batch, context)`
+followed by `materialize()`. Combining a stored initializer and a run-local source
+for one identity is a duplicate-source error. NeighborGraph participates directly
+in initialization batches and canonical schemas: edge weights use declared edge
+order, while node indices and topology are validated as structural metadata.
+
+Coordinate-space names have separate scopes. When source and target axes share
+a name, a map's coefficient arguments use positional slots with unchanged ordered
+index sets. The coordinate-space descriptors keep their names.
+
+See [initialization](INITIALIZATION.md), [model inputs](MODEL-INITIALIZATION.md)
+and the [tutorial](TUTORIAL.md). Historical lifecycle proposals and earlier
+qualification results remain in the review history and saved evidence.

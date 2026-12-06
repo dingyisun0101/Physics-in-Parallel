@@ -116,7 +116,7 @@
           "impl Clone for Basis :: fn clone(&self) -> Basis"
         ],
         "method.declare": [
-          "impl Basis :: pub fn declare( source: CoordinateSpace, target: CoordinateSpace, initializer: Option<Initializer>, ) -> Result<Self>"
+          "impl Basis :: pub fn declare(source: CoordinateSpace, target: CoordinateSpace) -> Result<Self>"
         ],
         "method.fmt": [
           "impl Debug for Basis :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
@@ -136,11 +136,11 @@
         "method.prepare_deserialization_from": [
           "impl Basis :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
         ],
-        "method.set_initializer": [
-          "impl Basis :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Matrix>, ) -> Result<()>"
-        ],
         "method.with_dense_workspace": [
           "impl Basis :: pub fn with_dense_workspace(self) -> Result<Self>"
+        ],
+        "method.with_initializer": [
+          "impl Basis :: pub fn with_initializer( &mut self, recipe: impl InitializerRecipe<Matrix>, ) -> Result<()>"
         ],
         "method.with_representation": [
           "impl Basis :: pub fn with_representation<R: Representation>(self) -> Result<Self>"
@@ -193,7 +193,7 @@
           "impl LinearMap :: pub fn coefficients(&self) -> &Matrix"
         ],
         "method.declare": [
-          "impl LinearMap :: pub fn declare( source: CoordinateSpace, target: CoordinateSpace, initializer: Option<Initializer>, ) -> Result<Self>"
+          "impl LinearMap :: pub fn declare(source: CoordinateSpace, target: CoordinateSpace) -> Result<Self>"
         ],
         "method.fmt": [
           "impl Debug for LinearMap :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
@@ -210,14 +210,14 @@
         "method.prepare_deserialization_from": [
           "impl LinearMap :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
         ],
-        "method.set_initializer": [
-          "impl LinearMap :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Matrix>, ) -> Result<()>"
-        ],
         "method.source_space": [
           "impl LinearMap :: pub fn source_space(&self) -> &CoordinateSpace"
         ],
         "method.target_space": [
           "impl LinearMap :: pub fn target_space(&self) -> &CoordinateSpace"
+        ],
+        "method.with_initializer": [
+          "impl LinearMap :: pub fn with_initializer( &mut self, recipe: impl InitializerRecipe<Matrix>, ) -> Result<()>"
         ],
         "method.with_representation": [
           "impl LinearMap :: pub fn with_representation<R: Representation>(self) -> Result<Self>"
@@ -539,7 +539,7 @@
           "impl IndexedBernoulli :: pub fn new(random: IndexedRng, coordinates: RandomCoordinates) -> Self"
         ],
         "method.probability": [
-          "impl IndexedBernoulli :: pub fn probability(self, probability: Scalar) -> Self"
+          "impl IndexedBernoulli :: pub fn probability(self, probability: impl ScalarOperand) -> Self"
         ],
         "method.with_iteration_counter": [
           "impl IndexedBernoulli :: pub fn with_iteration_counter(self, counter: &Scalar) -> Self"
@@ -567,13 +567,13 @@
           "impl From<IndexedNormal> for Initializer :: fn from(recipe: IndexedNormal) -> Self"
         ],
         "method.mean": [
-          "impl IndexedNormal :: pub fn mean(self, mean: Scalar) -> Self"
+          "impl IndexedNormal :: pub fn mean(self, mean: impl ScalarOperand) -> Self"
         ],
         "method.new": [
           "impl IndexedNormal :: pub fn new(random: IndexedRng, coordinates: RandomCoordinates) -> Self"
         ],
         "method.standard_deviation": [
-          "impl IndexedNormal :: pub fn standard_deviation(self, standard_deviation: Scalar) -> Self"
+          "impl IndexedNormal :: pub fn standard_deviation(self, standard_deviation: impl ScalarOperand) -> Self"
         ],
         "method.with_iteration_counter": [
           "impl IndexedNormal :: pub fn with_iteration_counter(self, counter: &Scalar) -> Self"
@@ -641,10 +641,10 @@
           "impl From<IndexedUniform> for Initializer :: fn from(recipe: IndexedUniform) -> Self"
         ],
         "method.maximum": [
-          "impl IndexedUniform :: pub fn maximum(self, maximum: Scalar) -> Self"
+          "impl IndexedUniform :: pub fn maximum(self, maximum: impl ScalarOperand) -> Self"
         ],
         "method.minimum": [
-          "impl IndexedUniform :: pub fn minimum(self, minimum: Scalar) -> Self"
+          "impl IndexedUniform :: pub fn minimum(self, minimum: impl ScalarOperand) -> Self"
         ],
         "method.new": [
           "impl IndexedUniform :: pub fn new(random: IndexedRng, coordinates: RandomCoordinates) -> Self"
@@ -770,7 +770,7 @@
           "impl From<SeededBernoulli> for Initializer :: fn from(recipe: SeededBernoulli) -> Self"
         ],
         "method.probability": [
-          "impl SeededBernoulli :: pub fn probability(self, probability: Scalar) -> Self"
+          "impl SeededBernoulli :: pub fn probability(self, probability: impl ScalarOperand) -> Self"
         ]
       }
     },
@@ -792,10 +792,10 @@
           "impl From<SeededNormal> for Initializer :: fn from(recipe: SeededNormal) -> Self"
         ],
         "method.mean": [
-          "impl SeededNormal :: pub fn mean(self, value: Scalar) -> Self"
+          "impl SeededNormal :: pub fn mean(self, value: impl ScalarOperand) -> Self"
         ],
         "method.standard_deviation": [
-          "impl SeededNormal :: pub fn standard_deviation(self, value: Scalar) -> Self"
+          "impl SeededNormal :: pub fn standard_deviation(self, value: impl ScalarOperand) -> Self"
         ]
       }
     },
@@ -817,10 +817,10 @@
           "impl From<SeededUniform> for Initializer :: fn from(recipe: SeededUniform) -> Self"
         ],
         "method.maximum": [
-          "impl SeededUniform :: pub fn maximum(self, value: Scalar) -> Self"
+          "impl SeededUniform :: pub fn maximum(self, value: impl ScalarOperand) -> Self"
         ],
         "method.minimum": [
-          "impl SeededUniform :: pub fn minimum(self, value: Scalar) -> Self"
+          "impl SeededUniform :: pub fn minimum(self, value: impl ScalarOperand) -> Self"
         ]
       }
     },
@@ -842,10 +842,10 @@
           "impl From<SeededUniformInteger> for Initializer :: fn from(recipe: SeededUniformInteger) -> Self"
         ],
         "method.maximum": [
-          "impl SeededUniformInteger :: pub fn maximum(self, value: Scalar) -> Self"
+          "impl SeededUniformInteger :: pub fn maximum(self, value: impl ScalarOperand) -> Self"
         ],
         "method.minimum": [
-          "impl SeededUniformInteger :: pub fn minimum(self, value: Scalar) -> Self"
+          "impl SeededUniformInteger :: pub fn minimum(self, value: impl ScalarOperand) -> Self"
         ]
       }
     },
@@ -1062,7 +1062,7 @@
           "impl Clone for WeightedDistribution :: fn clone(&self) -> WeightedDistribution"
         ],
         "method.declare": [
-          "impl WeightedDistribution :: pub fn declare(items: Axis, initializer: Option<Initializer>) -> Result<Self>"
+          "impl WeightedDistribution :: pub fn declare(items: Axis) -> Result<Self>"
         ],
         "method.fmt": [
           "impl Debug for WeightedDistribution :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
@@ -1082,8 +1082,8 @@
         "method.prepare_deserialization_from": [
           "impl WeightedDistribution :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
         ],
-        "method.set_initializer": [
-          "impl WeightedDistribution :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Vector>, ) -> Result<()>"
+        "method.with_initializer": [
+          "impl WeightedDistribution :: pub fn with_initializer( &mut self, recipe: impl InitializerRecipe<Vector>, ) -> Result<()>"
         ],
         "method.with_representation": [
           "impl WeightedDistribution :: pub fn with_representation<R: Representation>(self) -> Result<Self>"
@@ -1287,7 +1287,7 @@
           "impl<A: Clone + FactorizationAlgorithm> Clone for Factorization<A> :: fn clone(&self) -> Factorization<A>"
         ],
         "method.declare": [
-          "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn declare( row: Axis, column: Axis, initializer: Option<Initializer>, ) -> Result<Self>"
+          "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn declare(row: Axis, column: Axis) -> Result<Self>"
         ],
         "method.fmt": [
           "impl<A: Debug + FactorizationAlgorithm> Debug for Factorization<A> :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
@@ -1301,11 +1301,11 @@
         "method.prepare_deserialization_from": [
           "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
         ],
-        "method.set_initializer": [
-          "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Matrix>, ) -> Result<()>"
-        ],
         "method.with_dense_workspace": [
           "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn with_dense_workspace(self) -> Result<Self>"
+        ],
+        "method.with_initializer": [
+          "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn with_initializer( &mut self, recipe: impl InitializerRecipe<Matrix>, ) -> Result<()>"
         ],
         "method.with_maximum_iterations": [
           "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn with_maximum_iterations(self, limit: usize) -> Result<Self>"
@@ -2890,7 +2890,7 @@
           "impl Clone for Field :: fn clone(&self) -> Field"
         ],
         "method.declare": [
-          "impl Field :: pub fn declare( topology: CartesianLattice, component_axes: impl IntoIterator<Item = Axis>, initializer: Option<Initializer>, ) -> Result<Self>"
+          "impl Field :: pub fn declare( topology: CartesianLattice, component_axes: impl IntoIterator<Item = Axis>, ) -> Result<Self>"
         ],
         "method.fmt": [
           "impl Debug for Field :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
@@ -2910,14 +2910,14 @@
         "method.prepare_from": [
           "impl Field :: pub fn prepare_from( &self, source: impl InitializerRecipe<Tensor>, context: &ExecutionContext, ) -> Result<PreparedField>"
         ],
-        "method.set_initializer": [
-          "impl Field :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Tensor>, ) -> Result<()>"
-        ],
         "method.topology": [
           "impl Field :: pub fn topology(&self) -> &CartesianLattice"
         ],
         "method.values": [
           "impl Field :: pub fn values(&self) -> &Tensor"
+        ],
+        "method.with_initializer": [
+          "impl Field :: pub fn with_initializer( &mut self, recipe: impl InitializerRecipe<Tensor>, ) -> Result<()>"
         ],
         "method.with_integer_bounds": [
           "impl Field :: pub fn with_integer_bounds(self, bounds: IntegerBounds) -> Result<Self>"
@@ -2994,7 +2994,7 @@
     },
     "initialization/fn.constant.html": {
       "chapter": "3. Definitions, initializers and source data",
-      "declaration": "pub fn constant(value: Scalar) -> Initializer",
+      "declaration": "pub fn constant(value: impl ScalarOperand) -> Initializer",
       "fields_and_variants": [],
       "methods": {}
     },
@@ -3034,7 +3034,7 @@
           "impl Clone for ArithmeticProgression :: fn clone(&self) -> ArithmeticProgression"
         ],
         "method.common_difference": [
-          "impl ArithmeticProgression :: pub fn common_difference(self, difference: Scalar) -> Self"
+          "impl ArithmeticProgression :: pub fn common_difference(self, difference: impl ScalarOperand) -> Self"
         ],
         "method.define": [
           "impl InitializerRecipe<Tensor> for ArithmeticProgression :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
@@ -3042,7 +3042,7 @@
           "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
         ],
         "method.first_term": [
-          "impl ArithmeticProgression :: pub fn first_term(self, first: Scalar) -> Self"
+          "impl ArithmeticProgression :: pub fn first_term(self, first: impl ScalarOperand) -> Self"
         ],
         "method.fmt": [
           "impl Debug for ArithmeticProgression :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
@@ -3098,7 +3098,9 @@
           "impl Clone for Initializer :: fn clone(&self) -> Initializer"
         ],
         "method.define": [
+          "impl InitializerRecipe<Scalar> for &Initializer :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for Initializer :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
+          "impl InitializerRecipe<Tensor> for &Initializer :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for Initializer :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl<Source> InitializerRecipe<Matrix> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Matrix, Error>",
           "impl<Source> InitializerRecipe<Vector> for Sourcewhere Source: InitializerRecipe<Tensor>, :: fn define(self, axes: &[Axis]) -> Result<Vector, Error>"
@@ -3127,6 +3129,15 @@
           "impl<R: Representation, F> From<GeneratedNative<R, F>> for Initializerwhere F: Fn(&[Index]) -> Result<ScalarValue<R>> + Send + Sync + 'static, :: fn from(recipe: GeneratedNative<R, F>) -> Self",
           "impl<R: Representation> From<NativeEntries<R>> for Initializer :: fn from(recipe: NativeEntries<R>) -> Self",
           "impl<Recipe> From<CanonicalEntries<Recipe>> for Initializerwhere Recipe: InitializerRecipe<Tensor> + Clone + Send + Sync + 'static, :: fn from(recipe: CanonicalEntries<Recipe>) -> Self"
+        ],
+        "method.from_integer_decimal": [
+          "impl Initializer :: pub fn from_integer_decimal(text: impl AsRef<str>) -> Result<Self>"
+        ],
+        "method.from_real_decimal": [
+          "impl Initializer :: pub fn from_real_decimal(text: impl AsRef<str>) -> Result<Self>"
+        ],
+        "method.literal_descriptor": [
+          "impl Initializer :: pub fn literal_descriptor(&self) -> Option<&Literal>"
         ]
       }
     },
@@ -3839,9 +3850,10 @@
           "impl Clone for Scalar :: fn clone(&self) -> Scalar"
         ],
         "method.declare": [
-          "impl Scalar :: pub fn declare(initializer: Option<Initializer>) -> Result<Self>"
+          "impl Scalar :: pub fn declare() -> Result<Self>"
         ],
         "method.define": [
+          "impl InitializerRecipe<Scalar> for &Initializer :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for &Scalar :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for IndexedBernoulli :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
           "impl InitializerRecipe<Scalar> for IndexedNormal :: fn define(self, axes: &[Axis]) -> Result<Scalar>",
@@ -3863,13 +3875,7 @@
           "impl From<Scalar> for Initializer :: fn from(source: Scalar) -> Self"
         ],
         "method.from_cartesian": [
-          "impl Scalar :: pub fn from_cartesian(real: &Scalar, imaginary: &Scalar) -> Result<Self>"
-        ],
-        "method.from_integer_decimal": [
-          "impl Scalar :: pub fn from_integer_decimal(text: impl AsRef<str>) -> Result<Self>"
-        ],
-        "method.from_real_decimal": [
-          "impl Scalar :: pub fn from_real_decimal(text: impl AsRef<str>) -> Result<Self>"
+          "impl Scalar :: pub fn from_cartesian( real: impl ScalarOperand, imaginary: impl ScalarOperand, ) -> Result<Self>"
         ],
         "method.imaginary_unit": [
           "impl Scalar :: pub fn imaginary_unit() -> Self"
@@ -3889,11 +3895,11 @@
         "method.prepare_from": [
           "impl Scalar :: pub fn prepare_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<PreparedScalar>"
         ],
-        "method.set_initializer": [
-          "impl Scalar :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Self>, ) -> Result<()>"
-        ],
         "method.with_domain": [
           "impl Scalar :: pub fn with_domain<RequestedDomain: Domain>(self) -> Result<Self>"
+        ],
+        "method.with_initializer": [
+          "impl Scalar :: pub fn with_initializer( &mut self, recipe: impl InitializerRecipe<Self>, ) -> Result<()>"
         ],
         "method.with_integer_bounds": [
           "impl Scalar :: pub fn with_integer_bounds(self, bounds: IntegerBounds) -> Result<Self>"
@@ -4963,6 +4969,12 @@
         ]
       }
     },
+    "scalar/trait.ScalarOperand.html": {
+      "chapter": "3. Definitions, initializers and source data",
+      "declaration": "pub trait ScalarOperand: Sealed { }",
+      "fields_and_variants": [],
+      "methods": {}
+    },
     "scalar/trait.ScalarSquareRoot.html": {
       "chapter": "2. Scalar-only programs",
       "declaration": "pub trait ScalarSquareRoot: ScalarDivision + SquareRootKernel { // Provided methods fn square_root(self) -> Result<Self> { ... } fn ieee_square_root(self) -> Result<Self> { ... } }",
@@ -5544,33 +5556,33 @@
           "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn conjugation( self, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
         ],
         "method.constant_assignment": [
-          "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn constant_assignment(self, value: &Scalar) -> Result<MatrixUpdate>",
-          "impl ResultWriter<&Matrix, NewObject> :: pub fn constant_assignment(self, value: &Scalar) -> Result<Matrix>",
+          "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn constant_assignment( self, value: impl ScalarOperand, ) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Matrix, NewObject> :: pub fn constant_assignment(self, value: impl ScalarOperand) -> Result<Matrix>",
           "impl ResultWriter<&MatrixState, &mut MatrixState> :: pub fn constant_assignment(self, value: &ScalarState) -> Result<()>",
           "impl ResultWriter<&MatrixState, NewObject> :: pub fn constant_assignment(self, value: &ScalarState) -> Result<MatrixState>",
           "impl ResultWriter<&ReadyTensorView<'_>, &mut TensorState> :: pub fn constant_assignment(self, value: &ScalarState) -> Result<()>",
           "impl ResultWriter<&ReadyTensorView<'_>, NewObject> :: pub fn constant_assignment(self, value: &ScalarState) -> Result<TensorState>",
-          "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn constant_assignment(self, value: &Scalar) -> Result<TensorUpdate>",
-          "impl ResultWriter<&Tensor, NewObject> :: pub fn constant_assignment(self, value: &Scalar) -> Result<Tensor>",
+          "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn constant_assignment( self, value: impl ScalarOperand, ) -> Result<TensorUpdate>",
+          "impl ResultWriter<&Tensor, NewObject> :: pub fn constant_assignment(self, value: impl ScalarOperand) -> Result<Tensor>",
           "impl ResultWriter<&TensorState, &mut TensorState> :: pub fn constant_assignment(self, value: &ScalarState) -> Result<()>",
           "impl ResultWriter<&TensorState, NewObject> :: pub fn constant_assignment(self, value: &ScalarState) -> Result<TensorState>",
-          "impl ResultWriter<&Vector, &mut Vector> :: pub fn constant_assignment(self, value: &Scalar) -> Result<VectorUpdate>",
-          "impl ResultWriter<&Vector, NewObject> :: pub fn constant_assignment(self, value: &Scalar) -> Result<Vector>",
+          "impl ResultWriter<&Vector, &mut Vector> :: pub fn constant_assignment( self, value: impl ScalarOperand, ) -> Result<VectorUpdate>",
+          "impl ResultWriter<&Vector, NewObject> :: pub fn constant_assignment(self, value: impl ScalarOperand) -> Result<Vector>",
           "impl ResultWriter<&VectorState, &mut VectorState> :: pub fn constant_assignment(self, value: &ScalarState) -> Result<()>",
           "impl ResultWriter<&VectorState, NewObject> :: pub fn constant_assignment(self, value: &ScalarState) -> Result<VectorState>",
-          "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn constant_assignment(self, value: &Scalar) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn constant_assignment( self, value: impl ScalarOperand, ) -> Result<MatrixUpdate>",
           "impl ResultWriter<&mut MatrixState, ThisObject> :: pub fn constant_assignment(self, value: &ScalarState) -> Result<()>",
           "impl ResultWriter<&mut ReadyTensorViewMut<'_>, ThisObject> :: pub fn constant_assignment(self, value: &ScalarState) -> Result<()>",
-          "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn constant_assignment(self, value: &Scalar) -> Result<TensorUpdate>",
+          "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn constant_assignment( self, value: impl ScalarOperand, ) -> Result<TensorUpdate>",
           "impl ResultWriter<&mut TensorState, ThisObject> :: pub fn constant_assignment(self, value: &ScalarState) -> Result<()>",
-          "impl ResultWriter<&mut TensorViewMut<'_>, ThisObject> :: pub fn constant_assignment(self, value: &Scalar) -> Result<TensorUpdate>",
-          "impl ResultWriter<&mut Vector, ThisObject> :: pub fn constant_assignment(self, value: &Scalar) -> Result<VectorUpdate>",
+          "impl ResultWriter<&mut TensorViewMut<'_>, ThisObject> :: pub fn constant_assignment( self, value: impl ScalarOperand, ) -> Result<TensorUpdate>",
+          "impl ResultWriter<&mut Vector, ThisObject> :: pub fn constant_assignment( self, value: impl ScalarOperand, ) -> Result<VectorUpdate>",
           "impl ResultWriter<&mut VectorState, ThisObject> :: pub fn constant_assignment(self, value: &ScalarState) -> Result<()>",
-          "impl ResultWriter<Matrix, NewObject> :: pub fn constant_assignment( self, value: &Scalar, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
+          "impl ResultWriter<Matrix, NewObject> :: pub fn constant_assignment( self, value: impl ScalarOperand, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
           "impl ResultWriter<MatrixState, NewObject> :: pub fn constant_assignment( self, value: &ScalarState, ) -> Result<MatrixState, Box<OperationFailure<MatrixState>>>",
-          "impl ResultWriter<Tensor, NewObject> :: pub fn constant_assignment( self, value: &Scalar, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
+          "impl ResultWriter<Tensor, NewObject> :: pub fn constant_assignment( self, value: impl ScalarOperand, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn constant_assignment( self, value: &ScalarState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
-          "impl ResultWriter<Vector, NewObject> :: pub fn constant_assignment( self, value: &Scalar, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
+          "impl ResultWriter<Vector, NewObject> :: pub fn constant_assignment( self, value: impl ScalarOperand, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
           "impl ResultWriter<VectorState, NewObject> :: pub fn constant_assignment( self, value: &ScalarState, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>"
         ],
         "method.contraction": [
@@ -5792,8 +5804,8 @@
           "impl ResultWriter<&MatrixState, NewObject> :: pub fn euclidean_division(self, right: &MatrixState) -> Result<MatrixState>",
           "impl ResultWriter<&ReadyTensorView<'_>, &mut TensorState> :: pub fn euclidean_division(self, right: &TensorState) -> Result<()>",
           "impl ResultWriter<&ReadyTensorView<'_>, NewObject> :: pub fn euclidean_division(self, right: &TensorState) -> Result<TensorState>",
-          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn euclidean_division(self, right: &Scalar) -> Result<ScalarUpdate>",
-          "impl ResultWriter<&Scalar, NewObject> :: pub fn euclidean_division(self, right: &Scalar) -> Result<Scalar>",
+          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn euclidean_division( self, right: impl ScalarOperand, ) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&Scalar, NewObject> :: pub fn euclidean_division(self, right: impl ScalarOperand) -> Result<Scalar>",
           "impl ResultWriter<&ScalarState, &mut ScalarState> :: pub fn euclidean_division(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&ScalarState, NewObject> :: pub fn euclidean_division(self, right: &ScalarState) -> Result<ScalarState>",
           "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn euclidean_division(self, right: &Tensor) -> Result<TensorUpdate>",
@@ -5807,7 +5819,7 @@
           "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn euclidean_division(self, right: &Matrix) -> Result<MatrixUpdate>",
           "impl ResultWriter<&mut MatrixState, ThisObject> :: pub fn euclidean_division(self, right: &MatrixState) -> Result<()>",
           "impl ResultWriter<&mut ReadyTensorViewMut<'_>, ThisObject> :: pub fn euclidean_division(self, right: &TensorState) -> Result<()>",
-          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn euclidean_division(self, right: &Scalar) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn euclidean_division( self, right: impl ScalarOperand, ) -> Result<ScalarUpdate>",
           "impl ResultWriter<&mut ScalarState, ThisObject> :: pub fn euclidean_division(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn euclidean_division(self, right: &Tensor) -> Result<TensorUpdate>",
           "impl ResultWriter<&mut TensorState, ThisObject> :: pub fn euclidean_division(self, right: &TensorState) -> Result<()>",
@@ -5815,7 +5827,7 @@
           "impl ResultWriter<&mut VectorState, ThisObject> :: pub fn euclidean_division(self, right: &VectorState) -> Result<()>",
           "impl ResultWriter<Matrix, NewObject> :: pub fn euclidean_division( self, right: &Matrix, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
           "impl ResultWriter<MatrixState, NewObject> :: pub fn euclidean_division( self, right: &MatrixState, ) -> Result<MatrixState, Box<OperationFailure<MatrixState>>>",
-          "impl ResultWriter<Scalar, NewObject> :: pub fn euclidean_division( self, right: &Scalar, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
+          "impl ResultWriter<Scalar, NewObject> :: pub fn euclidean_division( self, right: impl ScalarOperand, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
           "impl ResultWriter<ScalarState, NewObject> :: pub fn euclidean_division( self, right: &ScalarState, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>",
           "impl ResultWriter<Tensor, NewObject> :: pub fn euclidean_division( self, right: &Tensor, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn euclidean_division( self, right: &TensorState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
@@ -5868,8 +5880,8 @@
           "impl ResultWriter<&MatrixState, NewObject> :: pub fn euclidean_remainder(self, right: &MatrixState) -> Result<MatrixState>",
           "impl ResultWriter<&ReadyTensorView<'_>, &mut TensorState> :: pub fn euclidean_remainder(self, right: &TensorState) -> Result<()>",
           "impl ResultWriter<&ReadyTensorView<'_>, NewObject> :: pub fn euclidean_remainder(self, right: &TensorState) -> Result<TensorState>",
-          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn euclidean_remainder(self, right: &Scalar) -> Result<ScalarUpdate>",
-          "impl ResultWriter<&Scalar, NewObject> :: pub fn euclidean_remainder(self, right: &Scalar) -> Result<Scalar>",
+          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn euclidean_remainder( self, right: impl ScalarOperand, ) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&Scalar, NewObject> :: pub fn euclidean_remainder(self, right: impl ScalarOperand) -> Result<Scalar>",
           "impl ResultWriter<&ScalarState, &mut ScalarState> :: pub fn euclidean_remainder(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&ScalarState, NewObject> :: pub fn euclidean_remainder(self, right: &ScalarState) -> Result<ScalarState>",
           "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn euclidean_remainder(self, right: &Tensor) -> Result<TensorUpdate>",
@@ -5883,7 +5895,7 @@
           "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn euclidean_remainder(self, right: &Matrix) -> Result<MatrixUpdate>",
           "impl ResultWriter<&mut MatrixState, ThisObject> :: pub fn euclidean_remainder(self, right: &MatrixState) -> Result<()>",
           "impl ResultWriter<&mut ReadyTensorViewMut<'_>, ThisObject> :: pub fn euclidean_remainder(self, right: &TensorState) -> Result<()>",
-          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn euclidean_remainder(self, right: &Scalar) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn euclidean_remainder( self, right: impl ScalarOperand, ) -> Result<ScalarUpdate>",
           "impl ResultWriter<&mut ScalarState, ThisObject> :: pub fn euclidean_remainder(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn euclidean_remainder(self, right: &Tensor) -> Result<TensorUpdate>",
           "impl ResultWriter<&mut TensorState, ThisObject> :: pub fn euclidean_remainder(self, right: &TensorState) -> Result<()>",
@@ -5891,7 +5903,7 @@
           "impl ResultWriter<&mut VectorState, ThisObject> :: pub fn euclidean_remainder(self, right: &VectorState) -> Result<()>",
           "impl ResultWriter<Matrix, NewObject> :: pub fn euclidean_remainder( self, right: &Matrix, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
           "impl ResultWriter<MatrixState, NewObject> :: pub fn euclidean_remainder( self, right: &MatrixState, ) -> Result<MatrixState, Box<OperationFailure<MatrixState>>>",
-          "impl ResultWriter<Scalar, NewObject> :: pub fn euclidean_remainder( self, right: &Scalar, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
+          "impl ResultWriter<Scalar, NewObject> :: pub fn euclidean_remainder( self, right: impl ScalarOperand, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
           "impl ResultWriter<ScalarState, NewObject> :: pub fn euclidean_remainder( self, right: &ScalarState, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>",
           "impl ResultWriter<Tensor, NewObject> :: pub fn euclidean_remainder( self, right: &Tensor, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn euclidean_remainder( self, right: &TensorState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
@@ -5987,8 +5999,8 @@
           "impl ResultWriter<&MatrixState, NewObject> :: pub fn floor_division(self, right: &MatrixState) -> Result<MatrixState>",
           "impl ResultWriter<&ReadyTensorView<'_>, &mut TensorState> :: pub fn floor_division(self, right: &TensorState) -> Result<()>",
           "impl ResultWriter<&ReadyTensorView<'_>, NewObject> :: pub fn floor_division(self, right: &TensorState) -> Result<TensorState>",
-          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn floor_division(self, right: &Scalar) -> Result<ScalarUpdate>",
-          "impl ResultWriter<&Scalar, NewObject> :: pub fn floor_division(self, right: &Scalar) -> Result<Scalar>",
+          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn floor_division(self, right: impl ScalarOperand) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&Scalar, NewObject> :: pub fn floor_division(self, right: impl ScalarOperand) -> Result<Scalar>",
           "impl ResultWriter<&ScalarState, &mut ScalarState> :: pub fn floor_division(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&ScalarState, NewObject> :: pub fn floor_division(self, right: &ScalarState) -> Result<ScalarState>",
           "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn floor_division(self, right: &Tensor) -> Result<TensorUpdate>",
@@ -6002,7 +6014,7 @@
           "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn floor_division(self, right: &Matrix) -> Result<MatrixUpdate>",
           "impl ResultWriter<&mut MatrixState, ThisObject> :: pub fn floor_division(self, right: &MatrixState) -> Result<()>",
           "impl ResultWriter<&mut ReadyTensorViewMut<'_>, ThisObject> :: pub fn floor_division(self, right: &TensorState) -> Result<()>",
-          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn floor_division(self, right: &Scalar) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn floor_division(self, right: impl ScalarOperand) -> Result<ScalarUpdate>",
           "impl ResultWriter<&mut ScalarState, ThisObject> :: pub fn floor_division(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn floor_division(self, right: &Tensor) -> Result<TensorUpdate>",
           "impl ResultWriter<&mut TensorState, ThisObject> :: pub fn floor_division(self, right: &TensorState) -> Result<()>",
@@ -6010,7 +6022,7 @@
           "impl ResultWriter<&mut VectorState, ThisObject> :: pub fn floor_division(self, right: &VectorState) -> Result<()>",
           "impl ResultWriter<Matrix, NewObject> :: pub fn floor_division( self, right: &Matrix, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
           "impl ResultWriter<MatrixState, NewObject> :: pub fn floor_division( self, right: &MatrixState, ) -> Result<MatrixState, Box<OperationFailure<MatrixState>>>",
-          "impl ResultWriter<Scalar, NewObject> :: pub fn floor_division( self, right: &Scalar, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
+          "impl ResultWriter<Scalar, NewObject> :: pub fn floor_division( self, right: impl ScalarOperand, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
           "impl ResultWriter<ScalarState, NewObject> :: pub fn floor_division( self, right: &ScalarState, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>",
           "impl ResultWriter<Tensor, NewObject> :: pub fn floor_division( self, right: &Tensor, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn floor_division( self, right: &TensorState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
@@ -6285,8 +6297,8 @@
           "impl ResultWriter<&MatrixState, NewObject> :: pub fn logical_conjunction(self, right: &MatrixState) -> Result<MatrixState>",
           "impl ResultWriter<&ReadyTensorView<'_>, &mut TensorState> :: pub fn logical_conjunction(self, right: &TensorState) -> Result<()>",
           "impl ResultWriter<&ReadyTensorView<'_>, NewObject> :: pub fn logical_conjunction(self, right: &TensorState) -> Result<TensorState>",
-          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn logical_conjunction(self, right: &Scalar) -> Result<ScalarUpdate>",
-          "impl ResultWriter<&Scalar, NewObject> :: pub fn logical_conjunction(self, right: &Scalar) -> Result<Scalar>",
+          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn logical_conjunction( self, right: impl ScalarOperand, ) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&Scalar, NewObject> :: pub fn logical_conjunction(self, right: impl ScalarOperand) -> Result<Scalar>",
           "impl ResultWriter<&ScalarState, &mut ScalarState> :: pub fn logical_conjunction(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&ScalarState, NewObject> :: pub fn logical_conjunction(self, right: &ScalarState) -> Result<ScalarState>",
           "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn logical_conjunction(self, right: &Tensor) -> Result<TensorUpdate>",
@@ -6300,7 +6312,7 @@
           "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn logical_conjunction(self, right: &Matrix) -> Result<MatrixUpdate>",
           "impl ResultWriter<&mut MatrixState, ThisObject> :: pub fn logical_conjunction(self, right: &MatrixState) -> Result<()>",
           "impl ResultWriter<&mut ReadyTensorViewMut<'_>, ThisObject> :: pub fn logical_conjunction(self, right: &TensorState) -> Result<()>",
-          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn logical_conjunction(self, right: &Scalar) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn logical_conjunction( self, right: impl ScalarOperand, ) -> Result<ScalarUpdate>",
           "impl ResultWriter<&mut ScalarState, ThisObject> :: pub fn logical_conjunction(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn logical_conjunction(self, right: &Tensor) -> Result<TensorUpdate>",
           "impl ResultWriter<&mut TensorState, ThisObject> :: pub fn logical_conjunction(self, right: &TensorState) -> Result<()>",
@@ -6308,7 +6320,7 @@
           "impl ResultWriter<&mut VectorState, ThisObject> :: pub fn logical_conjunction(self, right: &VectorState) -> Result<()>",
           "impl ResultWriter<Matrix, NewObject> :: pub fn logical_conjunction( self, right: &Matrix, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
           "impl ResultWriter<MatrixState, NewObject> :: pub fn logical_conjunction( self, right: &MatrixState, ) -> Result<MatrixState, Box<OperationFailure<MatrixState>>>",
-          "impl ResultWriter<Scalar, NewObject> :: pub fn logical_conjunction( self, right: &Scalar, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
+          "impl ResultWriter<Scalar, NewObject> :: pub fn logical_conjunction( self, right: impl ScalarOperand, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
           "impl ResultWriter<ScalarState, NewObject> :: pub fn logical_conjunction( self, right: &ScalarState, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>",
           "impl ResultWriter<Tensor, NewObject> :: pub fn logical_conjunction( self, right: &Tensor, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn logical_conjunction( self, right: &TensorState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
@@ -6326,8 +6338,8 @@
           "impl ResultWriter<&MatrixState, NewObject> :: pub fn logical_disjunction(self, right: &MatrixState) -> Result<MatrixState>",
           "impl ResultWriter<&ReadyTensorView<'_>, &mut TensorState> :: pub fn logical_disjunction(self, right: &TensorState) -> Result<()>",
           "impl ResultWriter<&ReadyTensorView<'_>, NewObject> :: pub fn logical_disjunction(self, right: &TensorState) -> Result<TensorState>",
-          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn logical_disjunction(self, right: &Scalar) -> Result<ScalarUpdate>",
-          "impl ResultWriter<&Scalar, NewObject> :: pub fn logical_disjunction(self, right: &Scalar) -> Result<Scalar>",
+          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn logical_disjunction( self, right: impl ScalarOperand, ) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&Scalar, NewObject> :: pub fn logical_disjunction(self, right: impl ScalarOperand) -> Result<Scalar>",
           "impl ResultWriter<&ScalarState, &mut ScalarState> :: pub fn logical_disjunction(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&ScalarState, NewObject> :: pub fn logical_disjunction(self, right: &ScalarState) -> Result<ScalarState>",
           "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn logical_disjunction(self, right: &Tensor) -> Result<TensorUpdate>",
@@ -6341,7 +6353,7 @@
           "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn logical_disjunction(self, right: &Matrix) -> Result<MatrixUpdate>",
           "impl ResultWriter<&mut MatrixState, ThisObject> :: pub fn logical_disjunction(self, right: &MatrixState) -> Result<()>",
           "impl ResultWriter<&mut ReadyTensorViewMut<'_>, ThisObject> :: pub fn logical_disjunction(self, right: &TensorState) -> Result<()>",
-          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn logical_disjunction(self, right: &Scalar) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn logical_disjunction( self, right: impl ScalarOperand, ) -> Result<ScalarUpdate>",
           "impl ResultWriter<&mut ScalarState, ThisObject> :: pub fn logical_disjunction(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn logical_disjunction(self, right: &Tensor) -> Result<TensorUpdate>",
           "impl ResultWriter<&mut TensorState, ThisObject> :: pub fn logical_disjunction(self, right: &TensorState) -> Result<()>",
@@ -6349,7 +6361,7 @@
           "impl ResultWriter<&mut VectorState, ThisObject> :: pub fn logical_disjunction(self, right: &VectorState) -> Result<()>",
           "impl ResultWriter<Matrix, NewObject> :: pub fn logical_disjunction( self, right: &Matrix, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
           "impl ResultWriter<MatrixState, NewObject> :: pub fn logical_disjunction( self, right: &MatrixState, ) -> Result<MatrixState, Box<OperationFailure<MatrixState>>>",
-          "impl ResultWriter<Scalar, NewObject> :: pub fn logical_disjunction( self, right: &Scalar, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
+          "impl ResultWriter<Scalar, NewObject> :: pub fn logical_disjunction( self, right: impl ScalarOperand, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
           "impl ResultWriter<ScalarState, NewObject> :: pub fn logical_disjunction( self, right: &ScalarState, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>",
           "impl ResultWriter<Tensor, NewObject> :: pub fn logical_disjunction( self, right: &Tensor, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn logical_disjunction( self, right: &TensorState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
@@ -6604,54 +6616,54 @@
           "impl ResultWriter<FactorizationState<PivotedLu>, NewObject> :: pub fn row_permutation( self, ) -> Result<MatrixState, Box<OperationFailure<FactorizationState<PivotedLu>>>>"
         ],
         "method.scalar_addition": [
-          "impl ResultWriter<&Field, &mut Field> :: pub fn scalar_addition(self, scalar: &Scalar) -> Result<TensorUpdate>",
-          "impl ResultWriter<&Field, NewObject> :: pub fn scalar_addition(self, scalar: &Scalar) -> Result<Field>",
+          "impl ResultWriter<&Field, &mut Field> :: pub fn scalar_addition(self, scalar: impl ScalarOperand) -> Result<TensorUpdate>",
+          "impl ResultWriter<&Field, NewObject> :: pub fn scalar_addition(self, scalar: impl ScalarOperand) -> Result<Field>",
           "impl ResultWriter<&FieldState, &mut FieldState> :: pub fn scalar_addition(self, scalar: &ScalarState) -> Result<()>",
           "impl ResultWriter<&FieldState, NewObject> :: pub fn scalar_addition(self, scalar: &ScalarState) -> Result<FieldState>",
-          "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn scalar_addition(self, right: &Scalar) -> Result<MatrixUpdate>",
-          "impl ResultWriter<&Matrix, NewObject> :: pub fn scalar_addition(self, right: &Scalar) -> Result<Matrix>",
+          "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn scalar_addition(self, right: impl ScalarOperand) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Matrix, NewObject> :: pub fn scalar_addition(self, right: impl ScalarOperand) -> Result<Matrix>",
           "impl ResultWriter<&MatrixState, &mut MatrixState> :: pub fn scalar_addition(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&MatrixState, NewObject> :: pub fn scalar_addition(self, right: &ScalarState) -> Result<MatrixState>",
           "impl ResultWriter<&ReadyTensorView<'_>, &mut TensorState> :: pub fn scalar_addition(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&ReadyTensorView<'_>, NewObject> :: pub fn scalar_addition(self, right: &ScalarState) -> Result<TensorState>",
-          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn scalar_addition(self, right: &Scalar) -> Result<ScalarUpdate>",
-          "impl ResultWriter<&Scalar, NewObject> :: pub fn scalar_addition(self, right: &Scalar) -> Result<Scalar>",
+          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn scalar_addition(self, right: impl ScalarOperand) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&Scalar, NewObject> :: pub fn scalar_addition(self, right: impl ScalarOperand) -> Result<Scalar>",
           "impl ResultWriter<&ScalarState, &mut ScalarState> :: pub fn scalar_addition(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&ScalarState, NewObject> :: pub fn scalar_addition(self, right: &ScalarState) -> Result<ScalarState>",
-          "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn scalar_addition(self, right: &Scalar) -> Result<TensorUpdate>",
-          "impl ResultWriter<&Tensor, NewObject> :: pub fn scalar_addition(self, right: &Scalar) -> Result<Tensor>",
+          "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn scalar_addition(self, right: impl ScalarOperand) -> Result<TensorUpdate>",
+          "impl ResultWriter<&Tensor, NewObject> :: pub fn scalar_addition(self, right: impl ScalarOperand) -> Result<Tensor>",
           "impl ResultWriter<&TensorState, &mut TensorState> :: pub fn scalar_addition(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&TensorState, NewObject> :: pub fn scalar_addition(self, right: &ScalarState) -> Result<TensorState>",
-          "impl ResultWriter<&Vector, &mut Vector> :: pub fn scalar_addition(self, right: &Scalar) -> Result<VectorUpdate>",
-          "impl ResultWriter<&Vector, NewObject> :: pub fn scalar_addition(self, right: &Scalar) -> Result<Vector>",
+          "impl ResultWriter<&Vector, &mut Vector> :: pub fn scalar_addition(self, right: impl ScalarOperand) -> Result<VectorUpdate>",
+          "impl ResultWriter<&Vector, NewObject> :: pub fn scalar_addition(self, right: impl ScalarOperand) -> Result<Vector>",
           "impl ResultWriter<&VectorState, &mut VectorState> :: pub fn scalar_addition(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&VectorState, NewObject> :: pub fn scalar_addition(self, right: &ScalarState) -> Result<VectorState>",
-          "impl ResultWriter<&mut Field, ThisObject> :: pub fn scalar_addition(self, scalar: &Scalar) -> Result<TensorUpdate>",
+          "impl ResultWriter<&mut Field, ThisObject> :: pub fn scalar_addition(self, scalar: impl ScalarOperand) -> Result<TensorUpdate>",
           "impl ResultWriter<&mut FieldState, ThisObject> :: pub fn scalar_addition(self, scalar: &ScalarState) -> Result<()>",
-          "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn scalar_addition(self, right: &Scalar) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn scalar_addition(self, right: impl ScalarOperand) -> Result<MatrixUpdate>",
           "impl ResultWriter<&mut MatrixState, ThisObject> :: pub fn scalar_addition(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&mut ReadyTensorViewMut<'_>, ThisObject> :: pub fn scalar_addition(self, right: &ScalarState) -> Result<()>",
-          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn scalar_addition(self, right: &Scalar) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn scalar_addition(self, right: impl ScalarOperand) -> Result<ScalarUpdate>",
           "impl ResultWriter<&mut ScalarState, ThisObject> :: pub fn scalar_addition(self, right: &ScalarState) -> Result<()>",
-          "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn scalar_addition(self, right: &Scalar) -> Result<TensorUpdate>",
+          "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn scalar_addition(self, right: impl ScalarOperand) -> Result<TensorUpdate>",
           "impl ResultWriter<&mut TensorState, ThisObject> :: pub fn scalar_addition(self, right: &ScalarState) -> Result<()>",
-          "impl ResultWriter<&mut Vector, ThisObject> :: pub fn scalar_addition(self, right: &Scalar) -> Result<VectorUpdate>",
+          "impl ResultWriter<&mut Vector, ThisObject> :: pub fn scalar_addition(self, right: impl ScalarOperand) -> Result<VectorUpdate>",
           "impl ResultWriter<&mut VectorState, ThisObject> :: pub fn scalar_addition(self, right: &ScalarState) -> Result<()>",
-          "impl ResultWriter<Field, NewObject> :: pub fn scalar_addition( self, scalar: &Scalar, ) -> Result<Field, Box<OperationFailure<Field>>>",
+          "impl ResultWriter<Field, NewObject> :: pub fn scalar_addition( self, scalar: impl ScalarOperand, ) -> Result<Field, Box<OperationFailure<Field>>>",
           "impl ResultWriter<FieldState, NewObject> :: pub fn scalar_addition( self, scalar: &ScalarState, ) -> Result<FieldState, Box<OperationFailure<FieldState>>>",
-          "impl ResultWriter<Matrix, NewObject> :: pub fn scalar_addition( self, right: &Scalar, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
+          "impl ResultWriter<Matrix, NewObject> :: pub fn scalar_addition( self, right: impl ScalarOperand, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
           "impl ResultWriter<MatrixState, NewObject> :: pub fn scalar_addition( self, right: &ScalarState, ) -> Result<MatrixState, Box<OperationFailure<MatrixState>>>",
-          "impl ResultWriter<Scalar, NewObject> :: pub fn scalar_addition( self, right: &Scalar, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
+          "impl ResultWriter<Scalar, NewObject> :: pub fn scalar_addition( self, right: impl ScalarOperand, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
           "impl ResultWriter<ScalarState, NewObject> :: pub fn scalar_addition( self, right: &ScalarState, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>",
-          "impl ResultWriter<Tensor, NewObject> :: pub fn scalar_addition( self, right: &Scalar, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
+          "impl ResultWriter<Tensor, NewObject> :: pub fn scalar_addition( self, right: impl ScalarOperand, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn scalar_addition( self, right: &ScalarState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
-          "impl ResultWriter<Vector, NewObject> :: pub fn scalar_addition( self, right: &Scalar, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
+          "impl ResultWriter<Vector, NewObject> :: pub fn scalar_addition( self, right: impl ScalarOperand, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
           "impl ResultWriter<VectorState, NewObject> :: pub fn scalar_addition( self, right: &ScalarState, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl<E: NumericDomain> ResultWriter<&Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_addition(self, right: &Scalar) -> Result<Scalar>where E: NumericDomain,",
+          "impl<E: NumericDomain> ResultWriter<&Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_addition(self, right: impl ScalarOperand) -> Result<Scalar>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<&ScalarState, CodomainDestination<NewObject, E>> :: pub fn scalar_addition(self, right: &ScalarState) -> Result<ScalarState>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<&Tensor, CodomainDestination<NewObject, E>> :: pub fn scalar_addition(self, right: &Scalar) -> Result<Tensor>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<&TensorState, CodomainDestination<NewObject, E>> :: pub fn scalar_addition(self, right: &ScalarState) -> Result<TensorState>where E: NumericDomain,",
-          "impl<E: NumericDomain> ResultWriter<Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_addition( self, right: &Scalar, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>where E: NumericDomain,",
+          "impl<E: NumericDomain> ResultWriter<Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_addition( self, right: impl ScalarOperand, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<ScalarState, CodomainDestination<NewObject, E>> :: pub fn scalar_addition( self, right: &ScalarState, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<Tensor, CodomainDestination<NewObject, E>> :: pub fn scalar_addition( self, right: &Scalar, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<TensorState, CodomainDestination<NewObject, E>> :: pub fn scalar_addition( self, right: &ScalarState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>where E: NumericDomain,",
@@ -6662,54 +6674,54 @@
           "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn scalar_addition( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
         ],
         "method.scalar_division": [
-          "impl ResultWriter<&Field, &mut Field> :: pub fn scalar_division(self, scalar: &Scalar) -> Result<TensorUpdate>",
-          "impl ResultWriter<&Field, NewObject> :: pub fn scalar_division(self, scalar: &Scalar) -> Result<Field>",
+          "impl ResultWriter<&Field, &mut Field> :: pub fn scalar_division(self, scalar: impl ScalarOperand) -> Result<TensorUpdate>",
+          "impl ResultWriter<&Field, NewObject> :: pub fn scalar_division(self, scalar: impl ScalarOperand) -> Result<Field>",
           "impl ResultWriter<&FieldState, &mut FieldState> :: pub fn scalar_division(self, scalar: &ScalarState) -> Result<()>",
           "impl ResultWriter<&FieldState, NewObject> :: pub fn scalar_division(self, scalar: &ScalarState) -> Result<FieldState>",
-          "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn scalar_division(self, right: &Scalar) -> Result<MatrixUpdate>",
-          "impl ResultWriter<&Matrix, NewObject> :: pub fn scalar_division(self, right: &Scalar) -> Result<Matrix>",
+          "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn scalar_division(self, right: impl ScalarOperand) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Matrix, NewObject> :: pub fn scalar_division(self, right: impl ScalarOperand) -> Result<Matrix>",
           "impl ResultWriter<&MatrixState, &mut MatrixState> :: pub fn scalar_division(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&MatrixState, NewObject> :: pub fn scalar_division(self, right: &ScalarState) -> Result<MatrixState>",
           "impl ResultWriter<&ReadyTensorView<'_>, &mut TensorState> :: pub fn scalar_division(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&ReadyTensorView<'_>, NewObject> :: pub fn scalar_division(self, right: &ScalarState) -> Result<TensorState>",
-          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn scalar_division(self, right: &Scalar) -> Result<ScalarUpdate>",
-          "impl ResultWriter<&Scalar, NewObject> :: pub fn scalar_division(self, right: &Scalar) -> Result<Scalar>",
+          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn scalar_division(self, right: impl ScalarOperand) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&Scalar, NewObject> :: pub fn scalar_division(self, right: impl ScalarOperand) -> Result<Scalar>",
           "impl ResultWriter<&ScalarState, &mut ScalarState> :: pub fn scalar_division(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&ScalarState, NewObject> :: pub fn scalar_division(self, right: &ScalarState) -> Result<ScalarState>",
-          "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn scalar_division(self, right: &Scalar) -> Result<TensorUpdate>",
-          "impl ResultWriter<&Tensor, NewObject> :: pub fn scalar_division(self, right: &Scalar) -> Result<Tensor>",
+          "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn scalar_division(self, right: impl ScalarOperand) -> Result<TensorUpdate>",
+          "impl ResultWriter<&Tensor, NewObject> :: pub fn scalar_division(self, right: impl ScalarOperand) -> Result<Tensor>",
           "impl ResultWriter<&TensorState, &mut TensorState> :: pub fn scalar_division(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&TensorState, NewObject> :: pub fn scalar_division(self, right: &ScalarState) -> Result<TensorState>",
-          "impl ResultWriter<&Vector, &mut Vector> :: pub fn scalar_division(self, right: &Scalar) -> Result<VectorUpdate>",
-          "impl ResultWriter<&Vector, NewObject> :: pub fn scalar_division(self, right: &Scalar) -> Result<Vector>",
+          "impl ResultWriter<&Vector, &mut Vector> :: pub fn scalar_division(self, right: impl ScalarOperand) -> Result<VectorUpdate>",
+          "impl ResultWriter<&Vector, NewObject> :: pub fn scalar_division(self, right: impl ScalarOperand) -> Result<Vector>",
           "impl ResultWriter<&VectorState, &mut VectorState> :: pub fn scalar_division(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&VectorState, NewObject> :: pub fn scalar_division(self, right: &ScalarState) -> Result<VectorState>",
-          "impl ResultWriter<&mut Field, ThisObject> :: pub fn scalar_division(self, scalar: &Scalar) -> Result<TensorUpdate>",
+          "impl ResultWriter<&mut Field, ThisObject> :: pub fn scalar_division(self, scalar: impl ScalarOperand) -> Result<TensorUpdate>",
           "impl ResultWriter<&mut FieldState, ThisObject> :: pub fn scalar_division(self, scalar: &ScalarState) -> Result<()>",
-          "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn scalar_division(self, right: &Scalar) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn scalar_division(self, right: impl ScalarOperand) -> Result<MatrixUpdate>",
           "impl ResultWriter<&mut MatrixState, ThisObject> :: pub fn scalar_division(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&mut ReadyTensorViewMut<'_>, ThisObject> :: pub fn scalar_division(self, right: &ScalarState) -> Result<()>",
-          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn scalar_division(self, right: &Scalar) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn scalar_division(self, right: impl ScalarOperand) -> Result<ScalarUpdate>",
           "impl ResultWriter<&mut ScalarState, ThisObject> :: pub fn scalar_division(self, right: &ScalarState) -> Result<()>",
-          "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn scalar_division(self, right: &Scalar) -> Result<TensorUpdate>",
+          "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn scalar_division(self, right: impl ScalarOperand) -> Result<TensorUpdate>",
           "impl ResultWriter<&mut TensorState, ThisObject> :: pub fn scalar_division(self, right: &ScalarState) -> Result<()>",
-          "impl ResultWriter<&mut Vector, ThisObject> :: pub fn scalar_division(self, right: &Scalar) -> Result<VectorUpdate>",
+          "impl ResultWriter<&mut Vector, ThisObject> :: pub fn scalar_division(self, right: impl ScalarOperand) -> Result<VectorUpdate>",
           "impl ResultWriter<&mut VectorState, ThisObject> :: pub fn scalar_division(self, right: &ScalarState) -> Result<()>",
-          "impl ResultWriter<Field, NewObject> :: pub fn scalar_division( self, scalar: &Scalar, ) -> Result<Field, Box<OperationFailure<Field>>>",
+          "impl ResultWriter<Field, NewObject> :: pub fn scalar_division( self, scalar: impl ScalarOperand, ) -> Result<Field, Box<OperationFailure<Field>>>",
           "impl ResultWriter<FieldState, NewObject> :: pub fn scalar_division( self, scalar: &ScalarState, ) -> Result<FieldState, Box<OperationFailure<FieldState>>>",
-          "impl ResultWriter<Matrix, NewObject> :: pub fn scalar_division( self, right: &Scalar, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
+          "impl ResultWriter<Matrix, NewObject> :: pub fn scalar_division( self, right: impl ScalarOperand, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
           "impl ResultWriter<MatrixState, NewObject> :: pub fn scalar_division( self, right: &ScalarState, ) -> Result<MatrixState, Box<OperationFailure<MatrixState>>>",
-          "impl ResultWriter<Scalar, NewObject> :: pub fn scalar_division( self, right: &Scalar, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
+          "impl ResultWriter<Scalar, NewObject> :: pub fn scalar_division( self, right: impl ScalarOperand, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
           "impl ResultWriter<ScalarState, NewObject> :: pub fn scalar_division( self, right: &ScalarState, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>",
-          "impl ResultWriter<Tensor, NewObject> :: pub fn scalar_division( self, right: &Scalar, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
+          "impl ResultWriter<Tensor, NewObject> :: pub fn scalar_division( self, right: impl ScalarOperand, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn scalar_division( self, right: &ScalarState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
-          "impl ResultWriter<Vector, NewObject> :: pub fn scalar_division( self, right: &Scalar, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
+          "impl ResultWriter<Vector, NewObject> :: pub fn scalar_division( self, right: impl ScalarOperand, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
           "impl ResultWriter<VectorState, NewObject> :: pub fn scalar_division( self, right: &ScalarState, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl<E: NumericDomain> ResultWriter<&Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_division(self, right: &Scalar) -> Result<Scalar>where E: FieldDomain,",
+          "impl<E: NumericDomain> ResultWriter<&Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_division(self, right: impl ScalarOperand) -> Result<Scalar>where E: FieldDomain,",
           "impl<E: NumericDomain> ResultWriter<&ScalarState, CodomainDestination<NewObject, E>> :: pub fn scalar_division(self, right: &ScalarState) -> Result<ScalarState>where E: FieldDomain,",
           "impl<E: NumericDomain> ResultWriter<&Tensor, CodomainDestination<NewObject, E>> :: pub fn scalar_division(self, right: &Scalar) -> Result<Tensor>where E: FieldDomain,",
           "impl<E: NumericDomain> ResultWriter<&TensorState, CodomainDestination<NewObject, E>> :: pub fn scalar_division(self, right: &ScalarState) -> Result<TensorState>where E: FieldDomain,",
-          "impl<E: NumericDomain> ResultWriter<Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_division( self, right: &Scalar, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>where E: FieldDomain,",
+          "impl<E: NumericDomain> ResultWriter<Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_division( self, right: impl ScalarOperand, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>where E: FieldDomain,",
           "impl<E: NumericDomain> ResultWriter<ScalarState, CodomainDestination<NewObject, E>> :: pub fn scalar_division( self, right: &ScalarState, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>where E: FieldDomain,",
           "impl<E: NumericDomain> ResultWriter<Tensor, CodomainDestination<NewObject, E>> :: pub fn scalar_division( self, right: &Scalar, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>where E: FieldDomain,",
           "impl<E: NumericDomain> ResultWriter<TensorState, CodomainDestination<NewObject, E>> :: pub fn scalar_division( self, right: &ScalarState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>where E: FieldDomain,",
@@ -6720,54 +6732,54 @@
           "impl<R: ScalarDivision, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn scalar_division( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
         ],
         "method.scalar_multiplication": [
-          "impl ResultWriter<&Field, &mut Field> :: pub fn scalar_multiplication(self, scalar: &Scalar) -> Result<TensorUpdate>",
-          "impl ResultWriter<&Field, NewObject> :: pub fn scalar_multiplication(self, scalar: &Scalar) -> Result<Field>",
+          "impl ResultWriter<&Field, &mut Field> :: pub fn scalar_multiplication( self, scalar: impl ScalarOperand, ) -> Result<TensorUpdate>",
+          "impl ResultWriter<&Field, NewObject> :: pub fn scalar_multiplication(self, scalar: impl ScalarOperand) -> Result<Field>",
           "impl ResultWriter<&FieldState, &mut FieldState> :: pub fn scalar_multiplication(self, scalar: &ScalarState) -> Result<()>",
           "impl ResultWriter<&FieldState, NewObject> :: pub fn scalar_multiplication(self, scalar: &ScalarState) -> Result<FieldState>",
-          "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn scalar_multiplication(self, right: &Scalar) -> Result<MatrixUpdate>",
-          "impl ResultWriter<&Matrix, NewObject> :: pub fn scalar_multiplication(self, right: &Scalar) -> Result<Matrix>",
+          "impl ResultWriter<&Matrix, &mut Matrix> :: pub fn scalar_multiplication( self, right: impl ScalarOperand, ) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&Matrix, NewObject> :: pub fn scalar_multiplication(self, right: impl ScalarOperand) -> Result<Matrix>",
           "impl ResultWriter<&MatrixState, &mut MatrixState> :: pub fn scalar_multiplication(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&MatrixState, NewObject> :: pub fn scalar_multiplication(self, right: &ScalarState) -> Result<MatrixState>",
           "impl ResultWriter<&ReadyTensorView<'_>, &mut TensorState> :: pub fn scalar_multiplication(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&ReadyTensorView<'_>, NewObject> :: pub fn scalar_multiplication(self, right: &ScalarState) -> Result<TensorState>",
-          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn scalar_multiplication(self, right: &Scalar) -> Result<ScalarUpdate>",
-          "impl ResultWriter<&Scalar, NewObject> :: pub fn scalar_multiplication(self, right: &Scalar) -> Result<Scalar>",
+          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn scalar_multiplication( self, right: impl ScalarOperand, ) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&Scalar, NewObject> :: pub fn scalar_multiplication(self, right: impl ScalarOperand) -> Result<Scalar>",
           "impl ResultWriter<&ScalarState, &mut ScalarState> :: pub fn scalar_multiplication(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&ScalarState, NewObject> :: pub fn scalar_multiplication(self, right: &ScalarState) -> Result<ScalarState>",
-          "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn scalar_multiplication(self, right: &Scalar) -> Result<TensorUpdate>",
-          "impl ResultWriter<&Tensor, NewObject> :: pub fn scalar_multiplication(self, right: &Scalar) -> Result<Tensor>",
+          "impl ResultWriter<&Tensor, &mut Tensor> :: pub fn scalar_multiplication( self, right: impl ScalarOperand, ) -> Result<TensorUpdate>",
+          "impl ResultWriter<&Tensor, NewObject> :: pub fn scalar_multiplication(self, right: impl ScalarOperand) -> Result<Tensor>",
           "impl ResultWriter<&TensorState, &mut TensorState> :: pub fn scalar_multiplication(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&TensorState, NewObject> :: pub fn scalar_multiplication(self, right: &ScalarState) -> Result<TensorState>",
-          "impl ResultWriter<&Vector, &mut Vector> :: pub fn scalar_multiplication(self, right: &Scalar) -> Result<VectorUpdate>",
-          "impl ResultWriter<&Vector, NewObject> :: pub fn scalar_multiplication(self, right: &Scalar) -> Result<Vector>",
+          "impl ResultWriter<&Vector, &mut Vector> :: pub fn scalar_multiplication( self, right: impl ScalarOperand, ) -> Result<VectorUpdate>",
+          "impl ResultWriter<&Vector, NewObject> :: pub fn scalar_multiplication(self, right: impl ScalarOperand) -> Result<Vector>",
           "impl ResultWriter<&VectorState, &mut VectorState> :: pub fn scalar_multiplication(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&VectorState, NewObject> :: pub fn scalar_multiplication(self, right: &ScalarState) -> Result<VectorState>",
-          "impl ResultWriter<&mut Field, ThisObject> :: pub fn scalar_multiplication(self, scalar: &Scalar) -> Result<TensorUpdate>",
+          "impl ResultWriter<&mut Field, ThisObject> :: pub fn scalar_multiplication( self, scalar: impl ScalarOperand, ) -> Result<TensorUpdate>",
           "impl ResultWriter<&mut FieldState, ThisObject> :: pub fn scalar_multiplication(self, scalar: &ScalarState) -> Result<()>",
-          "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn scalar_multiplication(self, right: &Scalar) -> Result<MatrixUpdate>",
+          "impl ResultWriter<&mut Matrix, ThisObject> :: pub fn scalar_multiplication( self, right: impl ScalarOperand, ) -> Result<MatrixUpdate>",
           "impl ResultWriter<&mut MatrixState, ThisObject> :: pub fn scalar_multiplication(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&mut ReadyTensorViewMut<'_>, ThisObject> :: pub fn scalar_multiplication(self, right: &ScalarState) -> Result<()>",
-          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn scalar_multiplication(self, right: &Scalar) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn scalar_multiplication( self, right: impl ScalarOperand, ) -> Result<ScalarUpdate>",
           "impl ResultWriter<&mut ScalarState, ThisObject> :: pub fn scalar_multiplication(self, right: &ScalarState) -> Result<()>",
-          "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn scalar_multiplication(self, right: &Scalar) -> Result<TensorUpdate>",
+          "impl ResultWriter<&mut Tensor, ThisObject> :: pub fn scalar_multiplication( self, right: impl ScalarOperand, ) -> Result<TensorUpdate>",
           "impl ResultWriter<&mut TensorState, ThisObject> :: pub fn scalar_multiplication(self, right: &ScalarState) -> Result<()>",
-          "impl ResultWriter<&mut Vector, ThisObject> :: pub fn scalar_multiplication(self, right: &Scalar) -> Result<VectorUpdate>",
+          "impl ResultWriter<&mut Vector, ThisObject> :: pub fn scalar_multiplication( self, right: impl ScalarOperand, ) -> Result<VectorUpdate>",
           "impl ResultWriter<&mut VectorState, ThisObject> :: pub fn scalar_multiplication(self, right: &ScalarState) -> Result<()>",
-          "impl ResultWriter<Field, NewObject> :: pub fn scalar_multiplication( self, scalar: &Scalar, ) -> Result<Field, Box<OperationFailure<Field>>>",
+          "impl ResultWriter<Field, NewObject> :: pub fn scalar_multiplication( self, scalar: impl ScalarOperand, ) -> Result<Field, Box<OperationFailure<Field>>>",
           "impl ResultWriter<FieldState, NewObject> :: pub fn scalar_multiplication( self, scalar: &ScalarState, ) -> Result<FieldState, Box<OperationFailure<FieldState>>>",
-          "impl ResultWriter<Matrix, NewObject> :: pub fn scalar_multiplication( self, right: &Scalar, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
+          "impl ResultWriter<Matrix, NewObject> :: pub fn scalar_multiplication( self, right: impl ScalarOperand, ) -> Result<Matrix, Box<OperationFailure<Matrix>>>",
           "impl ResultWriter<MatrixState, NewObject> :: pub fn scalar_multiplication( self, right: &ScalarState, ) -> Result<MatrixState, Box<OperationFailure<MatrixState>>>",
-          "impl ResultWriter<Scalar, NewObject> :: pub fn scalar_multiplication( self, right: &Scalar, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
+          "impl ResultWriter<Scalar, NewObject> :: pub fn scalar_multiplication( self, right: impl ScalarOperand, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
           "impl ResultWriter<ScalarState, NewObject> :: pub fn scalar_multiplication( self, right: &ScalarState, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>",
-          "impl ResultWriter<Tensor, NewObject> :: pub fn scalar_multiplication( self, right: &Scalar, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
+          "impl ResultWriter<Tensor, NewObject> :: pub fn scalar_multiplication( self, right: impl ScalarOperand, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>",
           "impl ResultWriter<TensorState, NewObject> :: pub fn scalar_multiplication( self, right: &ScalarState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>",
-          "impl ResultWriter<Vector, NewObject> :: pub fn scalar_multiplication( self, right: &Scalar, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
+          "impl ResultWriter<Vector, NewObject> :: pub fn scalar_multiplication( self, right: impl ScalarOperand, ) -> Result<Vector, Box<OperationFailure<Vector>>>",
           "impl ResultWriter<VectorState, NewObject> :: pub fn scalar_multiplication( self, right: &ScalarState, ) -> Result<VectorState, Box<OperationFailure<VectorState>>>",
-          "impl<E: NumericDomain> ResultWriter<&Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_multiplication(self, right: &Scalar) -> Result<Scalar>where E: NumericDomain,",
+          "impl<E: NumericDomain> ResultWriter<&Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_multiplication(self, right: impl ScalarOperand) -> Result<Scalar>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<&ScalarState, CodomainDestination<NewObject, E>> :: pub fn scalar_multiplication(self, right: &ScalarState) -> Result<ScalarState>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<&Tensor, CodomainDestination<NewObject, E>> :: pub fn scalar_multiplication(self, right: &Scalar) -> Result<Tensor>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<&TensorState, CodomainDestination<NewObject, E>> :: pub fn scalar_multiplication(self, right: &ScalarState) -> Result<TensorState>where E: NumericDomain,",
-          "impl<E: NumericDomain> ResultWriter<Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_multiplication( self, right: &Scalar, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>where E: NumericDomain,",
+          "impl<E: NumericDomain> ResultWriter<Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_multiplication( self, right: impl ScalarOperand, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<ScalarState, CodomainDestination<NewObject, E>> :: pub fn scalar_multiplication( self, right: &ScalarState, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<Tensor, CodomainDestination<NewObject, E>> :: pub fn scalar_multiplication( self, right: &Scalar, ) -> Result<Tensor, Box<OperationFailure<Tensor>>>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<TensorState, CodomainDestination<NewObject, E>> :: pub fn scalar_multiplication( self, right: &ScalarState, ) -> Result<TensorState, Box<OperationFailure<TensorState>>>where E: NumericDomain,",
@@ -6778,17 +6790,17 @@
           "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<ScalarValue<R, P>, NewObject> :: pub fn scalar_multiplication( self, right: &ScalarValue<R, P>, ) -> Result<ScalarValue<R, P>, OperationFailure<ScalarValue<R, P>>>"
         ],
         "method.scalar_subtraction": [
-          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn scalar_subtraction(self, right: &Scalar) -> Result<ScalarUpdate>",
-          "impl ResultWriter<&Scalar, NewObject> :: pub fn scalar_subtraction(self, right: &Scalar) -> Result<Scalar>",
+          "impl ResultWriter<&Scalar, &mut Scalar> :: pub fn scalar_subtraction( self, right: impl ScalarOperand, ) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&Scalar, NewObject> :: pub fn scalar_subtraction(self, right: impl ScalarOperand) -> Result<Scalar>",
           "impl ResultWriter<&ScalarState, &mut ScalarState> :: pub fn scalar_subtraction(self, right: &ScalarState) -> Result<()>",
           "impl ResultWriter<&ScalarState, NewObject> :: pub fn scalar_subtraction(self, right: &ScalarState) -> Result<ScalarState>",
-          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn scalar_subtraction(self, right: &Scalar) -> Result<ScalarUpdate>",
+          "impl ResultWriter<&mut Scalar, ThisObject> :: pub fn scalar_subtraction( self, right: impl ScalarOperand, ) -> Result<ScalarUpdate>",
           "impl ResultWriter<&mut ScalarState, ThisObject> :: pub fn scalar_subtraction(self, right: &ScalarState) -> Result<()>",
-          "impl ResultWriter<Scalar, NewObject> :: pub fn scalar_subtraction( self, right: &Scalar, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
+          "impl ResultWriter<Scalar, NewObject> :: pub fn scalar_subtraction( self, right: impl ScalarOperand, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>",
           "impl ResultWriter<ScalarState, NewObject> :: pub fn scalar_subtraction( self, right: &ScalarState, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>",
-          "impl<E: NumericDomain> ResultWriter<&Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_subtraction(self, right: &Scalar) -> Result<Scalar>where E: NumericDomain,",
+          "impl<E: NumericDomain> ResultWriter<&Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_subtraction(self, right: impl ScalarOperand) -> Result<Scalar>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<&ScalarState, CodomainDestination<NewObject, E>> :: pub fn scalar_subtraction(self, right: &ScalarState) -> Result<ScalarState>where E: NumericDomain,",
-          "impl<E: NumericDomain> ResultWriter<Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_subtraction( self, right: &Scalar, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>where E: NumericDomain,",
+          "impl<E: NumericDomain> ResultWriter<Scalar, CodomainDestination<NewObject, E>> :: pub fn scalar_subtraction( self, right: impl ScalarOperand, ) -> Result<Scalar, Box<OperationFailure<Scalar>>>where E: NumericDomain,",
           "impl<E: NumericDomain> ResultWriter<ScalarState, CodomainDestination<NewObject, E>> :: pub fn scalar_subtraction( self, right: &ScalarState, ) -> Result<ScalarState, Box<OperationFailure<ScalarState>>>where E: NumericDomain,",
           "impl<L: Representation, D: Domain> ResultWriter<&ScalarValue<L>, CodomainDestination<NewObject, D>> :: pub fn scalar_subtraction<R: Representation>( self, right: &ScalarValue<R>, ) -> Result<ScalarValue<<L as DomainArithmetic<R, D>>::Output>>where L: DomainArithmetic<R, D>,",
           "impl<R: ScalarArithmetic, P: NonFinitePolicy> ResultWriter<&ScalarValue<R, P>, &mut ScalarValue<R, P>> :: pub fn scalar_subtraction(self, right: &ScalarValue<R, P>) -> Result<()>",
@@ -7507,7 +7519,7 @@
           "impl Clone for NeighborGraph :: fn clone(&self) -> NeighborGraph"
         ],
         "method.declare": [
-          "impl NeighborGraph :: pub fn declare<I: Into<Index>>( nodes: Axis, edges: impl IntoIterator<Item = [I; 2]>, initializer: Option<Initializer>, ) -> Result<Self>"
+          "impl NeighborGraph :: pub fn declare<I: Into<Index>>( nodes: Axis, edges: impl IntoIterator<Item = [I; 2]>, ) -> Result<Self>"
         ],
         "method.edge_count": [
           "impl NeighborGraph :: pub fn edge_count(&self) -> usize"
@@ -7533,8 +7545,8 @@
         "method.prepare_from": [
           "impl NeighborGraph :: pub fn prepare_from( &self, source: impl InitializerRecipe<Tensor>, context: &ExecutionContext, ) -> Result<PreparedNeighborGraph>"
         ],
-        "method.set_initializer": [
-          "impl NeighborGraph :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Tensor>, ) -> Result<()>"
+        "method.with_initializer": [
+          "impl NeighborGraph :: pub fn with_initializer( &mut self, recipe: impl InitializerRecipe<Tensor>, ) -> Result<()>"
         ],
         "method.with_representation": [
           "impl NeighborGraph :: pub fn with_representation<R: Representation>(self) -> Result<Self>"
@@ -7619,13 +7631,13 @@
           "impl SpatialIndex :: pub fn component_axis(&self) -> &Axis"
         ],
         "method.declare": [
-          "impl SpatialIndex :: pub fn declare( point_axis: Axis, component_axis: Axis, minimum: &Vector, maximum: &Vector, cell_width: &Scalar, initializer: Option<Initializer>, ) -> Result<Self>"
+          "impl SpatialIndex :: pub fn declare( point_axis: Axis, component_axis: Axis, minimum: &Vector, maximum: &Vector, cell_width: impl ScalarOperand, ) -> Result<Self>"
         ],
         "method.materialize": [
           "impl SpatialIndex :: pub fn materialize( &self, context: &ExecutionContext, ) -> Result<SpatialIndexState>"
         ],
         "method.new": [
-          "impl SpatialIndex :: pub fn new( positions: &Tensor, minimum: &Vector, maximum: &Vector, cell_width: &Scalar, ) -> Result<Self>"
+          "impl SpatialIndex :: pub fn new( positions: &Tensor, minimum: &Vector, maximum: &Vector, cell_width: impl ScalarOperand, ) -> Result<Self>"
         ],
         "method.point_axis": [
           "impl SpatialIndex :: pub fn point_axis(&self) -> &Axis"
@@ -7636,8 +7648,8 @@
         "method.prepare_deserialization_from": [
           "impl SpatialIndex :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
         ],
-        "method.set_initializer": [
-          "impl SpatialIndex :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Tensor>, ) -> Result<()>"
+        "method.with_initializer": [
+          "impl SpatialIndex :: pub fn with_initializer( &mut self, recipe: impl InitializerRecipe<Tensor>, ) -> Result<()>"
         ],
         "method.with_representation": [
           "impl SpatialIndex :: pub fn with_representation<R: SpatialReal>(self) -> Result<Self>"
@@ -7746,7 +7758,7 @@
           "impl Matrix :: pub fn column_axis(&self) -> &Axis"
         ],
         "method.declare": [
-          "impl Matrix :: pub fn declare( row: Axis, column: Axis, initializer: Option<Initializer>, ) -> Result<Self>"
+          "impl Matrix :: pub fn declare(row: Axis, column: Axis) -> Result<Self>"
         ],
         "method.define": [
           "impl InitializerRecipe<Tensor> for &Matrix :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
@@ -7791,9 +7803,6 @@
         "method.row_axis": [
           "impl Matrix :: pub fn row_axis(&self) -> &Axis"
         ],
-        "method.set_initializer": [
-          "impl Matrix :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Self>, ) -> Result<()>"
-        ],
         "method.view": [
           "impl Matrix :: pub fn view(&self, selection: Selection) -> Result<Tensor>"
         ],
@@ -7802,6 +7811,9 @@
         ],
         "method.with_domain": [
           "impl Matrix :: pub fn with_domain<RequestedDomain: Domain>(self) -> Result<Self>"
+        ],
+        "method.with_initializer": [
+          "impl Matrix :: pub fn with_initializer( &mut self, recipe: impl InitializerRecipe<Self>, ) -> Result<()>"
         ],
         "method.with_integer_bounds": [
           "impl Matrix :: pub fn with_integer_bounds(self, bounds: IntegerBounds) -> Result<Self>"
@@ -8108,9 +8120,10 @@
           "impl Clone for Tensor :: fn clone(&self) -> Tensor"
         ],
         "method.declare": [
-          "impl Tensor :: pub fn declare( axes: impl IntoIterator<Item = Axis>, initializer: Option<Initializer>, ) -> Result<Self>"
+          "impl Tensor :: pub fn declare(axes: impl IntoIterator<Item = Axis>) -> Result<Self>"
         ],
         "method.define": [
+          "impl InitializerRecipe<Tensor> for &Initializer :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for &Matrix :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for &Tensor :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
           "impl InitializerRecipe<Tensor> for &Vector :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
@@ -8164,9 +8177,6 @@
         "method.renamed_view": [
           "impl Tensor :: pub fn renamed_view( &self, renamings: impl IntoIterator<Item = (impl Into<AxisSelector>, impl AsRef<str>)>, ) -> Result<Self>"
         ],
-        "method.set_initializer": [
-          "impl Tensor :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Self>, ) -> Result<()>"
-        ],
         "method.view": [
           "impl Tensor :: pub fn view(&self, selection: Selection) -> Result<Self>"
         ],
@@ -8175,6 +8185,9 @@
         ],
         "method.with_domain": [
           "impl Tensor :: pub fn with_domain<RequestedDomain: Domain>(self) -> Result<Self>"
+        ],
+        "method.with_initializer": [
+          "impl Tensor :: pub fn with_initializer( &mut self, recipe: impl InitializerRecipe<Self>, ) -> Result<()>"
         ],
         "method.with_integer_bounds": [
           "impl Tensor :: pub fn with_integer_bounds(self, bounds: IntegerBounds) -> Result<Self>"
@@ -8370,7 +8383,7 @@
           "impl Vector :: pub fn component_axis(&self) -> &Axis"
         ],
         "method.declare": [
-          "impl Vector :: pub fn declare(axis: Axis, initializer: Option<Initializer>) -> Result<Self>"
+          "impl Vector :: pub fn declare(axis: Axis) -> Result<Self>"
         ],
         "method.define": [
           "impl InitializerRecipe<Tensor> for &Vector :: fn define(self, axes: &[Axis]) -> Result<Tensor>",
@@ -8412,9 +8425,6 @@
         "method.renamed_view": [
           "impl Vector :: pub fn renamed_view( &self, renamings: impl IntoIterator<Item = (impl Into<AxisSelector>, impl AsRef<str>)>, ) -> Result<Self>"
         ],
-        "method.set_initializer": [
-          "impl Vector :: pub fn set_initializer( &mut self, recipe: impl InitializerRecipe<Self>, ) -> Result<()>"
-        ],
         "method.view": [
           "impl Vector :: pub fn view(&self, selection: Selection) -> Result<Tensor>"
         ],
@@ -8423,6 +8433,9 @@
         ],
         "method.with_domain": [
           "impl Vector :: pub fn with_domain<RequestedDomain: Domain>(self) -> Result<Self>"
+        ],
+        "method.with_initializer": [
+          "impl Vector :: pub fn with_initializer( &mut self, recipe: impl InitializerRecipe<Self>, ) -> Result<()>"
         ],
         "method.with_integer_bounds": [
           "impl Vector :: pub fn with_integer_bounds(self, bounds: IntegerBounds) -> Result<Self>"

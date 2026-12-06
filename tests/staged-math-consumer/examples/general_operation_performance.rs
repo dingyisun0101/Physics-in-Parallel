@@ -22,24 +22,22 @@ macro_rules! profile {
         let right_values = (0..96)
             .map(|i| (i % 5) as $r / 8.0 as $r)
             .collect::<Vec<_>>();
-        let source = Tensor::declare(
-            [axis(rows, "sample"), axis(4, "first"), axis(8, "second")],
-            Some((input::native_values(values.clone())).into()),
-        )
-        .unwrap()
-        .materialize(&context)
+        let mut source =
+            Tensor::declare([axis(rows, "sample"), axis(4, "first"), axis(8, "second")]).unwrap();
+        source
+            .with_initializer(input::native_values(values.clone()))
+            .unwrap();
+        let source = source.materialize(&context).unwrap();
+        let mut right = Tensor::declare([
+            axis(4, "contract_first"),
+            axis(8, "contract_second"),
+            axis(3, "column"),
+        ])
         .unwrap();
-        let right = Tensor::declare(
-            [
-                axis(4, "contract_first"),
-                axis(8, "contract_second"),
-                axis(3, "column"),
-            ],
-            Some((input::native_values(right_values.clone())).into()),
-        )
-        .unwrap()
-        .materialize(&context)
-        .unwrap();
+        right
+            .with_initializer(input::native_values(right_values.clone()))
+            .unwrap();
+        let right = right.materialize(&context).unwrap();
         let expected = || {
             let a = black_box(&values);
             let b = black_box(&right_values);
@@ -89,13 +87,12 @@ macro_rules! profile {
         let batch_values = (0..rows * 24)
             .map(|i| (i % 5) as $r / 8.0 as $r)
             .collect::<Vec<_>>();
-        let batch_right = Tensor::declare(
-            [axis(rows, "batch"), axis(8, "contract"), axis(3, "column")],
-            Some((input::native_values(batch_values.clone())).into()),
-        )
-        .unwrap()
-        .materialize(&context)
-        .unwrap();
+        let mut batch_right =
+            Tensor::declare([axis(rows, "batch"), axis(8, "contract"), axis(3, "column")]).unwrap();
+        batch_right
+            .with_initializer(input::native_values(batch_values.clone()))
+            .unwrap();
+        let batch_right = batch_right.materialize(&context).unwrap();
         let expected = || {
             let a = black_box(&values);
             let b = black_box(&batch_values);
@@ -314,13 +311,11 @@ macro_rules! triangular {
         let context = benchmark_context::benchmark_context();
         let indices = Axis::with_length(dimension).unwrap();
         let rhs = vec![1.0 as $r; dimension];
-        let right = Vector::declare(
-            indices.clone(),
-            Some((input::native_values(rhs.clone())).into()),
-        )
-        .unwrap()
-        .materialize(&context)
-        .unwrap();
+        let mut right = Vector::declare(indices.clone()).unwrap();
+        right
+            .with_initializer(input::native_values(rhs.clone()))
+            .unwrap();
+        let right = right.materialize(&context).unwrap();
         let native_rhs = nalgebra::DVector::<$r>::from_vec(rhs);
         for upper in [false, true] {
             let coefficients = (0..dimension * dimension)
@@ -339,16 +334,15 @@ macro_rules! triangular {
             let native =
                 nalgebra::DMatrix::<$r>::from_row_slice(dimension, dimension, &coefficients);
             for storage in [Storage::Dense, Storage::Sparse] {
-                let source = Matrix::declare(
-                    indices.clone(),
-                    indices.clone(),
-                    Some((input::native_values(coefficients.clone())).into()),
-                )
-                .unwrap()
-                .with_storage(storage)
-                .unwrap()
-                .materialize(&context)
-                .unwrap();
+                let mut source = Matrix::declare(indices.clone(), indices.clone()).unwrap();
+                source
+                    .with_initializer(input::native_values(coefficients.clone()))
+                    .unwrap();
+                let source = source
+                    .with_storage(storage)
+                    .unwrap()
+                    .materialize(&context)
+                    .unwrap();
                 let compute = || {
                     if upper {
                         (&source)
@@ -427,12 +421,11 @@ macro_rules! coordinates {
                 }
             })
             .collect::<Vec<_>>();
-        let matrix = Matrix::declare(
-            to.coordinate_axis().clone(),
-            from.coordinate_axis().clone(),
-            Some((input::native_values(values.clone())).into()),
-        )
-        .unwrap();
+        let mut matrix =
+            Matrix::declare(to.coordinate_axis().clone(), from.coordinate_axis().clone()).unwrap();
+        matrix
+            .with_initializer(input::native_values(values.clone()))
+            .unwrap();
         let map = LinearMap::new(from.clone(), to.clone(), &matrix).unwrap();
         let basis = Basis::from_linear_map(&map)
             .unwrap()
@@ -532,13 +525,11 @@ macro_rules! complex_transforms {
         let values = (0..length)
             .map(|i| ComplexValue::new((i % 7) as $r / 4.0 as $r, (i % 5) as $r / 8.0 as $r))
             .collect::<Vec<_>>();
-        let source = Tensor::declare(
-            [indices.clone()],
-            Some((input::native_values(values.clone())).into()),
-        )
-        .unwrap()
-        .materialize(&context)
-        .unwrap();
+        let mut source = Tensor::declare([indices.clone()]).unwrap();
+        source
+            .with_initializer(input::native_values(values.clone()))
+            .unwrap();
+        let source = source.materialize(&context).unwrap();
         for inverse in [false, true] {
             let compute = || {
                 if inverse {

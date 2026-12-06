@@ -33,7 +33,11 @@ fn scalar<C: staged_math::scalar::Representation>(
     value: C,
     context: &ExecutionContext,
 ) -> staged_math::scalar::ScalarState {
-    Scalar::declare(Some(input::native_value(value)))
+    Scalar::declare()
+        .and_then(|mut declaration| {
+            declaration.with_initializer(input::native_value(value))?;
+            Ok(declaration)
+        })
         .unwrap()
         .materialize(context)
         .unwrap()
@@ -44,23 +48,19 @@ fn shared_deferred_draws_capture_one_cache_and_preserve_mathematical_labels() {
     let context = ExecutionContext::cpu().unwrap();
     let fills = Arc::new(AtomicUsize::new(0));
     let calls = Arc::clone(&fills);
-    let weights = Vector::declare(
-        items(),
-        Some(
-            initialization::generated_native::<u8, _>(move |indices| {
-                calls.fetch_add(1, Ordering::SeqCst);
-                staged_math::scalar::ScalarValue::try_from_native(
-                    if indices[0] == Index::from("west") {
-                        2
-                    } else {
-                        1
-                    },
-                )
-            })
-            .into(),
-        ),
-    )
-    .unwrap();
+    let mut weights = Vector::declare(items()).unwrap();
+    weights
+        .with_initializer(initialization::generated_native::<u8, _>(move |indices| {
+            calls.fetch_add(1, Ordering::SeqCst);
+            staged_math::scalar::ScalarValue::try_from_native(
+                if indices[0] == Index::from("west") {
+                    2
+                } else {
+                    1
+                },
+            )
+        }))
+        .unwrap();
     let distribution = WeightedDistribution::from_weights(&weights).unwrap();
     let first = (&distribution)
         .write_result_to(NewObject)
@@ -105,7 +105,9 @@ fn shared_deferred_draws_capture_one_cache_and_preserve_mathematical_labels() {
 fn ready_draws_preserve_every_integer_weight_width_with_independent_minimal_summaries() {
     let context = ExecutionContext::cpu().unwrap();
     macro_rules! check {($($native:ty),*)=>{$({
-        let weights=Vector::declare(items(), Some((input::native_values(vec![2 as $native,1,1])).into())).unwrap()
+        let mut weights = Vector::declare(items()).unwrap();
+        weights.with_initializer(input::native_values(vec![2 as $native,1,1])).unwrap();
+        let weights = weights
             .with_integer_bounds(IntegerBounds::inclusive(0_u8..=4).unwrap()).unwrap();
         let definition=WeightedDistribution::from_weights(&weights).unwrap();
         let prepared=definition.prepare(&context).unwrap();
@@ -130,7 +132,10 @@ fn ready_draws_preserve_every_integer_weight_width_with_independent_minimal_summ
 #[test]
 fn weight_updates_keep_independent_runs_exact_cache_and_source_binding() {
     let context = ExecutionContext::cpu().unwrap();
-    let weights = Vector::declare(items(), Some(input::native_values(vec![2_u8, 1, 1]))).unwrap();
+    let mut weights = Vector::declare(items()).unwrap();
+    weights
+        .with_initializer(input::native_values(vec![2_u8, 1, 1]))
+        .unwrap();
     let distribution = WeightedDistribution::from_weights(&weights).unwrap();
     let prepared = distribution.prepare(&context).unwrap();
     let mut state = prepared.materialize().unwrap();
@@ -184,11 +189,10 @@ fn weight_updates_keep_independent_runs_exact_cache_and_source_binding() {
 #[test]
 fn summary_capacity_does_not_narrow_or_rebind_weights_and_checks_total_requirements() {
     let context = ExecutionContext::cpu().unwrap();
-    let weights = Vector::declare(
-        Axis::with_integer_indices(-1..=0).unwrap(),
-        Some(input::native_values(vec![200_u8, 200])),
-    )
-    .unwrap();
+    let mut weights = Vector::declare(Axis::with_integer_indices(-1..=0).unwrap()).unwrap();
+    weights
+        .with_initializer(input::native_values(vec![200_u8, 200]))
+        .unwrap();
     let mut state = WeightedDistribution::from_weights(&weights)
         .unwrap()
         .materialize(&context)
@@ -234,7 +238,10 @@ fn summary_capacity_does_not_narrow_or_rebind_weights_and_checks_total_requireme
 #[test]
 fn checked_updates_exclusion_and_consuming_failure_preserve_complete_owner() {
     let context = ExecutionContext::cpu().unwrap();
-    let weights = Vector::declare(items(), Some(input::native_values(vec![4_i8, 0, 0]))).unwrap();
+    let mut weights = Vector::declare(items()).unwrap();
+    weights
+        .with_initializer(input::native_values(vec![4_i8, 0, 0]))
+        .unwrap();
     let state = WeightedDistribution::from_weights(&weights)
         .unwrap()
         .materialize(&context)
@@ -327,14 +334,13 @@ fn checked_updates_exclusion_and_consuming_failure_preserve_complete_owner() {
 fn wide_integer_mass_requires_a_fixed_total_proof_and_reaches_u128_max() {
     let context = ExecutionContext::cpu().unwrap();
     let axis = Axis::with_integer_indices(-2..=-1).unwrap();
-    let weights = Vector::declare(
-        axis,
-        Some(input::native_values(vec![
+    let mut weights = Vector::declare(axis).unwrap();
+    weights
+        .with_initializer(input::native_values(vec![
             1_u128 << 127,
             (1_u128 << 127) - 1,
-        ])),
-    )
-    .unwrap();
+        ]))
+        .unwrap();
     let distribution = WeightedDistribution::from_weights(&weights).unwrap();
     assert_eq!(
         distribution.prepare(&context).err().unwrap().kind(),
@@ -366,11 +372,10 @@ fn wide_integer_mass_requires_a_fixed_total_proof_and_reaches_u128_max() {
 fn domain_and_positive_mass_failures_release_partial_initialization() {
     let context = ExecutionContext::cpu().unwrap();
     for values in [vec![0_i8, 0], vec![1_i8, -1]] {
-        let weights = Vector::declare(
-            Axis::with_length(2).unwrap(),
-            Some(input::native_values(values)),
-        )
-        .unwrap();
+        let mut weights = Vector::declare(Axis::with_length(2).unwrap()).unwrap();
+        weights
+            .with_initializer(input::native_values(values))
+            .unwrap();
         assert_eq!(
             WeightedDistribution::from_weights(&weights)
                 .unwrap()
@@ -382,22 +387,19 @@ fn domain_and_positive_mass_failures_release_partial_initialization() {
         );
         assert_eq!(context.resident_bytes(), 0);
     }
-    let real = Vector::declare(
-        Axis::with_length(2).unwrap(),
-        Some(input::native_values(vec![1_f32, 2.])),
-    )
-    .unwrap();
+    let mut real = Vector::declare(Axis::with_length(2).unwrap()).unwrap();
+    real.with_initializer(input::native_values(vec![1_f32, 2.]))
+        .unwrap();
     assert!(
         WeightedDistribution::from_weights(&real)
             .unwrap()
             .prepare(&context)
             .is_err()
     );
-    let empty = Vector::declare(
-        Axis::with_length(0).unwrap(),
-        Some(input::native_values(Vec::<u8>::new())),
-    )
-    .unwrap();
+    let mut empty = Vector::declare(Axis::with_length(0).unwrap()).unwrap();
+    empty
+        .with_initializer(input::native_values(Vec::<u8>::new()))
+        .unwrap();
     assert_eq!(
         WeightedDistribution::from_weights(&empty)
             .err()
@@ -411,8 +413,10 @@ fn domain_and_positive_mass_failures_release_partial_initialization() {
 fn retained_source_writes_and_checkpoint_restore_leave_captured_weights_unchanged() {
     use staged_math::execution::UpdatePlan;
     let context = ExecutionContext::cpu().unwrap();
-    let mut weights =
-        Vector::declare(items(), Some(input::native_values(vec![2_u8, 1, 1]))).unwrap();
+    let mut weights = Vector::declare(items()).unwrap();
+    weights
+        .with_initializer(input::native_values(vec![2_u8, 1, 1]))
+        .unwrap();
     let distribution = WeightedDistribution::from_weights(&weights).unwrap();
     let update = (&mut weights)
         .write_result_to(ThisObject)
@@ -467,7 +471,10 @@ fn retained_source_writes_and_checkpoint_restore_leave_captured_weights_unchange
 #[test]
 fn explicit_clones_casts_and_weight_vectors_have_independent_numerical_owners() {
     let context = ExecutionContext::cpu().unwrap();
-    let weights = Vector::declare(items(), Some(input::native_values(vec![2_u8, 1, 1]))).unwrap();
+    let mut weights = Vector::declare(items()).unwrap();
+    weights
+        .with_initializer(input::native_values(vec![2_u8, 1, 1]))
+        .unwrap();
     let definition = WeightedDistribution::from_weights(&weights)
         .unwrap()
         .with_total_bounds(IntegerBounds::inclusive(0_u16..=300).unwrap())
@@ -547,13 +554,11 @@ fn canonical_snapshots_save_current_weights_and_rebuild_identical_cache_with_exp
         #[cfg(feature = "sparse")]
         staged_math::tensor::Storage::Sparse,
     ] {
-        let weights = Vector::declare(
-            items().with_name("direction").unwrap(),
-            Some(input::native_values(vec![2_u8, 1, 1])),
-        )
-        .unwrap()
-        .with_storage(storage)
-        .unwrap();
+        let mut weights = Vector::declare(items().with_name("direction").unwrap()).unwrap();
+        weights
+            .with_initializer(input::native_values(vec![2_u8, 1, 1]))
+            .unwrap();
+        let weights = weights.with_storage(storage).unwrap();
         let mut state = WeightedDistribution::from_weights(&weights)
             .unwrap()
             .with_total_bounds(IntegerBounds::inclusive(0_u8..=10).unwrap())
@@ -619,17 +624,18 @@ fn canonical_snapshots_save_current_weights_and_rebuild_identical_cache_with_exp
 #[test]
 fn supplied_distribution_destinations_preserve_their_own_capacity_storage_and_labels() {
     let context = ExecutionContext::cpu().unwrap();
-    let source_weights =
-        Vector::declare(items(), Some(input::native_values(vec![2_u8, 1, 1]))).unwrap();
+    let mut source_weights = Vector::declare(items()).unwrap();
+    source_weights
+        .with_initializer(input::native_values(vec![2_u8, 1, 1]))
+        .unwrap();
     let source = WeightedDistribution::from_weights(&source_weights)
         .unwrap()
         .materialize(&context)
         .unwrap();
-    let target_weights = Vector::declare(
-        items().with_name("target_items").unwrap(),
-        Some(input::native_values(vec![1_u8, 1, 1])),
-    )
-    .unwrap();
+    let mut target_weights = Vector::declare(items().with_name("target_items").unwrap()).unwrap();
+    target_weights
+        .with_initializer(input::native_values(vec![1_u8, 1, 1]))
+        .unwrap();
     let mut target = WeightedDistribution::from_weights(&target_weights)
         .unwrap()
         .with_total_bounds(IntegerBounds::inclusive(0_u8..=7).unwrap())
@@ -686,8 +692,10 @@ fn realized_selections_round_trip_and_reject_invalid_item_metadata_before_initia
     use std::io::Cursor;
     let context = ExecutionContext::cpu().unwrap();
     for axis in [items(), Axis::with_integer_indices(-2..=0).unwrap()] {
-        let weights =
-            Vector::declare(axis.clone(), Some(input::native_values(vec![2_u8, 1, 1]))).unwrap();
+        let mut weights = Vector::declare(axis.clone()).unwrap();
+        weights
+            .with_initializer(input::native_values(vec![2_u8, 1, 1]))
+            .unwrap();
         let distribution = WeightedDistribution::from_weights(&weights).unwrap();
         let selection = (&distribution)
             .write_result_to(NewObject)

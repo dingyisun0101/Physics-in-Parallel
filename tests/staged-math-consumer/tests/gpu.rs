@@ -12,7 +12,8 @@ use staged_math::{
 fn cpu_mode_with_cuda_compiled_never_initializes_a_gpu() {
     let context = ExecutionContext::cpu().unwrap();
     assert!(context.report().gpu.is_none());
-    let value = real!(0.25);
+    let mut value = staged_math::scalar::Scalar::declare().unwrap();
+    value.with_initializer(real!(0.25)).unwrap();
     let prepared = value.prepare(&context).unwrap();
     assert_eq!(
         prepared.binding_report().placements[0].target,
@@ -41,19 +42,26 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
         .unwrap();
     macro_rules! check {
         ($kind:ty) => {{
-            let initial = Matrix::declare(
+            let mut initial = Matrix::declare(
                 Axis::with_length(2)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
                     .unwrap(),
                 Axis::with_length(4_194_304)
                     .and_then(|declared_axis| declared_axis.with_name("column"))
                     .unwrap(),
-                Some(
-                    (initialization::constant(real!(0.25).with_representation::<$kind>().unwrap()))
-                        .into(),
-                ),
             )
             .unwrap();
+            initial
+                .with_initializer(initialization::constant(
+                    {
+                        let mut scalar_literal = staged_math::scalar::Scalar::declare().unwrap();
+                        scalar_literal.with_initializer(real!(0.25)).unwrap();
+                        scalar_literal
+                    }
+                    .with_representation::<$kind>()
+                    .unwrap(),
+                ))
+                .unwrap();
             let mut calculated = initial.clone();
             for _ in 0..96 {
                 calculated = (&calculated)
@@ -68,36 +76,52 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
                 .unwrap();
             let initial_entry = initial.view(first.clone()).unwrap();
             let calculated_entry = calculated.view(first).unwrap();
-            let count = integer!(7)
+            let mut count = staged_math::scalar::Scalar::declare().unwrap();
+            count.with_initializer(integer!(7)).unwrap();
+            let count = count
                 .with_integer_bounds(IntegerBounds::inclusive(0..=100).unwrap())
                 .unwrap();
-            let independent_product = (&real!(2.0))
+            let mut independent_factor = staged_math::scalar::Scalar::declare().unwrap();
+            independent_factor.with_initializer(real!(2.0)).unwrap();
+            let independent_product = (&independent_factor)
                 .write_result_to(NewObject)
-                .scalar_multiplication(&real!(3.0))
+                .scalar_multiplication(real!(3.0))
                 .unwrap();
-            let progression = staged_math::tensor::Vector::declare(
+            let mut progression = staged_math::tensor::Vector::declare(
                 Axis::with_labels(["start", "middle", "end"])
                     .and_then(|declared_axis| declared_axis.with_name("term"))
                     .unwrap(),
-                Some(
-                    (initialization::arithmetic_progression()
-                        .first_term(real!(2).with_representation::<$kind>().unwrap())
-                        .common_difference(real!(0.5)))
-                    .into(),
-                ),
             )
             .unwrap();
+            progression
+                .with_initializer(
+                    initialization::arithmetic_progression()
+                        .first_term(
+                            {
+                                let mut scalar_literal =
+                                    staged_math::scalar::Scalar::declare().unwrap();
+                                scalar_literal.with_initializer(real!(2)).unwrap();
+                                scalar_literal
+                            }
+                            .with_representation::<$kind>()
+                            .unwrap(),
+                        )
+                        .common_difference(real!(0.5)),
+                )
+                .unwrap();
             #[cfg(feature = "sparse")]
-            let sparse_temperature = staged_math::tensor::Tensor::declare(
-                [Axis::with_length(3)
+            let mut sparse_temperature =
+                staged_math::tensor::Tensor::declare([Axis::with_length(3)
                     .and_then(|declared_axis| declared_axis.with_name("site"))
-                    .unwrap()],
-                Some(
-                    (staged_math::input::native_entries(vec![(vec![2.into()], 1.5 as $kind)]))
-                        .into(),
-                ),
-            )
-            .unwrap();
+                    .unwrap()])
+                .unwrap();
+            #[cfg(feature = "sparse")]
+            sparse_temperature
+                .with_initializer(staged_math::input::native_entries(vec![(
+                    vec![2.into()],
+                    1.5 as $kind,
+                )]))
+                .unwrap();
             let definitions = ObjectCollection::new()
                 .include(&calculated_entry)
                 .include(&initial_entry)
@@ -208,10 +232,10 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
             );
             drop((first_state, second_state));
             assert_eq!(context.resident_bytes(), 0);
-            let invalid = staged_math::scalar::Scalar::declare(Some(
-                (staged_math::input::native_value(f32::NAN)).into(),
-            ))
-            .unwrap();
+            let mut invalid = staged_math::scalar::Scalar::declare().unwrap();
+            invalid
+                .with_initializer(staged_math::input::native_value(f32::NAN))
+                .unwrap();
             let failing = ObjectCollection::new()
                 .include(&calculated_entry)
                 .include(&invalid)
@@ -258,21 +282,26 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
         .unwrap();
     macro_rules! check {
         ($native:ty) => {{
-            let initial = Matrix::declare(
+            let mut initial = Matrix::declare(
                 Axis::with_length(2)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
                     .unwrap(),
                 Axis::with_length(4_194_304)
                     .and_then(|declared_axis| declared_axis.with_name("column"))
                     .unwrap(),
-                Some(
-                    (initialization::constant(
-                        real!(0.25).with_representation::<$native>().unwrap(),
-                    ))
-                    .into(),
-                ),
             )
             .unwrap();
+            initial
+                .with_initializer(initialization::constant(
+                    {
+                        let mut scalar_literal = staged_math::scalar::Scalar::declare().unwrap();
+                        scalar_literal.with_initializer(real!(0.25)).unwrap();
+                        scalar_literal
+                    }
+                    .with_representation::<$native>()
+                    .unwrap(),
+                ))
+                .unwrap();
             let mut calculation = initial.clone();
             for _ in 0..96 {
                 calculation = (&calculation)
@@ -452,12 +481,11 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                 6 as $native
             );
             {
-                let fill_value = staged_math::scalar::Scalar::declare(Some(
-                    (staged_math::input::native_value(2 as $native)).into(),
-                ))
-                .unwrap()
-                .materialize(&context)
-                .unwrap();
+                let mut fill_value = staged_math::scalar::Scalar::declare().unwrap();
+                fill_value
+                    .with_initializer(staged_math::input::native_value(2 as $native))
+                    .unwrap();
+                let fill_value = fill_value.materialize(&context).unwrap();
                 let region = Selection::new()
                     .fix_index("row", 1)
                     .unwrap()
@@ -477,13 +505,11 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                         .unwrap(),
                     &[2 as $native, 2 as $native]
                 );
-                let scales = staged_math::tensor::Tensor::declare(
-                    [],
-                    Some((staged_math::input::native_values(vec![3 as $native])).into()),
-                )
-                .unwrap()
-                .materialize(&context)
-                .unwrap();
+                let mut scales = staged_math::tensor::Tensor::declare([]).unwrap();
+                scales
+                    .with_initializer(staged_math::input::native_values(vec![3 as $native]))
+                    .unwrap();
+                let scales = scales.materialize(&context).unwrap();
                 (&mut state.view_mut(region.clone()).unwrap())
                     .write_result_to(ThisObject)
                     .axis_scalar_multiplication("column", &scales)

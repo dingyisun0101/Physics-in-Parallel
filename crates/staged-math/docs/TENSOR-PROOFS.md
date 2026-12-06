@@ -5,8 +5,10 @@ Updates own definition identities instead of retaining borrowed callbacks:
 use staged_math::{domain::Real, initialization, real, tensor::{Axis, Selection, Tensor}, ThisObject, WriteResultTo};
 fn require_owned<T: Send + Sync + 'static>(_: T) {}
 let axis = Axis::with_integer_indices(-2..=2)?.with_name("site")?;
-let mut state = Tensor::declare([axis.clone()], Some((initialization::zeros()).into()))?;
-let increment = Tensor::declare([axis], Some((initialization::constant(real!(0.25))).into()))?;
+let mut state = Tensor::declare([axis.clone()])?;
+state.with_initializer(initialization::zeros())?;
+let mut increment = Tensor::declare([axis])?;
+increment.with_initializer(initialization::constant(real!(0.25)))?;
 let update = {
     let mut selected = state.view_mut(Selection::new())?;
     (&mut selected).write_result_to(ThisObject).tensor_addition(&increment)?
@@ -75,8 +77,10 @@ use staged_math::{
     tensor::{Axis, Tensor},
 };
 let axis = Axis::with_length(3)?.with_name("site")?;
-let integers = Tensor::declare([axis.clone()], Some(initialization::constant(integer!(0))))?;
-let reals = Tensor::declare([axis], Some(initialization::constant(real!(0))))?;
+let mut integers = Tensor::declare([axis.clone()])?;
+integers.with_initializer(initialization::constant(integer!(0)))?;
+let mut reals = Tensor::declare([axis])?;
+reals.with_initializer(initialization::constant(real!(0)))?;
 let result = (&integers)
     .write_result_to(NewObject)
     .tensor_addition(&reals)?;
@@ -96,17 +100,20 @@ Mathematical literals never discard a machine suffix or accept an expression:
 
 ```compile_fail
 use staged_math::real;
-let _ambiguous = real!(0.1_f64);
+let mut _ambiguous = staged_math::scalar::Scalar::declare()?;
+_ambiguous.with_initializer(real!(0.1_f64))?;
 ```
 
 ```compile_fail
 use staged_math::real;
-let _expression = real!(1.0 + 2.0);
+let mut _expression = staged_math::scalar::Scalar::declare()?;
+_expression.with_initializer(real!(1.0 + 2.0))?;
 ```
 
 ```compile_fail
 use staged_math::real;
-let _adjacent_literals = real!(1 2);
+let mut _adjacent_literals = staged_math::scalar::Scalar::declare()?;
+_adjacent_literals.with_initializer(real!(1 2))?;
 ```
 
 Tensor lowering remains a private implementation detail:

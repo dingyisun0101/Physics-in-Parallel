@@ -30,22 +30,16 @@ pub struct NeighborGraphState {
     pub(super) nodes: Axis,
 }
 impl NeighborGraph {
-    /// Declares mathematical node indices and ordered undirected edges, with optional deferred weights.
-    /// None leaves weights unbound; an initializer receives a one-based edge axis.
+    /// Declares nodes and ordered undirected edges; a later recipe receives a one-based edge axis.
     pub fn declare<I: Into<Index>>(
         nodes: Axis,
         edges: impl IntoIterator<Item = [I; 2]>,
-        initializer: Option<crate::initialization::Initializer>,
     ) -> Result<Self> {
-        let builder = Self::on_nodes(nodes).with_edges(edges)?;
-        match initializer {
-            Some(initializer) => builder.with_initializer(initializer),
-            None => builder.declare(),
-        }
+        Self::on_nodes(nodes).with_edges(edges)?.declare()
     }
     /// Attaches edge-weight initialization without replacing graph identity or changing topology.
-    pub fn set_initializer(&mut self, recipe: impl InitializerRecipe<Tensor>) -> Result<()> {
-        self.weights.set_initializer(recipe)
+    pub fn with_initializer(&mut self, recipe: impl InitializerRecipe<Tensor>) -> Result<()> {
+        self.weights.with_initializer(recipe)
     }
     /// Begins a graph signature with no edges; weights can attach now or through late initialization.
     pub(crate) fn on_nodes(nodes: Axis) -> super::NeighborGraphBuilder {

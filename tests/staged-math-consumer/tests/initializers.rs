@@ -14,10 +14,8 @@ struct ShiftedProfile {
 }
 impl InitializerRecipe<Tensor> for &ShiftedProfile {
     fn define(self, axes: &[Axis]) -> Result<Tensor> {
-        let base = Tensor::declare(
-            axes.to_vec(),
-            Some(initialization::constant(self.base.clone())),
-        )?;
+        let mut base = Tensor::declare(axes.to_vec())?;
+        base.with_initializer(initialization::constant(self.base.clone()))?;
         (&base)
             .write_result_to(NewObject)
             .scalar_addition(&self.shift)
@@ -34,10 +32,11 @@ impl InitializerRecipe<Scalar> for &ShiftedProfile {
 #[test]
 fn custom_recipes_compose_definitions_and_bind_precision_only_at_preparation() {
     let environment = ExecutionContext::cpu().unwrap();
-    let profile = ShiftedProfile {
-        base: real!(1.25),
-        shift: real!(0.5),
-    };
+    let mut base = Scalar::declare().unwrap();
+    base.with_initializer(real!(1.25)).unwrap();
+    let mut shift = Scalar::declare().unwrap();
+    shift.with_initializer(real!(0.5)).unwrap();
+    let profile = ShiftedProfile { base, shift };
     let mut values = Matrix::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
@@ -45,14 +44,13 @@ fn custom_recipes_compose_definitions_and_bind_precision_only_at_preparation() {
         Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
-        None,
     )
     .unwrap()
     .with_representation::<f64>()
     .unwrap();
-    values.set_initializer(&profile).unwrap();
-    let mut scalar = Scalar::declare(None).unwrap();
-    scalar.set_initializer(&profile).unwrap();
+    values.with_initializer(&profile).unwrap();
+    let mut scalar = Scalar::declare().unwrap();
+    scalar.with_initializer(&profile).unwrap();
     assert_eq!(environment.resident_bytes(), 0);
     let prepared = values.prepare(&environment).unwrap();
     assert_eq!(environment.resident_bytes(), 0);
@@ -84,22 +82,20 @@ fn initializer_contract_checks_the_exact_requested_signature() {
     struct WrongAxes;
     impl InitializerRecipe<Tensor> for WrongAxes {
         fn define(self, _: &[Axis]) -> Result<Tensor> {
-            Tensor::declare(
-                [Axis::with_length(2)
-                    .and_then(|declared_axis| declared_axis.with_name("wrong_name"))?],
-                Some(initialization::zeros()),
-            )
+            Tensor::declare([Axis::with_length(2)
+                .and_then(|declared_axis| declared_axis.with_name("wrong_name"))?])
+            .and_then(|mut declaration| {
+                declaration.with_initializer(initialization::zeros())?;
+                Ok(declaration)
+            })
         }
     }
     assert_eq!(
-        Tensor::declare(
-            [Axis::with_length(2)
-                .and_then(|declared_axis| declared_axis.with_name("component"))
-                .unwrap()],
-            None
-        )
+        Tensor::declare([Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap()])
         .unwrap()
-        .set_initializer(WrongAxes)
+        .with_initializer(WrongAxes)
         .err()
         .unwrap()
         .kind(),
@@ -114,10 +110,11 @@ fn identity_initialization_preserves_logical_labels_and_source_width() {
         .and_then(|declared_axis| declared_axis.with_name("row"))
         .unwrap();
     let column = row.with_name("column").unwrap();
-    let identity = Matrix::declare(row, column, Some(initialization::identity_matrix()))
-        .unwrap()
-        .with_representation::<f64>()
+    let mut identity = Matrix::declare(row, column).unwrap();
+    identity
+        .with_initializer(initialization::identity_matrix())
         .unwrap();
+    let identity = identity.with_representation::<f64>().unwrap();
     assert_eq!(
         identity
             .materialize(&environment)
@@ -135,7 +132,10 @@ fn identity_initialization_preserves_logical_labels_and_source_width() {
         Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
-        Some(initialization::identity_matrix()),
-    );
+    )
+    .and_then(|mut declaration| {
+        declaration.with_initializer(initialization::identity_matrix())?;
+        Ok(declaration)
+    });
     assert_eq!(wrong.err().unwrap().kind(), ErrorKind::Indices);
 }

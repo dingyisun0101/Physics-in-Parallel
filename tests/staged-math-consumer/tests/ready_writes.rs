@@ -10,15 +10,14 @@ use staged_math::{
 #[test]
 fn object_conversions_preserve_full_width_values_and_failed_consuming_ownership() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::declare(
-        [Axis::with_length(2)
-            .and_then(|declared_axis| declared_axis.with_name("entry"))
-            .unwrap()],
-        Some(input::native_values(vec![u128::MAX - 1, u128::MAX])),
-    )
-    .unwrap()
-    .materialize(&context)
+    let mut source = Tensor::declare([Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("entry"))
+        .unwrap()])
     .unwrap();
+    source
+        .with_initializer(input::native_values(vec![u128::MAX - 1, u128::MAX]))
+        .unwrap();
+    let source = source.materialize(&context).unwrap();
     let mut copy = source.try_clone().unwrap();
     copy.write_native_values(&[7_u128, 8]).unwrap();
     assert_eq!(
@@ -33,15 +32,14 @@ fn object_conversions_preserve_full_width_values_and_failed_consuming_ownership(
         source.try_clone_exact_as::<f64>().err().unwrap().kind(),
         ErrorKind::Inexact
     );
-    let original = Tensor::declare(
-        [Axis::with_length(2)
-            .and_then(|declared_axis| declared_axis.with_name("entry"))
-            .unwrap()],
-        Some(input::native_values(vec![0.25_f64, -0.0])),
-    )
-    .unwrap()
-    .materialize(&context)
+    let mut original = Tensor::declare([Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("entry"))
+        .unwrap()])
     .unwrap();
+    original
+        .with_initializer(input::native_values(vec![0.25_f64, -0.0]))
+        .unwrap();
+    let original = original.materialize(&context).unwrap();
     let converted = original.try_clone_exact_as::<f32>().unwrap();
     let values = converted.observe().unwrap();
     assert_eq!(
@@ -49,7 +47,9 @@ fn object_conversions_preserve_full_width_values_and_failed_consuming_ownership(
         (-0_f32).to_bits()
     );
     assert_eq!(original.representation_name(), "f64");
-    let scalar = real!(1.5).materialize(&context).unwrap();
+    let mut scalar = staged_math::scalar::Scalar::declare().unwrap();
+    scalar.with_initializer(real!(1.5)).unwrap();
+    let scalar = scalar.materialize(&context).unwrap();
     assert_eq!(
         scalar.try_clone_as::<i16>().err().unwrap().kind(),
         ErrorKind::Domain
@@ -69,20 +69,21 @@ fn object_conversions_preserve_full_width_values_and_failed_consuming_ownership(
 #[test]
 fn selected_writes_preserve_unselected_values_labels_and_independent_snapshots() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::declare(
-        [
-            Axis::with_integer_indices(-1..=0)
-                .and_then(|declared_axis| declared_axis.with_name("site"))
-                .unwrap(),
-            Axis::with_labels(["x", "y", "z"])
-                .and_then(|declared_axis| declared_axis.with_name("component"))
-                .unwrap(),
-        ],
-        Some(input::native_values(vec![1_i16, 2, 3, 4, 5, 6])),
-    )
-    .unwrap()
-    .with_integer_bounds(IntegerBounds::inclusive(0..=9).unwrap())
+    let mut source = Tensor::declare([
+        Axis::with_integer_indices(-1..=0)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap(),
+        Axis::with_labels(["x", "y", "z"])
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
+    ])
     .unwrap();
+    source
+        .with_initializer(input::native_values(vec![1_i16, 2, 3, 4, 5, 6]))
+        .unwrap();
+    let source = source
+        .with_integer_bounds(IntegerBounds::inclusive(0..=9).unwrap())
+        .unwrap();
     let plan = source.prepare(&context).unwrap();
     let mut first = plan.materialize().unwrap();
     let second = plan.materialize().unwrap();
@@ -144,13 +145,13 @@ fn nonfinite_and_resource_failures_do_not_publish_partial_host_writes() {
         .cpu_resources(CpuResources::process().unwrap().with_memory_limit(16))
         .build()
         .unwrap();
-    let source = Tensor::declare(
-        [Axis::with_length(2)
-            .and_then(|declared_axis| declared_axis.with_name("entry"))
-            .unwrap()],
-        Some(input::native_values(vec![1_f32, 1.])),
-    )
+    let mut source = Tensor::declare([Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("entry"))
+        .unwrap()])
     .unwrap();
+    source
+        .with_initializer(input::native_values(vec![1_f32, 1.]))
+        .unwrap();
     let mut state = source.materialize(&context).unwrap();
     assert_eq!(
         state
@@ -182,7 +183,9 @@ fn nonfinite_and_resource_failures_do_not_publish_partial_host_writes() {
 #[test]
 fn scalar_writes_retain_the_first_binding() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut scalar = real!(0.25).materialize(&context).unwrap();
+    let mut scalar = staged_math::scalar::Scalar::declare().unwrap();
+    scalar.with_initializer(real!(0.25)).unwrap();
+    let mut scalar = scalar.materialize(&context).unwrap();
     scalar.write_native_value(0.5_f32).unwrap();
     assert_eq!(
         scalar.write_native_value(0.5_f64).unwrap_err().kind(),
@@ -202,13 +205,13 @@ fn scalar_writes_retain_the_first_binding() {
 fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
     use staged_math::{NewObject, ThisObject, WriteResultTo};
     let context = ExecutionContext::cpu().unwrap();
-    let definition = Tensor::declare(
-        [Axis::with_length(2)
-            .and_then(|declared_axis| declared_axis.with_name("entry"))
-            .unwrap()],
-        Some(input::native_values(vec![1f32, 2.])),
-    )
+    let mut definition = Tensor::declare([Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("entry"))
+        .unwrap()])
     .unwrap();
+    definition
+        .with_initializer(input::native_values(vec![1f32, 2.]))
+        .unwrap();
     let mut left = definition.materialize(&context).unwrap();
     let right = definition.materialize(&context).unwrap();
     let independent = (&left)
@@ -270,8 +273,12 @@ fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
             .tensor_addition(&foreign)
             .is_err()
     );
-    let mut scalar = staged_math::real!(2.0).materialize(&context).unwrap();
-    let factor = staged_math::real!(3.0).materialize(&context).unwrap();
+    let mut scalar = staged_math::scalar::Scalar::declare().unwrap();
+    scalar.with_initializer(staged_math::real!(2.0)).unwrap();
+    let mut scalar = scalar.materialize(&context).unwrap();
+    let mut factor = staged_math::scalar::Scalar::declare().unwrap();
+    factor.with_initializer(staged_math::real!(3.0)).unwrap();
+    let factor = factor.materialize(&context).unwrap();
     (&mut scalar)
         .write_result_to(ThisObject)
         .scalar_multiplication(&factor)
@@ -283,24 +290,22 @@ fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
 fn consuming_operations_preserve_an_owner_on_failure_and_move_on_success() {
     use staged_math::{NewObject, WriteResultTo, scalar::ScalarValue};
     let context = ExecutionContext::cpu().unwrap();
-    let source = Tensor::declare(
-        [Axis::with_length(2)
-            .and_then(|declared_axis| declared_axis.with_name("entry"))
-            .unwrap()],
-        Some(input::native_values(vec![i8::MAX, 1])),
-    )
-    .unwrap()
-    .materialize(&context)
+    let mut source = Tensor::declare([Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("entry"))
+        .unwrap()])
     .unwrap();
-    let increments = Tensor::declare(
-        [Axis::with_length(2)
-            .and_then(|declared_axis| declared_axis.with_name("entry"))
-            .unwrap()],
-        Some(input::native_values(vec![1i8, 2])),
-    )
-    .unwrap()
-    .materialize(&context)
+    source
+        .with_initializer(input::native_values(vec![i8::MAX, 1]))
+        .unwrap();
+    let source = source.materialize(&context).unwrap();
+    let mut increments = Tensor::declare([Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("entry"))
+        .unwrap()])
     .unwrap();
+    increments
+        .with_initializer(input::native_values(vec![1i8, 2]))
+        .unwrap();
+    let increments = increments.materialize(&context).unwrap();
     let failure = source
         .write_result_to(NewObject)
         .tensor_addition(&increments)
@@ -336,13 +341,13 @@ fn shared_ready_operands_allow_reversed_concurrent_reads() {
     use staged_math::{NewObject, WriteResultTo};
     use std::sync::Barrier;
     let context = ExecutionContext::cpu().unwrap();
-    let definition = Tensor::declare(
-        [Axis::with_length(2)
-            .and_then(|declared_axis| declared_axis.with_name("entry"))
-            .unwrap()],
-        Some(input::native_values(vec![1_f32, 2.])),
-    )
+    let mut definition = Tensor::declare([Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("entry"))
+        .unwrap()])
     .unwrap();
+    definition
+        .with_initializer(input::native_values(vec![1_f32, 2.]))
+        .unwrap();
     let left = definition.materialize(&context).unwrap();
     let right = definition.materialize(&context).unwrap();
     let start = Barrier::new(2);

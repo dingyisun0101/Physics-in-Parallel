@@ -10,16 +10,16 @@ fn one_envelope_preserves_native_bits_and_declared_storage() {
     let context = ExecutionContext::cpu().unwrap();
     let values = [1.5_f64, 0., 0., -0.];
     for storage in [Storage::Dense, Storage::Sparse, Storage::Diagonal] {
-        let source = Matrix::declare(
-            Axis::with_length(2).unwrap(),
-            Axis::with_length(2).unwrap(),
-            Some(input::native_values(values.to_vec())),
-        )
-        .unwrap()
-        .with_storage(storage)
-        .unwrap()
-        .materialize(&context)
-        .unwrap();
+        let mut source =
+            Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap()).unwrap();
+        source
+            .with_initializer(input::native_values(values.to_vec()))
+            .unwrap();
+        let source = source
+            .with_storage(storage)
+            .unwrap()
+            .materialize(&context)
+            .unwrap();
         let encoded = source.encoded_object().unwrap();
         assert_eq!(encoded.schema_version(), ENCODED_OBJECT_SCHEMA_VERSION);
         let first_value = if storage == Storage::Sparse { 8 } else { 0 };
@@ -56,14 +56,12 @@ fn one_envelope_preserves_native_bits_and_declared_storage() {
 #[test]
 fn experimental_versions_and_byte_order_overrides_are_rejected_before_filling() {
     let context = ExecutionContext::cpu().unwrap();
-    let source = Matrix::declare(
-        Axis::with_length(1).unwrap(),
-        Axis::with_length(1).unwrap(),
-        Some(input::native_values(vec![7_f32])),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+    let mut source =
+        Matrix::declare(Axis::with_length(1).unwrap(), Axis::with_length(1).unwrap()).unwrap();
+    source
+        .with_initializer(input::native_values(vec![7_f32]))
+        .unwrap();
+    let source = source.materialize(&context).unwrap();
     let wire = serde_json::to_value(source.encoded_object().unwrap()).unwrap();
     drop(source);
     for version in [0, 1, 2, 3, u32::MAX] {

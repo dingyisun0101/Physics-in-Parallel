@@ -36,32 +36,32 @@ pub struct SpatialIndexState {
     metadata: kernel::Metadata,
 }
 impl SpatialIndex {
-    /// Declares point/component axes and geometry with optional deferred position values.
+    /// Declares point/component axes and geometry before supplying position values.
     pub fn declare(
         point_axis: Axis,
         component_axis: Axis,
         minimum: &Vector,
         maximum: &Vector,
-        cell_width: &Scalar,
-        initializer: Option<crate::initialization::Initializer>,
+        cell_width: impl crate::scalar::ScalarOperand,
     ) -> Result<Self> {
-        let positions = Tensor::declare([point_axis, component_axis], initializer)?;
+        let positions = Tensor::declare([point_axis, component_axis])?;
         Self::new(&positions, minimum, maximum, cell_width)
     }
     /// Attaches positions while preserving the composite geometry/representation constraints.
-    pub fn set_initializer(
+    pub fn with_initializer(
         &mut self,
         recipe: impl crate::initialization::InitializerRecipe<Tensor>,
     ) -> Result<()> {
-        self.positions_source.set_initializer(recipe)
+        self.positions_source.with_initializer(recipe)
     }
     /// Declares points and finite rectangular bounds; no precision or cell memberships are chosen.
     pub fn new(
         positions: &Tensor,
         minimum: &Vector,
         maximum: &Vector,
-        cell_width: &Scalar,
+        cell_width: impl crate::scalar::ScalarOperand,
     ) -> Result<Self> {
+        let cell_width = crate::scalar::scalar_operand(cell_width)?;
         if positions.axes().len() != 2 || positions.axes()[1].is_empty() {
             return Err(Error::new(
                 ErrorKind::Indices,

@@ -11,13 +11,9 @@ ranked_container!(
 );
 
 impl Matrix {
-    /// Declares row and column axes and an optional deferred initializer without choosing dtype.
-    pub fn declare(
-        row: Axis,
-        column: Axis,
-        initializer: Option<crate::initialization::Initializer>,
-    ) -> Result<Self> {
-        Self::from_tensor(&super::Tensor::declare([row, column], initializer)?)
+    /// Declares row/column indices and identity without selecting values or dtype.
+    pub fn declare(row: Axis, column: Axis) -> Result<Self> {
+        Self::from_tensor(&super::Tensor::declare([row, column])?)
     }
     /// Describes row-then-column indices; tensor order is distinct from algebraic rank.
     #[cfg(feature = "algorithms")]

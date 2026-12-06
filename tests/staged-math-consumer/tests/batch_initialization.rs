@@ -24,8 +24,8 @@ struct InitialValues {
 }
 impl Accumulation {
     fn declare() -> Result<Self> {
-        let mut total = Scalar::declare(None)?;
-        let increment = Scalar::declare(None)?;
+        let mut total = Scalar::declare()?;
+        let increment = Scalar::declare()?;
         let update = (&mut total)
             .write_result_to(ThisObject)
             .scalar_addition(&increment)?;
@@ -61,8 +61,14 @@ fn model_source_accepts_borrowed_configuration_without_extending_its_lifetime_in
         }
         fn initializers_from(&self, (total, increment): Self::Inputs) -> Result<Initializers> {
             Initializers::new()
-                .with_initializer(&self.model.total, Scalar::from_real_decimal(total)?)?
-                .with_initializer(&self.model.increment, Scalar::from_real_decimal(increment)?)
+                .with_initializer(
+                    &self.model.total,
+                    staged_math::initialization::Initializer::from_real_decimal(total)?,
+                )?
+                .with_initializer(
+                    &self.model.increment,
+                    staged_math::initialization::Initializer::from_real_decimal(increment)?,
+                )
         }
     }
     let model = BorrowedConfiguration {
@@ -216,9 +222,11 @@ fn missing_conflicting_and_duplicate_sources_fail_before_filling_any_numbers() {
         .err()
         .unwrap();
     assert!(aliases.to_string().contains("more than one"));
+    let mut constant = Scalar::declare().unwrap();
+    constant.with_initializer(staged_math::real!(1)).unwrap();
     assert!(
         Initializers::new()
-            .with_initializer(&staged_math::real!(1), initialization::zeros())
+            .with_initializer(&constant, initialization::zeros())
             .is_err()
     );
     assert_eq!(context.resident_bytes(), 0);
@@ -233,8 +241,8 @@ impl InitializerRecipe<Scalar> for ScalarSource {
 #[test]
 fn source_cycles_and_late_value_failures_leave_no_partial_collection() {
     let context = ExecutionContext::cpu().unwrap();
-    let first = Scalar::declare(None).unwrap();
-    let second = Scalar::declare(None).unwrap();
+    let first = Scalar::declare().unwrap();
+    let second = Scalar::declare().unwrap();
     let cycles = Initializers::new()
         .with_initializer(&first, ScalarSource(second.clone()))
         .unwrap()
@@ -268,8 +276,8 @@ fn source_cycles_and_late_value_failures_leave_no_partial_collection() {
 fn batch_inputs_have_independent_owners_even_when_their_source_recipe_is_shared() {
     use staged_math::{NewObject, domain::Axis, tensor::Vector};
     let context = ExecutionContext::cpu().unwrap();
-    let mut first = Vector::declare(Axis::with_length(2).unwrap(), None).unwrap();
-    let second = Vector::declare(Axis::with_length(2).unwrap(), None).unwrap();
+    let mut first = Vector::declare(Axis::with_length(2).unwrap()).unwrap();
+    let second = Vector::declare(Axis::with_length(2).unwrap()).unwrap();
     let shared = input::native_values(vec![3_i16, 4]);
     let sources = Initializers::new()
         .with_initializer(&first, shared.clone())
@@ -311,10 +319,13 @@ fn changed_argument_signatures_and_rank_alias_duplicates_are_rejected() {
     struct WrongAxes;
     impl InitializerRecipe<Vector> for WrongAxes {
         fn define(self, _: &[Axis]) -> Result<Vector> {
-            Vector::declare(Axis::with_length(3)?, Some(initialization::zeros()))
+            Vector::declare(Axis::with_length(3)?).and_then(|mut declaration| {
+                declaration.with_initializer(initialization::zeros())?;
+                Ok(declaration)
+            })
         }
     }
-    let vector = Vector::declare(Axis::with_length(2).unwrap(), None).unwrap();
+    let vector = Vector::declare(Axis::with_length(2).unwrap()).unwrap();
     assert_eq!(
         Initializers::new()
             .with_initializer(&vector, WrongAxes)
@@ -341,7 +352,6 @@ fn field_batch_sources_share_the_ordinary_tensor_initialization_contract() {
     let field = Field::declare(
         CartesianLattice::periodic([Axis::with_length(2).unwrap()]).unwrap(),
         [Axis::with_length(3).unwrap()],
-        None,
     )
     .unwrap();
     let sources = Initializers::new()
@@ -375,7 +385,7 @@ fn scalar_late_preparation_remains_independent_of_containers() {
         count.fetch_add(1, Ordering::SeqCst);
         ScalarValue::try_from_native(3_f32)
     });
-    let prepared = Scalar::declare(None)
+    let prepared = Scalar::declare()
         .unwrap()
         .prepare_from(source, &context)
         .unwrap();

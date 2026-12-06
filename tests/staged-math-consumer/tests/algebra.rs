@@ -20,11 +20,10 @@ fn axes() -> Vec<Axis> {
 #[test]
 fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
     let environment = ExecutionContext::cpu().unwrap();
-    let source = Tensor::declare(
-        axes(),
-        Some(input::native_values(vec![1i16, 2, 3, 4, 5, 6])),
-    )
-    .unwrap();
+    let mut source = Tensor::declare(axes()).unwrap();
+    source
+        .with_initializer(input::native_values(vec![1i16, 2, 3, 4, 5, 6]))
+        .unwrap();
     let product = (&source)
         .write_result_to(NewObject)
         .hadamard_product(&source)
@@ -94,7 +93,9 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
             .unwrap(),
         &[1., 4., 9., 16., 25., 36.]
     );
-    let small = staged_math::integer!(120)
+    let mut small = staged_math::scalar::Scalar::declare().unwrap();
+    small.with_initializer(staged_math::integer!(120)).unwrap();
+    let small = small
         .with_integer_bounds(IntegerBounds::inclusive(0u8..=120).unwrap())
         .unwrap();
     let squared = (&small)
@@ -111,13 +112,13 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
             .unwrap(),
         14400
     );
-    let overflow = Tensor::declare(
-        [Axis::with_length(1)
-            .and_then(|declared_axis| declared_axis.with_name("n"))
-            .unwrap()],
-        Some(input::native_values(vec![i8::MIN])),
-    )
+    let mut overflow = Tensor::declare([Axis::with_length(1)
+        .and_then(|declared_axis| declared_axis.with_name("n"))
+        .unwrap()])
     .unwrap();
+    overflow
+        .with_initializer(input::native_values(vec![i8::MIN]))
+        .unwrap();
     assert_eq!(
         (&overflow)
             .write_result_to(NewObject)
@@ -133,23 +134,21 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
 #[test]
 fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference() {
     let environment = ExecutionContext::cpu().unwrap();
-    let left = Tensor::declare(
-        axes(),
-        Some(input::native_values(vec![1f32, 2., 3., 4., 5., 6.])),
-    )
+    let mut left = Tensor::declare(axes()).unwrap();
+    left.with_initializer(input::native_values(vec![1f32, 2., 3., 4., 5., 6.]))
+        .unwrap();
+    let mut right = Tensor::declare([
+        Axis::with_integer_indices(-1..=1)
+            .and_then(|declared_axis| declared_axis.with_name("contract"))
+            .unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("output"))
+            .unwrap(),
+    ])
     .unwrap();
-    let right = Tensor::declare(
-        [
-            Axis::with_integer_indices(-1..=1)
-                .and_then(|declared_axis| declared_axis.with_name("contract"))
-                .unwrap(),
-            Axis::with_length(2)
-                .and_then(|declared_axis| declared_axis.with_name("output"))
-                .unwrap(),
-        ],
-        Some(input::native_values(vec![7f32, 8., 9., 10., 11., 12.])),
-    )
-    .unwrap();
+    right
+        .with_initializer(input::native_values(vec![7f32, 8., 9., 10., 11., 12.]))
+        .unwrap();
     let product = (&left)
         .write_result_to(NewObject)
         .contraction(&right, [("column", "contract")])
@@ -178,7 +177,10 @@ fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference
             .unwrap(),
         &[5., 7., 9.]
     );
-    let scalar = Scalar::declare(Some(input::native_values(vec![2f32]))).unwrap();
+    let mut scalar = Scalar::declare().unwrap();
+    scalar
+        .with_initializer(input::native_values(vec![2f32]))
+        .unwrap();
     assert_eq!(
         (&left)
             .write_result_to(NewObject)
@@ -209,31 +211,31 @@ fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference
             .unwrap(),
         &[1., 2., 3., 1., 2., 3.]
     );
-    let wrong = Tensor::declare(
-        [Axis::with_length(3)
-            .and_then(|declared_axis| declared_axis.with_name("contract"))
-            .unwrap()],
-        Some(input::native_values(vec![1f32; 3])),
-    )
+    let mut wrong = Tensor::declare([Axis::with_length(3)
+        .and_then(|declared_axis| declared_axis.with_name("contract"))
+        .unwrap()])
     .unwrap();
+    wrong
+        .with_initializer(input::native_values(vec![1f32; 3]))
+        .unwrap();
     assert!(
         (&left)
             .write_result_to(NewObject)
             .contraction(&wrong, [("column", "contract")])
             .is_err()
     );
-    let empty = Tensor::declare(
-        [
-            Axis::with_length(2)
-                .and_then(|declared_axis| declared_axis.with_name("a"))
-                .unwrap(),
-            Axis::with_length(0)
-                .and_then(|declared_axis| declared_axis.with_name("b"))
-                .unwrap(),
-        ],
-        Some(input::native_values(Vec::<f32>::new())),
-    )
+    let mut empty = Tensor::declare([
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("a"))
+            .unwrap(),
+        Axis::with_length(0)
+            .and_then(|declared_axis| declared_axis.with_name("b"))
+            .unwrap(),
+    ])
     .unwrap();
+    empty
+        .with_initializer(input::native_values(Vec::<f32>::new()))
+        .unwrap();
     let sum = (&empty)
         .write_result_to(NewObject)
         .axis_summation(["b"])
@@ -251,16 +253,16 @@ fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference
 #[test]
 fn complex_metrics_preserve_component_width_and_reject_conflicts() {
     let environment = ExecutionContext::cpu().unwrap();
-    let values = Tensor::declare(
-        [Axis::with_length(2)
-            .and_then(|declared_axis| declared_axis.with_name("component"))
-            .unwrap()],
-        Some(input::native_values(vec![
+    let mut values = Tensor::declare([Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("component"))
+        .unwrap()])
+    .unwrap();
+    values
+        .with_initializer(input::native_values(vec![
             ComplexValue::<f64>::new(3., 4.),
             ComplexValue::new(0., 12.),
-        ])),
-    )
-    .unwrap();
+        ]))
+        .unwrap();
     let magnitudes = (&values)
         .write_result_to(NewObject.codomain::<Real>())
         .absolute_value()
@@ -302,8 +304,12 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
     let axis = Axis::with_labels(["x", "y", "z"])
         .and_then(|declared_axis| declared_axis.with_name("component"))
         .unwrap();
-    let a = Vector::declare(axis.clone(), Some(input::native_values(vec![1i32, 2, 3]))).unwrap();
-    let b = Vector::declare(axis, Some(input::native_values(vec![4i32, 5, 6]))).unwrap();
+    let mut a = Vector::declare(axis.clone()).unwrap();
+    a.with_initializer(input::native_values(vec![1i32, 2, 3]))
+        .unwrap();
+    let mut b = Vector::declare(axis).unwrap();
+    b.with_initializer(input::native_values(vec![4i32, 5, 6]))
+        .unwrap();
     assert_eq!(
         (&a).write_result_to(NewObject)
             .bilinear_inner_product(&b)
@@ -340,16 +346,18 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
             .unwrap(),
         &[0, -3, -6, 3, 0, -3, 6, 3, 0]
     );
-    let matrix = Matrix::declare(
+    let mut matrix = Matrix::declare(
         Axis::with_integer_indices(-1..=0)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
         Axis::with_integer_indices(-1..=0)
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
-        Some(input::native_values(vec![1f64, 2., 3., 4.])),
     )
     .unwrap();
+    matrix
+        .with_initializer(input::native_values(vec![1f64, 2., 3., 4.]))
+        .unwrap();
     assert_eq!(
         (&matrix)
             .write_result_to(NewObject)
@@ -363,13 +371,14 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
             .unwrap(),
         5.
     );
-    let huge = Vector::declare(
+    let mut huge = Vector::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        Some(input::native_values(vec![f32::MAX, f32::MAX])),
     )
     .unwrap();
+    huge.with_initializer(input::native_values(vec![f32::MAX, f32::MAX]))
+        .unwrap();
     let normalized = (&huge)
         .write_result_to(NewObject)
         .euclidean_normalization()
@@ -389,13 +398,14 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
             .materialize(&environment)
             .is_err()
     );
-    let zero = Vector::declare(
+    let mut zero = Vector::declare(
         Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        Some(input::native_values(vec![0f32; 3])),
     )
     .unwrap();
+    zero.with_initializer(input::native_values(vec![0f32; 3]))
+        .unwrap();
     assert_eq!(
         (&zero)
             .write_result_to(NewObject)
@@ -407,16 +417,18 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
             .kind(),
         ErrorKind::Domain
     );
-    let components = Vector::declare(
+    let mut components = Vector::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        Some(input::native_values(vec![
-            ComplexValue::<f32>::new(1., 2.),
-            ComplexValue::new(3., 4.),
-        ])),
     )
     .unwrap();
+    components
+        .with_initializer(input::native_values(vec![
+            ComplexValue::<f32>::new(1., 2.),
+            ComplexValue::new(3., 4.),
+        ]))
+        .unwrap();
     assert_eq!(
         (&components)
             .write_result_to(NewObject)
@@ -448,18 +460,18 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
 #[test]
 fn per_axis_norms_preserve_free_axes_and_handle_empty_vectors() {
     let environment = ExecutionContext::cpu().unwrap();
-    let values = Tensor::declare(
-        [
-            Axis::with_length(2)
-                .and_then(|declared_axis| declared_axis.with_name("sample"))
-                .unwrap(),
-            Axis::with_length(3)
-                .and_then(|declared_axis| declared_axis.with_name("component"))
-                .unwrap(),
-        ],
-        Some(input::native_values(vec![3f64, 4., 0., 0., 0., 12.])),
-    )
+    let mut values = Tensor::declare([
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("sample"))
+            .unwrap(),
+        Axis::with_length(3)
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
+    ])
     .unwrap();
+    values
+        .with_initializer(input::native_values(vec![3f64, 4., 0., 0., 0., 12.]))
+        .unwrap();
     let norms = (&values)
         .write_result_to(NewObject.codomain::<Real>())
         .axis_euclidean_norms("component")
@@ -491,18 +503,18 @@ fn per_axis_norms_preserve_free_axes_and_handle_empty_vectors() {
         .observe()
         .unwrap();
     assert_eq!(by_column.native_values::<f64>().unwrap(), &[3., 4., 12.]);
-    let empty = Tensor::declare(
-        [
-            Axis::with_length(2)
-                .and_then(|declared_axis| declared_axis.with_name("sample"))
-                .unwrap(),
-            Axis::with_length(0)
-                .and_then(|declared_axis| declared_axis.with_name("component"))
-                .unwrap(),
-        ],
-        Some(input::native_values(Vec::<f64>::new())),
-    )
+    let mut empty = Tensor::declare([
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("sample"))
+            .unwrap(),
+        Axis::with_length(0)
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
+    ])
     .unwrap();
+    empty
+        .with_initializer(input::native_values(Vec::<f64>::new()))
+        .unwrap();
     assert_eq!(
         (&empty)
             .write_result_to(NewObject.codomain::<Real>())
@@ -525,15 +537,15 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
         tensor::{Matrix, Vector},
     };
     let environment = ExecutionContext::cpu().unwrap();
-    let a = Vector::declare(
+    let mut a = Vector::declare(
         Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
-        Some(input::native_values(vec![3f64, 4., 0.])),
     )
-    .unwrap()
-    .materialize(&environment)
     .unwrap();
+    a.with_initializer(input::native_values(vec![3f64, 4., 0.]))
+        .unwrap();
+    let a = a.materialize(&environment).unwrap();
     assert_eq!(
         (&a).write_result_to(NewObject.codomain::<Real>())
             .euclidean_norm()
@@ -572,20 +584,18 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
         units.observe().unwrap().native_values::<f64>().unwrap(),
         &[0.6, 0.8, 0.]
     );
-    let mut rows = Tensor::declare(
-        [
-            Axis::with_length(2)
-                .and_then(|declared_axis| declared_axis.with_name("sample"))
-                .unwrap(),
-            Axis::with_length(2)
-                .and_then(|declared_axis| declared_axis.with_name("component"))
-                .unwrap(),
-        ],
-        Some(input::native_values(vec![3f64, 4., 0., 0.])),
-    )
-    .unwrap()
-    .materialize(&environment)
+    let mut rows = Tensor::declare([
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("sample"))
+            .unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
+    ])
     .unwrap();
+    rows.with_initializer(input::native_values(vec![3f64, 4., 0., 0.]))
+        .unwrap();
+    let mut rows = rows.materialize(&environment).unwrap();
     assert_eq!(
         (&mut rows)
             .write_result_to(ThisObject)
@@ -599,18 +609,19 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
         rows.observe().unwrap().native_values::<f64>().unwrap(),
         &[3., 4., 0., 0.]
     );
-    let matrix = Matrix::declare(
+    let mut matrix = Matrix::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
-        Some(input::native_values(vec![1i32, 2, 3, 4])),
     )
-    .unwrap()
-    .materialize(&environment)
     .unwrap();
+    matrix
+        .with_initializer(input::native_values(vec![1i32, 2, 3, 4]))
+        .unwrap();
+    let matrix = matrix.materialize(&environment).unwrap();
     assert_eq!(
         (&matrix)
             .write_result_to(NewObject)
@@ -622,15 +633,14 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
             .unwrap(),
         5
     );
-    let empty = Tensor::declare(
-        [Axis::with_length(0)
-            .and_then(|declared_axis| declared_axis.with_name("entry"))
-            .unwrap()],
-        Some(input::native_values(Vec::<f32>::new())),
-    )
-    .unwrap()
-    .materialize(&environment)
+    let mut empty = Tensor::declare([Axis::with_length(0)
+        .and_then(|declared_axis| declared_axis.with_name("entry"))
+        .unwrap()])
     .unwrap();
+    empty
+        .with_initializer(input::native_values(Vec::<f32>::new()))
+        .unwrap();
+    let empty = empty.materialize(&environment).unwrap();
     assert_eq!(
         (&empty)
             .write_result_to(NewObject.codomain::<Real>())
@@ -645,21 +655,21 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
 #[test]
 fn empty_algebra_checks_free_cardinality_without_overflowing_unused_products() {
     let environment = ExecutionContext::cpu().unwrap();
-    let empty = Tensor::declare(
-        [
-            Axis::with_length(0)
-                .and_then(|declared_axis| declared_axis.with_name("component"))
-                .unwrap(),
-            Axis::with_length(usize::MAX)
-                .and_then(|declared_axis| declared_axis.with_name("a"))
-                .unwrap(),
-            Axis::with_length(2)
-                .and_then(|declared_axis| declared_axis.with_name("b"))
-                .unwrap(),
-        ],
-        Some(input::native_values(Vec::<f32>::new())),
-    )
+    let mut empty = Tensor::declare([
+        Axis::with_length(0)
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
+        Axis::with_length(usize::MAX)
+            .and_then(|declared_axis| declared_axis.with_name("a"))
+            .unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("b"))
+            .unwrap(),
+    ])
     .unwrap();
+    empty
+        .with_initializer(input::native_values(Vec::<f32>::new()))
+        .unwrap();
     let invalid = (&empty)
         .write_result_to(NewObject.codomain::<Real>())
         .axis_euclidean_norms("component");
@@ -675,21 +685,21 @@ fn empty_algebra_checks_free_cardinality_without_overflowing_unused_products() {
             .kind(),
         ErrorKind::Indices
     );
-    let empty = Tensor::declare(
-        [
-            Axis::with_length(0)
-                .and_then(|declared_axis| declared_axis.with_name("free"))
-                .unwrap(),
-            Axis::with_length(usize::MAX)
-                .and_then(|declared_axis| declared_axis.with_name("a"))
-                .unwrap(),
-            Axis::with_length(2)
-                .and_then(|declared_axis| declared_axis.with_name("b"))
-                .unwrap(),
-        ],
-        Some(input::native_values(Vec::<f32>::new())),
-    )
+    let mut empty = Tensor::declare([
+        Axis::with_length(0)
+            .and_then(|declared_axis| declared_axis.with_name("free"))
+            .unwrap(),
+        Axis::with_length(usize::MAX)
+            .and_then(|declared_axis| declared_axis.with_name("a"))
+            .unwrap(),
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("b"))
+            .unwrap(),
+    ])
     .unwrap();
+    empty
+        .with_initializer(input::native_values(Vec::<f32>::new()))
+        .unwrap();
     let reduced = (&empty)
         .write_result_to(NewObject)
         .axis_summation(["a", "b"])

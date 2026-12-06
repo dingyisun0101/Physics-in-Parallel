@@ -28,19 +28,16 @@ pub struct PreparedWeightedDistribution {
     total_bounds: Option<IntegerBounds>,
 }
 impl WeightedDistribution {
-    /// Declares mathematical items and optional exact Integer weights without building a cache.
-    pub fn declare(
-        items: Axis,
-        initializer: Option<crate::initialization::Initializer>,
-    ) -> Result<Self> {
-        Self::from_weights(&Vector::declare(items, initializer)?)
+    /// Declares mathematical items before supplying exact Integer weights.
+    pub fn declare(items: Axis) -> Result<Self> {
+        Self::from_weights(&Vector::declare(items)?)
     }
     /// Attaches one deferred weight recipe; existing sampling expressions keep the same dependency.
-    pub fn set_initializer(
+    pub fn with_initializer(
         &mut self,
         recipe: impl crate::initialization::InitializerRecipe<Vector>,
     ) -> Result<()> {
-        self.weights.set_initializer(recipe)
+        self.weights.with_initializer(recipe)
     }
     pub(super) fn total_bound_requirement(&self) -> Option<IntegerBounds> {
         self.total_bounds

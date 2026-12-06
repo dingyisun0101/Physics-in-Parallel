@@ -27,17 +27,13 @@ fn symmetric_storage_covers_all_representations_and_persists_without_conjugation
             let expected = vec![
                 $first, $second, $first, $second, $first, $second, $first, $second, $first,
             ];
-            let definition = Tensor::declare(
-                axes(),
-                Some(
-                    (initialization::canonical_entries(
-                        Storage::Symmetric,
-                        input::native_values(entries),
-                    ))
-                    .into(),
-                ),
-            )
-            .unwrap();
+            let mut definition = Tensor::declare(axes()).unwrap();
+            definition
+                .with_initializer(initialization::canonical_entries(
+                    Storage::Symmetric,
+                    input::native_values(entries),
+                ))
+                .unwrap();
             let mut values = definition.materialize(&context).unwrap();
             assert_eq!(values.storage(), Storage::Symmetric);
             assert_eq!(context.resident_bytes(), 6 * std::mem::size_of::<$native>());
@@ -116,7 +112,9 @@ fn symmetric_storage_covers_all_representations_and_persists_without_conjugation
 fn antisymmetry_checks_inverse_widths_and_preserves_signed_component_zeros() {
     let context = ExecutionContext::cpu().unwrap();
     macro_rules! check {($($native:ty),*)=>{$(
-        let values=Tensor::declare(axes(), Some((initialization::canonical_entries(Storage::Antisymmetric,input::native_values(vec![1 as $native,2 as $native,3 as $native]))).into())).unwrap().materialize(&context).unwrap();
+        let mut values = Tensor::declare(axes()).unwrap();
+        values.with_initializer(initialization::canonical_entries(Storage::Antisymmetric,input::native_values(vec![1 as $native,2 as $native,3 as $native]))).unwrap();
+        let values = values.materialize(&context).unwrap();
         assert_eq!(context.resident_bytes(),3*std::mem::size_of::<$native>());
         assert_eq!(values.observe().unwrap().native_values::<$native>().unwrap(), &[0 as $native,1 as $native,2 as $native,-1 as $native,0 as $native,3 as $native,-2 as $native,-3 as $native,0 as $native]);
         let cloned=values.try_clone().unwrap();
@@ -126,65 +124,47 @@ fn antisymmetry_checks_inverse_widths_and_preserves_signed_component_zeros() {
     )*};}
     check!(i8, i16, i32, i64, i128, isize, f32, f64);
     {
-        let definition = Tensor::declare(
-            axes(),
-            Some(
-                (initialization::canonical_entries(
-                    Storage::Antisymmetric,
-                    input::native_values(vec![i8::MIN, 0, 0]),
-                ))
-                .into(),
-            ),
-        )
-        .unwrap();
+        let mut definition = Tensor::declare(axes()).unwrap();
+        definition
+            .with_initializer(initialization::canonical_entries(
+                Storage::Antisymmetric,
+                input::native_values(vec![i8::MIN, 0, 0]),
+            ))
+            .unwrap();
         assert_eq!(
             definition.materialize(&context).err().unwrap().kind(),
             ErrorKind::Overflow
         );
     }
-    let unsigned = Tensor::declare(
-        axes(),
-        Some(
-            (initialization::canonical_entries(
-                Storage::Antisymmetric,
-                input::native_values(vec![1_u128, 0, 0]),
-            ))
-            .into(),
-        ),
-    )
-    .unwrap();
+    let mut unsigned = Tensor::declare(axes()).unwrap();
+    unsigned
+        .with_initializer(initialization::canonical_entries(
+            Storage::Antisymmetric,
+            input::native_values(vec![1_u128, 0, 0]),
+        ))
+        .unwrap();
     assert_eq!(
         unsigned.materialize(&context).err().unwrap().kind(),
         ErrorKind::Overflow
     );
-    let boolean = Tensor::declare(
-        axes(),
-        Some(
-            (initialization::canonical_entries(
-                Storage::Antisymmetric,
-                input::native_values(vec![true, false, false]),
-            ))
-            .into(),
-        ),
-    )
-    .unwrap();
+    let mut boolean = Tensor::declare(axes()).unwrap();
+    boolean
+        .with_initializer(initialization::canonical_entries(
+            Storage::Antisymmetric,
+            input::native_values(vec![true, false, false]),
+        ))
+        .unwrap();
     assert_eq!(
         boolean.materialize(&context).err().unwrap().kind(),
         ErrorKind::Domain
     );
-    let zero = Tensor::declare(
-        axes(),
-        Some(
-            (initialization::canonical_entries(
-                Storage::Antisymmetric,
-                input::native_values(vec![-0_f32, 2., 3.]),
-            ))
-            .into(),
-        ),
-    )
-    .unwrap()
-    .materialize(&context)
+    let mut zero = Tensor::declare(axes()).unwrap();
+    zero.with_initializer(initialization::canonical_entries(
+        Storage::Antisymmetric,
+        input::native_values(vec![-0_f32, 2., 3.]),
+    ))
     .unwrap();
+    let zero = zero.materialize(&context).unwrap();
     let observation = zero.observe().unwrap();
     assert_eq!(
         observation.native_values::<f32>().unwrap()[1].to_bits(),
@@ -197,19 +177,16 @@ fn antisymmetry_checks_inverse_widths_and_preserves_signed_component_zeros() {
     drop(zero);
     assert_eq!(context.resident_bytes(), 0);
     // Both the canonical and reflected values participate in permanent bounds.
-    let bounded = Tensor::declare(
-        axes(),
-        Some(
-            (initialization::canonical_entries(
-                Storage::Antisymmetric,
-                input::native_values(vec![1_i8, 2, 3]),
-            ))
-            .into(),
-        ),
-    )
-    .unwrap()
-    .with_integer_bounds(IntegerBounds::inclusive(0_i8..=7).unwrap())
-    .unwrap();
+    let mut bounded = Tensor::declare(axes()).unwrap();
+    bounded
+        .with_initializer(initialization::canonical_entries(
+            Storage::Antisymmetric,
+            input::native_values(vec![1_i8, 2, 3]),
+        ))
+        .unwrap();
+    let bounded = bounded
+        .with_integer_bounds(IntegerBounds::inclusive(0_i8..=7).unwrap())
+        .unwrap();
     assert!(bounded.materialize(&context).is_err());
     assert_eq!(context.resident_bytes(), 0);
 }
@@ -217,13 +194,11 @@ fn antisymmetry_checks_inverse_widths_and_preserves_signed_component_zeros() {
 #[test]
 fn reflected_aliases_cannot_mutate_unselected_entries_and_full_updates_remain_transactional() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut definition = Tensor::declare(
-        axes(),
-        Some(input::native_values(vec![1_i16, 2, 3, 2, 4, 5, 3, 5, 6])),
-    )
-    .unwrap()
-    .with_storage(Storage::Symmetric)
-    .unwrap();
+    let mut definition = Tensor::declare(axes()).unwrap();
+    definition
+        .with_initializer(input::native_values(vec![1_i16, 2, 3, 2, 4, 5, 3, 5, 6]))
+        .unwrap();
+    let mut definition = definition.with_storage(Storage::Symmetric).unwrap();
     let mut values = definition.materialize(&context).unwrap();
     let before = values.observe().unwrap();
     assert!(
@@ -260,7 +235,14 @@ fn reflected_aliases_cannot_mutate_unselected_entries_and_full_updates_remain_tr
     );
     let update = (&mut definition)
         .write_result_to(ThisObject)
-        .tensor_addition(&Tensor::declare(axes(), Some(initialization::ones())).unwrap())
+        .tensor_addition(
+            &Tensor::declare(axes())
+                .and_then(|mut declaration| {
+                    declaration.with_initializer(initialization::ones())?;
+                    Ok(declaration)
+                })
+                .unwrap(),
+        )
         .unwrap();
     let mut run = ObjectCollection::new()
         .include(&definition)
@@ -291,17 +273,13 @@ fn reflected_aliases_cannot_mutate_unselected_entries_and_full_updates_remain_tr
 #[test]
 fn reflected_negation_and_permuted_diagonals_preserve_implicit_zero_semantics() {
     let context = ExecutionContext::cpu().unwrap();
-    let definition = Tensor::declare(
-        axes(),
-        Some(
-            (initialization::canonical_entries(
-                Storage::Antisymmetric,
-                input::native_values(vec![1_f32, 2., 3.]),
-            ))
-            .into(),
-        ),
-    )
-    .unwrap();
+    let mut definition = Tensor::declare(axes()).unwrap();
+    definition
+        .with_initializer(initialization::canonical_entries(
+            Storage::Antisymmetric,
+            input::native_values(vec![1_f32, 2., 3.]),
+        ))
+        .unwrap();
     let source = definition.materialize(&context).unwrap();
     let result = (&source).write_result_to(NewObject).negation().unwrap();
     let observed = result.observe().unwrap();
@@ -315,17 +293,13 @@ fn reflected_negation_and_permuted_diagonals_preserve_implicit_zero_semantics() 
             0_f32.to_bits()
         );
     }
-    let diagonal = Tensor::declare(
-        axes(),
-        Some(
-            (initialization::canonical_entries(
-                Storage::Diagonal,
-                input::native_values(vec![1_f32, 2., 3.]),
-            ))
-            .into(),
-        ),
-    )
-    .unwrap();
+    let mut diagonal = Tensor::declare(axes()).unwrap();
+    diagonal
+        .with_initializer(initialization::canonical_entries(
+            Storage::Diagonal,
+            input::native_values(vec![1_f32, 2., 3.]),
+        ))
+        .unwrap();
     let permuted = diagonal.permuted_view(["column", "row"]).unwrap();
     let result = (&permuted)
         .write_result_to(NewObject)

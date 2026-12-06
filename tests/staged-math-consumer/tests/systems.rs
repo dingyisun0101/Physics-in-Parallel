@@ -13,32 +13,37 @@ fn triangular_and_direct_solves_cover_real_and_complex_component_precisions() {
     let context = ExecutionContext::cpu().unwrap();
     macro_rules! real_case {
         ($kind:ty) => {{
-            let operator = Matrix::declare(
+            let mut operator = Matrix::declare(
                 Axis::with_integer_indices(-1..=0)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
                     .unwrap(),
                 Axis::with_integer_indices(-1..=0)
                     .and_then(|declared_axis| declared_axis.with_name("column"))
                     .unwrap(),
-                Some(
-                    (input::native_values(vec![2 as $kind, 0 as $kind, 1 as $kind, 2 as $kind]))
-                        .into(),
-                ),
             )
             .unwrap();
-            let right = Matrix::declare(
+            operator
+                .with_initializer(input::native_values(vec![
+                    2 as $kind, 0 as $kind, 1 as $kind, 2 as $kind,
+                ]))
+                .unwrap();
+            let mut right = Matrix::declare(
                 Axis::with_integer_indices(-1..=0)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
                     .unwrap(),
                 Axis::with_labels(["first", "second"])
                     .and_then(|declared_axis| declared_axis.with_name("rhs"))
                     .unwrap(),
-                Some(
-                    (input::native_values(vec![2 as $kind, 4 as $kind, 5 as $kind, 10 as $kind]))
-                        .into(),
-                ),
             )
             .unwrap();
+            right
+                .with_initializer(input::native_values(vec![
+                    2 as $kind,
+                    4 as $kind,
+                    5 as $kind,
+                    10 as $kind,
+                ]))
+                .unwrap();
             let lazy = (&operator)
                 .write_result_to(NewObject)
                 .lower_triangular_solve(&right)
@@ -72,21 +77,21 @@ fn triangular_and_direct_solves_cover_real_and_complex_component_precisions() {
                 &[1 as $kind, 2 as $kind, 2 as $kind, 4 as $kind]
             );
             let upper = (&operator).write_result_to(NewObject).transpose().unwrap();
-            let upper_right = Matrix::declare(
+            let mut upper_right = Matrix::declare(
                 Axis::with_integer_indices(-1..=0)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
                     .unwrap(),
                 Axis::with_labels(["first", "second"])
                     .and_then(|declared_axis| declared_axis.with_name("rhs"))
                     .unwrap(),
-                Some(
-                    (input::native_values(vec![4 as $kind, 8 as $kind, 4 as $kind, 8 as $kind]))
-                        .into(),
-                ),
             )
-            .unwrap()
-            .materialize(&context)
             .unwrap();
+            upper_right
+                .with_initializer(input::native_values(vec![
+                    4 as $kind, 8 as $kind, 4 as $kind, 8 as $kind,
+                ]))
+                .unwrap();
+            let upper_right = upper_right.materialize(&context).unwrap();
             let solved = upper
                 .write_result_to(NewObject)
                 .upper_triangular_solve(&upper_right)
@@ -102,32 +107,37 @@ fn triangular_and_direct_solves_cover_real_and_complex_component_precisions() {
     macro_rules! complex_case {
         ($kind:ty) => {{
             let c = ComplexValue::<$kind>::new;
-            let operator = Matrix::declare(
+            let mut operator = Matrix::declare(
                 Axis::with_length(2)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
                     .unwrap(),
                 Axis::with_length(2)
                     .and_then(|declared_axis| declared_axis.with_name("column"))
                     .unwrap(),
-                Some(
-                    (input::native_values(vec![c(2., 0.), c(0., 0.), c(1., 1.), c(2., 0.)])).into(),
-                ),
             )
-            .unwrap()
-            .materialize(&context)
             .unwrap();
-            let right = Matrix::declare(
+            operator
+                .with_initializer(input::native_values(vec![
+                    c(2., 0.),
+                    c(0., 0.),
+                    c(1., 1.),
+                    c(2., 0.),
+                ]))
+                .unwrap();
+            let operator = operator.materialize(&context).unwrap();
+            let mut right = Matrix::declare(
                 Axis::with_length(2)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
                     .unwrap(),
                 Axis::with_length(1)
                     .and_then(|declared_axis| declared_axis.with_name("rhs"))
                     .unwrap(),
-                Some((input::native_values(vec![c(2., 0.), c(5., 1.)])).into()),
             )
-            .unwrap()
-            .materialize(&context)
             .unwrap();
+            right
+                .with_initializer(input::native_values(vec![c(2., 0.), c(5., 1.)]))
+                .unwrap();
+            let right = right.materialize(&context).unwrap();
             let solved = (&operator)
                 .write_result_to(NewObject)
                 .lower_triangular_solve(&right)
@@ -158,22 +168,26 @@ fn structural_errors_and_failed_consuming_solves_remain_specific() {
             Axis::with_integer_indices(-1..=0)
                 .and_then(|declared_axis| declared_axis.with_name("column"))
                 .unwrap(),
-            Some(input::native_values(values)),
         )
+        .and_then(|mut declaration| {
+            declaration.with_initializer(input::native_values(values))?;
+            Ok(declaration)
+        })
         .unwrap()
     };
-    let right = Matrix::declare(
+    let mut right = Matrix::declare(
         Axis::with_integer_indices(-1..=0)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
         Axis::with_length(1)
             .and_then(|declared_axis| declared_axis.with_name("rhs"))
             .unwrap(),
-        Some(input::native_values(vec![1_f64, 2.])),
     )
-    .unwrap()
-    .materialize(&context)
     .unwrap();
+    right
+        .with_initializer(input::native_values(vec![1_f64, 2.]))
+        .unwrap();
+    let right = right.materialize(&context).unwrap();
     let mut destination = right.try_clone().unwrap();
     let wrong = matrix(vec![2_f64, 1., 1., 2.])
         .materialize(&context)
@@ -229,26 +243,29 @@ fn structural_errors_and_failed_consuming_solves_remain_specific() {
 #[test]
 fn direct_minimum_norm_and_positive_definite_solves_share_the_factor_contracts() {
     let context = ExecutionContext::cpu().unwrap();
-    let wide = Matrix::declare(
+    let mut wide = Matrix::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
         Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
-        Some(input::native_values(vec![1_f64, 0., 0., 0., 1., 0.])),
     )
     .unwrap();
-    let right = Matrix::declare(
+    wide.with_initializer(input::native_values(vec![1_f64, 0., 0., 0., 1., 0.]))
+        .unwrap();
+    let mut right = Matrix::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
         Axis::with_length(1)
             .and_then(|declared_axis| declared_axis.with_name("rhs"))
             .unwrap(),
-        Some(input::native_values(vec![2_f64, 3.])),
     )
     .unwrap();
+    right
+        .with_initializer(input::native_values(vec![2_f64, 3.]))
+        .unwrap();
     let solved = (&wide)
         .write_result_to(NewObject)
         .least_squares(&right)
@@ -259,16 +276,18 @@ fn direct_minimum_norm_and_positive_definite_solves_share_the_factor_contracts()
         solved.observe().unwrap().native_values::<f64>().unwrap(),
         &[2., 3., 0.]
     );
-    let positive = Matrix::declare(
+    let mut positive = Matrix::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
-        Some(input::native_values(vec![4_f64, 0., 0., 4.])),
     )
     .unwrap();
+    positive
+        .with_initializer(input::native_values(vec![4_f64, 0., 0., 4.]))
+        .unwrap();
     assert_eq!(
         (&positive)
             .write_result_to(NewObject)

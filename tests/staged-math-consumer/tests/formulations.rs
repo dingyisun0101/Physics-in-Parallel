@@ -18,10 +18,14 @@ fn topology() -> CartesianLattice {
 #[test]
 fn fields_and_tensor_views_share_identity_and_coupled_updates_restore_exactly() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut density =
-        Field::declare(topology(), [], Some(initialization::constant(real!(2)))).unwrap();
-    let mut velocity =
-        Field::declare(topology(), [], Some(initialization::constant(real!(3)))).unwrap();
+    let mut density = Field::declare(topology(), []).unwrap();
+    density
+        .with_initializer(initialization::constant(real!(2)))
+        .unwrap();
+    let mut velocity = Field::declare(topology(), []).unwrap();
+    velocity
+        .with_initializer(initialization::constant(real!(3)))
+        .unwrap();
     let density_update = (&velocity.values().clone())
         .write_result_to(&mut density)
         .field_assignment()
@@ -112,19 +116,19 @@ fn fields_and_tensor_views_share_identity_and_coupled_updates_restore_exactly() 
 #[test]
 fn field_assignments_preserve_topology_and_failed_ready_destinations() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut field = Field::declare(topology(), [], Some(initialization::constant(real!(7))))
-        .unwrap()
-        .materialize(&context)
+    let mut field = Field::declare(topology(), []).unwrap();
+    field
+        .with_initializer(initialization::constant(real!(7)))
         .unwrap();
-    let invalid = Tensor::declare(
-        [Axis::with_length(3)
-            .and_then(|declared_axis| declared_axis.with_name("other"))
-            .unwrap()],
-        Some(input::native_values(vec![1f32; 3])),
-    )
-    .unwrap()
-    .materialize(&context)
+    let mut field = field.materialize(&context).unwrap();
+    let mut invalid = Tensor::declare([Axis::with_length(3)
+        .and_then(|declared_axis| declared_axis.with_name("other"))
+        .unwrap()])
     .unwrap();
+    invalid
+        .with_initializer(input::native_values(vec![1f32; 3]))
+        .unwrap();
+    let invalid = invalid.materialize(&context).unwrap();
     assert!(
         (&invalid)
             .write_result_to(&mut field)
@@ -135,13 +139,11 @@ fn field_assignments_preserve_topology_and_failed_ready_destinations() {
         field.observe().unwrap().native_values::<f32>().unwrap(),
         [7.; 3]
     );
-    let wrong = Tensor::declare(
-        topology().axes().to_vec(),
-        Some(input::native_values(vec![1f64; 3])),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+    let mut wrong = Tensor::declare(topology().axes().to_vec()).unwrap();
+    wrong
+        .with_initializer(input::native_values(vec![1f64; 3]))
+        .unwrap();
+    let wrong = wrong.materialize(&context).unwrap();
     assert!(
         (&wrong)
             .write_result_to(&mut field)
@@ -155,12 +157,13 @@ fn field_assignments_preserve_topology_and_failed_ready_destinations() {
     assert!(
         Field::from_tensor(
             topology(),
-            &Tensor::declare(
-                [Axis::with_length(3)
-                    .and_then(|declared_axis| declared_axis.with_name("other"))
-                    .unwrap()],
-                Some(initialization::zeros())
-            )
+            &Tensor::declare([Axis::with_length(3)
+                .and_then(|declared_axis| declared_axis.with_name("other"))
+                .unwrap()])
+            .and_then(|mut declaration| {
+                declaration.with_initializer(initialization::zeros())?;
+                Ok(declaration)
+            })
             .unwrap()
         )
         .is_err()
@@ -181,19 +184,18 @@ fn coordinate_spaces_keep_physical_component_labels_without_a_metric_assumption(
 #[test]
 fn field_copy_has_independent_values_and_assignment_preserves_ordered_index_sets() {
     let context = ExecutionContext::cpu().unwrap();
-    let definition = Field::declare(topology(), [], Some(initialization::ones())).unwrap();
+    let mut definition = Field::declare(topology(), []).unwrap();
+    definition.with_initializer(initialization::ones()).unwrap();
     let first = definition.materialize(&context).unwrap();
     let mut second = (&first)
         .write_result_to(NewObject)
         .independent_copy()
         .unwrap();
-    let update = Tensor::declare(
-        topology().axes().to_vec(),
-        Some(initialization::constant(real!(3))),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+    let mut update = Tensor::declare(topology().axes().to_vec()).unwrap();
+    update
+        .with_initializer(initialization::constant(real!(3)))
+        .unwrap();
+    let update = update.materialize(&context).unwrap();
     (&update)
         .write_result_to(&mut second)
         .field_assignment()
@@ -206,11 +208,8 @@ fn field_copy_has_independent_values_and_assignment_preserves_ordered_index_sets
         second.observe().unwrap().native_values::<f32>().unwrap(),
         [3.; 3]
     );
-    let renamed = Tensor::declare(
-        [topology().axes()[0].with_name("other").unwrap()],
-        Some(initialization::zeros()),
-    )
-    .unwrap();
+    let mut renamed = Tensor::declare([topology().axes()[0].with_name("other").unwrap()]).unwrap();
+    renamed.with_initializer(initialization::zeros()).unwrap();
     assert!(Field::from_tensor(topology(), &renamed).is_ok());
     let renamed = renamed.materialize(&context).unwrap();
     (&renamed)
@@ -221,11 +220,10 @@ fn field_copy_has_independent_values_and_assignment_preserves_ordered_index_sets
         second.observe().unwrap().native_values::<f32>().unwrap(),
         [0.; 3]
     );
-    let incompatible = Tensor::declare(
-        [Axis::with_integer_indices(10..=12).unwrap()],
-        Some(initialization::constant(real!(7))),
-    )
-    .unwrap();
+    let mut incompatible = Tensor::declare([Axis::with_integer_indices(10..=12).unwrap()]).unwrap();
+    incompatible
+        .with_initializer(initialization::constant(real!(7)))
+        .unwrap();
     assert!(Field::from_tensor(topology(), &incompatible).is_err());
     let incompatible = incompatible.materialize(&context).unwrap();
     assert!(
@@ -243,16 +241,14 @@ fn field_copy_has_independent_values_and_assignment_preserves_ordered_index_sets
 #[test]
 fn vector_fields_keep_component_arguments_separate_from_lattice_dimensions() {
     let topology = topology();
-    let values = Tensor::declare(
-        [
-            topology.axes()[0].clone(),
-            Axis::with_labels(["x", "y"])
-                .and_then(|declared_axis| declared_axis.with_name("component"))
-                .unwrap(),
-        ],
-        Some(initialization::ones()),
-    )
+    let mut values = Tensor::declare([
+        topology.axes()[0].clone(),
+        Axis::with_labels(["x", "y"])
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
+    ])
     .unwrap();
+    values.with_initializer(initialization::ones()).unwrap();
     let field = Field::from_tensor(topology, &values).unwrap();
     assert_eq!(field.topology().axes().len(), 1);
     assert_eq!(field.values().axes().len(), 2);

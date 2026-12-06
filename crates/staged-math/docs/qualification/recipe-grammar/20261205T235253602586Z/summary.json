@@ -1,0 +1,30 @@
+{
+  "format": "staged-math.literal-recipe-api.v1",
+  "base_revision": "922bdada9ff2510c23fcec95de151eb5624900db",
+  "cpu_qualification": "crates/staged-math/docs/qualification/refactor-foundation/20261206T002405485892Z",
+  "cpu_passed": 446,
+  "cpu_failed": 0,
+  "cpu_ignored": 0,
+  "consumer_suites_selected": 72,
+  "cpu_excluded_suite": "gpu: file requires feature cuda; zero tests under CPU selection",
+  "doctests": {
+    "regular": 59,
+    "compile_fail": 34
+  },
+  "all_feature_library_and_consumers_clippy": "passed",
+  "minimal_cuda_consumer_clippy": "passed; no GPU execution",
+  "public_docs_and_api_audit": "passed",
+  "frozen_baseline_manifest_sha256": "b213aba570586bf50e3c7f7c05beb68aa67fcf062bbac33993f4af22c3fc5dc3",
+  "baseline_mode": "verify only; no producers rerun",
+  "source_files": 751,
+  "cpu_source_unchanged_during_run": true,
+  "cpu_peak_memory_bytes": 2154348544,
+  "cpu_ceiling_fraction": 0.28125,
+  "ram_ceiling_fraction": 0.2612421594104452,
+  "artifact_bytes_removed": 73496450024,
+  "walkthrough": {
+    "current": 1,
+    "total": 373
+  },
+  "limits": "No new GPU execution, performance measurements or production downstream campaign. Numerical kernels, dependencies and frozen expectations unchanged."
+}

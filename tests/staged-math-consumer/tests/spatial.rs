@@ -55,22 +55,23 @@ fn deferred_spatial_inputs_bind_and_initialize_once_with_mathematical_pair_label
     let calls = Arc::new(AtomicUsize::new(0));
     let counted = Arc::clone(&calls);
     let axes = axes(3);
-    let positions = Tensor::declare(
-        axes.clone(),
-        Some(input::native_values(vec![0f32, 0., 0.5, 0.5, 3.5, 3.5])),
-    )
-    .unwrap();
-    let minimum = Vector::declare(axes[1].clone(), Some(initialization::zeros())).unwrap();
-    let maximum =
-        Vector::declare(axes[1].clone(), Some(initialization::constant(real!(4)))).unwrap();
-    let width = Scalar::declare(Some(
-        (initialization::generated_native(move |_| {
+    let mut positions = Tensor::declare(axes.clone()).unwrap();
+    positions
+        .with_initializer(input::native_values(vec![0f32, 0., 0.5, 0.5, 3.5, 3.5]))
+        .unwrap();
+    let mut minimum = Vector::declare(axes[1].clone()).unwrap();
+    minimum.with_initializer(initialization::zeros()).unwrap();
+    let mut maximum = Vector::declare(axes[1].clone()).unwrap();
+    maximum
+        .with_initializer(initialization::constant(real!(4)))
+        .unwrap();
+    let mut width = Scalar::declare().unwrap();
+    width
+        .with_initializer(initialization::generated_native(move |_| {
             counted.fetch_add(1, Ordering::SeqCst);
             staged_math::scalar::ScalarValue::try_from_native(1f32)
         }))
-        .into(),
-    ))
-    .unwrap();
+        .unwrap();
     let definition = SpatialIndex::new(&positions, &minimum, &maximum, &width).unwrap();
     let prepared = definition.prepare(&context).unwrap();
     assert_eq!(calls.load(Ordering::SeqCst), 0);
@@ -122,11 +123,16 @@ fn deferred_spatial_inputs_bind_and_initialize_once_with_mathematical_pair_label
 fn precision_conflicts_invalid_geometry_empty_points_and_admission_are_explicit() {
     let context = ExecutionContext::cpu().unwrap();
     let axes = axes(3);
-    let positions =
-        Tensor::declare(axes.clone(), Some(input::native_values(vec![0f32; 6]))).unwrap();
-    let minimum = Vector::declare(axes[1].clone(), Some(initialization::zeros())).unwrap();
-    let maximum = Vector::declare(axes[1].clone(), Some(initialization::ones())).unwrap();
-    let double = Scalar::declare(Some(input::native_value(1f64))).unwrap();
+    let mut positions = Tensor::declare(axes.clone()).unwrap();
+    positions
+        .with_initializer(input::native_values(vec![0f32; 6]))
+        .unwrap();
+    let mut minimum = Vector::declare(axes[1].clone()).unwrap();
+    minimum.with_initializer(initialization::zeros()).unwrap();
+    let mut maximum = Vector::declare(axes[1].clone()).unwrap();
+    maximum.with_initializer(initialization::ones()).unwrap();
+    let mut double = Scalar::declare().unwrap();
+    double.with_initializer(input::native_value(1f64)).unwrap();
     assert!(
         SpatialIndex::new(&positions, &minimum, &maximum, &double)
             .unwrap()
@@ -146,7 +152,8 @@ fn precision_conflicts_invalid_geometry_empty_points_and_admission_are_explicit(
             .unwrap(),
         axes[1].clone(),
     ];
-    let empty = Tensor::declare(empty_axes, Some(initialization::zeros())).unwrap();
+    let mut empty = Tensor::declare(empty_axes).unwrap();
+    empty.with_initializer(initialization::zeros()).unwrap();
     let empty = SpatialIndex::new(&empty, &minimum, &maximum, &real!(1))
         .unwrap()
         .materialize(&context)

@@ -21,8 +21,10 @@ use staged_math::{
     scalar::Scalar,
 };
 let context = ExecutionContext::cpu()?;
-let mut count = Scalar::declare(Some(input::native_value(1_u16)))?;
-let increment = Scalar::declare(Some(input::native_value(2_u16)))?;
+let mut count = Scalar::declare()?;
+count.with_initializer(input::native_value(1_u16))?;
+let mut increment = Scalar::declare()?;
+increment.with_initializer(input::native_value(2_u16))?;
 let update = (&mut count)
     .write_result_to(ThisObject)
     .scalar_addition(&increment)?;

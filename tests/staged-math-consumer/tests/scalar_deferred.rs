@@ -9,9 +9,11 @@ use staged_math::{
 #[test]
 fn deferred_scalars_bind_once_and_initialize_independently_without_tensors() {
     let context = ExecutionContext::cpu().unwrap();
-    let initial = real!(0.1);
-    let increment = real!(0.25);
-    assert!(initial.literal_descriptor().is_some());
+    let mut initial = staged_math::scalar::Scalar::declare().unwrap();
+    initial.with_initializer(real!(0.1)).unwrap();
+    let mut increment = staged_math::scalar::Scalar::declare().unwrap();
+    increment.with_initializer(real!(0.25)).unwrap();
+    assert!(real!(0.1).literal_descriptor().is_some());
     let combined = (&initial)
         .write_result_to(NewObject)
         .scalar_addition(&increment)
@@ -52,7 +54,9 @@ fn deferred_scalars_bind_once_and_initialize_independently_without_tensors() {
 #[test]
 fn scalar_integer_bounds_and_typed_inputs_use_the_same_rules_as_containers() {
     let context = ExecutionContext::cpu().unwrap();
-    let count = integer!(100)
+    let mut count = staged_math::scalar::Scalar::declare().unwrap();
+    count.with_initializer(integer!(100)).unwrap();
+    let count = count
         .with_integer_bounds(IntegerBounds::inclusive(0..=200).unwrap())
         .unwrap();
     let total = (&count)
@@ -62,7 +66,10 @@ fn scalar_integer_bounds_and_typed_inputs_use_the_same_rules_as_containers() {
     let state = total.materialize(&context).unwrap();
     assert_eq!(state.representation_name(), "u16");
     assert_eq!(state.observe().unwrap().native_value::<u16>().unwrap(), 200);
-    let existing = Scalar::declare(Some(input::native_value(-0_f64))).unwrap();
+    let mut existing = Scalar::declare().unwrap();
+    existing
+        .with_initializer(input::native_value(-0_f64))
+        .unwrap();
     assert!(
         existing
             .clone()
@@ -82,8 +89,11 @@ fn scalar_integer_bounds_and_typed_inputs_use_the_same_rules_as_containers() {
             .to_bits(),
         (-0_f64).to_bits()
     );
-    let invalid = Scalar::declare(Some(initialization::constant(integer!(20))))
-        .unwrap()
+    let mut invalid = Scalar::declare().unwrap();
+    invalid
+        .with_initializer(initialization::constant(integer!(20)))
+        .unwrap();
+    let invalid = invalid
         .with_integer_bounds(IntegerBounds::inclusive(0..=10).unwrap())
         .unwrap()
         .prepare(&context)
@@ -104,14 +114,13 @@ fn custom_scalar_callbacks_and_retained_steps_do_not_require_the_tensor_feature(
         scalar::ScalarValue,
     };
     let context = ExecutionContext::cpu().unwrap();
-    let mut scalar = Scalar::declare(Some(
-        (initialization::generated_native(|indices| {
+    let mut scalar = Scalar::declare().unwrap();
+    scalar
+        .with_initializer(initialization::generated_native(|indices| {
             assert!(indices.is_empty());
             ScalarValue::try_from_native(2_f32)
         }))
-        .into(),
-    ))
-    .unwrap();
+        .unwrap();
     let update = (&mut scalar)
         .write_result_to(ThisObject)
         .function_application::<f32>(|value| {

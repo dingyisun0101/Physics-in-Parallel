@@ -8,7 +8,7 @@ use crate::{
     preparation::{
         CapturedObject, KernelElement as Element, kernel_failure as failure, value::ObjectMetadata,
     },
-    scalar::{IntegerBounds, Scalar},
+    scalar::{IntegerBounds, Scalar, ScalarSource},
     tensor::Tensor,
 };
 use std::sync::Arc;
@@ -72,8 +72,8 @@ impl RandomCoordinates {
 pub struct IndexedUniform {
     random: IndexedRng,
     coordinates: RandomCoordinates,
-    minimum: Option<Scalar>,
-    maximum: Option<Scalar>,
+    minimum: Option<ScalarSource>,
+    maximum: Option<ScalarSource>,
     counter: Option<Scalar>,
 }
 impl IndexedUniform {
@@ -88,13 +88,13 @@ impl IndexedUniform {
         }
     }
     /// Supplies the deferred lower endpoint of the uniform interval.
-    pub fn minimum(mut self, minimum: Scalar) -> Self {
-        self.minimum = Some(minimum);
+    pub fn minimum(mut self, minimum: impl crate::scalar::ScalarOperand) -> Self {
+        self.minimum = Some(crate::scalar::scalar_source(minimum));
         self
     }
     /// Supplies the deferred upper endpoint; floating rounding follows the documented affine formula.
-    pub fn maximum(mut self, maximum: Scalar) -> Self {
-        self.maximum = Some(maximum);
+    pub fn maximum(mut self, maximum: impl crate::scalar::ScalarOperand) -> Self {
+        self.maximum = Some(crate::scalar::scalar_source(maximum));
         self
     }
 }
@@ -103,8 +103,8 @@ impl IndexedUniform {
 pub struct IndexedNormal {
     random: IndexedRng,
     coordinates: RandomCoordinates,
-    mean: Option<Scalar>,
-    standard_deviation: Option<Scalar>,
+    mean: Option<ScalarSource>,
+    standard_deviation: Option<ScalarSource>,
     counter: Option<Scalar>,
 }
 impl IndexedNormal {
@@ -119,13 +119,16 @@ impl IndexedNormal {
         }
     }
     /// Supplies the deferred expectation of the normal distribution.
-    pub fn mean(mut self, mean: Scalar) -> Self {
-        self.mean = Some(mean);
+    pub fn mean(mut self, mean: impl crate::scalar::ScalarOperand) -> Self {
+        self.mean = Some(crate::scalar::scalar_source(mean));
         self
     }
     /// Supplies the deferred standard deviation, checked at the manifested precision.
-    pub fn standard_deviation(mut self, standard_deviation: Scalar) -> Self {
-        self.standard_deviation = Some(standard_deviation);
+    pub fn standard_deviation(
+        mut self,
+        standard_deviation: impl crate::scalar::ScalarOperand,
+    ) -> Self {
+        self.standard_deviation = Some(crate::scalar::scalar_source(standard_deviation));
         self
     }
 }
@@ -134,7 +137,7 @@ impl IndexedNormal {
 pub struct IndexedBernoulli {
     random: IndexedRng,
     coordinates: RandomCoordinates,
-    probability: Option<Scalar>,
+    probability: Option<ScalarSource>,
     counter: Option<Scalar>,
 }
 impl IndexedBernoulli {
@@ -148,8 +151,8 @@ impl IndexedBernoulli {
         }
     }
     /// Supplies a deferred Real success probability independently of the outcome domain.
-    pub fn probability(mut self, probability: Scalar) -> Self {
-        self.probability = Some(probability);
+    pub fn probability(mut self, probability: impl crate::scalar::ScalarOperand) -> Self {
+        self.probability = Some(crate::scalar::scalar_source(probability));
         self
     }
 }
@@ -308,13 +311,15 @@ fn definition(
         },
     )?))
 }
-fn required_parameter<T>(value: Option<T>, name: &str) -> Result<T> {
-    value.ok_or_else(|| {
-        Error::new(
-            ErrorKind::Domain,
-            format!("indexed initialization requires {}", name.replace('_', " ")),
-        )
-    })
+fn required_parameter(value: Option<ScalarSource>, name: &str) -> Result<Scalar> {
+    value
+        .ok_or_else(|| {
+            Error::new(
+                ErrorKind::Domain,
+                format!("indexed initialization requires {}", name.replace('_', " ")),
+            )
+        })?
+        .into_expression()
 }
 macro_rules! recipe {($name:ident,$kind:ident,[$($field:ident),*],$domain:ident,$bound:path)=>{
     impl InitializerRecipe<Tensor> for $name {

@@ -12,9 +12,12 @@ use staged_math::{
 fn update_order_is_explicit_and_initialization_is_independent() {
     let context = ExecutionContext::cpu().unwrap();
     for simultaneous in [false, true] {
-        let mut first = real!(1.0);
-        let mut second = real!(10.0);
-        let increment = real!(1.0);
+        let mut first = staged_math::scalar::Scalar::declare().unwrap();
+        first.with_initializer(real!(1.0)).unwrap();
+        let mut second = staged_math::scalar::Scalar::declare().unwrap();
+        second.with_initializer(real!(10.0)).unwrap();
+        let mut increment = staged_math::scalar::Scalar::declare().unwrap();
+        increment.with_initializer(real!(1.0)).unwrap();
         let first_update = (&mut first)
             .write_result_to(ThisObject)
             .scalar_addition(&increment)
@@ -101,22 +104,23 @@ fn update_order_is_explicit_and_initialization_is_independent() {
 #[test]
 fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_filling() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut values = Tensor::declare(
-        [
-            Axis::with_integer_indices(-1..=0)
-                .and_then(|declared_axis| declared_axis.with_name("site"))
-                .unwrap(),
-            Axis::with_labels(["x", "y"])
-                .and_then(|declared_axis| declared_axis.with_name("component"))
-                .unwrap(),
-        ],
-        Some(input::native_values(vec![1_f32, 2., 3., 4.])),
-    )
+    let mut values = Tensor::declare([
+        Axis::with_integer_indices(-1..=0)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap(),
+        Axis::with_labels(["x", "y"])
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
+    ])
     .unwrap();
+    values
+        .with_initializer(input::native_values(vec![1_f32, 2., 3., 4.]))
+        .unwrap();
     let column = values
         .view(Selection::new().fix_index("component", "y").unwrap())
         .unwrap();
-    let increment = Tensor::declare(column.axes().to_vec(), Some(initialization::ones())).unwrap();
+    let mut increment = Tensor::declare(column.axes().to_vec()).unwrap();
+    increment.with_initializer(initialization::ones()).unwrap();
     let mut selected = values
         .view_mut(Selection::new().fix_index("component", "y").unwrap())
         .unwrap();
@@ -150,7 +154,8 @@ fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_fillin
             .unwrap(),
         &[4., 6.]
     );
-    let increment = Tensor::declare(values.axes().to_vec(), Some(initialization::ones())).unwrap();
+    let mut increment = Tensor::declare(values.axes().to_vec()).unwrap();
+    increment.with_initializer(initialization::ones()).unwrap();
     let first = (&mut values)
         .write_result_to(ThisObject)
         .tensor_addition(&increment)
@@ -186,8 +191,12 @@ fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_fillin
 #[test]
 fn future_updates_participate_in_one_binding_and_failure_poisons_only_that_launch() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut value = real!(1.0).with_representation::<f32>().unwrap();
-    let increment = real!(1.0).with_representation::<f64>().unwrap();
+    let mut value = staged_math::scalar::Scalar::declare().unwrap();
+    value.with_initializer(real!(1.0)).unwrap();
+    let mut value = value.with_representation::<f32>().unwrap();
+    let mut increment = staged_math::scalar::Scalar::declare().unwrap();
+    increment.with_initializer(real!(1.0)).unwrap();
+    let increment = increment.with_representation::<f64>().unwrap();
     let update = (&mut value)
         .write_result_to(ThisObject)
         .scalar_addition(&increment)
@@ -202,20 +211,20 @@ fn future_updates_participate_in_one_binding_and_failure_poisons_only_that_launc
             .kind(),
         ErrorKind::Representation
     );
-    let mut value = Tensor::declare(
-        [Axis::with_length(1)
-            .and_then(|declared_axis| declared_axis.with_name("site"))
-            .unwrap()],
-        Some(input::native_values(vec![0_u8])),
-    )
-    .unwrap()
-    .with_integer_bounds(IntegerBounds::inclusive(0..=2).unwrap())
+    let mut value = Tensor::declare([Axis::with_length(1)
+        .and_then(|declared_axis| declared_axis.with_name("site"))
+        .unwrap()])
     .unwrap();
-    let increment = Tensor::declare(
-        value.axes().to_vec(),
-        Some(input::native_values(vec![1_u8])),
-    )
-    .unwrap();
+    value
+        .with_initializer(input::native_values(vec![0_u8]))
+        .unwrap();
+    let mut value = value
+        .with_integer_bounds(IntegerBounds::inclusive(0..=2).unwrap())
+        .unwrap();
+    let mut increment = Tensor::declare(value.axes().to_vec()).unwrap();
+    increment
+        .with_initializer(input::native_values(vec![1_u8]))
+        .unwrap();
     let update = (&mut value)
         .write_result_to(ThisObject)
         .tensor_addition(&increment)
@@ -257,8 +266,10 @@ fn future_updates_participate_in_one_binding_and_failure_poisons_only_that_launc
 #[test]
 fn future_arithmetic_is_deferred_until_execute_and_simultaneous_values_are_frozen() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut value = real!(1.0);
-    let zero = real!(0.0);
+    let mut value = staged_math::scalar::Scalar::declare().unwrap();
+    value.with_initializer(real!(1.0)).unwrap();
+    let mut zero = staged_math::scalar::Scalar::declare().unwrap();
+    zero.with_initializer(real!(0.0)).unwrap();
     let update = (&mut value)
         .write_result_to(ThisObject)
         .scalar_division(&zero)
@@ -277,8 +288,10 @@ fn future_arithmetic_is_deferred_until_execute_and_simultaneous_values_are_froze
         1.
     );
     assert_eq!(state.execute().unwrap_err().kind(), ErrorKind::Domain);
-    let mut first = real!(2.0);
-    let mut second = real!(5.0);
+    let mut first = staged_math::scalar::Scalar::declare().unwrap();
+    first.with_initializer(real!(2.0)).unwrap();
+    let mut second = staged_math::scalar::Scalar::declare().unwrap();
+    second.with_initializer(real!(5.0)).unwrap();
     let first_update = (&second)
         .write_result_to(&mut first)
         .scalar_addition(&zero)
@@ -311,26 +324,26 @@ fn future_arithmetic_is_deferred_until_execute_and_simultaneous_values_are_froze
 #[test]
 fn retained_alias_bounds_are_enforced_only_at_their_actual_coordinates() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut values = Tensor::declare(
-        [Axis::with_length(2)
-            .and_then(|declared_axis| declared_axis.with_name("site"))
-            .unwrap()],
-        Some(input::native_values(vec![0_u8, 0])),
-    )
-    .unwrap()
-    .with_integer_bounds(IntegerBounds::inclusive(0..=10).unwrap())
+    let mut values = Tensor::declare([Axis::with_length(2)
+        .and_then(|declared_axis| declared_axis.with_name("site"))
+        .unwrap()])
     .unwrap();
+    values
+        .with_initializer(input::native_values(vec![0_u8, 0]))
+        .unwrap();
+    let mut values = values
+        .with_integer_bounds(IntegerBounds::inclusive(0..=10).unwrap())
+        .unwrap();
     let narrow = values
         .view(Selection::new().select_range("site", 1..=1).unwrap())
         .unwrap()
         .with_integer_bounds(IntegerBounds::inclusive(0..=1).unwrap())
         .unwrap();
     for (increment, succeeds) in [(vec![0_u8, 5], true), (vec![2_u8, 0], false)] {
-        let increments = Tensor::declare(
-            values.axes().to_vec(),
-            Some(input::native_values(increment)),
-        )
-        .unwrap();
+        let mut increments = Tensor::declare(values.axes().to_vec()).unwrap();
+        increments
+            .with_initializer(input::native_values(increment))
+            .unwrap();
         let update = (&mut values)
             .write_result_to(ThisObject)
             .tensor_addition(&increments)
@@ -369,26 +382,26 @@ fn retained_alias_bounds_are_enforced_only_at_their_actual_coordinates() {
 #[test]
 fn disjoint_simultaneous_regions_and_permuted_aliases_keep_one_owner() {
     let context = ExecutionContext::cpu().unwrap();
-    let mut values = Tensor::declare(
-        [
-            Axis::with_length(2)
-                .and_then(|declared_axis| declared_axis.with_name("row"))
-                .unwrap(),
-            Axis::with_labels(["x", "y"])
-                .and_then(|declared_axis| declared_axis.with_name("component"))
-                .unwrap(),
-        ],
-        Some(input::native_values(vec![1_f32, 2., 3., 4.])),
-    )
+    let mut values = Tensor::declare([
+        Axis::with_length(2)
+            .and_then(|declared_axis| declared_axis.with_name("row"))
+            .unwrap(),
+        Axis::with_labels(["x", "y"])
+            .and_then(|declared_axis| declared_axis.with_name("component"))
+            .unwrap(),
+    ])
     .unwrap();
+    values
+        .with_initializer(input::native_values(vec![1_f32, 2., 3., 4.]))
+        .unwrap();
     let permuted = values.permuted_view(["component", "row"]).unwrap();
     let mut updates = UpdatePlan::simultaneous(());
     for name in ["x", "y"] {
         let region = values
             .view(Selection::new().fix_index("component", name).unwrap())
             .unwrap();
-        let increments =
-            Tensor::declare(region.axes().to_vec(), Some(initialization::ones())).unwrap();
+        let mut increments = Tensor::declare(region.axes().to_vec()).unwrap();
+        increments.with_initializer(initialization::ones()).unwrap();
         let mut view = values
             .view_mut(Selection::new().fix_index("component", name).unwrap())
             .unwrap();

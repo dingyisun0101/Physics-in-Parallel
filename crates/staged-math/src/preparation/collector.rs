@@ -195,6 +195,27 @@ impl Collector {
                 "declaration has both a stored initializer and a run-local initialization source",
             ));
         }
+        // A fresh recipe result belongs directly to its declaration. Existing
+        // objects and aliases still require an independent copying boundary.
+        let direct_source = stored_source.filter(|source| {
+            Arc::strong_count(&source.node) == 1
+                && (source.integer_bounds.is_none()
+                    || object.integer_bounds.is_none()
+                    || source.integer_bounds == object.integer_bounds)
+                && (source.storage.is_none()
+                    || object.storage.is_none()
+                    || source.storage == object.storage)
+                && match &source.node.expression {
+                    ObjectExpression::Input(_) => false,
+                    #[cfg(feature = "tensor")]
+                    ObjectExpression::View(_, _) => false,
+                    #[cfg(feature = "tensor")]
+                    ObjectExpression::Primitive(node) => {
+                        node.operation.permutation_alias().is_none()
+                    }
+                    _ => true,
+                }
+        });
         let source = self
             .sources
             .get(&object.key())
@@ -207,51 +228,39 @@ impl Collector {
                     "initialization sources contain a dependency cycle",
                 ));
             }
-            let source_index = source.gather(self)?;
+            let kind = if let Some(source) = direct_source {
+                self.expression_kind(source)?
+            } else {
+                let source_index = source.gather(self)?;
+                // Existing source objects retain independent numerical ownership.
+                InstructionKind::Primitive(Arc::new(super::CopyPrimitive), vec![source_index])
+            };
             self.resolving_sources.remove(&object.key());
-            // Each declaration owns its values, even when initialization recipes are shared.
-            InstructionKind::Primitive(Arc::new(super::CopyPrimitive), vec![source_index])
+            kind
         } else {
-            match &object.node.expression {
-                ObjectExpression::Input(_) => {
-                    return Err(Error::new(
-                        ErrorKind::Domain,
-                        format!(
-                            "missing initialization source for declared input with arguments {:?}",
-                            object.axes()
-                        ),
-                    ));
-                }
-                ObjectExpression::Literal(token) => InstructionKind::Constant(Arc::clone(token)),
-                ObjectExpression::Native(values) => InstructionKind::Native(values.clone()),
-                ObjectExpression::Primitive(node) => InstructionKind::Primitive(
-                    Arc::clone(&node.operation),
-                    node.inputs
-                        .iter()
-                        .map(|input| input.gather(self))
-                        .collect::<Result<_>>()?,
-                ),
-                ObjectExpression::Broadcast(scalar) => {
-                    InstructionKind::Broadcast(self.gather(scalar)?)
-                }
-                ObjectExpression::Addition(left, right) => {
-                    InstructionKind::Addition(self.gather(left)?, self.gather(right)?)
-                }
-                #[cfg(feature = "tensor")]
-                ObjectExpression::View(source, selection) => {
-                    InstructionKind::View(self.gather(source)?, selection.clone())
-                }
-                #[cfg(feature = "tensor")]
-                ObjectExpression::Sum(source) => InstructionKind::Sum(self.gather(source)?),
-            }
+            self.expression_kind(object)?
         };
         let mut required = object.representation;
-        if let InstructionKind::Native(values) = &kind {
-            require(&mut required, Some(values.representation))?;
-        }
+        let mut required_storage = object.storage;
+        let mut integer_bounds = object.integer_bounds;
+        let mut domain = object.node.domain;
         let mut domains = object
             .domains
             .intersection(object.node.domain.admissible())?;
+        if let Some(source) = direct_source {
+            require(&mut required, source.representation)?;
+            required_storage = required_storage.or(source.storage);
+            integer_bounds = integer_bounds.or(source.integer_bounds);
+            domains = domains
+                .intersection(source.domains)?
+                .intersection(source.node.domain.admissible())?;
+            if domain == crate::domain::DomainKind::Unresolved {
+                domain = source.node.domain;
+            }
+        }
+        if let InstructionKind::Native(values) = &kind {
+            require(&mut required, Some(values.representation))?;
+        }
         if let InstructionKind::Primitive(operation, inputs) = &kind {
             domains = domains
                 .intersection(operation.result_domains())
@@ -277,18 +286,55 @@ impl Collector {
         let index = self.instructions.len();
         self.instructions.push(Instruction {
             object: index,
-            domain: object.node.domain,
+            domain,
             domains,
             required,
-            required_storage: object.storage,
+            required_storage,
             storage: crate::object::Storage::Dense,
             axes: Arc::clone(&object.node.axes),
             kind,
-            integer_bounds: object.integer_bounds,
+            integer_bounds,
             intermediate_integer_bounds: None,
         });
         self.seen.insert(object.key(), index);
         Ok(index)
+    }
+
+    /// Lowers an expression into one owner slot; source attachment determines its identity.
+    fn expression_kind<D: Domain>(
+        &mut self,
+        object: &ObjectDefinition<D>,
+    ) -> Result<InstructionKind> {
+        Ok(match &object.node.expression {
+            ObjectExpression::Input(_) => {
+                return Err(Error::new(
+                    ErrorKind::Domain,
+                    format!(
+                        "missing initialization source for declared input with arguments {:?}",
+                        object.axes()
+                    ),
+                ));
+            }
+            ObjectExpression::Literal(token) => InstructionKind::Constant(Arc::clone(token)),
+            ObjectExpression::Native(values) => InstructionKind::Native(values.clone()),
+            ObjectExpression::Primitive(node) => InstructionKind::Primitive(
+                Arc::clone(&node.operation),
+                node.inputs
+                    .iter()
+                    .map(|input| input.gather(self))
+                    .collect::<Result<_>>()?,
+            ),
+            ObjectExpression::Broadcast(scalar) => InstructionKind::Broadcast(self.gather(scalar)?),
+            ObjectExpression::Addition(left, right) => {
+                InstructionKind::Addition(self.gather(left)?, self.gather(right)?)
+            }
+            #[cfg(feature = "tensor")]
+            ObjectExpression::View(source, selection) => {
+                InstructionKind::View(self.gather(source)?, selection.clone())
+            }
+            #[cfg(feature = "tensor")]
+            ObjectExpression::Sum(source) => InstructionKind::Sum(self.gather(source)?),
+        })
     }
 }
 

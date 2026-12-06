@@ -3,7 +3,7 @@
 Use plain `Scalar`, `Vector`, `Matrix`, `Tensor`, `Field`, `Basis`, `LinearMap`
 and their state handles in declarations, model fields and function signatures.
 These handles describe mathematical roles. Their `declare` constructors take
-an optional initialization recipe without a representation annotation. They carry no public scalar-domain
+mathematical structure; `with_initializer` attaches the recipe in place. They carry no public scalar-domain
 parameter. Native `ScalarValue<Representation>` remains available independently
 when a concrete numerical ABI is already part of the requirement.
 
@@ -28,10 +28,8 @@ fn squared_components(values: &Vector) -> staged_math::Result<Vector> {
     values.write_result_to(NewObject).squared_magnitude()
 }
 
-let velocity = Vector::declare(
-    Axis::with_length(3)?.with_name("component")?,
-    Some(input::native_values(vec![3_f64, -4., 0.])),
-)?;
+let mut velocity = Vector::declare(Axis::with_length(3)?.with_name("component")?)?;
+velocity.with_initializer(input::native_values(vec![3_f64, -4., 0.]))?;
 let squared_velocity = squared_components(&velocity)?;
 let context = ExecutionContext::cpu()?;
 assert_eq!(
@@ -56,7 +54,7 @@ use staged_math::{
     input,
     tensor::{Axis, Vector},
 };
-let values = Vector::declare(Axis::with_length(2)?, None)?;
+let values = Vector::declare(Axis::with_length(2)?)?;
 // Other modules can build equations from this handle before input is available.
 let context = ExecutionContext::cpu()?;
 let integer_run = values

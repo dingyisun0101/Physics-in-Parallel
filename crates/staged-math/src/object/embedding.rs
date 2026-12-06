@@ -48,6 +48,18 @@ impl ObjectDefinition<crate::domain::Inferred> {
 /// Shared domain-changing grammar; public wrappers keep their own layer and shape.
 macro_rules! embedding_grammar {
     ($object:ident; $($method:ident => $operation:ident : $bound:ident),* $(,)?) => {
+        crate::object::embedding_grammar!(@select $object; $($method => $operation : $bound),*);
+    };
+    (@select Scalar; $($method:ident => $operation:ident : $bound:ident),*) => {
+        crate::object::embedding_grammar!(@emit Scalar, right, impl crate::scalar::ScalarOperand,
+            [scalar]; $($method => $operation : $bound),*);
+    };
+    (@select $object:ident; $($method:ident => $operation:ident : $bound:ident),*) => {
+        crate::object::embedding_grammar!(@emit $object, right, &$object, [object]; $($method => $operation : $bound),*);
+    };
+    (@normalize $right:ident [scalar]) => {let $right = crate::scalar::scalar_operand($right)?;};
+    (@normalize $right:ident [object]) => {};
+    (@emit $object:ident,$right:ident,$argument:ty,$normalize:tt; $($method:ident => $operation:ident : $bound:ident),*) => {
         impl<E: crate::domain::NumericDomain>
             crate::ResultWriter<&$object, crate::CodomainDestination<crate::NewObject,E>>
         {
@@ -57,11 +69,12 @@ macro_rules! embedding_grammar {
             }
             $(
                 #[doc=concat!("Defines ",stringify!($method)," in the explicitly requested mathematical domain; representation is bound during preparation.")]
-                pub fn $method(self,right:&$object)->crate::Result<$object>
+                pub fn $method(self,$right:$argument)->crate::Result<$object>
                 where E:crate::domain::$bound {
+                    crate::object::embedding_grammar!(@normalize $right $normalize);
                     let left=self.source.definition.operand_inclusion::<E>()?;
-                    let right=right.definition.operand_inclusion::<E>()?;
-                    Ok($object::from_definition(left.binary(&right,crate::object::BinaryArithmetic::$operation,false)?))
+                    let $right=$right.definition.operand_inclusion::<E>()?;
+                    Ok($object::from_definition(left.binary(&$right,crate::object::BinaryArithmetic::$operation,false)?))
                 }
             )*
             /// Defines a principal square root after explicit inclusion into the requested field.
@@ -79,9 +92,9 @@ macro_rules! embedding_grammar {
             }
             $(
                 #[doc=concat!("Consumes the source definition for ",stringify!($method),"; failure returns the original definition.")]
-                pub fn $method(self,right:&$object)->std::result::Result<$object,Box<crate::OperationFailure<$object>>>
+                pub fn $method(self,$right:$argument)->std::result::Result<$object,Box<crate::OperationFailure<$object>>>
                 where E:crate::domain::$bound {
-                    crate::ResultWriter{source:&self.source,destination:self.destination}.$method(right)
+                    crate::ResultWriter{source:&self.source,destination:self.destination}.$method($right)
                         .map_err(|error|Box::new(crate::OperationFailure::new(error,self.source)))
                 }
             )*

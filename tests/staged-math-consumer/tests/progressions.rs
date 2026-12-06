@@ -9,8 +9,14 @@ use staged_math::{
 
 /// Exact immutable scalar requirements let the binder derive every prefix range.
 fn bounded_integer(value: i16) -> Scalar {
-    Scalar::from_integer_decimal(value.to_string())
-        .unwrap()
+    let mut coefficient = Scalar::declare().unwrap();
+    coefficient
+        .with_initializer(
+            staged_math::initialization::Initializer::from_integer_decimal(value.to_string())
+                .unwrap(),
+        )
+        .unwrap();
+    coefficient
         .with_integer_bounds(IntegerBounds::inclusive(value..=value).unwrap())
         .unwrap()
 }
@@ -26,28 +32,40 @@ fn progression_uses_every_numeric_representation_and_both_storage_formats() {
     macro_rules! check {
         ($first:expr,$difference:expr,$expected:expr,$native:ty) => {{
             for storage in formats {
-                let values = Vector::declare(
+                let mut values = Vector::declare(
                     Axis::with_length(4)
                         .and_then(|declared_axis| declared_axis.with_name("term"))
                         .unwrap(),
-                    Some(
-                        (initialization::arithmetic_progression()
+                )
+                .unwrap();
+                values
+                    .with_initializer(
+                        initialization::arithmetic_progression()
                             .first_term(
-                                Scalar::declare(Some((input::native_value($first)).into()))
+                                Scalar::declare()
+                                    .and_then(|mut declaration| {
+                                        declaration
+                                            .with_initializer(input::native_value($first))?;
+                                        Ok(declaration)
+                                    })
                                     .unwrap(),
                             )
                             .common_difference(
-                                Scalar::declare(Some((input::native_value($difference)).into()))
+                                Scalar::declare()
+                                    .and_then(|mut declaration| {
+                                        declaration
+                                            .with_initializer(input::native_value($difference))?;
+                                        Ok(declaration)
+                                    })
                                     .unwrap(),
-                            ))
-                        .into(),
-                    ),
-                )
-                .unwrap()
-                .with_storage(storage)
-                .unwrap()
-                .materialize(&environment)
-                .unwrap();
+                            ),
+                    )
+                    .unwrap();
+                let values = values
+                    .with_storage(storage)
+                    .unwrap()
+                    .materialize(&environment)
+                    .unwrap();
                 assert_eq!(
                     values.representation_name(),
                     std::any::type_name::<$native>()
@@ -84,18 +102,19 @@ fn progression_uses_every_numeric_representation_and_both_storage_formats() {
 #[test]
 fn exact_prefix_bounds_select_integer_width_before_filling_and_precision_stays_late() {
     let environment = ExecutionContext::cpu().unwrap();
-    let values = Vector::declare(
+    let mut values = Vector::declare(
         Axis::with_length(200)
             .and_then(|declared_axis| declared_axis.with_name("term"))
             .unwrap(),
-        Some(
-            (initialization::arithmetic_progression()
-                .first_term(bounded_integer(0))
-                .common_difference(bounded_integer(2)))
-            .into(),
-        ),
     )
     .unwrap();
+    values
+        .with_initializer(
+            initialization::arithmetic_progression()
+                .first_term(bounded_integer(0))
+                .common_difference(bounded_integer(2)),
+        )
+        .unwrap();
     let prepared = values.prepare(&environment).unwrap();
     assert_eq!(environment.resident_bytes(), 0);
     let initialized = prepared.materialize().unwrap();
@@ -108,37 +127,38 @@ fn exact_prefix_bounds_select_integer_width_before_filling_and_precision_stays_l
             .unwrap(),
         &(0..200).map(|n| n * 2).collect::<Vec<_>>()
     );
-    let backwards = Vector::declare(
+    let mut backwards = Vector::declare(
         Axis::with_length(4)
             .and_then(|declared_axis| declared_axis.with_name("term"))
             .unwrap(),
-        Some(
-            (initialization::arithmetic_progression()
-                .first_term(bounded_integer(3))
-                .common_difference(bounded_integer(-2)))
-            .into(),
-        ),
     )
-    .unwrap()
-    .materialize(&environment)
     .unwrap();
+    backwards
+        .with_initializer(
+            initialization::arithmetic_progression()
+                .first_term(bounded_integer(3))
+                .common_difference(bounded_integer(-2)),
+        )
+        .unwrap();
+    let backwards = backwards.materialize(&environment).unwrap();
     assert_eq!(
         backwards.observe().unwrap().native_values::<i8>().unwrap(),
         &[3, 1, -1, -3]
     );
 
-    let values = Vector::declare(
+    let mut values = Vector::declare(
         Axis::with_length(9)
             .and_then(|declared_axis| declared_axis.with_name("term"))
             .unwrap(),
-        Some(
-            (initialization::arithmetic_progression()
-                .first_term(real!(0.1))
-                .common_difference(real!(0.1)))
-            .into(),
-        ),
     )
     .unwrap();
+    values
+        .with_initializer(
+            initialization::arithmetic_progression()
+                .first_term(real!(0.1))
+                .common_difference(real!(0.1)),
+        )
+        .unwrap();
     let narrow = values.materialize(&environment).unwrap();
     let wide = values
         .with_representation::<f64>()
@@ -185,15 +205,12 @@ fn explicit_middle_axis_repeats_terms_in_declared_order_and_composes() {
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
     ];
-    let grid = Tensor::declare(
-        axes,
-        Some(
-            (initialization::arithmetic_progression()
-                .first_term(bounded_integer(2))
-                .common_difference(bounded_integer(3))
-                .along_axis("position"))
-            .into(),
-        ),
+    let mut grid = Tensor::declare(axes).unwrap();
+    grid.with_initializer(
+        initialization::arithmetic_progression()
+            .first_term(bounded_integer(2))
+            .common_difference(bounded_integer(3))
+            .along_axis("position"),
     )
     .unwrap();
     let squares = (&grid)
@@ -215,24 +232,24 @@ fn explicit_middle_axis_repeats_terms_in_declared_order_and_composes() {
             .unwrap(),
         &[4, 4, 25, 25, 64, 64, 4, 4, 25, 25, 64, 64]
     );
-    let matrix = Matrix::declare(
+    let mut matrix = Matrix::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("row"))
             .unwrap(),
         Axis::with_length(3)
             .and_then(|declared_axis| declared_axis.with_name("column"))
             .unwrap(),
-        Some(
-            (initialization::arithmetic_progression()
+    )
+    .unwrap();
+    matrix
+        .with_initializer(
+            initialization::arithmetic_progression()
                 .first_term(real!(2))
                 .common_difference(real!(-0.5))
-                .along_axis("column"))
-            .into(),
-        ),
-    )
-    .unwrap()
-    .materialize(&environment)
-    .unwrap();
+                .along_axis("column"),
+        )
+        .unwrap();
+    let matrix = matrix.materialize(&environment).unwrap();
     assert_eq!(
         matrix.observe().unwrap().native_values::<f32>().unwrap(),
         &[2., 1.5, 1., 2., 1.5, 1.]
@@ -243,18 +260,33 @@ fn explicit_middle_axis_repeats_terms_in_declared_order_and_composes() {
 fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
     let environment = ExecutionContext::cpu().unwrap();
     for length in [0, 1] {
-        let definition = Vector::declare(
+        let mut definition = Vector::declare(
             Axis::with_length(length)
                 .and_then(|declared_axis| declared_axis.with_name("term"))
                 .unwrap(),
-            Some(
-                (initialization::arithmetic_progression()
-                    .first_term(Scalar::declare(Some(input::native_value(i8::MAX))).unwrap())
-                    .common_difference(Scalar::declare(Some(input::native_value(1_i8))).unwrap()))
-                .into(),
-            ),
         )
         .unwrap();
+        definition
+            .with_initializer(
+                initialization::arithmetic_progression()
+                    .first_term(
+                        Scalar::declare()
+                            .and_then(|mut declaration| {
+                                declaration.with_initializer(input::native_value(i8::MAX))?;
+                                Ok(declaration)
+                            })
+                            .unwrap(),
+                    )
+                    .common_difference(
+                        Scalar::declare()
+                            .and_then(|mut declaration| {
+                                declaration.with_initializer(input::native_value(1_i8))?;
+                                Ok(declaration)
+                            })
+                            .unwrap(),
+                    ),
+            )
+            .unwrap();
         let values = definition
             .materialize(&environment)
             .unwrap()
@@ -263,29 +295,27 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
         assert_eq!(values.native_values::<i8>().unwrap(), &[i8::MAX][..length]);
     }
     // Empty output does not evaluate a progression hidden by another empty axis.
-    let values = Tensor::declare(
-        [
-            Axis::with_length(usize::MAX)
-                .and_then(|declared_axis| declared_axis.with_name("term"))
-                .unwrap(),
-            Axis::with_length(0)
-                .and_then(|declared_axis| declared_axis.with_name("empty"))
-                .unwrap(),
-            Axis::with_length(usize::MAX)
-                .and_then(|declared_axis| declared_axis.with_name("huge"))
-                .unwrap(),
-        ],
-        Some(
-            (initialization::arithmetic_progression()
+    let mut values = Tensor::declare([
+        Axis::with_length(usize::MAX)
+            .and_then(|declared_axis| declared_axis.with_name("term"))
+            .unwrap(),
+        Axis::with_length(0)
+            .and_then(|declared_axis| declared_axis.with_name("empty"))
+            .unwrap(),
+        Axis::with_length(usize::MAX)
+            .and_then(|declared_axis| declared_axis.with_name("huge"))
+            .unwrap(),
+    ])
+    .unwrap();
+    values
+        .with_initializer(
+            initialization::arithmetic_progression()
                 .first_term(real!(1))
                 .common_difference(real!(1))
-                .along_axis("term"))
-            .into(),
-        ),
-    )
-    .unwrap()
-    .materialize(&environment)
-    .unwrap();
+                .along_axis("term"),
+        )
+        .unwrap();
+    let values = values.materialize(&environment).unwrap();
     assert!(
         values
             .observe()
@@ -294,26 +324,24 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
             .unwrap()
             .is_empty()
     );
-    let empty_integer = Tensor::declare(
-        [
-            Axis::with_length(4)
-                .and_then(|declared_axis| declared_axis.with_name("term"))
-                .unwrap(),
-            Axis::with_length(0)
-                .and_then(|declared_axis| declared_axis.with_name("empty"))
-                .unwrap(),
-        ],
-        Some(
-            (initialization::arithmetic_progression()
+    let mut empty_integer = Tensor::declare([
+        Axis::with_length(4)
+            .and_then(|declared_axis| declared_axis.with_name("term"))
+            .unwrap(),
+        Axis::with_length(0)
+            .and_then(|declared_axis| declared_axis.with_name("empty"))
+            .unwrap(),
+    ])
+    .unwrap();
+    empty_integer
+        .with_initializer(
+            initialization::arithmetic_progression()
                 .first_term(bounded_integer(127).with_representation::<i8>().unwrap())
                 .common_difference(bounded_integer(1))
-                .along_axis("term"))
-            .into(),
-        ),
-    )
-    .unwrap()
-    .materialize(&environment)
-    .unwrap();
+                .along_axis("term"),
+        )
+        .unwrap();
+    let empty_integer = empty_integer.materialize(&environment).unwrap();
     assert!(
         empty_integer
             .observe()
@@ -322,22 +350,24 @@ fn empty_and_singleton_sequences_do_not_evaluate_unused_additions() {
             .unwrap()
             .is_empty()
     );
-    let negative_zero = Vector::declare(
+    let mut negative_zero = Vector::declare(
         Axis::with_length(1)
             .and_then(|declared_axis| declared_axis.with_name("term"))
             .unwrap(),
-        Some(
-            (initialization::arithmetic_progression()
-                .first_term(real!(-0.0))
-                .common_difference(real!(0)))
-            .into(),
-        ),
     )
-    .unwrap()
-    .materialize(&environment)
-    .unwrap()
-    .observe()
     .unwrap();
+    negative_zero
+        .with_initializer(
+            initialization::arithmetic_progression()
+                .first_term(real!(-0.0))
+                .common_difference(real!(0)),
+        )
+        .unwrap();
+    let negative_zero = negative_zero
+        .materialize(&environment)
+        .unwrap()
+        .observe()
+        .unwrap();
     assert_eq!(
         negative_zero.native_values::<f32>().unwrap()[0].to_bits(),
         (-0_f32).to_bits()
@@ -363,56 +393,105 @@ fn invalid_axes_bindings_and_overflow_report_errors_without_a_partial_owner() {
             initializer = initializer.along_axis(axis);
         }
         assert_eq!(
-            Tensor::declare(axes.clone(), Some((initializer).into()))
+            Tensor::declare(axes.clone())
+                .and_then(|mut declaration| {
+                    declaration.with_initializer(initializer)?;
+                    Ok(declaration)
+                })
                 .unwrap_err()
                 .kind(),
             ErrorKind::Indices
         );
     }
-    let conflicting = Vector::declare(
+    let mut conflicting = Vector::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("term"))
             .unwrap(),
-        Some(
-            (initialization::arithmetic_progression()
-                .first_term(Scalar::declare(Some(input::native_value(1_f32))).unwrap())
-                .common_difference(Scalar::declare(Some(input::native_value(1_f64))).unwrap()))
-            .into(),
-        ),
     )
     .unwrap();
+    conflicting
+        .with_initializer(
+            initialization::arithmetic_progression()
+                .first_term(
+                    Scalar::declare()
+                        .and_then(|mut declaration| {
+                            declaration.with_initializer(input::native_value(1_f32))?;
+                            Ok(declaration)
+                        })
+                        .unwrap(),
+                )
+                .common_difference(
+                    Scalar::declare()
+                        .and_then(|mut declaration| {
+                            declaration.with_initializer(input::native_value(1_f64))?;
+                            Ok(declaration)
+                        })
+                        .unwrap(),
+                ),
+        )
+        .unwrap();
     assert_eq!(
         conflicting.prepare(&environment).err().unwrap().kind(),
         ErrorKind::Representation
     );
-    let overflow = Vector::declare(
+    let mut overflow = Vector::declare(
         Axis::with_length(2)
             .and_then(|declared_axis| declared_axis.with_name("term"))
             .unwrap(),
-        Some(
-            (initialization::arithmetic_progression()
-                .first_term(Scalar::declare(Some(input::native_value(u128::MAX))).unwrap())
-                .common_difference(Scalar::declare(Some(input::native_value(1_u128))).unwrap()))
-            .into(),
-        ),
     )
     .unwrap();
+    overflow
+        .with_initializer(
+            initialization::arithmetic_progression()
+                .first_term(
+                    Scalar::declare()
+                        .and_then(|mut declaration| {
+                            declaration.with_initializer(input::native_value(u128::MAX))?;
+                            Ok(declaration)
+                        })
+                        .unwrap(),
+                )
+                .common_difference(
+                    Scalar::declare()
+                        .and_then(|mut declaration| {
+                            declaration.with_initializer(input::native_value(1_u128))?;
+                            Ok(declaration)
+                        })
+                        .unwrap(),
+                ),
+        )
+        .unwrap();
     assert_eq!(
         overflow.materialize(&environment).err().unwrap().kind(),
         ErrorKind::Overflow
     );
-    let field_overflow = Vector::declare(
+    let mut field_overflow = Vector::declare(
         Axis::with_integer_indices(-2..=-1)
             .and_then(|declared_axis| declared_axis.with_name("term"))
             .unwrap(),
-        Some(
-            (initialization::arithmetic_progression()
-                .first_term(Scalar::declare(Some(input::native_value(f32::MAX))).unwrap())
-                .common_difference(Scalar::declare(Some(input::native_value(f32::MAX))).unwrap()))
-            .into(),
-        ),
     )
     .unwrap();
+    field_overflow
+        .with_initializer(
+            initialization::arithmetic_progression()
+                .first_term(
+                    Scalar::declare()
+                        .and_then(|mut declaration| {
+                            declaration.with_initializer(input::native_value(f32::MAX))?;
+                            Ok(declaration)
+                        })
+                        .unwrap(),
+                )
+                .common_difference(
+                    Scalar::declare()
+                        .and_then(|mut declaration| {
+                            declaration.with_initializer(input::native_value(f32::MAX))?;
+                            Ok(declaration)
+                        })
+                        .unwrap(),
+                ),
+        )
+        .unwrap();
     let error = field_overflow.materialize(&environment).err().unwrap();
     assert!(error.to_string().contains("-1"), "{error}");
     assert_eq!(environment.resident_bytes(), 0);
@@ -423,20 +502,22 @@ fn complex_terms_reuse_the_normal_cartesian_first_binding_contract() {
     let environment = ExecutionContext::cpu().unwrap();
     let first = Scalar::from_cartesian(&real!(1), &real!(-1)).unwrap();
     let difference = Scalar::from_cartesian(&real!(0.5), &real!(2)).unwrap();
-    let definition = Vector::declare(
+    let mut definition = Vector::declare(
         Axis::with_labels(["start", "middle", "end"])
             .and_then(|declared_axis| declared_axis.with_name("term"))
             .unwrap(),
-        Some(
-            (initialization::arithmetic_progression()
-                .first_term(first)
-                .common_difference(difference))
-            .into(),
-        ),
     )
-    .unwrap()
-    .with_representation::<ComplexValue<f64>>()
     .unwrap();
+    definition
+        .with_initializer(
+            initialization::arithmetic_progression()
+                .first_term(first)
+                .common_difference(difference),
+        )
+        .unwrap();
+    let definition = definition
+        .with_representation::<ComplexValue<f64>>()
+        .unwrap();
     let prepared = definition.prepare(&environment).unwrap();
     let mut first = prepared.materialize().unwrap();
     let second = prepared.materialize().unwrap();

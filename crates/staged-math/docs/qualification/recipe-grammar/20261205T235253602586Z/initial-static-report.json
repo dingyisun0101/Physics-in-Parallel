@@ -1,0 +1,38 @@
+{
+  "commands": [
+    {
+      "name": "format",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "fmt",
+        "-p",
+        "staged-math",
+        "-p",
+        "staged-math-consumer",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.6735142690013163
+    },
+    {
+      "name": "all-consumer-features-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math-consumer",
+        "--all-features",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 101,
+      "seconds": 29.95794694799406
+    }
+  ],
+  "all_passed": false
+}

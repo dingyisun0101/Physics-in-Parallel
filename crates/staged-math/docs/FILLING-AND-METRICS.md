@@ -21,22 +21,22 @@ use staged_math::tensor::{Axis, Matrix, Vector};
 use staged_math::{NewObject, ThisObject, WriteResultTo, initialization, input, real};
 
 let environment = ExecutionContext::cpu()?;
-let vectors = Matrix::declare(
+let mut vectors = Matrix::declare(
     Axis::with_labels(["first", "second"])?.with_name("sample")?,
     Axis::with_labels(["x", "y", "z"])?.with_name("component")?,
-    Some(initialization::zeros()),
 )?;
+vectors.with_initializer(initialization::zeros())?;
 let mut vector_state = vectors.materialize(&environment)?;
-let common_value = real!(3).materialize(&environment)?;
+let mut common_value = staged_math::scalar::Scalar::declare()?;
+common_value.with_initializer(real!(3))?;
+let common_value = common_value.materialize(&environment)?;
 (&mut vector_state)
     .write_result_to(ThisObject)
     .constant_assignment(&common_value)?;
 
-let scales = Vector::declare(
-    vector_state.row_axis().clone(),
-    Some(input::native_values(vec![1_f32, 2.])),
-)?
-.materialize(&environment)?;
+let mut scales = Vector::declare(vector_state.row_axis().clone())?;
+scales.with_initializer(input::native_values(vec![1_f32, 2.]))?;
+let scales = scales.materialize(&environment)?;
 (&mut vector_state)
     .write_result_to(ThisObject)
     .axis_scalar_multiplication("component", &scales)?;
@@ -96,10 +96,12 @@ use staged_math::execution::ExecutionContext;
 use staged_math::{WriteResultTo, input, scalar::Scalar};
 
 let environment = ExecutionContext::cpu()?;
-let exact_count =
-    Scalar::declare(Some(input::native_value(u128::MAX)))?.materialize(&environment)?;
-let mut magnitude =
-    Scalar::declare(Some(input::native_value(0_f64)))?.materialize(&environment)?;
+let mut exact_count = Scalar::declare()?;
+exact_count.with_initializer(input::native_value(u128::MAX))?;
+let exact_count = exact_count.materialize(&environment)?;
+let mut magnitude = Scalar::declare()?;
+magnitude.with_initializer(input::native_value(0_f64))?;
+let mut magnitude = magnitude.materialize(&environment)?;
 (&exact_count)
     .write_result_to(&mut magnitude)
     .absolute_value()?;

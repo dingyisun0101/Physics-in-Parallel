@@ -26,9 +26,9 @@ struct Accumulation {
 }
 impl Accumulation {
     fn declare(reversed: bool) -> Self {
-        let mut total = Scalar::declare(None).unwrap();
-        let increment = Scalar::declare(None).unwrap();
-        let count = Scalar::declare(None)
+        let mut total = Scalar::declare().unwrap();
+        let increment = Scalar::declare().unwrap();
+        let count = Scalar::declare()
             .unwrap()
             .with_integer_bounds(IntegerBounds::inclusive(0_u8..=8).unwrap())
             .unwrap();
@@ -250,10 +250,12 @@ fn registration_rejects_aliases_duplicate_keys_and_initialized_expressions() {
             .kind(),
         ErrorKind::Aliasing
     );
+    let mut constant = Scalar::declare().unwrap();
+    constant.with_initializer(staged_math::real!(1)).unwrap();
     assert!(
         ModelInputSchema::new("v1")
             .unwrap()
-            .with_input("constant", &staged_math::real!(1))
+            .with_input("constant", &constant)
             .is_err()
     );
 }
@@ -369,9 +371,8 @@ fn field_batches_validate_topology_while_optional_axis_names_can_differ() {
                 axis = axis.with_name("saved_site").unwrap();
             }
             let mut density =
-                Field::declare(CartesianLattice::new([axis], [periodic]).unwrap(), [], None)
-                    .unwrap();
-            let increment = Scalar::declare(None).unwrap();
+                Field::declare(CartesianLattice::new([axis], [periodic]).unwrap(), []).unwrap();
+            let increment = Scalar::declare().unwrap();
             let update = (&mut density)
                 .write_result_to(ThisObject)
                 .scalar_addition(&increment)
@@ -401,11 +402,10 @@ fn field_batches_validate_topology_while_optional_axis_names_can_differ() {
     }
     let context = ExecutionContext::cpu().unwrap();
     let original = FieldModel::declare(true, true);
-    let source = Tensor::declare(
-        original.density.values().axes().to_vec(),
-        Some(input::native_values(vec![1_f64, 2., 3.])),
-    )
-    .unwrap();
+    let mut source = Tensor::declare(original.density.values().axes().to_vec()).unwrap();
+    source
+        .with_initializer(input::native_values(vec![1_f64, 2., 3.]))
+        .unwrap();
     let run = original
         .prepare_from(
             FieldInputs {
@@ -456,17 +456,15 @@ fn expression_initializers_keep_requested_names_and_independent_mutable_owners()
     };
     let context = ExecutionContext::cpu().unwrap();
     let components = Axis::with_length(2).unwrap();
-    let source = Tensor::declare(
-        [components.with_name("saved_component").unwrap()],
-        Some(input::native_values(vec![1_f32, 2.])),
-    )
-    .unwrap();
-    let mut initialized = Tensor::declare(
-        [components.with_name("current_component").unwrap()],
-        Some((&source).into()),
-    )
-    .unwrap();
-    let vector = Vector::declare(components.clone(), Some((source.clone()).into())).unwrap();
+    let mut source = Tensor::declare([components.with_name("saved_component").unwrap()]).unwrap();
+    source
+        .with_initializer(input::native_values(vec![1_f32, 2.]))
+        .unwrap();
+    let mut initialized =
+        Tensor::declare([components.with_name("current_component").unwrap()]).unwrap();
+    initialized.with_initializer(&source).unwrap();
+    let mut vector = Vector::declare(components.clone()).unwrap();
+    vector.with_initializer(source.clone()).unwrap();
     assert_eq!(initialized.axes()[0].name(), Some("current_component"));
     assert_eq!(vector.component_axis().name(), None);
     let update = (&mut initialized)
@@ -503,14 +501,23 @@ fn expression_initializers_keep_requested_names_and_independent_mutable_owners()
         &[1., 2.]
     );
     drop(run);
-    let vector_source = Vector::declare(
-        components.clone(),
-        Some(input::native_values(vec![1_f32, 2.])),
-    )
-    .unwrap();
+    let mut vector_source = Vector::declare(components.clone()).unwrap();
+    vector_source
+        .with_initializer(input::native_values(vec![1_f32, 2.]))
+        .unwrap();
     for source in [
-        Tensor::declare([components.clone()], Some((vector_source.clone()).into())).unwrap(),
-        Tensor::declare([components.clone()], Some((&vector_source).into())).unwrap(),
+        Tensor::declare([components.clone()])
+            .and_then(|mut declaration| {
+                declaration.with_initializer(vector_source.clone())?;
+                Ok(declaration)
+            })
+            .unwrap(),
+        Tensor::declare([components.clone()])
+            .and_then(|mut declaration| {
+                declaration.with_initializer(&vector_source)?;
+                Ok(declaration)
+            })
+            .unwrap(),
     ] {
         assert_eq!(
             source
@@ -523,23 +530,23 @@ fn expression_initializers_keep_requested_names_and_independent_mutable_owners()
             &[1., 2.]
         );
     }
-    let matrix_source = Matrix::declare(
-        components.clone(),
-        components.clone(),
-        Some(input::native_values(vec![1_f32, 2., 3., 4.])),
-    )
-    .unwrap();
+    let mut matrix_source = Matrix::declare(components.clone(), components.clone()).unwrap();
+    matrix_source
+        .with_initializer(input::native_values(vec![1_f32, 2., 3., 4.]))
+        .unwrap();
     for source in [
-        Tensor::declare(
-            [components.clone(), components.clone()],
-            Some((matrix_source.clone()).into()),
-        )
-        .unwrap(),
-        Tensor::declare(
-            [components.clone(), components],
-            Some((&matrix_source).into()),
-        )
-        .unwrap(),
+        Tensor::declare([components.clone(), components.clone()])
+            .and_then(|mut declaration| {
+                declaration.with_initializer(matrix_source.clone())?;
+                Ok(declaration)
+            })
+            .unwrap(),
+        Tensor::declare([components.clone(), components])
+            .and_then(|mut declaration| {
+                declaration.with_initializer(&matrix_source)?;
+                Ok(declaration)
+            })
+            .unwrap(),
     ] {
         assert_eq!(
             source

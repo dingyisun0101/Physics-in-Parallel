@@ -11,6 +11,12 @@ mod deferred;
 mod kernel;
 #[cfg(feature = "deferred")]
 mod literal;
+#[cfg(feature = "deferred")]
+mod operand;
+#[cfg(feature = "deferred")]
+pub use operand::ScalarOperand;
+#[cfg(feature = "deferred")]
+pub(crate) use operand::{ScalarSource, scalar_operand, scalar_source};
 mod magnitude;
 mod native;
 mod operations;

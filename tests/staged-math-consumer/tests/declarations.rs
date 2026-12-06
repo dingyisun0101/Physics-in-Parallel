@@ -12,7 +12,7 @@ use staged_math::{
 #[test]
 fn late_initialization_preserves_definition_and_creates_independent_runs() {
     let context = ExecutionContext::cpu().unwrap();
-    let positions = Vector::declare(Axis::with_length(3).unwrap(), None).unwrap();
+    let positions = Vector::declare(Axis::with_length(3).unwrap()).unwrap();
     assert!(positions.prepare(&context).is_err());
     assert_eq!(context.resident_bytes(), 0);
     let mut first = positions
@@ -44,7 +44,7 @@ fn input_cycles_and_initializer_overrides_error_before_numerical_allocation() {
         }
     }
     let context = ExecutionContext::cpu().unwrap();
-    let positions = Vector::declare(Axis::with_length(2).unwrap(), None).unwrap();
+    let positions = Vector::declare(Axis::with_length(2).unwrap()).unwrap();
     let error = positions
         .prepare_from(SelfSource(positions.clone()), &context)
         .and_then(|prepared| prepared.materialize())
@@ -52,11 +52,10 @@ fn input_cycles_and_initializer_overrides_error_before_numerical_allocation() {
         .unwrap();
     assert!(error.to_string().contains("cycle"), "{error}");
     assert_eq!(context.resident_bytes(), 0);
-    let initialized = Vector::declare(
-        Axis::with_length(2).unwrap(),
-        Some(initialization::constant(real!(1))),
-    )
-    .unwrap();
+    let mut initialized = Vector::declare(Axis::with_length(2).unwrap()).unwrap();
+    initialized
+        .with_initializer(initialization::constant(real!(1)))
+        .unwrap();
     assert!(
         initialized
             .prepare_from(initialization::ones(), &context)
@@ -69,7 +68,7 @@ fn input_cycles_and_initializer_overrides_error_before_numerical_allocation() {
 #[test]
 fn native_sources_do_not_silently_change_declared_precision() {
     let context = ExecutionContext::cpu().unwrap();
-    let positions = Vector::declare(Axis::with_length(2).unwrap(), None)
+    let positions = Vector::declare(Axis::with_length(2).unwrap())
         .unwrap()
         .with_representation::<f32>()
         .unwrap();
@@ -85,19 +84,16 @@ fn native_sources_do_not_silently_change_declared_precision() {
 #[test]
 fn named_progression_parameters_and_positional_argument_selection_compose() {
     let context = ExecutionContext::cpu().unwrap();
-    let coordinates = Vector::declare(
-        Axis::with_integer_indices(-1..=1).unwrap(),
-        Some(
-            (initialization::arithmetic_progression()
+    let mut coordinates = Vector::declare(Axis::with_integer_indices(-1..=1).unwrap()).unwrap();
+    coordinates
+        .with_initializer(
+            initialization::arithmetic_progression()
                 .first_term(real!(1))
                 .common_difference(real!(0.5))
-                .along_axis(1))
-            .into(),
-        ),
-    )
-    .unwrap()
-    .materialize(&context)
-    .unwrap();
+                .along_axis(1),
+        )
+        .unwrap();
+    let coordinates = coordinates.materialize(&context).unwrap();
     assert_eq!(
         coordinates
             .observe()
@@ -107,11 +103,14 @@ fn named_progression_parameters_and_positional_argument_selection_compose() {
         [1., 1.5, 2.]
     );
     assert!(
-        Vector::declare(
-            Axis::with_length(3).unwrap(),
-            Some((initialization::arithmetic_progression().first_term(real!(1))).into())
-        )
-        .is_err()
+        Vector::declare(Axis::with_length(3).unwrap())
+            .and_then(|mut declaration| {
+                declaration.with_initializer(
+                    initialization::arithmetic_progression().first_term(real!(1)),
+                )?;
+                Ok(declaration)
+            })
+            .is_err()
     );
 }
 
@@ -121,7 +120,7 @@ fn fields_use_the_same_late_source_and_trailing_component_signature() {
     use staged_math::{formulation::Field, structure::CartesianLattice};
     let context = ExecutionContext::cpu().unwrap();
     let lattice = CartesianLattice::periodic([Axis::with_length(2).unwrap()]).unwrap();
-    let velocity = Field::declare(lattice, [Axis::with_length(3).unwrap()], None).unwrap();
+    let velocity = Field::declare(lattice, [Axis::with_length(3).unwrap()]).unwrap();
     let state = velocity
         .prepare_from(initialization::constant(real!(4)), &context)
         .and_then(|prepared| prepared.materialize())
@@ -152,14 +151,10 @@ fn late_preparation_for_all_container_roles_runs_no_generator_until_initializati
             ScalarValue::try_from_native(2_f32)
         })
     };
-    let vector = Vector::declare(Axis::with_length(2).unwrap(), None).unwrap();
-    let matrix = Matrix::declare(
-        Axis::with_length(2).unwrap(),
-        Axis::with_length(2).unwrap(),
-        None,
-    )
-    .unwrap();
-    let tensor = Tensor::declare([Axis::with_length(3).unwrap()], None).unwrap();
+    let vector = Vector::declare(Axis::with_length(2).unwrap()).unwrap();
+    let matrix =
+        Matrix::declare(Axis::with_length(2).unwrap(), Axis::with_length(2).unwrap()).unwrap();
+    let tensor = Tensor::declare([Axis::with_length(3).unwrap()]).unwrap();
     let vector = vector.prepare_from(recipe(), &context).unwrap();
     let matrix = matrix.prepare_from(recipe(), &context).unwrap();
     let tensor = tensor.prepare_from(recipe(), &context).unwrap();
@@ -203,16 +198,15 @@ fn serialized_late_sources_keep_the_declarations_local_names_and_fixed_precision
     let context = ExecutionContext::cpu().unwrap();
     let mut bytes = Vec::new();
     {
-        let original = Tensor::declare(
-            [Axis::with_length(2)
-                .unwrap()
-                .with_name("saved_axis")
-                .unwrap()],
-            Some(input::native_values(vec![2_f32, 3.])),
-        )
-        .unwrap()
-        .materialize(&context)
+        let mut original = Tensor::declare([Axis::with_length(2)
+            .unwrap()
+            .with_name("saved_axis")
+            .unwrap()])
         .unwrap();
+        original
+            .with_initializer(input::native_values(vec![2_f32, 3.]))
+            .unwrap();
+        let original = original.materialize(&context).unwrap();
         original
             .prepare_serialization_to(writer(&mut bytes))
             .unwrap()
@@ -220,13 +214,10 @@ fn serialized_late_sources_keep_the_declarations_local_names_and_fixed_precision
             .unwrap();
     }
     assert_eq!(context.resident_bytes(), 0);
-    let target = Tensor::declare(
-        [Axis::with_length(2)
-            .unwrap()
-            .with_name("runtime_axis")
-            .unwrap()],
-        None,
-    )
+    let target = Tensor::declare([Axis::with_length(2)
+        .unwrap()
+        .with_name("runtime_axis")
+        .unwrap()])
     .unwrap();
     let source =
         Tensor::prepare_deserialization_from(reader(std::io::Cursor::new(bytes.clone()))).unwrap();

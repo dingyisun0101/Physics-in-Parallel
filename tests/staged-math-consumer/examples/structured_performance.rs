@@ -29,8 +29,12 @@ macro_rules! profile {($native:ty,$entries:expr,$ledger:ident,$profiles:ident)=>
     let entries=$entries;
     let context=benchmark_context::benchmark_context();
     let row=Axis::with_length(entries).and_then(|declared_axis| declared_axis.with_name("row")).unwrap();
-    let matrix=Matrix::declare(row.clone(), row.with_name("column").unwrap(), Some((initialization::canonical_entries(Storage::Diagonal,initialization::constant(real!(2)))).into())).unwrap().with_representation::<$native>().unwrap().materialize(&context).unwrap();
-    let vector=Vector::declare(row, Some((input::native_values(vec![3 as $native;entries])).into())).unwrap().materialize(&context).unwrap();
+    let mut matrix = Matrix::declare(row.clone(), row.with_name("column").unwrap()).unwrap();
+    matrix.with_initializer(initialization::canonical_entries(Storage::Diagonal,initialization::constant(real!(2)))).unwrap();
+    let matrix = matrix.with_representation::<$native>().unwrap().materialize(&context).unwrap();
+    let mut vector = Vector::declare(row).unwrap();
+    vector.with_initializer(input::native_values(vec![3 as $native;entries])).unwrap();
+    let vector = vector.materialize(&context).unwrap();
     let coefficients=vec![2 as $native;entries];let right=vec![3 as $native;entries];
     let native_matrix=nalgebra::DVector::from_vec(coefficients.clone());let native_vector=nalgebra::DVector::from_vec(right.clone());
     let mut pip=DiagonalMatrix::<$native>::empty(entries,entries);pip.fill(2 as $native);

@@ -1,0 +1,24 @@
+--- cpu-snapshot/tests/staged-math-consumer/tests/gpu.rs
++++ final-snapshot/tests/staged-math-consumer/tests/gpu.rs
+@@ -81,9 +81,11 @@
+             let count = count
+                 .with_integer_bounds(IntegerBounds::inclusive(0..=100).unwrap())
+                 .unwrap();
+-            let independent_product = (&real!(2.0))
++            let mut independent_factor = staged_math::scalar::Scalar::declare().unwrap();
++            independent_factor.with_initializer(real!(2.0)).unwrap();
++            let independent_product = (&independent_factor)
+                 .write_result_to(NewObject)
+-                .scalar_multiplication(&real!(3.0))
++                .scalar_multiplication(real!(3.0))
+                 .unwrap();
+             let mut progression = staged_math::tensor::Vector::declare(
+                 Axis::with_labels(["start", "middle", "end"])
+@@ -113,6 +115,7 @@
+                     .and_then(|declared_axis| declared_axis.with_name("site"))
+                     .unwrap()])
+                 .unwrap();
++            #[cfg(feature = "sparse")]
+             sparse_temperature
+                 .with_initializer(staged_math::input::native_entries(vec![(
+                     vec![2.into()],

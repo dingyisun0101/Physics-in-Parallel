@@ -102,20 +102,16 @@ fn validate<A: FactorizationAlgorithm>(source: &Matrix) -> Result<()> {
     Ok(())
 }
 impl<A: FactorizationAlgorithm> Factorization<A> {
-    /// Declares an operator's axes and optional initializer for this mathematical decomposition.
-    pub fn declare(
-        row: crate::domain::Axis,
-        column: crate::domain::Axis,
-        initializer: Option<crate::initialization::Initializer>,
-    ) -> Result<Self> {
-        Self::new(&Matrix::declare(row, column, initializer)?)
+    /// Declares an operator's axes before initializing this mathematical decomposition.
+    pub fn declare(row: crate::domain::Axis, column: crate::domain::Axis) -> Result<Self> {
+        Self::new(&Matrix::declare(row, column)?)
     }
     /// Attaches operator values without replacing dependencies already captured by solves.
-    pub fn set_initializer(
+    pub fn with_initializer(
         &mut self,
         recipe: impl crate::initialization::InitializerRecipe<Matrix>,
     ) -> Result<()> {
-        self.source.set_initializer(recipe)
+        self.source.with_initializer(recipe)
     }
     /// Explicitly permits dense working arrays while retaining the source storage and dtype.
     /// Preparation reports the checked reservation; initialization admits it before allocation.

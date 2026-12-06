@@ -2,8 +2,10 @@ Deferred scalar definitions use the same destination grammar as native values:
 
 ```
 use staged_math::{real, NewObject, WriteResultTo};
-let initial = real!(0.1);
-let increment = real!(0.25);
+let mut initial = staged_math::scalar::Scalar::declare()?;
+initial.with_initializer(real!(0.1))?;
+let mut increment = staged_math::scalar::Scalar::declare()?;
+increment.with_initializer(real!(0.25))?;
 let combined = (&initial).write_result_to(NewObject).scalar_addition(&increment)?;
 assert!(combined.literal_descriptor().is_none());
 # Ok::<(), staged_math::Error>(())
@@ -16,8 +18,12 @@ bounds belong to the original owner and do not turn into Real lifetime bounds.
 
 ```
 use staged_math::{integer, NewObject, WriteResultTo, domain::Real, scalar::IntegerBounds};
-let count = integer!(3).with_integer_bounds(IntegerBounds::inclusive(0..=10)?)?;
-let divisor = integer!(2).with_integer_bounds(IntegerBounds::inclusive(1..=10)?)?;
+let mut count = staged_math::scalar::Scalar::declare()?;
+count.with_initializer(integer!(3))?;
+let count = count.with_integer_bounds(IntegerBounds::inclusive(0..=10)?)?;
+let mut divisor = staged_math::scalar::Scalar::declare()?;
+divisor.with_initializer(integer!(2))?;
+let divisor = divisor.with_integer_bounds(IntegerBounds::inclusive(1..=10)?)?;
 let ratio = (&count).write_result_to(NewObject.codomain::<Real>()).scalar_division(&divisor)?;
 let _double_precision_ratio = ratio.with_representation::<f64>()?;
 # Ok::<(), staged_math::Error>(())
@@ -29,8 +35,8 @@ including signed zeros; every component agrees with the selected field width.
 
 ```
 use staged_math::{NewObject, WriteResultTo, domain::{Complex, Real}, scalar::{ComplexValue, Scalar}};
-let real_component = Scalar::from_real_decimal("0.125")?;
-let imaginary_component = Scalar::from_real_decimal("-0.0")?;
+let real_component = staged_math::initialization::Initializer::from_real_decimal("0.125")?;
+let imaginary_component = staged_math::initialization::Initializer::from_real_decimal("-0.0")?;
 let value = Scalar::from_cartesian(&real_component, &imaginary_component)?
     .with_representation::<ComplexValue<f64>>()?;
 let imaginary_unit = Scalar::imaginary_unit();
@@ -42,7 +48,8 @@ An operation requires a conscious result destination:
 
 ```compile_fail
 use staged_math::real;
-let value = real!(1.0);
+let mut value = staged_math::scalar::Scalar::declare()?;
+value.with_initializer(real!(1.0))?;
 let _result = value.scalar_addition(&value);
 ```
 
@@ -53,8 +60,10 @@ Mathematical domains do not change implicitly, even before representation bindin
 use staged_math::{
     ErrorKind, NewObject, WriteResultTo, execution::ExecutionContext, integer, real,
 };
-let count = integer!(2);
-let length = real!(3.0);
+let mut count = staged_math::scalar::Scalar::declare()?;
+count.with_initializer(integer!(2))?;
+let mut length = staged_math::scalar::Scalar::declare()?;
+length.with_initializer(real!(3.0))?;
 let result = (&count)
     .write_result_to(NewObject)
     .scalar_addition(&length)?;
@@ -91,10 +100,12 @@ Existing Real/Complex input widths still require an explicit conversion to chang
 # #[cfg(feature="cpu")] {
 use staged_math::{WriteResultTo, execution::ExecutionContext, input, scalar::Scalar};
 let environment = ExecutionContext::cpu()?;
-let exact_count =
-    Scalar::declare(Some(input::native_value(u128::MAX)))?.materialize(&environment)?;
-let mut magnitude =
-    Scalar::declare(Some(input::native_value(0_f64)))?.materialize(&environment)?;
+let mut exact_count = Scalar::declare()?;
+exact_count.with_initializer(input::native_value(u128::MAX))?;
+let exact_count = exact_count.materialize(&environment)?;
+let mut magnitude = Scalar::declare()?;
+magnitude.with_initializer(input::native_value(0_f64))?;
+let mut magnitude = magnitude.materialize(&environment)?;
 (&exact_count)
     .write_result_to(&mut magnitude)
     .absolute_value()?;

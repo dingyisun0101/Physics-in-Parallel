@@ -22,3 +22,9 @@ impl InitializerRecipe<Scalar> for &Scalar {
         self.clone().define(axes)
     }
 }
+
+impl InitializerRecipe<Scalar> for &crate::initialization::Initializer {
+    fn define(self, axes: &[Axis]) -> Result<Scalar> {
+        self.clone().define(axes)
+    }
+}
