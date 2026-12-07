@@ -17,6 +17,20 @@ pub(super) fn after_validation(result: Vector, validation: Vector) -> Result<Vec
     )?);
     Vector::from_tensor(&tensor)
 }
+/// A rank guard for matrix-valued basis changes, without changing coefficient bits.
+pub(super) fn matrix_after_validation(
+    result: crate::tensor::Matrix,
+    validation: Vector,
+) -> Result<crate::tensor::Matrix> {
+    crate::tensor::Matrix::from_tensor(&Tensor::from_definition(InferredDefinition::primitive(
+        result.axes().to_vec().into(),
+        vec![
+            CapturedObject::new(result.as_tensor().definition.clone()),
+            CapturedObject::new(validation.as_tensor().definition.clone()),
+        ],
+        ValidatedResult,
+    )?))
+}
 /// Both data dependencies execute before this checked independent copy can publish.
 #[derive(Debug)]
 struct ValidatedResult;

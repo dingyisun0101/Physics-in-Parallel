@@ -1,0 +1,77 @@
+{
+  "commands": [
+    {
+      "name": "all-feature-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math",
+        "-p",
+        "staged-math-consumer",
+        "--all-features",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 24.52680115500698
+    },
+    {
+      "name": "all-feature-docs",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "doc",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--all-features",
+        "--no-deps"
+      ],
+      "exit_code": 0,
+      "seconds": 6.876223077997565
+    },
+    {
+      "name": "api-check",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_public_api.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.9650056769896764
+    },
+    {
+      "name": "effect-check",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_effects.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.032017524004913867
+    },
+    {
+      "name": "completion-cases",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_operation_completion.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.02482794297975488
+    },
+    {
+      "name": "downstream-frozen",
+      "command": [
+        "python3",
+        "-u",
+        "tests/migration/staged_candidate.py"
+      ],
+      "exit_code": 0,
+      "seconds": 437.47484850199544
+    }
+  ],
+  "all_passed": true
+}

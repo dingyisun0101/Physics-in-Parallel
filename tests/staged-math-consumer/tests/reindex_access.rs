@@ -1,6 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
-    ErrorKind, NewObject, ThisObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject, ThisObject,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization,
     scalar::IntegerBounds,
@@ -23,14 +23,14 @@ fn explicit_axis_renaming_admits_gram_products_without_implicit_alignment() {
     .unwrap();
     matrix.with_initializer(vec![1_f64, 2., 3., 4.]).unwrap();
     let transpose = (&matrix)
-        .write_result_to(NewObject)
         .hermitian_transpose()
+        .write_result_to(NewObject)
         .unwrap()
         .renamed_view([("sample", "dual_sample")])
         .unwrap();
     let gram = (&matrix)
-        .write_result_to(NewObject)
         .matrix_multiplication(&transpose)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(gram.row_axis().name(), Some("sample"));
     assert_eq!(gram.column_axis().name(), Some("dual_sample"));
@@ -55,16 +55,16 @@ fn explicit_axis_renaming_admits_gram_products_without_implicit_alignment() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let transposed = (&matrix)
-        .write_result_to(NewObject)
         .hermitian_transpose()
+        .write_result_to(NewObject)
         .unwrap();
     let transposed = transposed
-        .write_result_to(NewObject)
         .axis_renaming([("sample", "dual_sample")])
+        .write_result_to(NewObject)
         .unwrap();
     let gram = (&matrix)
-        .write_result_to(NewObject)
         .matrix_multiplication(&transposed)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         gram.observe().unwrap().native_values::<f64>().unwrap(),
@@ -115,10 +115,10 @@ fn reindexing_is_an_explicit_bijection_and_independent_results_preserve_source_m
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let mut copy = (&original)
-        .write_result_to(NewObject)
         .axis_reindexing([Axis::with_labels(["x", "y", "z"])
             .and_then(|declared_axis| declared_axis.with_name("direction"))
             .unwrap()])
+        .write_result_to(NewObject)
         .unwrap();
     copy.write_native_element("y", 8_i16).unwrap();
     assert_eq!(
@@ -138,10 +138,10 @@ fn reindexing_is_an_explicit_bijection_and_independent_results_preserve_source_m
     );
     assert_eq!(original.component_axis().name(), Some("component"));
     let failure = copy
-        .write_result_to(NewObject)
         .axis_reindexing([Axis::with_length(4)
             .and_then(|declared_axis| declared_axis.with_name("bad"))
             .unwrap()])
+        .write_result_to(NewObject)
         .err()
         .unwrap();
     assert_eq!(failure.error().kind(), ErrorKind::Indices);
@@ -266,8 +266,8 @@ fn reindexed_aliases_retain_original_owner_coordinates_and_type_requirements() {
         .unwrap();
     increment.with_initializer(vec![1_u8, 2, 3]).unwrap();
     let update = (&mut alias)
-        .write_result_to(ThisObject)
         .tensor_addition(&increment)
+        .write_result_to(ThisObject)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&source)

@@ -14,7 +14,7 @@ use crate::{
 #[derive(Clone, Debug)]
 pub struct Basis {
     map: LinearMap,
-    factors: Factorization<HouseholderQr>,
+    pub(super) factors: Factorization<HouseholderQr>,
 }
 /// First-bound candidate basis without filled vectors or computed factors.
 pub struct PreparedBasis {
@@ -25,7 +25,7 @@ pub struct PreparedBasis {
 /// Numerically full-rank basis with immutable vectors and a reusable pivoted-QR solver.
 pub struct BasisState {
     map: LinearMapState,
-    factors: FactorizationState<HouseholderQr>,
+    pub(super) factors: FactorizationState<HouseholderQr>,
 }
 impl Basis {
     /// Declares candidate basis vectors from source coordinates into the target space.
@@ -387,5 +387,17 @@ impl Basis {
     /// Reports the rank check retained by this materialized basis.
     pub fn diagnostics(&self) -> Result<FactorSummary> {
         crate::execution::with_object_state(self, BasisState::diagnostics)
+    }
+}
+
+impl Basis {
+    /// Retains both the immutable generating matrix and its full-rank validation.
+    pub(super) fn validated_coefficients(&self) -> Result<crate::tensor::Matrix> {
+        let mut zero = Vector::declare(self.map.target_space().coordinate_axis().clone())?;
+        zero.with_initializer(crate::initialization::zeros())?;
+        let validation = (&self.factors)
+            .write_result_to(NewObject)
+            .least_squares(&zero)?;
+        super::validation::matrix_after_validation(self.factors.operator_snapshot()?, validation)
     }
 }

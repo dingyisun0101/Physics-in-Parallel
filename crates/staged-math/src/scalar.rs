@@ -60,3 +60,6 @@ pub use representation::{IntegerArithmetic, Representation, ScalarArithmetic, Sc
 pub use rounding::{BooleanLogic, RealRounding};
 #[cfg(feature = "deferred")]
 pub use state::{PreparedScalar, ScalarObservation, ScalarState};
+
+#[cfg(feature = "deferred")]
+mod operation_completion;

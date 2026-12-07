@@ -98,7 +98,11 @@ def classify(signature, parts):
     if name in {'execute', 'write_to', 'write_all'} and '&mut self' not in first:
         return 'external_io_or_synchronization', 'status_or_receipt'
     if name == 'write_result_to':
-        return 'select_explicit_result_destination', 'new_request_or_access_capability'
+        return 'complete_explicit_destination_operation', 'expression_update_or_ready_result_by_source_and_destination'
+    if 'PendingOperation<' in result:
+        if name.startswith('with_'):
+            return 'configure_pending_mathematical_operation', 'replacement_pending_description'
+        return 'describe_mathematical_operation', 'non_executable_pending_description'
     if writer:
         # Consuming the request builder does not consume a borrowed operand.
         if name.startswith('with_'):

@@ -1,6 +1,6 @@
 #![cfg(all(feature = "cpu", feature = "algorithms", feature = "serde"))]
 use staged_math::{
-    ErrorKind, NewObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject,
     algorithm::{Factorization, FactorizationAlgorithm, HouseholderQr, PivotedLu},
     execution::ExecutionContext,
     initialization,
@@ -74,7 +74,7 @@ fn round_trip<A: FactorizationAlgorithm, R: Representation>(
 }
 macro_rules! algorithm {
     ($matrix:ident,$context:ident,$representation:ty;$($operation:ident),+) => {$(
-        round_trip::<_, $representation>((&$matrix).write_result_to(NewObject).$operation().unwrap(), &$context, std::any::type_name::<$representation>());
+        round_trip::<_, $representation>((&$matrix).$operation().write_result_to(NewObject).unwrap(), &$context, std::any::type_name::<$representation>());
     )+};
 }
 #[test]
@@ -93,8 +93,8 @@ fn every_algorithm_and_field_precision_round_trips_through_one_canonical_format(
             let matrix = identity::<ComplexValue<$component>>();
             round_trip::<_, ComplexValue<$component>>(
                 (&matrix)
-                    .write_result_to(NewObject.codomain::<staged_math::domain::Complex>())
                     .eigendecomposition()
+                    .write_result_to(NewObject.codomain::<staged_math::domain::Complex>())
                     .unwrap(),
                 &context,
                 std::any::type_name::<ComplexValue<$component>>(),
@@ -125,8 +125,8 @@ fn saved_operator(context: &ExecutionContext) -> Vec<u8> {
         .with_initializer(vec![0.1_f64, 0., 0., 2.])
         .unwrap();
     let state = operator
-        .write_result_to(NewObject)
         .lu_factorization()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(context)
         .and_then(|prepared| prepared.instantiate())

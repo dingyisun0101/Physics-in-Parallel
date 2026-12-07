@@ -130,7 +130,7 @@ or fill numerical arrays inside `define`.
 use staged_math::initialization::InitializerRecipe;
 use staged_math::scalar::Scalar;
 use staged_math::tensor::{Axis, Tensor};
-use staged_math::{NewObject, Result, WriteResultTo, initialization, real};
+use staged_math::{NewObject, Result, MathematicalOperations, initialization, real};
 
 struct SquaredProfile {
     initial_coordinate: Scalar,
@@ -145,8 +145,8 @@ impl InitializerRecipe<Tensor> for &SquaredProfile {
                 .common_difference(self.coordinate_difference.clone()),
         )?;
         (&coordinates)
-            .write_result_to(NewObject)
             .hadamard_product(&coordinates)
+            .write_result_to(NewObject)
     }
 }
 let mut initial_coordinate = Scalar::declare()?;

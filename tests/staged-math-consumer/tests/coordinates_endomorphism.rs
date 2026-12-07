@@ -1,6 +1,6 @@
 #![cfg(all(feature = "algorithms", feature = "structures", feature = "cpu"))]
 use staged_math::{
-    NewObject, WriteResultTo,
+    MathematicalOperations, NewObject,
     execution::ExecutionContext,
     initialization,
     structure::CoordinateSpace,
@@ -37,8 +37,8 @@ fn one_space_admits_an_endomorphism_with_distinct_local_matrix_arguments() {
     .unwrap();
     assert_eq!(
         (&map)
-            .write_result_to(NewObject)
             .linear_transformation(&vector)
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&ExecutionContext::cpu().unwrap())
             .and_then(|prepared| prepared.instantiate())
@@ -85,22 +85,22 @@ fn independent_maps_and_bases_share_no_mutable_owner_and_consuming_failures_rest
         basis
     };
     let map_copy = (&map)
-        .write_result_to(NewObject)
         .independent_copy()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let basis_copy = (&basis)
-        .write_result_to(NewObject)
         .independent_copy()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let basis_copy = (&basis_copy)
-        .write_result_to(NewObject)
         .independent_copy()
+        .write_result_to(NewObject)
         .unwrap();
     let mut vector = staged_math::tensor::Vector::declare(space.coordinate_axis().clone()).unwrap();
     vector.with_initializer(initialization::ones()).unwrap();
@@ -110,8 +110,8 @@ fn independent_maps_and_bases_share_no_mutable_owner_and_consuming_failures_rest
         .unwrap();
     assert_eq!(
         basis_copy
-            .write_result_to(NewObject)
             .coordinates_in_basis(&vector)
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -132,19 +132,19 @@ fn independent_maps_and_bases_share_no_mutable_owner_and_consuming_failures_rest
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let failure = map_copy
-        .write_result_to(NewObject)
         .linear_transformation(&wrong)
+        .write_result_to(NewObject)
         .err()
         .unwrap();
     let restored = failure.into_source();
     let independent = (&restored)
-        .write_result_to(NewObject)
         .independent_copy()
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         independent
-            .write_result_to(NewObject)
             .linear_transformation(&vector)
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()

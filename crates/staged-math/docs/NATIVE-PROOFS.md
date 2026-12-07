@@ -49,12 +49,13 @@ precision; it does not select that precision. This adapter executes on CPU.
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{NewObject, WriteResultTo, execution::ExecutionContext,
+use staged_math::{NewObject, MathematicalOperations, execution::ExecutionContext,
     scalar::{Scalar, RealRounding}};
 let mut temperature = Scalar::declare()?.with_representation::<f64>()?;
 temperature.with_initializer(2.5_f64)?;
-let rounded = (&temperature).write_result_to(NewObject)
-    .function_application(<f64 as RealRounding>::nearest_integer)?;
+let rounded = (&temperature)
+    .function_application(<f64 as RealRounding>::nearest_integer)
+    .write_result_to(NewObject)?;
 let execution_context = ExecutionContext::cpu()?;
 let rounded = rounded.prepare(&execution_context)?.instantiate()?;
 assert_eq!(rounded.observe()?.native_value::<f64>()?, 2.0);

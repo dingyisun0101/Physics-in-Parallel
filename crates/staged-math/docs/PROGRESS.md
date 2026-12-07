@@ -654,3 +654,18 @@ structures, scientific algorithms, fields and downstream candidates were not yet
 implemented at that historical checkpoint. See the active-round inventory above for actual new
 operations. No complete algebra coverage, universal performance parity or
 downstream qualification is claimed.
+
+## Completed category-review refactor (2026-12-07 UTC)
+
+Implemented the final accepted review: operation-first destination-last typed
+completion, identity-preserving object/recipe operands and exact-token arrays,
+and explicit finite-dimensional linear geometry. Metric certification, basis
+changes and adjoints reuse existing matrix/factor providers; indefinite pairings
+remain separate from positive-definite norms. Current guides, examples and the
+Workflow fixture use the same grammar. Native downstream APIs remain unchanged.
+
+[Qualification](qualification/category-review/20261207T051404000707Z/README.md): 483 CPU tests, ten independent features,
+95 doctests, 20 scalar-only tests, four README examples, the Workflow fixture
+and 36 exact frozen downstream comparisons pass. All-feature/CUDA static checks,
+boundaries and API/effect audits pass. No frozen baseline was regenerated;
+no new device execution or performance result is claimed.

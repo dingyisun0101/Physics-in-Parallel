@@ -1,7 +1,7 @@
 #![cfg(all(feature = "algorithms", feature = "sparse"))]
 //! Independent batch/row/column loops cover the legacy stacked-vector action meaning.
 use staged_math::{
-    NewObject, WriteResultTo,
+    MathematicalOperations, NewObject,
     execution::ExecutionContext,
     tensor::{Axis, Matrix, Storage, Tensor},
 };
@@ -19,15 +19,15 @@ fn all_storage_families_support_batched_actions_in_both_axis_layouts_and_fixed_d
             let matrix = matrix.with_storage(storage).unwrap();let mut vectors = Tensor::declare([batch.clone(),component]).unwrap().with_representation::<$native>().unwrap();
 vectors.with_initializer(values.to_vec()).unwrap();
             for vectors in [vectors.clone(),vectors.permuted_view(["component","batch"]).unwrap()] {
-                let product=matrix.as_tensor().write_result_to(NewObject).contraction(&vectors,[("column","component")]).unwrap().write_result_to(NewObject).axis_permutation(["batch","row"]).unwrap();
+                let product=matrix.as_tensor().contraction(&vectors,[("column","component")]).write_result_to(NewObject).unwrap().axis_permutation(["batch","row"]).write_result_to(NewObject).unwrap();
                 assert_eq!(product.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap().native_values::<$native>().unwrap(),expected);
-                let ready_matrix=matrix.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();let ready_vectors=vectors.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();let product=ready_matrix.as_tensor().write_result_to(NewObject).contraction(&ready_vectors,[("column","component")]).unwrap().write_result_to(NewObject).axis_permutation(["batch","row"]).unwrap();
+                let ready_matrix=matrix.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();let ready_vectors=vectors.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();let product=ready_matrix.as_tensor().contraction(&ready_vectors,[("column","component")]).write_result_to(NewObject).unwrap().axis_permutation(["batch","row"]).write_result_to(NewObject).unwrap();
                 assert_eq!(product.observe().unwrap().native_values::<$native>().unwrap(),expected);
                 for destination_storage in [Storage::Dense,Storage::Sparse] {
                     let mut destination = Tensor::declare([batch.clone(),row.clone()]).unwrap().with_representation::<$native>().unwrap();
                     destination.with_initializer(vec![0 as $native;6]).unwrap();
                     let mut destination = destination.with_storage(destination_storage).unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
-                    (&product).write_result_to(&mut destination).independent_copy().unwrap();assert_eq!(destination.storage(),destination_storage);assert_eq!(destination.observe().unwrap().native_values::<$native>().unwrap(),expected);
+                    (&product).independent_copy().write_result_to(&mut destination).unwrap();assert_eq!(destination.storage(),destination_storage);assert_eq!(destination.observe().unwrap().native_values::<$native>().unwrap(),expected);
                 }
             }
         }

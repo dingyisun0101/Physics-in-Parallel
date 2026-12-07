@@ -1,7 +1,7 @@
 //! Public API tests: placement is automatic and no CubeCL API is imported.
 #![cfg(feature = "cuda")]
 use staged_math::{
-    NewObject, WriteResultTo,
+    MathematicalOperations, NewObject,
     execution::{ExecutionContext, ExecutionMode, ExecutionTarget, ObjectCollection},
     initialization, integer, real,
     scalar::IntegerBounds,
@@ -65,8 +65,8 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
             let mut calculated = initial.clone();
             for _ in 0..96 {
                 calculated = (&calculated)
-                    .write_result_to(NewObject)
                     .tensor_addition(&initial)
+                    .write_result_to(NewObject)
                     .unwrap();
             }
             let first = Selection::new()
@@ -84,8 +84,8 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
             let mut independent_factor = staged_math::scalar::Scalar::declare().unwrap();
             independent_factor.with_initializer(real!(2.0)).unwrap();
             let independent_product = (&independent_factor)
-                .write_result_to(NewObject)
                 .scalar_multiplication(real!(3.0))
+                .write_result_to(NewObject)
                 .unwrap();
             let mut progression = staged_math::tensor::Vector::declare(
                 Axis::with_labels(["start", "middle", "end"])
@@ -305,8 +305,8 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
             let mut calculation = initial.clone();
             for _ in 0..96 {
                 calculation = (&calculation)
-                    .write_result_to(NewObject)
                     .tensor_addition(&initial)
+                    .write_result_to(NewObject)
                     .unwrap();
             }
             let prepared = calculation.prepare(&context).unwrap();
@@ -372,8 +372,8 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
             );
             let source = state.try_clone().unwrap();
             (&mut state)
-                .write_result_to(ThisObject)
                 .hadamard_product(&source)
+                .write_result_to(ThisObject)
                 .unwrap();
             assert_eq!(
                 state
@@ -506,8 +506,8 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                     .select_range("column", 2..=3)
                     .unwrap();
                 (&mut state.view_mut(region.clone()).unwrap())
-                    .write_result_to(ThisObject)
                     .constant_assignment(&fill_value)
+                    .write_result_to(ThisObject)
                     .unwrap();
                 assert_eq!(
                     state
@@ -529,8 +529,8 @@ fn gpu_resident_ready_writes_and_native_operations_remain_coherent() {
                     .and_then(|prepared| prepared.instantiate())
                     .unwrap();
                 (&mut state.view_mut(region.clone()).unwrap())
-                    .write_result_to(ThisObject)
                     .axis_scalar_multiplication("column", &scales)
+                    .write_result_to(ThisObject)
                     .unwrap();
                 assert_eq!(
                     state

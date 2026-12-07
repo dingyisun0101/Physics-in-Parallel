@@ -12,4 +12,6 @@ pub use definition::{
     SingularValueDecomposition,
 };
 pub use right_hand_side::{InitializedLinearSystemRightHandSide, LinearSystemRightHandSide};
-pub use workspace::DenseWorkspaceWriter;
+
+#[cfg(feature = "structures")]
+pub(in crate::algorithm) use backend::{HermitianCongruence, MetricValidation};

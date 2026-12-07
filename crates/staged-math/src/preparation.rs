@@ -18,6 +18,8 @@ mod cpu_bulk_sse2;
 #[cfg(feature = "transforms")]
 pub(crate) use arithmetic::Arithmetic as KernelArithmetic;
 #[cfg(feature = "tensor")]
+mod array_literal;
+#[cfg(feature = "tensor")]
 mod assignment;
 #[cfg(feature = "tensor")]
 mod fold;
@@ -25,6 +27,8 @@ mod fold;
 mod inner_product;
 #[cfg(feature = "tensor")]
 mod progression;
+#[cfg(feature = "tensor")]
+pub(crate) use array_literal::ArrayLiteral;
 #[cfg(feature = "tensor")]
 pub(crate) use assignment::{AxisScalarMultiplication, ConstantAssignment};
 #[cfg(feature = "tensor")]

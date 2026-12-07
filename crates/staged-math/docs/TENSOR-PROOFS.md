@@ -2,7 +2,7 @@
 Updates own definition identities instead of retaining borrowed callbacks:
 
 ```
-use staged_math::{domain::Real, initialization, real, tensor::{Axis, Selection, Tensor}, ThisObject, WriteResultTo};
+use staged_math::{domain::Real, initialization, real, tensor::{Axis, Selection, Tensor}, ThisObject, MathematicalOperations};
 fn require_owned<T: Send + Sync + 'static>(_: T) {}
 let axis = Axis::with_integer_indices(-2..=2)?.with_name("site")?;
 let mut state = Tensor::declare([axis.clone()])?;
@@ -11,7 +11,7 @@ let mut increment = Tensor::declare([axis])?;
 increment.with_initializer(initialization::constant(real!(0.25)))?;
 let update = {
     let mut selected = state.view_mut(Selection::new())?;
-    (&mut selected).write_result_to(ThisObject).tensor_addition(&increment)?
+    (&mut selected).tensor_addition(&increment).write_result_to(ThisObject)?
 };
 require_owned(update);
 assert_eq!(state.axes()[0].len(), 5);
@@ -71,7 +71,7 @@ Domains do not change silently during arithmetic:
 ```rust
 # #[cfg(feature="cpu")] {
 use staged_math::{
-    ErrorKind, NewObject, WriteResultTo,
+    ErrorKind, NewObject, MathematicalOperations,
     execution::ExecutionContext,
     initialization, integer, real,
     tensor::{Axis, Tensor},
@@ -82,8 +82,8 @@ integers.with_initializer(initialization::constant(integer!(0)))?;
 let mut reals = Tensor::declare([axis])?;
 reals.with_initializer(initialization::constant(real!(0)))?;
 let result = (&integers)
-    .write_result_to(NewObject)
-    .tensor_addition(&reals)?;
+    .tensor_addition(&reals)
+    .write_result_to(NewObject)?;
 assert_eq!(
     result
         .prepare(&ExecutionContext::cpu()?)

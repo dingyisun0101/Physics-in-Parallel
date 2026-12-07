@@ -1,6 +1,6 @@
 #![cfg(feature = "algorithms")]
 use staged_math::{
-    ErrorKind, NewObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject,
     domain::Real,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     tensor::{Axis, Matrix, Vector},
@@ -17,8 +17,8 @@ fn factorization_precision_remains_unresolved_until_an_explicit_first_binding_re
         .with_initializer(staged_math::initialization::identity_matrix())
         .unwrap();
     let definition = matrix
-        .write_result_to(NewObject)
         .lu_factorization()
+        .write_result_to(NewObject)
         .unwrap();
     let factor = definition
         .with_representation::<f64>()
@@ -29,8 +29,8 @@ fn factorization_precision_remains_unresolved_until_an_explicit_first_binding_re
     assert_eq!(factor.representation_name(), "f64");
     assert_eq!(
         factor
-            .write_result_to(NewObject)
             .upper_triangular_factor()
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -45,8 +45,8 @@ fn factorization_precision_remains_unresolved_until_an_explicit_first_binding_re
     matrix.with_initializer(vec![1_f32, 0., 0., 1.]).unwrap();
     assert!(
         matrix
-            .write_result_to(NewObject)
             .lu_factorization()
+            .write_result_to(NewObject)
             .unwrap()
             .with_representation::<f64>()
             .is_err()
@@ -87,12 +87,12 @@ fn retained_factors_support_vector_destinations_and_consuming_extraction() {
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
         .unwrap()
-        .write_result_to(NewObject)
         .lu_factorization()
+        .write_result_to(NewObject)
         .unwrap();
     (&factors)
-        .write_result_to(&mut destination)
         .linear_solve(&right)
+        .write_result_to(&mut destination)
         .unwrap();
     assert_eq!(
         destination
@@ -112,8 +112,8 @@ fn retained_factors_support_vector_destinations_and_consuming_extraction() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&factors)
-        .write_result_to(&mut upper)
         .upper_triangular_factor()
+        .write_result_to(&mut upper)
         .unwrap();
     let observed = upper.observe().unwrap();
     assert!(
@@ -124,8 +124,8 @@ fn retained_factors_support_vector_destinations_and_consuming_extraction() {
             .all(|value| value.is_finite())
     );
     let solution = factors
-        .write_result_to(NewObject)
         .linear_solve(&right)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         solution.observe().unwrap().native_values::<f64>().unwrap(),
@@ -135,8 +135,8 @@ fn retained_factors_support_vector_destinations_and_consuming_extraction() {
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
         .unwrap()
-        .write_result_to(NewObject)
         .singular_value_decomposition()
+        .write_result_to(NewObject)
         .unwrap();
     let mut values = Vector::declare(axis)
         .unwrap()
@@ -148,16 +148,16 @@ fn retained_factors_support_vector_destinations_and_consuming_extraction() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&singular)
-        .write_result_to(&mut values)
         .singular_values()
+        .write_result_to(&mut values)
         .unwrap();
     assert_eq!(
         values.observe().unwrap().native_values::<f64>().unwrap(),
         &[4., 2.]
     );
     let consumed = singular
-        .write_result_to(NewObject.codomain::<Real>())
         .singular_values()
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     assert_eq!(
         consumed.observe().unwrap().native_values::<f64>().unwrap(),
@@ -181,8 +181,8 @@ fn failed_consuming_factorization_and_solving_return_the_original_owners() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let failure = operator
-        .write_result_to(NewObject)
         .cholesky_factorization()
+        .write_result_to(NewObject)
         .err()
         .unwrap();
     assert_eq!(failure.error().kind(), ErrorKind::Domain);
@@ -205,8 +205,8 @@ fn failed_consuming_factorization_and_solving_return_the_original_owners() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let factors = singular
-        .write_result_to(NewObject)
         .lu_factorization()
+        .write_result_to(NewObject)
         .unwrap();
     let mut right = Vector::declare(axis)
         .unwrap()
@@ -218,8 +218,8 @@ fn failed_consuming_factorization_and_solving_return_the_original_owners() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let failure = factors
-        .write_result_to(NewObject)
         .linear_solve(&right)
+        .write_result_to(NewObject)
         .err()
         .unwrap();
     assert_eq!(failure.error().kind(), ErrorKind::Domain);
@@ -227,8 +227,8 @@ fn failed_consuming_factorization_and_solving_return_the_original_owners() {
     assert_eq!(recovered.representation_name(), "f64");
     assert!(
         (&recovered)
-            .write_result_to(NewObject)
             .upper_triangular_factor()
+            .write_result_to(NewObject)
             .is_ok()
     );
 }
@@ -255,12 +255,12 @@ fn factor_recipes_write_vector_solutions_through_explicit_retained_updates() {
         .unwrap();
     destination.with_initializer(vec![0_f64; 2]).unwrap();
     let factor = (&operator)
-        .write_result_to(NewObject)
         .lu_factorization()
+        .write_result_to(NewObject)
         .unwrap();
     let update = (&factor)
-        .write_result_to(&mut destination)
         .linear_solve(&right)
+        .write_result_to(&mut destination)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&operator)
@@ -280,8 +280,8 @@ fn factor_recipes_write_vector_solutions_through_explicit_retained_updates() {
         &[1., 2.]
     );
     let solution = factor
-        .write_result_to(NewObject)
         .linear_solve(&right)
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())

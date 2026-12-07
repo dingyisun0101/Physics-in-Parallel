@@ -18,7 +18,7 @@ The same methods describe deferred updates or act on initialized objects.
 use staged_math::domain::Real;
 use staged_math::execution::ExecutionContext;
 use staged_math::tensor::{Axis, Matrix, Vector};
-use staged_math::{NewObject, ThisObject, WriteResultTo, initialization, input, real};
+use staged_math::{NewObject, ThisObject, MathematicalOperations, initialization, input, real};
 
 let environment = ExecutionContext::cpu()?;
 let mut vectors = Matrix::declare(
@@ -31,23 +31,23 @@ let mut common_value = staged_math::scalar::Scalar::declare()?;
 common_value.with_initializer(real!(3))?;
 let common_value = common_value.prepare(&environment)?.instantiate()?;
 (&mut vector_state)
-    .write_result_to(ThisObject)
-    .constant_assignment(&common_value)?;
+    .constant_assignment(&common_value)
+    .write_result_to(ThisObject)?;
 
 let mut scales = Vector::declare(vector_state.row_axis().clone())?;
 scales.with_initializer(vec![1_f32, 2.])?;
 let scales = scales.prepare(&environment)?.instantiate()?;
 (&mut vector_state)
-    .write_result_to(ThisObject)
-    .axis_scalar_multiplication("component", &scales)?;
+    .axis_scalar_multiplication("component", &scales)
+    .write_result_to(ThisObject)?;
 assert_eq!(
     vector_state.observe()?.native_values::<f32>()?,
     &[3., 3., 3., 6., 6., 6.]
 );
 
 let squared_length = (&vector_state)
-    .write_result_to(NewObject.codomain::<Real>())
-    .squared_frobenius_norm()?;
+    .squared_frobenius_norm()
+    .write_result_to(NewObject.codomain::<Real>())?;
 assert!(
     (squared_length.observe()?.native_value::<f32>()? - 135.).abs()
         <= 16. * f32::EPSILON * 135.
@@ -65,7 +65,7 @@ Real even for Complex inputs. A new result therefore uses
 `NewObject.codomain::<Real>()`.
 
 An existing destination already specifies its mathematical domain and precision.
-For example, `.write_result_to(&mut magnitude).absolute_value()` can put a
+For example, `.absolute_value().write_result_to(&mut magnitude)` can put a
 Complex scalar's real magnitude into an existing Real scalar. Field operations
 preserve the source's component width: a `Complex<f32>` or Real f32 source cannot
 silently write a f64 metric. Convert the source explicitly when another field
@@ -80,7 +80,7 @@ and initialized scalar/tensor/ranked objects.
 ```rust
 # #[cfg(feature="cpu")] {
 use staged_math::execution::ExecutionContext;
-use staged_math::{WriteResultTo, input, scalar::Scalar};
+use staged_math::{MathematicalOperations, input, scalar::Scalar};
 
 let environment = ExecutionContext::cpu()?;
 let mut exact_count = Scalar::declare()?.with_representation::<u128>()?;
@@ -90,8 +90,8 @@ let mut magnitude = Scalar::declare()?.with_representation::<f64>()?;
 magnitude.with_initializer(0_f64)?;
 let mut magnitude = magnitude.prepare(&environment)?.instantiate()?;
 (&exact_count)
-    .write_result_to(&mut magnitude)
-    .absolute_value()?;
+    .absolute_value()
+    .write_result_to(&mut magnitude)?;
 assert_eq!(
     magnitude.observe()?.native_value::<f64>()?,
     u128::MAX as f64

@@ -3,7 +3,7 @@
 mod benchmark_context;
 use physics_in_parallel::math::{Backend, Tensor as PipTensor, scalar::Scalar as PipScalar};
 use staged_math::{
-    NewObject, WriteResultTo,
+    MathematicalOperations, NewObject,
     domain::Real,
     execution::{CpuResources, ObjectCollection},
     integer,
@@ -52,8 +52,8 @@ fn measure<R: Element>(length: usize, steps: usize) {
     let mut values = initial.clone();
     for _ in 0..steps {
         values = (&values)
-            .write_result_to(NewObject)
             .tensor_addition(&initial)
+            .write_result_to(NewObject)
             .unwrap();
     }
     let mut count = staged_math::scalar::Scalar::declare().unwrap();

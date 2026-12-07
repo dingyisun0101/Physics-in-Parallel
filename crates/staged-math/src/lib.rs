@@ -37,7 +37,11 @@ pub mod structure;
 pub mod tensor;
 
 #[cfg(any(test, feature = "deferred"))]
-pub use destination::{CodomainDestination, NewObject, ResultWriter, ThisObject, WriteResultTo};
+pub use destination::{
+    CodomainDestination, MathematicalOperations, NewObject, PendingOperation, ThisObject,
+};
+#[cfg(any(test, feature = "deferred"))]
+pub(crate) use destination::{ResultWriter, WriteResultTo};
 #[cfg(any(test, feature = "deferred"))]
 pub use error::OperationFailure;
 pub use error::{Error, ErrorKind, Result};

@@ -1,0 +1,42 @@
+[
+  {
+    "repo": "Physics-in-Parallel",
+    "branch": "codex/scalar-preparation-test",
+    "head": "1979b5675202f6ddd6f64ea77d4069a0b9e8d374",
+    "remote": "1979b5675202f6ddd6f64ea77d4069a0b9e8d374",
+    "positions": "0\t0",
+    "changed_paths": 162
+  },
+  {
+    "repo": "OmniFluid",
+    "branch": "codex/pip-primitives-test",
+    "head": "73511d0b1f85d928d1b0cfc551e9b41b6b11a322",
+    "remote": "73511d0b1f85d928d1b0cfc551e9b41b6b11a322",
+    "positions": "0\t0",
+    "changed_paths": 0
+  },
+  {
+    "repo": "DSES-simulator",
+    "branch": "codex/pip-primitives-test",
+    "head": "b14427e9e8d66a7b36e307ba8671239772a0f925",
+    "remote": "b14427e9e8d66a7b36e307ba8671239772a0f925",
+    "positions": "0\t0",
+    "changed_paths": 0
+  },
+  {
+    "repo": "Scientific-Workflow",
+    "branch": "codex/staged-compute-integration-test",
+    "head": "c48994b7625b752d839c3f196e19d41a08d14e04",
+    "remote": "c48994b7625b752d839c3f196e19d41a08d14e04",
+    "positions": "0\t0",
+    "changed_paths": 0
+  },
+  {
+    "repo": "fandong",
+    "branch": "codex/pip-primitives-test",
+    "head": "ff6f54d9507f442fa94df857de3045141d43ec37",
+    "remote": "ff6f54d9507f442fa94df857de3045141d43ec37",
+    "positions": "0\t0",
+    "changed_paths": 0
+  }
+]

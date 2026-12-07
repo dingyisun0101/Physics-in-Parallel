@@ -27,14 +27,14 @@ bounds choose the smallest supported sufficient representation; a typed source m
 ```rust
 # #[cfg(all(feature="tensor", feature="cpu"))] {
 use staged_math::{
-    NewObject, WriteResultTo,
+    NewObject, MathematicalOperations,
     execution::ExecutionContext,
     input,
     tensor::{Axis, Vector},
 };
 
 fn squared_components(values: &Vector) -> staged_math::Result<Vector> {
-    values.write_result_to(NewObject).squared_magnitude()
+    values.squared_magnitude().write_result_to(NewObject)
 }
 
 let mut velocity = Vector::declare(Axis::with_length(3)?.with_name("component")?)?

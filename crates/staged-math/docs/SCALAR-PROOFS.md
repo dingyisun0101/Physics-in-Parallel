@@ -1,12 +1,12 @@
 Deferred scalar definitions use the same destination grammar as native values:
 
 ```
-use staged_math::{real, NewObject, WriteResultTo};
+use staged_math::{real, NewObject, MathematicalOperations};
 let mut initial = staged_math::scalar::Scalar::declare()?;
 initial.with_initializer(real!(0.1))?;
 let mut increment = staged_math::scalar::Scalar::declare()?;
 increment.with_initializer(real!(0.25))?;
-let combined = (&initial).write_result_to(NewObject).scalar_addition(&increment)?;
+let combined = (&initial).scalar_addition(&increment).write_result_to(NewObject)?;
 assert!(combined.literal_descriptor().is_none());
 # Ok::<(), staged_math::Error>(())
 ```
@@ -17,14 +17,14 @@ existing Real/Complex operand still fixes component width. Integer lifetime
 bounds belong to the original owner and do not turn into Real lifetime bounds.
 
 ```
-use staged_math::{integer, NewObject, WriteResultTo, domain::Real, scalar::IntegerBounds};
+use staged_math::{integer, NewObject, MathematicalOperations, domain::Real, scalar::IntegerBounds};
 let mut count = staged_math::scalar::Scalar::declare()?;
 count.with_initializer(integer!(3))?;
 let count = count.with_integer_bounds(IntegerBounds::inclusive(0..=10)?)?;
 let mut divisor = staged_math::scalar::Scalar::declare()?;
 divisor.with_initializer(integer!(2))?;
 let divisor = divisor.with_integer_bounds(IntegerBounds::inclusive(1..=10)?)?;
-let ratio = (&count).write_result_to(NewObject.codomain::<Real>()).scalar_division(&divisor)?;
+let ratio = (&count).scalar_division(&divisor).write_result_to(NewObject.codomain::<Real>())?;
 let _double_precision_ratio = ratio.with_representation::<f64>()?;
 # Ok::<(), staged_math::Error>(())
 ```
@@ -34,13 +34,13 @@ definitions. Cartesian construction copies components directly when initialized,
 including signed zeros; every component agrees with the selected field width.
 
 ```
-use staged_math::{NewObject, WriteResultTo, domain::{Complex, Real}, scalar::{ComplexValue, Scalar}};
+use staged_math::{NewObject, MathematicalOperations, domain::{Complex, Real}, scalar::{ComplexValue, Scalar}};
 let real_component = staged_math::initialization::Initializer::from_real_decimal("0.125")?;
 let imaginary_component = staged_math::initialization::Initializer::from_real_decimal("-0.0")?;
 let value = Scalar::from_cartesian(&real_component, &imaginary_component)?
     .with_representation::<ComplexValue<f64>>()?;
 let imaginary_unit = Scalar::imaginary_unit();
-let _rotated = (&value).write_result_to(NewObject).scalar_multiplication(&imaginary_unit)?;
+let _rotated = (&value).scalar_multiplication(&imaginary_unit).write_result_to(NewObject)?;
 # Ok::<(), staged_math::Error>(())
 ```
 
@@ -58,15 +58,15 @@ Mathematical domains do not change implicitly, even before representation bindin
 ```rust
 # #[cfg(feature="cpu")] {
 use staged_math::{
-    ErrorKind, NewObject, WriteResultTo, execution::ExecutionContext, integer, real,
+    ErrorKind, NewObject, MathematicalOperations, execution::ExecutionContext, integer, real,
 };
 let mut count = staged_math::scalar::Scalar::declare()?;
 count.with_initializer(integer!(2))?;
 let mut length = staged_math::scalar::Scalar::declare()?;
 length.with_initializer(real!(3.0))?;
 let result = (&count)
-    .write_result_to(NewObject)
-    .scalar_addition(&length)?;
+    .scalar_addition(&length)
+    .write_result_to(NewObject)?;
 assert_eq!(
     result
         .prepare(&ExecutionContext::cpu()?)
@@ -98,7 +98,7 @@ Existing Real/Complex input widths still require an explicit conversion to chang
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{WriteResultTo, execution::ExecutionContext, input, scalar::Scalar};
+use staged_math::{MathematicalOperations, execution::ExecutionContext, input, scalar::Scalar};
 let environment = ExecutionContext::cpu()?;
 let mut exact_count = Scalar::declare()?.with_representation::<u128>()?;
 exact_count.with_initializer(u128::MAX)?;
@@ -107,8 +107,8 @@ let mut magnitude = Scalar::declare()?.with_representation::<f64>()?;
 magnitude.with_initializer(0_f64)?;
 let mut magnitude = magnitude.prepare(&environment)?.instantiate()?;
 (&exact_count)
-    .write_result_to(&mut magnitude)
-    .absolute_value()?;
+    .absolute_value()
+    .write_result_to(&mut magnitude)?;
 assert_eq!(
     magnitude.observe()?.native_value::<f64>()?,
     u128::MAX as f64

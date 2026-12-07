@@ -1,6 +1,6 @@
 #![cfg(feature = "tensor")]
 use staged_math::{
-    ErrorKind, NewObject, ThisObject, WriteResultTo, initialization, real,
+    ErrorKind, MathematicalOperations, NewObject, ThisObject, initialization, real,
     tensor::{Axis, IndexSet, Selection, Tensor},
 };
 
@@ -38,8 +38,8 @@ fn logical_labels_are_preserved_and_index_sets_must_match() {
     rebased.with_initializer(initialization::zeros()).unwrap();
     assert_eq!(
         (&selected)
-            .write_result_to(NewObject)
             .tensor_addition(&rebased)
+            .write_result_to(NewObject)
             .unwrap_err()
             .kind(),
         ErrorKind::Indices
@@ -87,8 +87,8 @@ fn construction_does_not_fill_values_and_update_outlives_construction_borrow() {
     let update = {
         let mut selected = target.view_mut(Selection::new()).unwrap();
         (&mut selected)
-            .write_result_to(ThisObject)
             .tensor_addition(&increment)
+            .write_result_to(ThisObject)
             .unwrap()
     };
     fn owned<T: Send + Sync + 'static>(_: &T) {}

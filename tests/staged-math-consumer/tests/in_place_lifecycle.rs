@@ -1,7 +1,7 @@
 //! Public lifecycle effects preserve identity, precision and one numerical owner per live run.
 #![cfg(feature = "cpu")]
 use staged_math::{
-    NewObject, Result, ThisObject, WriteResultTo,
+    MathematicalOperations, NewObject, Result, ThisObject,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization, real,
     scalar::Scalar,
@@ -96,8 +96,8 @@ fn retained_updates_change_the_existing_run_and_original_alias_observations() {
     let mut count = Scalar::declare().unwrap();
     let alias = count.clone();
     let increment = (&mut count)
-        .write_result_to(ThisObject)
         .scalar_addition(real!(1))
+        .write_result_to(ThisObject)
         .unwrap();
     let mut program = UpdatePlan::ordered((increment,));
     assert!(program.execute().is_err());
@@ -118,8 +118,8 @@ fn retained_updates_change_the_existing_run_and_original_alias_observations() {
     assert!(count.materialize(&context).is_err());
     // Another in-place program must not silently replay this live input's initializer.
     let mut another = (&count)
-        .write_result_to(NewObject)
         .scalar_addition(real!(2))
+        .write_result_to(NewObject)
         .unwrap();
     assert!(another.materialize(&context).is_err());
     assert_eq!(count.observe().unwrap().native_value::<f32>().unwrap(), 4.);
@@ -144,8 +144,8 @@ fn a_single_update_has_the_same_in_place_lifecycle_without_hidden_execution() {
     let mut value = Scalar::declare().unwrap();
     value.with_initializer(real!(7)).unwrap();
     let mut update = (&mut value)
-        .write_result_to(ThisObject)
         .scalar_multiplication(real!(2))
+        .write_result_to(ThisObject)
         .unwrap();
     assert!(update.execute().is_err());
     update.materialize(&context).unwrap();
@@ -169,8 +169,8 @@ fn independent_prepared_instances_keep_exact_results_within_each_precision() {
                 .unwrap();
             value.with_initializer(real!(0.1)).unwrap();
             let mut doubled = (&value)
-                .write_result_to(NewObject)
                 .scalar_addition(real!(0.1))
+                .write_result_to(NewObject)
                 .unwrap();
             let expected = doubled
                 .prepare(&context)
@@ -289,8 +289,8 @@ fn sampled_indices_and_distribution_aliases_observe_one_batch_owner() {
             .unwrap();
     distribution.with_initializer(vec![0_u16, 4]).unwrap();
     let selection = (&distribution)
-        .write_result_to(NewObject)
         .weighted_sampling(&random, coordinates)
+        .write_result_to(NewObject)
         .unwrap();
     let mut batch = ObjectCollection::new()
         .include(&distribution)

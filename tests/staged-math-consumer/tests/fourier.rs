@@ -1,7 +1,7 @@
 #![cfg(all(feature = "transforms", feature = "cpu"))]
 //! Direct O(N²) Fourier oracles and independent normalization/ownership checks.
 use staged_math::{
-    NewObject, WriteResultTo,
+    MathematicalOperations, NewObject,
     algorithm::fourier::{FourierNormalization as Normalization, NativeRealFourierPlan},
     domain::{Complex, Real},
     execution::ExecutionContext,
@@ -88,12 +88,12 @@ fn deferred_transforms_preserve_axis_labels_precision_borrowing_and_sparse_stora
         .unwrap();
     signal.with_initializer(vec![1f64, 2., 3., 4., 5.]).unwrap();
     let spectrum = (&signal)
-        .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform("time", frequency.clone(), Normalization::Inverse)
+        .write_result_to(NewObject.codomain::<Complex>())
         .unwrap();
     let restored = (&spectrum)
-        .write_result_to(NewObject.codomain::<Real>())
         .inverse_discrete_fourier_transform("frequency", samples.clone(), Normalization::Inverse)
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     let prepared = restored.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
@@ -121,8 +121,8 @@ fn deferred_transforms_preserve_axis_labels_precision_borrowing_and_sparse_stora
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let spectrum_ready = (&ready)
-        .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform("time", frequency.clone(), Normalization::Inverse)
+        .write_result_to(NewObject.codomain::<Complex>())
         .unwrap();
     assert_eq!(
         spectrum
@@ -154,8 +154,8 @@ fn deferred_transforms_preserve_axis_labels_precision_borrowing_and_sparse_stora
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&spectrum_ready)
-        .write_result_to(&mut destination)
         .inverse_discrete_fourier_transform("frequency", samples.clone(), Normalization::Inverse)
+        .write_result_to(&mut destination)
         .unwrap();
     assert_eq!(
         destination
@@ -190,14 +190,14 @@ fn deferred_transforms_preserve_axis_labels_precision_borrowing_and_sparse_stora
     }
     assert!(
         (&signal)
-            .write_result_to(NewObject.codomain::<Complex>())
             .discrete_fourier_transform("missing", frequency.clone(), Normalization::Inverse)
+            .write_result_to(NewObject.codomain::<Complex>())
             .is_err()
     );
     assert!(
         (&signal)
-            .write_result_to(NewObject.codomain::<Complex>())
             .discrete_fourier_transform("time", axis("wrong", 4), Normalization::Inverse)
+            .write_result_to(NewObject.codomain::<Complex>())
             .is_err()
     );
 }
@@ -216,12 +216,12 @@ fn middle_axis_batches_follow_each_declared_lane_and_fail_transactionally() {
         .unwrap();
     signal.with_initializer(values.clone()).unwrap();
     let spectrum = (&signal)
-        .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform("sample", frequencies.clone(), Normalization::Inverse)
+        .write_result_to(NewObject.codomain::<Complex>())
         .unwrap();
     let restored = (&spectrum)
-        .write_result_to(NewObject.codomain::<Real>())
         .inverse_discrete_fourier_transform("frequency", samples, Normalization::Inverse)
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     for (actual, expected) in restored
         .prepare(&context)
@@ -263,8 +263,8 @@ fn middle_axis_batches_follow_each_declared_lane_and_fail_transactionally() {
         .unwrap();
     assert!(
         (&invalid)
-            .write_result_to(&mut destination)
             .inverse_discrete_fourier_transform("frequency", samples, Normalization::Inverse)
+            .write_result_to(&mut destination)
             .is_err()
     );
     assert_eq!(
@@ -286,8 +286,8 @@ fn prepared_transforms_reuse_only_immutable_plans_and_release_the_cache_with_the
         .unwrap();
     signal.with_initializer(vec![1f32, 2., 3., 4., 5.]).unwrap();
     let spectrum = (&signal)
-        .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform("sample", axis("frequency", 3), Normalization::Inverse)
+        .write_result_to(NewObject.codomain::<Complex>())
         .unwrap();
     let prepared = spectrum.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
@@ -331,8 +331,8 @@ fn consuming_fourier_failure_returns_the_original_domain_and_impossible_lengths_
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let failure = source
-        .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform("time", axis("frequency", 5), Normalization::Inverse)
+        .write_result_to(NewObject.codomain::<Complex>())
         .err()
         .unwrap();
     let original = failure.into_source();
@@ -341,12 +341,12 @@ fn consuming_fourier_failure_returns_the_original_domain_and_impossible_lengths_
         [1., 2., 3., 4.]
     );
     let spectrum = original
-        .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform("time", axis("frequency", 3), Normalization::Inverse)
+        .write_result_to(NewObject.codomain::<Complex>())
         .unwrap();
     let restored = spectrum
-        .write_result_to(NewObject.codomain::<Real>())
         .inverse_discrete_fourier_transform("frequency", axis("time", 4), Normalization::Inverse)
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     assert_eq!(
         restored.observe().unwrap().native_values::<f32>().unwrap(),

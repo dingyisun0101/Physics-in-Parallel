@@ -1,11 +1,11 @@
 //! Mathematical algorithms built on scalar and tensor contracts.
 mod linear_algebra;
 pub use linear_algebra::{
-    CholeskyFactorization, DenseWorkspaceWriter, FactorSummary, Factorization,
-    FactorizationAlgorithm, FactorizationState, GeneralEigendecomposition,
-    HermitianEigendecomposition, HouseholderQr, InitializedLinearSystemRightHandSide,
-    LeastSquaresSolver, LinearSystemRightHandSide, LinearSystemSolver, PivotedLu,
-    PreparedFactorization, SchurDecomposition, SingularValueDecomposition,
+    CholeskyFactorization, FactorSummary, Factorization, FactorizationAlgorithm,
+    FactorizationState, GeneralEigendecomposition, HermitianEigendecomposition, HouseholderQr,
+    InitializedLinearSystemRightHandSide, LeastSquaresSolver, LinearSystemRightHandSide,
+    LinearSystemSolver, PivotedLu, PreparedFactorization, SchurDecomposition,
+    SingularValueDecomposition,
 };
 
 /// Exact categorical histograms and transactional local replacements.
@@ -21,3 +21,5 @@ pub mod coordinates;
 pub mod fourier;
 /// Explicit random sources with schedule-independent indexed mappings.
 pub mod random;
+
+mod operation_completion;

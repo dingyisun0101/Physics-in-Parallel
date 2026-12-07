@@ -124,11 +124,11 @@ Deferred scalar arguments also accept literal recipes directly:
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{NewObject, WriteResultTo, real, scalar::Scalar};
+use staged_math::{NewObject, MathematicalOperations, real, scalar::Scalar};
 let mut temperature = Scalar::declare()?;
 let increased_temperature = (&temperature)
-    .write_result_to(NewObject)
-    .scalar_addition(real!(2))?;
+    .scalar_addition(real!(2))
+    .write_result_to(NewObject)?;
 temperature.with_initializer(real!(273.15))?;
 # let _ = increased_temperature;
 # }

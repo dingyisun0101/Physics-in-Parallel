@@ -12,7 +12,7 @@ never share mutable selection state.
 ```rust
 # #[cfg(all(feature="algorithms",feature="cpu"))] {
 use staged_math::{
-    NewObject, WriteResultTo,
+    NewObject, MathematicalOperations,
     algorithm::{
         random::{IndexedRng, ResolvedRng, RngMethod, domain},
         sampling::{SamplingCoordinates, WeightedDistribution},
@@ -35,8 +35,8 @@ let selection_coordinates = SamplingCoordinates {
     component: 0,
 };
 let selected_category = (&distribution)
-    .write_result_to(NewObject)
-    .weighted_sampling(&indexed_random, selection_coordinates)?;
+    .weighted_sampling(&indexed_random, selection_coordinates)
+    .write_result_to(NewObject)?;
 let execution_context = ExecutionContext::cpu()?;
 let selected_category_state = selected_category.prepare(&execution_context)?.instantiate()?;
 let category_index = selected_category_state.observe()?;
@@ -47,7 +47,7 @@ assert!(known_categories.contains(&category_index));
 ```
 
 `SampledIndex` is a structural mathematical result. `prepare` resolves its
-sampling dependency; `PreparedSampledIndex::materialize` creates an independent
+sampling dependency; `PreparedSampledIndex::instantiate` creates an independent
 result, and `SampledIndexState::observe` returns `Index`, including a supplied
 string label or signed index. Its numerical ordinal carrier stays private.
 `item_axis` explains its possible values. A joint `ObjectCollection` can include
@@ -77,7 +77,7 @@ A consuming failure returns the original owner in `OperationFailure`.
 ```rust
 # #[cfg(all(feature="algorithms",feature="cpu"))] {
 use staged_math::{
-    NewObject, ThisObject, WriteResultTo,
+    NewObject, ThisObject, MathematicalOperations,
     algorithm::sampling::WeightedDistribution,
     execution::ExecutionContext,
     input,
@@ -94,11 +94,11 @@ let mut unit_weight = Scalar::declare()?.with_representation::<u8>()?;
 unit_weight.with_initializer(1_u8)?;
 let unit_weight = unit_weight.prepare(&execution_context)?.instantiate()?;
 (&mut distribution_state)
-    .write_result_to(ThisObject)
-    .weight_transfer("west", "north", &unit_weight)?;
+    .weight_transfer("west", "north", &unit_weight)
+    .write_result_to(ThisObject)?;
 let independent_distribution = (&distribution_state)
-    .write_result_to(NewObject)
-    .weight_replacement("east", &unit_weight)?;
+    .weight_replacement("east", &unit_weight)
+    .write_result_to(NewObject)?;
 assert_eq!(distribution_state.observe()?.total_weight, 4);
 assert_eq!(independent_distribution.observe()?.total_weight, 4);
 # }

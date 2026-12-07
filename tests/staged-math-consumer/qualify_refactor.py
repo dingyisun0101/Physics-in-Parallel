@@ -59,6 +59,8 @@ commands = [
     ('consumer-clippy', cargo + ['clippy', '--offline', '-p', 'staged-math-consumer', '--features', features, '--all-targets', '--', '-D', 'warnings'], None),
     ('boundaries', ['python3', 'tests/staged-math-consumer/check_boundaries.py'], None),
     ('effect-inventory', ['python3', 'tests/staged-math-consumer/audit_effects.py'], None),
+    ('operation-completion-cases', ['python3', 'tests/staged-math-consumer/audit_operation_completion.py'], None),
+    ('public-api-inventory', ['python3', 'tests/staged-math-consumer/audit_public_api.py'], None),
     ('frozen-before', ['python3', 'tests/migration/frozen.py', '--verify-only'], None),
 ]
 for feature in ['', 'deferred', 'tensor', 'algorithms', 'sparse', 'structures', 'formulations', 'transforms', 'random-streams', 'serde']:

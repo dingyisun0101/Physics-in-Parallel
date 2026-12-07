@@ -1,7 +1,7 @@
 //! Declaration, literal recipes and scalar operands share one deferred execution contract.
 #![cfg(feature = "cpu")]
 use staged_math::{
-    ErrorKind, NewObject, Result, ThisObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject, Result, ThisObject,
     domain::Real,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization::{self, Initializer},
@@ -68,12 +68,12 @@ fn shared_literal_recipes_do_not_couple_independent_object_precisions() {
         .unwrap();
     double.with_initializer(&recipe).unwrap();
     let single_sum = (&single)
-        .write_result_to(NewObject)
         .scalar_addition(&recipe)
+        .write_result_to(NewObject)
         .unwrap();
     let double_sum = (&double)
-        .write_result_to(NewObject)
         .scalar_addition(recipe)
+        .write_result_to(NewObject)
         .unwrap();
     let state = ObjectCollection::new()
         .include(&single_sum)
@@ -206,8 +206,8 @@ fn inline_literals_work_for_borrowed_mutating_supplied_and_consuming_operations(
     let context = ExecutionContext::cpu().unwrap();
     let mut source = Scalar::declare().unwrap();
     let doubled = (&source)
-        .write_result_to(NewObject)
         .scalar_multiplication(real!(2))
+        .write_result_to(NewObject)
         .unwrap();
     source.with_initializer(real!(3)).unwrap();
     assert_eq!(
@@ -224,8 +224,8 @@ fn inline_literals_work_for_borrowed_mutating_supplied_and_consuming_operations(
     let mut destination = Scalar::declare().unwrap();
     destination.with_initializer(real!(0)).unwrap();
     let assign = (&source)
-        .write_result_to(&mut destination)
         .scalar_addition(real!(4))
+        .write_result_to(&mut destination)
         .unwrap();
     let mut state = assign
         .prepare(&context)
@@ -234,8 +234,8 @@ fn inline_literals_work_for_borrowed_mutating_supplied_and_consuming_operations(
     state.execute().unwrap();
     assert_eq!(state.observe().unwrap().native_value::<f32>().unwrap(), 7.);
     let increment = (&mut source)
-        .write_result_to(ThisObject)
         .scalar_addition(&real!(1))
+        .write_result_to(ThisObject)
         .unwrap();
     let mut running = UpdatePlan::ordered((increment,))
         .prepare(&context)
@@ -251,8 +251,8 @@ fn inline_literals_work_for_borrowed_mutating_supplied_and_consuming_operations(
         4.
     );
     let consumed = source
-        .write_result_to(NewObject)
         .scalar_subtraction(real!(1))
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         consumed
@@ -276,8 +276,8 @@ fn literal_operands_keep_domain_inclusion_explicit_and_native_widths_exact() {
         .with_integer_bounds(staged_math::scalar::IntegerBounds::inclusive(0_u8..=7).unwrap())
         .unwrap();
     let incremented = (&numerator)
-        .write_result_to(NewObject)
         .scalar_addition(integer!(1))
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         incremented
@@ -291,8 +291,8 @@ fn literal_operands_keep_domain_inclusion_explicit_and_native_widths_exact() {
         8
     );
     let quotient = (&numerator)
-        .write_result_to(NewObject.codomain::<Real>())
         .scalar_division(real!(2))
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     assert_eq!(
         quotient
@@ -311,8 +311,8 @@ fn literal_operands_keep_domain_inclusion_explicit_and_native_widths_exact() {
         .unwrap();
     wide.with_initializer(-0_f64).unwrap();
     let product = (&wide)
-        .write_result_to(NewObject)
         .scalar_multiplication(real!(1))
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         product
@@ -328,8 +328,8 @@ fn literal_operands_keep_domain_inclusion_explicit_and_native_widths_exact() {
     );
     assert!(
         (&wide)
-            .write_result_to(NewObject)
             .scalar_addition(1_f32)
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&context)
             .is_err()
@@ -342,8 +342,8 @@ fn invalid_scalar_recipes_error_at_operation_or_composition_attachment() {
     source.with_initializer(real!(1)).unwrap();
     assert_eq!(
         (&source)
-            .write_result_to(NewObject)
             .scalar_addition(vec![1_f32, 2.])
+            .write_result_to(NewObject)
             .unwrap_err()
             .kind(),
         ErrorKind::Indices

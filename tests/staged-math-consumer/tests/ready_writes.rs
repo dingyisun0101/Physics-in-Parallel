@@ -223,7 +223,7 @@ fn scalar_writes_retain_the_first_binding() {
 
 #[test]
 fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
-    use staged_math::{NewObject, ThisObject, WriteResultTo};
+    use staged_math::{MathematicalOperations, NewObject, ThisObject};
     let context = ExecutionContext::cpu().unwrap();
     let mut definition = Tensor::declare([Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("entry"))
@@ -241,8 +241,8 @@ fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let independent = (&left)
-        .write_result_to(NewObject)
         .tensor_addition(&left)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         independent
@@ -253,8 +253,8 @@ fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
         &[2., 4.]
     );
     (&mut left)
-        .write_result_to(ThisObject)
         .hadamard_product(&right)
+        .write_result_to(ThisObject)
         .unwrap();
     assert_eq!(
         left.observe().unwrap().native_values::<f32>().unwrap(),
@@ -265,8 +265,8 @@ fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&left)
-        .write_result_to(&mut destination)
         .tensor_subtraction(&right)
+        .write_result_to(&mut destination)
         .unwrap();
     assert_eq!(
         destination
@@ -279,8 +279,8 @@ fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
     left.write_native_values(&[f32::MAX, f32::MAX]).unwrap();
     assert_eq!(
         (&left)
-            .write_result_to(&mut destination)
             .hadamard_product(&right)
+            .write_result_to(&mut destination)
             .err()
             .unwrap()
             .kind(),
@@ -301,8 +301,8 @@ fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
         .unwrap();
     assert!(
         (&right)
-            .write_result_to(NewObject)
             .tensor_addition(&foreign)
+            .write_result_to(NewObject)
             .is_err()
     );
     let mut scalar = staged_math::scalar::Scalar::declare().unwrap();
@@ -318,15 +318,15 @@ fn ready_arithmetic_executes_destinations_without_rebinding_or_stale_bounds() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&mut scalar)
-        .write_result_to(ThisObject)
         .scalar_multiplication(&factor)
+        .write_result_to(ThisObject)
         .unwrap();
     assert_eq!(scalar.observe().unwrap().native_value::<f32>().unwrap(), 6.);
 }
 
 #[test]
 fn consuming_operations_preserve_an_owner_on_failure_and_move_on_success() {
-    use staged_math::{NewObject, WriteResultTo, scalar::Scalar};
+    use staged_math::{MathematicalOperations, NewObject, scalar::Scalar};
     let context = ExecutionContext::cpu().unwrap();
     let mut source = Tensor::declare([Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("entry"))
@@ -351,8 +351,8 @@ fn consuming_operations_preserve_an_owner_on_failure_and_move_on_success() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let failure = source
-        .write_result_to(NewObject)
         .tensor_addition(&increments)
+        .write_result_to(NewObject)
         .err()
         .unwrap();
     assert_eq!(failure.error().kind(), ErrorKind::Overflow);
@@ -363,8 +363,8 @@ fn consuming_operations_preserve_an_owner_on_failure_and_move_on_success() {
     );
     source.write_native_values(&[1i8, 2]).unwrap();
     let result = source
-        .write_result_to(NewObject)
         .tensor_addition(&increments)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         result.observe().unwrap().native_values::<i8>().unwrap(),
@@ -389,8 +389,8 @@ fn consuming_operations_preserve_an_owner_on_failure_and_move_on_success() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let failure = scalar
-        .write_result_to(NewObject)
         .scalar_addition(&one)
+        .write_result_to(NewObject)
         .err()
         .unwrap();
     assert_eq!(
@@ -407,7 +407,7 @@ fn consuming_operations_preserve_an_owner_on_failure_and_move_on_success() {
 /// Reversed shared operands may be read concurrently without owner lock ordering.
 #[test]
 fn shared_ready_operands_allow_reversed_concurrent_reads() {
-    use staged_math::{NewObject, WriteResultTo};
+    use staged_math::{MathematicalOperations, NewObject};
     use std::sync::Barrier;
     let context = ExecutionContext::cpu().unwrap();
     let mut definition = Tensor::declare([Axis::with_length(2)
@@ -430,15 +430,15 @@ fn shared_ready_operands_allow_reversed_concurrent_reads() {
         let first = scope.spawn(|| {
             start.wait();
             (&left)
-                .write_result_to(NewObject)
                 .tensor_addition(&right)
+                .write_result_to(NewObject)
                 .unwrap()
         });
         let second = scope.spawn(|| {
             start.wait();
             (&right)
-                .write_result_to(NewObject)
                 .tensor_addition(&left)
+                .write_result_to(NewObject)
                 .unwrap()
         });
         for result in [first.join().unwrap(), second.join().unwrap()] {

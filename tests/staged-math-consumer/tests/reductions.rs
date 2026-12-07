@@ -1,6 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
-    NewObject, WriteResultTo,
+    MathematicalOperations, NewObject,
     execution::ExecutionContext,
     initialization,
     scalar::{ComplexValue, IntegerBounds, Scalar},
@@ -30,8 +30,8 @@ fn selected_integer_sums_bind_for_every_partial_sum_before_execution() {
         .with_initializer(initialization::constant(coefficient))
         .unwrap();
     let rows = (&source)
-        .write_result_to(NewObject)
         .axis_summation(["column"])
+        .write_result_to(NewObject)
         .unwrap();
     let values = rows
         .prepare(&context)
@@ -43,8 +43,8 @@ fn selected_integer_sums_bind_for_every_partial_sum_before_execution() {
         &[300, 300]
     );
     let columns = (&source)
-        .write_result_to(NewObject)
         .axis_summation(["row"])
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -55,8 +55,8 @@ fn selected_integer_sums_bind_for_every_partial_sum_before_execution() {
         &[200; 3]
     );
     let total = (&source)
-        .write_result_to(NewObject)
         .axis_summation(["row", "column"])
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -81,8 +81,8 @@ fn selected_integer_sums_bind_for_every_partial_sum_before_execution() {
         .unwrap();
     assert_eq!(ready.representation_name(), "u8");
     let error = (&ready)
-        .write_result_to(NewObject)
         .axis_summation(["column"])
+        .write_result_to(NewObject)
         .err()
         .unwrap();
     assert_eq!(error.kind(), staged_math::ErrorKind::Representation);
@@ -92,8 +92,8 @@ fn selected_integer_sums_bind_for_every_partial_sum_before_execution() {
     );
     let wider = ready.try_clone_exact_as::<u16>().unwrap();
     let result = (&wider)
-        .write_result_to(NewObject)
         .axis_summation(["column"])
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         result.observe().unwrap().native_values::<u16>().unwrap(),
@@ -117,8 +117,8 @@ fn selected_integer_sums_bind_for_every_partial_sum_before_execution() {
         ))
         .unwrap();
     let sum = (&negative)
-        .write_result_to(NewObject)
         .axis_summation(["term"])
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -151,8 +151,8 @@ fn diagonal_integer_axis_sums_use_one_contribution_but_full_sums_need_more() {
         .unwrap();
     for name in ["row", "column"] {
         let reduced = (&source)
-            .write_result_to(NewObject)
             .axis_summation([name])
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&context)
             .and_then(|prepared| prepared.instantiate())
@@ -164,8 +164,8 @@ fn diagonal_integer_axis_sums_use_one_contribution_but_full_sums_need_more() {
         );
     }
     let total = (&source)
-        .write_result_to(NewObject)
         .axis_summation(["row", "column"])
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -191,8 +191,8 @@ fn selected_integer_sum_proofs_handle_order_zero_and_empty_huge_metadata() {
         .with_initializer(initialization::constant(coefficient.clone()))
         .unwrap();
     let sum = (&scalar)
-        .write_result_to(NewObject)
         .axis_summation([] as [&str; 0])
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -217,8 +217,8 @@ fn selected_integer_sum_proofs_handle_order_zero_and_empty_huge_metadata() {
         .with_initializer(initialization::constant(coefficient))
         .unwrap();
     let reduced = (&empty)
-        .write_result_to(NewObject)
         .axis_summation(["first", "second"])
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -232,8 +232,8 @@ fn selected_integer_sum_proofs_handle_order_zero_and_empty_huge_metadata() {
             .is_empty()
     );
     let total = (&empty)
-        .write_result_to(NewObject)
         .axis_summation(["empty", "first", "second"])
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -256,7 +256,7 @@ fn full_summation_returns_a_scalar_in_logical_order_and_source_precision() {
     source
         .with_initializer(vec![1e20_f32, 1.0, -1e20, 3.0])
         .unwrap();
-    let total = (&source).write_result_to(NewObject).summation().unwrap();
+    let total = (&source).summation().write_result_to(NewObject).unwrap();
     let plan = total.prepare(&context).unwrap();
     assert!(
         plan.binding_report()
@@ -287,8 +287,8 @@ fn full_summation_returns_a_scalar_in_logical_order_and_source_precision() {
         .unwrap();
     assert_eq!(
         (&complex)
-            .write_result_to(NewObject)
             .summation()
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&context)
             .and_then(|prepared| prepared.instantiate())
@@ -322,8 +322,8 @@ fn strided_and_empty_summation_follow_mathematical_selection() {
         .view(Selection::new().fix_index("component", "y").unwrap())
         .unwrap();
     let state = (&component)
-        .write_result_to(NewObject)
         .summation()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -345,8 +345,8 @@ fn strided_and_empty_summation_follow_mathematical_selection() {
     .unwrap();
     empty.with_initializer(initialization::zeros()).unwrap();
     let state = (&empty)
-        .write_result_to(NewObject)
         .summation()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -375,8 +375,8 @@ fn integer_binding_accounts_for_partial_sums_even_with_a_tighter_result_bound() 
         .with_integer_bounds(IntegerBounds::inclusive(-100..=100).unwrap())
         .unwrap();
     let total = (&source)
-        .write_result_to(NewObject)
         .summation()
+        .write_result_to(NewObject)
         .unwrap()
         .with_integer_bounds(IntegerBounds::inclusive(0..=100).unwrap())
         .unwrap();
@@ -428,7 +428,7 @@ fn intermediate_overflow_never_masquerades_as_a_valid_final_sum() {
     floats
         .with_initializer(vec![f32::MAX, f32::MAX, -f32::MAX])
         .unwrap();
-    let total = (&floats).write_result_to(NewObject).summation().unwrap();
+    let total = (&floats).summation().write_result_to(NewObject).unwrap();
     assert!(
         total
             .prepare(&context)
@@ -447,7 +447,7 @@ fn intermediate_overflow_never_masquerades_as_a_valid_final_sum() {
     .with_representation::<i8>()
     .unwrap();
     integers.with_initializer(vec![i8::MAX, 1, -1]).unwrap();
-    let total = (&integers).write_result_to(NewObject).summation().unwrap();
+    let total = (&integers).summation().write_result_to(NewObject).unwrap();
     for _ in 0..2 {
         assert!(
             total

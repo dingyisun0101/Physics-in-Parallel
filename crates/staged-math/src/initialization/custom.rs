@@ -10,4 +10,12 @@ use crate::{Result, domain::Axis};
 pub trait InitializerRecipe<Object>: Sized {
     /// Describes values on exactly the requested logical axes; scalars receive no axes.
     fn define(self, axes: &[Axis]) -> Result<Object>;
+
+    /// Internal operand lowering: recipes define fresh values, while existing
+    /// mathematical objects preserve their identity instead of requesting a copy.
+    /// Custom recipes normally use the default implementation.
+    #[doc(hidden)]
+    fn define_operand(self, axes: &[Axis]) -> Result<Object> {
+        self.define(axes)
+    }
 }

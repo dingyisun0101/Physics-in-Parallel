@@ -1,7 +1,7 @@
 //! Bounded public-API CPU/mixed/PiP comparison with actual placement inspection.
 use physics_in_parallel::math::{Backend, Tensor as PipTensor, scalar::Scalar as PipScalar};
 use staged_math::{
-    NewObject, WriteResultTo,
+    MathematicalOperations, NewObject,
     domain::Real,
     execution::{ExecutionContext, ExecutionMode, ExecutionTarget},
     initialization, real,
@@ -59,8 +59,8 @@ fn measure<R: Element>(length: usize, additions: usize) {
     let mut result = initial.clone();
     for _ in 0..additions {
         result = (&result)
-            .write_result_to(NewObject)
             .tensor_addition(&initial)
+            .write_result_to(NewObject)
             .unwrap();
     }
     let construction_ns = started.elapsed().as_nanos();

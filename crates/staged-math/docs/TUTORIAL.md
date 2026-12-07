@@ -174,7 +174,7 @@ mathematical expressions, with representation and placement resolved later.
 ```rust
 # #[cfg(all(feature="tensor",feature="cpu"))] {
 use staged_math::{
-    NewObject, WriteResultTo,
+    NewObject, MathematicalOperations,
     execution::ExecutionContext,
     initialization, real,
     tensor::{Axis, Matrix},
@@ -189,8 +189,8 @@ coordinate.with_initializer(
         .along_axis("site"),
 )?;
 let doubled_coordinate = (&coordinate)
-    .write_result_to(NewObject)
-    .scalar_multiplication(&real!(2))?;
+    .scalar_multiplication(&real!(2))
+    .write_result_to(NewObject)?;
 let context = ExecutionContext::cpu()?;
 assert_eq!(
     doubled_coordinate
@@ -385,15 +385,15 @@ The same recipe and result-destination grammar works in both modes:
 # #[cfg(all(feature = "cpu", feature = "algorithms"))] {
 use staged_math::execution::{ExecutionContext, ExecutionMode};
 use staged_math::tensor::{Axis, Matrix};
-use staged_math::{NewObject, WriteResultTo, input};
+use staged_math::{NewObject, MathematicalOperations, input};
 let execution_context = ExecutionContext::builder()
     .mode(ExecutionMode::Mixed)
     .build()?;
 let mut coefficient_matrix = Matrix::declare(Axis::with_length(2)?, Axis::with_length(2)?)?;
 coefficient_matrix.with_initializer(vec![2.0_f32, 0.0, 0.0, 3.0])?;
 let squared_operator = (&coefficient_matrix)
-    .write_result_to(NewObject)
-    .matrix_multiplication(&coefficient_matrix)?;
+    .matrix_multiplication(&coefficient_matrix)
+    .write_result_to(NewObject)?;
 let prepared_operator = squared_operator.prepare(&execution_context)?;
 for alternative in &prepared_operator.binding_report().operations {
     println!("{}: {}", alternative.operation, alternative.reason);
@@ -419,17 +419,20 @@ provider prerequisites and numerical contracts.
 
 ## 6. Explicit ownership, destinations and errors
 
-`write_result_to` returns a single-use `ResultWriter`, never a persistent mode.
-`NewObject`, `ThisObject` and `CodomainDestination` are capabilities, not global
-settings. Only mathematically meaningful combinations have methods.
+`MathematicalOperations` describes an operation first. Its typed PendingOperation
+retains source access and arguments but cannot execute or materialize. Complete
+it with `write_result_to(destination)`; this returns the checked mathematical
+result or update command. `NewObject`, `ThisObject` and explicit codomains are
+one-use capabilities. Unsupported source/argument/destination combinations fail
+at compile time; destination-dependent mathematical checks occur on completion.
 
 | Expression | Effect |
 | --- | --- |
-| `(&source).write_result_to(NewObject).operation(...)` | Borrow source, produce an independent result |
-| `(&mut source).write_result_to(ThisObject).operation(...)` | Update the same role, signature and binding |
-| `source.write_result_to(NewObject).operation(...)` | Consume on success; preserve source in `OperationFailure` on numerical/shape failure |
-| `(&source).write_result_to(&mut destination).operation(...)` | Check and write supplied compatible storage |
-| `(&source).write_result_to(NewObject.codomain::<Real>()).operation(...)` | Explicitly select an admissible mathematical result domain |
+| `(&source).operation(...).write_result_to(NewObject)` | Borrow source, produce an independent result |
+| `(&mut source).operation(...).write_result_to(ThisObject)` | Update the same role, signature and binding |
+| `source.operation(...).write_result_to(NewObject)` | Consume on success; preserve source in `OperationFailure` on numerical/shape failure |
+| `(&source).operation(...).write_result_to(&mut destination)` | Check and write supplied compatible storage |
+| `(&source).operation(...).write_result_to(NewObject.codomain::<Real>())` | Explicitly select an admissible mathematical result domain |
 
 A definition update is an owned `ScalarUpdate`, `TensorUpdate`, `VectorUpdate` or
 `MatrixUpdate`; constructing it does not mutate values. Attach it to an
@@ -448,7 +451,7 @@ corresponding destination-driven operations. Ready owners expose an
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{ErrorKind, NewObject, WriteResultTo, execution::ExecutionContext, scalar::Scalar};
+use staged_math::{ErrorKind, NewObject, MathematicalOperations, execution::ExecutionContext, scalar::Scalar};
 let execution_context = ExecutionContext::cpu()?;
 let mut maximum = Scalar::declare()?.with_representation::<u8>()?;
 maximum.with_initializer(u8::MAX)?;
@@ -456,7 +459,7 @@ let maximum = maximum.prepare(&execution_context)?.instantiate()?;
 let mut one = Scalar::declare()?.with_representation::<u8>()?;
 one.with_initializer(1_u8)?;
 let one = one.prepare(&execution_context)?.instantiate()?;
-let failure = maximum.write_result_to(NewObject).scalar_addition(&one).err().unwrap();
+let failure = maximum.scalar_addition(&one).write_result_to(NewObject).err().unwrap();
 assert_eq!(failure.error().kind(), ErrorKind::Overflow);
 let recovered = failure.into_source();
 assert_eq!(recovered.observe()?.native_value::<u8>()?, u8::MAX);
@@ -505,7 +508,7 @@ vary fastest in logical observation and deterministic folds.
 ```rust
 # #[cfg(all(feature="tensor",feature="cpu"))] {
 use staged_math::{
-    NewObject, WriteResultTo,
+    NewObject, MathematicalOperations,
     execution::ExecutionContext,
     input,
     tensor::{Axis, Matrix, Vector},
@@ -517,8 +520,8 @@ operator.with_initializer(vec![2_f32, 1., 0., 3.])?;
 let mut displacement = Vector::declare(component)?;
 displacement.with_initializer(vec![4_f32, 5.])?;
 let response = (&operator)
-    .write_result_to(NewObject)
-    .matrix_vector_multiplication(&displacement)?;
+    .matrix_vector_multiplication(&displacement)
+    .write_result_to(NewObject)?;
 let context = ExecutionContext::cpu()?;
 assert_eq!(
     response
@@ -528,8 +531,8 @@ assert_eq!(
     &[13., 15.]
 );
 let magnitude_squared = (&displacement)
-    .write_result_to(NewObject)
-    .bilinear_inner_product(&displacement)?;
+    .bilinear_inner_product(&displacement)
+    .write_result_to(NewObject)?;
 assert_eq!(
     magnitude_squared
         .prepare(&context)?.instantiate()?
@@ -570,13 +573,14 @@ the intended representation without rebinding an existing source.
 
 Enable `algorithms` and `cpu`. Operands must use f32/f64 or the corresponding
 Complex components. Integer input needs an explicit field embedding before
-preparation. Sparse input needs an explicit dense conversion. Input packing
+preparation. Sparse input may retain its storage; the current dense factorization provider
+requires explicit `with_dense_workspace()` permission. Input packing
 preserves mathematical labels; no nalgebra type appears in user code.
 
 ```rust
 # #[cfg(all(feature="algorithms",feature="cpu"))] {
 use staged_math::{
-    NewObject, WriteResultTo,
+    NewObject, MathematicalOperations,
     execution::{ExecutionContext, ObjectCollection},
     input,
     tensor::{Axis, Matrix, Vector},
@@ -587,11 +591,11 @@ let mut stiffness = Matrix::declare(equation.clone(), unknown)?.with_representat
 stiffness.with_initializer(vec![4_f64, 1., 1., 3.])?;
 let mut force = Vector::declare(equation)?.with_representation::<f64>()?;
 force.with_initializer(vec![1_f64, 2.])?;
-let factors = (&stiffness).write_result_to(NewObject).lu_factorization()?;
-let displacement = (&factors).write_result_to(NewObject).linear_solve(&force)?;
+let factors = (&stiffness).lu_factorization().write_result_to(NewObject)?;
+let displacement = (&factors).linear_solve(&force).write_result_to(NewObject)?;
 let upper_factor = (&factors)
-    .write_result_to(NewObject)
-    .upper_triangular_factor()?;
+    .upper_triangular_factor()
+    .write_result_to(NewObject)?;
 
 let context = ExecutionContext::cpu()?;
 let results = ObjectCollection::new()
@@ -634,7 +638,7 @@ input equation slot. `LinearSystemRightHandSide` and
 
 Dense and Sparse operands use these same methods. For this provider's dense
 factorization workspace on a non-dense operator, explicitly choose
-`with_dense_workspace()` on the operation writer or factorization recipe.
+`with_dense_workspace()` on the pending operation or factorization recipe.
 `BindingReport.objects[*].working_storage` reports a
 `WorkingStorageRequirement`: algorithm, format, retained/temporary byte estimates
 and required/supplied permission. Missing permission is `ErrorKind::Workspace`;
@@ -643,8 +647,8 @@ full dense operator copy. Supplied Sparse results preserve their storage; new
 results can request `with_storage(Storage::Sparse)`. A sparse Basis uses the same
 explicit permission for its QR solver. See the runnable
 [working-storage lesson](WORKING-STORAGE.md) for the complete lifecycle, canonical
-reload and storage-selection guide. `DenseWorkspaceWriter` is the one-use adapter
-returned by `ResultWriter::with_dense_workspace`; users normally let Rust infer it.
+reload and storage-selection guide. Dense-workspace permission is part of the
+pending operation and precedes its final destination selection.
 
 `Factorization<A>` is a definition, `PreparedFactorization` fixes preparation,
 and `FactorizationState` retains reusable admitted factors. Definition
@@ -833,7 +837,7 @@ assignment. Transitive constants need not be included as observable outputs.
 ```rust
 # #[cfg(feature="cpu")] {
 use staged_math::{
-    ThisObject, WriteResultTo,
+    ThisObject, MathematicalOperations,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     real,
 };
@@ -842,8 +846,8 @@ population.with_initializer(real!(1))?;
 let mut increment = staged_math::scalar::Scalar::declare()?;
 increment.with_initializer(real!(0.5))?;
 let update = (&mut population)
-    .write_result_to(ThisObject)
-    .scalar_addition(&increment)?;
+    .scalar_addition(&increment)
+    .write_result_to(ThisObject)?;
 let experiment = ObjectCollection::new()
     .include(&population)
     .with_transition(UpdatePlan::ordered((update,)));
@@ -1006,7 +1010,7 @@ category set rejects every nonempty field.
 ```rust
 # #[cfg(all(feature="algorithms",feature="cpu"))] {
 use staged_math::{
-    NewObject, WriteResultTo,
+    NewObject, MathematicalOperations,
     execution::ExecutionContext,
     input,
     tensor::{Axis, Tensor},
@@ -1014,8 +1018,8 @@ use staged_math::{
 let mut categories = Tensor::declare([Axis::with_integer_indices(-1..=2)?.with_name("site")?])?.with_representation::<i16>()?;
 categories.with_initializer(vec![1_i16, 3, 1, 2])?;
 let counts = (&categories)
-    .write_result_to(NewObject)
-    .category_counts(Axis::with_length(3)?.with_name("category")?)?
+    .category_counts(Axis::with_length(3)?.with_name("category")?)
+    .write_result_to(NewObject)?
     .prepare(&ExecutionContext::cpu()?)?.instantiate()?;
 assert_eq!(counts.representation_name(), "u8");
 assert_eq!(counts.observe()?.native_values::<u8>()?, [2, 1, 1]);
@@ -1044,7 +1048,7 @@ and category domain, not only today's nonzero counts. Failure returns the owner.
 
 `WeightedDistribution::declare(items)` followed by `with_initializer(weights)` describes exact Integer-weighted
 sampling over a Vector's mathematical indices. A borrowed
-`write_result_to(NewObject).weighted_sampling(&random, coordinates)` defines a
+`weighted_sampling(&random, coordinates).write_result_to(NewObject)` defines a
 `SampledIndex`; materialize it once and `observe()` returns a mathematical `Index`,
 including supplied labels. Several draws in one ObjectCollection share one
 initialized cache. The distribution's own collection observation exposes exact
@@ -1149,15 +1153,14 @@ late-bound edge weights. Use `NeighborGraph::declare(node_axis, edges)`.
 Optional `prepare_from` binds a per-run source without modifying the template;
 preparation fills nothing and materialization builds an independent admitted cache.
 An empty edge set means isolated nodes. Edge endpoints are mathematical node indices.
-`from_ordinal_initializer` explicitly accepts native ordinals. The weight
-recipe uses a one-based `edge` axis; loops, duplicates and invalid endpoints error.
+The weight recipe uses a one-based `edge` axis; loops, duplicates and invalid endpoints error.
 `node_axis`, `edge_count`, preparation and binding reports inspect the definition.
 Initialization compiles an immutable CPU cache; the ready state reports fixed
 representation, exposes independent `weight_values`, and can explicitly copy or
 convert into another owner. `try_clone_native<R>` requests an independently
 represented native graph; it never borrows a mutable cache.
 
-The result writer exposes three operations, with new, supplied, consuming and
+The graph exposes three operation families, with new, supplied, consuming and
 retained forms where the result role permits them:
 
 - `selected_neighborhood_summation`: sum incident weights whose neighbor is
@@ -1241,8 +1244,8 @@ assert_eq!(restored_graph.representation_name(), "f32");
 ## 14. Coordinate maps and numerical bases
 
 Enable both `algorithms` and `structures`. `CoordinateSpace` is an ordered
-component axis: `new`, `coordinate_axis`, `dimension` and `vector(recipe)` need
-no numeric representation. Axis names are local tensor argument roles. Ordered
+component axis: `new`, `coordinate_axis` and `dimension` need no numeric
+representation. Declare a Vector separately and attach its initializer. Axis names are local tensor argument roles. Ordered
 labels identify components; names alone do not establish physical frame identity,
 orientation, units or a metric. Applications own those scientific meanings.
 
@@ -1252,13 +1255,14 @@ match those roles. An endomorphism may use the same space on both sides while
 its matrix uses distinct local row/column names. `source_space`, `target_space`
 and `coefficients` borrow metadata/ordinary matrices. Preparing and initializing
 use the existing Matrix compiler. `linear_transformation` accepts a compatible
-Vector and returns target coordinates; the result writer makes borrowing,
-consumption or a supplied vector explicit.
+Vector or a deferred recipe on the source space, and returns target coordinates.
+Finish the operation with `write_result_to` to select its destination. Borrowing
+and consumption follow the source access passed to the operation.
 
 ```rust
 # #[cfg(all(feature="algorithms",feature="structures",feature="cpu"))] {
 use staged_math::{
-    NewObject, WriteResultTo,
+    NewObject, MathematicalOperations,
     algorithm::coordinates::{Basis, LinearMap},
     execution::ExecutionContext,
     initialization,
@@ -1281,8 +1285,8 @@ let mut ambient = Vector::declare(space.coordinate_axis().clone())?;
 ambient.with_initializer(initialization::ones())?;
 let ambient = ambient.prepare(&context)?.instantiate()?;
 let coordinates = (&basis)
-    .write_result_to(NewObject)
-    .coordinates_in_basis(&ambient)?;
+    .coordinates_in_basis(&ambient)
+    .write_result_to(NewObject)?;
 assert_eq!(coordinates.observe()?.native_values::<f32>()?, [1., 1.]);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
@@ -1308,6 +1312,12 @@ that could invalidate cached factors. To change coefficients, define a new map
 and basis explicitly. The supplied Vector destination retains its axes and
 binding, and numerical validation precedes publication.
 
+
+The [linear geometry lesson](LINEAR-GEOMETRY.md) extends these roles with explicit
+MetricTensor geometry. It teaches `composition`, `basis_transformation`, metric
+`adjoint`, pairings, norms, distances, Real angles, certification, storage and
+canonical persistence. No CoordinateSpace receives an implicit metric.
+
 ## 15. Explicit Fourier transforms
 
 Enable `transforms` and an execution backend. Tensor, Vector and Matrix use the
@@ -1326,7 +1336,7 @@ origin, frequency units or an automatic frequency shift.
 ```rust
 # #[cfg(all(feature="transforms",feature="cpu"))] {
 use staged_math::{
-    NewObject, WriteResultTo,
+    NewObject, MathematicalOperations,
     algorithm::fourier::FourierNormalization,
     domain::{Complex, Real},
     execution::ExecutionContext,
@@ -1336,19 +1346,19 @@ use staged_math::{
 let mut signal = Tensor::declare([Axis::with_length(4)?.with_name("sample")?])?;
 signal.with_initializer(vec![1_f32, 2., 3., 4.])?;
 let spectrum = (&signal)
-    .write_result_to(NewObject.codomain::<Complex>())
     .discrete_fourier_transform(
         "sample",
         Axis::with_length(3)?.with_name("frequency")?,
         FourierNormalization::Inverse,
-    )?;
+    )
+    .write_result_to(NewObject.codomain::<Complex>())?;
 let restored = (&spectrum)
-    .write_result_to(NewObject.codomain::<Real>())
     .inverse_discrete_fourier_transform(
         "frequency",
         Axis::with_length(4)?.with_name("sample")?,
         FourierNormalization::Inverse,
-    )?
+    )
+    .write_result_to(NewObject.codomain::<Real>())?
     .prepare(&ExecutionContext::cpu()?)?.instantiate()?;
 assert_eq!(
     restored.observe()?.native_values::<f32>()?,
@@ -1388,7 +1398,7 @@ Full Complex signals keep their domain without a repeated label:
 ```rust
 # #[cfg(all(feature="transforms",feature="cpu"))] {
 use staged_math::{
-    NewObject, WriteResultTo,
+    NewObject, MathematicalOperations,
     algorithm::fourier::FourierNormalization,
     execution::ExecutionContext,
     input,
@@ -1404,19 +1414,19 @@ wave.with_initializer(vec![
     ComplexValue::new(0., 0.),
 ])?;
 let spectrum = (&wave)
-    .write_result_to(NewObject)
     .discrete_fourier_transform(
         "sample",
         Axis::with_length(4)?.with_name("frequency")?,
         FourierNormalization::Inverse,
-    )?;
+    )
+    .write_result_to(NewObject)?;
 let restored = spectrum
-    .write_result_to(NewObject)
     .inverse_discrete_fourier_transform(
         "frequency",
         sample_axis,
         FourierNormalization::Inverse,
-    )?
+    )
+    .write_result_to(NewObject)?
     .prepare(&ExecutionContext::cpu()?)?.instantiate()?;
 assert_eq!(
     restored.observe()?.native_values::<ComplexValue<f32>>()?,

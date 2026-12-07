@@ -17,7 +17,7 @@ pairing consists of one product, accumulated from the additive identity.
 # #[cfg(all(feature="tensor",feature="cpu"))] {
 use staged_math::execution::ExecutionContext;
 use staged_math::tensor::{Axis, Tensor};
-use staged_math::{NewObject, WriteResultTo, input};
+use staged_math::{NewObject, MathematicalOperations, input};
 
 let environment = ExecutionContext::cpu()?;
 let mut left = Tensor::declare([
@@ -31,8 +31,8 @@ let mut right = Tensor::declare([
 ])?.with_representation::<f64>()?;
 right.with_initializer(vec![2_f64, 3., 4., 5.])?;
 let pairing = (&left)
-    .write_result_to(NewObject)
-    .bilinear_inner_product(&right)?;
+    .bilinear_inner_product(&right)
+    .write_result_to(NewObject)?;
 let pairing = pairing.prepare(&environment)?.instantiate()?;
 assert_eq!(pairing.observe()?.native_value::<f64>()?, 40.);
 # }
@@ -78,7 +78,7 @@ Tensor cannot change its frontend role into Scalar in place.
 use staged_math::execution::ExecutionContext;
 use staged_math::scalar::Scalar;
 use staged_math::tensor::{Axis, Vector};
-use staged_math::{NewObject, WriteResultTo, input};
+use staged_math::{NewObject, MathematicalOperations, input};
 
 let environment = ExecutionContext::cpu()?;
 let mut velocity = Vector::declare(Axis::with_labels(["x", "y"])?.with_name("component")?)?;
@@ -88,13 +88,13 @@ let mut squared_speed = Scalar::declare()?;
 squared_speed.with_initializer(0_f32)?;
 let mut squared_speed = squared_speed.prepare(&environment)?.instantiate()?;
 (&velocity)
-    .write_result_to(&mut squared_speed)
-    .hermitian_inner_product(&velocity)?;
+    .hermitian_inner_product(&velocity)
+    .write_result_to(&mut squared_speed)?;
 assert_eq!(squared_speed.observe()?.native_value::<f32>()?, 25.);
 let independent = velocity.try_clone()?;
 let pairing = independent
-    .write_result_to(NewObject)
-    .bilinear_inner_product(&velocity)?;
+    .bilinear_inner_product(&velocity)
+    .write_result_to(NewObject)?;
 assert_eq!(pairing.observe()?.native_value::<f32>()?, 25.);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())

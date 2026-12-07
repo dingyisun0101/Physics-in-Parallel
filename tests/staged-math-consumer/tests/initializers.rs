@@ -1,6 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
-    ErrorKind, NewObject, Result, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject, Result,
     execution::ExecutionContext,
     initialization::{self, InitializerRecipe},
     real,
@@ -17,16 +17,16 @@ impl InitializerRecipe<Tensor> for &ShiftedProfile {
         let mut base = Tensor::declare(axes.to_vec())?;
         base.with_initializer(initialization::constant(self.base.clone()))?;
         (&base)
-            .write_result_to(NewObject)
             .scalar_addition(&self.shift)
+            .write_result_to(NewObject)
     }
 }
 impl InitializerRecipe<Scalar> for &ShiftedProfile {
     fn define(self, axes: &[Axis]) -> Result<Scalar> {
         assert!(axes.is_empty());
         (&self.base)
-            .write_result_to(NewObject)
             .scalar_addition(&self.shift)
+            .write_result_to(NewObject)
     }
 }
 #[test]

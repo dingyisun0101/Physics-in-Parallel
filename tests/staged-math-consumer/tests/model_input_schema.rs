@@ -1,6 +1,6 @@
 #![cfg(all(feature = "cpu", feature = "serde"))]
 use staged_math::{
-    ErrorKind, Result, ThisObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, Result, ThisObject,
     execution::{
         ExecutionContext, Initializers, MathematicalModel, ModelInputBatch, ModelInputSchema,
         UpdatePlan, prepare_model_inputs_from,
@@ -41,8 +41,8 @@ impl Accumulation {
             .with_integer_bounds(IntegerBounds::inclusive(0_u8..=8).unwrap())
             .unwrap();
         let update = (&mut total)
-            .write_result_to(ThisObject)
             .scalar_addition(&increment)
+            .write_result_to(ThisObject)
             .unwrap();
         Self {
             total,
@@ -399,8 +399,8 @@ fn field_batches_validate_topology_while_optional_axis_names_can_differ() {
                 .with_representation::<f64>()
                 .unwrap();
             let update = (&mut density)
-                .write_result_to(ThisObject)
                 .scalar_addition(&increment)
+                .write_result_to(ThisObject)
                 .unwrap();
             Self {
                 density,
@@ -499,8 +499,8 @@ fn expression_initializers_keep_requested_names_and_independent_mutable_owners()
     assert_eq!(initialized.axes()[0].name(), Some("current_component"));
     assert_eq!(vector.component_axis().name(), None);
     let update = (&mut initialized)
-        .write_result_to(ThisObject)
         .scalar_addition(&staged_math::real!(1))
+        .write_result_to(ThisObject)
         .unwrap();
     let mut run = ObjectCollection::new()
         .include(&source)

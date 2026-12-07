@@ -1,6 +1,6 @@
 #![cfg(feature = "scalar-cpu")]
 use staged_math::{
-    NewObject, WriteResultTo,
+    MathematicalOperations, NewObject,
     execution::ExecutionContext,
     initialization, integer, real,
     scalar::{IntegerBounds, Scalar},
@@ -15,8 +15,8 @@ fn deferred_scalars_bind_once_and_initialize_independently_without_tensors() {
     increment.with_initializer(real!(0.25)).unwrap();
     assert!(real!(0.1).literal_descriptor().is_some());
     let combined = (&initial)
-        .write_result_to(NewObject)
         .scalar_addition(&increment)
+        .write_result_to(NewObject)
         .unwrap();
     assert!(combined.literal_descriptor().is_none());
     let prepared = combined.prepare(&context).unwrap();
@@ -61,8 +61,8 @@ fn scalar_integer_bounds_and_typed_inputs_use_the_same_rules_as_containers() {
         .with_integer_bounds(IntegerBounds::inclusive(0..=200).unwrap())
         .unwrap();
     let total = (&count)
-        .write_result_to(NewObject)
         .scalar_addition(&count)
+        .write_result_to(NewObject)
         .unwrap();
     let state = total
         .prepare(&context)
@@ -123,10 +123,10 @@ fn custom_scalar_callbacks_and_retained_steps_do_not_require_the_tensor_feature(
         }))
         .unwrap();
     let update = (&mut scalar)
-        .write_result_to(ThisObject)
-        .function_application::<f32>(|value| {
+        .function_application::<f32, _>(|value| {
             staged_math::scalar::ScalarArithmetic::multiplication(value, value)
         })
+        .write_result_to(ThisObject)
         .unwrap();
     let mut state = ObjectCollection::new()
         .include(&scalar)

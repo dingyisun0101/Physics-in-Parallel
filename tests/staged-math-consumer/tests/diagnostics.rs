@@ -1,6 +1,6 @@
 #![cfg(feature = "scalar-cpu")]
 use staged_math::{
-    ErrorKind, NewObject, WriteResultTo, execution::ExecutionContext, real, scalar::Scalar,
+    ErrorKind, MathematicalOperations, NewObject, execution::ExecutionContext, real, scalar::Scalar,
 };
 
 #[test]
@@ -69,8 +69,8 @@ fn deferred_scalar_failures_preserve_the_numerical_category_and_operation() {
         .unwrap();
     maximum.with_initializer(f64::MAX).unwrap();
     let total = (&maximum)
-        .write_result_to(NewObject)
         .scalar_addition(&maximum)
+        .write_result_to(NewObject)
         .unwrap();
     for _ in 0..2 {
         let error = total
@@ -127,7 +127,7 @@ fn deferred_tensor_failures_identify_original_logical_labels_and_partial_sum() {
     let component = values
         .view(Selection::new().fix_index("component", "y").unwrap())
         .unwrap();
-    let total = (&component).write_result_to(NewObject).summation().unwrap();
+    let total = (&component).summation().write_result_to(NewObject).unwrap();
     let error = total
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -137,8 +137,8 @@ fn deferred_tensor_failures_identify_original_logical_labels_and_partial_sum() {
     assert!(error.to_string().contains("summation partial sum"));
     assert!(error.to_string().contains("site=0"));
     let combined = (&values)
-        .write_result_to(NewObject)
         .tensor_addition(&values)
+        .write_result_to(NewObject)
         .unwrap();
     let error = combined
         .prepare(&context)
@@ -220,8 +220,8 @@ fn general_collection_errors_use_the_report_object_instead_of_a_kernel_local_zer
         .unwrap();
     removals.with_initializer(vec![1_u8, 0]).unwrap();
     let result = (&populations)
-        .write_result_to(NewObject)
         .tensor_subtraction(&removals)
+        .write_result_to(NewObject)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&independent)
@@ -266,10 +266,10 @@ fn general_builtin_sums_and_lifetime_checks_keep_original_coordinates() {
         .with_initializer(vec![f32::MAX, f32::MAX, -f32::MAX])
         .unwrap();
     // A primitive forces the general graph's builtin sum rather than its fast-path compiler.
-    let conjugated = (&source).write_result_to(NewObject).conjugation().unwrap();
+    let conjugated = (&source).conjugation().write_result_to(NewObject).unwrap();
     let total = (&conjugated)
-        .write_result_to(NewObject)
         .summation()
+        .write_result_to(NewObject)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&independent)
@@ -294,8 +294,8 @@ fn general_builtin_sums_and_lifetime_checks_keep_original_coordinates() {
     .unwrap();
     source.with_initializer(vec![0_i16, 5]).unwrap();
     let copy = (&source)
-        .write_result_to(NewObject)
         .independent_copy()
+        .write_result_to(NewObject)
         .unwrap()
         .with_integer_bounds(IntegerBounds::inclusive(0..=4).unwrap())
         .unwrap();
@@ -341,8 +341,8 @@ fn retained_error_identifies_the_failing_future_operation_and_poisons_once() {
         .unwrap();
     negative_increment.with_initializer(vec![-5_i8]).unwrap();
     let update = (&mut population)
-        .write_result_to(ThisObject)
         .tensor_subtraction(&negative_increment)
+        .write_result_to(ThisObject)
         .unwrap();
     let experiment = ObjectCollection::new()
         .include(&independent)
@@ -403,8 +403,8 @@ fn dense_native_product_and_triangular_errors_retain_the_graph_report_identity()
     .unwrap();
     right.with_initializer(vec![2_f32]).unwrap();
     let result = (&operator)
-        .write_result_to(NewObject)
         .matrix_multiplication(&right)
+        .write_result_to(NewObject)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&independent)
@@ -439,8 +439,8 @@ fn dense_native_product_and_triangular_errors_retain_the_graph_report_identity()
         .unwrap();
     right.with_initializer(vec![1_f64, 1.]).unwrap();
     let result = (&operator)
-        .write_result_to(NewObject)
         .upper_triangular_solve(&right)
+        .write_result_to(NewObject)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&independent)

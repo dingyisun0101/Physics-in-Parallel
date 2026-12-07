@@ -1,7 +1,7 @@
 //! A complete model source binds once, far from declaration, without partial ready state.
 #![cfg(feature = "scalar-cpu")]
 use staged_math::{
-    ErrorKind, Result, ThisObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, Result, ThisObject,
     execution::{ExecutionContext, Initializers, MathematicalModel, ObjectCollection, UpdatePlan},
     initialization::{self, Initializer, InitializerRecipe},
     scalar::Scalar,
@@ -26,8 +26,8 @@ impl Accumulation {
         let mut total = Scalar::declare()?;
         let increment = Scalar::declare()?;
         let update = (&mut total)
-            .write_result_to(ThisObject)
-            .scalar_addition(&increment)?;
+            .scalar_addition(&increment)
+            .write_result_to(ThisObject)?;
         Ok(Self {
             total,
             increment,
@@ -327,8 +327,8 @@ fn batch_inputs_have_independent_owners_even_when_their_source_recipe_is_shared(
         .with_initializer(&second, shared)
         .unwrap();
     let update = (&mut first)
-        .write_result_to(ThisObject)
         .tensor_addition(&second)
+        .write_result_to(ThisObject)
         .unwrap();
     let computation = UpdatePlan::ordered((update,));
     let mut run = computation
@@ -348,8 +348,8 @@ fn batch_inputs_have_independent_owners_even_when_their_source_recipe_is_shared(
         [3, 4]
     );
     let doubled = (&second)
-        .write_result_to(NewObject)
         .tensor_addition(&second)
+        .write_result_to(NewObject)
         .unwrap();
     assert!(doubled.prepare(&context).is_err());
 }

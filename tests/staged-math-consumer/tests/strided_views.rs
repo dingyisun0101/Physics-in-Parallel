@@ -1,6 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
-    ErrorKind, NewObject, ThisObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject, ThisObject,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization,
     scalar::IntegerBounds,
@@ -63,7 +63,7 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
             .unwrap(),
         &[9., 1., 11., 3.]
     );
-    let sum = (&nested).write_result_to(NewObject).summation().unwrap();
+    let sum = (&nested).summation().write_result_to(NewObject).unwrap();
     assert_eq!(
         sum.prepare(&context)
             .and_then(|prepared| prepared.instantiate())
@@ -103,7 +103,7 @@ fn reversed_progressions_compose_with_permutations_and_preserve_mathematical_lab
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let mut negated = (&full).write_result_to(NewObject).negation().unwrap();
+    let mut negated = (&full).negation().write_result_to(NewObject).unwrap();
     assert_eq!(negated.axes(), full.axes());
     assert_eq!(
         negated.observe().unwrap().native_values::<f32>().unwrap(),
@@ -211,8 +211,8 @@ fn retained_progressions_enforce_actual_membership_and_permanent_alias_bounds() 
         .with_initializer(initialization::constant(staged_math::integer!(2)))
         .unwrap();
     let update = (&mut even)
-        .write_result_to(ThisObject)
         .tensor_addition(&increment)
+        .write_result_to(ThisObject)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&source)
@@ -238,8 +238,8 @@ fn retained_progressions_enforce_actual_membership_and_permanent_alias_bounds() 
         &[0; 4]
     );
     let update = (&mut even)
-        .write_result_to(ThisObject)
         .tensor_addition(&increment)
+        .write_result_to(ThisObject)
         .unwrap();
     assert_eq!(
         ObjectCollection::new()
@@ -342,8 +342,8 @@ fn progression_validation_and_full_width_labels_never_use_floating_metadata() {
         )
         .unwrap();
     let invalid = (&selected)
-        .write_result_to(NewObject)
         .tensor_addition(&selected)
+        .write_result_to(NewObject)
         .unwrap();
     let error = invalid
         .prepare(&context)

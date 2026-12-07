@@ -8,14 +8,16 @@ use crate::{
 /// One-use permission for a linear-algebra operation to allocate admitted dense working arrays.
 /// The original result-destination and ownership choice remain in force.
 #[must_use = "select a linear-algebra operation"]
-pub struct DenseWorkspaceWriter<Source, Destination> {
-    pub(in crate::algorithm::linear_algebra) source: Source,
-    pub(in crate::algorithm::linear_algebra) destination: Destination,
+pub(in crate::algorithm) struct DenseWorkspaceWriter<Source, Destination> {
+    pub(in crate::algorithm) source: Source,
+    pub(in crate::algorithm) destination: Destination,
 }
 impl<Source, Destination> ResultWriter<Source, Destination> {
     /// Explicitly allows dense algorithm workspace for the next linear-algebra operation.
     /// This does not convert an operand, select its precision or change its storage.
-    pub fn with_dense_workspace(self) -> DenseWorkspaceWriter<Source, Destination> {
+    pub(in crate::algorithm) fn with_dense_workspace(
+        self,
+    ) -> DenseWorkspaceWriter<Source, Destination> {
         DenseWorkspaceWriter {
             source: self.source,
             destination: self.destination,

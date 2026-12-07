@@ -16,7 +16,7 @@ pub trait InitializableObject: MathematicalObject {
 
 /// Advanced source association used inside a model's initialization adapter.
 ///
-/// Ordinary task startup calls the model's `initialize_from` once. Model authors
+/// Ordinary task startup composes the model's `prepare_from` and the prepared plan's `instantiate`. Model authors
 /// use this set to associate their complete input structure with declarations.
 /// Association describes work and validates signatures; it never fills numbers.
 #[derive(Clone, Default)]

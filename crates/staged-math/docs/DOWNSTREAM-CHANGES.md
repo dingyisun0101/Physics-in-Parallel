@@ -6,6 +6,21 @@ PiP and their applications. They do not yet replace every physical object with a
 new staged-physics model. The exact archived candidates, full application suites
 and performance interpretation are linked by [readiness](READINESS.md).
 
+## Completed category-review refactor
+
+Mathematical operations now use `source.operation(arguments).write_result_to(destination)`.
+The local Workflow fixture and all staged-math consumer examples use that grammar.
+Existing mathematical operands retain their identity; inline recipes can inherit
+unambiguous indices, so graph and metric operations accept `real!([ ... ])`
+without auxiliary declarations. The [linear-geometry guide](LINEAR-GEOMETRY.md)
+shows the distinct space, basis, general-map and explicit-metric roles.
+
+The three application test branches below currently use the native RNG, weighted
+sampling, Fourier, graph and spatial APIs. Those interfaces are unchanged in this
+round; they need no artificial edits to adopt the new expression grammar. Their
+scientific state and laws remain application-owned. Current frozen comparisons
+and previous performance measurements are recorded separately in readiness.
+
 ## DSES: count width reaches the sampler and event loop
 
 Previously the sampler expanded conserved counts to usize:

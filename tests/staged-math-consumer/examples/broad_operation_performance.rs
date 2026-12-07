@@ -1,7 +1,7 @@
 //! Matched complete-call costs for the mathematical operations absent from the older ledgers.
 use physics_in_parallel::math::{Backend as PipBackend, Tensor as PipTensor};
 use staged_math::{
-    NewObject, WriteResultTo,
+    MathematicalOperations, NewObject,
     domain::Real,
     execution::ExecutionContext,
     scalar::Scalar,
@@ -65,8 +65,8 @@ macro_rules! vectors {
                 macro_rules! unary {
                     ($name:ident,$reference:expr) => {{
                         let result = (&source)
-                            .write_result_to(NewObject)
                             .$name()
+                            .write_result_to(NewObject)
                             .unwrap()
                             .observe()
                             .unwrap();
@@ -78,7 +78,7 @@ macro_rules! vectors {
                             entries,
                             storage,
                             || {
-                                black_box((&source).write_result_to(NewObject).$name().unwrap());
+                                black_box((&source).$name().write_result_to(NewObject).unwrap());
                             },
                             || {
                                 black_box(black_box(&pip_source).map($reference));
@@ -98,8 +98,8 @@ macro_rules! vectors {
                 macro_rules! binary {
                     ($name:ident,$pip:ident,$reference:expr) => {{
                         let result = (&source)
-                            .write_result_to(NewObject)
                             .$name(&right)
+                            .write_result_to(NewObject)
                             .unwrap()
                             .observe()
                             .unwrap();
@@ -112,7 +112,7 @@ macro_rules! vectors {
                             storage,
                             || {
                                 black_box(
-                                    (&source).write_result_to(NewObject).$name(&right).unwrap(),
+                                    (&source).$name(&right).write_result_to(NewObject).unwrap(),
                                 );
                             },
                             || {
@@ -135,8 +135,8 @@ macro_rules! vectors {
                     || {
                         black_box(
                             (&source)
-                                .write_result_to(NewObject)
                                 .scalar_multiplication(&scalar)
+                                .write_result_to(NewObject)
                                 .unwrap(),
                         );
                     },
@@ -152,8 +152,8 @@ macro_rules! vectors {
                     || {
                         black_box(
                             (&source)
-                                .write_result_to(NewObject)
                                 .scalar_addition(&scalar)
+                                .write_result_to(NewObject)
                                 .unwrap(),
                         );
                     },
@@ -169,8 +169,8 @@ macro_rules! vectors {
                     || {
                         black_box(
                             (&source)
-                                .write_result_to(NewObject)
                                 .scalar_division(&scalar)
+                                .write_result_to(NewObject)
                                 .unwrap(),
                         );
                     },
@@ -184,7 +184,7 @@ macro_rules! vectors {
                     entries,
                     storage,
                     || {
-                        black_box((&source).write_result_to(NewObject).summation().unwrap());
+                        black_box((&source).summation().write_result_to(NewObject).unwrap());
                     },
                     || {
                         black_box(black_box(&pip_source).sum());
@@ -198,8 +198,8 @@ macro_rules! vectors {
                     || {
                         black_box(
                             (&source)
-                                .write_result_to(NewObject)
                                 .bilinear_inner_product(&right)
+                                .write_result_to(NewObject)
                                 .unwrap(),
                         );
                     },
@@ -215,8 +215,8 @@ macro_rules! vectors {
                     || {
                         black_box(
                             (&source)
-                                .write_result_to(NewObject)
                                 .hermitian_inner_product(&right)
+                                .write_result_to(NewObject)
                                 .unwrap(),
                         );
                     },
@@ -232,8 +232,8 @@ macro_rules! vectors {
                     || {
                         black_box(
                             (&source)
-                                .write_result_to(NewObject.codomain::<Real>())
                                 .euclidean_norm()
+                                .write_result_to(NewObject.codomain::<Real>())
                                 .unwrap(),
                         );
                     },
@@ -249,8 +249,8 @@ macro_rules! vectors {
                     || {
                         black_box(
                             (&source)
-                                .write_result_to(NewObject.codomain::<Real>())
                                 .squared_euclidean_norm()
+                                .write_result_to(NewObject.codomain::<Real>())
                                 .unwrap(),
                         );
                     },
@@ -266,8 +266,8 @@ macro_rules! vectors {
                     || {
                         black_box(
                             (&source)
-                                .write_result_to(NewObject.codomain::<Real>())
                                 .maximum_absolute_magnitude()
+                                .write_result_to(NewObject.codomain::<Real>())
                                 .unwrap(),
                         );
                     },
@@ -287,8 +287,8 @@ macro_rules! vectors {
                     || {
                         black_box(
                             (&source)
-                                .write_result_to(NewObject)
                                 .euclidean_normalization()
+                                .write_result_to(NewObject)
                                 .unwrap(),
                         );
                     },
@@ -366,8 +366,8 @@ macro_rules! matrices {
                     || {
                         black_box(
                             (&source)
-                                .write_result_to(NewObject)
                                 .matrix_multiplication(&source)
+                                .write_result_to(NewObject)
                                 .unwrap(),
                         );
                     },
@@ -383,8 +383,8 @@ macro_rules! matrices {
                     || {
                         black_box(
                             (&source)
-                                .write_result_to(NewObject)
                                 .matrix_vector_multiplication(&vector)
+                                .write_result_to(NewObject)
                                 .unwrap(),
                         );
                     },
@@ -398,7 +398,7 @@ macro_rules! matrices {
                     dimension,
                     storage,
                     || {
-                        black_box((&source).write_result_to(NewObject).transpose().unwrap());
+                        black_box((&source).transpose().write_result_to(NewObject).unwrap());
                     },
                     || {
                         black_box(black_box(&native).transpose());
@@ -412,8 +412,8 @@ macro_rules! matrices {
                     || {
                         black_box(
                             (&source)
-                                .write_result_to(NewObject)
                                 .hermitian_transpose()
+                                .write_result_to(NewObject)
                                 .unwrap(),
                         );
                     },
@@ -424,9 +424,9 @@ macro_rules! matrices {
                 macro_rules! factor {
                     ($name:ident,$reference:expr) => {{
                         let factors = (&source)
-                            .write_result_to(NewObject)
-                            .with_dense_workspace()
                             .$name()
+                            .with_dense_workspace()
+                            .write_result_to(NewObject)
                             .unwrap();
                         assert_eq!(factors.representation_name(), stringify!($kind));
                         paired(
@@ -437,9 +437,9 @@ macro_rules! matrices {
                             || {
                                 black_box(
                                     (&source)
-                                        .write_result_to(NewObject)
-                                        .with_dense_workspace()
                                         .$name()
+                                        .with_dense_workspace()
+                                        .write_result_to(NewObject)
                                         .unwrap(),
                                 );
                             },
@@ -474,9 +474,9 @@ macro_rules! matrices {
                     nalgebra::linalg::Schur::try_new(values, <$kind>::EPSILON, 10000).unwrap()
                 });
                 let factors = (&source)
-                    .write_result_to(NewObject)
-                    .with_dense_workspace()
                     .lu_factorization()
+                    .with_dense_workspace()
+                    .write_result_to(NewObject)
                     .unwrap();
                 let native_factors = native.clone().full_piv_lu();
                 paired(
@@ -487,8 +487,8 @@ macro_rules! matrices {
                     || {
                         black_box(
                             (&factors)
-                                .write_result_to(NewObject)
                                 .linear_solve(&vector)
+                                .write_result_to(NewObject)
                                 .unwrap(),
                         );
                     },
@@ -504,9 +504,9 @@ macro_rules! matrices {
                     || {
                         black_box(
                             (&source)
-                                .write_result_to(NewObject)
-                                .with_dense_workspace()
                                 .linear_solve(&vector)
+                                .with_dense_workspace()
+                                .write_result_to(NewObject)
                                 .unwrap(),
                         );
                     },
@@ -528,9 +528,9 @@ macro_rules! matrices {
                     || {
                         black_box(
                             (&source)
-                                .write_result_to(NewObject)
-                                .with_dense_workspace()
                                 .positive_definite_solve(&vector)
+                                .with_dense_workspace()
+                                .write_result_to(NewObject)
                                 .unwrap(),
                         );
                     },
@@ -552,9 +552,9 @@ macro_rules! matrices {
                     || {
                         black_box(
                             (&source)
-                                .write_result_to(NewObject)
-                                .with_dense_workspace()
                                 .least_squares(&vector)
+                                .with_dense_workspace()
+                                .write_result_to(NewObject)
                                 .unwrap(),
                         );
                     },
@@ -610,8 +610,8 @@ macro_rules! transforms {
                 Normalization::Unitary,
             ] {
                 let spectrum = (&source)
-                    .write_result_to(NewObject.codomain::<Complex>())
                     .discrete_fourier_transform("sample", frequencies.clone(), normalization)
+                    .write_result_to(NewObject.codomain::<Complex>())
                     .unwrap();
                 let native_spectrum = spectrum
                     .observe()
@@ -628,12 +628,12 @@ macro_rules! transforms {
                     || {
                         black_box(
                             (&source)
-                                .write_result_to(NewObject.codomain::<Complex>())
                                 .discrete_fourier_transform(
                                     "sample",
                                     frequencies.clone(),
                                     normalization,
                                 )
+                                .write_result_to(NewObject.codomain::<Complex>())
                                 .unwrap(),
                         );
                     },
@@ -657,12 +657,12 @@ macro_rules! transforms {
                     || {
                         black_box(
                             (&spectrum)
-                                .write_result_to(NewObject.codomain::<Real>())
                                 .inverse_discrete_fourier_transform(
                                     "frequency",
                                     samples.clone(),
                                     normalization,
                                 )
+                                .write_result_to(NewObject.codomain::<Real>())
                                 .unwrap(),
                         );
                     },
@@ -742,8 +742,8 @@ fn distributions() {
         };
         assert_eq!(
             (&distribution)
-                .write_result_to(NewObject)
                 .weighted_sampling(&random, coordinates)
+                .write_result_to(NewObject)
                 .unwrap(),
             staged_math::domain::Index::Integer(
                 i128::try_from(native.weighted_sampling(&random, coordinates).unwrap() + 1)
@@ -758,8 +758,8 @@ fn distributions() {
             || {
                 black_box(
                     (&distribution)
-                        .write_result_to(NewObject)
                         .weighted_sampling(&random, coordinates)
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },
@@ -775,8 +775,8 @@ fn distributions() {
             || {
                 black_box(
                     (&distribution)
-                        .write_result_to(NewObject)
                         .weighted_sampling_excluding(&random, coordinates, 1)
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },
@@ -799,8 +799,8 @@ fn distributions() {
                 let (from, to) = if direction { (1, 2) } else { (2, 1) };
                 direction = !direction;
                 (&mut distribution)
-                    .write_result_to(ThisObject)
                     .weight_transfer(from, to, &one)
+                    .write_result_to(ThisObject)
                     .unwrap();
             },
             || {
@@ -819,8 +819,8 @@ fn distributions() {
             || {
                 direction = !direction;
                 (&mut distribution)
-                    .write_result_to(ThisObject)
                     .weight_replacement(1, if direction { &two } else { &one })
+                    .write_result_to(ThisObject)
                     .unwrap();
             },
             || {

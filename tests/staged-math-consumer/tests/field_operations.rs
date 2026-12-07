@@ -1,6 +1,6 @@
 #![cfg(all(feature = "formulations", feature = "cpu"))]
 use staged_math::{
-    NewObject, ThisObject, WriteResultTo,
+    MathematicalOperations, NewObject, ThisObject,
     domain::{Axis, Complex, Real},
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     formulation::Field,
@@ -23,8 +23,8 @@ fn pointwise_fields_keep_lattice_component_axes_and_native_precision() {
     let mut scale = staged_math::scalar::Scalar::declare().unwrap();
     scale.with_initializer(real!(2)).unwrap();
     let scaled = (&density)
-        .write_result_to(NewObject)
         .scalar_multiplication(&scale)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(scaled.topology().periodic_axes(), &[true]);
     assert_eq!(scaled.values().axes(), density.values().axes());
@@ -46,8 +46,8 @@ fn pointwise_fields_keep_lattice_component_axes_and_native_precision() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let scaled = ready
-        .write_result_to(NewObject)
         .scalar_multiplication(&scale)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         scaled.observe().unwrap().native_values::<f32>().unwrap(),
@@ -64,8 +64,8 @@ fn deferred_field_updates_share_the_tensor_owner_and_execute_once() {
     let mut addition = Field::declare(lattice(false), []).unwrap();
     addition.with_initializer(constant(real!(3))).unwrap();
     let update = (&mut density)
-        .write_result_to(ThisObject)
         .field_addition(&addition)
+        .write_result_to(ThisObject)
         .unwrap();
     let mut run = ObjectCollection::new()
         .include(&density)
@@ -100,8 +100,8 @@ fn same_axes_with_different_periodicity_cannot_be_combined_or_written() {
     bounded.with_initializer(constant(real!(3))).unwrap();
     assert!(
         (&periodic)
-            .write_result_to(NewObject)
             .field_addition(&bounded)
+            .write_result_to(NewObject)
             .is_err()
     );
     assert_eq!(context.resident_bytes(), 0);
@@ -116,8 +116,8 @@ fn same_axes_with_different_periodicity_cannot_be_combined_or_written() {
         .unwrap();
     assert!(
         (&periodic)
-            .write_result_to(&mut bounded)
             .negation()
+            .write_result_to(&mut bounded)
             .is_err()
     );
     assert_eq!(
@@ -148,8 +148,8 @@ fn supplied_and_consuming_ready_operations_are_transactional() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&source)
-        .write_result_to(&mut destination)
         .field_addition(&addition)
+        .write_result_to(&mut destination)
         .unwrap();
     assert_eq!(
         destination
@@ -167,8 +167,8 @@ fn supplied_and_consuming_ready_operations_are_transactional() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let failure = destination
-        .write_result_to(NewObject)
         .scalar_division(&zero)
+        .write_result_to(NewObject)
         .err()
         .unwrap();
     let recovered = failure.into_source();
@@ -184,8 +184,8 @@ fn explicit_codomain_changes_values_and_retains_the_lattice() {
     let mut negative = Field::declare(lattice(true), []).unwrap();
     negative.with_initializer(constant(real!(-4))).unwrap();
     let root = (&negative)
-        .write_result_to(NewObject.codomain::<Complex>())
         .square_root()
+        .write_result_to(NewObject.codomain::<Complex>())
         .unwrap();
     let root = root
         .prepare(&context)
@@ -197,8 +197,8 @@ fn explicit_codomain_changes_values_and_retains_the_lattice() {
         &[ComplexValue::new(0., 2.); 3]
     );
     let magnitude = (&root)
-        .write_result_to(NewObject.codomain::<Real>())
         .squared_magnitude()
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     assert_eq!(
         magnitude.observe().unwrap().native_values::<f32>().unwrap(),
@@ -234,8 +234,8 @@ fn optional_local_axis_names_do_not_change_field_domains_or_shared_tensor_identi
         .unwrap();
     assert_eq!(shared.binding_report().outputs.len(), 1);
     let sum = (&associated)
-        .write_result_to(NewObject)
         .field_addition(&other)
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -253,8 +253,8 @@ fn optional_local_axis_names_do_not_change_field_domains_or_shared_tensor_identi
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&source)
-        .write_result_to(&mut destination)
         .negation()
+        .write_result_to(&mut destination)
         .unwrap();
     assert_eq!(
         destination
@@ -314,7 +314,7 @@ fn field_storage_and_late_preparation_use_the_single_tensor_binding() {
     assert_eq!(context.resident_bytes(), 0);
     let source = prepared.instantiate().unwrap();
     assert_eq!(source.storage(), Storage::Sparse);
-    let result = (&source).write_result_to(NewObject).negation().unwrap();
+    let result = (&source).negation().write_result_to(NewObject).unwrap();
     assert_eq!(result.storage(), Storage::Sparse);
     assert_eq!(
         result.observe().unwrap().native_values::<f32>().unwrap(),

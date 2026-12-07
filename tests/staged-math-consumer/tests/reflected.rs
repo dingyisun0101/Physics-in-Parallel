@@ -1,6 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
-    ErrorKind, NewObject, ThisObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject, ThisObject,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization,
     scalar::{ComplexValue, IntegerBounds},
@@ -294,7 +294,6 @@ fn reflected_aliases_cannot_mutate_unselected_entries_and_full_updates_remain_tr
         &[7, 2, 3, 2, 8, 5, 3, 5, 6]
     );
     let update = (&mut definition)
-        .write_result_to(ThisObject)
         .tensor_addition(
             &Tensor::declare(axes())
                 .and_then(|mut declaration| {
@@ -303,6 +302,7 @@ fn reflected_aliases_cannot_mutate_unselected_entries_and_full_updates_remain_tr
                 })
                 .unwrap(),
         )
+        .write_result_to(ThisObject)
         .unwrap();
     let mut run = ObjectCollection::new()
         .include(&definition)
@@ -321,8 +321,8 @@ fn reflected_aliases_cannot_mutate_unselected_entries_and_full_updates_remain_tr
     );
     let dense = values.try_clone_with_storage(Storage::Dense).unwrap();
     let product = (&dense)
-        .write_result_to(NewObject)
         .hadamard_product(&dense)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         product.observe().unwrap().native_values::<i16>().unwrap(),
@@ -347,7 +347,7 @@ fn reflected_negation_and_permuted_diagonals_preserve_implicit_zero_semantics() 
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let result = (&source).write_result_to(NewObject).negation().unwrap();
+    let result = (&source).negation().write_result_to(NewObject).unwrap();
     let observed = result.observe().unwrap();
     assert_eq!(
         observed.native_values::<f32>().unwrap(),
@@ -371,8 +371,8 @@ fn reflected_negation_and_permuted_diagonals_preserve_implicit_zero_semantics() 
         .unwrap();
     let permuted = diagonal.permuted_view(["column", "row"]).unwrap();
     let result = (&permuted)
-        .write_result_to(NewObject)
         .negation()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -391,8 +391,8 @@ fn reflected_negation_and_permuted_diagonals_preserve_implicit_zero_semantics() 
         )
         .unwrap();
     let result = (&selected)
-        .write_result_to(NewObject)
         .negation()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())

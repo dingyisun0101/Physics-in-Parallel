@@ -1,6 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
-    ErrorKind, NewObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject,
     domain::Real,
     execution::ExecutionContext,
     scalar::{ComplexValue, IntegerBounds, Scalar},
@@ -25,8 +25,8 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
         .unwrap();
     source.with_initializer(vec![1i16, 2, 3, 4, 5, 6]).unwrap();
     let product = (&source)
-        .write_result_to(NewObject)
         .hadamard_product(&source)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         product
@@ -40,8 +40,8 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
         &[1, 4, 9, 16, 25, 36]
     );
     let difference = (&source)
-        .write_result_to(NewObject)
         .tensor_subtraction(&source)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         difference
@@ -55,8 +55,8 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
         &[0; 6]
     );
     let transposed = (&source)
-        .write_result_to(NewObject)
         .axis_permutation(["column", "row"])
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         transposed
@@ -70,8 +70,8 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
         &[1, 4, 2, 5, 3, 6]
     );
     let copy = (&transposed)
-        .write_result_to(NewObject)
         .independent_copy()
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         copy.prepare(&environment)
@@ -84,8 +84,8 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
         &[1, 4, 2, 5, 3, 6]
     );
     let converted = (&product)
-        .write_result_to(NewObject)
         .exact_conversion::<f32>()
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         converted
@@ -104,8 +104,8 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
         .with_integer_bounds(IntegerBounds::inclusive(0u8..=120).unwrap())
         .unwrap();
     let squared = (&small)
-        .write_result_to(NewObject)
         .scalar_multiplication(&small)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         squared
@@ -127,8 +127,8 @@ fn checked_arithmetic_conversions_and_permutations_have_independent_results() {
     overflow.with_initializer(vec![i8::MIN]).unwrap();
     assert_eq!(
         (&overflow)
-            .write_result_to(NewObject)
             .negation()
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&environment)
             .and_then(|prepared| prepared.instantiate())
@@ -162,8 +162,8 @@ fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference
         .with_initializer(vec![7f32, 8., 9., 10., 11., 12.])
         .unwrap();
     let product = (&left)
-        .write_result_to(NewObject)
         .contraction(&right, [("column", "contract")])
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         product
@@ -177,8 +177,8 @@ fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference
         &[58., 64., 139., 154.]
     );
     let reduced = (&left)
-        .write_result_to(NewObject)
         .axis_summation(["row"])
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         reduced
@@ -198,8 +198,8 @@ fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference
     scalar.with_initializer(vec![2f32]).unwrap();
     assert_eq!(
         (&left)
-            .write_result_to(NewObject)
             .scalar_multiplication(&scalar)
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&environment)
             .and_then(|prepared| prepared.instantiate())
@@ -214,8 +214,8 @@ fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference
         .view(Selection::new().fix_index("row", "a").unwrap())
         .unwrap();
     let broadcast = (&row)
-        .write_result_to(NewObject)
         .broadcasting(axes(), [2])
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         broadcast
@@ -237,8 +237,8 @@ fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference
     wrong.with_initializer(vec![1f32; 3]).unwrap();
     assert!(
         (&left)
-            .write_result_to(NewObject)
             .contraction(&wrong, [("column", "contract")])
+            .write_result_to(NewObject)
             .is_err()
     );
     let mut empty = Tensor::declare([
@@ -254,8 +254,8 @@ fn explicit_index_contractions_reductions_broadcasts_and_strides_match_reference
     .unwrap();
     empty.with_initializer(Vec::<f32>::new()).unwrap();
     let sum = (&empty)
-        .write_result_to(NewObject)
         .axis_summation(["b"])
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         sum.prepare(&environment)
@@ -284,8 +284,8 @@ fn complex_metrics_preserve_component_width_and_reject_conflicts() {
         ])
         .unwrap();
     let magnitudes = (&values)
-        .write_result_to(NewObject.codomain::<Real>())
         .absolute_value()
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     assert_eq!(
         magnitudes
@@ -299,8 +299,8 @@ fn complex_metrics_preserve_component_width_and_reject_conflicts() {
         &[5., 12.]
     );
     let norm = (&values)
-        .write_result_to(NewObject.codomain::<Real>())
         .euclidean_norm()
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     assert_eq!(
         norm.prepare(&environment)
@@ -337,8 +337,8 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
         .unwrap();
     b.with_initializer(vec![4i32, 5, 6]).unwrap();
     assert_eq!(
-        (&a).write_result_to(NewObject)
-            .bilinear_inner_product(&b)
+        (&a).bilinear_inner_product(&b)
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&environment)
             .and_then(|prepared| prepared.instantiate())
@@ -350,8 +350,8 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
         32
     );
     assert_eq!(
-        (&a).write_result_to(NewObject)
-            .cross_product(&b)
+        (&a).cross_product(&b)
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&environment)
             .and_then(|prepared| prepared.instantiate())
@@ -363,8 +363,8 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
         &[-3, 6, -3]
     );
     assert_eq!(
-        (&a).write_result_to(NewObject)
-            .exterior_product(&b)
+        (&a).exterior_product(&b)
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&environment)
             .and_then(|prepared| prepared.instantiate())
@@ -389,8 +389,8 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
     matrix.with_initializer(vec![1f64, 2., 3., 4.]).unwrap();
     assert_eq!(
         (&matrix)
-            .write_result_to(NewObject)
             .trace()
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&environment)
             .and_then(|prepared| prepared.instantiate())
@@ -411,8 +411,8 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
     .unwrap();
     huge.with_initializer(vec![f32::MAX, f32::MAX]).unwrap();
     let normalized = (&huge)
-        .write_result_to(NewObject)
         .euclidean_normalization()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
@@ -424,8 +424,8 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
     }
     assert!(
         (&huge)
-            .write_result_to(NewObject.codomain::<Real>())
             .euclidean_norm()
+            .write_result_to(NewObject.codomain::<Real>())
             .unwrap()
             .prepare(&environment)
             .and_then(|prepared| prepared.instantiate())
@@ -442,8 +442,8 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
     zero.with_initializer(vec![0f32; 3]).unwrap();
     assert_eq!(
         (&zero)
-            .write_result_to(NewObject)
             .euclidean_normalization()
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&environment)
             .and_then(|prepared| prepared.instantiate())
@@ -468,8 +468,8 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
         .unwrap();
     assert_eq!(
         (&components)
-            .write_result_to(NewObject)
             .bilinear_inner_product(&components)
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&environment)
             .and_then(|prepared| prepared.instantiate())
@@ -482,8 +482,8 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
     );
     assert_eq!(
         (&components)
-            .write_result_to(NewObject)
             .hermitian_inner_product(&components)
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&environment)
             .and_then(|prepared| prepared.instantiate())
@@ -514,8 +514,8 @@ fn per_axis_norms_preserve_free_axes_and_handle_empty_vectors() {
         .with_initializer(vec![3f64, 4., 0., 0., 0., 12.])
         .unwrap();
     let norms = (&values)
-        .write_result_to(NewObject.codomain::<Real>())
         .axis_euclidean_norms("component")
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
@@ -525,8 +525,8 @@ fn per_axis_norms_preserve_free_axes_and_handle_empty_vectors() {
     assert_eq!(norms.axes()[0].name(), Some("sample"));
     assert_eq!(norms.native_values::<f64>().unwrap(), &[5., 12.]);
     let units = (&values)
-        .write_result_to(NewObject)
         .axis_euclidean_normalization("component")
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
@@ -538,8 +538,8 @@ fn per_axis_norms_preserve_free_axes_and_handle_empty_vectors() {
         &[0.6, 0.8, 0., 0., 0., 1.]
     );
     let by_column = (&values)
-        .write_result_to(NewObject.codomain::<Real>())
         .axis_euclidean_norms("sample")
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
@@ -561,8 +561,8 @@ fn per_axis_norms_preserve_free_axes_and_handle_empty_vectors() {
     empty.with_initializer(Vec::<f64>::new()).unwrap();
     assert_eq!(
         (&empty)
-            .write_result_to(NewObject.codomain::<Real>())
             .axis_euclidean_norms("component")
+            .write_result_to(NewObject.codomain::<Real>())
             .unwrap()
             .prepare(&environment)
             .and_then(|prepared| prepared.instantiate())
@@ -596,8 +596,8 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
-        (&a).write_result_to(NewObject.codomain::<Real>())
-            .euclidean_norm()
+        (&a).euclidean_norm()
+            .write_result_to(NewObject.codomain::<Real>())
             .unwrap()
             .observe()
             .unwrap()
@@ -606,8 +606,8 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
         5.
     );
     assert_eq!(
-        (&a).write_result_to(NewObject)
-            .hermitian_inner_product(&a)
+        (&a).hermitian_inner_product(&a)
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -616,8 +616,8 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
         25.
     );
     assert_eq!(
-        (&a).write_result_to(NewObject)
-            .cross_product(&a)
+        (&a).cross_product(&a)
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -626,8 +626,8 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
         &[0., 0., 0.]
     );
     let units = (&a)
-        .write_result_to(NewObject)
         .euclidean_normalization()
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         units.observe().unwrap().native_values::<f64>().unwrap(),
@@ -651,8 +651,8 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
         .unwrap();
     assert_eq!(
         (&mut rows)
-            .write_result_to(ThisObject)
             .axis_euclidean_normalization("component")
+            .write_result_to(ThisObject)
             .err()
             .unwrap()
             .kind(),
@@ -680,8 +680,8 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
         .unwrap();
     assert_eq!(
         (&matrix)
-            .write_result_to(NewObject)
             .trace()
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -702,8 +702,8 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
         .unwrap();
     assert_eq!(
         (&empty)
-            .write_result_to(NewObject.codomain::<Real>())
             .maximum_absolute_magnitude()
+            .write_result_to(NewObject.codomain::<Real>())
             .err()
             .unwrap()
             .kind(),
@@ -730,13 +730,13 @@ fn empty_algebra_checks_free_cardinality_without_overflowing_unused_products() {
     .unwrap();
     empty.with_initializer(Vec::<f32>::new()).unwrap();
     let invalid = (&empty)
-        .write_result_to(NewObject.codomain::<Real>())
-        .axis_euclidean_norms("component");
+        .axis_euclidean_norms("component")
+        .write_result_to(NewObject.codomain::<Real>());
     assert!(invalid.is_err());
     assert_eq!(
         (&empty)
-            .write_result_to(NewObject)
             .axis_euclidean_normalization("component")
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&environment)
             .err()
@@ -760,8 +760,8 @@ fn empty_algebra_checks_free_cardinality_without_overflowing_unused_products() {
     .unwrap();
     empty.with_initializer(Vec::<f32>::new()).unwrap();
     let reduced = (&empty)
-        .write_result_to(NewObject)
         .axis_summation(["a", "b"])
+        .write_result_to(NewObject)
         .unwrap();
     assert!(
         reduced

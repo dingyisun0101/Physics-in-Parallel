@@ -16,6 +16,10 @@ macro_rules! ranked_container {
                 let tensor=crate::tensor::Tensor::from_initializer(axes.to_vec(),self)?;
                 $definition::from_tensor(&tensor)
             }
+            fn define_operand(self,axes:&[crate::domain::Axis])->crate::Result<$definition>{
+                let tensor=crate::initialization::InitializerRecipe::<crate::tensor::Tensor>::define_operand(self,axes)?;
+                $definition::from_tensor(&tensor)
+            }
         }
         impl<Destination> crate::WriteResultTo<Destination> for $definition {
             type Writer = crate::ResultWriter<Self,Destination>;

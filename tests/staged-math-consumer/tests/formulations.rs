@@ -1,7 +1,7 @@
 #![cfg(all(feature = "formulations", feature = "cpu"))]
 //! Field topology is metadata; coupling, state, checkpointing and binding use the common engine.
 use staged_math::{
-    NewObject, WriteResultTo,
+    MathematicalOperations, NewObject,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     formulation::Field,
     initialization, real,
@@ -27,12 +27,12 @@ fn fields_and_tensor_views_share_identity_and_coupled_updates_restore_exactly() 
         .with_initializer(initialization::constant(real!(3)))
         .unwrap();
     let density_update = (&velocity.values().clone())
-        .write_result_to(&mut density)
         .field_assignment()
+        .write_result_to(&mut density)
         .unwrap();
     let velocity_update = (&density.values().clone())
-        .write_result_to(&mut velocity)
         .field_assignment()
+        .write_result_to(&mut velocity)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&density)
@@ -103,8 +103,8 @@ fn fields_and_tensor_views_share_identity_and_coupled_updates_restore_exactly() 
         [2.; 3]
     );
     let independent = (&density)
-        .write_result_to(NewObject)
         .independent_copy()
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         independent
@@ -143,8 +143,8 @@ fn field_assignments_preserve_topology_and_failed_ready_destinations() {
         .unwrap();
     assert!(
         (&invalid)
-            .write_result_to(&mut field)
             .field_assignment()
+            .write_result_to(&mut field)
             .is_err()
     );
     assert_eq!(
@@ -162,8 +162,8 @@ fn field_assignments_preserve_topology_and_failed_ready_destinations() {
         .unwrap();
     assert!(
         (&wrong)
-            .write_result_to(&mut field)
             .field_assignment()
+            .write_result_to(&mut field)
             .is_err()
     );
     assert_eq!(
@@ -212,8 +212,8 @@ fn field_copy_has_independent_values_and_assignment_preserves_ordered_index_sets
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let mut second = (&first)
-        .write_result_to(NewObject)
         .independent_copy()
+        .write_result_to(NewObject)
         .unwrap();
     let mut update = Tensor::declare(topology().axes().to_vec()).unwrap();
     update
@@ -224,8 +224,8 @@ fn field_copy_has_independent_values_and_assignment_preserves_ordered_index_sets
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&update)
-        .write_result_to(&mut second)
         .field_assignment()
+        .write_result_to(&mut second)
         .unwrap();
     assert_eq!(
         first.observe().unwrap().native_values::<f32>().unwrap(),
@@ -243,8 +243,8 @@ fn field_copy_has_independent_values_and_assignment_preserves_ordered_index_sets
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&renamed)
-        .write_result_to(&mut second)
         .field_assignment()
+        .write_result_to(&mut second)
         .unwrap();
     assert_eq!(
         second.observe().unwrap().native_values::<f32>().unwrap(),
@@ -261,8 +261,8 @@ fn field_copy_has_independent_values_and_assignment_preserves_ordered_index_sets
         .unwrap();
     assert!(
         (&incompatible)
-            .write_result_to(&mut second)
             .field_assignment()
+            .write_result_to(&mut second)
             .is_err()
     );
     assert_eq!(

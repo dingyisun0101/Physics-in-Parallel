@@ -26,7 +26,7 @@ impl NewObject {
 
 /// A single-use operation adapter; consuming it prevents sticky destination modes.
 #[must_use = "select a mathematical operation to describe or perform work"]
-pub struct ResultWriter<Source, Destination> {
+pub(crate) struct ResultWriter<Source, Destination> {
     /// Borrowed source or source access capability.
     pub(crate) source: Source,
     /// Explicit destination, encoded by its type.
@@ -34,7 +34,7 @@ pub struct ResultWriter<Source, Destination> {
 }
 
 /// Selects where exactly one subsequent operation writes its result.
-pub trait WriteResultTo<Destination>: Sized {
+pub(crate) trait WriteResultTo<Destination>: Sized {
     /// Adapter retaining the source and destination's borrowing requirements.
     type Writer;
     /// Selects a destination without performing numerical work.

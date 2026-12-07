@@ -1,6 +1,6 @@
 #![cfg(all(feature = "cpu", feature = "algorithms"))]
 use staged_math::{
-    NewObject, ThisObject, WriteResultTo,
+    MathematicalOperations, NewObject, ThisObject,
     domain::Real,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization, real,
@@ -36,24 +36,24 @@ fn solves_and_components_share_one_definition_and_independent_runs() {
     let operator = matrix(vec![4., 1., 1., 3.]);
     let right = vector(vec![1., 2.]);
     let factors = (&operator)
-        .write_result_to(NewObject)
         .lu_factorization()
+        .write_result_to(NewObject)
         .unwrap();
     let first = (&factors)
-        .write_result_to(NewObject)
         .linear_solve(&right)
+        .write_result_to(NewObject)
         .unwrap();
     let second = (&factors.clone())
-        .write_result_to(NewObject)
         .linear_solve(&right)
+        .write_result_to(NewObject)
         .unwrap();
     let lower = (&factors)
-        .write_result_to(NewObject)
         .lower_triangular_factor()
+        .write_result_to(NewObject)
         .unwrap();
     let upper = (&factors)
-        .write_result_to(NewObject)
         .upper_triangular_factor()
+        .write_result_to(NewObject)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&first)
@@ -95,18 +95,18 @@ fn retained_factors_are_snapshots_even_when_the_operator_changes() {
     let context = ExecutionContext::cpu().unwrap();
     let mut operator = matrix(vec![4., 1., 1., 3.]);
     let factors = (&operator)
-        .write_result_to(NewObject)
         .lu_factorization()
+        .write_result_to(NewObject)
         .unwrap();
     let right = vector(vec![1., 2.]);
     let mut solution = vector(vec![0., 0.]);
     let update_operator = (&mut operator)
-        .write_result_to(ThisObject)
         .scalar_multiplication(&real!(2))
+        .write_result_to(ThisObject)
         .unwrap();
     let update_solution = (&factors)
-        .write_result_to(&mut solution)
         .linear_solve(&right)
+        .write_result_to(&mut solution)
         .unwrap();
     let prepared = UpdatePlan::ordered((update_operator, update_solution))
         .prepare(&context)
@@ -163,18 +163,18 @@ fn checkpoint_rebuilds_the_saved_factor_operator_not_the_updated_matrix() {
         }))
         .unwrap();
     let factors = (&operator)
-        .write_result_to(NewObject)
         .lu_factorization()
+        .write_result_to(NewObject)
         .unwrap();
     let right = vector(vec![1., 2.]);
     let mut solution = vector(vec![0., 0.]);
     let update_operator = (&mut operator)
-        .write_result_to(ThisObject)
         .scalar_multiplication(&real!(2))
+        .write_result_to(ThisObject)
         .unwrap();
     let update_solution = (&factors)
-        .write_result_to(&mut solution)
         .linear_solve(&right)
+        .write_result_to(&mut solution)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&operator)
@@ -221,24 +221,24 @@ fn deferred_spectra_and_components_match_ready_results_and_precision() {
     let context = ExecutionContext::cpu().unwrap();
     let operator = matrix(vec![4., 1., 1., 3.]);
     let svd = (&operator)
-        .write_result_to(NewObject)
         .singular_value_decomposition()
+        .write_result_to(NewObject)
         .unwrap();
     let singular_values = (&svd)
-        .write_result_to(NewObject.codomain::<Real>())
         .singular_values()
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     let left = (&svd)
-        .write_result_to(NewObject)
         .left_singular_vectors()
+        .write_result_to(NewObject)
         .unwrap();
     let ready = svd
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let expected = (&ready)
-        .write_result_to(NewObject.codomain::<Real>())
         .singular_values()
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     assert_eq!(
         singular_values
@@ -259,12 +259,12 @@ fn deferred_spectra_and_components_match_ready_results_and_precision() {
         "f64"
     );
     let eigen = (&operator)
-        .write_result_to(NewObject)
         .hermitian_eigendecomposition()
+        .write_result_to(NewObject)
         .unwrap();
     let eigenvalues = (&eigen)
-        .write_result_to(NewObject.codomain::<Real>())
         .eigenvalues()
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     assert_eq!(
         eigenvalues
@@ -285,11 +285,11 @@ fn every_deferred_matrix_component_matches_the_ready_contract() {
     let operator = matrix(vec![4., 1., 1., 3.]);
     macro_rules! compare {
         ($factorization:ident; $($component:ident),+) => {{
-            let factors = (&operator).write_result_to(NewObject).$factorization().unwrap();
+            let factors = (&operator).$factorization().write_result_to(NewObject).unwrap();
             let ready = factors.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
             $(
-                let deferred = (&factors).write_result_to(NewObject).$component().unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap();
-                let expected = (&ready).write_result_to(NewObject).$component().unwrap().observe().unwrap();
+                let deferred = (&factors).$component().write_result_to(NewObject).unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap();
+                let expected = (&ready).$component().write_result_to(NewObject).unwrap().observe().unwrap();
                 assert_eq!(deferred.native_values::<f64>().unwrap(), expected.native_values::<f64>().unwrap());
             )+
         }};
@@ -301,16 +301,16 @@ fn every_deferred_matrix_component_matches_the_ready_contract() {
     compare!(hermitian_eigendecomposition;eigenvectors);
     compare!(schur_decomposition;schur_vectors,schur_form);
     let general = (&operator)
-        .write_result_to(NewObject.codomain::<staged_math::domain::Complex>())
         .eigendecomposition()
+        .write_result_to(NewObject.codomain::<staged_math::domain::Complex>())
         .unwrap();
     let ready = general
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let values = (&general)
-        .write_result_to(NewObject)
         .eigenvalues()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -322,8 +322,8 @@ fn every_deferred_matrix_component_matches_the_ready_contract() {
             .native_values::<staged_math::scalar::ComplexValue<f64>>()
             .unwrap(),
         (&ready)
-            .write_result_to(NewObject)
             .eigenvalues()
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -331,8 +331,8 @@ fn every_deferred_matrix_component_matches_the_ready_contract() {
             .unwrap()
     );
     let vectors = (&general)
-        .write_result_to(NewObject)
         .eigenvectors()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -344,8 +344,8 @@ fn every_deferred_matrix_component_matches_the_ready_contract() {
             .native_values::<staged_math::scalar::ComplexValue<f64>>()
             .unwrap(),
         (&ready)
-            .write_result_to(NewObject)
             .eigenvectors()
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -358,13 +358,13 @@ fn supplied_and_consuming_deferred_components_use_shared_dependencies() {
     let context = ExecutionContext::cpu().unwrap();
     let operator = matrix(vec![4., 1., 1., 3.]);
     let factors = (&operator)
-        .write_result_to(NewObject)
         .cholesky_factorization()
+        .write_result_to(NewObject)
         .unwrap();
     let mut lower = matrix(vec![0.; 4]);
     let update = (&factors)
-        .write_result_to(&mut lower)
         .lower_triangular_factor()
+        .write_result_to(&mut lower)
         .unwrap();
     let mut run = update
         .prepare(&context)
@@ -372,8 +372,8 @@ fn supplied_and_consuming_deferred_components_use_shared_dependencies() {
         .unwrap();
     run.execute().unwrap();
     let expected = factors
-        .write_result_to(NewObject)
         .lower_triangular_factor()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -385,8 +385,8 @@ fn supplied_and_consuming_deferred_components_use_shared_dependencies() {
         expected.native_values::<f64>().unwrap()
     );
     let svd = (&operator)
-        .write_result_to(NewObject)
         .singular_value_decomposition()
+        .write_result_to(NewObject)
         .unwrap();
     let mut values = Vector::declare(
         Axis::with_length(2)
@@ -397,8 +397,8 @@ fn supplied_and_consuming_deferred_components_use_shared_dependencies() {
     .unwrap();
     values.with_initializer(initialization::zeros()).unwrap();
     let update = (&svd)
-        .write_result_to(&mut values)
         .singular_values()
+        .write_result_to(&mut values)
         .unwrap();
     let mut run = update
         .prepare(&context)
@@ -406,8 +406,8 @@ fn supplied_and_consuming_deferred_components_use_shared_dependencies() {
         .unwrap();
     run.execute().unwrap();
     let expected = svd
-        .write_result_to(NewObject.codomain::<Real>())
         .singular_values()
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -448,24 +448,24 @@ fn basis_coordinates_and_linear_combinations_use_the_same_immutable_generators()
     let mut coordinates = vector(vec![0., 0.]);
     let mut reconstructed = vector(vec![0., 0.]);
     let coordinates_expression = (&basis)
-        .write_result_to(NewObject)
         .coordinates_in_basis(&ambient)
+        .write_result_to(NewObject)
         .unwrap();
     let reconstructed_expression = (&basis)
-        .write_result_to(NewObject)
         .linear_combination(&coefficients)
+        .write_result_to(NewObject)
         .unwrap();
     let update_generators = (&mut generators)
-        .write_result_to(ThisObject)
         .scalar_multiplication(&real!(2))
+        .write_result_to(ThisObject)
         .unwrap();
     let update_coordinates = (&coordinates_expression)
-        .write_result_to(&mut coordinates)
         .assignment()
+        .write_result_to(&mut coordinates)
         .unwrap();
     let update_reconstructed = (&reconstructed_expression)
-        .write_result_to(&mut reconstructed)
         .assignment()
+        .write_result_to(&mut reconstructed)
         .unwrap();
     let mut run =
         UpdatePlan::ordered((update_generators, update_coordinates, update_reconstructed))
@@ -495,12 +495,12 @@ fn failed_factor_dependency_initialization_releases_all_admitted_arrays() {
     let context = ExecutionContext::cpu().unwrap();
     let indefinite = matrix(vec![1., 2., 2., 1.]);
     let factors = (&indefinite)
-        .write_result_to(NewObject)
         .cholesky_factorization()
+        .write_result_to(NewObject)
         .unwrap();
     let component = (&factors)
-        .write_result_to(NewObject)
         .lower_triangular_factor()
+        .write_result_to(NewObject)
         .unwrap();
     let prepared = component.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
@@ -508,8 +508,8 @@ fn failed_factor_dependency_initialization_releases_all_admitted_arrays() {
     assert_eq!(context.resident_bytes(), 0);
     let right = vector(vec![1., 1.]);
     let solution = (&factors)
-        .write_result_to(NewObject)
         .linear_solve(&right)
+        .write_result_to(NewObject)
         .unwrap();
     assert!(
         solution

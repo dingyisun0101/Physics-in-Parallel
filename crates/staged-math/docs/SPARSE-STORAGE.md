@@ -14,7 +14,7 @@ Independent operands can use different storage while sharing one numerical type.
 # #[cfg(all(feature="sparse",feature="cpu"))] {
 use staged_math::execution::ExecutionContext;
 use staged_math::tensor::{Axis, Storage, Tensor};
-use staged_math::{NewObject, WriteResultTo, input};
+use staged_math::{NewObject, MathematicalOperations, input};
 
 let environment = ExecutionContext::cpu()?;
 let mut displacement =
@@ -35,8 +35,8 @@ assert_eq!(
 );
 
 let dense_definition = (&displacement)
-    .write_result_to(NewObject)
-    .storage_conversion(Storage::Dense)?;
+    .storage_conversion(Storage::Dense)
+    .write_result_to(NewObject)?;
 assert_eq!(
     dense_definition.prepare(&environment)?.instantiate()?.storage(),
     Storage::Dense
@@ -45,7 +45,7 @@ assert_eq!(
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-`native_entries` uses coordinates in the object's declared axis order. Integer
+Indexed-entry recipes use coordinates in the object's declared axis order. Integer
 labels, including negative labels, and named component labels retain their
 mathematical meaning. Duplicate, missing, unknown and out-of-range coordinates
 are errors. Typed values retain their original precision and integer width;
@@ -71,12 +71,14 @@ checks include implicit entries: division by an implicit zero is an error.
 Host callbacks execute once per logical entry, including implicit zeros, in
 logical order. Failed ready writes preserve all previous numerical values.
 
-The current sparse execution target is CPU. Sparse work in mixed mode is reported
-as CPU execution; an unrelated GPU-capable dependency group keeps its independent
-placement. The dense LU/QR/Cholesky/eigen/SVD providers and their system solves
-require explicit dense operands. Use `try_clone_with_storage(Storage::Dense)`
-when that conversion suits the application. Sparse factorizations are not
-implemented by this provider.
+Sparse placement depends on the operation, representation and admitted backend.
+Inspect the operation alternatives and actual launch/transfer reports described
+in [GPU support](GPU.md); unsupported combinations retain their native CPU path.
+The current LU/QR/Cholesky/eigen/SVD provider uses dense algorithm workspace.
+Sparse sources remain sparse: grant `with_dense_workspace()` explicitly when
+that working storage is required. Missing permission reports `ErrorKind::Workspace`
+before filling, with byte estimates. This provider is not a native sparse
+factorization algorithm; see [working storage](WORKING-STORAGE.md).
 
 ## Observation and serialization
 

@@ -5,13 +5,16 @@ receiver and review every public API's effect and required return value.
 [EFFECTS](EFFECTS.md) is the user-facing contract. This report records the review;
 historical qualification remains evidence for its captured revision.
 
-The numerical counts below describe the earlier materialization audit. The
-[minimal API audit](MINIMAL-API.md) removes duplicate construction paths; the
-current regenerated ledger contains 209 exports and 4,377 signatures/associated
-items, including 19 in-place initialization signatures and 16 independent-instance
-signatures. The current ledger and EFFECTS contract govern the reduced surface.
+The numerical counts below describe the earlier materialization audit, before
+the completed category review. The current [public inventory](PUBLIC-API.md) and
+[effect ledger](../../../tests/staged-math-consumer/public_effect_catalog.json)
+govern the operation-first API. Shared MathematicalOperations methods are
+inventoried once on their defining trait, with receiver capability bounds.
+PendingOperation describes work; final write_result_to selects its destination.
+The static completion audit preserves all 104 earlier operation families and
+1,835 completion cases, and adds nine approved linear-geometry families.
 
-## Coverage and method
+## Earlier materialization audit: coverage and method
 
 The all-feature rustdoc inventory contains **217 exported items and 4,566 own
 signatures and associated items**, including generated ownership/precision
@@ -22,7 +25,7 @@ catalog identity, unit-returning materialization and value-returning independent
 factories. Regenerate the public catalog before regenerating the ledger.
 
 The ledger supports a source review; receiver syntax alone does not establish
-numerical effects. In particular, consuming a ResultWriter request does not
+numerical effects. In particular, consuming a PendingOperation description does not
 consume its borrowed operand, a mutable view borrows rather than modifies
 numbers, and a Copy scalar receiver can return a computed value. Standard Rust
 and Serde protocols retain their documented language contracts.
@@ -47,7 +50,7 @@ and Serde protocols retain their documented language contracts.
 | Canonical serialization | Prepared write execution changes its explicit file/stream destination | Encoding records, prepared I/O plans and decoded definitions; decoding does not bind a numerical owner |
 | Environment and resources | Admission/accounting follows the existing backend contract | Consuming environment/resource builders return revised descriptors; reports and contexts are new values |
 
-All 104 distinct ResultWriter operation names were included through their own
+At that earlier revision, all 104 distinct ResultWriter operation names were included through their own
 overloads. The ledger distinguishes 569 borrowed independent-result overloads,
 517 owned-source result overloads, 336 deferred existing-destination writes and
 477 represented existing-destination writes. These are signature counts, not

@@ -1,6 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
-    ErrorKind, NewObject, ThisObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject, ThisObject,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization, input,
     scalar::ComplexValue,
@@ -331,8 +331,8 @@ fn views_permutations_and_retained_writes_keep_the_original_owner_support() {
         .with_initializer(vec![1_i32, 2, 3, 0, 4, 5, 0, 0, 6])
         .unwrap();
     let update = (&mut definition)
-        .write_result_to(ThisObject)
         .tensor_addition(&addend)
+        .write_result_to(ThisObject)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&definition)
@@ -442,8 +442,8 @@ fn algebra_and_destinations_preserve_structure_or_require_an_explicit_conversion
     right.with_initializer(vec![2_i16, 1, 0, 4]).unwrap();
     let right = right.with_storage(Storage::UpperTriangular).unwrap();
     let definition = (&left)
-        .write_result_to(NewObject)
         .matrix_multiplication(&right)
+        .write_result_to(NewObject)
         .unwrap();
     let product = definition
         .prepare(&context)
@@ -464,8 +464,8 @@ fn algebra_and_destinations_preserve_structure_or_require_an_explicit_conversion
         .unwrap();
     let mut destination = product.try_clone_with_storage(Storage::Dense).unwrap();
     (&ready_left)
-        .write_result_to(&mut destination)
         .matrix_multiplication(&ready_right)
+        .write_result_to(&mut destination)
         .unwrap();
     assert_eq!(destination.storage(), Storage::Dense);
     assert_eq!(
@@ -477,8 +477,8 @@ fn algebra_and_destinations_preserve_structure_or_require_an_explicit_conversion
         &[2, 9, 0, 12]
     );
     (&mut ready_left)
-        .write_result_to(ThisObject)
         .matrix_multiplication(&ready_right)
+        .write_result_to(ThisObject)
         .unwrap();
     assert_eq!(ready_left.storage(), Storage::UpperTriangular);
     assert_eq!(
@@ -500,8 +500,8 @@ fn algebra_and_destinations_preserve_structure_or_require_an_explicit_conversion
         .unwrap();
     assert_eq!(
         (&ready_left)
-            .write_result_to(NewObject)
             .matrix_multiplication(&general)
+            .write_result_to(NewObject)
             .err()
             .unwrap()
             .kind(),
@@ -509,8 +509,8 @@ fn algebra_and_destinations_preserve_structure_or_require_an_explicit_conversion
     );
     let dense = ready_left.try_clone_with_storage(Storage::Dense).unwrap();
     let result = (&dense)
-        .write_result_to(NewObject)
         .matrix_multiplication(&general)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         result.observe().unwrap().native_values::<i16>().unwrap(),
@@ -694,8 +694,8 @@ fn scalar_and_vector_results_do_not_inherit_matrix_only_support_from_a_borrow() 
         .unwrap();
     increment.with_initializer(1_i16).unwrap();
     let sum = (&entry)
-        .write_result_to(NewObject)
         .scalar_addition(&increment)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         sum.prepare(&context)
@@ -716,8 +716,8 @@ fn scalar_and_vector_results_do_not_inherit_matrix_only_support_from_a_borrow() 
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let ready_sum = (&ready_entry)
-        .write_result_to(NewObject)
         .scalar_addition(&ready_increment)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         ready_sum.observe().unwrap().native_value::<i16>().unwrap(),
@@ -746,8 +746,8 @@ fn scalar_and_vector_results_do_not_inherit_matrix_only_support_from_a_borrow() 
         .unwrap();
     increments.with_initializer(vec![1_i16, 1]).unwrap();
     let sum = (&row)
-        .write_result_to(NewObject)
         .tensor_addition(&increments)
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -782,7 +782,7 @@ fn zero_preserving_unary_operations_keep_structural_zeros_and_cast_canonical_ent
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let negated = (&source).write_result_to(NewObject).negation().unwrap();
+    let negated = (&source).negation().write_result_to(NewObject).unwrap();
     assert_eq!(negated.storage(), Storage::Diagonal);
     assert_eq!(
         negated
@@ -820,7 +820,7 @@ fn zero_preserving_unary_operations_keep_structural_zeros_and_cast_canonical_ent
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let conjugated = (&complex).write_result_to(NewObject).conjugation().unwrap();
+    let conjugated = (&complex).conjugation().write_result_to(NewObject).unwrap();
     let values = conjugated.observe().unwrap();
     let values = values.native_values::<ComplexValue<f64>>().unwrap();
     assert_eq!(values[0], ComplexValue::new(2., -3.));

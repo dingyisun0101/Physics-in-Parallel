@@ -1,6 +1,6 @@
 #![cfg(feature = "algorithms")]
 use staged_math::{
-    ErrorKind, NewObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject,
     execution::ExecutionContext,
     initialization,
     tensor::{Axis, Matrix, Storage, Vector},
@@ -30,8 +30,8 @@ fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
             ))
             .unwrap();
         let square = (&diagonal)
-            .write_result_to(NewObject)
             .matrix_multiplication(&diagonal)
+            .write_result_to(NewObject)
             .unwrap();
         let initialized = square
             .prepare(&context)
@@ -60,8 +60,8 @@ fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
             .unwrap();
         assert_eq!(values.representation_name(), "u8");
         let square = (&values)
-            .write_result_to(NewObject)
             .matrix_multiplication(&values)
+            .write_result_to(NewObject)
             .unwrap();
         assert_eq!(square.representation_name(), "u8");
         let mut vector = Vector::declare(axis).unwrap();
@@ -69,8 +69,8 @@ fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
             .with_initializer(initialization::constant(coefficient.clone()))
             .unwrap();
         let action = (&diagonal)
-            .write_result_to(NewObject)
             .matrix_vector_multiplication(&vector)
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&context)
             .and_then(|prepared| prepared.instantiate())
@@ -85,8 +85,8 @@ fn diagonal_products_bind_once_to_the_smallest_sufficient_integer_width() {
             .and_then(|prepared| prepared.instantiate())
             .unwrap();
         let action = (&values)
-            .write_result_to(NewObject)
             .matrix_vector_multiplication(&vector)
+            .write_result_to(NewObject)
             .unwrap();
         assert_eq!(action.representation_name(), "u8");
     }
@@ -118,8 +118,8 @@ fn diagonal_width_proofs_distinguish_right_operand_from_complete_pairing() {
         .with_initializer(initialization::constant(coefficient))
         .unwrap();
     let product = (&dense)
-        .write_result_to(NewObject)
         .matrix_multiplication(&diagonal)
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -138,8 +138,8 @@ fn diagonal_width_proofs_distinguish_right_operand_from_complete_pairing() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let product = (&values)
-        .write_result_to(NewObject)
         .matrix_multiplication(&diagonal_values)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         product.observe().unwrap().native_values::<u8>().unwrap(),
@@ -148,8 +148,8 @@ fn diagonal_width_proofs_distinguish_right_operand_from_complete_pairing() {
     // Contracting both axes sums six nonzero products, so a one-term proof is invalid.
     let pairing = diagonal
         .as_tensor()
-        .write_result_to(NewObject)
         .contraction(diagonal.as_tensor(), [("row", "row"), ("column", "column")])
+        .write_result_to(NewObject)
         .unwrap();
     let result = pairing
         .prepare(&context)
@@ -203,8 +203,8 @@ fn compact_products_match_independent_logical_references_and_vector_actions() {
             .unwrap()
             .to_vec();
         let product = (&coefficients)
-            .write_result_to(NewObject)
             .matrix_multiplication(&coefficients)
+            .write_result_to(NewObject)
             .unwrap();
         let expected: Vec<_> = (0..4)
             .flat_map(|row| (0..4).map(move |column| (row, column)))
@@ -229,8 +229,8 @@ fn compact_products_match_independent_logical_references_and_vector_actions() {
             .and_then(|prepared| prepared.instantiate())
             .unwrap();
         let action = (&coefficients)
-            .write_result_to(NewObject)
             .matrix_vector_multiplication(&vector)
+            .write_result_to(NewObject)
             .unwrap();
         let expected: Vec<_> = (0..4)
             .map(|row| (0..4).fold(0_f64, |sum, k| sum + dense[row * 4 + k] * (k + 1) as f64))
@@ -260,8 +260,8 @@ fn million_entry_diagonal_products_and_substitution_do_not_expand_the_operator()
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let product = (&values)
-        .write_result_to(NewObject)
         .matrix_multiplication(&values)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(product.storage(), Storage::Diagonal);
     assert_eq!(context.resident_bytes(), 8_000_000);
@@ -272,8 +272,8 @@ fn million_entry_diagonal_products_and_substitution_do_not_expand_the_operator()
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let solution = (&values)
-        .write_result_to(NewObject)
         .lower_triangular_solve(&right)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(context.resident_bytes(), 16_000_000);
     let observed = solution.observe().unwrap();
@@ -358,12 +358,12 @@ fn triangular_solves_cover_compact_rhs_precisions_and_structural_failures() {
                 right.with_initializer(rhs).unwrap();
                 let solution = if upper {
                     (&operator)
-                        .write_result_to(NewObject)
                         .upper_triangular_solve(&right)
+                        .write_result_to(NewObject)
                 } else {
                     (&operator)
-                        .write_result_to(NewObject)
                         .lower_triangular_solve(&right)
+                        .write_result_to(NewObject)
                 }
                 .unwrap()
                 .prepare(&context)
@@ -407,8 +407,8 @@ fn triangular_solves_cover_compact_rhs_precisions_and_structural_failures() {
     let mut right = Vector::declare(axis).unwrap();
     right.with_initializer(initialization::ones()).unwrap();
     let solve = (&singular)
-        .write_result_to(NewObject)
         .upper_triangular_solve(&right)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         solve
@@ -454,8 +454,8 @@ fn direct_canonical_products_validate_overflow_and_preserve_ordered_zero_bits() 
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let error = (&operator)
-                .write_result_to(NewObject)
                 .matrix_vector_multiplication(&two)
+                .write_result_to(NewObject)
                 .err()
                 .unwrap();
             assert_eq!(error.kind(), ErrorKind::Overflow);
@@ -469,8 +469,8 @@ fn direct_canonical_products_validate_overflow_and_preserve_ordered_zero_bits() 
             );
             assert_eq!(
                 (&operator)
-                    .write_result_to(NewObject)
                     .matrix_multiplication(&operator)
+                    .write_result_to(NewObject)
                     .err()
                     .unwrap()
                     .kind(),
@@ -509,8 +509,8 @@ fn direct_canonical_products_validate_overflow_and_preserve_ordered_zero_bits() 
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let result = (&operator)
-        .write_result_to(NewObject)
         .matrix_vector_multiplication(&one)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         result.observe().unwrap().native_values::<f64>().unwrap()[0].to_bits(),

@@ -1,6 +1,6 @@
 #![cfg(feature = "algorithms")]
 use staged_math::{
-    ErrorKind, NewObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject,
     algorithm::{InitializedLinearSystemRightHandSide, LinearSystemRightHandSide},
     execution::ExecutionContext,
     tensor::{Axis, Matrix, MatrixState, Vector},
@@ -11,13 +11,13 @@ fn define_solve<R: LinearSystemRightHandSide>(
     operator: &Matrix,
     right: &R,
 ) -> staged_math::Result<R> {
-    operator.write_result_to(NewObject).linear_solve(right)
+    operator.linear_solve(right).write_result_to(NewObject)
 }
 fn solve<R: InitializedLinearSystemRightHandSide>(
     operator: &MatrixState,
     right: &R,
 ) -> staged_math::Result<R> {
-    operator.write_result_to(NewObject).linear_solve(right)
+    operator.linear_solve(right).write_result_to(NewObject)
 }
 
 #[test]
@@ -80,8 +80,8 @@ fn vector_systems_preserve_role_indices_and_all_four_field_precisions() {
                 assert!(magnitude(*actual - expected) < $tolerance);
             }
             let positive = (&operator)
-                .write_result_to(NewObject)
                 .positive_definite_solve(&right)
+                .write_result_to(NewObject)
                 .unwrap();
             for (actual, expected) in positive
                 .observe()
@@ -94,12 +94,12 @@ fn vector_systems_preserve_role_indices_and_all_four_field_precisions() {
                 assert!(magnitude(*actual - expected) < $tolerance);
             }
             let factors = (&operator)
-                .write_result_to(NewObject)
                 .lu_factorization()
+                .write_result_to(NewObject)
                 .unwrap();
             let factored = (&factors)
-                .write_result_to(NewObject)
                 .linear_solve(&right)
+                .write_result_to(NewObject)
                 .unwrap();
             for (actual, expected) in factored
                 .observe()
@@ -121,8 +121,8 @@ fn vector_systems_preserve_role_indices_and_all_four_field_precisions() {
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             (&operator)
-                .write_result_to(&mut destination)
                 .linear_solve(&right)
+                .write_result_to(&mut destination)
                 .unwrap();
             assert_eq!(
                 destination
@@ -137,8 +137,8 @@ fn vector_systems_preserve_role_indices_and_all_four_field_precisions() {
                     .unwrap()
             );
             let consumed = operator
-                .write_result_to(NewObject)
                 .linear_solve(&right)
+                .write_result_to(NewObject)
                 .unwrap();
             assert_eq!(
                 consumed
@@ -195,8 +195,8 @@ fn vector_triangular_and_least_squares_paths_use_the_same_checked_algorithms() {
         .unwrap();
     right.with_initializer(vec![2_f64, 7.]).unwrap();
     let solution = (&lower)
-        .write_result_to(NewObject)
         .lower_triangular_solve(&right)
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -225,8 +225,8 @@ fn vector_triangular_and_least_squares_paths_use_the_same_checked_algorithms() {
         .unwrap();
     assert_eq!(
         (&upper)
-            .write_result_to(NewObject)
             .upper_triangular_solve(&right)
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -253,8 +253,8 @@ fn vector_triangular_and_least_squares_paths_use_the_same_checked_algorithms() {
         .unwrap();
     right.with_initializer(vec![1_f64, 2., 3.]).unwrap();
     let solution = (&operator)
-        .write_result_to(NewObject)
         .least_squares(&right)
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -270,12 +270,12 @@ fn vector_triangular_and_least_squares_paths_use_the_same_checked_algorithms() {
         assert!((actual - expected).abs() < 1e-12);
     }
     let factor = (&operator)
-        .write_result_to(NewObject)
         .qr_factorization()
+        .write_result_to(NewObject)
         .unwrap();
     let solution = (&factor)
-        .write_result_to(NewObject)
         .least_squares(&right)
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -299,8 +299,8 @@ fn vector_triangular_and_least_squares_paths_use_the_same_checked_algorithms() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let solution = (&factor)
-        .write_result_to(NewObject)
         .least_squares(&right)
+        .write_result_to(NewObject)
         .unwrap();
     for (actual, expected) in solution
         .observe()
@@ -336,8 +336,8 @@ fn empty_and_singular_vector_systems_report_precise_dispositions() {
         .unwrap();
     right.with_initializer(Vec::<f64>::new()).unwrap();
     let solution = (&operator)
-        .write_result_to(NewObject)
         .least_squares(&right)
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -368,8 +368,8 @@ fn empty_and_singular_vector_systems_report_precise_dispositions() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let failure = operator
-        .write_result_to(NewObject)
         .linear_solve(&right)
+        .write_result_to(NewObject)
         .err()
         .unwrap();
     assert_eq!(failure.error().kind(), ErrorKind::Domain);
@@ -389,8 +389,8 @@ fn empty_and_singular_vector_systems_report_precise_dispositions() {
         .unwrap();
     assert_eq!(
         (&recovered)
-            .write_result_to(NewObject)
             .linear_solve(&narrow)
+            .write_result_to(NewObject)
             .err()
             .unwrap()
             .kind(),

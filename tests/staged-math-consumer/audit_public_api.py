@@ -35,8 +35,9 @@ class Members(HTMLParser):
     Standard blanket implementations and num-complex's own native payload API
     are delegated references. Their own methods are not claimed as our grammar.
     """
-    def __init__(self):
+    def __init__(self, page):
         super().__init__()
+        self.page = page
         self.member = None
         self.implementation = ''
         self.header = None
@@ -81,7 +82,10 @@ class Members(HTMLParser):
             signature = ' '.join(''.join(self.text).split())
             if self.section and self.section.startswith('impl-'):
                 self.implementation = signature
-            elif self.member and any('/' + crate + '/' in self.source for crate in ['staged_math', 'staged_compute']):
+            elif (self.member
+                  and any('/' + crate + '/' in self.source for crate in ['staged_math', 'staged_compute'])
+                  and (self.page == 'trait.MathematicalOperations.html'
+                       or '/destination/descriptions.rs.html' not in self.source)):
                 name = re.sub(r'-\d+$', '', self.member)
                 self.members.setdefault(name, set()).add(self.implementation + ' :: ' + signature)
             self.header = None
@@ -133,7 +137,7 @@ def inventory():
     links.feed((DOCS / 'all.html').read_text())
     items = {}
     for page in sorted(links.links):
-        parser = Members()
+        parser = Members(page)
         parser.feed((DOCS / page).read_text())
         items[page] = {'chapter': chapter(page),
                        'declaration': ' '.join(''.join(parser.declaration).split()),
@@ -147,13 +151,15 @@ def inventory():
         'input/fn.native_value.html', 'input/fn.native_values.html',
         'input/fn.native_entries.html', 'input/struct.NativeEntries.html',
         'structure/struct.NeighborGraphBuilder.html',
+        'struct.ResultWriter.html', 'trait.WriteResultTo.html',
+        'algorithm/struct.DenseWorkspaceWriter.html',
     }
     assert not forbidden_exports.intersection(items), 'Alternate construction/initialization API reintroduced'
     roots = {
         'scalar/struct.Scalar.html', 'tensor/struct.Tensor.html',
         'tensor/struct.Vector.html', 'tensor/struct.Matrix.html',
         'formulation/struct.Field.html', 'algorithm/coordinates/struct.LinearMap.html',
-        'algorithm/coordinates/struct.Basis.html', 'algorithm/struct.Factorization.html',
+        'algorithm/coordinates/struct.Basis.html', 'algorithm/coordinates/struct.MetricTensor.html', 'algorithm/struct.Factorization.html',
         'algorithm/sampling/struct.WeightedDistribution.html',
         'structure/struct.NeighborGraph.html', 'structure/struct.SpatialIndex.html',
     }
@@ -167,7 +173,7 @@ def inventory():
     assert 'method.vector' not in items['structure/struct.CoordinateSpace.html']['methods']
     frame_methods = items['input/struct.EncodedObject.html']['methods']
     assert not any(name.endswith('_definition') for name in frame_methods), 'Per-role encoded constructors reintroduced'
-    return {'modules': sorted(modules), 'scope': 'all-feature exported items; own methods include generated overloads and compute re-exports; standard blanket/num-complex methods delegated',
+    return {'modules': sorted(modules), 'scope': 'all-feature exported items; own methods include generated overloads and compute re-exports; inherited MathematicalOperations methods inventoried once on their defining trait; standard blanket/num-complex methods delegated',
             'items': items}
 
 
@@ -176,6 +182,8 @@ def index(data):
     lines = ['# Public API and tutorial coverage', '',
              'Generated from all-feature public rustdoc. This accounts for exported names,',
              'fields/variants and own method signatures, including generated overloads.',
+             'Inherited MathematicalOperations methods appear once on their defining trait;',
+             'receiver capability bounds determine where each operation is available.',
              'It is a documentation inventory, not numerical or backend qualification.',
              'The [tutorial](TUTORIAL.md) explains each family and links runnable specialist',
              'lessons; [coverage](COVERAGE.md) states actual support. Build `cargo doc` to',
@@ -194,14 +202,17 @@ def index(data):
         lesson = item['chapter']
         anchor = re.sub(r'[^a-z0-9 -]', '', lesson.lower()).replace(' ', '-')
         summary = ', '.join('`' + member + '`' for member in members) or 'Marker, role bound, free function, macro or constant; see its public rustdoc contract.'
-        if display == 'ResultWriter':
+        if display == 'MathematicalOperations':
             summary = 'Every method is listed in the operation catalog below; overload signatures are retained in the reviewed JSON inventory.'
         lines.append(f'| `{display}` | [{lesson}](TUTORIAL.md#{anchor}) | {summary} |')
-    methods = data['items']['struct.ResultWriter.html']['methods']
-    lines += ['', '## ResultWriter operation catalog', '',
-              'Each name below may have several source/destination/domain overloads. The',
-              'ownership lesson applies to each existing overload; a missing overload is',
-              'not inferred from this index. Read the role-specific signature in rustdoc.', '',
+    methods = data['items']['trait.MathematicalOperations.html']['methods']
+    lines += ['', '## Mathematical operation catalog', '',
+              'Describe one operation with MathematicalOperations, then complete its typed',
+              'PendingOperation with write_result_to(destination). Supported source,',
+              'argument and destination types are checked statically. Mathematical domains,',
+              'ordered indices and numerical conditions are validated at completion,',
+              'preparation or execution as their values become available.',
+              'The tutorial and operation guides state the mathematical conditions.', '',
               ', '.join('`' + name.split('.', 1)[1] + '`' for name in methods) + '.', '',
               'The [reviewed machine-readable inventory](../../../tests/staged-math-consumer/public_api_catalog.json)',
               'retains every own signature and implementation bound. The audit rejects an',

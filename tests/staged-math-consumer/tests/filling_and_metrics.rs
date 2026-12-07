@@ -1,6 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
-    ErrorKind, NewObject, ThisObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject, ThisObject,
     domain::Real,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization,
@@ -34,8 +34,8 @@ fn constant_assignment_preserves_every_native_type_and_all_three_destination_for
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let independent = (&source)
-                .write_result_to(NewObject)
                 .constant_assignment(&scalar)
+                .write_result_to(NewObject)
                 .unwrap();
             assert_eq!(
                 source.observe().unwrap().native_values::<$kind>().unwrap(),
@@ -51,8 +51,8 @@ fn constant_assignment_preserves_every_native_type_and_all_three_destination_for
             );
             let mut destination = source.try_clone().unwrap();
             (&source)
-                .write_result_to(&mut destination)
                 .constant_assignment(&scalar)
+                .write_result_to(&mut destination)
                 .unwrap();
             assert_eq!(
                 destination
@@ -63,16 +63,16 @@ fn constant_assignment_preserves_every_native_type_and_all_three_destination_for
                 &[$one; 3]
             );
             (&mut source)
-                .write_result_to(ThisObject)
                 .constant_assignment(&scalar)
+                .write_result_to(ThisObject)
                 .unwrap();
             assert_eq!(
                 source.observe().unwrap().native_values::<$kind>().unwrap(),
                 &[$one; 3]
             );
             let consumed = source
-                .write_result_to(NewObject)
                 .constant_assignment(&scalar)
+                .write_result_to(NewObject)
                 .unwrap();
             assert_eq!(
                 consumed
@@ -150,8 +150,8 @@ fn per_vector_scaling_covers_all_numeric_types_without_broadcasting() {
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let result = (&matrix)
-                .write_result_to(NewObject)
                 .axis_scalar_multiplication("component", &scales)
+                .write_result_to(NewObject)
                 .unwrap();
             assert_eq!(
                 result.observe().unwrap().native_values::<$kind>().unwrap(),
@@ -159,8 +159,8 @@ fn per_vector_scaling_covers_all_numeric_types_without_broadcasting() {
             );
             let mut destination = matrix.try_clone().unwrap();
             (&matrix)
-                .write_result_to(&mut destination)
                 .axis_scalar_multiplication("component", &scales)
+                .write_result_to(&mut destination)
                 .unwrap();
             assert_eq!(
                 destination
@@ -230,8 +230,8 @@ fn a_middle_component_axis_and_reversed_views_preserve_the_scaling_coordinates()
         .unwrap();
     scales.with_initializer(vec![2_f64, 3., 4., 5.]).unwrap();
     let product = (&source)
-        .write_result_to(NewObject)
         .axis_scalar_multiplication("component", &scales)
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -255,8 +255,8 @@ fn a_middle_component_axis_and_reversed_views_preserve_the_scaling_coordinates()
         )
         .unwrap();
     let result = (&reversed)
-        .write_result_to(NewObject)
         .axis_scalar_multiplication("component", &reversed_scales)
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -284,8 +284,8 @@ fn retained_fill_then_scaling_binds_future_requirements_once_and_reads_in_order(
         .with_integer_bounds(IntegerBounds::inclusive(0..=100).unwrap())
         .unwrap();
     let fill = (&mut source)
-        .write_result_to(ThisObject)
         .constant_assignment(&staged_math::integer!(3))
+        .write_result_to(ThisObject)
         .unwrap();
     let mut scales = Tensor::declare([source.axes()[0].clone()])
         .unwrap()
@@ -293,8 +293,8 @@ fn retained_fill_then_scaling_binds_future_requirements_once_and_reads_in_order(
         .unwrap();
     scales.with_initializer(vec![2_u8, 5]).unwrap();
     let scale = (&mut source)
-        .write_result_to(ThisObject)
         .axis_scalar_multiplication("component", &scales)
+        .write_result_to(ThisObject)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&source)
@@ -348,8 +348,8 @@ fn assignment_errors_preserve_values_and_selected_filling_changes_only_its_regio
         .unwrap();
     assert_eq!(
         (&mut source)
-            .write_result_to(ThisObject)
             .constant_assignment(&wrong)
+            .write_result_to(ThisObject)
             .err()
             .unwrap()
             .kind(),
@@ -368,8 +368,8 @@ fn assignment_errors_preserve_values_and_selected_filling_changes_only_its_regio
                 .unwrap(),
         )
         .unwrap())
-        .write_result_to(ThisObject)
         .constant_assignment(&value)
+        .write_result_to(ThisObject)
         .unwrap();
     assert_eq!(
         source.observe().unwrap().native_values::<f32>().unwrap(),
@@ -399,14 +399,14 @@ fn frobenius_metrics_are_distinct_from_operator_norm_and_preserve_component_prec
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let norm = (&matrix)
-                .write_result_to(NewObject.codomain::<Real>())
                 .frobenius_norm()
+                .write_result_to(NewObject.codomain::<Real>())
                 .unwrap();
             let actual = norm.observe().unwrap().native_value::<$real>().unwrap();
             assert!((actual - 13.).abs() <= 16. * <$real>::EPSILON * 13.);
             let squared = (&matrix)
-                .write_result_to(NewObject.codomain::<Real>())
                 .squared_frobenius_norm()
+                .write_result_to(NewObject.codomain::<Real>())
                 .unwrap();
             assert!(
                 (squared.observe().unwrap().native_value::<$real>().unwrap() - 169.).abs()
@@ -422,8 +422,8 @@ fn frobenius_metrics_are_distinct_from_operator_norm_and_preserve_component_prec
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             (&matrix)
-                .write_result_to(&mut destination)
                 .frobenius_norm()
+                .write_result_to(&mut destination)
                 .unwrap();
             assert_eq!(
                 destination
@@ -434,12 +434,12 @@ fn frobenius_metrics_are_distinct_from_operator_norm_and_preserve_component_prec
                 actual
             );
             let normalized = (&matrix)
-                .write_result_to(NewObject)
                 .frobenius_normalization()
+                .write_result_to(NewObject)
                 .unwrap();
             let unit = (&normalized)
-                .write_result_to(NewObject.codomain::<Real>())
                 .frobenius_norm()
+                .write_result_to(NewObject.codomain::<Real>())
                 .unwrap()
                 .observe()
                 .unwrap()
@@ -447,8 +447,8 @@ fn frobenius_metrics_are_distinct_from_operator_norm_and_preserve_component_prec
                 .unwrap();
             assert!((unit - 1.).abs() <= 16. * <$real>::EPSILON);
             let consumed = matrix
-                .write_result_to(NewObject.codomain::<Real>())
                 .frobenius_norm()
+                .write_result_to(NewObject.codomain::<Real>())
                 .unwrap();
             assert_eq!(
                 consumed.representation_name(),
@@ -496,8 +496,8 @@ fn frobenius_metrics_are_distinct_from_operator_norm_and_preserve_component_prec
         .unwrap();
     assert_eq!(
         (&diagonal)
-            .write_result_to(NewObject.codomain::<Real>())
             .frobenius_norm()
+            .write_result_to(NewObject.codomain::<Real>())
             .unwrap()
             .observe()
             .unwrap()
@@ -530,16 +530,16 @@ fn integer_real_destinations_bind_directly_without_an_f32_intermediate() {
         .unwrap();
     assert_eq!(
         (&source)
-            .write_result_to(NewObject.codomain::<Real>())
             .absolute_value()
+            .write_result_to(NewObject.codomain::<Real>())
             .err()
             .unwrap()
             .kind(),
         ErrorKind::Overflow
     );
     (&source)
-        .write_result_to(&mut magnitude)
         .absolute_value()
+        .write_result_to(&mut magnitude)
         .unwrap();
     assert_eq!(
         magnitude.observe().unwrap().native_value::<f64>().unwrap(),
@@ -559,8 +559,8 @@ fn integer_real_destinations_bind_directly_without_an_f32_intermediate() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&vector)
-        .write_result_to(&mut magnitude)
         .euclidean_norm()
+        .write_result_to(&mut magnitude)
         .unwrap();
     assert_eq!(
         magnitude.observe().unwrap().native_value::<f64>().unwrap(),
@@ -583,8 +583,8 @@ fn integer_real_destinations_bind_directly_without_an_f32_intermediate() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&matrix)
-        .write_result_to(&mut magnitude)
         .frobenius_norm()
+        .write_result_to(&mut magnitude)
         .unwrap();
     assert_eq!(
         magnitude.observe().unwrap().native_value::<f64>().unwrap(),
@@ -600,8 +600,8 @@ fn integer_real_destinations_bind_directly_without_an_f32_intermediate() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&matrix)
-        .write_result_to(&mut entries)
         .absolute_value()
+        .write_result_to(&mut entries)
         .unwrap();
     assert_eq!(
         entries.observe().unwrap().native_values::<f64>().unwrap(),
@@ -633,8 +633,8 @@ fn existing_field_precision_is_never_changed_to_fit_a_metric_destination() {
         .unwrap();
     assert_eq!(
         (&source)
-            .write_result_to(&mut destination)
             .euclidean_norm()
+            .write_result_to(&mut destination)
             .err()
             .unwrap()
             .kind(),
@@ -668,8 +668,8 @@ fn deferred_real_destinations_and_consumed_errors_preserve_declared_bindings() {
         .unwrap();
     destination.with_initializer(0_f64).unwrap();
     let update = (&source)
-        .write_result_to(&mut destination)
         .euclidean_norm()
+        .write_result_to(&mut destination)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&source)
@@ -699,8 +699,8 @@ fn deferred_real_destinations_and_consumed_errors_preserve_declared_bindings() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let failure = empty
-        .write_result_to(NewObject.codomain::<Real>())
         .maximum_absolute_magnitude()
+        .write_result_to(NewObject.codomain::<Real>())
         .err()
         .unwrap();
     assert_eq!(failure.error().kind(), ErrorKind::Domain);
@@ -737,8 +737,8 @@ fn sparse_fill_batch_scaling_and_real_metric_destinations_keep_sparse_storage() 
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&mut matrix)
-        .write_result_to(ThisObject)
         .constant_assignment(&value)
+        .write_result_to(ThisObject)
         .unwrap();
     assert_eq!(matrix.storage(), Storage::Sparse);
     let mut scales = Vector::declare(matrix.row_axis().clone())
@@ -751,8 +751,8 @@ fn sparse_fill_batch_scaling_and_real_metric_destinations_keep_sparse_storage() 
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&mut matrix)
-        .write_result_to(ThisObject)
         .axis_scalar_multiplication("component", &scales)
+        .write_result_to(ThisObject)
         .unwrap();
     assert_eq!(
         matrix.observe().unwrap().native_values::<f32>().unwrap(),

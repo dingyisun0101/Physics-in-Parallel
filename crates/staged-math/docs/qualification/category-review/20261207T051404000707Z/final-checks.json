@@ -1,0 +1,61 @@
+[
+  {
+    "name": "format",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "fmt",
+      "--all",
+      "--check"
+    ],
+    "exit_code": 0,
+    "output": ""
+  },
+  {
+    "name": "diff",
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "output": ""
+  },
+  {
+    "name": "api",
+    "command": [
+      "python3",
+      "tests/staged-math-consumer/audit_public_api.py"
+    ],
+    "exit_code": 0,
+    "output": "Public API documentation audit: PASS (212 exported items, 2628 own signatures; no numerical baseline execution)\n"
+  },
+  {
+    "name": "effects",
+    "command": [
+      "python3",
+      "tests/staged-math-consumer/audit_effects.py"
+    ],
+    "exit_code": 0,
+    "output": "{\n  \"exported_items\": 212,\n  \"signatures_and_associated_items\": 2647,\n  \"classified\": 2647,\n  \"effect_counts\": {\n    \"allocate_workspace_or_buffer\": 6,\n    \"associated_metadata\": 464,\n    \"capture_independent_observation\": 49,\n    \"capture_preparation_or_io_plan\": 70,\n    \"change_existing_receiver\": 35,\n    \"change_explicit_mutable_argument\": 22,\n    \"complete_explicit_destination_operation\": 1,\n    \"configure_pending_mathematical_operation\": 1,\n    \"construct_descriptor_or_deferred_value\": 117,\n    \"construct_value_or_evaluate_native_capability\": 423,\n    \"consume_and_transfer_or_convert\": 24,\n    \"consume_descriptor_request_or_value\": 109,\n    \"create_independent_instance\": 17,\n    \"create_independent_result\": 30,\n    \"describe_mathematical_operation\": 113,\n    \"describe_or_borrow_selected_access\": 25,\n    \"evaluate_represented_value\": 160,\n    \"explicit_domain_or_representation_conversion\": 340,\n    \"external_io_or_synchronization\": 1,\n    \"initialize_existing_receiver\": 20,\n    \"inspect_existing_value_or_evaluate_readonly_request\": 228,\n    \"inspect_or_extract_value\": 30,\n    \"language_protocol\": 333,\n    \"read_external_source\": 1,\n    \"readonly_traversal_with_user_callback\": 4,\n    \"serde_protocol\": 24\n  },\n  \"violations\": []\n}\n"
+  },
+  {
+    "name": "completion",
+    "command": [
+      "python3",
+      "tests/staged-math-consumer/audit_operation_completion.py"
+    ],
+    "exit_code": 0,
+    "output": "{\n  \"status\": \"pass\",\n  \"preserved_completion_cases\": 1835,\n  \"preserved_operation_families\": 104,\n  \"approved_new_geometry_families\": [\n    \"adjoint\",\n    \"angle\",\n    \"basis_transformation\",\n    \"composition\",\n    \"distance\",\n    \"metric_pairing\",\n    \"norm\",\n    \"squared_distance\",\n    \"squared_norm\"\n  ],\n  \"scope\": \"static public grammar and typed completion routing; no numerical execution\"\n}\n"
+  },
+  {
+    "name": "frozen",
+    "command": [
+      "python3",
+      "tests/migration/frozen.py",
+      "--verify-only"
+    ],
+    "exit_code": 0,
+    "output": "FROZEN ASSETS PASS: 19 assets; no builds or numerical execution\n"
+  }
+]

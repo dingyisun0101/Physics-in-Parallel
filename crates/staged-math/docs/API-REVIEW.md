@@ -2339,3 +2339,40 @@ kernel traits and all mathematical operation families remain available.
 [Qualification](qualification/minimal-api/20261206T054534042390Z/README.md) records the corrected surface and checks.
 The revised manual sequence is **1 / 24**, awaiting the user’s comment. Every
 preceding comment remains retained for discussion after the representative review.
+
+
+## Completed representative review: 2026-12-06
+
+The user accepted all 24 categories in the final review round and explicitly
+requested implementation. The accepted changes supersede historical snippets
+above; the historical record is preserved without rewriting earlier proposals.
+
+1. Describe each mathematical operation first, then finish with `write_result_to`.
+   Keep mandatory explicit destinations and defer codomain-dependent checks until
+   completion. Pending descriptions cannot execute, initialize or observe.
+2. Accept existing identities or deferred recipes where operand axes are
+   unambiguous. Add exact-token rectangular `real!`/`integer!` arrays. Preserve
+   existing objects instead of using the copying initializer adapter. Reject
+   ragged shapes, ambiguous free indices, implicit broadcasting and silent casts.
+3. Keep CoordinateSpace, Basis, LinearMap and MetricTensor independent. Add map
+   composition, basis transformations, explicit metric geometry and adjoints.
+   Nondegenerate indefinite metrics permit pairings; ordinary norms require
+   positive definiteness. Conjugate transpose retains its ordinary matrix meaning.
+
+The core contract remains one declaration route, one initializer attachment and
+one explicit representation selector. Initialization can remain far from the
+model declaration and arrive in a batch. Labels remain optional and recommended.
+Workflow owns orchestration; users see no backend library types or transfers.
+
+The category-14 explanation was corrected during review: sparse/compact sources
+can stay sparse/compact. The existing dense factorization provider requires
+explicit dense *working storage*, not mandatory source conversion. Its permission
+and byte estimates are documented in WORKING-STORAGE.md. Stale lifecycle names,
+removed helpers and the canonical schema description are corrected with this round.
+
+Current grammar and semantics live in [the minimal API contract](MINIMAL-API.md),
+[effects](EFFECTS.md), [the tutorial](TUTORIAL.md) and
+[linear geometry](LINEAR-GEOMETRY.md). Qualification for this implementation is
+recorded separately from the earlier review/benchmark evidence.
+
+Completed implementation and verification: [category-review qualification](qualification/category-review/20261207T051404000707Z/README.md).

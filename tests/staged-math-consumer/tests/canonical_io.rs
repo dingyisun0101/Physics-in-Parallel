@@ -820,7 +820,7 @@ fn structural_roles_fields_maps_and_bases_restore_without_early_filling() {
 #[test]
 fn canonical_checkpoint_io_restores_the_retained_program_state() {
     use staged_math::{
-        ThisObject, WriteResultTo,
+        MathematicalOperations, ThisObject,
         execution::{StateCheckpoint, UpdatePlan},
         real,
     };
@@ -828,8 +828,8 @@ fn canonical_checkpoint_io_restores_the_retained_program_state() {
     let mut counter = staged_math::scalar::Scalar::declare().unwrap();
     counter.with_initializer(real!(1)).unwrap();
     let step = (&mut counter)
-        .write_result_to(ThisObject)
         .scalar_addition(&real!(2))
+        .write_result_to(ThisObject)
         .unwrap();
     let prepared = UpdatePlan::ordered((step,)).prepare(&context).unwrap();
     let mut run = prepared.instantiate().unwrap();
@@ -1031,7 +1031,7 @@ fn explicit_load_conversion_preserves_every_numeric_role_and_storage_contract() 
 #[test]
 fn known_nonfield_basis_and_factor_domains_fail_before_source_callbacks() {
     use staged_math::{
-        NewObject, WriteResultTo,
+        MathematicalOperations, NewObject,
         initialization::generated_native,
         structure::CoordinateSpace,
         tensor::{Axis, Matrix},
@@ -1051,8 +1051,8 @@ fn known_nonfield_basis_and_factor_domains_fail_before_source_callbacks() {
         }))
         .unwrap();
     let factorization = (&coefficients)
-        .write_result_to(NewObject)
         .lu_factorization()
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         factorization.prepare(&context).err().unwrap().kind(),

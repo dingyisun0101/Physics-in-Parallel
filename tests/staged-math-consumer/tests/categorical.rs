@@ -1,7 +1,7 @@
 #![cfg(all(feature = "algorithms", feature = "cpu"))]
 //! Histogram oracle counts mathematical category values without borrowing its implementation.
 use staged_math::{
-    NewObject, WriteResultTo,
+    MathematicalOperations, NewObject,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization,
     scalar::IntegerBounds,
@@ -19,9 +19,9 @@ fn label_and_count_widths_are_independent_and_default_counts_are_minimal() {
     macro_rules! labels {($($native:ty),*)=>{$({
         let mut field = Tensor::declare([sites.clone()]).unwrap().with_representation::<$native>().unwrap();
         field.with_initializer(vec![1 as $native,3 as $native,2 as $native,3 as $native,1 as $native,3 as $native]).unwrap();
-        let counts=(&field).write_result_to(NewObject).category_counts(categories.clone()).unwrap();
+        let counts=(&field).category_counts(categories.clone()).write_result_to(NewObject).unwrap();
         assert_eq!(counts.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().representation_name(),"u8");
-        let field=field.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();assert_eq!((&field).write_result_to(NewObject).category_counts(categories.clone()).unwrap().observe().unwrap().native_values::<u8>().unwrap(),[2,1,3]);
+        let field=field.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();assert_eq!((&field).category_counts(categories.clone()).write_result_to(NewObject).unwrap().observe().unwrap().native_values::<u8>().unwrap(),[2,1,3]);
     })*};}
     labels!(
         i8, i16, i32, i64, i128, isize, u8, u16, u32, u64, u128, usize
@@ -32,12 +32,12 @@ fn label_and_count_widths_are_independent_and_default_counts_are_minimal() {
         .unwrap();
     field.with_initializer(vec![1u128, 3, 2, 3, 1, 3]).unwrap();
     macro_rules! counts {($($native:ty),*)=>{$({
-        let counts=(&field).write_result_to(NewObject).category_counts(categories.clone()).unwrap().with_representation::<$native>().unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
+        let counts=(&field).category_counts(categories.clone()).write_result_to(NewObject).unwrap().with_representation::<$native>().unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
         assert_eq!(counts.observe().unwrap().native_values::<$native>().unwrap(),[2 as $native,1 as $native,3 as $native]);
         let mut destination = Vector::declare(categories.clone()).unwrap();
         destination.with_initializer(initialization::zeros()).unwrap();
         let mut destination = destination.with_representation::<$native>().unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
-        (&field.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap()).write_result_to(&mut destination).category_counts(categories.clone()).unwrap();
+        (&field.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap()).category_counts(categories.clone()).write_result_to(&mut destination).unwrap();
         assert_eq!(destination.observe().unwrap().native_values::<$native>().unwrap(),[2 as $native,1 as $native,3 as $native]);
     })*};}
     counts!(
@@ -55,8 +55,8 @@ fn label_and_count_widths_are_independent_and_default_counts_are_minimal() {
         .unwrap();
     assert_eq!(
         (&large)
-            .write_result_to(NewObject)
             .category_counts(categories)
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&context)
             .and_then(|prepared| prepared.instantiate())
@@ -83,8 +83,8 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let counts = (&field)
-        .write_result_to(NewObject)
         .category_counts(categories.clone())
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         counts.observe().unwrap().native_values::<u8>().unwrap(),
@@ -111,8 +111,8 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let error = (&invalid)
-        .write_result_to(&mut destination)
         .category_counts(categories.clone())
+        .write_result_to(&mut destination)
         .unwrap_err();
     assert!(error.to_string().contains("Integer(-4)"));
     assert_eq!(
@@ -124,8 +124,8 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
         [9; 3]
     );
     let failure = invalid
-        .write_result_to(NewObject)
         .category_counts(categories.clone())
+        .write_result_to(NewObject)
         .err()
         .unwrap();
     let original = failure.into_source();
@@ -143,8 +143,8 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
         .unwrap();
     assert_eq!(
         (&empty)
-            .write_result_to(NewObject)
             .category_counts(categories)
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&context)
             .and_then(|prepared| prepared.instantiate())
@@ -157,12 +157,12 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
     );
     assert!(
         (&empty)
-            .write_result_to(NewObject)
             .category_counts(
                 Axis::with_labels(["a"])
                     .and_then(|declared_axis| declared_axis.with_name("category"))
                     .unwrap()
             )
+            .write_result_to(NewObject)
             .is_err()
     );
     let mut overflow = Tensor::declare([Axis::with_length(1)
@@ -178,12 +178,12 @@ fn signed_category_labels_progressions_empty_fields_and_failed_consumption_are_e
         .unwrap();
     assert!(
         (&overflow)
-            .write_result_to(NewObject)
             .category_counts(
                 Axis::with_length(1)
                     .and_then(|declared_axis| declared_axis.with_name("category"))
                     .unwrap()
             )
+            .write_result_to(NewObject)
             .is_err()
     );
     assert_eq!(
@@ -214,8 +214,8 @@ fn retained_histograms_replay_without_widening_or_converting_the_label_object() 
         .with_integer_bounds(IntegerBounds::inclusive(0..=4).unwrap())
         .unwrap();
     let update = (&field)
-        .write_result_to(&mut counts)
         .category_counts(categories)
+        .write_result_to(&mut counts)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&field)

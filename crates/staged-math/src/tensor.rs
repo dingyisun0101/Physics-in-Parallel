@@ -47,3 +47,5 @@ pub use vector::{PreparedVector, Vector, VectorObservation, VectorState, VectorU
 crate::object::assignments!(Tensor, TensorState, TensorUpdate);
 crate::object::assignments!(Vector, VectorState, VectorUpdate);
 crate::object::assignments!(Matrix, MatrixState, MatrixUpdate);
+
+mod operation_completion;

@@ -7,7 +7,7 @@ structure with those declarations. Ordinary startup is one call:
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{Result, ThisObject, WriteResultTo, real,
+use staged_math::{Result, ThisObject, MathematicalOperations, real,
     initialization::Initializer, scalar::Scalar,
     execution::{ExecutionContext, Initializers, MathematicalModel, UpdatePlan}};
 # #[cfg(feature="serde")]
@@ -26,7 +26,7 @@ impl Accumulation {
     fn declare() -> Result<Self> {
         let mut total = Scalar::declare()?.with_representation::<f64>()?;
         let increment = Scalar::declare()?.with_representation::<f64>()?;
-        let update = (&mut total).write_result_to(ThisObject).scalar_addition(&increment)?;
+        let update = (&mut total).scalar_addition(&increment).write_result_to(ThisObject)?;
         Ok(Self { total, increment, computation: UpdatePlan::ordered((update,)) })
     }
 }
@@ -86,7 +86,7 @@ their own role, while Field and NeighborGraph accept ordinary Tensor recipes for
 their values and ordered edge weights respectively.
 
 `prepare_from` exposes joint binding diagnostics and a reusable prepared model.
-Each `materialize` on that preparation creates an independent run. Initialization
+Each `instantiate` on that preparation creates an independent run. Initialization
 fills each supplied input once. Read-only inputs remain authoritative values
 through subsequent transitions; derived updates read those initialized values.
 Declaring the model, binding sources, and dropping an unexecuted update never
@@ -104,7 +104,7 @@ declarations remain unchanged, so another task can supply a fresh source set.
 
 `Initializers` is also an advanced facility for `ObjectCollection`,
 `StatefulObjectCollection` and `UpdatePlan`; each provides `prepare_from` followed
-by `materialize()`. These calls retain supplied inputs alongside requested
+by `instantiate()`. These calls retain supplied inputs alongside requested
 outputs. Labels remain optional, and meaningful mathematical labels are encouraged.
 
 `ModelInputSource<'source, Inputs>` is one source value for ordinary Rust input

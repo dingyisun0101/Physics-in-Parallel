@@ -116,7 +116,7 @@ fn indexed_source_uses_the_same_attachment_and_precision_selection() {
 #[test]
 fn scalar_kernel_capabilities_compose_with_canonical_objects() {
     use staged_math::{
-        NewObject, WriteResultTo,
+        MathematicalOperations, NewObject,
         scalar::{BooleanLogic, IntegerArithmetic, RealRounding},
     };
     let context = ExecutionContext::cpu().unwrap();
@@ -128,8 +128,8 @@ fn scalar_kernel_capabilities_compose_with_canonical_objects() {
                 .unwrap();
             source.with_initializer(2.5 as $representation).unwrap();
             let rounded = (&source)
-                .write_result_to(NewObject)
                 .function_application(<$representation as RealRounding>::nearest_integer)
+                .write_result_to(NewObject)
                 .unwrap()
                 .prepare(&context)
                 .unwrap()
@@ -158,8 +158,8 @@ fn scalar_kernel_capabilities_compose_with_canonical_objects() {
         .unwrap();
     denominator.with_initializer(2_i16).unwrap();
     let quotient = (&numerator)
-        .write_result_to(NewObject)
         .binary_function_application(&denominator, <i16 as IntegerArithmetic>::floor_division)
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .unwrap()
@@ -172,8 +172,8 @@ fn scalar_kernel_capabilities_compose_with_canonical_objects() {
     let mut flag = Scalar::declare().unwrap();
     flag.with_initializer(true).unwrap();
     let complement = (&flag)
-        .write_result_to(NewObject)
         .function_application(<bool as BooleanLogic>::negation)
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .unwrap()

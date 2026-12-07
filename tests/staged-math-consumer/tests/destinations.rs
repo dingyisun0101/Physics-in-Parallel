@@ -1,6 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
-    ErrorKind, NewObject, ThisObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject, ThisObject,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization, real,
     tensor::{Axis, Matrix, Tensor, Vector},
@@ -38,8 +38,8 @@ fn ready_products_reductions_and_supplied_destinations_preserve_index_contracts(
         .with_initializer(vec![1_f32, 2., 3., 4., 5., 6.])
         .unwrap();
     let product = (&left)
-        .write_result_to(NewObject)
         .contraction(&right, [("inner", "inner")])
+        .write_result_to(NewObject)
         .unwrap();
     let mut destination = Tensor::declare(product.axes().to_vec()).unwrap();
     destination
@@ -58,8 +58,8 @@ fn ready_products_reductions_and_supplied_destinations_preserve_index_contracts(
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&left)
-        .write_result_to(&mut destination)
         .contraction(&right, [("inner", "inner")])
+        .write_result_to(&mut destination)
         .unwrap();
     assert_eq!(
         destination
@@ -81,8 +81,8 @@ fn ready_products_reductions_and_supplied_destinations_preserve_index_contracts(
         &[22., 28., 49., 64.]
     );
     let sum = (&left)
-        .write_result_to(NewObject)
         .axis_summation(["inner"])
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         sum.observe().unwrap().native_values::<f32>().unwrap(),
@@ -90,8 +90,8 @@ fn ready_products_reductions_and_supplied_destinations_preserve_index_contracts(
     );
     assert_eq!(
         (&left)
-            .write_result_to(NewObject)
             .summation()
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -100,8 +100,8 @@ fn ready_products_reductions_and_supplied_destinations_preserve_index_contracts(
         21.
     );
     let transposed = (&left)
-        .write_result_to(NewObject)
         .axis_permutation(["inner", "row"])
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         transposed
@@ -112,7 +112,6 @@ fn ready_products_reductions_and_supplied_destinations_preserve_index_contracts(
         &[1., 4., 2., 5., 3., 6.]
     );
     let broadcast = (&sum)
-        .write_result_to(NewObject)
         .broadcasting(
             [
                 Axis::with_length(2)
@@ -122,14 +121,15 @@ fn ready_products_reductions_and_supplied_destinations_preserve_index_contracts(
             ],
             [2],
         )
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         broadcast.observe().unwrap().native_values::<f32>().unwrap(),
         &[6., 15., 6., 15.]
     );
     let failure = left
-        .write_result_to(NewObject)
         .contraction(&right, [("missing", "inner")])
+        .write_result_to(NewObject)
         .err()
         .unwrap();
     assert_eq!(failure.error().kind(), ErrorKind::Indices);
@@ -137,8 +137,8 @@ fn ready_products_reductions_and_supplied_destinations_preserve_index_contracts(
     let before = left.observe().unwrap();
     assert_eq!(
         (&mut left)
-            .write_result_to(ThisObject)
             .axis_summation(["inner"])
+            .write_result_to(ThisObject)
             .unwrap_err()
             .kind(),
         ErrorKind::Indices
@@ -178,16 +178,16 @@ fn ranked_ownership_scalar_actions_and_specialized_domains_are_uniform() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&mut matrix)
-        .write_result_to(ThisObject)
         .scalar_multiplication(&scale)
+        .write_result_to(ThisObject)
         .unwrap();
     assert_eq!(
         matrix.observe().unwrap().native_values::<f32>().unwrap(),
         &[2., 4., 6., 8.]
     );
     let moved = matrix
-        .write_result_to(NewObject)
         .scalar_division(&scale)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         moved.observe().unwrap().native_values::<f32>().unwrap(),
@@ -195,8 +195,8 @@ fn ranked_ownership_scalar_actions_and_specialized_domains_are_uniform() {
     );
     assert_eq!(
         (&moved)
-            .write_result_to(NewObject)
             .transpose()
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -227,8 +227,8 @@ fn ranked_ownership_scalar_actions_and_specialized_domains_are_uniform() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let failure = vector
-        .write_result_to(NewObject)
         .tensor_addition(&increments)
+        .write_result_to(NewObject)
         .err()
         .unwrap();
     assert_eq!(failure.error().kind(), ErrorKind::Overflow);
@@ -244,8 +244,8 @@ fn ranked_ownership_scalar_actions_and_specialized_domains_are_uniform() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let quotient = vector
-        .write_result_to(NewObject)
         .floor_division(&divisors)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         quotient.observe().unwrap().native_values::<i16>().unwrap(),
@@ -266,8 +266,8 @@ fn ranked_ownership_scalar_actions_and_specialized_domains_are_uniform() {
         .unwrap();
     assert_eq!(
         boolean
-            .write_result_to(NewObject)
             .logical_negation()
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -293,12 +293,12 @@ fn ranked_scalar_actions_and_normalization_attach_to_a_retained_transition() {
     let mut scale = staged_math::scalar::Scalar::declare().unwrap();
     scale.with_initializer(real!(2.0)).unwrap();
     let scaling = (&mut vector)
-        .write_result_to(ThisObject)
         .scalar_multiplication(&scale)
+        .write_result_to(ThisObject)
         .unwrap();
     let normalization = (&mut vector)
-        .write_result_to(ThisObject)
         .euclidean_normalization()
+        .write_result_to(ThisObject)
         .unwrap();
     let mut state = ObjectCollection::new()
         .include(&vector)
@@ -348,8 +348,8 @@ fn selected_ready_arithmetic_keeps_the_owner_and_lifetime_bounds() {
     let independent = owner.view(selection.clone()).unwrap().try_clone().unwrap();
     let mut region = owner.view_mut(selection).unwrap();
     (&mut region)
-        .write_result_to(ThisObject)
         .scalar_multiplication(&increment)
+        .write_result_to(ThisObject)
         .unwrap();
     drop(region);
     assert_eq!(
@@ -374,13 +374,13 @@ fn selected_ready_arithmetic_keeps_the_owner_and_lifetime_bounds() {
         .view_mut(Selection::new().fix_index("component", "x").unwrap())
         .unwrap();
     (&mut selected)
-        .write_result_to(ThisObject)
         .scalar_multiplication(&negative)
+        .write_result_to(ThisObject)
         .unwrap();
     assert_eq!(
         (&mut selected)
-            .write_result_to(ThisObject)
             .square_root()
+            .write_result_to(ThisObject)
             .unwrap_err()
             .kind(),
         ErrorKind::Domain

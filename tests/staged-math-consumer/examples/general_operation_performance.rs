@@ -5,7 +5,7 @@ mod benchmark_context;
 mod measurement;
 use measurement::paired;
 use staged_math::{
-    NewObject, WriteResultTo,
+    MathematicalOperations, NewObject,
     tensor::{Axis, Storage, Tensor},
 };
 use std::hint::black_box;
@@ -61,11 +61,11 @@ macro_rules! profile {
             result
         };
         let actual = (&source)
-            .write_result_to(NewObject)
             .contraction(
                 &right,
                 [("first", "contract_first"), ("second", "contract_second")],
             )
+            .write_result_to(NewObject)
             .unwrap();
         assert_eq!(
             actual.observe().unwrap().native_values::<$r>().unwrap(),
@@ -79,11 +79,11 @@ macro_rules! profile {
             || {
                 black_box(
                     (&source)
-                        .write_result_to(NewObject)
                         .contraction(
                             &right,
                             [("first", "contract_first"), ("second", "contract_second")],
                         )
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },
@@ -123,12 +123,12 @@ macro_rules! profile {
             result
         };
         let actual = (&source)
-            .write_result_to(NewObject)
             .batched_contraction(
                 &batch_right,
                 [("second", "contract")],
                 [("sample", "batch")],
             )
+            .write_result_to(NewObject)
             .unwrap();
         assert_eq!(
             actual.observe().unwrap().native_values::<$r>().unwrap(),
@@ -142,12 +142,12 @@ macro_rules! profile {
             || {
                 black_box(
                     (&source)
-                        .write_result_to(NewObject)
                         .batched_contraction(
                             &batch_right,
                             [("second", "contract")],
                             [("sample", "batch")],
                         )
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },
@@ -175,8 +175,8 @@ macro_rules! profile {
             result
         };
         let actual = (&source)
-            .write_result_to(NewObject)
             .contraction(&batch_right, [("sample", "batch"), ("second", "contract")])
+            .write_result_to(NewObject)
             .unwrap();
         assert_eq!(
             actual.observe().unwrap().native_values::<$r>().unwrap(),
@@ -190,8 +190,8 @@ macro_rules! profile {
             || {
                 black_box(
                     (&source)
-                        .write_result_to(NewObject)
                         .contraction(&batch_right, [("sample", "batch"), ("second", "contract")])
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },
@@ -214,8 +214,8 @@ macro_rules! profile {
             result
         };
         let actual = (&source)
-            .write_result_to(NewObject)
             .axis_summation(["sample", "second"])
+            .write_result_to(NewObject)
             .unwrap();
         assert_eq!(
             actual.observe().unwrap().native_values::<$r>().unwrap(),
@@ -229,8 +229,8 @@ macro_rules! profile {
             || {
                 black_box(
                     (&source)
-                        .write_result_to(NewObject)
                         .axis_summation(["sample", "second"])
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },
@@ -253,8 +253,8 @@ macro_rules! profile {
             result
         };
         let actual = (&source)
-            .write_result_to(NewObject)
             .axis_summation(["first"])
+            .write_result_to(NewObject)
             .unwrap();
         assert_eq!(
             actual.observe().unwrap().native_values::<$r>().unwrap(),
@@ -268,8 +268,8 @@ macro_rules! profile {
             || {
                 black_box(
                     (&source)
-                        .write_result_to(NewObject)
                         .axis_summation(["first"])
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },
@@ -288,8 +288,8 @@ macro_rules! profile {
             result
         };
         let actual = (&source)
-            .write_result_to(NewObject)
             .axis_permutation(["first", "sample", "second"])
+            .write_result_to(NewObject)
             .unwrap();
         assert_eq!(
             actual.observe().unwrap().native_values::<$r>().unwrap(),
@@ -303,8 +303,8 @@ macro_rules! profile {
             || {
                 black_box(
                     (&source)
-                        .write_result_to(NewObject)
                         .axis_permutation(["first", "sample", "second"])
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },
@@ -360,13 +360,13 @@ macro_rules! triangular {
                 let compute = || {
                     if upper {
                         (&source)
-                            .write_result_to(NewObject)
                             .upper_triangular_solve(&right)
+                            .write_result_to(NewObject)
                             .unwrap()
                     } else {
                         (&source)
-                            .write_result_to(NewObject)
                             .lower_triangular_solve(&right)
+                            .write_result_to(NewObject)
                             .unwrap()
                     }
                 };
@@ -475,8 +475,8 @@ macro_rules! coordinates {
         let native = nalgebra::DMatrix::<$r>::from_row_slice(dimension, dimension, &values);
         let native_vector = nalgebra::DVector::<$r>::from_element(dimension, 1.0 as $r);
         let physical = (&map)
-            .write_result_to(NewObject)
             .linear_transformation(&coefficients)
+            .write_result_to(NewObject)
             .unwrap();
         let expected = &native * &native_vector;
         for (actual, expected) in physical
@@ -497,8 +497,8 @@ macro_rules! coordinates {
             || {
                 black_box(
                     (&map)
-                        .write_result_to(NewObject)
                         .linear_transformation(&coefficients)
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },
@@ -514,8 +514,8 @@ macro_rules! coordinates {
             || {
                 black_box(
                     (&basis)
-                        .write_result_to(NewObject)
                         .linear_combination(&coefficients)
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },
@@ -525,8 +525,8 @@ macro_rules! coordinates {
         );
         let factors = native.clone().col_piv_qr();
         let recovered = (&basis)
-            .write_result_to(NewObject)
             .coordinates_in_basis(&physical)
+            .write_result_to(NewObject)
             .unwrap();
         for actual in recovered.observe().unwrap().native_values::<$r>().unwrap() {
             assert!((*actual - 1.0 as $r).abs() < 128.0 as $r * <$r>::EPSILON);
@@ -539,8 +539,8 @@ macro_rules! coordinates {
             || {
                 black_box(
                     (&basis)
-                        .write_result_to(NewObject)
                         .coordinates_in_basis(&physical)
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },
@@ -573,21 +573,21 @@ macro_rules! complex_transforms {
             let compute = || {
                 if inverse {
                     (&source)
-                        .write_result_to(NewObject)
                         .inverse_discrete_fourier_transform(
                             "sample",
                             indices.clone(),
                             FourierNormalization::Unnormalized,
                         )
+                        .write_result_to(NewObject)
                         .unwrap()
                 } else {
                     (&source)
-                        .write_result_to(NewObject)
                         .discrete_fourier_transform(
                             "sample",
                             indices.clone(),
                             FourierNormalization::Unnormalized,
                         )
+                        .write_result_to(NewObject)
                         .unwrap()
                 }
             };

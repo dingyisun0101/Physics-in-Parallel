@@ -9,7 +9,7 @@ not necessarily allocate numerical storage.
 
 `materialize(&mut self, context) -> Result<()>` initializes the existing
 mathematical identity. It preserves the public Scalar, Vector, Matrix, Tensor,
-Field, LinearMap, Basis, Factorization, WeightedDistribution, NeighborGraph or
+Field, LinearMap, Basis, MetricTensor, Factorization, WeightedDistribution, NeighborGraph or
 SpatialIndex role. Structural sampled indices use the same transition.
 
 ```rust
@@ -60,14 +60,14 @@ transition. Constructing or dropping an update never changes numerical values.
 ```rust
 # #[cfg(feature = "cpu")] {
 use staged_math::{
-    ThisObject, WriteResultTo,
+    ThisObject, MathematicalOperations,
     execution::{ExecutionContext, UpdatePlan},
     real, scalar::Scalar,
 };
 let mut population = Scalar::declare()?;
 let increment = (&mut population)
-    .write_result_to(ThisObject)
-    .scalar_addition(real!(1))?;
+    .scalar_addition(real!(1))
+    .write_result_to(ThisObject)?;
 let mut evolution = UpdatePlan::ordered((increment,));
 population.with_initializer(real!(10))?;
 let execution_context = ExecutionContext::cpu()?;

@@ -41,6 +41,12 @@ pub struct TensorViewMut<'a> {
     /// Prevents conflicting construction borrows while the capability is live.
     exclusive: PhantomData<&'a mut Tensor>,
 }
+impl TensorViewMut<'_> {
+    /// Ordered selected axes for operand validation without exposing the exclusive view owner.
+    pub(in crate::tensor) fn operand_axes(&self) -> &[Axis] {
+        self.definition.axes()
+    }
+}
 
 /// Owned deferred update; constructing or dropping it never performs mutation.
 #[must_use = "materialize this update or group it in an UpdatePlan"]

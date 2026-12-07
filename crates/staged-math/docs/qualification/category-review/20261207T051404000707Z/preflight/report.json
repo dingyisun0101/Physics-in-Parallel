@@ -1,0 +1,287 @@
+{
+  "commands": [
+    {
+      "name": "format",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "fmt",
+        "--all",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.9776442779984791,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "all-feature-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-math",
+        "-p",
+        "staged-math-consumer",
+        "--all-features",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 16.352422342984937,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "default-docs",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "doc",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--no-deps"
+      ],
+      "exit_code": 0,
+      "seconds": 1.759337499999674,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "all-feature-docs",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "doc",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--all-features",
+        "--no-deps"
+      ],
+      "exit_code": 0,
+      "seconds": 6.5572719630145,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "api-generate",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_public_api.py",
+        "--write"
+      ],
+      "exit_code": 0,
+      "seconds": 0.953737269010162,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "api-check",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_public_api.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.9538080070051365,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "effect-generate",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_effects.py",
+        "--write"
+      ],
+      "exit_code": 0,
+      "seconds": 0.032879981998121366,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "effect-check",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_effects.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.032625737017951906,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "completion-cases",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/audit_operation_completion.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.02515319097437896,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "boundaries",
+      "command": [
+        "python3",
+        "tests/staged-math-consumer/check_boundaries.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.781567639001878,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "doctests",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--features",
+        "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+        "--doc"
+      ],
+      "exit_code": 0,
+      "seconds": 6.607790039997781,
+      "passed": 95,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "scalar-only-tests",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--no-default-features",
+        "--lib"
+      ],
+      "exit_code": 0,
+      "seconds": 0.28548056399449706,
+      "passed": 20,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "readme-library",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "build",
+        "--offline",
+        "-p",
+        "staged-math",
+        "--features",
+        "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+        "--message-format=json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.17766651199781336,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "readme-examples",
+      "command": [
+        "rustdoc",
+        "+1.97.0",
+        "--test",
+        "crates/staged-math/README.md",
+        "--edition",
+        "2024",
+        "--extern",
+        "staged_math=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/debug/libstaged_math.rlib",
+        "-L",
+        "dependency=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/debug/deps"
+      ],
+      "exit_code": 0,
+      "seconds": 0.9279193849943113,
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "workflow-clippy",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "clippy",
+        "--offline",
+        "-p",
+        "staged-consumer",
+        "--features",
+        "math-workflow",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 4.760938747000182,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "workflow-fixture",
+      "command": [
+        "cargo",
+        "+1.97.0",
+        "test",
+        "--offline",
+        "-p",
+        "staged-consumer",
+        "--features",
+        "math-workflow",
+        "--test",
+        "workflow",
+        "mathematical_definitions_run_in_workflow_with_fixed_precision_and_no_host_state_mirror",
+        "--",
+        "--exact"
+      ],
+      "exit_code": 0,
+      "seconds": 102.85104811299243,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "name": "frozen-assets",
+      "command": [
+        "python3",
+        "tests/migration/frozen.py",
+        "--verify-only"
+      ],
+      "exit_code": 0,
+      "seconds": 0.36488718100008555,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0
+    }
+  ],
+  "all_passed": true
+}

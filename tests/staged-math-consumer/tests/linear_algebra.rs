@@ -1,6 +1,6 @@
 #![cfg(feature = "algorithms")]
 use staged_math::{
-    ErrorKind, NewObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject,
     domain::{Complex, Real},
     execution::ExecutionContext,
     scalar::ComplexValue,
@@ -63,7 +63,7 @@ fn retained_lu_cholesky_and_deferred_solve_preserve_values_and_reuse_factors() {
     let environment = ExecutionContext::cpu().unwrap();
     let a = matrix(vec![4., 1., 1., 3.], 2, 2);
     let b = rhs(vec![1., 2.], 2, 1);
-    let definition = (&a).write_result_to(NewObject).lu_factorization().unwrap();
+    let definition = (&a).lu_factorization().write_result_to(NewObject).unwrap();
     let prepared = definition.prepare(&environment).unwrap();
     assert_eq!(environment.resident_bytes(), 0);
     let factors = prepared.instantiate().unwrap();
@@ -74,8 +74,8 @@ fn retained_lu_cholesky_and_deferred_solve_preserve_values_and_reuse_factors() {
         .unwrap();
     for _ in 0..2 {
         let mut x = (&factors)
-            .write_result_to(NewObject)
             .linear_solve(&b_state)
+            .write_result_to(NewObject)
             .unwrap();
         close(
             x.observe().unwrap().native_values::<f64>().unwrap(),
@@ -90,8 +90,8 @@ fn retained_lu_cholesky_and_deferred_solve_preserve_values_and_reuse_factors() {
         );
     }
     let lazy = (&definition)
-        .write_result_to(NewObject)
         .linear_solve(&b)
+        .write_result_to(NewObject)
         .unwrap();
     close(
         lazy.prepare(&environment)
@@ -105,26 +105,26 @@ fn retained_lu_cholesky_and_deferred_solve_preserve_values_and_reuse_factors() {
         1e-14,
     );
     let l = (&factors)
-        .write_result_to(NewObject)
         .lower_triangular_factor()
+        .write_result_to(NewObject)
         .unwrap()
         .observe()
         .unwrap();
     let u = (&factors)
-        .write_result_to(NewObject)
         .upper_triangular_factor()
+        .write_result_to(NewObject)
         .unwrap()
         .observe()
         .unwrap();
     let p = (&factors)
-        .write_result_to(NewObject)
         .row_permutation()
+        .write_result_to(NewObject)
         .unwrap()
         .observe()
         .unwrap();
     let q = (&factors)
-        .write_result_to(NewObject)
         .column_permutation()
+        .write_result_to(NewObject)
         .unwrap()
         .observe()
         .unwrap();
@@ -152,15 +152,15 @@ fn retained_lu_cholesky_and_deferred_solve_preserve_values_and_reuse_factors() {
         1e-13,
     );
     let cholesky = (&a)
-        .write_result_to(NewObject)
         .cholesky_factorization()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let l = (&cholesky)
-        .write_result_to(NewObject)
         .lower_triangular_factor()
+        .write_result_to(NewObject)
         .unwrap()
         .observe()
         .unwrap();
@@ -171,8 +171,8 @@ fn retained_lu_cholesky_and_deferred_solve_preserve_values_and_reuse_factors() {
         1e-13,
     );
     let x = (&cholesky)
-        .write_result_to(NewObject)
         .linear_solve(&b_state)
+        .write_result_to(NewObject)
         .unwrap();
     close(
         x.observe().unwrap().native_values::<f64>().unwrap(),
@@ -180,24 +180,24 @@ fn retained_lu_cholesky_and_deferred_solve_preserve_values_and_reuse_factors() {
         1e-14,
     );
     let singular = (&matrix(vec![1., 2., 2., 4.], 2, 2))
-        .write_result_to(NewObject)
         .lu_factorization()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         (&singular)
-            .write_result_to(NewObject)
             .linear_solve(&b_state)
+            .write_result_to(NewObject)
             .err()
             .unwrap()
             .kind(),
         ErrorKind::Domain
     );
     let indefinite = (&matrix(vec![1., 2., 2., 1.], 2, 2))
-        .write_result_to(NewObject)
         .cholesky_factorization()
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         indefinite
@@ -221,16 +221,16 @@ fn retained_lu_cholesky_and_deferred_solve_preserve_values_and_reuse_factors() {
             .with_storage(staged_math::tensor::Storage::Sparse)
             .unwrap();
         let dense = (&operator)
-            .write_result_to(NewObject)
             .lu_factorization()
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&environment)
             .and_then(|prepared| prepared.instantiate())
             .unwrap();
         let sparse = (&sparse)
-            .write_result_to(NewObject)
-            .with_dense_workspace()
             .lu_factorization()
+            .with_dense_workspace()
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&environment)
             .and_then(|prepared| prepared.instantiate())
@@ -239,16 +239,16 @@ fn retained_lu_cholesky_and_deferred_solve_preserve_values_and_reuse_factors() {
             ($method:ident) => {
                 assert_eq!(
                     (&dense)
-                        .write_result_to(NewObject)
                         .$method()
+                        .write_result_to(NewObject)
                         .unwrap()
                         .observe()
                         .unwrap()
                         .native_values::<f64>()
                         .unwrap(),
                     (&sparse)
-                        .write_result_to(NewObject)
                         .$method()
+                        .write_result_to(NewObject)
                         .unwrap()
                         .observe()
                         .unwrap()
@@ -273,33 +273,33 @@ fn qr_svd_and_spectral_factors_reconstruct_independent_references() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let qr = (&a)
-        .write_result_to(NewObject)
         .qr_factorization()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let x = (&qr).write_result_to(NewObject).least_squares(&b).unwrap();
+    let x = (&qr).least_squares(&b).write_result_to(NewObject).unwrap();
     close(
         x.observe().unwrap().native_values::<f64>().unwrap(),
         &[1., 1.],
         1e-12,
     );
     let q = (&qr)
-        .write_result_to(NewObject)
         .orthonormal_column_factor()
+        .write_result_to(NewObject)
         .unwrap()
         .observe()
         .unwrap();
     let r = (&qr)
-        .write_result_to(NewObject)
         .upper_triangular_factor()
+        .write_result_to(NewObject)
         .unwrap()
         .observe()
         .unwrap();
     let p = (&qr)
-        .write_result_to(NewObject)
         .column_permutation()
+        .write_result_to(NewObject)
         .unwrap()
         .observe()
         .unwrap();
@@ -315,27 +315,27 @@ fn qr_svd_and_spectral_factors_reconstruct_independent_references() {
         1e-12,
     );
     let svd = (&a)
-        .write_result_to(NewObject)
         .singular_value_decomposition()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let u = (&svd)
-        .write_result_to(NewObject)
         .left_singular_vectors()
+        .write_result_to(NewObject)
         .unwrap()
         .observe()
         .unwrap();
     let vt = (&svd)
-        .write_result_to(NewObject)
         .right_singular_vectors_adjoint()
+        .write_result_to(NewObject)
         .unwrap()
         .observe()
         .unwrap();
     let s = (&svd)
-        .write_result_to(NewObject.codomain::<Real>())
         .singular_values()
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap()
         .observe()
         .unwrap();
@@ -354,8 +354,8 @@ fn qr_svd_and_spectral_factors_reconstruct_independent_references() {
     );
     let underdetermined = matrix(vec![1., 0., 0., 0., 1., 0.], 2, 3);
     let minnorm = (&underdetermined)
-        .write_result_to(NewObject)
         .singular_value_decomposition()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
@@ -366,8 +366,8 @@ fn qr_svd_and_spectral_factors_reconstruct_independent_references() {
         .unwrap();
     close(
         (&minnorm)
-            .write_result_to(NewObject)
             .least_squares(&b)
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -378,21 +378,21 @@ fn qr_svd_and_spectral_factors_reconstruct_independent_references() {
     );
     let symmetric = matrix(vec![2., 1., 1., 2.], 2, 2);
     let eig = (&symmetric)
-        .write_result_to(NewObject)
         .hermitian_eigendecomposition()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let eigenvalues = (&eig)
-        .write_result_to(NewObject.codomain::<Real>())
         .eigenvalues()
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap()
         .observe()
         .unwrap();
     let eigenvectors = (&eig)
-        .write_result_to(NewObject)
         .eigenvectors()
+        .write_result_to(NewObject)
         .unwrap()
         .observe()
         .unwrap();
@@ -405,21 +405,21 @@ fn qr_svd_and_spectral_factors_reconstruct_independent_references() {
     }
     close(&product(&[2., 1., 1., 2.], v, 2, 2, 2), &vl, 1e-12);
     let schur = (&matrix(vec![0., -1., 1., 0.], 2, 2))
-        .write_result_to(NewObject)
         .schur_decomposition()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let q = (&schur)
-        .write_result_to(NewObject)
         .schur_vectors()
+        .write_result_to(NewObject)
         .unwrap()
         .observe()
         .unwrap();
     let t = (&schur)
-        .write_result_to(NewObject)
         .schur_form()
+        .write_result_to(NewObject)
         .unwrap()
         .observe()
         .unwrap();
@@ -452,23 +452,23 @@ fn complex_f32_hermitian_svd_and_solves_keep_the_component_precision() {
     a.with_initializer(vec![c(4., 0.), c(0., 1.), c(0., -1.), c(3., 0.)])
         .unwrap();
     let eig = (&a)
-        .write_result_to(NewObject)
         .hermitian_eigendecomposition()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let values = (&eig)
-        .write_result_to(NewObject.codomain::<Real>())
         .eigenvalues()
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     assert_eq!(values.representation_name(), "f32");
     let values = values.observe().unwrap();
     let values = values.native_values::<f32>().unwrap();
     assert!((values[0] + values[1] - 7.).abs() < 1e-5);
     let factors = (&a)
-        .write_result_to(NewObject)
         .cholesky_factorization()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
@@ -488,24 +488,24 @@ fn complex_f32_hermitian_svd_and_solves_keep_the_component_precision() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let x = (&factors)
-        .write_result_to(NewObject)
         .linear_solve(&rhs)
+        .write_result_to(NewObject)
         .unwrap();
     let observed = x.observe().unwrap();
     let x = observed.native_values::<ComplexValue<f32>>().unwrap();
     assert!((c(4., 0.) * x[0] + c(0., 1.) * x[1] - c(1., 0.)).norm() < 1e-5);
     assert!((c(0., -1.) * x[0] + c(3., 0.) * x[1] - c(2., 0.)).norm() < 1e-5);
     let svd = (&a)
-        .write_result_to(NewObject)
         .singular_value_decomposition()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         (&svd)
-            .write_result_to(NewObject.codomain::<Real>())
             .singular_values()
+            .write_result_to(NewObject.codomain::<Real>())
             .unwrap()
             .representation_name(),
         "f32"
@@ -517,8 +517,8 @@ fn general_eigenpairs_embed_real_inputs_explicitly_and_identify_defective_eigens
     let environment = ExecutionContext::cpu().unwrap();
     let rotation = matrix(vec![0., -1., 1., 0.], 2, 2);
     let eigen = (&rotation)
-        .write_result_to(NewObject.codomain::<Complex>())
         .eigendecomposition()
+        .write_result_to(NewObject.codomain::<Complex>())
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
@@ -528,14 +528,14 @@ fn general_eigenpairs_embed_real_inputs_explicitly_and_identify_defective_eigens
         std::any::type_name::<ComplexValue<f64>>()
     );
     let eigenvalues = (&eigen)
-        .write_result_to(NewObject)
         .eigenvalues()
+        .write_result_to(NewObject)
         .unwrap()
         .observe()
         .unwrap();
     let eigenvectors = (&eigen)
-        .write_result_to(NewObject)
         .eigenvectors()
+        .write_result_to(NewObject)
         .unwrap()
         .observe()
         .unwrap();
@@ -548,8 +548,8 @@ fn general_eigenpairs_embed_real_inputs_explicitly_and_identify_defective_eigens
     }
     let defective = matrix(vec![1., 1., 0., 1.], 2, 2);
     let failed = (&defective)
-        .write_result_to(NewObject.codomain::<Complex>())
         .eigendecomposition()
+        .write_result_to(NewObject.codomain::<Complex>())
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
@@ -559,16 +559,16 @@ fn general_eigenpairs_embed_real_inputs_explicitly_and_identify_defective_eigens
     assert!(failed.to_string().contains("defective"));
     let repeated = matrix(vec![2., 0., 0., 2.], 2, 2);
     let repeated = (&repeated)
-        .write_result_to(NewObject.codomain::<Complex>())
         .eigendecomposition()
+        .write_result_to(NewObject.codomain::<Complex>())
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(
         (&repeated)
-            .write_result_to(NewObject)
             .eigenvalues()
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -583,8 +583,8 @@ fn empty_operators_have_exact_factors_solves_and_rectangular_minimum_norm_soluti
     let environment = ExecutionContext::cpu().unwrap();
     let empty = matrix(Vec::new(), 0, 0);
     let lu = (&empty)
-        .write_result_to(NewObject)
         .lu_factorization()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
@@ -592,8 +592,8 @@ fn empty_operators_have_exact_factors_solves_and_rectangular_minimum_norm_soluti
     assert_eq!(lu.diagnostics().unwrap().numerical_rank, Some(0));
     assert!(
         (&lu)
-            .write_result_to(NewObject)
             .lower_triangular_factor()
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -607,8 +607,8 @@ fn empty_operators_have_exact_factors_solves_and_rectangular_minimum_norm_soluti
         .unwrap();
     assert!(
         (&lu)
-            .write_result_to(NewObject)
             .linear_solve(&b)
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -617,24 +617,24 @@ fn empty_operators_have_exact_factors_solves_and_rectangular_minimum_norm_soluti
             .is_empty()
     );
     let cholesky = (&empty)
-        .write_result_to(NewObject)
         .cholesky_factorization()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(cholesky.diagnostics().unwrap().numerical_rank, Some(0));
     let eig = (&empty)
-        .write_result_to(NewObject)
         .hermitian_eigendecomposition()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert!(
         (&eig)
-            .write_result_to(NewObject.codomain::<Real>())
             .eigenvalues()
+            .write_result_to(NewObject.codomain::<Real>())
             .unwrap()
             .observe()
             .unwrap()
@@ -643,16 +643,16 @@ fn empty_operators_have_exact_factors_solves_and_rectangular_minimum_norm_soluti
             .is_empty()
     );
     let generalized = (&empty)
-        .write_result_to(NewObject.codomain::<Complex>())
         .eigendecomposition()
+        .write_result_to(NewObject.codomain::<Complex>())
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert!(
         (&generalized)
-            .write_result_to(NewObject)
             .eigenvalues()
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -662,23 +662,23 @@ fn empty_operators_have_exact_factors_solves_and_rectangular_minimum_norm_soluti
     );
     let wide = matrix(Vec::new(), 0, 3);
     let svd = (&wide)
-        .write_result_to(NewObject)
         .singular_value_decomposition()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let zeros = (&svd)
-        .write_result_to(NewObject)
         .least_squares(&b)
+        .write_result_to(NewObject)
         .unwrap()
         .observe()
         .unwrap();
     assert_eq!(zeros.native_values::<f64>().unwrap(), &[0.; 6]);
     let tall = matrix(Vec::new(), 3, 0);
     let qr = (&tall)
-        .write_result_to(NewObject)
         .qr_factorization()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
@@ -689,8 +689,8 @@ fn empty_operators_have_exact_factors_solves_and_rectangular_minimum_norm_soluti
         .unwrap();
     assert!(
         (&qr)
-            .write_result_to(NewObject)
             .least_squares(&b)
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -700,8 +700,8 @@ fn empty_operators_have_exact_factors_solves_and_rectangular_minimum_norm_soluti
     );
     let zero = matrix(vec![0.; 4], 2, 2);
     let eig = (&zero)
-        .write_result_to(NewObject)
         .hermitian_eigendecomposition()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
@@ -732,8 +732,8 @@ fn empty_operators_have_exact_factors_solves_and_rectangular_minimum_norm_soluti
     .unwrap();
     b.with_initializer(Vec::<f64>::new()).unwrap();
     assert_eq!(
-        (&a).write_result_to(NewObject)
-            .matrix_multiplication(&b)
+        (&a).matrix_multiplication(&b)
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&environment)
             .and_then(|prepared| prepared.instantiate())

@@ -33,3 +33,8 @@ use native::{Field, empty_component, finite, matrix, publish, scaled_norm};
 
 #[cfg(feature = "cuda")]
 mod cuda;
+
+#[cfg(feature = "structures")]
+mod metric;
+#[cfg(feature = "structures")]
+pub(in crate::algorithm) use metric::{HermitianCongruence, MetricValidation};

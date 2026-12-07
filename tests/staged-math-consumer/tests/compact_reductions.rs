@@ -1,7 +1,7 @@
 #![cfg(feature = "cpu")]
 //! Independent logical folds check every compact traversal against its mathematical entries.
 use staged_math::{
-    NewObject, WriteResultTo,
+    MathematicalOperations, NewObject,
     execution::ExecutionContext,
     initialization,
     scalar::{ComplexValue, IntegerBounds},
@@ -46,11 +46,11 @@ fn ordered_compact_sums_and_pairings_cover_all_numeric_widths() {
             let mut definition = Tensor::declare(axes(3)).unwrap().with_representation::<$native>().unwrap();
             definition.with_initializer(logical).unwrap();
             let definition = definition.with_storage(format).unwrap();
-            assert_eq!((&definition).write_result_to(NewObject).summation().unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap().native_value::<$native>().unwrap(),sum);
-            assert_eq!((&definition).write_result_to(NewObject).bilinear_inner_product(&definition).unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap().native_value::<$native>().unwrap(),dot);
+            assert_eq!((&definition).summation().write_result_to(NewObject).unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap().native_value::<$native>().unwrap(),sum);
+            assert_eq!((&definition).bilinear_inner_product(&definition).write_result_to(NewObject).unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap().native_value::<$native>().unwrap(),dot);
             let ready=definition.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
-            assert_eq!((&ready).write_result_to(NewObject).summation().unwrap().observe().unwrap().native_value::<$native>().unwrap(),sum);
-            assert_eq!((&ready).write_result_to(NewObject).hermitian_inner_product(&ready).unwrap().observe().unwrap().native_value::<$native>().unwrap(),dot);
+            assert_eq!((&ready).summation().write_result_to(NewObject).unwrap().observe().unwrap().native_value::<$native>().unwrap(),sum);
+            assert_eq!((&ready).hermitian_inner_product(&ready).write_result_to(NewObject).unwrap().observe().unwrap().native_value::<$native>().unwrap(),dot);
         }
     )*};}
     check!(
@@ -121,8 +121,8 @@ fn unequal_supports_dense_sparse_and_reflected_operands_match_logical_pairing() 
                 .unwrap();
             assert_eq!(
                 (&left)
-                    .write_result_to(NewObject)
                     .bilinear_inner_product(&right)
+                    .write_result_to(NewObject)
                     .unwrap()
                     .observe()
                     .unwrap()
@@ -168,8 +168,8 @@ fn unequal_supports_dense_sparse_and_reflected_operands_match_logical_pairing() 
             .unwrap();
         assert_eq!(
             (&source)
-                .write_result_to(NewObject)
                 .summation()
+                .write_result_to(NewObject)
                 .unwrap()
                 .observe()
                 .unwrap()
@@ -192,11 +192,11 @@ fn floating_and_complex_bits_preserve_cancellation_signed_zero_and_conjugation()
             let mut source = Tensor::declare(axes(3)).unwrap().with_representation::<$component>().unwrap();
             source.with_initializer(logical.clone()).unwrap();
             let source = source.with_storage(format).unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
-            assert_eq!((&source).write_result_to(NewObject).summation().unwrap().observe().unwrap().native_value::<$component>().unwrap().to_bits(),expected.to_bits());
+            assert_eq!((&source).summation().write_result_to(NewObject).unwrap().observe().unwrap().native_value::<$component>().unwrap().to_bits(),expected.to_bits());
             let mut ones = Tensor::declare(axes(3)).unwrap().with_representation::<$component>().unwrap();
             ones.with_initializer(vec![1 as $component;9]).unwrap();
             let ones = ones.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
-            assert_eq!((&source).write_result_to(NewObject).bilinear_inner_product(&ones).unwrap().observe().unwrap().native_value::<$component>().unwrap().to_bits(),expected.to_bits());
+            assert_eq!((&source).bilinear_inner_product(&ones).write_result_to(NewObject).unwrap().observe().unwrap().native_value::<$component>().unwrap().to_bits(),expected.to_bits());
             let complex=logical.iter().map(|&value|ComplexValue::new(value,-value)).collect::<Vec<_>>();
             // An implicit complex background is positive zero in both components.
             let complex=complex.into_iter().enumerate().map(|(ordinal,value)|if support(format,ordinal/3,ordinal%3){value}else{ComplexValue::new(0 as $component,0 as $component)}).collect::<Vec<_>>();
@@ -209,8 +209,8 @@ fn floating_and_complex_bits_preserve_cancellation_signed_zero_and_conjugation()
             let mut right = Tensor::declare(axes(3)).unwrap().with_representation::<ComplexValue<$component>>().unwrap();
             right.with_initializer(right_values).unwrap();
             let right = right.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
-            let sum=(&source).write_result_to(NewObject).summation().unwrap().observe().unwrap().native_value::<ComplexValue<$component>>().unwrap();
-            let dot=(&source).write_result_to(NewObject).hermitian_inner_product(&right).unwrap().observe().unwrap().native_value::<ComplexValue<$component>>().unwrap();
+            let sum=(&source).summation().write_result_to(NewObject).unwrap().observe().unwrap().native_value::<ComplexValue<$component>>().unwrap();
+            let dot=(&source).hermitian_inner_product(&right).write_result_to(NewObject).unwrap().observe().unwrap().native_value::<ComplexValue<$component>>().unwrap();
             assert_eq!((sum.re.to_bits(),sum.im.to_bits()),(expected_sum.re.to_bits(),expected_sum.im.to_bits()));
             assert_eq!((dot.re.to_bits(),dot.im.to_bits()),(expected_dot.re.to_bits(),expected_dot.im.to_bits()));
             let values=(0..9).map(|ordinal|if support(format,ordinal/3,ordinal%3){ComplexValue::new(2 as $component,-3 as $component)}else{ComplexValue::new(0 as $component,0 as $component)}).collect::<Vec<_>>();
@@ -218,7 +218,7 @@ fn floating_and_complex_bits_preserve_cancellation_signed_zero_and_conjugation()
             let mut source = Tensor::declare(axes(3)).unwrap().with_representation::<ComplexValue<$component>>().unwrap();
             source.with_initializer(values).unwrap();
             let source = source.with_storage(format).unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
-            assert_eq!((&source).write_result_to(NewObject).hermitian_inner_product(&source).unwrap().observe().unwrap().native_value::<ComplexValue<$component>>().unwrap(),expected);
+            assert_eq!((&source).hermitian_inner_product(&source).write_result_to(NewObject).unwrap().observe().unwrap().native_value::<ComplexValue<$component>>().unwrap(),expected);
 
         }
     )*};}
@@ -249,8 +249,8 @@ fn selections_and_permutations_keep_their_own_logical_order() {
         .unwrap();
     assert_eq!(
         (&ready)
-            .write_result_to(NewObject)
             .summation()
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -270,8 +270,8 @@ fn selections_and_permutations_keep_their_own_logical_order() {
         .unwrap();
     assert_eq!(
         (&ready)
-            .write_result_to(NewObject)
             .bilinear_inner_product(&dense)
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -281,13 +281,13 @@ fn selections_and_permutations_keep_their_own_logical_order() {
         0_f32.to_bits()
     );
     let transposed = (&source)
-        .write_result_to(NewObject)
         .axis_permutation(["column", "row"])
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         (&transposed)
-            .write_result_to(NewObject)
             .summation()
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&context)
             .and_then(|prepared| prepared.instantiate())
@@ -316,14 +316,14 @@ fn empty_singleton_and_million_entry_diagonals_need_only_canonical_memory() {
             .and_then(|prepared| prepared.instantiate())
             .unwrap();
         assert_eq!(context.resident_bytes(), entries * size_of::<f32>());
-        let sum = (&source).write_result_to(NewObject).summation().unwrap();
+        let sum = (&source).summation().write_result_to(NewObject).unwrap();
         assert_eq!(
             sum.observe().unwrap().native_value::<f32>().unwrap(),
             entries as f32
         );
         let dot = (&source)
-            .write_result_to(NewObject)
             .hermitian_inner_product(&source)
+            .write_result_to(NewObject)
             .unwrap();
         assert_eq!(
             dot.observe().unwrap().native_value::<f32>().unwrap(),
@@ -331,8 +331,8 @@ fn empty_singleton_and_million_entry_diagonals_need_only_canonical_memory() {
         );
         for name in ["row", "column"] {
             let result = (&source)
-                .write_result_to(NewObject)
                 .axis_summation([name])
+                .write_result_to(NewObject)
                 .unwrap();
             let observation = result.observe().unwrap();
             let values = observation.native_values::<f32>().unwrap();
@@ -364,16 +364,16 @@ fn diagonal_full_sum_and_pairing_bind_minimal_safe_integer_widths() {
         ))
         .unwrap();
     let sum = (&source)
-        .write_result_to(NewObject)
         .summation()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(sum.observe().unwrap().native_value::<u16>().unwrap(), 35000);
     let dot = (&source)
-        .write_result_to(NewObject)
         .bilinear_inner_product(&source)
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -387,11 +387,11 @@ fn diagonal_full_sum_and_pairing_bind_minimal_safe_integer_widths() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     assert_eq!(source.representation_name(), "u8");
-    assert!((&source).write_result_to(NewObject).summation().is_err());
+    assert!((&source).summation().write_result_to(NewObject).is_err());
     assert!(
         (&source)
-            .write_result_to(NewObject)
             .bilinear_inner_product(&source)
+            .write_result_to(NewObject)
             .is_err()
     );
     assert_eq!(source.observe().unwrap().stored_entry_count(), 5000);
@@ -418,15 +418,15 @@ fn checked_replay_reports_first_original_coordinate_and_preserves_ready_inputs()
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let error = (&source)
-        .write_result_to(NewObject)
         .summation()
+        .write_result_to(NewObject)
         .err()
         .unwrap()
         .to_string();
     assert!(error.contains("row=0, column=0"), "{error}");
     let error = (&source)
-        .write_result_to(NewObject)
         .bilinear_inner_product(&source)
+        .write_result_to(NewObject)
         .err()
         .unwrap()
         .to_string();
@@ -442,14 +442,14 @@ fn checked_replay_reports_first_original_coordinate_and_preserves_ready_inputs()
         .unwrap();
     assert!(
         (&source)
-            .write_result_to(&mut destination)
             .summation()
+            .write_result_to(&mut destination)
             .is_err()
     );
     assert!(
         (&source)
-            .write_result_to(&mut destination)
             .bilinear_inner_product(&source)
+            .write_result_to(&mut destination)
             .is_err()
     );
     assert_eq!(
@@ -487,8 +487,8 @@ fn checked_replay_reports_first_original_coordinate_and_preserves_ready_inputs()
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let error = (&integers)
-        .write_result_to(NewObject)
         .summation()
+        .write_result_to(NewObject)
         .err()
         .unwrap()
         .to_string();
@@ -514,7 +514,7 @@ fn reflected_sums_include_both_mirrors_and_empty_supports_use_positive_zero() {
             .prepare(&context)
             .and_then(|prepared| prepared.instantiate())
             .unwrap();
-        let sum = (&source).write_result_to(NewObject).summation().unwrap();
+        let sum = (&source).summation().write_result_to(NewObject).unwrap();
         assert_eq!(
             sum.observe().unwrap().native_value::<f32>().unwrap(),
             if format == Storage::Symmetric {
@@ -524,8 +524,8 @@ fn reflected_sums_include_both_mirrors_and_empty_supports_use_positive_zero() {
             }
         );
         let dot = (&source)
-            .write_result_to(NewObject)
             .hermitian_inner_product(&source)
+            .write_result_to(NewObject)
             .unwrap();
         assert_eq!(
             dot.observe().unwrap().native_value::<f32>().unwrap(),
@@ -551,8 +551,8 @@ fn reflected_sums_include_both_mirrors_and_empty_supports_use_positive_zero() {
                 .unwrap();
             assert_eq!(
                 (&source)
-                    .write_result_to(NewObject)
                     .summation()
+                    .write_result_to(NewObject)
                     .unwrap()
                     .observe()
                     .unwrap()
@@ -563,8 +563,8 @@ fn reflected_sums_include_both_mirrors_and_empty_supports_use_positive_zero() {
             );
             assert_eq!(
                 (&source)
-                    .write_result_to(NewObject)
                     .bilinear_inner_product(&source)
+                    .write_result_to(NewObject)
                     .unwrap()
                     .observe()
                     .unwrap()

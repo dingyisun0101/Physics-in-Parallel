@@ -3,7 +3,7 @@ use nalgebra::DVector;
 use ndarray::Array1;
 use physics_in_parallel::math::{Backend, Tensor as PipTensor, scalar::Scalar as PipScalar};
 use staged_math::{
-    NewObject, WriteResultTo,
+    MathematicalOperations, NewObject,
     domain::Real,
     execution::ExecutionContext,
     initialization, real,
@@ -176,8 +176,8 @@ fn measure<R: Element>(length: usize, steps: usize) {
     let mut definition = initial.clone();
     for _ in 0..steps {
         definition = (&definition)
-            .write_result_to(NewObject)
             .tensor_addition(&initial)
+            .write_result_to(NewObject)
             .unwrap();
     }
     let construction_ns = started.elapsed().as_nanos();

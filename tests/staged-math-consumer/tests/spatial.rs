@@ -107,8 +107,8 @@ fn deferred_spatial_inputs_bind_and_initialize_once_with_mathematical_pair_label
         second.observe_candidate_pairs().unwrap(),
         first.observe_candidate_pairs().unwrap()
     );
-    let copy = staged_math::WriteResultTo::write_result_to(&first, staged_math::NewObject)
-        .independent_copy()
+    let copy = staged_math::MathematicalOperations::independent_copy(&first)
+        .write_result_to(staged_math::NewObject)
         .unwrap();
     assert_eq!(copy.representation_name(), "f32");
     assert_eq!(

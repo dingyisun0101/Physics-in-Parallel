@@ -25,8 +25,9 @@ def metrics(catalog):
              for page, item in catalog["items"].items()
              for method in item["methods"]
              if method.startswith("method.") and method[7:] not in STANDARD}
-    operations = sorted(method[7:] for method in catalog["items"]["struct.ResultWriter.html"]["methods"]
-                        if method.startswith("method.") and method[7:] not in {"initializers_for", "with_dense_workspace"})
+    operation_page = "trait.MathematicalOperations.html" if "trait.MathematicalOperations.html" in catalog["items"] else "struct.ResultWriter.html"
+    operations = sorted(method.split(".",1)[1] for method in catalog["items"][operation_page]["methods"]
+                        if method.startswith(("method.","tymethod.")) and method.split(".",1)[1] not in {"initializers_for", "with_dense_workspace"})
     return {"exports": len(catalog["items"]),
             "own_signatures": sum(len(signatures) for item in catalog["items"].values()
                                   for signatures in item["methods"].values()),
@@ -75,7 +76,8 @@ def main():
     new_random = (ROOT / source).read_text()
     normalize_visibility = lambda text: re.sub(r"\bpub fn\b", "fn", text)
     assert normalize_visibility(old_random) == normalize_visibility(new_random), "RNG numerical source changed"
-    assert old_metrics["mathematical_operations"] == new_metrics["mathematical_operations"], "Mathematical operation surface changed"
+    approved_geometry = {"composition", "basis_transformation", "adjoint", "metric_pairing", "squared_norm", "norm", "squared_distance", "distance", "angle"}
+    assert set(new_metrics["mathematical_operations"]) == set(old_metrics["mathematical_operations"]) | approved_geometry, "Operation surface differs from the preserved baseline plus approved linear geometry"
     compute = (ROOT / "crates/staged-compute/src/lib.rs").read_text()
     compute_exports = []
     for match in re.finditer(r"^pub use\s+([^;]+);", compute, re.MULTILINE):
@@ -97,6 +99,7 @@ def main():
               "removed_exports": sorted(before["items"].keys() - after["items"].keys()),
               "added_exports": sorted(after["items"].keys() - before["items"].keys()),
               "rng_numerical_source_unchanged": True,
+              "approved_new_geometry_operations": sorted(approved_geometry),
               "compute_root_exports": compute_exports,
               "remaining_candidates": candidates(after),
               "scope": "API source/catalog audit; no performance or device qualification"}

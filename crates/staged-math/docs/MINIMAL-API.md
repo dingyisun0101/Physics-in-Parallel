@@ -44,7 +44,7 @@ Numerical roots declare their mathematical structure. Only `with_representation:
 23. Models: complete input preparation plus prepared-plan instantiation.
 24. Environment: keep hardware discovery, resource admission and CPU/mixed placement separate from mathematical value initialization.
 
-## Verification
+## Previous verification
 
 The [qualification record](qualification/minimal-api/20261206T054534042390Z/README.md) records 464 CPU library/consumer tests,
 91 doctests, 4 README examples, strict all-feature library/consumer/Workflow checks,
@@ -59,6 +59,67 @@ Frozen baseline assets remain unchanged and are verified, not regenerated.
 GPU execution and performance reports retain their earlier source scope; this
 round checks CUDA compilation and changes no numerical algorithm or fold order.
 
-The manual review restarts at category 1 of 24. Earlier comments and superseded
-presentations remain recorded; automatic qualification does not imply user
-approval of the revised examples.
+The subsequent manual review accepted all 24 categories. Its three collected
+changes are implemented below. Earlier comments and superseded presentations
+remain historical evidence in [the review record](API-REVIEW.md).
+
+
+## Describe the operation, then select its destination
+
+Import `MathematicalOperations`. Borrow a source for an independent/supplied
+result, borrow it exclusively for `ThisObject`, or pass ownership for a consuming
+operation. Finish every operation with `write_result_to(destination)`:
+
+```rust
+# #[cfg(feature="cpu")] {
+use staged_math::{MathematicalOperations,NewObject,real,scalar::Scalar,execution::ExecutionContext};
+let mut temperature=Scalar::declare()?;
+temperature.with_initializer(real!(273.15))?;
+let mut heated_temperature=(&temperature)
+    .scalar_addition(real!(2))
+    .write_result_to(NewObject)?;
+heated_temperature.materialize(&ExecutionContext::cpu()?)?;
+assert_eq!(heated_temperature.observe()?.native_value::<f32>()?,275.15_f32);
+# }
+# Ok::<(),staged_math::Error>(())
+```
+
+The operation creates a typed `PendingOperation`. It owns only its source access
+and arguments; it performs no numerical work, binding or allocation. It cannot
+be initialized, observed or executed. Destination selection completes validation,
+including a requested codomain, and returns the existing deferred expression,
+owned update command or checked ready result. The old destination-first adapter
+is private implementation machinery and has no public constructor or trait.
+Completing ready operations retains their transactional failure rules. These
+adapters use static dispatch; they add no per-entry type or destination branch.
+
+## Infer operands where the mathematical signature is determined
+
+Deferred operations accept an existing object or initializer recipe where the
+receiver and explicit arguments determine the complete operand index signature.
+This covers pointwise tensor/vector/matrix arithmetic and inner products, graph
+neighborhood values, per-vector scalar multiplication, matrix-vector application, coordinate
+maps and field values. Existing objects keep their identity; custom recipes use
+`InitializerRecipe` and normally need no operand-specific implementation. Fields
+also validate existing operands' topology and periodicity; fresh recipes inherit
+the receiver's topology. For `axis_scalar_multiplication`, the scalar recipe
+has all indices remaining after removing the selected vector-component axis;
+it supplies one scalar per vector, rather than one weight per component. Ready operations retain explicit initialized operands.
+
+`real!([1,2])`, `integer!([1,2])` and rectangular nested forms are exact-token
+recipes. They never select a native dtype. Entries follow declared index order;
+rows are the first argument of a matrix. Reject ragged arrays, changed index
+lengths and scalar-to-array broadcasting. Use `constant(...)` for an intentional
+fill. Empty arrays have exactly their written shape. Matrix products and tensor
+contractions still require explicitly declared operands when free indices cannot
+be determined unambiguously. Explicit domain embedding and representation
+conversion remain separate mathematical operations.
+
+## Explicit linear geometry
+
+[Linear geometry](LINEAR-GEOMETRY.md) assigns distinct roles to CoordinateSpace,
+Basis, LinearMap and MetricTensor. Metrics are chosen explicitly; no space has a
+hidden default geometry. Basis transformations, map composition and adjoints use
+the same operation-first grammar and common manifestation machinery.
+
+Completed implementation and verification: [category-review qualification](qualification/category-review/20261207T051404000707Z/README.md).

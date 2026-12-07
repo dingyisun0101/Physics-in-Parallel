@@ -1,6 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
-    ThisObject, WriteResultTo,
+    MathematicalOperations, ThisObject,
     domain::{Axis, Selection},
     execution::{ExecutionContext, UpdatePlan},
     initialization::constant,
@@ -14,8 +14,8 @@ fn scalar_update_initialization_and_execution_have_distinct_effects() {
     let mut amplitude = staged_math::scalar::Scalar::declare().unwrap();
     amplitude.with_initializer(real!(1)).unwrap();
     let update = (&mut amplitude)
-        .write_result_to(ThisObject)
         .scalar_addition(&real!(0.5))
+        .write_result_to(ThisObject)
         .unwrap();
     let prepared = update.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
@@ -34,21 +34,21 @@ fn heterogeneous_tuple_updates_need_no_manual_conversion_or_collection() {
     let mut amplitude = staged_math::scalar::Scalar::declare().unwrap();
     amplitude.with_initializer(real!(1)).unwrap();
     let scalar_update = (&mut amplitude)
-        .write_result_to(ThisObject)
         .scalar_addition(&real!(2))
+        .write_result_to(ThisObject)
         .unwrap();
     let mut vector = Vector::declare(Axis::with_length(2).unwrap()).unwrap();
     vector.with_initializer(constant(real!(3))).unwrap();
     let vector_update = (&mut vector)
-        .write_result_to(ThisObject)
         .scalar_multiplication(&real!(2))
+        .write_result_to(ThisObject)
         .unwrap();
     let mut matrix =
         Matrix::declare(Axis::with_length(1).unwrap(), Axis::with_length(2).unwrap()).unwrap();
     matrix.with_initializer(constant(real!(5))).unwrap();
     let matrix_update = (&mut matrix)
-        .write_result_to(ThisObject)
         .negation()
+        .write_result_to(ThisObject)
         .unwrap();
     let mut run = UpdatePlan::ordered((scalar_update, vector_update, matrix_update))
         .prepare(&context)
@@ -86,8 +86,8 @@ fn ordered_and_simultaneous_groups_keep_their_read_semantics() {
         left.with_initializer(real!(1)).unwrap();
         let mut right = staged_math::scalar::Scalar::declare().unwrap();
         right.with_initializer(real!(2)).unwrap();
-        let assign_left = (&right).write_result_to(&mut left).assignment().unwrap();
-        let assign_right = (&left).write_result_to(&mut right).assignment().unwrap();
+        let assign_left = (&right).assignment().write_result_to(&mut left).unwrap();
+        let assign_right = (&left).assignment().write_result_to(&mut right).unwrap();
         let plan = if simultaneous {
             UpdatePlan::simultaneous((assign_left, assign_right))
         } else {
@@ -121,8 +121,8 @@ fn selected_updates_capture_the_whole_owner_and_default_to_the_selected_observat
         .view(Selection::new().select_range(1, 2..=3).unwrap())
         .unwrap();
     let update = (&mut selected)
-        .write_result_to(ThisObject)
         .scalar_addition(&real!(10))
+        .write_result_to(ThisObject)
         .unwrap();
     let mut run = update
         .prepare(&context)
@@ -162,8 +162,8 @@ fn permutation_aliases_capture_the_owner_without_copying_or_losing_the_mapping()
         .with_initializer(vec![10_f32, 20., 30., 40., 50., 60.])
         .unwrap();
     let update = (&mut transposed)
-        .write_result_to(ThisObject)
         .tensor_addition(&additions)
+        .write_result_to(ThisObject)
         .unwrap();
     let mut run = update
         .prepare(&context)
@@ -187,8 +187,8 @@ fn read_only_outputs_are_retained_explicitly_and_overlapping_writes_are_rejected
     let mut increment = staged_math::scalar::Scalar::declare().unwrap();
     increment.with_initializer(real!(0.5)).unwrap();
     let update = (&mut amplitude)
-        .write_result_to(ThisObject)
         .scalar_addition(&increment)
+        .write_result_to(ThisObject)
         .unwrap();
     let run = UpdatePlan::ordered((update.clone(),))
         .retain(&increment)
@@ -221,8 +221,8 @@ fn single_update_failure_uses_the_common_poisoned_state_contract() {
     let mut amplitude = staged_math::scalar::Scalar::declare().unwrap();
     amplitude.with_initializer(real!(1)).unwrap();
     let update = (&mut amplitude)
-        .write_result_to(ThisObject)
         .scalar_division(&real!(0))
+        .write_result_to(ThisObject)
         .unwrap();
     let mut run = update
         .prepare(&context)

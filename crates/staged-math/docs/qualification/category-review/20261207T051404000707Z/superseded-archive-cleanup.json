@@ -1,0 +1,26 @@
+[
+  {
+    "path": "crates/staged-math/docs/qualification/refactor-foundation/20261207T045634202721Z/sources.tar.gz",
+    "bytes_removed": 10846660,
+    "sha256": "d1b3ddc8c9646dba967ad70e7e996da078e00d3def2c7fc88a79d83964fb1f74",
+    "reason": "superseded failed static-check source capture; rejection logs/hashes retained; final passing source archive retained"
+  },
+  {
+    "path": "crates/staged-math/docs/qualification/refactor-foundation/20261207T045728827928Z/sources.tar.gz",
+    "bytes_removed": 10846810,
+    "sha256": "afb27be310e4595b31c9304ac12c48d1b785d6137f20b5bab1bcbb36c3232c83",
+    "reason": "superseded failed static-check source capture; rejection logs/hashes retained; final passing source archive retained"
+  },
+  {
+    "path": "crates/staged-math/docs/qualification/refactor-foundation/20261207T045827054783Z/sources.tar.gz",
+    "bytes_removed": 10846796,
+    "sha256": "00fddf6b424f35dcdd3daf1919cba1efa5682cab912aa585a97f3ca4f64276b5",
+    "reason": "superseded failed static-check source capture; rejection logs/hashes retained; final passing source archive retained"
+  },
+  {
+    "path": "crates/staged-math/docs/qualification/refactor-foundation/20261207T045858292575Z/sources.tar.gz",
+    "bytes_removed": 10846750,
+    "sha256": "440ead1fd0cfab5fa36ffda638ba6cd262080172b790f026c642c7755dd88e7e",
+    "reason": "superseded failed static-check source capture; rejection logs/hashes retained; final passing source archive retained"
+  }
+]

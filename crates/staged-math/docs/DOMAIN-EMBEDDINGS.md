@@ -7,15 +7,15 @@ a magnitude or an explicit checked conversion with its documented rules.
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{NewObject, WriteResultTo, domain::{Complex, Real}, execution::ExecutionContext,
+use staged_math::{NewObject, MathematicalOperations, domain::{Complex, Real}, execution::ExecutionContext,
     integer, scalar::{Scalar, ComplexValue}};
 let execution_context = ExecutionContext::cpu()?;
 let mut signed_value = Scalar::declare()?.with_representation::<i16>()?;
 signed_value.with_initializer(integer!(-4))?;
-let principal_root = (&signed_value).write_result_to(NewObject.codomain::<Complex>()).square_root()?;
+let principal_root = (&signed_value).square_root().write_result_to(NewObject.codomain::<Complex>())?;
 let principal_root = principal_root.prepare(&execution_context)?.instantiate()?;
 assert_eq!(principal_root.observe()?.native_value::<ComplexValue<f32>>()?, ComplexValue::new(0., 2.));
-let magnitude = (&principal_root).write_result_to(NewObject.codomain::<Real>()).absolute_value()?;
+let magnitude = (&principal_root).absolute_value().write_result_to(NewObject.codomain::<Real>())?;
 assert_eq!(magnitude.observe()?.native_value::<f32>()?, 2.);
 # }
 # Ok::<(), staged_math::Error>(())

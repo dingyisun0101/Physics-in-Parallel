@@ -13,6 +13,10 @@ impl InitializerRecipe<Tensor> for &crate::initialization::Initializer {
 }
 
 impl InitializerRecipe<Tensor> for Tensor {
+    fn define_operand(self, axes: &[Axis]) -> Result<Tensor> {
+        crate::domain::compatible_axes(axes, self.axes())?;
+        Ok(self)
+    }
     /// An expression initializer describes independent values, distinct from an explicit view alias.
     fn define(self, axes: &[Axis]) -> Result<Tensor> {
         crate::domain::compatible_axes(axes, self.axes())?;
@@ -26,6 +30,9 @@ impl InitializerRecipe<Tensor> for Tensor {
     }
 }
 impl InitializerRecipe<Tensor> for &Tensor {
+    fn define_operand(self, axes: &[Axis]) -> Result<Tensor> {
+        self.clone().define_operand(axes)
+    }
     fn define(self, axes: &[Axis]) -> Result<Tensor> {
         self.clone().define(axes)
     }
@@ -34,9 +41,11 @@ macro_rules! ranked_expression {
     ($($object:ty),*) => {$ (
         impl InitializerRecipe<Tensor> for $object {
             fn define(self,axes:&[Axis])->Result<Tensor>{self.as_tensor().define(axes)}
+            fn define_operand(self,axes:&[Axis])->Result<Tensor>{self.as_tensor().define_operand(axes)}
         }
         impl InitializerRecipe<Tensor> for &$object {
             fn define(self,axes:&[Axis])->Result<Tensor>{self.as_tensor().define(axes)}
+            fn define_operand(self,axes:&[Axis])->Result<Tensor>{self.as_tensor().define_operand(axes)}
         }
     )*};
 }

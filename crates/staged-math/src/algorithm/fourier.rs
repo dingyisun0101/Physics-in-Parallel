@@ -9,3 +9,5 @@ pub use native::{
 
 #[cfg(feature = "cuda")]
 mod cuda;
+
+mod operation_completion;

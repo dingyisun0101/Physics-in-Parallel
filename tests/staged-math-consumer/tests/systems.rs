@@ -1,6 +1,6 @@
 #![cfg(feature = "algorithms")]
 use staged_math::{
-    ErrorKind, NewObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject,
     execution::ExecutionContext,
     scalar::ComplexValue,
     tensor::{Axis, Matrix},
@@ -41,8 +41,8 @@ fn triangular_and_direct_solves_cover_real_and_complex_component_precisions() {
                 .with_initializer(vec![2 as $kind, 4 as $kind, 5 as $kind, 10 as $kind])
                 .unwrap();
             let lazy = (&operator)
-                .write_result_to(NewObject)
                 .lower_triangular_solve(&right)
+                .write_result_to(NewObject)
                 .unwrap();
             assert_eq!(
                 lazy.prepare(&context)
@@ -63,13 +63,13 @@ fn triangular_and_direct_solves_cover_real_and_complex_component_precisions() {
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let solved = (&operator)
-                .write_result_to(NewObject)
                 .lower_triangular_solve(&right)
+                .write_result_to(NewObject)
                 .unwrap();
             let mut destination = solved.try_clone().unwrap();
             (&operator)
-                .write_result_to(&mut destination)
                 .linear_solve(&right)
+                .write_result_to(&mut destination)
                 .unwrap();
             assert_eq!(
                 destination
@@ -79,7 +79,7 @@ fn triangular_and_direct_solves_cover_real_and_complex_component_precisions() {
                     .unwrap(),
                 &[1 as $kind, 2 as $kind, 2 as $kind, 4 as $kind]
             );
-            let upper = (&operator).write_result_to(NewObject).transpose().unwrap();
+            let upper = (&operator).transpose().write_result_to(NewObject).unwrap();
             let mut upper_right = Matrix::declare(
                 Axis::with_integer_indices(-1..=0)
                     .and_then(|declared_axis| declared_axis.with_name("row"))
@@ -99,8 +99,8 @@ fn triangular_and_direct_solves_cover_real_and_complex_component_precisions() {
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let solved = upper
-                .write_result_to(NewObject)
                 .upper_triangular_solve(&upper_right)
+                .write_result_to(NewObject)
                 .unwrap();
             assert_eq!(
                 solved.observe().unwrap().native_values::<$kind>().unwrap(),
@@ -148,8 +148,8 @@ fn triangular_and_direct_solves_cover_real_and_complex_component_precisions() {
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let solved = (&operator)
-                .write_result_to(NewObject)
                 .lower_triangular_solve(&right)
+                .write_result_to(NewObject)
                 .unwrap();
             assert_eq!(
                 solved
@@ -208,8 +208,8 @@ fn structural_errors_and_failed_consuming_solves_remain_specific() {
         .unwrap();
     assert_eq!(
         (&wrong)
-            .write_result_to(&mut destination)
             .lower_triangular_solve(&right)
+            .write_result_to(&mut destination)
             .unwrap_err()
             .kind(),
         ErrorKind::Domain
@@ -227,8 +227,8 @@ fn structural_errors_and_failed_consuming_solves_remain_specific() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let failure = singular
-        .write_result_to(NewObject)
         .lower_triangular_solve(&right)
+        .write_result_to(NewObject)
         .err()
         .unwrap();
     assert_eq!(failure.error().kind(), ErrorKind::Domain);
@@ -245,8 +245,8 @@ fn structural_errors_and_failed_consuming_solves_remain_specific() {
     let narrow = wrong.try_clone_as::<f32>().unwrap();
     assert_eq!(
         (&narrow)
-            .write_result_to(NewObject)
             .lower_triangular_solve(&right)
+            .write_result_to(NewObject)
             .err()
             .unwrap()
             .kind(),
@@ -284,8 +284,8 @@ fn direct_minimum_norm_and_positive_definite_solves_share_the_factor_contracts()
     .unwrap();
     right.with_initializer(vec![2_f64, 3.]).unwrap();
     let solved = (&wide)
-        .write_result_to(NewObject)
         .least_squares(&right)
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -308,8 +308,8 @@ fn direct_minimum_norm_and_positive_definite_solves_share_the_factor_contracts()
     positive.with_initializer(vec![4_f64, 0., 0., 4.]).unwrap();
     assert_eq!(
         (&positive)
-            .write_result_to(NewObject)
             .positive_definite_solve(&right)
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&context)
             .and_then(|prepared| prepared.instantiate())

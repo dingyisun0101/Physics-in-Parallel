@@ -7,7 +7,7 @@ use scientific_workflow::{
 };
 use serde::Deserialize;
 use staged_math::{
-    ThisObject, WriteResultTo,
+    MathematicalOperations, ThisObject,
     execution::{StatefulObjectCollectionState, UpdatePlan},
     initialization::{self, Initializer},
     tensor::{Axis, Tensor},
@@ -55,8 +55,8 @@ impl Simulation for Experiment {
             parameters.increment,
         )?))?;
         let update = (&mut values)
-            .write_result_to(ThisObject)
-            .tensor_addition(&increment)?;
+            .tensor_addition(&increment)
+            .write_result_to(ThisObject)?;
         let computation = UpdatePlan::ordered((update,));
         Ok(Self {
             values,

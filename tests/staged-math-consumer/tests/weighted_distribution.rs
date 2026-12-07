@@ -1,7 +1,7 @@
 #![cfg(all(feature = "algorithms", feature = "cpu"))]
 //! Mathematical item identities, independent cache ownership and exact fixed-capacity updates.
 use staged_math::{
-    ErrorKind, NewObject, ThisObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject, ThisObject,
     algorithm::{
         random::{IndexedRng, ResolvedRng, RngMethod},
         sampling::{NativeWeightedIndex, SamplingCoordinates, WeightedDistribution},
@@ -61,12 +61,12 @@ fn shared_deferred_draws_capture_one_cache_and_preserve_mathematical_labels() {
         }))
         .unwrap();
     let first = (&distribution)
-        .write_result_to(NewObject)
         .weighted_sampling(&random(), coordinates(0))
+        .write_result_to(NewObject)
         .unwrap();
     let second = (&distribution.clone())
-        .write_result_to(NewObject)
         .weighted_sampling_excluding(&random(), coordinates(1), "west")
+        .write_result_to(NewObject)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&first)
@@ -118,7 +118,7 @@ fn ready_draws_preserve_every_integer_weight_width_with_independent_minimal_summ
         let reference=NativeWeightedIndex::new(&[2 as $native,1,1]).unwrap();
         for item in 0..32 {
             let expected=reference.weighted_sampling(&random(),coordinates(item)).unwrap();
-            assert_eq!((&state).write_result_to(NewObject).weighted_sampling(&random(),coordinates(item)).unwrap(),Index::from(["west","east","north"][expected]));
+            assert_eq!((&state).weighted_sampling(&random(),coordinates(item)).write_result_to(NewObject).unwrap(),Index::from(["west","east","north"][expected]));
         }
         drop(state);assert_eq!(context.resident_bytes(),0);
     })*};}
@@ -150,20 +150,20 @@ fn weight_updates_keep_independent_runs_exact_cache_and_source_binding() {
     let one = scalar(1_u8, &context);
     let three = scalar(3_u8, &context);
     (&mut state)
-        .write_result_to(ThisObject)
         .weight_transfer("west", "north", &one)
+        .write_result_to(ThisObject)
         .unwrap();
     (&mut state)
-        .write_result_to(ThisObject)
         .weight_replacement("east", &three)
+        .write_result_to(ThisObject)
         .unwrap();
     let reference = NativeWeightedIndex::new(&[1_u8, 3, 2]).unwrap();
     let original = NativeWeightedIndex::new(&[2_u8, 1, 1]).unwrap();
     for item in 0..64 {
         assert_eq!(
             (&state)
-                .write_result_to(NewObject)
                 .weighted_sampling(&random(), coordinates(item))
+                .write_result_to(NewObject)
                 .unwrap(),
             Index::from(
                 ["west", "east", "north"][reference
@@ -173,8 +173,8 @@ fn weight_updates_keep_independent_runs_exact_cache_and_source_binding() {
         );
         assert_eq!(
             (&independent)
-                .write_result_to(NewObject)
                 .weighted_sampling(&random(), coordinates(item))
+                .write_result_to(NewObject)
                 .unwrap(),
             Index::from(
                 ["west", "east", "north"][original
@@ -230,8 +230,8 @@ fn summary_capacity_does_not_narrow_or_rebind_weights_and_checks_total_requireme
     let before = state.observe().unwrap();
     assert_eq!(
         (&mut state)
-            .write_result_to(ThisObject)
             .weight_transfer(-1, 0, &all)
+            .write_result_to(ThisObject)
             .unwrap_err()
             .kind(),
         ErrorKind::Overflow
@@ -255,8 +255,8 @@ fn summary_capacity_does_not_narrow_or_rebind_weights_and_checks_total_requireme
     let larger = scalar(255_u8, &context);
     assert_eq!(
         (&mut restricted)
-            .write_result_to(ThisObject)
             .weight_replacement(-1, &larger)
+            .write_result_to(ThisObject)
             .unwrap_err()
             .kind(),
         ErrorKind::Domain
@@ -288,8 +288,8 @@ fn checked_updates_exclusion_and_consuming_failure_preserve_complete_owner() {
     let before = state.observe().unwrap();
     let too_much = scalar(5_i8, &context);
     let error = state
-        .write_result_to(NewObject)
         .weight_transfer("west", "east", &too_much)
+        .write_result_to(NewObject)
         .err()
         .unwrap();
     assert_eq!(error.error().kind(), ErrorKind::Domain);
@@ -299,16 +299,16 @@ fn checked_updates_exclusion_and_consuming_failure_preserve_complete_owner() {
     let negative = scalar(-1_i8, &context);
     assert_eq!(
         (&mut state)
-            .write_result_to(ThisObject)
             .weight_replacement("west", &zero)
+            .write_result_to(ThisObject)
             .unwrap_err()
             .kind(),
         ErrorKind::Domain
     );
     assert_eq!(
         (&mut state)
-            .write_result_to(ThisObject)
             .weight_replacement("west", &negative)
+            .write_result_to(ThisObject)
             .unwrap_err()
             .kind(),
         ErrorKind::Domain
@@ -316,32 +316,32 @@ fn checked_updates_exclusion_and_consuming_failure_preserve_complete_owner() {
     let wrong_width = scalar(1_i16, &context);
     assert_eq!(
         (&mut state)
-            .write_result_to(ThisObject)
             .weight_transfer("west", "east", &wrong_width)
+            .write_result_to(ThisObject)
             .unwrap_err()
             .kind(),
         ErrorKind::Representation
     );
     assert_eq!(
         (&state)
-            .write_result_to(NewObject)
             .weighted_sampling_excluding(&random(), coordinates(0), "west")
+            .write_result_to(NewObject)
             .unwrap_err()
             .kind(),
         ErrorKind::Domain
     );
     assert_eq!(
         (&state)
-            .write_result_to(NewObject)
             .weighted_sampling_excluding(&random(), coordinates(0), "missing")
+            .write_result_to(NewObject)
             .unwrap_err()
             .kind(),
         ErrorKind::Indices
     );
     assert_eq!(
         (&mut state)
-            .write_result_to(ThisObject)
             .weight_replacement("missing", &zero)
+            .write_result_to(ThisObject)
             .unwrap_err()
             .kind(),
         ErrorKind::Indices
@@ -349,21 +349,21 @@ fn checked_updates_exclusion_and_consuming_failure_preserve_complete_owner() {
     assert_eq!(state.observe().unwrap(), before);
     let one = scalar(1_i8, &context);
     let copy = (&state)
-        .write_result_to(NewObject)
         .weight_transfer("west", "east", &one)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         (&state)
-            .write_result_to(NewObject)
             .weighted_sampling_excluding(&random(), coordinates(0), "west")
+            .write_result_to(NewObject)
             .unwrap_err()
             .kind(),
         ErrorKind::Domain
     );
     assert_eq!(
         (&copy)
-            .write_result_to(NewObject)
             .weighted_sampling_excluding(&random(), coordinates(0), "west")
+            .write_result_to(NewObject)
             .unwrap(),
         Index::from("east")
     );
@@ -404,8 +404,8 @@ fn wide_integer_mass_requires_a_fixed_total_proof_and_reaches_u128_max() {
     for item in 0..32 {
         assert_eq!(
             (&state)
-                .write_result_to(NewObject)
                 .weighted_sampling(&random(), coordinates(item))
+                .write_result_to(NewObject)
                 .unwrap(),
             Index::from(
                 -2 + reference
@@ -502,8 +502,8 @@ fn retained_source_writes_and_checkpoint_restore_leave_captured_weights_unchange
         distribution
     };
     let update = (&mut weights)
-        .write_result_to(ThisObject)
         .scalar_multiplication(&staged_math::integer!(0))
+        .write_result_to(ThisObject)
         .unwrap();
     let program = ObjectCollection::new()
         .include(&weights)
@@ -580,20 +580,20 @@ fn explicit_clones_casts_and_weight_vectors_have_independent_numerical_owners() 
     let one = scalar(1_u8, &context);
     let wide_one = scalar(1_u16, &context);
     (&mut original)
-        .write_result_to(ThisObject)
         .weight_transfer("west", "north", &one)
+        .write_result_to(ThisObject)
         .unwrap();
     (&mut copy)
-        .write_result_to(ThisObject)
         .weight_transfer("west", "east", &one)
+        .write_result_to(ThisObject)
         .unwrap();
     (&mut converted)
-        .write_result_to(ThisObject)
         .weight_transfer("east", "north", &wide_one)
+        .write_result_to(ThisObject)
         .unwrap();
     let original_weights = (&original)
-        .write_result_to(NewObject)
         .weight_vector()
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         original_weights
@@ -605,8 +605,8 @@ fn explicit_clones_casts_and_weight_vectors_have_independent_numerical_owners() 
     );
     assert_eq!(
         (&copy)
-            .write_result_to(NewObject)
             .weight_vector()
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -616,8 +616,8 @@ fn explicit_clones_casts_and_weight_vectors_have_independent_numerical_owners() 
     );
     assert_eq!(
         (&converted)
-            .write_result_to(NewObject)
             .weight_vector()
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -626,8 +626,8 @@ fn explicit_clones_casts_and_weight_vectors_have_independent_numerical_owners() 
         &[2, 0, 2]
     );
     let deferred = (&definition)
-        .write_result_to(NewObject)
         .exact_conversion::<u16>()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -677,8 +677,8 @@ fn canonical_snapshots_save_current_weights_and_rebuild_identical_cache_with_exp
             .unwrap();
         let one = scalar(1_u8, &context);
         (&mut state)
-            .write_result_to(ThisObject)
             .weight_transfer("west", "east", &one)
+            .write_result_to(ThisObject)
             .unwrap();
         let mut bytes = Vec::new();
         let prepared = state.prepare_serialization_to(writer(&mut bytes)).unwrap();
@@ -705,12 +705,12 @@ fn canonical_snapshots_save_current_weights_and_rebuild_identical_cache_with_exp
         for item in 0..32 {
             assert_eq!(
                 (&state)
-                    .write_result_to(NewObject)
                     .weighted_sampling(&random(), coordinates(item))
+                    .write_result_to(NewObject)
                     .unwrap(),
                 (&restored)
-                    .write_result_to(NewObject)
                     .weighted_sampling(&random(), coordinates(item))
+                    .write_result_to(NewObject)
                     .unwrap()
             );
         }
@@ -778,15 +778,15 @@ fn supplied_distribution_destinations_preserve_their_own_capacity_storage_and_la
         .unwrap();
     let one = scalar(1_u8, &context);
     (&source)
-        .write_result_to(&mut target)
         .weight_transfer("west", "north", &one)
+        .write_result_to(&mut target)
         .unwrap();
     assert_eq!(target.observe().unwrap().summary_representation, "u8");
     assert_eq!(target.item_axis(), &target_weights.as_tensor().axes()[0]);
     assert_eq!(
         (&target)
-            .write_result_to(NewObject)
             .weight_vector()
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -798,15 +798,15 @@ fn supplied_distribution_destinations_preserve_their_own_capacity_storage_and_la
     let oversized = scalar(10_u8, &context);
     assert!(
         (&source)
-            .write_result_to(&mut target)
             .weight_replacement("east", &oversized)
+            .write_result_to(&mut target)
             .is_err()
     );
     assert_eq!(target.observe().unwrap(), before);
     assert_eq!(
         (&target)
-            .write_result_to(NewObject)
             .weight_vector()
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -841,8 +841,8 @@ fn realized_selections_round_trip_and_reject_invalid_item_metadata_before_initia
             distribution
         };
         let selection = (&distribution)
-            .write_result_to(NewObject)
             .weighted_sampling(&random(), coordinates(7))
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&context)
             .and_then(|prepared| prepared.instantiate())

@@ -8,12 +8,12 @@ methods accept dense and sparse operands.
 Triangular substitution uses sparse/compact reads without a full dense operator
 copy. The current full-pivot LU, column-pivot QR, Cholesky, SVD and spectral
 provider uses dense working arrays. With non-dense coefficients, explicitly permit
-those arrays on the operation writer or factorization recipe:
+those arrays on the pending operation or factorization recipe:
 
 ```rust
 # #[cfg(all(feature = "cpu", feature = "algorithms", feature = "sparse"))] {
 use staged_math::{
-    NewObject, WriteResultTo,
+    NewObject, MathematicalOperations,
     execution::ExecutionContext,
     initialization, input,
     tensor::{Axis, Matrix, Storage, Vector},
@@ -26,9 +26,9 @@ let operator = operator.with_storage(Storage::Sparse)?;
 let mut right_hand_side = Vector::declare(equations)?;
 right_hand_side.with_initializer(vec![1_f32, 0., 3.])?;
 let factorization = (&operator)
-    .write_result_to(NewObject)
-    .lu_factorization()?
-    .with_dense_workspace()?;
+    .lu_factorization()
+    .with_dense_workspace()
+    .write_result_to(NewObject)?;
 let environment = ExecutionContext::cpu()?;
 let prepared = factorization.prepare(&environment)?;
 let requirement = prepared
@@ -42,16 +42,16 @@ assert!(requirement.explicit_choice_required);
 assert!(requirement.explicit_choice_supplied);
 assert_eq!(environment.resident_bytes(), 0);
 let solution = (&factorization)
-    .write_result_to(NewObject)
-    .linear_solve(&right_hand_side)?
+    .linear_solve(&right_hand_side)
+    .write_result_to(NewObject)?
     .prepare(&environment)?.instantiate()?;
 assert_eq!(solution.observe()?.native_values::<f32>()?, &[1., 0., 3.]);
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-For a direct solve, select the same one-use permission before the operation:
-`operator.write_result_to(NewObject).with_dense_workspace().linear_solve(&right_hand_side)`.
+For a direct solve, select the same one-use permission before choosing its destination:
+`operator.linear_solve(&right_hand_side).with_dense_workspace().write_result_to(NewObject)`.
 This also works with supplied destinations and consuming sources. A numerical
 failure returns the original consuming owner; supplied destinations keep their
 binding and previous values. New factor components and solutions are dense by

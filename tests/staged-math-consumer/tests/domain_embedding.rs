@@ -1,6 +1,6 @@
 #![cfg(feature = "scalar-cpu")]
 use staged_math::{
-    ErrorKind, NewObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject,
     domain::{Complex, Real},
     execution::{ExecutionContext, ObjectCollection},
     scalar::{ComplexValue, IntegerBounds, Scalar},
@@ -24,8 +24,8 @@ fn integer_field_results_remain_unbound_until_joint_preparation() {
         .with_integer_bounds(IntegerBounds::inclusive(1..=10).unwrap())
         .unwrap();
     let quotient = (&numerator)
-        .write_result_to(NewObject.codomain::<Real>())
         .scalar_division(&denominator)
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&numerator)
@@ -64,8 +64,8 @@ fn integer_field_results_remain_unbound_until_joint_preparation() {
         .with_integer_bounds(IntegerBounds::inclusive(-10..=0).unwrap())
         .unwrap();
     let root = (&negative)
-        .write_result_to(NewObject.codomain::<Complex>())
         .square_root()
+        .write_result_to(NewObject.codomain::<Complex>())
         .unwrap();
     let wide = root.with_representation::<ComplexValue<f64>>().unwrap();
     assert_eq!(
@@ -80,8 +80,8 @@ fn integer_field_results_remain_unbound_until_joint_preparation() {
     );
     assert_eq!(
         (&negative)
-            .write_result_to(NewObject.codomain::<Real>())
             .square_root()
+            .write_result_to(NewObject.codomain::<Real>())
             .unwrap()
             .prepare(&context)
             .and_then(|prepared| prepared.instantiate())
@@ -106,8 +106,8 @@ fn field_component_width_propagates_through_explicit_embeddings_without_rebindin
         .unwrap();
     real.with_initializer(vec![0.25_f64]).unwrap();
     let sum = (&integer)
-        .write_result_to(NewObject.codomain::<Real>())
         .scalar_addition(&real)
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     assert_eq!(
         sum.prepare(&context)
@@ -120,12 +120,12 @@ fn field_component_width_propagates_through_explicit_embeddings_without_rebindin
         3.25
     );
     let complex = (&real)
-        .write_result_to(NewObject.codomain::<Complex>())
         .domain_embedding()
+        .write_result_to(NewObject.codomain::<Complex>())
         .unwrap();
     let sum = (&integer)
-        .write_result_to(NewObject.codomain::<Complex>())
         .scalar_addition(&complex)
+        .write_result_to(NewObject.codomain::<Complex>())
         .unwrap();
     assert_eq!(
         sum.prepare(&context)
@@ -154,8 +154,8 @@ fn field_component_width_propagates_through_explicit_embeddings_without_rebindin
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let sum = (&integer_state)
-        .write_result_to(NewObject.codomain::<Real>())
         .scalar_addition(&real_state)
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     assert_eq!(sum.observe().unwrap().native_value::<f64>().unwrap(), 3.25);
     real_state.write_native_value(7.5_f64).unwrap();
@@ -172,15 +172,14 @@ fn field_component_width_propagates_through_explicit_embeddings_without_rebindin
         .unwrap();
     assert_eq!(
         (&real_state)
-            .write_result_to(NewObject.codomain::<Complex>())
             .scalar_addition(&narrow)
+            .write_result_to(NewObject.codomain::<Complex>())
             .err()
             .unwrap()
             .kind(),
         ErrorKind::Representation
     );
     let failure = integer_state
-        .write_result_to(NewObject.codomain::<Real>())
         .scalar_division(
             &Scalar::declare()
                 .and_then(|declaration| {
@@ -193,6 +192,7 @@ fn field_component_width_propagates_through_explicit_embeddings_without_rebindin
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap(),
         )
+        .write_result_to(NewObject.codomain::<Real>())
         .err()
         .unwrap();
     assert_eq!(failure.error().kind(), ErrorKind::Domain);
@@ -226,8 +226,8 @@ fn tensor_embeddings_preserve_labels_and_integer_widths_while_binding_field_resu
         .unwrap();
     right.with_initializer(vec![2_u8, 2]).unwrap();
     let quotient = (&left)
-        .write_result_to(NewObject.codomain::<Real>())
         .entrywise_division(&right)
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap()
         .with_representation::<f64>()
         .unwrap();
@@ -252,8 +252,8 @@ fn tensor_embeddings_preserve_labels_and_integer_widths_while_binding_field_resu
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let quotient = left
-        .write_result_to(NewObject.codomain::<Real>())
         .entrywise_division(&right)
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     assert_eq!(
         quotient.observe().unwrap().native_values::<f32>().unwrap(),
@@ -276,8 +276,8 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
     .unwrap();
     vector.with_initializer(vec![3_i16, 4]).unwrap();
     let complex = (&vector)
-        .write_result_to(NewObject.codomain::<Complex>())
         .domain_embedding()
+        .write_result_to(NewObject.codomain::<Complex>())
         .unwrap()
         .with_representation::<ComplexValue<f64>>()
         .unwrap();
@@ -294,8 +294,8 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
     );
     let norm = vector
         .as_tensor()
-        .write_result_to(NewObject.codomain::<Real>())
         .euclidean_norm()
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap()
         .with_representation::<f64>()
         .unwrap();
@@ -316,8 +316,8 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
     assert_eq!(
         ready
             .as_tensor()
-            .write_result_to(NewObject.codomain::<Real>())
             .euclidean_norm()
+            .write_result_to(NewObject.codomain::<Real>())
             .unwrap()
             .observe()
             .unwrap()
@@ -339,8 +339,8 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
     .unwrap();
     matrix.with_initializer(vec![9_u8, 16]).unwrap();
     let root = matrix
-        .write_result_to(NewObject.codomain::<Real>())
         .square_root()
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     let ready = root
         .prepare(&context)
@@ -351,8 +351,8 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
         &[3.0, 4.0]
     );
     let complex = ready
-        .write_result_to(NewObject.codomain::<Complex>())
         .domain_embedding()
+        .write_result_to(NewObject.codomain::<Complex>())
         .unwrap();
     assert_eq!(
         complex
@@ -371,8 +371,8 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
     .unwrap();
     widest.with_initializer(vec![u128::MAX]).unwrap();
     let norm = (&widest)
-        .write_result_to(NewObject.codomain::<Real>())
         .euclidean_norm()
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     assert_eq!(
         norm.clone()
@@ -409,8 +409,8 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
         .unwrap();
     assert_eq!(
         complex
-            .write_result_to(NewObject.codomain::<Real>())
             .squared_magnitude()
+            .write_result_to(NewObject.codomain::<Real>())
             .unwrap()
             .observe()
             .unwrap()

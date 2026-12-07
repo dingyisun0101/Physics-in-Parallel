@@ -1,6 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
-    ErrorKind, NewObject, ThisObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject, ThisObject,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     scalar::{ComplexValue, Scalar},
     tensor::{Axis, Matrix, Vector},
@@ -43,8 +43,8 @@ fn matrix_and_reduction_destinations_are_uniform_across_field_precisions() {
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             (&matrix)
-                .write_result_to(&mut destination)
                 .hermitian_transpose()
+                .write_result_to(&mut destination)
                 .unwrap();
             assert_eq!(
                 destination
@@ -55,8 +55,8 @@ fn matrix_and_reduction_destinations_are_uniform_across_field_precisions() {
                 &[value(1), value(3), value(2), value(4)]
             );
             (&mut matrix)
-                .write_result_to(ThisObject)
                 .transpose()
+                .write_result_to(ThisObject)
                 .unwrap();
             assert_eq!(matrix.row_axis().name(), Some("row"));
             assert_eq!(
@@ -67,7 +67,7 @@ fn matrix_and_reduction_destinations_are_uniform_across_field_precisions() {
                     .unwrap(),
                 &[value(1), value(3), value(2), value(4)]
             );
-            let matrix = matrix.write_result_to(NewObject).transpose().unwrap();
+            let matrix = matrix.transpose().write_result_to(NewObject).unwrap();
             let mut right = Vector::declare(
                 Axis::with_length(2)
                     .and_then(|declared_axis| declared_axis.with_name("component"))
@@ -91,8 +91,8 @@ fn matrix_and_reduction_destinations_are_uniform_across_field_precisions() {
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             (&matrix)
-                .write_result_to(&mut result)
                 .matrix_vector_multiplication(&right)
+                .write_result_to(&mut result)
                 .unwrap();
             assert_eq!(
                 result
@@ -111,15 +111,15 @@ fn matrix_and_reduction_destinations_are_uniform_across_field_precisions() {
                 .prepare(&context)
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
-            (&matrix).write_result_to(&mut scalar).trace().unwrap();
+            (&matrix).trace().write_result_to(&mut scalar).unwrap();
             assert_eq!(
                 scalar.observe().unwrap().native_value::<$native>().unwrap(),
                 value(5)
             );
             matrix
                 .as_tensor()
-                .write_result_to(&mut scalar)
                 .summation()
+                .write_result_to(&mut scalar)
                 .unwrap();
             assert_eq!(
                 scalar.observe().unwrap().native_value::<$native>().unwrap(),
@@ -127,8 +127,8 @@ fn matrix_and_reduction_destinations_are_uniform_across_field_precisions() {
             );
             let sum = matrix
                 .into_tensor()
-                .write_result_to(NewObject)
                 .summation()
+                .write_result_to(NewObject)
                 .unwrap();
             assert_eq!(
                 sum.observe().unwrap().native_value::<$native>().unwrap(),
@@ -174,8 +174,8 @@ fn vector_destinations_preserve_cross_and_inner_product_meanings() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&mut first)
-        .write_result_to(ThisObject)
         .cross_product(&second)
+        .write_result_to(ThisObject)
         .unwrap();
     assert_eq!(
         first.observe().unwrap().native_values::<i16>().unwrap(),
@@ -203,21 +203,21 @@ fn vector_destinations_preserve_cross_and_inner_product_meanings() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&first)
-        .write_result_to(&mut wedge)
         .exterior_product(&second)
+        .write_result_to(&mut wedge)
         .unwrap();
     assert_eq!(
         wedge.observe().unwrap().native_values::<i16>().unwrap(),
         &[0, 0, 0, 0, 0, -1, 0, 1, 0]
     );
     (&first)
-        .write_result_to(&mut scalar)
         .hermitian_inner_product(&first)
+        .write_result_to(&mut scalar)
         .unwrap();
     assert_eq!(scalar.observe().unwrap().native_value::<i16>().unwrap(), 1);
     let product = first
-        .write_result_to(NewObject)
         .bilinear_inner_product(&second)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(product.observe().unwrap().native_value::<i16>().unwrap(), 0);
 }
@@ -257,14 +257,14 @@ fn deferred_ranked_destinations_execute_through_the_retained_update_contract() {
         .unwrap();
     trace.with_initializer(0_f64).unwrap();
     let transpose = (&mut matrix)
-        .write_result_to(ThisObject)
         .transpose()
+        .write_result_to(ThisObject)
         .unwrap();
     let multiply = (&matrix)
-        .write_result_to(&mut result)
         .matrix_vector_multiplication(&right)
+        .write_result_to(&mut result)
         .unwrap();
-    let observe_trace = (&matrix).write_result_to(&mut trace).trace().unwrap();
+    let observe_trace = (&matrix).trace().write_result_to(&mut trace).unwrap();
     let prepared = ObjectCollection::new()
         .include(&matrix)
         .include(&right)
@@ -325,8 +325,8 @@ fn rank_and_shape_failures_preserve_in_place_supplied_and_consumed_owners() {
         .unwrap();
     assert_eq!(
         (&mut matrix)
-            .write_result_to(ThisObject)
             .transpose()
+            .write_result_to(ThisObject)
             .unwrap_err()
             .kind(),
         ErrorKind::Indices
@@ -349,8 +349,8 @@ fn rank_and_shape_failures_preserve_in_place_supplied_and_consumed_owners() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let failure = matrix
-        .write_result_to(NewObject)
         .matrix_vector_multiplication(&wrong)
+        .write_result_to(NewObject)
         .err()
         .unwrap();
     assert_eq!(failure.error().kind(), ErrorKind::Indices);
@@ -370,8 +370,8 @@ fn rank_and_shape_failures_preserve_in_place_supplied_and_consumed_owners() {
         .unwrap();
     assert_eq!(
         (&recovered)
-            .write_result_to(&mut destination)
             .trace()
+            .write_result_to(&mut destination)
             .unwrap_err()
             .kind(),
         ErrorKind::Indices

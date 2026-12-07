@@ -1,6 +1,6 @@
 #![cfg(feature = "scalar-cpu")]
 use staged_math::{
-    ErrorKind, NewObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject,
     execution::{ExecutionContext, ObjectCollection},
     integer, real,
     scalar::{IntegerBounds, Scalar},
@@ -102,8 +102,8 @@ fn all_alias_constraints_resolve_before_selection_and_never_rebind_ready_values(
     let mut source = staged_math::scalar::Scalar::declare().unwrap();
     source.with_initializer(real!(0.25)).unwrap();
     let doubled = (&source)
-        .write_result_to(NewObject)
         .scalar_addition(&source)
+        .write_result_to(NewObject)
         .unwrap();
     let requested_double = source.clone().with_representation::<f64>().unwrap();
     let definitions = ObjectCollection::new()
@@ -184,8 +184,8 @@ fn late_alias_bounds_participate_in_derived_integer_result_requirements() {
     let mut count = staged_math::scalar::Scalar::declare().unwrap();
     count.with_initializer(integer!(100)).unwrap();
     let doubled = (&count)
-        .write_result_to(NewObject)
         .scalar_addition(&count)
+        .write_result_to(NewObject)
         .unwrap();
     let bounded = count
         .clone()
@@ -270,8 +270,8 @@ fn any_component_failure_releases_already_initialized_outputs() {
         .unwrap();
     one.with_initializer(1_i8).unwrap();
     let overflow = (&maximum)
-        .write_result_to(NewObject)
         .scalar_addition(&one)
+        .write_result_to(NewObject)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&finite)
@@ -363,8 +363,8 @@ fn interleaved_outputs_keep_include_order_while_shared_components_are_evaluated_
     let mut source = staged_math::scalar::Scalar::declare().unwrap();
     source.with_initializer(real!(0.25)).unwrap();
     let doubled = (&source)
-        .write_result_to(NewObject)
         .scalar_addition(&source)
+        .write_result_to(NewObject)
         .unwrap();
     let mut count = staged_math::scalar::Scalar::declare().unwrap();
     count.with_initializer(integer!(7)).unwrap();
@@ -436,7 +436,7 @@ fn roots_sharing_a_component_and_views_retain_one_allocation() {
         .view(Selection::new().fix_index("component", "y").unwrap())
         .unwrap();
     let vector = Vector::from_tensor(&column).unwrap();
-    let total = (&vector).write_result_to(NewObject).summation().unwrap();
+    let total = (&vector).summation().write_result_to(NewObject).unwrap();
     let prepared = ObjectCollection::new()
         .include(&matrix)
         .include(matrix.as_tensor())

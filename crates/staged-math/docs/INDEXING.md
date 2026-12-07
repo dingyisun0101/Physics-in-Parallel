@@ -80,7 +80,8 @@ preserving every argument's cardinality. The value at ordinal k receives the new
 label at ordinal k; no numerical permutation is implied. This can deliberately
 relabel components 1, 2, 3 as x, y, z. Changing argument order uses permutation.
 
-`write_result_to(NewObject).axis_renaming(...)` and `.axis_reindexing(...)` create
+`axis_renaming(...).write_result_to(NewObject)` and
+`axis_reindexing(...).write_result_to(NewObject)` create
 independent definitions or ready owners. Consuming forms return the original
 source on failure. Reindexing cannot resize, cast or edit an initialized owner's
 binding. Mutable aliases and retained updates continue to refer to the original

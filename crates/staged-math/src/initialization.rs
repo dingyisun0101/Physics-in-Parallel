@@ -1,6 +1,8 @@
 //! Mathematical recipes; constructing them never allocates numerical buffers.
 #![doc = include_str!("../docs/INITIALIZATION.md")]
 #[cfg(feature = "tensor")]
+mod array_literal;
+#[cfg(feature = "tensor")]
 mod canonical;
 mod composed;
 mod custom;

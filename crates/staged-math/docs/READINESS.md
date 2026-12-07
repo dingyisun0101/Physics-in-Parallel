@@ -6,11 +6,17 @@ with_representation and in-place with_initializer. Materialization acts on the
 existing object; independent runs compose prepare with a prepared plan’s instantiate.
 Raw checked scalar capabilities remain independent of compute and tensor layers.
 
-[Current qualification](qualification/minimal-api/20261206T054534042390Z/README.md) records 464 CPU tests, 91 doctests,
-4 README examples, strict static/CUDA compilation checks, independent layers,
-unchanged frozen baseline assets and the repeated f32/f64 Workflow fixture.
-The manual representative review restarts at category 1; prior comments are retained.
-Earlier numerical, GPU and performance reports below apply to their own snapshots.
+[Current qualification](qualification/category-review/20261207T051404000707Z/README.md) records the completed 24-category
+refactor: 483 CPU tests, ten independent feature configurations, 95 doctests,
+20 scalar-only tests, four README examples, the f32/f64 Workflow fixture and
+36 exact frozen downstream comparisons. Strict all-feature/CUDA compilation,
+module boundaries and public API/effect audits pass under the 30% resource cap.
+
+The operation-first grammar, direct recipe operands and explicit linear geometry
+are documented in [the minimal API contract](MINIMAL-API.md) and
+[linear geometry](LINEAR-GEOMETRY.md). All previous operation families remain
+supported. Earlier numerical, device and performance reports below apply to
+their own source captures; this refactor adds no new GPU/performance claim.
 
 Current lifecycle: [materialization acts in place](EFFECTS.md), preserving the
 mathematical role and identity. Independent-run factories use `instantiate`;
@@ -19,7 +25,7 @@ prepared checkpoint restoration uses `instantiate_from_checkpoint`. The
 records intentional value-returning builders, commands, snapshots and views.
 Earlier reports below describe their captured revisions; GPU/performance results
 have not been rerun for this API migration.
-[Current lifecycle verification](qualification/in-place-effects/20261206T025254724781Z/README.md)
+[Earlier lifecycle verification](qualification/in-place-effects/20261206T025254724781Z/README.md)
 records CPU regression, static/documentation checks and unchanged frozen data.
 
 The [API ergonomics follow-up](../../../docs/STAGED-API-REDUCTION.md) removes
@@ -31,7 +37,7 @@ The [declaration and literal-recipe contract](DECLARATION.md) now uses
 structure-only `declare`, in-place `with_initializer`, and `materialize`.
 The qualified optional-source implementation at `922bdad` is retained in
 [its checkpoint](qualification/refactor-foundation/20261205T223820795679Z/README.md).
-[Current API migration verification](qualification/recipe-grammar/20261205T235253602586Z/README.md) is recorded separately
+[Earlier API migration verification](qualification/recipe-grammar/20261205T235253602586Z/README.md) is recorded separately
 from device/performance evidence below.
 
 The approved CUDA expansion completed at `114c9b4` on

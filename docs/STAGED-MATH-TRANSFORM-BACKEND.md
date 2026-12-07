@@ -1,5 +1,9 @@
 # CPU Fourier backend selection
 
+Historical dependency-approval proposal. RustFFT is now implemented; current
+operation-first usage is in the [tutorial](../crates/staged-math/docs/TUTORIAL.md#15-explicit-fourier-transforms).
+The sketches below preserve the original approval record.
+
 Approved by the user on 2026-12-02: pinned RustFFT 6.4.1, optional internal CPU
 backend, with RealFFT packing adapted as MIT-licensed source.
 

@@ -1,6 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
-    ErrorKind, ThisObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, ThisObject,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization, real,
     scalar::IntegerBounds,
@@ -19,12 +19,12 @@ fn update_order_is_explicit_and_initialization_is_independent() {
         let mut increment = staged_math::scalar::Scalar::declare().unwrap();
         increment.with_initializer(real!(1.0)).unwrap();
         let first_update = (&mut first)
-            .write_result_to(ThisObject)
             .scalar_addition(&increment)
+            .write_result_to(ThisObject)
             .unwrap();
         let second_update = (&first)
-            .write_result_to(&mut second)
             .scalar_addition(&increment)
+            .write_result_to(&mut second)
             .unwrap();
         let transition = if simultaneous {
             UpdatePlan::simultaneous(())
@@ -125,8 +125,8 @@ fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_fillin
         .view_mut(Selection::new().fix_index("component", "y").unwrap())
         .unwrap();
     let update = (&mut selected)
-        .write_result_to(ThisObject)
         .tensor_addition(&increment)
+        .write_result_to(ThisObject)
         .unwrap();
     drop(selected);
     let prepared = ObjectCollection::new()
@@ -157,12 +157,12 @@ fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_fillin
     let mut increment = Tensor::declare(values.axes().to_vec()).unwrap();
     increment.with_initializer(initialization::ones()).unwrap();
     let first = (&mut values)
-        .write_result_to(ThisObject)
         .tensor_addition(&increment)
+        .write_result_to(ThisObject)
         .unwrap();
     let second = (&mut values)
-        .write_result_to(ThisObject)
         .tensor_addition(&increment)
+        .write_result_to(ThisObject)
         .unwrap();
     let overlap = ObjectCollection::new()
         .include(&values)
@@ -172,8 +172,8 @@ fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_fillin
         ErrorKind::Aliasing
     );
     let outside = (&mut values)
-        .write_result_to(ThisObject)
         .tensor_addition(&increment)
+        .write_result_to(ThisObject)
         .unwrap();
     assert_eq!(
         ObjectCollection::new()
@@ -198,8 +198,8 @@ fn future_updates_participate_in_one_binding_and_failure_poisons_only_that_launc
     increment.with_initializer(real!(1.0)).unwrap();
     let increment = increment.with_representation::<f64>().unwrap();
     let update = (&mut value)
-        .write_result_to(ThisObject)
         .scalar_addition(&increment)
+        .write_result_to(ThisObject)
         .unwrap();
     assert_eq!(
         ObjectCollection::new()
@@ -227,8 +227,8 @@ fn future_updates_participate_in_one_binding_and_failure_poisons_only_that_launc
         .unwrap();
     increment.with_initializer(vec![1_u8]).unwrap();
     let update = (&mut value)
-        .write_result_to(ThisObject)
         .tensor_addition(&increment)
+        .write_result_to(ThisObject)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&value)
@@ -272,8 +272,8 @@ fn future_arithmetic_is_deferred_until_execute_and_simultaneous_values_are_froze
     let mut zero = staged_math::scalar::Scalar::declare().unwrap();
     zero.with_initializer(real!(0.0)).unwrap();
     let update = (&mut value)
-        .write_result_to(ThisObject)
         .scalar_division(&zero)
+        .write_result_to(ThisObject)
         .unwrap();
     let mut state = ObjectCollection::new()
         .include(&value)
@@ -295,12 +295,12 @@ fn future_arithmetic_is_deferred_until_execute_and_simultaneous_values_are_froze
     let mut second = staged_math::scalar::Scalar::declare().unwrap();
     second.with_initializer(real!(5.0)).unwrap();
     let first_update = (&second)
-        .write_result_to(&mut first)
         .scalar_addition(&zero)
+        .write_result_to(&mut first)
         .unwrap();
     let second_update = (&first)
-        .write_result_to(&mut second)
         .scalar_addition(&zero)
+        .write_result_to(&mut second)
         .unwrap();
     let mut swap = ObjectCollection::new()
         .include(&first)
@@ -349,8 +349,8 @@ fn retained_alias_bounds_are_enforced_only_at_their_actual_coordinates() {
             .unwrap();
         increments.with_initializer(increment).unwrap();
         let update = (&mut values)
-            .write_result_to(ThisObject)
             .tensor_addition(&increments)
+            .write_result_to(ThisObject)
             .unwrap();
         let mut state = ObjectCollection::new()
             .include(&values)
@@ -412,8 +412,8 @@ fn disjoint_simultaneous_regions_and_permuted_aliases_keep_one_owner() {
             .unwrap();
         updates = updates.include(
             (&mut view)
-                .write_result_to(ThisObject)
                 .tensor_addition(&increments)
+                .write_result_to(ThisObject)
                 .unwrap(),
         );
     }

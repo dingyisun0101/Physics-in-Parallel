@@ -1,6 +1,6 @@
 #![cfg(feature = "tensor")]
 use staged_math::{
-    ErrorKind, NewObject, ThisObject, WriteResultTo, initialization, real,
+    ErrorKind, MathematicalOperations, NewObject, ThisObject, initialization, real,
     tensor::{Axis, Matrix, Selection, Tensor, Vector},
 };
 
@@ -113,20 +113,20 @@ fn wrappers_use_the_same_destination_grammar_and_keep_updates_owned() {
         .with_initializer(initialization::constant(real!(0.5)))
         .unwrap();
     let update = (&mut vector)
-        .write_result_to(ThisObject)
         .tensor_addition(&increment)
+        .write_result_to(ThisObject)
         .unwrap();
     assert_eq!(update.destination_axes(), update.value_axes());
     require_owned(update);
     let sum: Vector = (&vector)
-        .write_result_to(NewObject)
         .tensor_addition(&increment)
+        .write_result_to(NewObject)
         .unwrap();
     let mut destination = sum.clone();
     require_owned(
         (&vector)
-            .write_result_to(&mut destination)
             .tensor_addition(&increment)
+            .write_result_to(&mut destination)
             .unwrap(),
     );
     let mut wrong = Vector::declare(
@@ -138,8 +138,8 @@ fn wrappers_use_the_same_destination_grammar_and_keep_updates_owned() {
     wrong.with_initializer(initialization::zeros()).unwrap();
     assert_eq!(
         (&vector)
-            .write_result_to(&mut wrong)
             .tensor_addition(&increment)
+            .write_result_to(&mut wrong)
             .unwrap_err()
             .kind(),
         ErrorKind::Indices
@@ -155,19 +155,19 @@ fn wrappers_use_the_same_destination_grammar_and_keep_updates_owned() {
     matrix.with_initializer(initialization::zeros()).unwrap();
     let increment = matrix.clone();
     let update = (&mut matrix)
-        .write_result_to(ThisObject)
         .tensor_addition(&increment)
+        .write_result_to(ThisObject)
         .unwrap();
     assert_eq!(update.destination_axes(), update.value_axes());
     require_owned(update);
     let sum: Matrix = (&matrix)
-        .write_result_to(NewObject)
         .tensor_addition(&increment)
+        .write_result_to(NewObject)
         .unwrap();
     require_owned(
         (&matrix)
-            .write_result_to(&mut sum.clone())
             .tensor_addition(&increment)
+            .write_result_to(&mut sum.clone())
             .unwrap(),
     );
     let reduced_row = matrix
@@ -202,8 +202,8 @@ fn vector_and_matrix_execution_preserve_every_native_numerical_representation() 
         .unwrap();
         vector.with_initializer(source.clone()).unwrap();
         let sum = (&vector)
-            .write_result_to(NewObject)
             .tensor_addition(&vector)
+            .write_result_to(NewObject)
             .unwrap();
         let plan = sum.prepare(&context).unwrap();
         assert_eq!(context.resident_bytes(), 0);
@@ -227,8 +227,8 @@ fn vector_and_matrix_execution_preserve_every_native_numerical_representation() 
         assert_eq!(context.resident_bytes(), 0);
         assert_eq!(
             (&vector)
-                .write_result_to(NewObject)
                 .summation()
+                .write_result_to(NewObject)
                 .unwrap()
                 .prepare(&context)
                 .and_then(|prepared| prepared.instantiate())
@@ -250,8 +250,8 @@ fn vector_and_matrix_execution_preserve_every_native_numerical_representation() 
         .unwrap();
         matrix.with_initializer(source).unwrap();
         let doubled_matrix: Matrix = (&matrix)
-            .write_result_to(NewObject)
             .tensor_addition(&matrix)
+            .write_result_to(NewObject)
             .unwrap();
         let state = doubled_matrix
             .prepare(&context)
@@ -383,8 +383,8 @@ fn wrapping_a_definition_preserves_shared_identity_and_single_initialization() {
     tensor.with_initializer(vec![1_f64, 2.0]).unwrap();
     let vector = Vector::from_tensor(&tensor).unwrap();
     let sum = (&tensor)
-        .write_result_to(NewObject)
         .tensor_addition(vector.as_tensor())
+        .write_result_to(NewObject)
         .unwrap();
     let prepared = sum.prepare(&context).unwrap();
     assert_eq!(prepared.binding_report().objects.len(), 2);
@@ -420,8 +420,8 @@ fn binding_empty_cases_and_failure_diagnostics_are_identical_to_tensor_execution
         .with_integer_bounds(IntegerBounds::inclusive(0..=200).unwrap())
         .unwrap();
     let doubled = (&counts)
-        .write_result_to(NewObject)
         .tensor_addition(&counts)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         doubled
@@ -500,8 +500,8 @@ fn binding_empty_cases_and_failure_diagnostics_are_identical_to_tensor_execution
     );
     assert_eq!(
         (&matrix)
-            .write_result_to(NewObject)
             .summation()
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&context)
             .and_then(|prepared| prepared.instantiate())

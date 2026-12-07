@@ -4,7 +4,7 @@ mod benchmark_context;
 use physics_in_parallel::advanced::DiagonalMatrix;
 use serde_json::{Value, json};
 use staged_math::{
-    NewObject, WriteResultTo, initialization, real,
+    MathematicalOperations, NewObject, initialization, real,
     tensor::{Axis, Matrix, Storage, Vector},
 };
 use std::{hint::black_box, time::Instant};
@@ -42,9 +42,9 @@ macro_rules! profile {($native:ty,$entries:expr,$ledger:ident,$profiles:ident)=>
         let operation=operation.as_str().unwrap();
         let expected=if operation=="diagonal_action"{6 as $native}else{4 as $native};
         let result=if operation=="diagonal_action" {
-            (&matrix).write_result_to(NewObject).matrix_vector_multiplication(&vector).unwrap().observe().unwrap().native_values::<$native>().unwrap().to_vec()
+            (&matrix).matrix_vector_multiplication(&vector).write_result_to(NewObject).unwrap().observe().unwrap().native_values::<$native>().unwrap().to_vec()
         } else {
-            (&matrix).write_result_to(NewObject).matrix_multiplication(&matrix).unwrap().observe().unwrap().stored_entries::<$native>().unwrap().iter().map(|entry|entry.native_value()).collect::<Vec<_>>()
+            (&matrix).matrix_multiplication(&matrix).write_result_to(NewObject).unwrap().observe().unwrap().stored_entries::<$native>().unwrap().iter().map(|entry|entry.native_value()).collect::<Vec<_>>()
         };
         assert_eq!(result.len(),entries);assert!(result.iter().all(|value|*value==expected));
         let oracle=if operation=="diagonal_action" {native_matrix.component_mul(&native_vector)}else{native_matrix.component_mul(&native_matrix)};
@@ -62,8 +62,8 @@ macro_rules! profile {($native:ty,$entries:expr,$ledger:ident,$profiles:ident)=>
                     ("diagonal_action","nalgebra")=>measure(||{black_box(black_box(&native_matrix).component_mul(black_box(&native_vector)));},target,maximum),
                     ("diagonal_product","nalgebra")=>measure(||{black_box(black_box(&native_matrix).component_mul(black_box(&native_matrix)));},target,maximum),
                     ("diagonal_action","pip")=>measure(||{let mut values=vec![0 as $native;entries];black_box(&pip).mul_vector_into(black_box(&right),&mut values).unwrap();black_box(values);},target,maximum),
-                    ("diagonal_action","staged")=>measure(||{black_box(black_box(&matrix).write_result_to(NewObject).matrix_vector_multiplication(black_box(&vector)).unwrap());},target,maximum),
-                    ("diagonal_product","staged")=>measure(||{black_box(black_box(&matrix).write_result_to(NewObject).matrix_multiplication(black_box(&matrix)).unwrap());},target,maximum),
+                    ("diagonal_action","staged")=>measure(||{black_box(black_box(&matrix).matrix_vector_multiplication(black_box(&vector)).write_result_to(NewObject).unwrap());},target,maximum),
+                    ("diagonal_product","staged")=>measure(||{black_box(black_box(&matrix).matrix_multiplication(black_box(&matrix)).write_result_to(NewObject).unwrap());},target,maximum),
                     _=>panic!("unknown ledger operation/variant"),
                 };
                 samples.push(json!({"trial":trial,"variant":variant,"measurement":measured}));

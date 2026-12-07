@@ -1,7 +1,7 @@
 //! Full spectra use independent DFT oracles, explicit effects and fixed precision.
 #![cfg(all(feature = "transforms", feature = "cpu"))]
 use staged_math::{
-    ErrorKind, NewObject, ThisObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject, ThisObject,
     algorithm::fourier::FourierNormalization as Normalization,
     domain::{Axis, Complex},
     execution::{CpuResources, ExecutionContext},
@@ -59,16 +59,18 @@ fn full_complex_transforms_match_direct_dft_in_both_precisions_and_storage_forma
                 signal.with_initializer(values.clone()).unwrap();
                 let signal = signal.with_storage(storage).unwrap();
                 for normalization in [Normalization::Unnormalized,Normalization::Inverse,Normalization::Unitary] {
-                    let spectrum=(&signal).write_result_to(NewObject)
-                        .discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization).unwrap().with_storage(storage).unwrap();
+                    let spectrum=(&signal)
+                        .discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization)
+                        .write_result_to(NewObject).unwrap().with_storage(storage).unwrap();
                     let observed=spectrum.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap();
                     for (actual,expected) in observed.native_values::<ComplexValue<$native>>().unwrap().iter()
                         .zip(direct(&reference,false,normalization)) {
                         assert!((actual.re as f64-expected.re).abs()<=tolerance,"forward N={length}");
                         assert!((actual.im as f64-expected.im).abs()<=tolerance);
                     }
-                    let inverse=(&spectrum).write_result_to(NewObject.codomain::<Complex>())
-                        .inverse_discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization).unwrap();
+                    let inverse=(&spectrum)
+                        .inverse_discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization)
+                        .write_result_to(NewObject.codomain::<Complex>()).unwrap();
                     let observed=inverse.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap();
                     let scale=if normalization==Normalization::Unnormalized {length as $native}else{1 as $native};
                     for (actual,expected) in observed.native_values::<ComplexValue<$native>>().unwrap().iter().zip(&values) {
@@ -76,15 +78,17 @@ fn full_complex_transforms_match_direct_dft_in_both_precisions_and_storage_forma
                         assert!((actual.im-expected.im*scale).abs() as f64<=tolerance);
                     }
                     let ready=signal.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
-                    let spectrum=(&ready).write_result_to(NewObject)
-                        .discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization).unwrap();
+                    let spectrum=(&ready)
+                        .discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization)
+                        .write_result_to(NewObject).unwrap();
                     for (actual,expected) in spectrum.observe().unwrap().native_values::<ComplexValue<$native>>().unwrap().iter()
                         .zip(direct(&reference,false,normalization)) {
                         assert!((actual.re as f64-expected.re).abs()<=tolerance);
                         assert!((actual.im as f64-expected.im).abs()<=tolerance);
                     }
-                    let mut independent=(&ready).write_result_to(NewObject)
-                        .discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization).unwrap();
+                    let mut independent=(&ready)
+                        .discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization)
+                        .write_result_to(NewObject).unwrap();
                     independent.write_native_values(&vec![ComplexValue::new(0 as $native,0 as $native);length]).unwrap();
                     assert_eq!(ready.observe().unwrap().native_values::<ComplexValue<$native>>().unwrap(),values);
                 }
@@ -104,11 +108,13 @@ fn real_full_spectra_preserve_half_spectrum_bits_and_hermitian_symmetry() {
             signal.with_initializer(values.clone()).unwrap();
             let reference=values.iter().map(|&value|ComplexValue::new(value as f64,0.)).collect::<Vec<_>>();
             for normalization in [Normalization::Unnormalized,Normalization::Inverse,Normalization::Unitary] {
-                let full=(&signal).write_result_to(NewObject.codomain::<Complex>())
-                    .discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization).unwrap()
+                let full=(&signal)
+                    .discrete_fourier_transform(1,Axis::with_length(length).unwrap(),normalization)
+                    .write_result_to(NewObject.codomain::<Complex>()).unwrap()
                     .prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap();
-                let half=(&signal).write_result_to(NewObject.codomain::<Complex>())
-                    .discrete_fourier_transform(1,Axis::with_length(length/2+1).unwrap(),normalization).unwrap()
+                let half=(&signal)
+                    .discrete_fourier_transform(1,Axis::with_length(length/2+1).unwrap(),normalization)
+                    .write_result_to(NewObject.codomain::<Complex>()).unwrap()
                     .prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap();
                 let full=full.native_values::<ComplexValue<$native>>().unwrap();
                 let half=half.native_values::<ComplexValue<$native>>().unwrap();
@@ -171,8 +177,8 @@ fn middle_argument_batches_follow_mathematical_order_and_write_sparse_destinatio
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&signal)
-        .write_result_to(&mut destination)
         .discrete_fourier_transform(2, axes[1].clone(), Normalization::Inverse)
+        .write_result_to(&mut destination)
         .unwrap();
     let observed = destination.observe().unwrap();
     let actual = observed.native_values::<ComplexValue<f64>>().unwrap();
@@ -219,12 +225,12 @@ fn full_complex_transforms_support_in_place_retained_and_consuming_effects() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&mut signal)
-        .write_result_to(ThisObject)
         .discrete_fourier_transform(1, axis.clone(), Normalization::Inverse)
+        .write_result_to(ThisObject)
         .unwrap();
     (&mut signal)
-        .write_result_to(ThisObject)
         .inverse_discrete_fourier_transform(1, axis.clone(), Normalization::Inverse)
+        .write_result_to(ThisObject)
         .unwrap();
     for (actual, expected) in signal
         .observe()
@@ -237,19 +243,19 @@ fn full_complex_transforms_support_in_place_retained_and_consuming_effects() {
         assert!((*actual - *expected).norm() < 1e-5);
     }
     let failure = signal
-        .write_result_to(NewObject)
         .discrete_fourier_transform(2, axis.clone(), Normalization::Inverse)
+        .write_result_to(NewObject)
         .err()
         .unwrap();
     assert_eq!(failure.error().kind(), ErrorKind::Indices);
     let signal = failure.into_source();
     let transformed = signal
-        .write_result_to(NewObject)
         .discrete_fourier_transform(1, axis.clone(), Normalization::Inverse)
+        .write_result_to(NewObject)
         .unwrap();
     let restored = transformed
-        .write_result_to(NewObject)
         .inverse_discrete_fourier_transform(1, axis.clone(), Normalization::Inverse)
+        .write_result_to(NewObject)
         .unwrap();
     for (actual, expected) in restored
         .observe()
@@ -267,8 +273,8 @@ fn full_complex_transforms_support_in_place_retained_and_consuming_effects() {
         .unwrap();
     declaration.with_initializer(original.clone()).unwrap();
     let update = (&mut declaration)
-        .write_result_to(ThisObject)
         .discrete_fourier_transform(1, axis, Normalization::Inverse)
+        .write_result_to(ThisObject)
         .unwrap();
     let mut run = update
         .prepare(&context)
@@ -305,8 +311,8 @@ fn supplied_polymorphic_inverse_destination_infers_complex_domain_from_full_shap
         .with_initializer(initialization::zeros())
         .unwrap();
     let update = (&spectrum)
-        .write_result_to(&mut destination)
         .inverse_discrete_fourier_transform(1, axis, Normalization::Inverse)
+        .write_result_to(&mut destination)
         .unwrap();
     let mut run = update
         .prepare(&context)
@@ -336,13 +342,13 @@ fn unsupported_domains_shapes_and_widths_fail_without_modifying_destinations() {
         .unwrap();
     assert!(
         (&source)
-            .write_result_to(NewObject)
             .discrete_fourier_transform(1, Axis::with_length(2).unwrap(), Normalization::Inverse)
+            .write_result_to(NewObject)
             .is_err()
     );
     let truncated = (&source)
-        .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform(1, Axis::with_length(2).unwrap(), Normalization::Inverse)
+        .write_result_to(NewObject.codomain::<Complex>())
         .unwrap();
     assert_eq!(
         truncated.prepare(&context).err().unwrap().kind(),
@@ -366,8 +372,8 @@ fn unsupported_domains_shapes_and_widths_fail_without_modifying_destinations() {
     let resident_before = context.resident_bytes();
     assert_eq!(
         (&source)
-            .write_result_to(&mut destination)
             .discrete_fourier_transform(1, source.axes()[0].clone(), Normalization::Inverse)
+            .write_result_to(&mut destination)
             .unwrap_err()
             .kind(),
         ErrorKind::Representation
@@ -396,8 +402,8 @@ fn unsupported_domains_shapes_and_widths_fail_without_modifying_destinations() {
             .unwrap(),
     ] {
         let invalid = (&definition)
-            .write_result_to(NewObject.codomain::<Complex>())
             .discrete_fourier_transform(2, Axis::with_length(3).unwrap(), Normalization::Inverse)
+            .write_result_to(NewObject.codomain::<Complex>())
             .unwrap();
         assert_eq!(
             invalid.prepare(&context).err().unwrap().kind(),
@@ -433,8 +439,8 @@ fn empty_batches_skip_unused_strides_plans_and_workspaces() {
             .unwrap(),
     ] {
         let spectrum = (&definition)
-            .write_result_to(NewObject.codomain::<Complex>())
             .discrete_fourier_transform(4, Axis::with_length(257).unwrap(), Normalization::Unitary)
+            .write_result_to(NewObject.codomain::<Complex>())
             .unwrap();
         let run = spectrum
             .prepare(&context)
@@ -465,12 +471,12 @@ fn ranked_transforms_preserve_vector_and_matrix_roles_with_the_same_destination_
         .unwrap();
     vector.with_initializer(vec![1_f32, 2., 3., 4.]).unwrap();
     let spectrum = (&vector)
-        .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform(1, Axis::with_length(3).unwrap(), Normalization::Inverse)
+        .write_result_to(NewObject.codomain::<Complex>())
         .unwrap();
     let restored = spectrum
-        .write_result_to(NewObject.codomain::<Real>())
         .inverse_discrete_fourier_transform(1, component, Normalization::Inverse)
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -501,8 +507,8 @@ fn ranked_transforms_preserve_vector_and_matrix_roles_with_the_same_destination_
         .unwrap();
     definition.with_initializer(values.clone()).unwrap();
     let transformed = (&definition)
-        .write_result_to(NewObject)
         .discrete_fourier_transform("component", frequency.clone(), Normalization::Inverse)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(transformed.row_axis(), &row);
     assert_eq!(transformed.column_axis(), &frequency);
@@ -522,8 +528,8 @@ fn ranked_transforms_preserve_vector_and_matrix_roles_with_the_same_destination_
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&source)
-        .write_result_to(&mut destination)
         .discrete_fourier_transform("component", frequency, Normalization::Inverse)
+        .write_result_to(&mut destination)
         .unwrap();
     let actual = destination.observe().unwrap();
     let actual = actual.native_values::<ComplexValue<f64>>().unwrap();
@@ -541,12 +547,12 @@ fn ranked_transforms_preserve_vector_and_matrix_roles_with_the_same_destination_
     }
     let mut source = source;
     (&mut source)
-        .write_result_to(ThisObject)
         .discrete_fourier_transform(2, column.clone(), Normalization::Inverse)
+        .write_result_to(ThisObject)
         .unwrap();
     (&mut source)
-        .write_result_to(ThisObject)
         .inverse_discrete_fourier_transform(2, column, Normalization::Inverse)
+        .write_result_to(ThisObject)
         .unwrap();
     for (actual, expected) in source
         .observe()
@@ -575,12 +581,12 @@ fn numerical_failure_recovers_consumed_source_and_releases_partial_transform_sto
         .unwrap();
     let resident_before = context.resident_bytes();
     let failure = source
-        .write_result_to(NewObject)
         .discrete_fourier_transform(
             1,
             Axis::with_length(4).unwrap(),
             Normalization::Unnormalized,
         )
+        .write_result_to(NewObject)
         .err()
         .unwrap();
     assert_eq!(failure.error().kind(), ErrorKind::Overflow);
@@ -606,8 +612,8 @@ fn numerical_failure_recovers_consumed_source_and_releases_partial_transform_sto
         ])
         .unwrap();
     let transform = (&invalid)
-        .write_result_to(NewObject)
         .discrete_fourier_transform(1, Axis::with_length(2).unwrap(), Normalization::Inverse)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         transform
@@ -639,8 +645,8 @@ fn ambiguous_short_inverse_shapes_preserve_complex_unless_real_is_required() {
             .with_initializer(initialization::zeros())
             .unwrap();
         let update = (&source)
-            .write_result_to(&mut destination)
             .inverse_discrete_fourier_transform(1, axis.clone(), Normalization::Inverse)
+            .write_result_to(&mut destination)
             .unwrap();
         let mut run = update
             .prepare(&context)
@@ -677,8 +683,8 @@ fn ambiguous_short_inverse_shapes_preserve_complex_unless_real_is_required() {
             .with_initializer(initialization::constant(staged_math::real!(0)))
             .unwrap();
         let update = (&real_spectrum)
-            .write_result_to(&mut real_destination)
             .inverse_discrete_fourier_transform(1, axis, Normalization::Inverse)
+            .write_result_to(&mut real_destination)
             .unwrap();
         let mut run = update
             .prepare(&context)

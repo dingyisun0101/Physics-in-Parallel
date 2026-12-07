@@ -1,6 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
-    ErrorKind, NewObject, ThisObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject, ThisObject,
     execution::{CpuResources, ExecutionContext, ObjectCollection, UpdatePlan},
     initialization,
     tensor::{Axis, Index, Tensor},
@@ -73,16 +73,16 @@ fn generic_mapping_preserves_every_supported_width_without_casting() {
                 .with_initializer(vec![$value as $kind; 2])
                 .unwrap();
             let mapped = (&definition)
+                .entrywise_mapping::<$kind, _>(Ok)
                 .write_result_to(NewObject)
-                .entrywise_mapping::<$kind>(Ok)
                 .unwrap();
             let mut state = mapped
                 .prepare(&context)
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             (&mut state)
+                .entrywise_mapping::<$kind, _>(Ok)
                 .write_result_to(ThisObject)
-                .entrywise_mapping::<$kind>(Ok)
                 .unwrap();
             assert_eq!(
                 state.observe().unwrap().native_values::<$kind>().unwrap(),
@@ -117,8 +117,8 @@ fn generic_mapping_preserves_every_supported_width_without_casting() {
             .unwrap();
             definition.with_initializer(vec![original; 2]).unwrap();
             let state = (&definition)
+                .entrywise_mapping::<Native, _>(Ok)
                 .write_result_to(NewObject)
-                .entrywise_mapping::<Native>(Ok)
                 .unwrap()
                 .prepare(&context)
                 .and_then(|prepared| prepared.instantiate())
@@ -147,11 +147,11 @@ fn mapping_respects_binding_failure_preservation_and_retained_execution() {
     let calls = Arc::new(AtomicUsize::new(0));
     let counter = Arc::clone(&calls);
     let update = (&mut source)
-        .write_result_to(ThisObject)
-        .entrywise_mapping::<f32>(move |value| {
+        .entrywise_mapping::<f32, _>(move |value| {
             counter.fetch_add(1, Ordering::SeqCst);
             staged_math::scalar::ScalarArithmetic::multiplication(value, value)
         })
+        .write_result_to(ThisObject)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&source)
@@ -185,16 +185,16 @@ fn mapping_respects_binding_failure_preservation_and_retained_execution() {
         .unwrap();
     assert_eq!(
         (&source)
+            .entrywise_mapping::<f64, _>(Ok)
             .write_result_to(NewObject)
-            .entrywise_mapping::<f64>(Ok)
             .err()
             .unwrap()
             .kind(),
         ErrorKind::Representation
     );
     let failure = (&mut source)
+        .entrywise_mapping::<f32, _>(|value| if value > 2. { Ok(f32::NAN) } else { Ok(7.) })
         .write_result_to(ThisObject)
-        .entrywise_mapping::<f32>(|value| if value > 2. { Ok(f32::NAN) } else { Ok(7.) })
         .unwrap_err();
     assert_eq!(failure.kind(), ErrorKind::NonFinite);
     assert!(failure.to_string().contains("entry=2"));
@@ -203,10 +203,10 @@ fn mapping_respects_binding_failure_preservation_and_retained_execution() {
         &[2., 3.]
     );
     let result = (&source)
-        .write_result_to(NewObject)
-        .binary_entrywise_mapping::<f32>(&source, |left, right| {
+        .binary_entrywise_mapping::<f32, _, _>(&source, |left, right| {
             staged_math::scalar::ScalarArithmetic::addition(left, right)
         })
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         result.observe().unwrap().native_values::<f32>().unwrap(),

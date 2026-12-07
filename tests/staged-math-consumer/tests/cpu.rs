@@ -1,6 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
-    ErrorKind, NewObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject,
     execution::ExecutionContext,
     initialization, real,
     tensor::{Axis, IndexSet, Selection, Tensor},
@@ -21,8 +21,8 @@ fn prepare_does_not_fill_and_initializations_have_independent_admission() {
         .with_initializer(initialization::constant(real!(0.25)))
         .unwrap();
     let combined = (&values)
-        .write_result_to(NewObject)
         .tensor_addition(&offsets)
+        .write_result_to(NewObject)
         .unwrap();
     let plan = combined.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
@@ -74,8 +74,8 @@ fn hard_precision_and_typed_source_constraints_are_not_casts() {
     );
     let singles = definition.with_representation::<f32>().unwrap();
     let conflicting = (&singles)
-        .write_result_to(NewObject)
         .tensor_addition(&doubles)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         conflicting.prepare(&context).err().unwrap().kind(),
@@ -198,8 +198,8 @@ fn invalid_input_or_overflow_cannot_expose_ready_state_or_leak_admission() {
         .unwrap();
     maximum.with_initializer(vec![f32::MAX]).unwrap();
     let overflow = (&maximum)
-        .write_result_to(NewObject)
         .tensor_addition(&maximum)
+        .write_result_to(NewObject)
         .unwrap();
     assert!(
         overflow
@@ -251,8 +251,8 @@ fn finite_range_proofs_preserve_native_results_and_inconclusive_cases_fall_back(
         let mut right = Tensor::declare([axis]).unwrap();
         right.with_initializer(right_values).unwrap();
         let sum = (&left)
-            .write_result_to(NewObject)
             .tensor_addition(&right)
+            .write_result_to(NewObject)
             .unwrap();
         let observed = sum
             .prepare(&context)
@@ -311,8 +311,8 @@ fn the_same_dense_algorithm_preserves_every_native_numerical_representation() {
             .unwrap();
         right.with_initializer(right_values).unwrap();
         let sum = (&left)
-            .write_result_to(NewObject)
             .tensor_addition(&right)
+            .write_result_to(NewObject)
             .unwrap();
         let plan = sum.prepare(&context).unwrap();
         assert_eq!(context.resident_bytes(), 0);
@@ -440,8 +440,8 @@ fn integer_lifetime_bounds_select_minimal_width_and_cover_derived_results() {
         .with_integer_bounds(IntegerBounds::inclusive(0..=200).unwrap())
         .unwrap();
     let doubled = (&counts)
-        .write_result_to(NewObject)
         .tensor_addition(&counts)
+        .write_result_to(NewObject)
         .unwrap();
     let plan = doubled.prepare(&context).unwrap();
     assert!(
@@ -587,8 +587,8 @@ fn consumed_intermediates_release_budget_without_invalidating_shared_inputs() {
     let mut total = source.clone();
     for _ in 0..64 {
         total = (&total)
-            .write_result_to(NewObject)
             .tensor_addition(&source)
+            .write_result_to(NewObject)
             .unwrap();
     }
     let prepared = total.prepare(&context).unwrap();

@@ -1,6 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
-    NewObject, ThisObject, WriteResultTo,
+    MathematicalOperations, NewObject, ThisObject,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization,
     scalar::IntegerBounds,
@@ -16,8 +16,8 @@ fn unbound_integer_width_accounts_for_squared_and_absolute_value_ranges() {
         .with_integer_bounds(IntegerBounds::inclusive(0..=20).unwrap())
         .unwrap();
     let squared = (&value)
-        .write_result_to(NewObject)
         .squared_magnitude()
+        .write_result_to(NewObject)
         .unwrap();
     let state = squared
         .prepare(&context)
@@ -33,8 +33,8 @@ fn unbound_integer_width_accounts_for_squared_and_absolute_value_ranges() {
         .with_integer_bounds(IntegerBounds::inclusive(-128..=127).unwrap())
         .unwrap();
     let absolute = minimum
-        .write_result_to(NewObject)
         .absolute_value()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -66,8 +66,8 @@ fn ranked_and_retained_squared_results_preserve_checked_destination_contracts() 
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&mut state)
-        .write_result_to(ThisObject)
         .squared_magnitude()
+        .write_result_to(ThisObject)
         .unwrap();
     assert_eq!(
         state.observe().unwrap().native_values::<f64>().unwrap(),
@@ -89,8 +89,8 @@ fn ranked_and_retained_squared_results_preserve_checked_destination_contracts() 
         .unwrap();
     source.with_initializer(vec![3_i16, 4]).unwrap();
     let update = (&source)
-        .write_result_to(&mut destination)
         .squared_magnitude()
+        .write_result_to(&mut destination)
         .unwrap();
     let mut state = ObjectCollection::new()
         .include(&source)

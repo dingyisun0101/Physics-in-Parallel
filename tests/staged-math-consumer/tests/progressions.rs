@@ -1,6 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
-    ErrorKind, NewObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject,
     execution::ExecutionContext,
     initialization, real,
     scalar::{ComplexValue, IntegerBounds, Scalar},
@@ -228,8 +228,8 @@ fn explicit_middle_axis_repeats_terms_in_declared_order_and_composes() {
     )
     .unwrap();
     let squares = (&grid)
-        .write_result_to(NewObject)
         .hadamard_product(&grid)
+        .write_result_to(NewObject)
         .unwrap();
     let values = grid
         .prepare(&environment)

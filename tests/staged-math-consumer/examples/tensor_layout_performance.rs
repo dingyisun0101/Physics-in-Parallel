@@ -5,7 +5,7 @@ mod benchmark_context;
 mod measurement;
 use measurement::paired;
 use staged_math::{
-    NewObject, WriteResultTo,
+    MathematicalOperations, NewObject,
     domain::Real,
     tensor::{Axis, Matrix, Storage, Tensor, Vector},
 };
@@ -50,8 +50,8 @@ macro_rules! profile {
             .and_then(|prepared| prepared.instantiate())
             .unwrap();
         let actual = (&left)
-            .write_result_to(NewObject)
             .tensor_product(&right)
+            .write_result_to(NewObject)
             .unwrap();
         assert_eq!(
             actual.observe().unwrap().native_values::<$r>().unwrap(),
@@ -66,8 +66,8 @@ macro_rules! profile {
             || {
                 black_box(
                     (&left)
-                        .write_result_to(NewObject)
                         .tensor_product(&right)
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },
@@ -83,8 +83,8 @@ macro_rules! profile {
         );
         let broadcast_axes = [component.clone(), row.clone()];
         let actual = (&left)
-            .write_result_to(NewObject)
             .broadcasting(broadcast_axes.clone(), ["sample"])
+            .write_result_to(NewObject)
             .unwrap();
         assert_eq!(
             actual.observe().unwrap().native_values::<$r>().unwrap(),
@@ -99,8 +99,8 @@ macro_rules! profile {
             || {
                 black_box(
                     (&left)
-                        .write_result_to(NewObject)
                         .broadcasting(broadcast_axes.clone(), ["sample"])
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },
@@ -122,8 +122,8 @@ macro_rules! profile {
             || {
                 black_box(
                     (&left)
-                        .write_result_to(NewObject)
                         .broadcasting(broadcast_axes.clone(), ["sample"])
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },
@@ -137,8 +137,8 @@ macro_rules! profile {
             },
         );
         let sum = (&source)
-            .write_result_to(NewObject)
             .axis_summation(["component"])
+            .write_result_to(NewObject)
             .unwrap();
         assert_eq!(
             sum.observe().unwrap().native_values::<$r>().unwrap(),
@@ -153,8 +153,8 @@ macro_rules! profile {
             || {
                 black_box(
                     (&source)
-                        .write_result_to(NewObject)
                         .axis_summation(["component"])
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },
@@ -168,8 +168,8 @@ macro_rules! profile {
             },
         );
         let sum = (&source)
-            .write_result_to(NewObject)
             .axis_summation(["sample"])
+            .write_result_to(NewObject)
             .unwrap();
         assert_eq!(
             sum.observe().unwrap().native_values::<$r>().unwrap(),
@@ -184,8 +184,8 @@ macro_rules! profile {
             || {
                 black_box(
                     (&source)
-                        .write_result_to(NewObject)
                         .axis_summation(["sample"])
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },
@@ -201,8 +201,8 @@ macro_rules! profile {
             },
         );
         let norms = (&source)
-            .write_result_to(NewObject.codomain::<Real>())
             .axis_euclidean_norms("component")
+            .write_result_to(NewObject.codomain::<Real>())
             .unwrap();
         assert!(
             norms
@@ -222,8 +222,8 @@ macro_rules! profile {
             || {
                 black_box(
                     (&source)
-                        .write_result_to(NewObject.codomain::<Real>())
                         .axis_euclidean_norms("component")
+                        .write_result_to(NewObject.codomain::<Real>())
                         .unwrap(),
                 );
             },
@@ -241,8 +241,8 @@ macro_rules! profile {
             },
         );
         let normalized = (&source)
-            .write_result_to(NewObject)
             .axis_euclidean_normalization("component")
+            .write_result_to(NewObject)
             .unwrap();
         let expected = 2.0 as $r / (32.0 as $r).sqrt();
         assert!(
@@ -263,8 +263,8 @@ macro_rules! profile {
             || {
                 black_box(
                     (&source)
-                        .write_result_to(NewObject)
                         .axis_euclidean_normalization("component")
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },
@@ -289,8 +289,8 @@ macro_rules! profile {
             || {
                 black_box(
                     (&source)
-                        .write_result_to(NewObject)
                         .axis_permutation(["component", "sample"])
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },
@@ -327,7 +327,7 @@ macro_rules! small {
             n,
             Storage::Dense,
             || {
-                black_box((&matrix).write_result_to(NewObject).trace().unwrap());
+                black_box((&matrix).trace().write_result_to(NewObject).unwrap());
             },
             || {
                 let a = black_box(&values);
@@ -362,8 +362,8 @@ macro_rules! small {
             || {
                 black_box(
                     (&left)
-                        .write_result_to(NewObject)
                         .exterior_product(&right)
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },

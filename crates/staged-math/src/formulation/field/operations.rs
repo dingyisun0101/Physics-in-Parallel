@@ -5,7 +5,7 @@ use crate::{
     scalar::ScalarState, structure::CartesianLattice, tensor::TensorUpdate,
 };
 
-fn compatible_lattices(left: &CartesianLattice, right: &CartesianLattice) -> Result<()> {
+pub(super) fn compatible_lattices(left: &CartesianLattice, right: &CartesianLattice) -> Result<()> {
     super::compatible_value_axes(left.axes(), right.axes())?;
     if left.periodic_axes() != right.periodic_axes() {
         return Err(crate::Error::new(

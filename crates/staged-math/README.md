@@ -224,3 +224,7 @@ is part of the 435-case/93-command CPU qualification. The complete tutorial,
 matched scientific measurements and 36 exact frozen candidate checks are linked
 in [readiness](docs/READINESS.md). Historical checkpoints stay in
 [progress](docs/PROGRESS.md); they do not override current coverage limits.
+
+The completed category review uses [operation-first composition](docs/MINIMAL-API.md)
+and [explicit linear geometry](docs/LINEAR-GEOMETRY.md). The
+[full tutorial](docs/TUTORIAL.md) is the current user-facing API reference.

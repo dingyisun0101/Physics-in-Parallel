@@ -1,7 +1,7 @@
 //! Mathematical argument positions work independently of optional axis names.
 #![cfg(feature = "cpu")]
 use staged_math::{
-    NewObject, ThisObject, WriteResultTo,
+    MathematicalOperations, NewObject, ThisObject,
     domain::{Axis, Selection},
     execution::ExecutionContext,
     tensor::{Matrix, Tensor, Vector},
@@ -57,10 +57,10 @@ fn unnamed_matrix_products_and_permutations_use_mathematical_positions() {
         .with_representation::<i16>()
         .unwrap();
     matrix.with_initializer(vec![1_i16, 2, 3, 4, 5, 6]).unwrap();
-    let transpose = (&matrix).write_result_to(NewObject).transpose().unwrap();
+    let transpose = (&matrix).transpose().write_result_to(NewObject).unwrap();
     let result = (&matrix)
-        .write_result_to(NewObject)
         .matrix_multiplication(&transpose)
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -71,8 +71,8 @@ fn unnamed_matrix_products_and_permutations_use_mathematical_positions() {
     );
     let permuted = matrix
         .as_tensor()
-        .write_result_to(NewObject)
         .axis_permutation([2, 1])
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -125,16 +125,16 @@ fn fourier_selection_keeps_zero_frequency_labels_separate_from_axis_positions() 
         .unwrap();
     signal.with_initializer(vec![1_f32, 2., 3., 4.]).unwrap();
     let spectrum = (&signal)
-        .write_result_to(NewObject.codomain::<Complex>())
         .discrete_fourier_transform(
             1,
             Axis::with_integer_indices(0..=2).unwrap(),
             FourierNormalization::Inverse,
         )
+        .write_result_to(NewObject.codomain::<Complex>())
         .unwrap();
     let reconstructed = (&spectrum)
-        .write_result_to(NewObject.codomain::<Real>())
         .inverse_discrete_fourier_transform(1, signal_axis, FourierNormalization::Inverse)
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -172,8 +172,8 @@ fn broadcasting_uses_explicit_argument_maps_even_when_names_suggest_another_map(
     source.with_initializer(vec![1_f32, 2.]).unwrap();
     let target = [named.clone(), named.with_name("copy").unwrap()];
     let broadcast = (&source)
-        .write_result_to(NewObject)
         .broadcasting(target.clone(), [2])
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         broadcast
@@ -191,8 +191,8 @@ fn broadcasting_uses_explicit_argument_maps_even_when_names_suggest_another_map(
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let broadcast = (&source)
-        .write_result_to(NewObject)
         .broadcasting(target.clone(), ["copy"])
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         broadcast.observe().unwrap().native_values::<f32>().unwrap(),
@@ -200,20 +200,20 @@ fn broadcasting_uses_explicit_argument_maps_even_when_names_suggest_another_map(
     );
     assert!(
         (&source)
-            .write_result_to(NewObject)
             .broadcasting(target.clone(), [0_usize; 0])
+            .write_result_to(NewObject)
             .is_err()
     );
     assert!(
         (&source)
-            .write_result_to(NewObject)
             .broadcasting(target.clone(), [3])
+            .write_result_to(NewObject)
             .is_err()
     );
     assert!(
         (&broadcast)
-            .write_result_to(NewObject)
             .broadcasting(target, [1, 1])
+            .write_result_to(NewObject)
             .is_err()
     );
 }
@@ -232,8 +232,8 @@ fn matrix_and_selected_ready_scaling_accept_positions_without_names() {
         .unwrap();
     scales.with_initializer(vec![10_f32, 20.]).unwrap();
     let scaled = (&matrix)
-        .write_result_to(NewObject)
         .axis_scalar_multiplication(2, &scales)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         scaled
@@ -264,8 +264,8 @@ fn matrix_and_selected_ready_scaling_accept_positions_without_names() {
             .view_mut(Selection::new().select_range(1, 1..=1).unwrap())
             .unwrap();
         (&mut selected)
-            .write_result_to(ThisObject)
             .axis_scalar_multiplication(2, &selected_scale)
+            .write_result_to(ThisObject)
             .unwrap();
     }
     assert_eq!(

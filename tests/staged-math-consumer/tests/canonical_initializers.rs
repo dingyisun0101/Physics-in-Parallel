@@ -1,6 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
-    NewObject, Result, WriteResultTo,
+    MathematicalOperations, NewObject, Result,
     execution::ExecutionContext,
     initialization::{self, InitializerRecipe},
     real,
@@ -19,8 +19,8 @@ impl InitializerRecipe<Tensor> for SquaredEntries {
                 .common_difference(real!(1)),
         )?;
         (&entries)
-            .write_result_to(NewObject)
             .hadamard_product(&entries)
+            .write_result_to(NewObject)
     }
 }
 

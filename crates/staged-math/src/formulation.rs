@@ -2,4 +2,6 @@
 mod field;
 #[cfg(feature = "serde")]
 mod persistence;
-pub use field::{Field, FieldState, PreparedField};
+pub use field::{Field, FieldOperand, FieldState, PreparedField};
+
+mod operation_completion;

@@ -1,7 +1,7 @@
 //! The declaration contract is independent of attachment time, representation and mathematical role.
 #![cfg(feature = "scalar-cpu")]
 use staged_math::{
-    ErrorKind, NewObject, Result, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject, Result,
     execution::{ExecutionContext, Initializers, ObjectCollection},
     initialization::{self, InitializerRecipe},
     real,
@@ -79,8 +79,8 @@ fn attaching_after_equation_construction_preserves_alias_identity() {
     let mut temperature = Scalar::declare().unwrap();
     let alias = temperature.clone();
     let increase = (&alias)
-        .write_result_to(NewObject)
         .scalar_addition(&real!(2))
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         increase.prepare(&context).err().unwrap().kind(),
@@ -537,8 +537,8 @@ fn canonical_graph_batches_check_topology_and_restore_an_independent_run() {
     let mut clock = staged_math::scalar::Scalar::declare().unwrap();
     clock.with_initializer(real!(0)).unwrap();
     let update = (&mut clock)
-        .write_result_to(ThisObject)
         .scalar_addition(&real!(1))
+        .write_result_to(ThisObject)
         .unwrap();
     let model = ObjectCollection::new()
         .include(&graph)

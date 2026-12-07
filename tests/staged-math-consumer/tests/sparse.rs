@@ -1,6 +1,6 @@
 #![cfg(feature = "sparse")]
 use staged_math::{
-    ErrorKind, NewObject, ThisObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject, ThisObject,
     domain::Real,
     execution::{ExecutionContext, ObjectCollection, UpdatePlan},
     initialization, input,
@@ -206,8 +206,8 @@ fn aliases_share_storage_requirements_but_numerical_operands_do_not() {
     right.with_initializer(vec![1_i16, 0, 3]).unwrap();
     let right = right.with_storage(Storage::Dense).unwrap();
     let result = (&sparse)
-        .write_result_to(NewObject)
         .tensor_addition(&right)
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -218,8 +218,8 @@ fn aliases_share_storage_requirements_but_numerical_operands_do_not() {
         &[1, 2, 3]
     );
     let copy = (&source)
-        .write_result_to(NewObject)
         .storage_conversion(Storage::Sparse)
+        .write_result_to(NewObject)
         .unwrap();
     let collection = ObjectCollection::new()
         .include(&conflicting)
@@ -263,7 +263,7 @@ fn sparse_signed_zeros_and_complex_conjugation_preserve_native_bits() {
             .collect::<Vec<_>>(),
         [0_f64.to_bits(), (-0_f64).to_bits(), 2_f64.to_bits()]
     );
-    let inverse = (&source).write_result_to(NewObject).negation().unwrap();
+    let inverse = (&source).negation().write_result_to(NewObject).unwrap();
     assert_eq!(
         inverse
             .observe()
@@ -290,7 +290,7 @@ fn sparse_signed_zeros_and_complex_conjugation_preserve_native_bits() {
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
-    let conjugate = (&complex).write_result_to(NewObject).conjugation().unwrap();
+    let conjugate = (&complex).conjugation().write_result_to(NewObject).unwrap();
     assert_eq!(
         conjugate
             .observe()
@@ -340,8 +340,8 @@ fn sparse_permuted_reversed_views_and_retained_updates_keep_one_owner() {
         .with_initializer(vec![0_i16, 1, 0, 1, 0, 1, 0, 1, 0])
         .unwrap();
     let update = (&mut source)
-        .write_result_to(ThisObject)
         .tensor_addition(&increment)
+        .write_result_to(ThisObject)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&source)
@@ -446,8 +446,8 @@ fn implicit_denominator_zero_and_integer_overflow_report_errors() {
         .unwrap();
     assert_eq!(
         (&source)
-            .write_result_to(NewObject)
             .entrywise_division(&source)
+            .write_result_to(NewObject)
             .err()
             .unwrap()
             .kind(),
@@ -468,8 +468,8 @@ fn implicit_denominator_zero_and_integer_overflow_report_errors() {
         .unwrap();
     assert_eq!(
         (&minimum)
-            .write_result_to(NewObject)
             .negation()
+            .write_result_to(NewObject)
             .err()
             .unwrap()
             .kind(),
@@ -510,8 +510,8 @@ fn sparse_matrix_product_and_host_callbacks_match_small_independent_values() {
         .unwrap();
     let right = right.with_storage(Storage::Sparse).unwrap();
     let result = (&left)
-        .write_result_to(NewObject)
         .matrix_multiplication(&right)
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -522,8 +522,8 @@ fn sparse_matrix_product_and_host_callbacks_match_small_independent_values() {
         &[0., 16., 15., 0.]
     );
     let mapped = (&result)
+        .entrywise_mapping::<f32, _>(|value| Ok(value + 1.))
         .write_result_to(NewObject)
-        .entrywise_mapping::<f32>(|value| Ok(value + 1.))
         .unwrap();
     assert_eq!(mapped.storage(), Storage::Sparse);
     assert_eq!(
@@ -786,13 +786,13 @@ fn sparse_norms_normalization_and_empty_cases_obey_the_dense_mathematical_contra
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let norm = (&source)
-        .write_result_to(NewObject.codomain::<Real>())
         .euclidean_norm()
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     assert_eq!(norm.observe().unwrap().native_value::<f64>().unwrap(), 13.);
     let norms = (&source)
-        .write_result_to(NewObject.codomain::<Real>())
         .axis_euclidean_norms("component")
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     assert_eq!(norms.storage(), Storage::Sparse);
     assert_eq!(
@@ -800,8 +800,8 @@ fn sparse_norms_normalization_and_empty_cases_obey_the_dense_mathematical_contra
         &[5., 12.]
     );
     let normalized = (&source)
-        .write_result_to(NewObject)
         .axis_euclidean_normalization("component")
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(normalized.storage(), Storage::Sparse);
     assert_eq!(
@@ -818,7 +818,7 @@ fn sparse_norms_normalization_and_empty_cases_obey_the_dense_mathematical_contra
     .unwrap();
     empty.with_initializer(initialization::zeros()).unwrap();
     let empty = empty.with_storage(Storage::Sparse).unwrap();
-    let sum = (&empty).write_result_to(NewObject).summation().unwrap();
+    let sum = (&empty).summation().write_result_to(NewObject).unwrap();
     assert_eq!(
         sum.prepare(&context)
             .and_then(|prepared| prepared.instantiate())
@@ -891,8 +891,8 @@ fn factor_workspace_is_explicit_and_sparse_triangular_solves_read_directly() {
         .unwrap();
     let matrix = matrix.with_storage(Storage::Sparse).unwrap();
     let factor = (&matrix)
-        .write_result_to(NewObject)
         .lu_factorization()
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         factor.prepare(&context).err().unwrap().kind(),
@@ -917,8 +917,8 @@ fn factor_workspace_is_explicit_and_sparse_triangular_solves_read_directly() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let direct = (&ready)
-        .write_result_to(NewObject)
         .lower_triangular_solve(&right)
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         direct.observe().unwrap().native_values::<f32>().unwrap(),
@@ -926,9 +926,9 @@ fn factor_workspace_is_explicit_and_sparse_triangular_solves_read_directly() {
     );
     assert_eq!(ready.storage(), Storage::Sparse);
     let solution = (&ready)
-        .write_result_to(NewObject)
-        .with_dense_workspace()
         .linear_solve(&right)
+        .with_dense_workspace()
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         solution.observe().unwrap().native_values::<f32>().unwrap(),

@@ -1,7 +1,7 @@
 #![cfg(all(feature = "cpu", feature = "algorithms", feature = "structures"))]
 //! Independent integer, edge-list and coordinate oracles for scientific tools.
 use staged_math::{
-    NewObject, WriteResultTo,
+    MathematicalOperations, NewObject,
     algorithm::{
         categorical::{NativeCountedLabels, label_counts, replace_label, validate_label_counts},
         random::{
@@ -196,8 +196,8 @@ fn deferred_graph_binding_cache_copies_and_sparse_destinations_agree() {
         .with_initializer(vec![true, false, true, true])
         .unwrap();
     let result = (&graph)
-        .write_result_to(NewObject)
         .selected_neighborhood_summation(&selected)
+        .write_result_to(NewObject)
         .unwrap();
     let prepared = graph.prepare(&context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
@@ -221,8 +221,8 @@ fn deferred_graph_binding_cache_copies_and_sparse_destinations_agree() {
     );
     assert_eq!(
         (&ready)
-            .write_result_to(NewObject)
             .selected_neighborhood_summation(&selected)
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -259,8 +259,8 @@ fn deferred_graph_binding_cache_copies_and_sparse_destinations_agree() {
             .and_then(|prepared| prepared.instantiate())
             .unwrap();
         (&ready)
-            .write_result_to(&mut destination)
             .selected_neighborhood_summation(&selected)
+            .write_result_to(&mut destination)
             .unwrap();
         assert_eq!(destination.storage(), Storage::Sparse);
         assert_eq!(
@@ -514,12 +514,12 @@ fn retained_random_coordinates_follow_authoritative_counters_and_checkpoint_rest
             )
             .unwrap();
         let increment = (&mut counter)
-            .write_result_to(ThisObject)
             .scalar_addition(&integer!(1))
+            .write_result_to(ThisObject)
             .unwrap();
         let refresh = (&random_values)
-            .write_result_to(&mut values)
             .independent_copy()
+            .write_result_to(&mut values)
             .unwrap();
         let updates = if ordered {
             UpdatePlan::ordered(())
@@ -643,15 +643,15 @@ fn graph_consuming_failure_and_independent_cache_copy_preserve_weights_and_topol
     .unwrap();
     graph.with_initializer(initialization::ones()).unwrap();
     let graph = (&graph)
-        .write_result_to(NewObject)
         .independent_copy()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let copy = (&graph)
-        .write_result_to(NewObject)
         .independent_copy()
+        .write_result_to(NewObject)
         .unwrap();
     let mut invalid = Tensor::declare([Axis::with_length(2)
         .and_then(|declared_axis| declared_axis.with_name("node"))
@@ -665,8 +665,8 @@ fn graph_consuming_failure_and_independent_cache_copy_preserve_weights_and_topol
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let failure = copy
-        .write_result_to(NewObject)
         .degree_normalized_selected_neighborhood_summation(&invalid)
+        .write_result_to(NewObject)
         .err()
         .unwrap();
     let restored = failure.into_source();

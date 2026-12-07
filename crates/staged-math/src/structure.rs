@@ -14,3 +14,5 @@ pub use spatial::{
     NativeSpatialIndex, PreparedSpatialIndex, SpatialIndex, SpatialIndexError, SpatialIndexState,
     SpatialReal,
 };
+
+mod operation_completion;

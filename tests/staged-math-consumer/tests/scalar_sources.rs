@@ -1,6 +1,6 @@
 #![cfg(feature = "scalar-cpu")]
 use staged_math::{
-    ErrorKind, NewObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject,
     execution::{ExecutionContext, ObjectCollection},
     scalar::{ComplexValue, IntegerBounds, Scalar, ScalarState},
 };
@@ -18,8 +18,8 @@ fn scalar_expression_recipes_support_late_input_and_independent_owners() {
         .with_initializer(staged_math::real!(0.25))
         .unwrap();
     let corrected_distance = (&measured_distance)
-        .write_result_to(NewObject)
         .scalar_addition(&calibration_offset)
+        .write_result_to(NewObject)
         .unwrap();
     let prepared = declaration
         .prepare_from(&corrected_distance, &context)
@@ -291,8 +291,8 @@ fn imaginary_units_and_cartesian_branch_cuts_require_no_early_component_type_cho
         staged_math::initialization::Initializer::from_real_decimal("-0.0").unwrap();
     let value = Scalar::from_cartesian(&real, &negative_zero).unwrap();
     let root = (&value)
-        .write_result_to(NewObject)
         .square_root()
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
         .and_then(|prepared| prepared.instantiate())
@@ -341,8 +341,8 @@ fn scalar_only_supplied_real_metrics_bind_to_the_existing_destination_precision(
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&source)
-        .write_result_to(&mut destination)
         .absolute_value()
+        .write_result_to(&mut destination)
         .unwrap();
     assert_eq!(source.representation_name(), "u128");
     assert_eq!(

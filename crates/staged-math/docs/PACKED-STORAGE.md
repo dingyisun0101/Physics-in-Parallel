@@ -62,7 +62,7 @@ assert_eq!(
 let general = matrix.try_clone_with_storage(Storage::Dense)?;
 assert_eq!(general.storage(), Storage::Dense);
 assert_eq!(matrix.storage(), Storage::Diagonal);
-// Schema three retains the structure and canonical values directly.
+// Schema four retains the structure and canonical values directly.
 let saved = matrix.encoded_object()?;
 assert_eq!(saved.compact_storage(), Some(Storage::Diagonal));
 let mut restored = Tensor::declare(saved.axes().to_vec())?.with_representation::<f64>()?;

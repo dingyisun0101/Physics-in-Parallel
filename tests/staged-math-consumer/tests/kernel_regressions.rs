@@ -1,6 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
-    ErrorKind, NewObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject,
     execution::ExecutionContext,
     tensor::{Axis, Matrix, Storage, Tensor, Vector},
 };
@@ -52,8 +52,8 @@ fn grouped_contractions_preserve_native_fold_bits_and_late_failure_ownership() {
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let actual = (&left)
-                .write_result_to(NewObject)
                 .batched_contraction(&right, [("term", "contract")], [("batch", "draw")])
+                .write_result_to(NewObject)
                 .unwrap();
             let mut expected = Vec::new();
             for batch in 0..2 {
@@ -80,8 +80,8 @@ fn grouped_contractions_preserve_native_fold_bits_and_late_failure_ownership() {
                 expected
             );
             let actual = (&left)
-                .write_result_to(NewObject)
                 .contraction(&right, [("row", "draw"), ("term", "contract")])
+                .write_result_to(NewObject)
                 .unwrap();
             let mut expected = Vec::new();
             for batch in 0..2 {
@@ -105,8 +105,8 @@ fn grouped_contractions_preserve_native_fold_bits_and_late_failure_ownership() {
                 expected
             );
             let actual = (&left)
-                .write_result_to(NewObject)
                 .contraction(&right, [("batch", "draw"), ("term", "contract")])
+                .write_result_to(NewObject)
                 .unwrap();
             let mut expected = Vec::new();
             for row in 0..2 {
@@ -157,8 +157,8 @@ fn grouped_contractions_preserve_native_fold_bits_and_late_failure_ownership() {
             let bytes = context.resident_bytes();
             assert_eq!(
                 (&left)
-                    .write_result_to(NewObject)
                     .batched_contraction(&right, [("term", "contract")], [("batch", "draw")])
+                    .write_result_to(NewObject)
                     .err()
                     .unwrap()
                     .kind(),
@@ -167,8 +167,8 @@ fn grouped_contractions_preserve_native_fold_bits_and_late_failure_ownership() {
             assert_eq!(left.observe().unwrap().native_values::<$r>().unwrap(), a);
             assert_eq!(
                 (&left)
-                    .write_result_to(NewObject)
                     .contraction(&right, [("batch", "draw"), ("term", "contract")])
+                    .write_result_to(NewObject)
                     .err()
                     .unwrap()
                     .kind(),
@@ -227,8 +227,8 @@ fn separated_arguments_and_permuted_broadcasting_cover_every_numeric_width() {
                     .and_then(|prepared| prepared.instantiate())
                     .unwrap();
                 let actual = (&left)
-                    .write_result_to(NewObject)
                     .contraction(&right, [("sample", "draw"), ("term", "contract")])
+                    .write_result_to(NewObject)
                     .unwrap();
                 let mut expected = Vec::new();
                 for free in 0..2 {
@@ -248,8 +248,8 @@ fn separated_arguments_and_permuted_broadcasting_cover_every_numeric_width() {
                     expected
                 );
                 let actual = (&left)
-                    .write_result_to(NewObject)
                     .axis_summation(["sample", "term"])
+                    .write_result_to(NewObject)
                     .unwrap();
                 let mut expected = Vec::new();
                 for free in 0..2 {
@@ -266,7 +266,6 @@ fn separated_arguments_and_permuted_broadcasting_cover_every_numeric_width() {
                     expected
                 );
                 let actual = (&left)
-                    .write_result_to(NewObject)
                     .broadcasting(
                         [
                             axis(2, "copy"),
@@ -276,6 +275,7 @@ fn separated_arguments_and_permuted_broadcasting_cover_every_numeric_width() {
                         ],
                         ["sample", "free", "term"],
                     )
+                    .write_result_to(NewObject)
                     .unwrap();
                 let mut expected = Vec::new();
                 for _ in 0..2 {
@@ -375,12 +375,12 @@ fn qualified_banded_solvers_cover_all_field_precisions_and_source_formats() {
                     for _ in 0..2 {
                         let solution = if upper {
                             (&operator)
-                                .write_result_to(NewObject)
                                 .upper_triangular_solve(&right)
+                                .write_result_to(NewObject)
                         } else {
                             (&operator)
-                                .write_result_to(NewObject)
                                 .lower_triangular_solve(&right)
+                                .write_result_to(NewObject)
                         }
                         .unwrap();
                         for (&actual, &expected) in solution
@@ -395,9 +395,9 @@ fn qualified_banded_solvers_cover_all_field_precisions_and_source_formats() {
                         }
                     }
                     let least = (&operator)
-                        .write_result_to(NewObject)
-                        .with_dense_workspace()
                         .least_squares(&right)
+                        .with_dense_workspace()
+                        .write_result_to(NewObject)
                         .unwrap();
                     for (&actual, &expected) in least
                         .observe()
@@ -410,13 +410,13 @@ fn qualified_banded_solvers_cover_all_field_precisions_and_source_formats() {
                         assert!(magnitude(actual - expected) < $tolerance);
                     }
                     let factors = (&operator)
-                        .write_result_to(NewObject)
-                        .with_dense_workspace()
                         .lu_factorization()
+                        .with_dense_workspace()
+                        .write_result_to(NewObject)
                         .unwrap();
                     let solution = (&factors)
-                        .write_result_to(NewObject)
                         .linear_solve(&right)
+                        .write_result_to(NewObject)
                         .unwrap();
                     for (&actual, &expected) in solution
                         .observe()
@@ -492,8 +492,8 @@ fn matrix_qualification_caches_cannot_hide_changed_structure_or_symmetry() {
                     .and_then(|prepared| prepared.instantiate())
                     .unwrap();
                 let solution = (&operator)
-                    .write_result_to(NewObject)
                     .lower_triangular_solve(&right)
+                    .write_result_to(NewObject)
                     .unwrap();
                 assert_eq!(
                     solution.observe().unwrap().native_values::<$r>().unwrap(),
@@ -502,8 +502,8 @@ fn matrix_qualification_caches_cannot_hide_changed_structure_or_symmetry() {
                 operator.write_native_element(1, 2, value(1.)).unwrap();
                 assert_eq!(
                     (&operator)
-                        .write_result_to(NewObject)
                         .lower_triangular_solve(&right)
+                        .write_result_to(NewObject)
                         .err()
                         .unwrap()
                         .kind(),
@@ -511,14 +511,14 @@ fn matrix_qualification_caches_cannot_hide_changed_structure_or_symmetry() {
                 );
                 operator.write_native_element(1, 2, value(0.)).unwrap();
                 let _ = (&operator)
-                    .write_result_to(NewObject)
                     .lower_triangular_solve(&right)
+                    .write_result_to(NewObject)
                     .unwrap();
                 operator.write_native_element(2, 2, value(0.)).unwrap();
                 assert_eq!(
                     (&operator)
-                        .write_result_to(NewObject)
                         .lower_triangular_solve(&right)
+                        .write_result_to(NewObject)
                         .err()
                         .unwrap()
                         .kind(),
@@ -528,16 +528,16 @@ fn matrix_qualification_caches_cannot_hide_changed_structure_or_symmetry() {
                     .write_native_values(&[value(4.), value(1.), value(1.), value(3.)])
                     .unwrap();
                 let _ = (&operator)
-                    .write_result_to(NewObject)
-                    .with_dense_workspace()
                     .positive_definite_solve(&right)
+                    .with_dense_workspace()
+                    .write_result_to(NewObject)
                     .unwrap();
                 operator.write_native_element(1, 2, value(2.)).unwrap();
                 assert_eq!(
                     (&operator)
-                        .write_result_to(NewObject)
-                        .with_dense_workspace()
                         .positive_definite_solve(&right)
+                        .with_dense_workspace()
+                        .write_result_to(NewObject)
                         .err()
                         .unwrap()
                         .kind(),
@@ -547,9 +547,9 @@ fn matrix_qualification_caches_cannot_hide_changed_structure_or_symmetry() {
                     .write_native_values(&[value(4.), value(1.), value(1.), value(3.)])
                     .unwrap();
                 let _ = (&operator)
-                    .write_result_to(NewObject)
-                    .with_dense_workspace()
                     .positive_definite_solve(&right)
+                    .with_dense_workspace()
+                    .write_result_to(NewObject)
                     .unwrap();
             }
         }};
@@ -583,8 +583,8 @@ fn numerical_owner_facts_are_invalidated_by_every_native_write_path() {
                 .unwrap();
             let norms = |source: &staged_math::tensor::TensorState| {
                 source
-                    .write_result_to(NewObject.codomain::<staged_math::domain::Real>())
                     .axis_euclidean_norms("component")
+                    .write_result_to(NewObject.codomain::<staged_math::domain::Real>())
                     .unwrap()
                     .observe()
                     .unwrap()
@@ -635,8 +635,8 @@ fn numerical_owner_facts_are_invalidated_by_every_native_write_path() {
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             (&incoming)
-                .write_result_to(&mut source)
                 .tensor_addition(&zero)
+                .write_result_to(&mut source)
                 .unwrap();
             let before = norms(&source);
             assert!(source.write_native_values(&[<$r>::NAN; 16]).is_err());
@@ -691,8 +691,8 @@ fn real_batch_errors_keep_the_first_mathematical_index_and_destination() {
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let error = (&source)
-                .write_result_to(&mut destination)
                 .entrywise_division(&divisor)
+                .write_result_to(&mut destination)
                 .err()
                 .unwrap();
             assert_eq!(error.kind(), ErrorKind::Domain);
@@ -718,8 +718,8 @@ fn real_batch_errors_keep_the_first_mathematical_index_and_destination() {
                 .unwrap();
             assert_eq!(
                 (&negative)
-                    .write_result_to(NewObject)
                     .square_root()
+                    .write_result_to(NewObject)
                     .err()
                     .unwrap()
                     .kind(),
@@ -738,8 +738,8 @@ fn real_batch_errors_keep_the_first_mathematical_index_and_destination() {
                 .unwrap();
             assert_eq!(
                 (&extreme)
-                    .write_result_to(NewObject)
                     .hadamard_product(&extreme)
+                    .write_result_to(NewObject)
                     .err()
                     .unwrap()
                     .kind(),
@@ -772,8 +772,8 @@ fn sparse_streams_and_matrix_products_preserve_zero_signs_and_ordered_cancellati
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let copied = (&source)
-                .write_result_to(NewObject)
                 .independent_copy()
+                .write_result_to(NewObject)
                 .unwrap();
             assert_eq!(
                 copied
@@ -791,7 +791,7 @@ fn sparse_streams_and_matrix_products_preserve_zero_signs_and_ordered_cancellati
                     (0 as $kind).to_bits()
                 ]
             );
-            let negated = (&source).write_result_to(NewObject).negation().unwrap();
+            let negated = (&source).negation().write_result_to(NewObject).unwrap();
             assert_eq!(
                 negated
                     .observe()
@@ -836,8 +836,8 @@ fn sparse_streams_and_matrix_products_preserve_zero_signs_and_ordered_cancellati
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let result = (&coefficients)
-                .write_result_to(NewObject)
                 .matrix_vector_multiplication(&vector)
+                .write_result_to(NewObject)
                 .unwrap();
             assert_eq!(
                 result.observe().unwrap().native_values::<$kind>().unwrap(),
@@ -855,8 +855,8 @@ fn sparse_streams_and_matrix_products_preserve_zero_signs_and_ordered_cancellati
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let product = (&coefficients)
-                .write_result_to(NewObject)
                 .matrix_multiplication(&right)
+                .write_result_to(NewObject)
                 .unwrap();
             assert_eq!(product.storage(), Storage::Sparse);
             assert_eq!(
@@ -924,8 +924,8 @@ fn sparse_streams_and_matrix_products_preserve_zero_signs_and_ordered_cancellati
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let rectangular_product = (&left_rectangular)
-                .write_result_to(NewObject)
                 .matrix_multiplication(&right_rectangular)
+                .write_result_to(NewObject)
                 .unwrap();
             assert_eq!(
                 rectangular_product
@@ -982,8 +982,8 @@ fn normal_final_square_sum_cannot_hide_many_underflowing_components() {
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let actual = (&source)
-                .write_result_to(NewObject.codomain::<staged_math::domain::Real>())
                 .euclidean_norm()
+                .write_result_to(NewObject.codomain::<staged_math::domain::Real>())
                 .unwrap()
                 .observe()
                 .unwrap()
@@ -1023,8 +1023,8 @@ fn last_use_recycling_keeps_included_roots_and_independent_launches_unchanged() 
             let mut sum = source.clone();
             for _ in 0..64 {
                 sum = (&sum)
-                    .write_result_to(NewObject)
                     .tensor_addition(&source)
+                    .write_result_to(NewObject)
                     .unwrap();
             }
             let prepared = ObjectCollection::new()
@@ -1090,8 +1090,8 @@ fn empty_scalar_division_still_requires_a_nonzero_divisor() {
             .unwrap();
         assert_eq!(
             (&empty)
-                .write_result_to(NewObject)
                 .scalar_division(&zero)
+                .write_result_to(NewObject)
                 .err()
                 .unwrap()
                 .kind(),
@@ -1134,7 +1134,7 @@ fn rectangular_transposes_preserve_complex_zero_signs_and_independent_owners() {
                     .prepare(&context)
                     .and_then(|prepared| prepared.instantiate())
                     .unwrap();
-                let mut transposed = (&source).write_result_to(NewObject).transpose().unwrap();
+                let mut transposed = (&source).transpose().write_result_to(NewObject).unwrap();
                 let expected = [
                     original[0],
                     original[3],
@@ -1154,8 +1154,8 @@ fn rectangular_transposes_preserve_complex_zero_signs_and_independent_owners() {
                     bits(&expected)
                 );
                 let adjoint = (&source)
-                    .write_result_to(NewObject)
                     .hermitian_transpose()
+                    .write_result_to(NewObject)
                     .unwrap();
                 assert_eq!(
                     bits(
@@ -1168,8 +1168,8 @@ fn rectangular_transposes_preserve_complex_zero_signs_and_independent_owners() {
                     bits(&expected.map(|v| v.conj()))
                 );
                 let deferred = (&definition)
-                    .write_result_to(NewObject)
                     .hermitian_transpose()
+                    .write_result_to(NewObject)
                     .unwrap()
                     .prepare(&context)
                     .and_then(|prepared| prepared.instantiate())
@@ -1211,10 +1211,10 @@ fn rectangular_transposes_preserve_complex_zero_signs_and_independent_owners() {
                     .prepare(&context)
                     .and_then(|prepared| prepared.instantiate())
                     .unwrap();
-                let transposed = (&source).write_result_to(NewObject).transpose().unwrap();
+                let transposed = (&source).transpose().write_result_to(NewObject).unwrap();
                 let adjoint = (&source)
-                    .write_result_to(NewObject)
                     .hermitian_transpose()
+                    .write_result_to(NewObject)
                     .unwrap();
                 assert!(
                     transposed
@@ -1361,11 +1361,11 @@ fn vector_batches_preserve_ieee_bits_and_fail_atomically_across_chunks_and_tails
                     .prepare(&context)
                     .and_then(|prepared| prepared.instantiate())
                     .unwrap();
-                let root = (&source).write_result_to(NewObject).square_root().unwrap();
-                let negated = (&source).write_result_to(NewObject).negation().unwrap();
+                let root = (&source).square_root().write_result_to(NewObject).unwrap();
+                let negated = (&source).negation().write_result_to(NewObject).unwrap();
                 let squared = (&source)
-                    .write_result_to(NewObject)
                     .squared_magnitude()
+                    .write_result_to(NewObject)
                     .unwrap();
                 for (result, reference) in [
                     (&root, values.iter().map(|x| x.sqrt()).collect::<Vec<_>>()),
@@ -1409,8 +1409,8 @@ fn vector_batches_preserve_ieee_bits_and_fail_atomically_across_chunks_and_tails
                     .unwrap();
                 assert!(
                     (&source)
-                        .write_result_to(&mut destination)
                         .entrywise_division(&divisor)
+                        .write_result_to(&mut destination)
                         .is_err()
                 );
                 assert_eq!(
@@ -1435,8 +1435,8 @@ fn vector_batches_preserve_ieee_bits_and_fail_atomically_across_chunks_and_tails
                     .unwrap();
                 assert!(
                     (&extreme)
-                        .write_result_to(NewObject)
                         .hadamard_product(&extreme)
+                        .write_result_to(NewObject)
                         .is_err()
                 );
             }
@@ -1464,8 +1464,8 @@ fn dense_batch_normalization_keeps_native_division_for_non_power_of_two_norms() 
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let normalized = (&source)
-                .write_result_to(NewObject)
                 .euclidean_normalization()
+                .write_result_to(NewObject)
                 .unwrap();
             assert_eq!(
                 normalized
@@ -1523,8 +1523,8 @@ fn tensor_products_preserve_zero_prefix_bits_across_vector_appends() {
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let result = (&left)
-                .write_result_to(NewObject)
                 .tensor_product(&right)
+                .write_result_to(NewObject)
                 .unwrap();
             let expected: Vec<_> = a
                 .iter()
@@ -1576,8 +1576,8 @@ fn leading_axis_reduction_replays_the_first_failing_mathematical_vector() {
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let error = (&source)
-                .write_result_to(NewObject)
                 .axis_summation(["row"])
+                .write_result_to(NewObject)
                 .err()
                 .unwrap();
             assert_eq!(error.kind(), ErrorKind::Overflow);
@@ -1607,8 +1607,8 @@ fn empty_broadcast_does_not_multiply_unused_enormous_dimensions() {
         Axis::with_length(0).unwrap(),
     ];
     let result = (&scalar)
-        .write_result_to(NewObject)
         .broadcasting(axes, [] as [&str; 0])
+        .write_result_to(NewObject)
         .unwrap();
     assert!(
         result
@@ -1638,8 +1638,8 @@ fn hermitian_packing_preserves_the_exact_serialized_source_zero_signs() {
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let factor = (&matrix)
-                .write_result_to(NewObject)
                 .cholesky_factorization()
+                .write_result_to(NewObject)
                 .unwrap();
             let mut bytes = Vec::new();
             factor
@@ -1686,8 +1686,8 @@ fn small_sparse_products_keep_exact_size_heap_fallback_under_tight_admission() {
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let product = (&matrix)
-                .write_result_to(NewObject)
                 .matrix_multiplication(&matrix)
+                .write_result_to(NewObject)
                 .unwrap();
             assert_eq!(product.storage(), Storage::Sparse);
             assert_eq!(
@@ -1729,8 +1729,8 @@ fn long_f32_scaled_norms_do_not_stall_at_the_mantissa_count_limit() {
         .unwrap();
     let expected = (f32::MIN_POSITIVE as f64 * (length as f64).sqrt()) as f32;
     let norm = (&source)
-        .write_result_to(NewObject.codomain::<staged_math::domain::Real>())
         .euclidean_norm()
+        .write_result_to(NewObject.codomain::<staged_math::domain::Real>())
         .unwrap()
         .observe()
         .unwrap()
@@ -1738,15 +1738,15 @@ fn long_f32_scaled_norms_do_not_stall_at_the_mantissa_count_limit() {
         .unwrap();
     assert!(((norm - expected) / expected).abs() < 32.0 * f32::EPSILON);
     let norms = (&source)
-        .write_result_to(NewObject.codomain::<staged_math::domain::Real>())
         .axis_euclidean_norms("component")
+        .write_result_to(NewObject.codomain::<staged_math::domain::Real>())
         .unwrap();
     let norm = norms.observe().unwrap().native_values::<f32>().unwrap()[0];
     assert!(((norm - expected) / expected).abs() < 32.0 * f32::EPSILON);
     drop(norms);
     let normalized = (&source)
-        .write_result_to(NewObject)
         .axis_euclidean_normalization("component")
+        .write_result_to(NewObject)
         .unwrap();
     let expected = (1.0_f64 / (length as f64).sqrt()) as f32;
     let last = normalized
@@ -1793,7 +1793,7 @@ fn empty_sparse_owners_short_circuit_unused_dimension_products() {
             .unwrap()
             .is_empty()
     );
-    let sum = (&source).write_result_to(NewObject).summation().unwrap();
+    let sum = (&source).summation().write_result_to(NewObject).unwrap();
     assert_eq!(sum.observe().unwrap().native_value::<f32>().unwrap(), 0.0);
     drop((source, copied, sum));
     assert_eq!(context.resident_bytes(), 0);
@@ -1847,8 +1847,8 @@ fn initialization_square_proofs_never_survive_native_writes() {
                 .and_then(|prepared| prepared.instantiate())
                 .unwrap();
             let squares = (&values)
-                .write_result_to(NewObject)
                 .squared_magnitude()
+                .write_result_to(NewObject)
                 .unwrap();
             assert_eq!(
                 squares
@@ -1862,8 +1862,8 @@ fn initialization_square_proofs_never_survive_native_writes() {
                 .write_native_values(&[<$representation>::MAX; 65])
                 .unwrap();
             let error = (&values)
-                .write_result_to(NewObject)
                 .squared_magnitude()
+                .write_result_to(NewObject)
                 .err()
                 .expect("overflow must not be hidden by an initialization proof");
             assert_eq!(error.kind(), ErrorKind::Overflow);
@@ -1879,8 +1879,8 @@ fn initialization_square_proofs_never_survive_native_writes() {
                 .write_native_values(&[<$representation>::from_bits(1); 65])
                 .unwrap();
             let tiny = (&values)
-                .write_result_to(NewObject)
                 .squared_magnitude()
+                .write_result_to(NewObject)
                 .unwrap();
             assert_eq!(
                 tiny.observe()

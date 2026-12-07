@@ -1,7 +1,7 @@
 //! Public objects retain mathematical roles while launch sources determine domains.
 #![cfg(feature = "cpu")]
 use staged_math::{
-    ErrorKind, NewObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject,
     domain::Real,
     execution::ExecutionContext,
     initialization,
@@ -80,8 +80,8 @@ fn supplied_magnitude_uses_real_destination_precision_in_deferred_and_ready_form
         })
         .unwrap();
     let update = (&source)
-        .write_result_to(&mut target)
         .absolute_value()
+        .write_result_to(&mut target)
         .unwrap();
     let mut run = update
         .prepare(&context)
@@ -102,8 +102,8 @@ fn supplied_magnitude_uses_real_destination_precision_in_deferred_and_ready_form
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&source)
-        .write_result_to(&mut target)
         .absolute_value()
+        .write_result_to(&mut target)
         .unwrap();
     assert_eq!(
         target.observe().unwrap().native_value::<f64>().unwrap(),
@@ -121,8 +121,8 @@ fn supplied_magnitude_uses_real_destination_precision_in_deferred_and_ready_form
         .unwrap();
     source.with_initializer(-16_777_217_i64).unwrap();
     let update = (&source)
-        .write_result_to(&mut squared)
         .squared_magnitude()
+        .write_result_to(&mut squared)
         .unwrap();
     let mut run = update
         .prepare(&context)
@@ -146,8 +146,8 @@ fn polymorphic_supplied_magnitudes_preserve_integer_domain_and_existing_width() 
     let mut target = Vector::declare(Axis::with_length(2).unwrap()).unwrap();
     target.with_initializer(initialization::zeros()).unwrap();
     let update = (&source)
-        .write_result_to(&mut target)
         .squared_magnitude()
+        .write_result_to(&mut target)
         .unwrap();
     let mut run = update
         .prepare(&context)
@@ -173,8 +173,8 @@ fn complex_magnitude_requires_a_real_destination_and_preserves_component_width()
     let mut target = Scalar::declare().unwrap();
     target.with_initializer(initialization::zeros()).unwrap();
     let update = (&source)
-        .write_result_to(&mut target)
         .absolute_value()
+        .write_result_to(&mut target)
         .unwrap();
     let mut run = update
         .prepare(&context)
@@ -198,8 +198,8 @@ fn complex_magnitude_requires_a_real_destination_and_preserves_component_width()
         .unwrap();
     assert_eq!(
         (&source)
-            .write_result_to(&mut too_narrow)
             .absolute_value()
+            .write_result_to(&mut too_narrow)
             .unwrap_err()
             .kind(),
         ErrorKind::Representation
@@ -219,8 +219,8 @@ fn integer_real_metrics_share_kernels_and_reject_boolean_even_when_empty() {
         .unwrap();
     source.with_initializer(vec![3_i16, 4]).unwrap();
     let norm = (&source)
-        .write_result_to(NewObject.codomain::<Real>())
         .euclidean_norm()
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     assert_eq!(
         norm.prepare(&context)
@@ -246,8 +246,8 @@ fn integer_real_metrics_share_kernels_and_reject_boolean_even_when_empty() {
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     (&ready)
-        .write_result_to(&mut destination)
         .euclidean_norm()
+        .write_result_to(&mut destination)
         .unwrap();
     assert_eq!(
         destination
@@ -264,8 +264,8 @@ fn integer_real_metrics_share_kernels_and_reject_boolean_even_when_empty() {
         .unwrap();
     boolean.with_initializer(Vec::<bool>::new()).unwrap();
     let invalid = (&boolean)
-        .write_result_to(NewObject.codomain::<Real>())
         .squared_magnitude()
+        .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
     assert_eq!(
         invalid.prepare(&context).err().unwrap().kind(),
@@ -277,8 +277,8 @@ fn integer_real_metrics_share_kernels_and_reject_boolean_even_when_empty() {
         .unwrap();
     assert_eq!(
         (&ready)
-            .write_result_to(NewObject.codomain::<Real>())
             .euclidean_norm()
+            .write_result_to(NewObject.codomain::<Real>())
             .err()
             .unwrap()
             .kind(),

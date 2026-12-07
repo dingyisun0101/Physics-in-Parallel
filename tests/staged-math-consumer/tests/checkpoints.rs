@@ -1,6 +1,6 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
-    ErrorKind, ThisObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, ThisObject,
     execution::{ExecutionContext, ObjectCollection, StateCheckpoint, UpdatePlan},
     initialization, input,
     scalar::Scalar,
@@ -34,8 +34,8 @@ fn restoration_skips_initializers_preserves_aliases_and_continues_the_transition
     let mut increment = Tensor::declare(values.axes().to_vec()).unwrap();
     increment.with_initializer(initialization::ones()).unwrap();
     let update = (&mut values)
-        .write_result_to(ThisObject)
         .tensor_addition(&increment)
+        .write_result_to(ThisObject)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&selected)
@@ -161,8 +161,8 @@ fn an_included_alias_restores_its_hidden_owner_without_exposing_new_roots() {
         .unwrap();
     increment.with_initializer(vec![1_i16]).unwrap();
     let update = (&mut selected)
-        .write_result_to(ThisObject)
         .tensor_addition(&increment)
+        .write_result_to(ThisObject)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&selected)
@@ -237,14 +237,14 @@ fn compact_and_native_pointer_width_owners_restore_exactly_without_rebinding() {
         .unwrap();
     one.with_initializer(1_isize).unwrap();
     let integer_update = (&mut integer)
-        .write_result_to(ThisObject)
         .scalar_addition(&one)
+        .write_result_to(ThisObject)
         .unwrap();
     let mut zeros = Tensor::declare(axes).unwrap();
     zeros.with_initializer(initialization::zeros()).unwrap();
     let matrix_update = (&mut matrix)
-        .write_result_to(ThisObject)
         .tensor_addition(&zeros)
+        .write_result_to(ThisObject)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&matrix)
@@ -305,8 +305,8 @@ fn poisoned_states_and_transition_counter_overflow_cannot_produce_false_checkpoi
         .unwrap();
     one.with_initializer(1_i8).unwrap();
     let update = (&mut value)
-        .write_result_to(ThisObject)
         .scalar_addition(&one)
+        .write_result_to(ThisObject)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&value)
@@ -355,8 +355,8 @@ fn serialized_checkpoint_headers_validate_before_numerical_restoration() {
         .unwrap();
     increment.with_initializer(2_f32).unwrap();
     let update = (&mut value)
-        .write_result_to(ThisObject)
         .scalar_addition(&increment)
+        .write_result_to(ThisObject)
         .unwrap();
     let prepared = ObjectCollection::new()
         .include(&value)

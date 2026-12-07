@@ -1,0 +1,38 @@
+[
+  {
+    "path": "target/staged-build/debug/deps/reviewed_api-28ac3d52776842e2",
+    "bytes_removed": 642795216,
+    "sha256": "2df99b1f5e3b27b4922b9b0b98de8a496518314116492dfd2d1f0f12a29e47ac",
+    "reason": "completed task test executable; source, baseline and results retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/staged_math-cca625edbe2d7921",
+    "bytes_removed": 9769568,
+    "sha256": "70e74999367749528473cfb25a302c9da3d794deed38b6d1086b2aa54bc6d65f",
+    "reason": "completed task test executable; source, baseline and results retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/workflow-0affed604fbecf32",
+    "bytes_removed": 103991744,
+    "sha256": "2f367a474728d111bbf1ca6aad7090fb0d9924f30d7575a8b187ace4d0dc1160",
+    "reason": "completed task test executable; source, baseline and results retained"
+  },
+  {
+    "path": "target/staged-build/release/deps/core-bbf5950c86b1e15b",
+    "bytes_removed": 1752496,
+    "sha256": "09f960adb26017ec626bfaa7274bb261e83de206cabafc1595d65fbd82a22c9b",
+    "reason": "completed task test executable; source, baseline and results retained"
+  },
+  {
+    "path": "target/staged-build/release/deps/ensemble-08e2869ac01bb09d",
+    "bytes_removed": 6451624,
+    "sha256": "d973f78d54cb5d2374eddd4287a2ece5b46e808c43d3a68562051b27a06256ee",
+    "reason": "completed task test executable; source, baseline and results retained"
+  },
+  {
+    "path": "target/staged-build/release/deps/omnifluid-f2f12534a695083d",
+    "bytes_removed": 5593472,
+    "sha256": "18383ff77243db2e45d54630b05f9ae1d6e3bbd4bfca9cb4ecb381124085ed8d",
+    "reason": "completed task test executable; source, baseline and results retained"
+  }
+]

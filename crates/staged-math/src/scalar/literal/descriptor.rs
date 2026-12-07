@@ -220,6 +220,9 @@ impl crate::initialization::Initializer {
 /// Describes a decimal real literal without selecting f32 or f64.
 #[macro_export]
 macro_rules! real {
+    ([$($entry:tt)*]) => {
+        $crate::initialization::Initializer::from_array_tokens(stringify!([$($entry)*]), true)
+    };
     ($value:literal) => {{
         const _: () = assert!(
             $crate::scalar::valid_literal_token(stringify!($value), true),
@@ -232,6 +235,9 @@ macro_rules! real {
 /// Describes an integer literal without selecting a signed or unsigned width.
 #[macro_export]
 macro_rules! integer {
+    ([$($entry:tt)*]) => {
+        $crate::initialization::Initializer::from_array_tokens(stringify!([$($entry)*]), false)
+    };
     ($value:literal) => {{
         const _: () = assert!(
             $crate::scalar::valid_literal_token(stringify!($value), false),

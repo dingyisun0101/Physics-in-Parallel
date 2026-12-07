@@ -3,7 +3,7 @@
 mod benchmark_context;
 use physics_in_parallel::math::{Backend, Tensor as PipTensor, scalar::Scalar as PipScalar};
 use staged_math::{
-    NewObject, WriteResultTo,
+    MathematicalOperations, NewObject,
     domain::NumericDomain,
     execution::{CpuResources, ExecutionContext},
     scalar::{ComplexValue, Representation, ScalarArithmetic},
@@ -120,8 +120,8 @@ where
             let mut result = initial.clone();
             for _ in 0..steps {
                 result = (&result)
-                    .write_result_to(NewObject)
                     .tensor_addition(&initial)
+                    .write_result_to(NewObject)
                     .unwrap();
             }
             construction_ns.push(started.elapsed().as_nanos());

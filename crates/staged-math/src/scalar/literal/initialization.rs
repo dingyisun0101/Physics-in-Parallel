@@ -4,6 +4,10 @@ use crate::{
 };
 
 impl InitializerRecipe<Scalar> for Scalar {
+    fn define_operand(self, axes: &[Axis]) -> Result<Scalar> {
+        crate::domain::compatible_axes(axes, &[])?;
+        Ok(self)
+    }
     /// Retains the expression and requests independent values without selecting precision.
     fn define(self, axes: &[Axis]) -> Result<Scalar> {
         if !axes.is_empty() {
@@ -17,6 +21,9 @@ impl InitializerRecipe<Scalar> for Scalar {
 }
 
 impl InitializerRecipe<Scalar> for &Scalar {
+    fn define_operand(self, axes: &[Axis]) -> Result<Scalar> {
+        self.clone().define_operand(axes)
+    }
     /// Borrowing the recipe retains its dependencies without aliasing initialized values.
     fn define(self, axes: &[Axis]) -> Result<Scalar> {
         self.clone().define(axes)

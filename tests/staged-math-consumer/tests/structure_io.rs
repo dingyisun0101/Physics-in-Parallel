@@ -1,7 +1,7 @@
 #![cfg(all(feature = "structures", feature = "cpu", feature = "serde"))]
 //! Canonical structural roles retain scientific inputs rather than backend cache layouts.
 use staged_math::{
-    ErrorKind, NewObject, WriteResultTo,
+    ErrorKind, MathematicalOperations, NewObject,
     execution::ExecutionContext,
     initialization,
     scalar::{ComplexValue, Representation, Scalar},
@@ -86,14 +86,14 @@ fn graph_round_trip<R: GraphWeight>(weights: Vec<R>, context: &ExecutionContext)
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let expected = (&state)
-        .write_result_to(NewObject)
         .selected_neighborhood_summation(&selected)
+        .write_result_to(NewObject)
         .unwrap()
         .encoded_object()
         .unwrap();
     let actual = (&restored)
-        .write_result_to(NewObject)
         .selected_neighborhood_summation(&selected)
+        .write_result_to(NewObject)
         .unwrap()
         .encoded_object()
         .unwrap();
@@ -761,8 +761,8 @@ fn graph_builder_separates_topology_declaration_from_late_batched_weight_filling
         .unwrap();
     assert_eq!(
         (&first)
-            .write_result_to(NewObject)
             .selected_neighborhood_summation(&selected)
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
