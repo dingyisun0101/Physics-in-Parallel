@@ -8,7 +8,7 @@ use scientific_workflow::{
 use serde::Deserialize;
 use staged_math::{
     MathematicalOperations, ThisObject,
-    execution::{StatefulObjectCollectionState, UpdatePlan},
+    execution::{StateProgramInstance, UpdatePlan},
     initialization::{self, Initializer},
     tensor::{Axis, Tensor},
 };
@@ -84,7 +84,7 @@ impl Simulation for Experiment {
 /// Authoritative numerical values stay inside the retained state; no host mirror is maintained.
 struct RunningExperiment {
     values: Tensor,
-    state: StatefulObjectCollectionState,
+    state: StateProgramInstance,
     precision: Precision,
 }
 impl RunningSimulation for RunningExperiment {

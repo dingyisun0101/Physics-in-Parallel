@@ -184,6 +184,14 @@ impl fmt::Display for RngError {
 
 impl std::error::Error for RngError {}
 
+/// Application calculations propagate RNG capability failures through the common
+/// mathematical error boundary; direct RNG callers retain the structured error.
+impl From<RngError> for crate::Error {
+    fn from(error: RngError) -> Self {
+        Self::new(crate::ErrorKind::Unsupported, error.to_string())
+    }
+}
+
 /// Schedule-independent indexed randomness.
 ///
 /// Each value is a pure function of the resolved RNG and the five supplied

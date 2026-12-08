@@ -1,9 +1,13 @@
 # Bilinear and Hermitian pairings
 
-Use `bilinear_inner_product` to sum corresponding entry products. Use
+Use `bilinear_pairing` to sum corresponding entry products. Use
 `hermitian_inner_product` to conjugate each left entry before multiplying.
 These methods work on Vector and on Tensor of any order, including an order-zero
 tensor. They return Scalar in the unchanged numeric domain and representation.
+For Complex values the unconjugated bilinear pairing is not an inner product:
+self-pairing can be complex or vanish for a nonzero vector. The Hermitian method
+uses the conventional conjugate-linear first argument. Both names state those
+different mathematical meanings.
 For Complex, a pairing of two different objects generally remains Complex;
 use a real-valued norm method when that is the desired mathematical operation.
 
@@ -15,9 +19,7 @@ pairing consists of one product, accumulated from the additive identity.
 
 ```rust
 # #[cfg(all(feature="tensor",feature="cpu"))] {
-use staged_math::execution::ExecutionContext;
-use staged_math::tensor::{Axis, Tensor};
-use staged_math::{NewObject, MathematicalOperations, input};
+use staged_math::prelude::*;
 
 let environment = ExecutionContext::cpu()?;
 let mut left = Tensor::declare([
@@ -31,7 +33,7 @@ let mut right = Tensor::declare([
 ])?.with_representation::<f64>()?;
 right.with_initializer(vec![2_f64, 3., 4., 5.])?;
 let pairing = (&left)
-    .bilinear_inner_product(&right)
+    .bilinear_pairing(&right)
     .write_result_to(NewObject)?;
 let pairing = pairing.prepare(&environment)?.instantiate()?;
 assert_eq!(pairing.observe()?.native_value::<f64>()?, 40.);
@@ -75,10 +77,7 @@ Tensor cannot change its frontend role into Scalar in place.
 
 ```rust
 # #[cfg(all(feature="tensor",feature="cpu"))] {
-use staged_math::execution::ExecutionContext;
-use staged_math::scalar::Scalar;
-use staged_math::tensor::{Axis, Vector};
-use staged_math::{NewObject, MathematicalOperations, input};
+use staged_math::prelude::*;
 
 let environment = ExecutionContext::cpu()?;
 let mut velocity = Vector::declare(Axis::with_labels(["x", "y"])?.with_name("component")?)?;
@@ -93,7 +92,7 @@ let mut squared_speed = squared_speed.prepare(&environment)?.instantiate()?;
 assert_eq!(squared_speed.observe()?.native_value::<f32>()?, 25.);
 let independent = velocity.try_clone()?;
 let pairing = independent
-    .bilinear_inner_product(&velocity)
+    .bilinear_pairing(&velocity)
     .write_result_to(NewObject)?;
 assert_eq!(pairing.observe()?.native_value::<f32>()?, 25.);
 # }

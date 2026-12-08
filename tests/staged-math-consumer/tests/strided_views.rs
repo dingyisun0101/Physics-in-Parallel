@@ -1,7 +1,7 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, MathematicalOperations, NewObject, ThisObject,
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{ExecutionContext, State, UpdatePlan},
     initialization,
     scalar::IntegerBounds,
     tensor::{Axis, Index, IndexSet, Selection, Tensor},
@@ -214,7 +214,7 @@ fn retained_progressions_enforce_actual_membership_and_permanent_alias_bounds() 
         .tensor_addition(&increment)
         .write_result_to(ThisObject)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&source)
         .include(&odd)
         .include(&even)
@@ -242,7 +242,7 @@ fn retained_progressions_enforce_actual_membership_and_permanent_alias_bounds() 
         .write_result_to(ThisObject)
         .unwrap();
     assert_eq!(
-        ObjectCollection::new()
+        State::declare()
             .include(&odd)
             .with_transition(UpdatePlan::ordered((update,)))
             .prepare(&context)

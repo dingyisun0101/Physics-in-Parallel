@@ -276,7 +276,12 @@ impl EncodedObject {
     }
     /// Constructs a native source of the recorded domain, still retaining immutable raw bytes.
     pub(crate) fn definition(&self) -> Result<crate::object::InferredDefinition> {
-        self.native_definition(false)
+        let mut definition = self.native_definition(false)?;
+        // A canonical object already has a binding. Retain that hard fact when
+        // restoring it; a fresh object's soft default must not replace it.
+        // No values are decoded and explicit conflicting requirements still fail.
+        definition.representation = Some(self.decoder_representation(false)?);
+        Ok(definition)
     }
     fn native_definition(
         &self,
@@ -332,12 +337,16 @@ impl EncodedObject {
         // This private node decodes the recorded input format for an explicit
         // conversion or checkpoint restoration. It is not the target object:
         // the target still binds independently through its own requirements.
-        decoder.representation = Some(match (self.source_representation, portable_conversion) {
+        decoder.representation = Some(self.decoder_representation(portable_conversion)?);
+        Ok(crate::preparation::CapturedObject::new(decoder))
+    }
+    /// Retains native pointer identity unless an explicit conversion authorizes a portable decoder.
+    fn decoder_representation(&self, portable_conversion: bool) -> Result<&'static str> {
+        Ok(match (self.source_representation, portable_conversion) {
             (SourceRepresentation::Isize { .. }, false) => "isize",
             (SourceRepresentation::Usize { .. }, false) => "usize",
             (representation, _) => representation.fixed_native_name()?,
-        });
-        Ok(crate::preparation::CapturedObject::new(decoder))
+        })
     }
     pub(crate) fn converted<T: Representation>(
         &self,

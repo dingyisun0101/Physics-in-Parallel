@@ -45,7 +45,7 @@ pub(super) fn bind_with_equalities(
     if roots.is_empty() {
         return Err(Error::new(
             ErrorKind::Domain,
-            "ObjectCollection requires at least one included mathematical object",
+            "State requires at least one included mathematical object",
         ));
     }
     let mut collector = Collector::default();

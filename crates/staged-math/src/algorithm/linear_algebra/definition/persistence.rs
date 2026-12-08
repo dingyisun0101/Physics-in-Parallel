@@ -65,6 +65,15 @@ fn restore<A: FactorizationAlgorithm>(
     .with_maximum_iterations(maximum_iterations)
 }
 impl<A: FactorizationAlgorithm> Factorization<A> {
+    /// Prepares the materialized operator snapshot and algorithm without serializing backend factors.
+    pub fn prepare_serialization_to<'a>(
+        &'a self,
+        destination: impl Into<SerializationDestination<'a>>,
+    ) -> Result<PreparedSerialization<'a>> {
+        PreparedSerialization::new(destination, move || {
+            crate::execution::with_object_state(self, snapshot::<A>)
+        })
+    }
     /// Prepares reading an operator snapshot and this mathematical algorithm; decomposition waits for initialization.
     pub fn prepare_deserialization_from<'a>(
         source: impl Into<SerializationSource<'a>>,
@@ -80,25 +89,26 @@ impl<A: FactorizationAlgorithm> FactorizationState<A> {
         &'a self,
         destination: impl Into<SerializationDestination<'a>>,
     ) -> Result<PreparedSerialization<'a>> {
-        PreparedSerialization::new(destination, move || {
-            let descriptor = Descriptor {
-                algorithm: algorithm_code(self.metadata.method),
-                maximum_iterations: u64::try_from(self.metadata.maximum_iterations).map_err(
-                    |_| {
-                        Error::new(
-                            ErrorKind::Overflow,
-                            "factorization iteration limit exceeds the canonical format",
-                        )
-                    },
-                )?,
-            };
-            let source = self
-                .instance
-                .observe_with(SourceObservation)
-                .map_err(execution_error)?;
-            Record::described("factorization", &descriptor, vec![source])
-        })
+        PreparedSerialization::new(destination, move || snapshot(self))
     }
+}
+
+/// Both public ownership paths encode the original operator and the same algorithm descriptor.
+fn snapshot<A: FactorizationAlgorithm>(state: &FactorizationState<A>) -> Result<Record> {
+    let descriptor = Descriptor {
+        algorithm: algorithm_code(state.metadata.method),
+        maximum_iterations: u64::try_from(state.metadata.maximum_iterations).map_err(|_| {
+            Error::new(
+                ErrorKind::Overflow,
+                "factorization iteration limit exceeds the canonical format",
+            )
+        })?,
+    };
+    let source = state
+        .instance
+        .observe_with(SourceObservation)
+        .map_err(execution_error)?;
+    Record::described("factorization", &descriptor, vec![source])
 }
 impl<A: FactorizationAlgorithm> PreparedDeserialization<'_, Factorization<A>> {
     /// Selects one explicit new-operator conversion; the algorithm is reapplied at initialization.

@@ -159,8 +159,6 @@ fn every_native_representation_round_trips_without_an_extra_type_choice() {
                         .execute()
                         .unwrap();
                 let restored = definition
-                    .with_representation::<R>()
-                    .unwrap()
                     .prepare(&context)
                     .and_then(|prepared| prepared.instantiate())
                     .unwrap();
@@ -631,7 +629,7 @@ fn structural_roles_fields_maps_and_bases_restore_without_early_filling() {
     };
     let context = ExecutionContext::cpu().unwrap();
     let topology =
-        CartesianLattice::new([Axis::with_integer_indices(-1..=0).unwrap()], [true]).unwrap();
+        CartesianLattice::declare([Axis::with_integer_indices(-1..=0).unwrap()], [true]).unwrap();
     let mut values = Tensor::declare([
         topology.axes()[0].clone(),
         Axis::with_labels(["x", "y"]).unwrap(),
@@ -693,13 +691,13 @@ fn structural_roles_fields_maps_and_bases_restore_without_early_filling() {
     .unwrap();
     assert_eq!(recovered.axes(), topology.axes());
     assert_eq!(recovered.periodic_axes(), topology.periodic_axes());
-    let source = CoordinateSpace::new(
+    let source = CoordinateSpace::declare(
         Axis::with_labels(["x", "y"])
             .unwrap()
             .with_name("source_coordinates")
             .unwrap(),
     );
-    let target = CoordinateSpace::new(
+    let target = CoordinateSpace::declare(
         source
             .coordinate_axis()
             .with_name("target_coordinates")
@@ -954,7 +952,7 @@ fn explicit_load_conversion_preserves_every_numeric_role_and_storage_contract() 
             );
         });
     }
-    let topology = CartesianLattice::periodic([components.clone()]).unwrap();
+    let topology = CartesianLattice::declare([components.clone()], [true; 1]).unwrap();
     let field = Field::from_tensor(
         topology.clone(),
         &Tensor::declare([components.clone()])
@@ -977,7 +975,7 @@ fn explicit_load_conversion_preserves_every_numeric_role_and_storage_contract() 
         );
         assert_eq!(restored.topology().axes(), topology.axes());
     });
-    let space = CoordinateSpace::new(components.clone());
+    let space = CoordinateSpace::declare(components.clone());
     let map = (|| -> staged_math::Result<staged_math::algorithm::coordinates::LinearMap> {
         let mut result =
             staged_math::algorithm::coordinates::LinearMap::declare(space.clone(), space.clone())?;
@@ -1058,7 +1056,7 @@ fn known_nonfield_basis_and_factor_domains_fail_before_source_callbacks() {
         factorization.prepare(&context).err().unwrap().kind(),
         ErrorKind::Domain
     );
-    let space = CoordinateSpace::new(components);
+    let space = CoordinateSpace::declare(components);
     let map = {
         let mut coordinate_map =
             staged_math::algorithm::coordinates::LinearMap::declare(space.clone(), space).unwrap();

@@ -1,7 +1,7 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, MathematicalOperations, NewObject, ThisObject,
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{ExecutionContext, State, UpdatePlan},
     initialization, input,
     scalar::ComplexValue,
     tensor::{Axis, Index, Matrix, Selection, Storage, Tensor},
@@ -308,7 +308,7 @@ fn views_permutations_and_retained_writes_keep_the_original_owner_support() {
     let selected = transposed
         .view(Selection::new().fix_index("column", 2).unwrap())
         .unwrap();
-    let collection = ObjectCollection::new()
+    let collection = State::declare()
         .include(&definition)
         .include(&selected)
         .prepare(&context)
@@ -334,7 +334,7 @@ fn views_permutations_and_retained_writes_keep_the_original_owner_support() {
         .tensor_addition(&addend)
         .write_result_to(ThisObject)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&definition)
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)

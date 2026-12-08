@@ -13,6 +13,7 @@
 mod destination;
 pub mod domain;
 mod error;
+pub mod prelude;
 pub mod scalar;
 
 #[cfg(feature = "algorithms")]

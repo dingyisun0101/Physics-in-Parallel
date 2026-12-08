@@ -1,7 +1,7 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, MathematicalOperations, NewObject, ThisObject,
-    execution::{CpuResources, ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{CpuResources, ExecutionContext, State, UpdatePlan},
     initialization, real,
     scalar::{ComplexValue, Scalar},
     tensor::{Axis, Selection, Storage, Tensor, Vector},
@@ -23,7 +23,7 @@ fn fused_pairings_cover_every_numeric_width_and_dense_sparse_operands() {
             let mut right = Tensor::declare([Axis::with_length(2).and_then(|declared_axis| declared_axis.with_name("sample")).unwrap(),Axis::with_length(3).and_then(|declared_axis| declared_axis.with_name("component")).unwrap()]).unwrap().with_representation::<$native>().unwrap();
             right.with_initializer(vec![2 as $native,3 as $native,4 as $native,5 as $native,6 as $native,7 as $native]).unwrap();
             let right = right.with_storage(right_format).unwrap();
-            let deferred=(&left).bilinear_inner_product(&right).write_result_to(NewObject).unwrap();
+            let deferred=(&left).bilinear_pairing(&right).write_result_to(NewObject).unwrap();
             assert_eq!(deferred.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap().native_value::<$native>().unwrap(),112 as $native);
             let left=left.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();let right=right.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
             let immediate=(&left).hermitian_inner_product(&right).write_result_to(NewObject).unwrap();
@@ -40,7 +40,7 @@ fn fused_pairings_cover_every_numeric_width_and_dense_sparse_operands() {
             let left = left.with_storage(storage).unwrap();
             let mut right = Tensor::declare(left.axes().to_vec()).unwrap().with_representation::<ComplexValue<$component>>().unwrap();
             right.with_initializer(vec![ComplexValue::new(3 as $component,2 as $component),ComplexValue::new(-1 as $component,4 as $component)]).unwrap();
-            let bilinear=(&left).bilinear_inner_product(&right).write_result_to(NewObject).unwrap();
+            let bilinear=(&left).bilinear_pairing(&right).write_result_to(NewObject).unwrap();
             assert_eq!(bilinear.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap().native_value::<ComplexValue<$component>>().unwrap(),ComplexValue::new(3 as $component,14 as $component));
             let left=left.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();let right=right.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
             let hermitian=(&left).hermitian_inner_product(&right).write_result_to(NewObject).unwrap();
@@ -79,7 +79,7 @@ fn strided_three_argument_pairing_preserves_fold_order_and_empty_identity() {
         )
         .unwrap();
     let prepared = (&reversed)
-        .bilinear_inner_product(&reversed)
+        .bilinear_pairing(&reversed)
         .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
@@ -130,7 +130,7 @@ fn strided_three_argument_pairing_preserves_fold_order_and_empty_identity() {
     empty.with_initializer(initialization::zeros()).unwrap();
     assert_eq!(
         (&empty)
-            .bilinear_inner_product(&empty)
+            .bilinear_pairing(&empty)
             .write_result_to(NewObject)
             .unwrap()
             .prepare(&context)
@@ -154,7 +154,7 @@ fn strided_three_argument_pairing_preserves_fold_order_and_empty_identity() {
         .unwrap();
     assert_eq!(
         (&scalar_tensor)
-            .bilinear_inner_product(&scalar_tensor)
+            .bilinear_pairing(&scalar_tensor)
             .write_result_to(NewObject)
             .unwrap()
             .observe()
@@ -198,7 +198,7 @@ fn ownership_destinations_validate_before_writing_and_recover_consumed_sources()
         .and_then(|prepared| prepared.instantiate())
         .unwrap();
     let error = (&left)
-        .bilinear_inner_product(&right)
+        .bilinear_pairing(&right)
         .write_result_to(&mut destination)
         .unwrap_err();
     assert_eq!(error.kind(), ErrorKind::Overflow);
@@ -238,7 +238,7 @@ fn ownership_destinations_validate_before_writing_and_recover_consumed_sources()
         .unwrap();
     assert_eq!(
         (&left)
-            .bilinear_inner_product(&right)
+            .bilinear_pairing(&right)
             .write_result_to(&mut wrong_width)
             .unwrap_err()
             .kind(),
@@ -274,7 +274,7 @@ fn ownership_destinations_validate_before_writing_and_recover_consumed_sources()
         13.
     );
     assert_eq!(
-        left.bilinear_inner_product(&right)
+        left.bilinear_pairing(&right)
             .write_result_to(NewObject)
             .unwrap()
             .observe()
@@ -318,7 +318,7 @@ fn retained_scalar_destinations_read_live_tensor_values_in_the_declared_order() 
         }
         .include(update)
         .include(pairing);
-        let mut state = ObjectCollection::new()
+        let mut state = State::declare()
             .include(&left)
             .include(&right)
             .include(&result)
@@ -370,7 +370,7 @@ fn fused_execution_fits_only_inputs_and_scalar_and_preserves_vector_behavior() {
         .unwrap();
     let right = left.try_clone().unwrap();
     let result = (&left)
-        .bilinear_inner_product(&right)
+        .bilinear_pairing(&right)
         .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
@@ -393,7 +393,7 @@ fn fused_execution_fits_only_inputs_and_scalar_and_preserves_vector_behavior() {
     .unwrap();
     vector.with_initializer(vec![3_f64, 4.]).unwrap();
     let result = (&vector)
-        .bilinear_inner_product(&vector)
+        .bilinear_pairing(&vector)
         .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
@@ -443,7 +443,7 @@ fn unequal_index_sets_and_fixed_representations_are_rejected() {
     unequal.with_initializer(vec![1_f32; 3]).unwrap();
     assert_eq!(
         (&left)
-            .bilinear_inner_product(&unequal)
+            .bilinear_pairing(&unequal)
             .write_result_to(NewObject)
             .unwrap_err()
             .kind(),
@@ -456,7 +456,7 @@ fn unequal_index_sets_and_fixed_representations_are_rejected() {
     wide.with_initializer(vec![1_f64; 3]).unwrap();
     assert_eq!(
         (&left)
-            .bilinear_inner_product(&wide)
+            .bilinear_pairing(&wide)
             .write_result_to(NewObject)
             .unwrap()
             .prepare(&context)
@@ -494,7 +494,7 @@ fn deferred_finite_validation_matches_checked_field_order_and_first_failure() {
             let mut right = Tensor::declare(left.axes().to_vec()).unwrap().with_representation::<$native>().unwrap();
             right.with_initializer(right_values).unwrap();
             let right = right.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
-            let actual=(&left).bilinear_inner_product(&right).write_result_to(NewObject);
+            let actual=(&left).bilinear_pairing(&right).write_result_to(NewObject);
             match reference {
                 Ok(expected)=>assert_eq!(actual.unwrap().observe().unwrap().native_value::<$native>().unwrap().to_bits(),expected.to_bits()),
                 Err(ordinal)=>{let error=actual.err().unwrap();assert_eq!(error.kind(),ErrorKind::Overflow);assert!(error.to_string().contains(&format!("entry={ordinal}")),"{error}");}
@@ -520,7 +520,7 @@ fn deferred_finite_validation_matches_checked_field_order_and_first_failure() {
             let mut right = Tensor::declare(left.axes().to_vec()).unwrap().with_representation::<ComplexValue<$native>>().unwrap();
             right.with_initializer(right_values.clone()).unwrap();
             let right = right.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
-            let actual=if conjugate {(&left).hermitian_inner_product(&right).write_result_to(NewObject)} else {(&left).bilinear_inner_product(&right).write_result_to(NewObject)};
+            let actual=if conjugate {(&left).hermitian_inner_product(&right).write_result_to(NewObject)} else {(&left).bilinear_pairing(&right).write_result_to(NewObject)};
             match reference {
                 Ok(expected)=>{let actual=actual.unwrap().observe().unwrap().native_value::<ComplexValue<$native>>().unwrap();assert_eq!(actual.re.to_bits(),expected.re.to_bits());assert_eq!(actual.im.to_bits(),expected.im.to_bits());}
                 Err(ordinal)=>{let error=actual.err().unwrap();assert_eq!(error.kind(),ErrorKind::Overflow);assert!(error.to_string().contains(&format!("entry={ordinal}")),"{error}");}

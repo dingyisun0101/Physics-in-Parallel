@@ -102,8 +102,8 @@ A failed initialization publishes no run and releases partial numerical owners.
 External callback and filesystem effects retain their own semantics. Model
 declarations remain unchanged, so another task can supply a fresh source set.
 
-`Initializers` is also an advanced facility for `ObjectCollection`,
-`StatefulObjectCollection` and `UpdatePlan`; each provides `prepare_from` followed
+`Initializers` is also an advanced facility for `State`,
+`StateProgram` and `UpdatePlan`; each provides `prepare_from` followed
 by `instantiate()`. These calls retain supplied inputs alongside requested
 outputs. Labels remain optional, and meaningful mathematical labels are encouraged.
 

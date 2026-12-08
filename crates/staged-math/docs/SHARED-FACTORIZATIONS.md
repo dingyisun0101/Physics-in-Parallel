@@ -8,7 +8,7 @@ also constructs a new factor definition.
 
 Declaration and preparation perform no numerical decomposition. Initializing a
 result computes each reachable factor identity once for that run. Multiple roots
-must be initialized together through ObjectCollection or a model to share one
+must be initialized together through State or a model to share one
 run. Calling `materialize` separately starts independent runs. A ready
 FactorizationState supplies the immediate form when the application wants to
 retain factors and request results later.

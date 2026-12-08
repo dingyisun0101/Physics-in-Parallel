@@ -5,7 +5,7 @@ use physics_in_parallel::math::{Backend, Tensor as PipTensor, scalar::Scalar as 
 use staged_math::{
     MathematicalOperations, NewObject,
     domain::Real,
-    execution::{CpuResources, ObjectCollection},
+    execution::{CpuResources, State},
     integer,
     scalar::{IntegerBounds, Representation, Scalar, ScalarArithmetic},
     tensor::{Axis, Tensor},
@@ -63,7 +63,7 @@ fn measure<R: Element>(length: usize, steps: usize) {
         .unwrap();
     let mut active = Scalar::declare().unwrap();
     active.with_initializer(true).unwrap();
-    let definitions = ObjectCollection::new()
+    let definitions = State::declare()
         .include(&values)
         .include(&count)
         .include(&active);

@@ -19,6 +19,19 @@ fn restore(
     )
 }
 impl Field {
+    /// Prepares topology and current values from this materialized field, including shared State ownership.
+    pub fn prepare_serialization_to<'a>(
+        &'a self,
+        destination: impl Into<SerializationDestination<'a>>,
+    ) -> Result<PreparedSerialization<'a>> {
+        PreparedSerialization::new(destination, move || {
+            Record::described(
+                "field",
+                self.topology(),
+                vec![self.observe()?.encoded_object()?],
+            )
+        })
+    }
     /// Prepares loading topology and encoded values; initialization fills one authoritative tensor.
     pub fn prepare_deserialization_from<'a>(
         source: impl Into<SerializationSource<'a>>,

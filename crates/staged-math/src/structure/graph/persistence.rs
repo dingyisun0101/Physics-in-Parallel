@@ -91,6 +91,20 @@ fn endpoint_capacity() -> Error {
 }
 
 impl NeighborGraph {
+    /// Prepares current weights and declared topology from this materialized identity.
+    pub fn prepare_serialization_to<'a>(
+        &'a self,
+        destination: impl Into<SerializationDestination<'a>>,
+    ) -> Result<PreparedSerialization<'a>> {
+        PreparedSerialization::new(destination, move || {
+            let observed = crate::execution::observe_object(self)?;
+            snapshot(
+                &self.nodes,
+                &self.edges,
+                crate::input::encode_object(&observed.values, &observed.metadata)?,
+            )
+        })
+    }
     /// Prepares a canonical topology/weight read; weights and adjacency instantiate through compute later.
     pub fn prepare_deserialization_from<'a>(
         source: impl Into<SerializationSource<'a>>,
@@ -108,26 +122,34 @@ impl NeighborGraphState {
     ) -> Result<PreparedSerialization<'a>> {
         PreparedSerialization::new(destination, move || {
             let metadata = self.instance.metadata();
-            let edges = metadata
-                .edges
-                .iter()
-                .map(|&[left, right]| {
-                    Ok([
-                        u64::try_from(left).map_err(|_| endpoint_capacity())?,
-                        u64::try_from(right).map_err(|_| endpoint_capacity())?,
-                    ])
-                })
-                .collect::<Result<_>>()?;
-            Record::described(
-                "neighbor_graph",
-                &Descriptor {
-                    nodes: metadata.nodes,
-                    edges,
-                },
-                vec![self.weight_values()?.encoded_object()?],
+            snapshot(
+                &metadata.nodes,
+                &metadata.edges,
+                self.weight_values()?.encoded_object()?,
             )
         })
     }
+}
+
+/// One topology encoder preserves identical canonical bytes for both ownership paths.
+fn snapshot(nodes: &Axis, edges: &[[usize; 2]], weights: EncodedObject) -> Result<Record> {
+    let edges = edges
+        .iter()
+        .map(|&[left, right]| {
+            Ok([
+                u64::try_from(left).map_err(|_| endpoint_capacity())?,
+                u64::try_from(right).map_err(|_| endpoint_capacity())?,
+            ])
+        })
+        .collect::<Result<_>>()?;
+    Record::described(
+        "neighbor_graph",
+        &Descriptor {
+            nodes: nodes.clone(),
+            edges,
+        },
+        vec![weights],
+    )
 }
 impl PreparedDeserialization<'_, NeighborGraph> {
     /// Chooses one explicit new-weight conversion while preserving topology, index order and storage.

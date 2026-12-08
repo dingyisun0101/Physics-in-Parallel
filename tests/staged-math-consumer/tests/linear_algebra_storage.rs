@@ -3,7 +3,7 @@
 use staged_math::{
     ErrorKind, MathematicalOperations, NewObject,
     algorithm::{Factorization, FactorizationAlgorithm, PivotedLu},
-    execution::{ExecutionContext, ObjectCollection},
+    execution::{ExecutionContext, State},
     initialization,
     scalar::{ComplexValue, Representation},
     serialization::{reader, writer},
@@ -148,7 +148,7 @@ fn direct_and_shared_solves_accept_mixed_storage_and_preserve_sparse_destination
                 .linear_solve(&right)
                 .write_result_to(NewObject)
                 .unwrap();
-            let run = ObjectCollection::new()
+            let run = State::declare()
                 .include(&result)
                 .prepare(&context)
                 .unwrap()
@@ -338,7 +338,7 @@ fn dense_workspace_admission_fails_without_publishing_partial_factors() {
 fn sparse_basis_validation_reports_workspace_and_preserves_generating_storage() {
     use staged_math::structure::CoordinateSpace;
     let context = ExecutionContext::cpu().unwrap();
-    let space = CoordinateSpace::new(Axis::with_length(3).unwrap());
+    let space = CoordinateSpace::declare(Axis::with_length(3).unwrap());
     let operator = identity::<f64>(Storage::Sparse);
     let map = {
         let mut coordinate_map =

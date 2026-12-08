@@ -1,7 +1,7 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, MathematicalOperations, NewObject, ThisObject,
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{ExecutionContext, State, UpdatePlan},
     scalar::{ComplexValue, Scalar},
     tensor::{Axis, Matrix, Vector},
 };
@@ -216,7 +216,7 @@ fn vector_destinations_preserve_cross_and_inner_product_meanings() {
         .unwrap();
     assert_eq!(scalar.observe().unwrap().native_value::<i16>().unwrap(), 1);
     let product = first
-        .bilinear_inner_product(&second)
+        .bilinear_pairing(&second)
         .write_result_to(NewObject)
         .unwrap();
     assert_eq!(product.observe().unwrap().native_value::<i16>().unwrap(), 0);
@@ -265,7 +265,7 @@ fn deferred_ranked_destinations_execute_through_the_retained_update_contract() {
         .write_result_to(&mut result)
         .unwrap();
     let observe_trace = (&matrix).trace().write_result_to(&mut trace).unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&matrix)
         .include(&right)
         .include(&result)

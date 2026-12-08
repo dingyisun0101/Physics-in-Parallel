@@ -22,12 +22,12 @@ super::ranked_operations::ranked_operations!(Vector, VectorState, VectorUpdate);
 
 impl crate::ResultWriter<&Vector, crate::NewObject> {
     /// Contracts components without conjugation, in declared component order.
-    pub fn bilinear_inner_product(self, right: &Vector) -> Result<crate::scalar::Scalar> {
+    pub fn bilinear_pairing(self, right: &Vector) -> Result<crate::scalar::Scalar> {
         crate::ResultWriter {
             source: self.source.as_tensor(),
             destination: crate::NewObject,
         }
-        .bilinear_inner_product(right.as_tensor())
+        .bilinear_pairing(right.as_tensor())
     }
     /// Contracts the conjugated left components against right components.
     pub fn hermitian_inner_product(self, right: &Vector) -> Result<crate::scalar::Scalar> {

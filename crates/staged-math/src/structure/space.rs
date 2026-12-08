@@ -14,7 +14,7 @@ pub struct CoordinateSpace {
 }
 impl CoordinateSpace {
     /// Declares ordered mathematical coordinate labels, including named physical components.
-    pub fn new(coordinates: Axis) -> Self {
+    pub fn declare(coordinates: Axis) -> Self {
         Self { coordinates }
     }
     /// Borrows the declared coordinate argument.

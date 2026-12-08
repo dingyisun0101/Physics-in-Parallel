@@ -9,7 +9,7 @@ use staged_math::{
 
 #[test]
 fn one_space_admits_an_endomorphism_with_distinct_local_matrix_arguments() {
-    let space = CoordinateSpace::new(
+    let space = CoordinateSpace::declare(
         Axis::with_labels(["x", "y"])
             .and_then(|declared_axis| declared_axis.with_name("component"))
             .unwrap(),
@@ -54,7 +54,7 @@ fn one_space_admits_an_endomorphism_with_distinct_local_matrix_arguments() {
 #[test]
 fn independent_maps_and_bases_share_no_mutable_owner_and_consuming_failures_restore_source() {
     let context = ExecutionContext::cpu().unwrap();
-    let space = CoordinateSpace::new(
+    let space = CoordinateSpace::declare(
         Axis::with_labels(["x", "y"])
             .and_then(|declared_axis| declared_axis.with_name("coordinate"))
             .unwrap(),

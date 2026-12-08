@@ -3,7 +3,7 @@ use super::{SpatialReal, kernel};
 use crate::{
     Error, ErrorKind, Result,
     domain::{Axis, Index},
-    execution::{ExecutionContext, ObjectCollection, PreparedObjectCollection, object::Sealed},
+    execution::{ExecutionContext, PreparedState, State, object::Sealed},
     object::InferredDefinition,
     preparation::{CapturedObject, ResidentObjects},
     scalar::Scalar,
@@ -24,7 +24,7 @@ pub struct SpatialIndex {
 }
 /// Resolved joint input binding; points and geometry remain unfilled.
 pub struct PreparedSpatialIndex {
-    source: PreparedObjectCollection,
+    source: PreparedState,
     selectors: Vec<(usize, crate::preparation::ObjectRequirements)>,
     axes: Arc<[Axis]>,
 }
@@ -108,7 +108,7 @@ impl SpatialIndex {
     }
     /// Resolves all aliases/requirements once; the composite binding imposes CPU capability and equal precision.
     pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedSpatialIndex> {
-        let source = ObjectCollection::new()
+        let source = State::declare()
             .include(&self.positions)
             .include(&self.minimum)
             .include(&self.maximum)

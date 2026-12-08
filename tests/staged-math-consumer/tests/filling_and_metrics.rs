@@ -2,7 +2,7 @@
 use staged_math::{
     ErrorKind, MathematicalOperations, NewObject, ThisObject,
     domain::Real,
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{ExecutionContext, State, UpdatePlan},
     initialization,
     scalar::{ComplexValue, IntegerBounds, Scalar},
     tensor::{Axis, Matrix, Selection, Tensor, Vector},
@@ -296,7 +296,7 @@ fn retained_fill_then_scaling_binds_future_requirements_once_and_reads_in_order(
         .axis_scalar_multiplication("component", &scales)
         .write_result_to(ThisObject)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&source)
         .with_transition(UpdatePlan::ordered((fill, scale)))
         .prepare(&context)
@@ -400,13 +400,13 @@ fn frobenius_metrics_are_distinct_from_operator_norm_and_preserve_component_prec
                 .unwrap();
             let norm = (&matrix)
                 .frobenius_norm()
-                .write_result_to(NewObject.codomain::<Real>())
+                .write_result_to(NewObject)
                 .unwrap();
             let actual = norm.observe().unwrap().native_value::<$real>().unwrap();
             assert!((actual - 13.).abs() <= 16. * <$real>::EPSILON * 13.);
             let squared = (&matrix)
                 .squared_frobenius_norm()
-                .write_result_to(NewObject.codomain::<Real>())
+                .write_result_to(NewObject)
                 .unwrap();
             assert!(
                 (squared.observe().unwrap().native_value::<$real>().unwrap() - 169.).abs()
@@ -439,17 +439,14 @@ fn frobenius_metrics_are_distinct_from_operator_norm_and_preserve_component_prec
                 .unwrap();
             let unit = (&normalized)
                 .frobenius_norm()
-                .write_result_to(NewObject.codomain::<Real>())
+                .write_result_to(NewObject)
                 .unwrap()
                 .observe()
                 .unwrap()
                 .native_value::<$real>()
                 .unwrap();
             assert!((unit - 1.).abs() <= 16. * <$real>::EPSILON);
-            let consumed = matrix
-                .frobenius_norm()
-                .write_result_to(NewObject.codomain::<Real>())
-                .unwrap();
+            let consumed = matrix.frobenius_norm().write_result_to(NewObject).unwrap();
             assert_eq!(
                 consumed.representation_name(),
                 std::any::type_name::<$real>()
@@ -497,7 +494,7 @@ fn frobenius_metrics_are_distinct_from_operator_norm_and_preserve_component_prec
     assert_eq!(
         (&diagonal)
             .frobenius_norm()
-            .write_result_to(NewObject.codomain::<Real>())
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -671,7 +668,7 @@ fn deferred_real_destinations_and_consumed_errors_preserve_declared_bindings() {
         .euclidean_norm()
         .write_result_to(&mut destination)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&source)
         .include(&destination)
         .with_transition(UpdatePlan::ordered((update,)))
@@ -700,7 +697,7 @@ fn deferred_real_destinations_and_consumed_errors_preserve_declared_bindings() {
         .unwrap();
     let failure = empty
         .maximum_absolute_magnitude()
-        .write_result_to(NewObject.codomain::<Real>())
+        .write_result_to(NewObject)
         .err()
         .unwrap();
     assert_eq!(failure.error().kind(), ErrorKind::Domain);

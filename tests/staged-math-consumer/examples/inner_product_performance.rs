@@ -38,7 +38,7 @@ macro_rules! profile {($native:ty,$entries:expr,$ledger:ident,$results:ident)=>{
     left.with_initializer(left_values.clone()).unwrap();
     let mut right = Tensor::declare(left.axes().to_vec()).unwrap().with_representation::<$native>().unwrap();
     right.with_initializer(right_values.clone()).unwrap();
-    let definition=(&left).bilinear_inner_product(&right).write_result_to(NewObject).unwrap();
+    let definition=(&left).bilinear_pairing(&right).write_result_to(NewObject).unwrap();
     let construction=start.elapsed().as_nanos();
     let start=Instant::now();let prepared=definition.prepare(&context).unwrap();let preparation=start.elapsed().as_nanos();
     let start=Instant::now();let first=prepared.instantiate().unwrap();let first_initialization=start.elapsed().as_nanos();
@@ -59,7 +59,7 @@ macro_rules! profile {($native:ty,$entries:expr,$ledger:ident,$results:ident)=>{
         let product=left*right;assert!(product.is_finite());checked+=product;assert!(checked.is_finite());
     }
     assert_eq!(checked,expected);
-    let check=(&left).bilinear_inner_product(&right).write_result_to(NewObject).unwrap();
+    let check=(&left).bilinear_pairing(&right).write_result_to(NewObject).unwrap();
     assert_eq!(check.observe().unwrap().native_value::<$native>().unwrap(),expected);drop(check);
     let variants=$ledger["variants"].as_array().unwrap();
     let trials=$ledger["trials"].as_u64().unwrap();let target=$ledger["sample_target_ns"].as_u64().unwrap();let maximum=$ledger["maximum_iterations"].as_u64().unwrap();
@@ -72,8 +72,8 @@ macro_rules! profile {($native:ty,$entries:expr,$ledger:ident,$results:ident)=>{
                 "vec_checked"=>measure(|| {let mut sum=0 as $native;for (&left,&right) in black_box(&left_values).iter().zip(black_box(&right_values)) {let product=left*right;assert!(product.is_finite());sum+=product;assert!(sum.is_finite());}black_box(sum);},target,maximum),
                 "nalgebra"=>measure(|| {black_box(black_box(&native_left).dot(black_box(&native_right)));},target,maximum),
                 "pip"=>measure(|| {black_box(black_box(&pip_left).dot(black_box(&pip_right)).unwrap());},target,maximum),
-                "staged_new"=>measure(|| {black_box((&left).bilinear_inner_product(&right).write_result_to(NewObject).unwrap());},target,maximum),
-                "staged_supplied"=>measure(|| {(&left).bilinear_inner_product(&right).write_result_to(&mut destination).unwrap();black_box(&destination);},target,maximum),
+                "staged_new"=>measure(|| {black_box((&left).bilinear_pairing(&right).write_result_to(NewObject).unwrap());},target,maximum),
+                "staged_supplied"=>measure(|| {(&left).bilinear_pairing(&right).write_result_to(&mut destination).unwrap();black_box(&destination);},target,maximum),
                 _=>panic!("unregistered ledger variant"),
             };
             samples.push(json!({"trial":trial,"variant":variant,"measurement":measurement}));

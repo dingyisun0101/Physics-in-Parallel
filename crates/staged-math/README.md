@@ -14,11 +14,25 @@ scientific structure/randomness/transform families. Its
 [public API index](docs/PUBLIC-API.md) accounts for all-feature exports and generated
 method signatures. Runnable specialist lessons cover [initialization](docs/INITIALIZATION.md),
 [indexing](docs/INDEXING.md), [filling and metrics](docs/FILLING-AND-METRICS.md),
-[inner products](docs/INNER-PRODUCTS.md) [sparse storage/traversal](docs/SPARSE-STORAGE.md) and
+[inner products](docs/INNER-PRODUCTS.md), [sparse storage/traversal](docs/SPARSE-STORAGE.md) and
 [compact matrix storage](docs/PACKED-STORAGE.md).
 The accepted API refactor is active. [Execution status](docs/REFACTOR-EXECUTION.md)
 tracks current checkpoints and unfinished requirements; [readiness](docs/READINESS.md)
 retains the earlier handoff evidence and its exclusions.
+The [connected review](docs/CONNECTED-REVIEW.md) records the subsequent accepted
+grammar, prelude, naming corrections and explicit interoperability boundaries.
+
+Start mathematical modules with the feature-aware prelude:
+
+```rust
+use staged_math::prelude::*;
+```
+
+It brings common objects, operation and native scalar capability traits, literal
+macros, initializer helpers and execution types into scope. Enabled features add
+their corresponding tools; importing the prelude enables no features or runtime.
+Use `random::domain(...)` and `serialization::reader(...)` / `writer(...)` for
+the qualified helpers. Explicit imports from each defining module remain valid.
 
 ## Declare mathematical objects
 
@@ -27,7 +41,7 @@ only when required, through a follow-up `with_representation::<R>()` requirement
 Attach the initializer in place, then materialize the existing object at execution:
 
 ```rust
-use staged_math::{execution::ExecutionContext, integer, scalar::Scalar};
+use staged_math::prelude::*;
 
 let mut particle_count = Scalar::declare()?.with_representation::<u16>()?;
 particle_count.with_initializer(integer!(1200))?;
@@ -40,13 +54,16 @@ assert_eq!(particle_count.observe()?.native_value::<u16>()?, 1200);
 Enable `deferred` for scalar declarations and `cpu` for their CPU execution;
 neither requires tensors. Initializer attachment can occur far from declaration.
 Omit the representation requirement when no width is prescribed. Real components
-normally select f32; compatible typed sources and representability requirements
-can require f64. Integer lifetime bounds select a sufficient representation.
+normally select f32; decimal representability requirements can require f64.
+Integer lifetime bounds select a sufficient representation.
 
 Already typed data uses the same declaration: attach
 `value` or `values` through
-`with_initializer`. Its existing dtype is a hard requirement; conflicts error
-without casting. Selecting representation does not change execution timing.
+`with_initializer`. Its native ABI must match the object's representation;
+conflicts error without casting. Raw native input does not select that
+representation: add `with_representation` when the default does not match.
+Canonical loading instead preserves the binding already recorded in the file.
+Selecting representation does not change execution timing.
 See the [declaration contract](docs/DECLARATION.md) and [effect contract](docs/EFFECTS.md).
 
 ## Containers and mathematical structure
@@ -55,7 +72,7 @@ Vector, Matrix and Tensor use the same grammar, with their mathematical axes
 supplied to `declare`. Enable `tensor` alongside the selected execution backend:
 
 ```rust
-use staged_math::{execution::ExecutionContext, initialization, real, tensor::{Axis, Matrix}};
+use staged_math::prelude::*;
 
 let row_axis = Axis::with_integer_indices(-1..=0)?.with_name("site")?;
 let column_axis = Axis::with_labels(["x", "y", "z"])?.with_name("component")?;
@@ -82,11 +99,11 @@ new mathematical result; deferred existing-destination operations return command
 A retained program's `execute` applies its transition to the existing owner.
 
 ```rust
-use staged_math::{execution::{ExecutionContext, ObjectCollection}, integer, real, scalar::Scalar};
+use staged_math::prelude::*;
 
 let mut temperature = Scalar::declare()?;
 let mut particle_count = Scalar::declare()?.with_representation::<u16>()?;
-let mut objects = ObjectCollection::new().include(&temperature).include(&particle_count);
+let mut objects = State::declare().include(&temperature).include(&particle_count);
 // Sources may be attached together immediately before launch.
 temperature.with_initializer(real!(273.15))?;
 particle_count.with_initializer(integer!(1200))?;
@@ -121,7 +138,7 @@ Enable `cuda` alongside `tensor` to admit the CUDA implementation. User code use
 the same definitions, operations and observations:
 
 ```rust
-use staged_math::execution::{ComputeEnvironment, ExecutionContext, ExecutionMode};
+use staged_math::prelude::*;
 let environment = ComputeEnvironment::inspect();
 let context = ExecutionContext::builder().mode(ExecutionMode::Mixed).build()?;
 # let _ = (environment, context);

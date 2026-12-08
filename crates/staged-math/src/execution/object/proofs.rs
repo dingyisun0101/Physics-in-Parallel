@@ -3,7 +3,7 @@ use super::{MathematicalObject, NumericalObservation, Sealed};
 use crate::{
     Error, ErrorKind, Result, ThisObject, WriteResultTo,
     domain::{Axis, Index},
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{ExecutionContext, State, UpdatePlan},
     input,
     preparation::{CapturedObject, ObjectRequirements, value::NativeObservation},
     scalar::{IntegerBounds, Scalar},
@@ -72,7 +72,7 @@ fn contextual_observations_distinguish_identical_ordinals_in_independent_item_se
     )
     .unwrap();
     let signed = IndexSource::new(ordinal, Axis::with_integer_indices(-2..=-1).unwrap()).unwrap();
-    let collection = ObjectCollection::new()
+    let collection = State::declare()
         .include(&named)
         .include(&signed)
         .prepare(&context)
@@ -100,7 +100,7 @@ fn retained_observations_keep_structural_context_and_numeric_update_adapters() {
         .write_result_to(ThisObject)
         .scalar_addition(&crate::integer!(1))
         .unwrap();
-    let program = ObjectCollection::new()
+    let program = State::declare()
         .include(&selection)
         .with_transition(UpdatePlan::ordered((update,)));
     let mut state = program

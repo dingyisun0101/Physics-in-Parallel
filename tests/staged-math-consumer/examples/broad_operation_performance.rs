@@ -191,14 +191,14 @@ macro_rules! vectors {
                     },
                 );
                 paired(
-                    "bilinear_inner_product",
+                    "bilinear_pairing",
                     stringify!($kind),
                     entries,
                     storage,
                     || {
                         black_box(
                             (&source)
-                                .bilinear_inner_product(&right)
+                                .bilinear_pairing(&right)
                                 .write_result_to(NewObject)
                                 .unwrap(),
                         );
@@ -233,7 +233,7 @@ macro_rules! vectors {
                         black_box(
                             (&source)
                                 .euclidean_norm()
-                                .write_result_to(NewObject.codomain::<Real>())
+                                .write_result_to(NewObject)
                                 .unwrap(),
                         );
                     },
@@ -250,7 +250,7 @@ macro_rules! vectors {
                         black_box(
                             (&source)
                                 .squared_euclidean_norm()
-                                .write_result_to(NewObject.codomain::<Real>())
+                                .write_result_to(NewObject)
                                 .unwrap(),
                         );
                     },
@@ -267,7 +267,7 @@ macro_rules! vectors {
                         black_box(
                             (&source)
                                 .maximum_absolute_magnitude()
-                                .write_result_to(NewObject.codomain::<Real>())
+                                .write_result_to(NewObject)
                                 .unwrap(),
                         );
                     },

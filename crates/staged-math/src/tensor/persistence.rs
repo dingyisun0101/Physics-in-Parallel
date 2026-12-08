@@ -13,6 +13,15 @@ use crate::{
 macro_rules! role {
     ($object:ty,$state:ty,$observation:ty,$name:literal,$restore:ident,$convert:ident,$exact:ident) => {
         impl $object {
+            /// Prepares writing this materialized identity, including an alias owned by a State.
+            pub fn prepare_serialization_to<'a>(
+                &'a self,
+                destination: impl Into<SerializationDestination<'a>>,
+            ) -> Result<PreparedSerialization<'a>> {
+                PreparedSerialization::new(destination, move || {
+                    Ok(Record::single($name, self.observe()?.encoded_object()?))
+                })
+            }
             /// Prepares a canonical source; execution returns a definition retaining encoded values.
             pub fn prepare_deserialization_from<'a>(
                 source: impl Into<SerializationSource<'a>>,

@@ -2,7 +2,7 @@
 use staged_math::{
     MathematicalOperations, NewObject, ThisObject,
     domain::{Axis, Complex, Real},
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{ExecutionContext, State, UpdatePlan},
     formulation::Field,
     initialization::constant,
     real,
@@ -11,7 +11,7 @@ use staged_math::{
 };
 
 fn lattice(periodic: bool) -> CartesianLattice {
-    CartesianLattice::new([Axis::with_length(3).unwrap()], [periodic]).unwrap()
+    CartesianLattice::declare([Axis::with_length(3).unwrap()], [periodic]).unwrap()
 }
 
 #[test]
@@ -67,7 +67,7 @@ fn deferred_field_updates_share_the_tensor_owner_and_execute_once() {
         .field_addition(&addition)
         .write_result_to(ThisObject)
         .unwrap();
-    let mut run = ObjectCollection::new()
+    let mut run = State::declare()
         .include(&density)
         .include(density.values())
         .with_transition(UpdatePlan::ordered((update,)))
@@ -219,15 +219,15 @@ fn optional_local_axis_names_do_not_change_field_domains_or_shared_tensor_identi
     ])
     .unwrap();
     values.with_initializer(constant(real!(3))).unwrap();
-    let topology = CartesianLattice::new([site.with_name("site").unwrap()], [true]).unwrap();
+    let topology = CartesianLattice::declare([site.with_name("site").unwrap()], [true]).unwrap();
     let associated = Field::from_tensor(topology, &values).unwrap();
     let mut other = Field::declare(
-        CartesianLattice::new([site.with_name("cell").unwrap()], [true]).unwrap(),
+        CartesianLattice::declare([site.with_name("cell").unwrap()], [true]).unwrap(),
         [components.with_name("direction").unwrap()],
     )
     .unwrap();
     other.with_initializer(constant(real!(2))).unwrap();
-    let shared = ObjectCollection::new()
+    let shared = State::declare()
         .include(&associated)
         .include(&values)
         .prepare(&context)
@@ -289,7 +289,7 @@ fn optional_local_axis_names_do_not_change_field_domains_or_shared_tensor_identi
         );
     }
     let different_indices =
-        CartesianLattice::new([Axis::with_integer_indices(0..=1).unwrap()], [true]).unwrap();
+        CartesianLattice::declare([Axis::with_integer_indices(0..=1).unwrap()], [true]).unwrap();
     assert_eq!(
         Field::from_tensor(different_indices, &values)
             .err()

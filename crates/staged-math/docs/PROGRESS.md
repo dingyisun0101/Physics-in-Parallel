@@ -8,12 +8,16 @@ from historical checkpoints. No publication or physics migration is implied.
 
 ## Current completion
 
-The [API reduction follow-up](../../../docs/STAGED-API-REDUCTION.md) implements
-small confirmed reductions and records the next consolidation candidates. Current
-public inventory is 219 exports / 4,452 own signatures, retaining 104 mathematical
-operations. Its [focused checks](qualification/ergonomics-surface/20261205T202422535608Z/summary.json)
-do not claim another full performance/device campaign. The accepted replacement
-lifecycle names are not yet implemented.
+The [connected review](CONNECTED-REVIEW.md) is fully implemented, including the
+feature-aware prelude, State lifecycle names, universal declarations, intrinsic
+Real norms, bilinear-pairing terminology and consistent materialized persistence.
+Canonical loading retains its saved representation without a repeated annotation.
+The [completed qualification](qualification/connected-review/20261208T202406642292Z/README.md)
+records 495 unique CPU library/consumer tests, all twelve connected examples,
+independent feature and documentation gates, the f32/f64 Workflow fixture and
+36 exact frozen downstream comparisons. Current inventory is 212 exported items,
+2,640 own signatures and 113 operation families; all 1,835 earlier typed
+completion cases remain. Real-device execution and performance were not rerun.
 
 At `114c9b4`, the approved CUDA expansion, prior refactor, three downstream ergonomics rounds and three performance
 rounds in each of CPU and mixed modes are complete. The final finite corpus has

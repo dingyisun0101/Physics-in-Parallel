@@ -11,6 +11,19 @@ use staged_math::{
 };
 
 #[test]
+fn unsupported_rng_methods_propagate_through_the_mathematical_result() -> staged_math::Result<()> {
+    fn request_indexed() -> staged_math::Result<()> {
+        IndexedRng::new(ResolvedRng::new(771, RngMethod::Pcg64))?;
+        Ok(())
+    }
+    let error = request_indexed().unwrap_err();
+    assert_eq!(error.kind(), staged_math::ErrorKind::Unsupported);
+    assert!(error.to_string().contains("pcg64"));
+    assert!(error.to_string().contains("IndexedRng"));
+    Ok(())
+}
+
+#[test]
 fn indexed_recipes_require_named_parameters_even_for_empty_objects() {
     let context = ExecutionContext::cpu().unwrap();
     let random = IndexedRng::new(ResolvedRng::new(771, RngMethod::IndexedSplitMix64)).unwrap();

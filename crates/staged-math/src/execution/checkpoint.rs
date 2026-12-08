@@ -1,5 +1,5 @@
 //! Mathematical checkpoint contents are independent of files, atomic replacement and study policy.
-use super::{PreparedStatefulObjectCollection, StatefulObjectCollectionState};
+use super::{PreparedStateProgram, StateProgramInstance};
 use crate::{Error, ErrorKind, Result, input::EncodedObject};
 use std::sync::Arc;
 
@@ -73,7 +73,7 @@ impl StateCheckpoint {
         &self.owner_objects
     }
 }
-impl StatefulObjectCollectionState {
+impl StateProgramInstance {
     /// Captures coherent canonical owners once; failed states cannot be checkpointed.
     pub fn checkpoint(&self, program_revision: impl Into<String>) -> Result<StateCheckpoint> {
         let program_revision = program_revision.into();
@@ -97,21 +97,21 @@ impl StatefulObjectCollectionState {
         )
     }
 }
-impl PreparedStatefulObjectCollection {
+impl PreparedStateProgram {
     /// Restores independent owners and aliases without rerunning initializers or rebinding types.
     /// Revision, owner order, axes, representation, storage and lifetime bounds must match.
     pub fn instantiate_from_checkpoint(
         &self,
         checkpoint: &StateCheckpoint,
         program_revision: &str,
-    ) -> Result<StatefulObjectCollectionState> {
+    ) -> Result<StateProgramInstance> {
         if checkpoint.program_revision() != program_revision {
             return Err(Error::new(
                 ErrorKind::Domain,
                 "checkpoint program revision differs; explicitly migrate changed equations or owner order",
             ));
         }
-        Ok(StatefulObjectCollectionState {
+        Ok(StateProgramInstance {
             instance: self
                 .prepared
                 .restore(checkpoint.owner_objects(), checkpoint.completed_steps())?,

@@ -2,16 +2,19 @@
 //! Field topology is metadata; coupling, state, checkpointing and binding use the common engine.
 use staged_math::{
     MathematicalOperations, NewObject,
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{ExecutionContext, State, UpdatePlan},
     formulation::Field,
     initialization, real,
     structure::{CartesianLattice, CoordinateSpace},
     tensor::{Axis, Tensor},
 };
 fn topology() -> CartesianLattice {
-    CartesianLattice::periodic([Axis::with_integer_indices(-1..=1)
-        .and_then(|declared_axis| declared_axis.with_name("site"))
-        .unwrap()])
+    CartesianLattice::declare(
+        [Axis::with_integer_indices(-1..=1)
+            .and_then(|declared_axis| declared_axis.with_name("site"))
+            .unwrap()],
+        [true; 1],
+    )
     .unwrap()
 }
 
@@ -34,7 +37,7 @@ fn fields_and_tensor_views_share_identity_and_coupled_updates_restore_exactly() 
         .field_assignment()
         .write_result_to(&mut velocity)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&density)
         .include(&velocity)
         .include(density.values())
@@ -191,7 +194,7 @@ fn coordinate_spaces_keep_physical_component_labels_without_a_metric_assumption(
     let axis = Axis::with_labels(["x", "y", "z"])
         .and_then(|declared_axis| declared_axis.with_name("component"))
         .unwrap();
-    let space = CoordinateSpace::new(axis.clone());
+    let space = CoordinateSpace::declare(axis.clone());
     assert_eq!(space.dimension(), 3);
     let vector = (|| -> staged_math::Result<staged_math::tensor::Vector> {
         let mut vector = staged_math::tensor::Vector::declare(space.coordinate_axis().clone())?;

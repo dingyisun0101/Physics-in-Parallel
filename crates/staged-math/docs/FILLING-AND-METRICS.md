@@ -1,6 +1,6 @@
 # Constant values, vector batches and real-valued results
 
-Every operation starts with `write_result_to`. Use a shared source and
+Describe the mathematical operation, then finish with `write_result_to`. Use a shared source and
 `NewObject` for an independent result, a mutable source and `ThisObject` for an
 in-place operation, or an existing mutable destination for a checked overwrite.
 Moving the source into a new-object writer consumes it on success; an immediate
@@ -47,7 +47,7 @@ assert_eq!(
 
 let squared_length = (&vector_state)
     .squared_frobenius_norm()
-    .write_result_to(NewObject.codomain::<Real>())?;
+    .write_result_to(NewObject)?;
 assert!(
     (squared_length.observe()?.native_value::<f32>()? - 135.).abs()
         <= 16. * f32::EPSILON * 135.
@@ -60,8 +60,10 @@ Matrix entry norms are named `frobenius_norm`, `squared_frobenius_norm` and
 `frobenius_normalization`. These describe all matrix entries. They do not mean a
 spectral/operator norm. Vectors use `euclidean_norm` and
 `euclidean_normalization`; a general Tensor explicitly uses its complete entry
-collection or a named component axis. Magnitudes, norms and their squares return
-Real even for Complex inputs. A new result therefore uses
+collection or a named component axis. Reduced norms, squared norms, axis norms
+and maximum absolute magnitude infer their intrinsic Real result with
+`NewObject`, including for Complex inputs. Explicit Real constraints remain
+valid. Entrywise Complex magnitude and squared magnitude still request
 `NewObject.codomain::<Real>()`.
 
 An existing destination already specifies its mathematical domain and precision.

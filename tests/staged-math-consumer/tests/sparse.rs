@@ -1,8 +1,7 @@
 #![cfg(feature = "sparse")]
 use staged_math::{
     ErrorKind, MathematicalOperations, NewObject, ThisObject,
-    domain::Real,
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{ExecutionContext, State, UpdatePlan},
     initialization, input,
     scalar::ComplexValue,
     tensor::{Axis, Index, Matrix, Selection, Storage, Tensor},
@@ -176,7 +175,7 @@ fn aliases_share_storage_requirements_but_numerical_operands_do_not() {
         .unwrap()
         .with_storage(Storage::Sparse)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&source)
         .include(&sparse)
         .prepare(&context)
@@ -190,7 +189,7 @@ fn aliases_share_storage_requirements_but_numerical_operands_do_not() {
     );
     let conflicting = source.clone().with_storage(Storage::Dense).unwrap();
     assert_eq!(
-        ObjectCollection::new()
+        State::declare()
             .include(&conflicting)
             .include(&sparse)
             .prepare(&context)
@@ -221,7 +220,7 @@ fn aliases_share_storage_requirements_but_numerical_operands_do_not() {
         .storage_conversion(Storage::Sparse)
         .write_result_to(NewObject)
         .unwrap();
-    let collection = ObjectCollection::new()
+    let collection = State::declare()
         .include(&conflicting)
         .include(&copy)
         .prepare(&context)
@@ -343,7 +342,7 @@ fn sparse_permuted_reversed_views_and_retained_updates_keep_one_owner() {
         .tensor_addition(&increment)
         .write_result_to(ThisObject)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&source)
         .include(&view)
         .with_transition(UpdatePlan::ordered((update,)))
@@ -787,12 +786,12 @@ fn sparse_norms_normalization_and_empty_cases_obey_the_dense_mathematical_contra
         .unwrap();
     let norm = (&source)
         .euclidean_norm()
-        .write_result_to(NewObject.codomain::<Real>())
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(norm.observe().unwrap().native_value::<f64>().unwrap(), 13.);
     let norms = (&source)
         .axis_euclidean_norms("component")
-        .write_result_to(NewObject.codomain::<Real>())
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(norms.storage(), Storage::Sparse);
     assert_eq!(

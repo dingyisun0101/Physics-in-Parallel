@@ -452,7 +452,7 @@ fn cartesian_coordinates_translation_and_degenerate_topologies_are_explicit() {
     let columns = Axis::with_integer_indices(10..=11)
         .and_then(|declared_axis| declared_axis.with_name("column"))
         .unwrap();
-    let lattice = CartesianLattice::new([rows, columns], [false, true]).unwrap();
+    let lattice = CartesianLattice::declare([rows, columns], [false, true]).unwrap();
     for ordinal in 0..6 {
         let indices = lattice.mathematical_indices(ordinal).unwrap();
         assert_eq!(lattice.native_ordinal(&indices).unwrap(), ordinal);
@@ -473,14 +473,14 @@ fn cartesian_coordinates_translation_and_degenerate_topologies_are_explicit() {
     );
     assert!(lattice.mathematical_indices(6).is_err());
     assert_eq!(
-        CartesianLattice::periodic([])
+        CartesianLattice::declare([], [true; 0])
             .unwrap()
             .mathematical_indices(0)
             .unwrap(),
         []
     );
     assert!(
-        CartesianLattice::periodic([axis(0)])
+        CartesianLattice::declare([axis(0)], [true; 1])
             .unwrap()
             .mathematical_indices(0)
             .is_err()
@@ -491,7 +491,7 @@ fn cartesian_coordinates_translation_and_degenerate_topologies_are_explicit() {
 fn retained_random_coordinates_follow_authoritative_counters_and_checkpoint_restoration() {
     use staged_math::{
         ThisObject,
-        execution::{ObjectCollection, UpdatePlan},
+        execution::{State, UpdatePlan},
         integer,
         scalar::IntegerBounds,
     };
@@ -528,7 +528,7 @@ fn retained_random_coordinates_follow_authoritative_counters_and_checkpoint_rest
         }
         .include(increment)
         .include(refresh);
-        let prepared = ObjectCollection::new()
+        let prepared = State::declare()
             .include(&counter)
             .include(&values)
             .with_transition(updates)

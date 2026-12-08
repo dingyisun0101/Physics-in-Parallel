@@ -10,7 +10,7 @@ use crate::{
 impl ResultWriter<&Tensor, NewObject> {
     /// Sums corresponding entry products without conjugation, in left logical index order.
     /// Ordered index sets must match by argument position; local axis names may differ.
-    pub fn bilinear_inner_product(self, right: &Tensor) -> Result<Scalar> {
+    pub fn bilinear_pairing(self, right: &Tensor) -> Result<Scalar> {
         definition(self.source, right, false)
     }
     /// Sums conjugated left entries times corresponding right entries in logical order.
@@ -35,7 +35,7 @@ fn definition(left: &Tensor, right: &Tensor, conjugate_left: bool) -> Result<Sca
 
 impl ResultWriter<&TensorState, NewObject> {
     /// Folds resident entry products with constant numerical scratch and fixed source precision.
-    pub fn bilinear_inner_product(self, right: &TensorState) -> Result<ScalarState> {
+    pub fn bilinear_pairing(self, right: &TensorState) -> Result<ScalarState> {
         initialized(self.source, right, false)
     }
     /// Conjugates the left argument and folds every product without a numerical intermediate array.

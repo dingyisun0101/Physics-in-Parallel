@@ -143,7 +143,7 @@ impl ResultWriter<&TensorState, crate::destination::CodomainDestination<NewObjec
 }
 impl ResultWriter<&VectorState, NewObject> {
     /// Contracts components bilinearly in declared order without conjugation.
-    pub fn bilinear_inner_product(self, right: &VectorState) -> Result<crate::scalar::ScalarState> {
+    pub fn bilinear_pairing(self, right: &VectorState) -> Result<crate::scalar::ScalarState> {
         self.inner_product(right, false)
     }
     /// Contracts conjugated left components against right components.

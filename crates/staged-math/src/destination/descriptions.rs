@@ -140,12 +140,12 @@ pub trait MathematicalOperations: super::source::Source + Sized {
     /// Sums products of corresponding entries without conjugating either operand.
     /// No numerical work, casts or source binding happen while this description is built.
     #[inline]
-    fn bilinear_inner_product<Argument0>(
+    fn bilinear_pairing<Argument0>(
         self,
         right: Argument0,
-    ) -> PendingOperation<Self, markers::BilinearInnerProduct, (Argument0,)>
+    ) -> PendingOperation<Self, markers::BilinearPairing, (Argument0,)>
     where
-        Self: super::source::Supports<markers::BilinearInnerProduct>,
+        Self: super::source::Supports<markers::BilinearPairing>,
     {
         PendingOperation::new(self, (right,))
     }

@@ -1,7 +1,7 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     MathematicalOperations, NewObject, ThisObject,
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{ExecutionContext, State, UpdatePlan},
     initialization,
     scalar::IntegerBounds,
     tensor::{Axis, Matrix, Tensor},
@@ -92,7 +92,7 @@ fn ranked_and_retained_squared_results_preserve_checked_destination_contracts() 
         .squared_magnitude()
         .write_result_to(&mut destination)
         .unwrap();
-    let mut state = ObjectCollection::new()
+    let mut state = State::declare()
         .include(&source)
         .include(&destination)
         .with_transition(UpdatePlan::ordered((update,)))

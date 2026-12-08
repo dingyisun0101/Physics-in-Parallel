@@ -3,7 +3,7 @@
 use staged_math::{
     ErrorKind, MathematicalOperations, NewObject, Result, ThisObject,
     domain::Real,
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{ExecutionContext, State, UpdatePlan},
     initialization::{self, Initializer},
     integer, real,
     scalar::Scalar,
@@ -75,7 +75,7 @@ fn shared_literal_recipes_do_not_couple_independent_object_precisions() {
         .scalar_addition(recipe)
         .write_result_to(NewObject)
         .unwrap();
-    let state = ObjectCollection::new()
+    let state = State::declare()
         .include(&single_sum)
         .include(&double_sum)
         .prepare(&context)
@@ -126,7 +126,7 @@ fn shared_literal_recipes_do_not_couple_independent_object_precisions() {
         .with_representation::<f64>()
         .unwrap();
     double_sequence.with_initializer(progression).unwrap();
-    let state = ObjectCollection::new()
+    let state = State::declare()
         .include(&single_fill)
         .include(&double_fill)
         .include(&single_sequence)

@@ -11,7 +11,9 @@ ROOT = Path(__file__).resolve().parents[2]
 CRATE = ROOT / "crates/staged-math"
 RANK = {"domain": 0, "scalar": 1, "object": 1, "preparation": 1,
         "initialization": 1, "input": 1, "serialization": 1, "execution": 1, "tensor": 2, "structure": 3,
-        "algorithm": 4, "formulation": 5}
+        "algorithm": 4, "formulation": 5,
+        # Application composition only: implementation layers must not import it.
+        "prelude": 6}
 
 
 def dependency_names(features):

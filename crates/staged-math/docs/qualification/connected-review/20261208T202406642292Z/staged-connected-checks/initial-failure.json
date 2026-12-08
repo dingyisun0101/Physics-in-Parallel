@@ -1,0 +1,31 @@
+[
+  {
+    "label": "format",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "fmt",
+      "--all"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 1.0038761380128562
+  },
+  {
+    "label": "consumer-clippy",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "clippy",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--all-features",
+      "--all-targets",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "exit_code": 101,
+    "elapsed_seconds": 62.07028762600385
+  }
+]

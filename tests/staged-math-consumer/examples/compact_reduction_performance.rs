@@ -39,7 +39,7 @@ macro_rules! profile {($native:ty,$entries:expr,$ledger:ident,$profiles:ident)=>
     for operation in $ledger["operations"].as_array().unwrap() {
         let operation=operation.as_str().unwrap();
         let expected=(if operation=="summation"{2*entries}else{4*entries}) as $native;
-        let result=if operation=="summation"{(&source).summation().write_result_to(NewObject).unwrap()}else{(&source).bilinear_inner_product(&source).write_result_to(NewObject).unwrap()};
+        let result=if operation=="summation"{(&source).summation().write_result_to(NewObject).unwrap()}else{(&source).bilinear_pairing(&source).write_result_to(NewObject).unwrap()};
         assert_eq!(result.observe().unwrap().native_value::<$native>().unwrap(),expected);drop(result);
         let raw=if operation=="summation"{coefficients.iter().fold(0 as $native,|sum,&value|sum+value)}else{coefficients.iter().zip(&coefficients).fold(0 as $native,|sum,(&left,&right)|sum+left*right)};
         let pip_result=if operation=="summation"{pip.sum()}else{pip.dot(&pip).unwrap()};
@@ -53,13 +53,13 @@ macro_rules! profile {($native:ty,$entries:expr,$ledger:ident,$profiles:ident)=>
                 let target=$ledger["sample_target_ns"].as_u64().unwrap();let maximum=$ledger["maximum_iterations"].as_u64().unwrap();
                 let measurement=match (operation,variant) {
                     ("summation","vec")=>measure(||{black_box(black_box(&coefficients).iter().fold(0 as $native,|sum,&value|sum+value));},target,maximum),
-                    ("bilinear_inner_product","vec")=>measure(||{black_box(black_box(&coefficients).iter().zip(black_box(&coefficients)).fold(0 as $native,|sum,(&left,&right)|sum+left*right));},target,maximum),
+                    ("bilinear_pairing","vec")=>measure(||{black_box(black_box(&coefficients).iter().zip(black_box(&coefficients)).fold(0 as $native,|sum,(&left,&right)|sum+left*right));},target,maximum),
                     ("summation","pip")=>measure(||{black_box(black_box(&pip).sum());},target,maximum),
-                    ("bilinear_inner_product","pip")=>measure(||{black_box(black_box(&pip).dot(black_box(&pip)).unwrap());},target,maximum),
+                    ("bilinear_pairing","pip")=>measure(||{black_box(black_box(&pip).dot(black_box(&pip)).unwrap());},target,maximum),
                     ("summation","nalgebra")=>measure(||{black_box(black_box(&native).sum());},target,maximum),
-                    ("bilinear_inner_product","nalgebra")=>measure(||{black_box(black_box(&native).dot(black_box(&native)));},target,maximum),
+                    ("bilinear_pairing","nalgebra")=>measure(||{black_box(black_box(&native).dot(black_box(&native)));},target,maximum),
                     ("summation","staged")=>measure(||{black_box(black_box(&source).summation().write_result_to(NewObject).unwrap());},target,maximum),
-                    ("bilinear_inner_product","staged")=>measure(||{black_box(black_box(&source).bilinear_inner_product(black_box(&source)).write_result_to(NewObject).unwrap());},target,maximum),
+                    ("bilinear_pairing","staged")=>measure(||{black_box(black_box(&source).bilinear_pairing(black_box(&source)).write_result_to(NewObject).unwrap());},target,maximum),
                     _=>panic!("unknown ledger operation/variant"),
                 };
                 samples.push(json!({"trial":trial,"variant":variant,"measurement":measurement}));

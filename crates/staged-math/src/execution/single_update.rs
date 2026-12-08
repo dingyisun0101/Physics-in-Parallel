@@ -1,7 +1,7 @@
 //! A single update uses the same retained engine with a default observation target.
 use super::{
-    ExecutionContext, MathematicalObject, PreparedStatefulObjectCollection,
-    StatefulObjectCollectionState, Update, UpdatePlan,
+    ExecutionContext, MathematicalObject, PreparedStateProgram, StateProgramInstance, Update,
+    UpdatePlan,
 };
 use crate::{
     Result,
@@ -10,7 +10,7 @@ use crate::{
 
 /// Reusable preparation of one update, including its default observation role.
 pub struct PreparedUpdate<Observation> {
-    prepared: PreparedStatefulObjectCollection,
+    prepared: PreparedStateProgram,
     slot: usize,
     observation: fn(NativeObservation) -> Observation,
 }
@@ -33,7 +33,7 @@ impl<Observation> PreparedUpdate<Observation> {
 
 /// Independent retained run for one written destination.
 pub struct UpdateState<Observation> {
-    state: StatefulObjectCollectionState,
+    state: StateProgramInstance,
     slot: usize,
     observation: fn(NativeObservation) -> Observation,
 }

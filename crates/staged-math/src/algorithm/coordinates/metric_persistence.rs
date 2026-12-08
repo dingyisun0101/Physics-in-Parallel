@@ -35,7 +35,11 @@ impl MetricTensor {
         destination: impl Into<SerializationDestination<'a>>,
     ) -> Result<PreparedSerialization<'a>> {
         PreparedSerialization::new(destination, move || {
-            crate::execution::with_object_state(self, snapshot)
+            Record::described(
+                "metric_tensor",
+                &self.space,
+                vec![self.observe()?.encoded_object()?],
+            )
         })
     }
     /// Retains the canonical source endpoint; reading binds metadata and keeps numerical decoding deferred.

@@ -23,7 +23,7 @@ meaningful labels are encouraged.
 use staged_math::{MathematicalOperations,NewObject,real,
     algorithm::coordinates::MetricTensor,
     execution::ExecutionContext,structure::CoordinateSpace,tensor::Axis};
-let plane=CoordinateSpace::new(Axis::with_labels(["x","y"])?);
+let plane=CoordinateSpace::declare(Axis::with_labels(["x","y"])?);
 let mut geometry=MetricTensor::declare(plane)?;
 geometry.with_initializer(real!([[4,0],[0,1]]))?;
 let mut squared_length=(&geometry)

@@ -6,7 +6,7 @@ use staged_math::{
         random::{IndexedRng, ResolvedRng, RngMethod},
         sampling::{NativeWeightedIndex, SamplingCoordinates, WeightedDistribution},
     },
-    execution::{ExecutionContext, ObjectCollection},
+    execution::{ExecutionContext, State},
     initialization,
     scalar::{IntegerBounds, Scalar},
     tensor::{Axis, Index, Vector},
@@ -68,7 +68,7 @@ fn shared_deferred_draws_capture_one_cache_and_preserve_mathematical_labels() {
         .weighted_sampling_excluding(&random(), coordinates(1), "west")
         .write_result_to(NewObject)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&first)
         .include(&second)
         .prepare(&context)
@@ -505,7 +505,7 @@ fn retained_source_writes_and_checkpoint_restore_leave_captured_weights_unchange
         .scalar_multiplication(&staged_math::integer!(0))
         .write_result_to(ThisObject)
         .unwrap();
-    let program = ObjectCollection::new()
+    let program = State::declare()
         .include(&weights)
         .include(&distribution)
         .with_transition(UpdatePlan::ordered((update,)));

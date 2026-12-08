@@ -1,7 +1,7 @@
 #![cfg(feature = "scalar-cpu")]
 use staged_math::{
     ErrorKind, MathematicalOperations, NewObject,
-    execution::{ExecutionContext, ObjectCollection},
+    execution::{ExecutionContext, State},
     integer, real,
     scalar::{IntegerBounds, Scalar},
 };
@@ -25,7 +25,7 @@ fn independent_scalar_objects_select_their_own_minimal_representations() {
         .unwrap();
     let mut active = Scalar::declare().unwrap();
     active.with_initializer(true).unwrap();
-    let definitions = ObjectCollection::new()
+    let definitions = State::declare()
         .include(&temperature)
         .include(&large_value)
         .include(&count)
@@ -106,7 +106,7 @@ fn all_alias_constraints_resolve_before_selection_and_never_rebind_ready_values(
         .write_result_to(NewObject)
         .unwrap();
     let requested_double = source.clone().with_representation::<f64>().unwrap();
-    let definitions = ObjectCollection::new()
+    let definitions = State::declare()
         .include(&source)
         .include(&doubled)
         .include(&requested_double);
@@ -159,7 +159,7 @@ fn all_alias_constraints_resolve_before_selection_and_never_rebind_ready_values(
         ErrorKind::Representation
     );
     assert_eq!(
-        ObjectCollection::new()
+        State::declare()
             .include(&requested_double)
             .include(&requested_single)
             .prepare(&context)
@@ -191,7 +191,7 @@ fn late_alias_bounds_participate_in_derived_integer_result_requirements() {
         .clone()
         .with_integer_bounds(IntegerBounds::inclusive(0..=200).unwrap())
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&doubled)
         .include(&bounded)
         .prepare(&context)
@@ -212,7 +212,7 @@ fn late_alias_bounds_participate_in_derived_integer_result_requirements() {
         .with_integer_bounds(IntegerBounds::inclusive(0..=100).unwrap())
         .unwrap();
     assert_eq!(
-        ObjectCollection::new()
+        State::declare()
             .include(&bounded)
             .include(&different)
             .prepare(&context)
@@ -227,11 +227,7 @@ fn late_alias_bounds_participate_in_derived_integer_result_requirements() {
         ErrorKind::Domain
     );
     assert_eq!(
-        ObjectCollection::new()
-            .prepare(&context)
-            .err()
-            .unwrap()
-            .kind(),
+        State::declare().prepare(&context).err().unwrap().kind(),
         ErrorKind::Domain
     );
     drop(state);
@@ -248,7 +244,7 @@ fn any_component_failure_releases_already_initialized_outputs() {
         .with_representation::<f32>()
         .unwrap();
     invalid.with_initializer(f32::NAN).unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&finite)
         .include(&invalid)
         .prepare(&context)
@@ -273,7 +269,7 @@ fn any_component_failure_releases_already_initialized_outputs() {
         .scalar_addition(&one)
         .write_result_to(NewObject)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&finite)
         .include(&overflow)
         .prepare(&context)
@@ -296,7 +292,7 @@ fn every_native_representation_stays_independent_of_default_real_precision() {
         typed.with_initializer(value).unwrap();
         let mut ordinary_real = staged_math::scalar::Scalar::declare().unwrap();
         ordinary_real.with_initializer(real!(0.25)).unwrap();
-        let prepared = ObjectCollection::new()
+        let prepared = State::declare()
             .include(&typed)
             .include(&ordinary_real)
             .prepare(&context)
@@ -344,7 +340,7 @@ fn memory_admission_failure_in_a_later_component_drops_earlier_outputs() {
     real_value.with_initializer(real!(1.0)).unwrap();
     let mut flag = Scalar::declare().unwrap();
     flag.with_initializer(true).unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&real_value)
         .include(&flag)
         .prepare(&context)
@@ -372,7 +368,7 @@ fn interleaved_outputs_keep_include_order_while_shared_components_are_evaluated_
         .with_integer_bounds(IntegerBounds::inclusive(0..=100).unwrap())
         .unwrap();
     let double_source = source.clone().with_representation::<f64>().unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&doubled)
         .include(&count)
         .include(&double_source)
@@ -437,7 +433,7 @@ fn roots_sharing_a_component_and_views_retain_one_allocation() {
         .unwrap();
     let vector = Vector::from_tensor(&column).unwrap();
     let total = (&vector).summation().write_result_to(NewObject).unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&matrix)
         .include(matrix.as_tensor())
         .include(&column)

@@ -300,7 +300,7 @@ fn complex_metrics_preserve_component_width_and_reject_conflicts() {
     );
     let norm = (&values)
         .euclidean_norm()
-        .write_result_to(NewObject.codomain::<Real>())
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         norm.prepare(&environment)
@@ -337,7 +337,7 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
         .unwrap();
     b.with_initializer(vec![4i32, 5, 6]).unwrap();
     assert_eq!(
-        (&a).bilinear_inner_product(&b)
+        (&a).bilinear_pairing(&b)
             .write_result_to(NewObject)
             .unwrap()
             .prepare(&environment)
@@ -425,7 +425,7 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
     assert!(
         (&huge)
             .euclidean_norm()
-            .write_result_to(NewObject.codomain::<Real>())
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&environment)
             .and_then(|prepared| prepared.instantiate())
@@ -468,7 +468,7 @@ fn vector_products_trace_and_scaled_normalization_match_mathematics() {
         .unwrap();
     assert_eq!(
         (&components)
-            .bilinear_inner_product(&components)
+            .bilinear_pairing(&components)
             .write_result_to(NewObject)
             .unwrap()
             .prepare(&environment)
@@ -515,7 +515,7 @@ fn per_axis_norms_preserve_free_axes_and_handle_empty_vectors() {
         .unwrap();
     let norms = (&values)
         .axis_euclidean_norms("component")
-        .write_result_to(NewObject.codomain::<Real>())
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
@@ -539,7 +539,7 @@ fn per_axis_norms_preserve_free_axes_and_handle_empty_vectors() {
     );
     let by_column = (&values)
         .axis_euclidean_norms("sample")
-        .write_result_to(NewObject.codomain::<Real>())
+        .write_result_to(NewObject)
         .unwrap()
         .prepare(&environment)
         .and_then(|prepared| prepared.instantiate())
@@ -562,7 +562,7 @@ fn per_axis_norms_preserve_free_axes_and_handle_empty_vectors() {
     assert_eq!(
         (&empty)
             .axis_euclidean_norms("component")
-            .write_result_to(NewObject.codomain::<Real>())
+            .write_result_to(NewObject)
             .unwrap()
             .prepare(&environment)
             .and_then(|prepared| prepared.instantiate())
@@ -597,7 +597,7 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
         .unwrap();
     assert_eq!(
         (&a).euclidean_norm()
-            .write_result_to(NewObject.codomain::<Real>())
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -703,7 +703,7 @@ fn ready_vector_algebra_matches_deferred_values_and_preserves_failed_destination
     assert_eq!(
         (&empty)
             .maximum_absolute_magnitude()
-            .write_result_to(NewObject.codomain::<Real>())
+            .write_result_to(NewObject)
             .err()
             .unwrap()
             .kind(),
@@ -731,7 +731,7 @@ fn empty_algebra_checks_free_cardinality_without_overflowing_unused_products() {
     empty.with_initializer(Vec::<f32>::new()).unwrap();
     let invalid = (&empty)
         .axis_euclidean_norms("component")
-        .write_result_to(NewObject.codomain::<Real>());
+        .write_result_to(NewObject);
     assert!(invalid.is_err());
     assert_eq!(
         (&empty)

@@ -15,6 +15,15 @@ struct SelectionDescriptor {
     selected_position: u64,
 }
 impl SampledIndex {
+    /// Prepares this materialized mathematical selection without exposing or rebinding its ordinal carrier.
+    pub fn prepare_serialization_to<'a>(
+        &'a self,
+        destination: impl Into<SerializationDestination<'a>>,
+    ) -> Result<PreparedSerialization<'a>> {
+        PreparedSerialization::new(destination, move || {
+            snapshot(self.item_axis(), self.observe()?)
+        })
+    }
     /// Prepares reading a realized mathematical index; its private ordinal is rebound minimally at initialization.
     pub fn prepare_deserialization_from<'a>(
         source: impl Into<SerializationSource<'a>>,
@@ -47,23 +56,26 @@ impl SampledIndexState {
         destination: impl Into<SerializationDestination<'a>>,
     ) -> Result<PreparedSerialization<'a>> {
         PreparedSerialization::new(destination, move || {
-            let selected_position = u64::try_from(
-                self.item_axis().index_set().position(&self.observe()?)?,
-            )
-            .map_err(|_| {
-                Error::new(
-                    ErrorKind::Overflow,
-                    "mathematical selection exceeds the canonical item capacity",
-                )
-            })?;
-            Record::described(
-                "sampled-index",
-                &SelectionDescriptor {
-                    items: self.item_axis().clone(),
-                    selected_position,
-                },
-                vec![],
-            )
+            snapshot(self.item_axis(), self.observe()?)
         })
     }
+}
+
+/// The facade and independent owner share exactly one canonical selection record.
+fn snapshot(items: &Axis, selected: crate::domain::Index) -> Result<Record> {
+    let selected_position =
+        u64::try_from(items.index_set().position(&selected)?).map_err(|_| {
+            Error::new(
+                ErrorKind::Overflow,
+                "mathematical selection exceeds the canonical item capacity",
+            )
+        })?;
+    Record::described(
+        "sampled-index",
+        &SelectionDescriptor {
+            items: items.clone(),
+            selected_position,
+        },
+        vec![],
+    )
 }

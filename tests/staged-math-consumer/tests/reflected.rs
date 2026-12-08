@@ -1,7 +1,7 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, MathematicalOperations, NewObject, ThisObject,
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{ExecutionContext, State, UpdatePlan},
     initialization,
     scalar::{ComplexValue, IntegerBounds},
     tensor::{Axis, Index, Selection, Storage, Tensor},
@@ -304,7 +304,7 @@ fn reflected_aliases_cannot_mutate_unselected_entries_and_full_updates_remain_tr
         )
         .write_result_to(ThisObject)
         .unwrap();
-    let mut run = ObjectCollection::new()
+    let mut run = State::declare()
         .include(&definition)
         .with_transition(UpdatePlan::simultaneous((update,)))
         .prepare(&context)

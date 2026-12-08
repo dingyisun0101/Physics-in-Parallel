@@ -9,12 +9,12 @@ use staged_math::{
 };
 fn frames() -> (CoordinateSpace, CoordinateSpace) {
     (
-        CoordinateSpace::new(
+        CoordinateSpace::declare(
             Axis::with_labels(["a", "b"])
                 .and_then(|declared_axis| declared_axis.with_name("basis"))
                 .unwrap(),
         ),
-        CoordinateSpace::new(
+        CoordinateSpace::declare(
             Axis::with_labels(["x", "y"])
                 .and_then(|declared_axis| declared_axis.with_name("world"))
                 .unwrap(),

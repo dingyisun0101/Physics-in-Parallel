@@ -88,11 +88,11 @@ impl ResultWriter<&mut Matrix, ThisObject> {
 result_destinations!(NumericDomain;Matrix,MatrixState=>Vector,VectorState,VectorUpdate;matrix_vector_multiplication(right:&Vector =>&VectorState));
 result_destinations!(NumericDomain;Vector,VectorState=>Vector,VectorState,VectorUpdate;cross_product(right:&Vector =>&VectorState));
 in_place!(NumericDomain;Vector,VectorState,VectorUpdate;cross_product(right:&Vector =>&VectorState));
-result_destinations!(NumericDomain;Vector,VectorState=>Scalar,ScalarState,ScalarUpdate;bilinear_inner_product(right:&Vector =>&VectorState));
+result_destinations!(NumericDomain;Vector,VectorState=>Scalar,ScalarState,ScalarUpdate;bilinear_pairing(right:&Vector =>&VectorState));
 result_destinations!(NumericDomain;Vector,VectorState=>Scalar,ScalarState,ScalarUpdate;hermitian_inner_product(right:&Vector =>&VectorState));
 result_destinations!(NumericDomain;Matrix,MatrixState=>Scalar,ScalarState,ScalarUpdate;trace());
 result_destinations!(NumericDomain;Tensor,TensorState=>Scalar,ScalarState,ScalarUpdate;summation());
-result_destinations!(NumericDomain;Tensor,TensorState=>Scalar,ScalarState,ScalarUpdate;bilinear_inner_product(right:&Tensor =>&TensorState));
+result_destinations!(NumericDomain;Tensor,TensorState=>Scalar,ScalarState,ScalarUpdate;bilinear_pairing(right:&Tensor =>&TensorState));
 result_destinations!(NumericDomain;Tensor,TensorState=>Scalar,ScalarState,ScalarUpdate;hermitian_inner_product(right:&Tensor =>&TensorState));
 
 impl ResultWriter<&Vector, &mut Matrix> {

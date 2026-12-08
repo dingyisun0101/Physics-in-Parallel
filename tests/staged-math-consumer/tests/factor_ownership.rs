@@ -2,7 +2,7 @@
 use staged_math::{
     ErrorKind, MathematicalOperations, NewObject,
     domain::Real,
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{ExecutionContext, State, UpdatePlan},
     tensor::{Axis, Matrix, Vector},
 };
 
@@ -262,7 +262,7 @@ fn factor_recipes_write_vector_solutions_through_explicit_retained_updates() {
         .linear_solve(&right)
         .write_result_to(&mut destination)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&operator)
         .include(&right)
         .include(&destination)

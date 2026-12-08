@@ -27,7 +27,7 @@ impl From<crate::scalar::ScalarUpdate> for Update {
 #[derive(Clone)]
 pub struct UpdatePlan {
     /// Shared by aliases of this plan; numerical transitions execute only after materialization.
-    materialized: super::Materialization<super::StatefulObjectCollectionState>,
+    materialized: super::Materialization<super::StateProgramInstance>,
     pub(crate) simultaneous: bool,
     pub(crate) updates: Vec<Update>,
     pub(super) retained: Vec<CapturedObject>,
@@ -67,7 +67,7 @@ impl UpdatePlan {
     pub fn prepare(
         &self,
         context: &super::ExecutionContext,
-    ) -> crate::Result<super::PreparedStatefulObjectCollection> {
+    ) -> crate::Result<super::PreparedStateProgram> {
         self.collection().prepare(context)
     }
     /// Binds the complete per-launch source set before selecting kernels or filling state.
@@ -75,20 +75,20 @@ impl UpdatePlan {
         &self,
         sources: super::Initializers,
         context: &super::ExecutionContext,
-    ) -> crate::Result<super::PreparedStatefulObjectCollection> {
+    ) -> crate::Result<super::PreparedStateProgram> {
         self.collection().prepare_from(sources, context)
     }
 
     /// Owner capture is shared by ordinary and late-source preparation paths.
-    pub(super) fn collection(&self) -> super::StatefulObjectCollection {
+    pub(super) fn collection(&self) -> super::StateProgram {
         let mut roots = Vec::with_capacity(self.updates.len() * 2);
         for update in &self.updates {
             roots.push(update.destination.owner());
             roots.push(update.destination.clone());
         }
-        super::StatefulObjectCollection {
+        super::StateProgram {
             materialized: Default::default(),
-            initial: super::ObjectCollection {
+            initial: super::State {
                 roots,
                 materialized: Default::default(),
             },
@@ -189,7 +189,7 @@ impl UpdatePlan {
     /// Applies one retained transition to this existing numerical run.
     pub fn execute(&mut self) -> crate::Result<()> {
         self.materialized
-            .with_mut(super::StatefulObjectCollectionState::execute)
+            .with_mut(super::StateProgramInstance::execute)
     }
     /// Counts completed transitions of this run; accessing an unmaterialized plan errors.
     pub fn completed_steps(&self) -> crate::Result<u64> {

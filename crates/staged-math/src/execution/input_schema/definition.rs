@@ -2,7 +2,7 @@
 use super::batch::{InputEntry, ModelInputBatch};
 use crate::{
     Error, ErrorKind, Result,
-    execution::{InitializableObject, Initializers, StatefulObjectCollectionState},
+    execution::{InitializableObject, Initializers, StateProgramInstance},
     input::EncodedObject,
     preparation::CapturedObject,
 };
@@ -32,7 +32,7 @@ pub(crate) trait InputSchemaObject:
         Ok(())
     }
 }
-type Capture = Arc<dyn Fn(&StatefulObjectCollectionState) -> Result<EncodedObject> + Send + Sync>;
+type Capture = Arc<dyn Fn(&StateProgramInstance) -> Result<EncodedObject> + Send + Sync>;
 type Validate = Arc<dyn Fn(&InputDescriptor) -> Result<()> + Send + Sync>;
 
 /// A mathematical declaration supported by stable model input schemas.
@@ -124,7 +124,7 @@ impl ModelInputSchema {
         self.inputs.iter().map(|input| input.key.as_str())
     }
     /// Captures current registered values as inputs for another launch, without serializing equations.
-    pub fn capture_from(&self, state: &StatefulObjectCollectionState) -> Result<ModelInputBatch> {
+    pub fn capture_from(&self, state: &StateProgramInstance) -> Result<ModelInputBatch> {
         let entries = self
             .inputs
             .iter()

@@ -8,12 +8,11 @@ use staged_math::{
     structure::NativeSpatialIndex,
     tensor::{Axis, Tensor, Vector},
 };
-use std::{
-    collections::HashSet,
-    sync::{
-        Arc,
-        atomic::{AtomicUsize, Ordering},
-    },
+#[cfg(feature = "performance")]
+use std::collections::HashSet;
+use std::sync::{
+    Arc,
+    atomic::{AtomicUsize, Ordering},
 };
 
 #[cfg(feature = "performance")]

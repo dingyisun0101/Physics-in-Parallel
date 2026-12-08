@@ -1,7 +1,7 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, MathematicalOperations, NewObject, ThisObject,
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{ExecutionContext, State, UpdatePlan},
     initialization, real,
     tensor::{Axis, Matrix, Tensor, Vector},
 };
@@ -300,7 +300,7 @@ fn ranked_scalar_actions_and_normalization_attach_to_a_retained_transition() {
         .euclidean_normalization()
         .write_result_to(ThisObject)
         .unwrap();
-    let mut state = ObjectCollection::new()
+    let mut state = State::declare()
         .include(&vector)
         .with_transition(UpdatePlan::ordered((scaling, normalization)))
         .prepare(&context)

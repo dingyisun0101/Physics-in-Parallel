@@ -584,7 +584,7 @@ fn numerical_owner_facts_are_invalidated_by_every_native_write_path() {
             let norms = |source: &staged_math::tensor::TensorState| {
                 source
                     .axis_euclidean_norms("component")
-                    .write_result_to(NewObject.codomain::<staged_math::domain::Real>())
+                    .write_result_to(NewObject)
                     .unwrap()
                     .observe()
                     .unwrap()
@@ -983,7 +983,7 @@ fn normal_final_square_sum_cannot_hide_many_underflowing_components() {
                 .unwrap();
             let actual = (&source)
                 .euclidean_norm()
-                .write_result_to(NewObject.codomain::<staged_math::domain::Real>())
+                .write_result_to(NewObject)
                 .unwrap()
                 .observe()
                 .unwrap()
@@ -1003,7 +1003,7 @@ fn normal_final_square_sum_cannot_hide_many_underflowing_components() {
 
 #[test]
 fn last_use_recycling_keeps_included_roots_and_independent_launches_unchanged() {
-    use staged_math::execution::{CpuResources, ObjectCollection};
+    use staged_math::execution::{CpuResources, State};
     macro_rules! check {
         ($kind:ty) => {{
             let length = 16;
@@ -1027,7 +1027,7 @@ fn last_use_recycling_keeps_included_roots_and_independent_launches_unchanged() 
                     .write_result_to(NewObject)
                     .unwrap();
             }
-            let prepared = ObjectCollection::new()
+            let prepared = State::declare()
                 .include(&source)
                 .include(&sum)
                 .prepare(&context)
@@ -1730,7 +1730,7 @@ fn long_f32_scaled_norms_do_not_stall_at_the_mantissa_count_limit() {
     let expected = (f32::MIN_POSITIVE as f64 * (length as f64).sqrt()) as f32;
     let norm = (&source)
         .euclidean_norm()
-        .write_result_to(NewObject.codomain::<staged_math::domain::Real>())
+        .write_result_to(NewObject)
         .unwrap()
         .observe()
         .unwrap()
@@ -1739,7 +1739,7 @@ fn long_f32_scaled_norms_do_not_stall_at_the_mantissa_count_limit() {
     assert!(((norm - expected) / expected).abs() < 32.0 * f32::EPSILON);
     let norms = (&source)
         .axis_euclidean_norms("component")
-        .write_result_to(NewObject.codomain::<staged_math::domain::Real>())
+        .write_result_to(NewObject)
         .unwrap();
     let norm = norms.observe().unwrap().native_values::<f32>().unwrap()[0];
     assert!(((norm - expected) / expected).abs() < 32.0 * f32::EPSILON);

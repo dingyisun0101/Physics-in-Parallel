@@ -50,7 +50,7 @@ assert!(known_categories.contains(&category_index));
 sampling dependency; `PreparedSampledIndex::instantiate` creates an independent
 result, and `SampledIndexState::observe` returns `Index`, including a supplied
 string label or signed index. Its numerical ordinal carrier stays private.
-`item_axis` explains its possible values. A joint `ObjectCollection` can include
+`item_axis` explains its possible values. A joint `State` can include
 several sampled results and the distribution itself: shared draws build one
 cache, and a `DistributionObservation` exposes independent `weights()` and
 `summary()`. Late vector initializers use the existing collection/model input

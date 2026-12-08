@@ -1,4 +1,4 @@
-use super::{ExecutionContext, MathematicalObject, ObjectCollection};
+use super::{ExecutionContext, MathematicalObject, State};
 use crate::{
     Result,
     execution::UpdatePlan,
@@ -7,18 +7,18 @@ use crate::{
 use std::sync::Arc;
 
 /// Immutable initial definitions with one explicit retained transition.
-pub struct StatefulObjectCollection {
+pub struct StateProgram {
     /// One live retained program, initialized only through an explicit transition.
-    pub(super) materialized: super::Materialization<StatefulObjectCollectionState>,
-    pub(super) initial: ObjectCollection,
+    pub(super) materialized: super::Materialization<StateProgramInstance>,
+    pub(super) initial: State,
     pub(super) transition: UpdatePlan,
 }
-impl StatefulObjectCollection {
+impl StateProgram {
     /// Binds initialization and every update together before filling any numbers.
-    pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedStatefulObjectCollection> {
+    pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedStateProgram> {
         let mut roots = self.initial.roots.clone();
         roots.extend(self.transition.retained.iter().cloned());
-        Ok(PreparedStatefulObjectCollection {
+        Ok(PreparedStateProgram {
             prepared: crate::preparation::prepare_retained(&roots, &self.transition, context)?,
         })
     }
@@ -28,12 +28,12 @@ impl StatefulObjectCollection {
         &self,
         sources: super::Initializers,
         context: &ExecutionContext,
-    ) -> Result<PreparedStatefulObjectCollection> {
+    ) -> Result<PreparedStateProgram> {
         let mut roots = self.initial.roots.clone();
         roots.extend(sources.roots);
         Self {
             materialized: Default::default(),
-            initial: ObjectCollection {
+            initial: State {
                 roots,
                 materialized: Default::default(),
             },
@@ -44,10 +44,10 @@ impl StatefulObjectCollection {
 }
 
 /// Reusable transition preparation; representations and destinations cannot rebind.
-pub struct PreparedStatefulObjectCollection {
+pub struct PreparedStateProgram {
     pub(super) prepared: PreparedRetained,
 }
-impl PreparedStatefulObjectCollection {
+impl PreparedStateProgram {
     /// Borrows all bindings resolved jointly for initial values and future updates.
     pub fn binding_report(&self) -> &super::BindingReport {
         &self.prepared.bindings.report
@@ -64,8 +64,8 @@ impl PreparedStatefulObjectCollection {
         Ok(self.prepared.bindings.metadata[slot].representation)
     }
     /// Fills initial state once; subsequent execute calls read this live owner.
-    pub fn instantiate(&self) -> Result<StatefulObjectCollectionState> {
-        Ok(StatefulObjectCollectionState {
+    pub fn instantiate(&self) -> Result<StateProgramInstance> {
+        Ok(StateProgramInstance {
             instance: self.prepared.instantiate()?,
             bindings: Arc::clone(&self.prepared.bindings),
             owner_slots: Arc::clone(&self.prepared.owner_slots),
@@ -74,13 +74,13 @@ impl PreparedStatefulObjectCollection {
 }
 
 /// One independently owned state; compute owns execution, admission and failure state.
-pub struct StatefulObjectCollectionState {
+pub struct StateProgramInstance {
     pub(super) instance: staged_compute::StatefulInstance<ResidentObjects>,
     pub(super) bindings: Arc<CollectionBindings>,
     /// Canonical owners are checkpointed once; aliases are restored from the prepared graph.
     pub(super) owner_slots: Arc<[usize]>,
 }
-impl StatefulObjectCollectionState {
+impl StateProgramInstance {
     /// Executes exactly one transition, without imposing a scientific timestep.
     /// A failed transition poisons this state and is never automatically retried.
     pub fn execute(&mut self) -> Result<()> {
@@ -123,7 +123,7 @@ impl StatefulObjectCollectionState {
     }
 }
 
-impl StatefulObjectCollection {
+impl StateProgram {
     /// Initializes this collection/program in place and binds all selected aliases to its owner.
     pub fn materialize(&mut self, context: &super::ExecutionContext) -> crate::Result<()> {
         let roots = {
@@ -138,7 +138,7 @@ impl StatefulObjectCollection {
     }
 }
 
-impl StatefulObjectCollection {
+impl StateProgram {
     /// Observes one included mathematical object from this materialized collection.
     pub fn observe<O: super::MathematicalObject + ?Sized>(
         &self,
@@ -156,11 +156,11 @@ impl StatefulObjectCollection {
     }
 }
 
-impl StatefulObjectCollection {
+impl StateProgram {
     /// Applies one retained transition to this existing numerical run.
     pub fn execute(&mut self) -> crate::Result<()> {
         self.materialized
-            .with_mut(super::StatefulObjectCollectionState::execute)
+            .with_mut(super::StateProgramInstance::execute)
     }
     /// Counts completed transitions of this run; accessing an unmaterialized plan errors.
     pub fn completed_steps(&self) -> crate::Result<u64> {
@@ -176,7 +176,7 @@ impl StatefulObjectCollection {
     }
 }
 
-impl super::CollectionOwner for StatefulObjectCollectionState {
+impl super::CollectionOwner for StateProgramInstance {
     fn root_binding(
         &self,
         root: &crate::preparation::CapturedObject,

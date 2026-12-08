@@ -6,11 +6,16 @@ with_representation and in-place with_initializer. Materialization acts on the
 existing object; independent runs compose prepare with a prepared plan’s instantiate.
 Raw checked scalar capabilities remain independent of compute and tensor layers.
 
-[Current qualification](qualification/category-review/20261207T051404000707Z/README.md) records the completed 24-category
-refactor: 483 CPU tests, ten independent feature configurations, 95 doctests,
-20 scalar-only tests, four README examples, the f32/f64 Workflow fixture and
-36 exact frozen downstream comparisons. Strict all-feature/CUDA compilation,
-module boundaries and public API/effect audits pass under the 30% resource cap.
+[Current qualification](qualification/connected-review/20261208T202406642292Z/README.md)
+records the complete connected-review refactor: 495 unique CPU library/consumer
+tests, ten independent feature configurations, 98 CPU doctests, 20 scalar-only
+tests, twelve connected examples, five README examples, the f32/f64 Workflow
+fixture and 36 exact frozen downstream comparisons. Strict all-feature/CUDA
+compilation, module boundaries and public API/effect audits pass under the 30%
+resource cap. The [accepted grammar](CONNECTED-REVIEW.md) includes the prelude,
+State, intrinsic Real norm inference and canonical saved-type restoration.
+The earlier [24-category qualification](qualification/category-review/20261207T051404000707Z/README.md)
+remains a historical checkpoint.
 
 The operation-first grammar, direct recipe operands and explicit linear geometry
 are documented in [the minimal API contract](MINIMAL-API.md) and

@@ -12,7 +12,7 @@ use staged_math::{
 };
 
 fn plane() -> CoordinateSpace {
-    CoordinateSpace::new(Axis::with_labels(["x", "y"]).unwrap())
+    CoordinateSpace::declare(Axis::with_labels(["x", "y"]).unwrap())
 }
 fn metric(values: staged_math::initialization::Initializer) -> MetricTensor {
     let mut metric = MetricTensor::declare(plane()).unwrap();
@@ -413,7 +413,7 @@ fn hermitian_geometry_has_a_real_squared_norm_and_no_implicit_complex_angle() {
 fn basis_changes_transform_metric_components_consistently() {
     let context = ExecutionContext::cpu().unwrap();
     let geometry = metric(real!([[4, 0], [0, 1]]));
-    let coordinates = CoordinateSpace::new(Axis::with_labels(["a", "b"]).unwrap());
+    let coordinates = CoordinateSpace::declare(Axis::with_labels(["a", "b"]).unwrap());
     let mut basis = Basis::declare(coordinates.clone(), plane()).unwrap();
     basis.with_initializer(real!([[2, 0], [0, 3]])).unwrap();
     let changed = (&geometry)
@@ -475,7 +475,7 @@ fn basis_changes_transform_metric_components_consistently() {
 #[test]
 fn rectangular_composition_and_metric_adjoint_have_distinct_mathematical_roles() {
     let context = ExecutionContext::cpu().unwrap();
-    let single = CoordinateSpace::new(Axis::with_labels(["s"]).unwrap());
+    let single = CoordinateSpace::declare(Axis::with_labels(["s"]).unwrap());
     let mut projection = LinearMap::declare(plane(), single.clone()).unwrap();
     projection.with_initializer(real!([[1, 2]])).unwrap();
     let mut inclusion = LinearMap::declare(single.clone(), plane()).unwrap();
@@ -526,8 +526,11 @@ fn field_recipe_inherits_topology_but_existing_field_must_agree_in_periodicity()
     use staged_math::{formulation::Field, structure::CartesianLattice};
     let context = ExecutionContext::cpu().unwrap();
     let axis = Axis::with_length(2).unwrap();
-    let mut field =
-        Field::declare(CartesianLattice::periodic([axis.clone()]).unwrap(), []).unwrap();
+    let mut field = Field::declare(
+        CartesianLattice::declare([axis.clone()], [true; 1]).unwrap(),
+        [],
+    )
+    .unwrap();
     field.with_initializer(real!([1, 2])).unwrap();
     let sum = (&field)
         .field_addition(real!([3, 4]))
@@ -544,7 +547,8 @@ fn field_recipe_inherits_topology_but_existing_field_must_agree_in_periodicity()
             .unwrap(),
         [4., 6.]
     );
-    let mut other = Field::declare(CartesianLattice::new([axis], [false]).unwrap(), []).unwrap();
+    let mut other =
+        Field::declare(CartesianLattice::declare([axis], [false]).unwrap(), []).unwrap();
     other.with_initializer(real!([3, 4])).unwrap();
     assert!(
         (&field)
@@ -585,13 +589,13 @@ fn scaling_recipes_use_the_indices_remaining_after_the_component_axis() {
 #[test]
 fn nontrivial_congruence_preserves_geometry_with_named_coordinate_arguments() {
     let context = ExecutionContext::cpu().unwrap();
-    let ambient = CoordinateSpace::new(
+    let ambient = CoordinateSpace::declare(
         Axis::with_labels(["x", "y"])
             .unwrap()
             .with_name("ambient")
             .unwrap(),
     );
-    let local = CoordinateSpace::new(
+    let local = CoordinateSpace::declare(
         Axis::with_labels(["u", "v"])
             .unwrap()
             .with_name("local")
@@ -696,7 +700,7 @@ fn geometric_destinations_preserve_consumed_sources_and_ready_bindings() {
     original
         .with_initializer(staged_math::initialization::identity_matrix())
         .unwrap();
-    let line = CoordinateSpace::new(Axis::with_labels(["s"]).unwrap());
+    let line = CoordinateSpace::declare(Axis::with_labels(["s"]).unwrap());
     let mut incompatible = LinearMap::declare(line.clone(), line).unwrap();
     incompatible.with_initializer(real!([[1]])).unwrap();
     let failure = original

@@ -47,7 +47,7 @@ fn ordered_compact_sums_and_pairings_cover_all_numeric_widths() {
             definition.with_initializer(logical).unwrap();
             let definition = definition.with_storage(format).unwrap();
             assert_eq!((&definition).summation().write_result_to(NewObject).unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap().native_value::<$native>().unwrap(),sum);
-            assert_eq!((&definition).bilinear_inner_product(&definition).write_result_to(NewObject).unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap().native_value::<$native>().unwrap(),dot);
+            assert_eq!((&definition).bilinear_pairing(&definition).write_result_to(NewObject).unwrap().prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap().observe().unwrap().native_value::<$native>().unwrap(),dot);
             let ready=definition.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
             assert_eq!((&ready).summation().write_result_to(NewObject).unwrap().observe().unwrap().native_value::<$native>().unwrap(),sum);
             assert_eq!((&ready).hermitian_inner_product(&ready).write_result_to(NewObject).unwrap().observe().unwrap().native_value::<$native>().unwrap(),dot);
@@ -121,7 +121,7 @@ fn unequal_supports_dense_sparse_and_reflected_operands_match_logical_pairing() 
                 .unwrap();
             assert_eq!(
                 (&left)
-                    .bilinear_inner_product(&right)
+                    .bilinear_pairing(&right)
                     .write_result_to(NewObject)
                     .unwrap()
                     .observe()
@@ -196,7 +196,7 @@ fn floating_and_complex_bits_preserve_cancellation_signed_zero_and_conjugation()
             let mut ones = Tensor::declare(axes(3)).unwrap().with_representation::<$component>().unwrap();
             ones.with_initializer(vec![1 as $component;9]).unwrap();
             let ones = ones.prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
-            assert_eq!((&source).bilinear_inner_product(&ones).write_result_to(NewObject).unwrap().observe().unwrap().native_value::<$component>().unwrap().to_bits(),expected.to_bits());
+            assert_eq!((&source).bilinear_pairing(&ones).write_result_to(NewObject).unwrap().observe().unwrap().native_value::<$component>().unwrap().to_bits(),expected.to_bits());
             let complex=logical.iter().map(|&value|ComplexValue::new(value,-value)).collect::<Vec<_>>();
             // An implicit complex background is positive zero in both components.
             let complex=complex.into_iter().enumerate().map(|(ordinal,value)|if support(format,ordinal/3,ordinal%3){value}else{ComplexValue::new(0 as $component,0 as $component)}).collect::<Vec<_>>();
@@ -270,7 +270,7 @@ fn selections_and_permutations_keep_their_own_logical_order() {
         .unwrap();
     assert_eq!(
         (&ready)
-            .bilinear_inner_product(&dense)
+            .bilinear_pairing(&dense)
             .write_result_to(NewObject)
             .unwrap()
             .observe()
@@ -372,7 +372,7 @@ fn diagonal_full_sum_and_pairing_bind_minimal_safe_integer_widths() {
         .unwrap();
     assert_eq!(sum.observe().unwrap().native_value::<u16>().unwrap(), 35000);
     let dot = (&source)
-        .bilinear_inner_product(&source)
+        .bilinear_pairing(&source)
         .write_result_to(NewObject)
         .unwrap()
         .prepare(&context)
@@ -390,7 +390,7 @@ fn diagonal_full_sum_and_pairing_bind_minimal_safe_integer_widths() {
     assert!((&source).summation().write_result_to(NewObject).is_err());
     assert!(
         (&source)
-            .bilinear_inner_product(&source)
+            .bilinear_pairing(&source)
             .write_result_to(NewObject)
             .is_err()
     );
@@ -425,7 +425,7 @@ fn checked_replay_reports_first_original_coordinate_and_preserves_ready_inputs()
         .to_string();
     assert!(error.contains("row=0, column=0"), "{error}");
     let error = (&source)
-        .bilinear_inner_product(&source)
+        .bilinear_pairing(&source)
         .write_result_to(NewObject)
         .err()
         .unwrap()
@@ -448,7 +448,7 @@ fn checked_replay_reports_first_original_coordinate_and_preserves_ready_inputs()
     );
     assert!(
         (&source)
-            .bilinear_inner_product(&source)
+            .bilinear_pairing(&source)
             .write_result_to(&mut destination)
             .is_err()
     );
@@ -563,7 +563,7 @@ fn reflected_sums_include_both_mirrors_and_empty_supports_use_positive_zero() {
             );
             assert_eq!(
                 (&source)
-                    .bilinear_inner_product(&source)
+                    .bilinear_pairing(&source)
                     .write_result_to(NewObject)
                     .unwrap()
                     .observe()

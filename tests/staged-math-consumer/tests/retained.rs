@@ -1,7 +1,7 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, MathematicalOperations, ThisObject,
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{ExecutionContext, State, UpdatePlan},
     initialization, real,
     scalar::IntegerBounds,
     tensor::{Axis, Selection, Tensor},
@@ -33,7 +33,7 @@ fn update_order_is_explicit_and_initialization_is_independent() {
         }
         .include(first_update)
         .include(second_update);
-        let prepared = ObjectCollection::new()
+        let prepared = State::declare()
             .include(&first)
             .include(&second)
             .with_transition(transition)
@@ -129,7 +129,7 @@ fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_fillin
         .write_result_to(ThisObject)
         .unwrap();
     drop(selected);
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&values)
         .include(&column)
         .with_transition(UpdatePlan::ordered((update,)))
@@ -164,7 +164,7 @@ fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_fillin
         .tensor_addition(&increment)
         .write_result_to(ThisObject)
         .unwrap();
-    let overlap = ObjectCollection::new()
+    let overlap = State::declare()
         .include(&values)
         .with_transition(UpdatePlan::simultaneous((first, second)));
     assert_eq!(
@@ -176,7 +176,7 @@ fn view_updates_reach_only_included_regions_and_overlap_is_checked_before_fillin
         .write_result_to(ThisObject)
         .unwrap();
     assert_eq!(
-        ObjectCollection::new()
+        State::declare()
             .include(&column)
             .with_transition(UpdatePlan::ordered((outside,)))
             .prepare(&context)
@@ -202,7 +202,7 @@ fn future_updates_participate_in_one_binding_and_failure_poisons_only_that_launc
         .write_result_to(ThisObject)
         .unwrap();
     assert_eq!(
-        ObjectCollection::new()
+        State::declare()
             .include(&value)
             .with_transition(UpdatePlan::ordered((update,)))
             .prepare(&context)
@@ -230,7 +230,7 @@ fn future_updates_participate_in_one_binding_and_failure_poisons_only_that_launc
         .tensor_addition(&increment)
         .write_result_to(ThisObject)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&value)
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
@@ -275,7 +275,7 @@ fn future_arithmetic_is_deferred_until_execute_and_simultaneous_values_are_froze
         .scalar_division(&zero)
         .write_result_to(ThisObject)
         .unwrap();
-    let mut state = ObjectCollection::new()
+    let mut state = State::declare()
         .include(&value)
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
@@ -302,7 +302,7 @@ fn future_arithmetic_is_deferred_until_execute_and_simultaneous_values_are_froze
         .scalar_addition(&zero)
         .write_result_to(&mut second)
         .unwrap();
-    let mut swap = ObjectCollection::new()
+    let mut swap = State::declare()
         .include(&first)
         .include(&second)
         .with_transition(UpdatePlan::simultaneous((first_update, second_update)))
@@ -352,7 +352,7 @@ fn retained_alias_bounds_are_enforced_only_at_their_actual_coordinates() {
             .tensor_addition(&increments)
             .write_result_to(ThisObject)
             .unwrap();
-        let mut state = ObjectCollection::new()
+        let mut state = State::declare()
             .include(&values)
             .include(&narrow)
             .with_transition(UpdatePlan::ordered((update,)))
@@ -417,7 +417,7 @@ fn disjoint_simultaneous_regions_and_permuted_aliases_keep_one_owner() {
                 .unwrap(),
         );
     }
-    let mut state = ObjectCollection::new()
+    let mut state = State::declare()
         .include(&values)
         .include(&permuted)
         .with_transition(updates)

@@ -1,0 +1,62 @@
+{
+  "command": [
+    "rustdoc",
+    "+1.97.0",
+    "--test",
+    "/tmp/staged-connected-examples.md",
+    "--edition=2024",
+    "--extern",
+    "staged_math=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/debug/libstaged_math.rlib",
+    "-L",
+    "dependency=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/debug/deps",
+    "--test-args=--test-threads=1",
+    "-D",
+    "warnings"
+  ],
+  "exit_code": 0,
+  "artifact": {
+    "reason": "compiler-artifact",
+    "package_id": "path+file:///home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/crates/staged-math#0.1.0",
+    "manifest_path": "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/crates/staged-math/Cargo.toml",
+    "target": {
+      "kind": [
+        "lib"
+      ],
+      "crate_types": [
+        "lib"
+      ],
+      "name": "staged_math",
+      "src_path": "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/crates/staged-math/src/lib.rs",
+      "edition": "2024",
+      "doc": true,
+      "doctest": true,
+      "test": true
+    },
+    "profile": {
+      "opt_level": "0",
+      "debuginfo": 0,
+      "debug_assertions": true,
+      "overflow_checks": true,
+      "test": false
+    },
+    "features": [
+      "algorithms",
+      "cpu",
+      "default",
+      "deferred",
+      "formulations",
+      "random-streams",
+      "serde",
+      "sparse",
+      "structures",
+      "tensor",
+      "transforms"
+    ],
+    "filenames": [
+      "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/debug/libstaged_math.rlib",
+      "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/debug/deps/libstaged_math-a48788e1fbaacaa3.rmeta"
+    ],
+    "executable": null,
+    "fresh": true
+  }
+}

@@ -1224,111 +1224,111 @@ crate::destination::completion! {
     }
 }
 crate::destination::completion! {
-    ['binding0, 'binding1, Operand0: crate::initialization::InitializerRecipe<crate::tensor::Tensor>] (&'binding0 crate::tensor::Tensor, crate::destination::markers::BilinearInnerProduct, (Operand0,), crate::destination::pending::NoWorkspace) => &'binding1 mut crate::scalar::Scalar;
+    ['binding0, 'binding1, Operand0: crate::initialization::InitializerRecipe<crate::tensor::Tensor>] (&'binding0 crate::tensor::Tensor, crate::destination::markers::BilinearPairing, (Operand0,), crate::destination::pending::NoWorkspace) => &'binding1 mut crate::scalar::Scalar;
     crate::Result<crate::scalar::ScalarUpdate>; []; |self, destination| {
         let (right,) = self.arguments;
         let right = crate::initialization::InitializerRecipe::<crate::tensor::Tensor>::define_operand(right, self.source.axes())?;
         let writer = crate::WriteResultTo::write_result_to(self.source, destination);
-        writer.bilinear_inner_product(&right)
+        writer.bilinear_pairing(&right)
     }
 }
 crate::destination::completion! {
-    ['binding0, Operand0: crate::initialization::InitializerRecipe<crate::tensor::Tensor>] (&'binding0 crate::tensor::Tensor, crate::destination::markers::BilinearInnerProduct, (Operand0,), crate::destination::pending::NoWorkspace) => crate::NewObject;
+    ['binding0, Operand0: crate::initialization::InitializerRecipe<crate::tensor::Tensor>] (&'binding0 crate::tensor::Tensor, crate::destination::markers::BilinearPairing, (Operand0,), crate::destination::pending::NoWorkspace) => crate::NewObject;
     crate::Result<crate::scalar::Scalar>; []; |self, destination| {
         let (right,) = self.arguments;
         let right = crate::initialization::InitializerRecipe::<crate::tensor::Tensor>::define_operand(right, self.source.axes())?;
         let writer = crate::WriteResultTo::write_result_to(self.source, destination);
-        writer.bilinear_inner_product(&right)
+        writer.bilinear_pairing(&right)
     }
 }
 crate::destination::completion! {
-    ['binding0, 'binding1, 'binding2] (&'binding0 crate::tensor::TensorState, crate::destination::markers::BilinearInnerProduct, (&'binding2 crate::tensor::TensorState,), crate::destination::pending::NoWorkspace) => &'binding1 mut crate::scalar::ScalarState;
+    ['binding0, 'binding1, 'binding2] (&'binding0 crate::tensor::TensorState, crate::destination::markers::BilinearPairing, (&'binding2 crate::tensor::TensorState,), crate::destination::pending::NoWorkspace) => &'binding1 mut crate::scalar::ScalarState;
     crate::Result<()>; []; |self, destination| {
         let (right,) = self.arguments;
 
         let writer = crate::WriteResultTo::write_result_to(self.source, destination);
-        writer.bilinear_inner_product(right)
+        writer.bilinear_pairing(right)
     }
 }
 crate::destination::completion! {
-    ['binding0, 'binding1] (&'binding0 crate::tensor::TensorState, crate::destination::markers::BilinearInnerProduct, (&'binding1 crate::tensor::TensorState,), crate::destination::pending::NoWorkspace) => crate::NewObject;
+    ['binding0, 'binding1] (&'binding0 crate::tensor::TensorState, crate::destination::markers::BilinearPairing, (&'binding1 crate::tensor::TensorState,), crate::destination::pending::NoWorkspace) => crate::NewObject;
     crate::Result<crate::scalar::ScalarState>; []; |self, destination| {
         let (right,) = self.arguments;
 
         let writer = crate::WriteResultTo::write_result_to(self.source, destination);
-        writer.bilinear_inner_product(right)
+        writer.bilinear_pairing(right)
     }
 }
 crate::destination::completion! {
-    ['binding0, 'binding1, Operand0: crate::initialization::InitializerRecipe<crate::tensor::Vector>] (&'binding0 crate::tensor::Vector, crate::destination::markers::BilinearInnerProduct, (Operand0,), crate::destination::pending::NoWorkspace) => &'binding1 mut crate::scalar::Scalar;
+    ['binding0, 'binding1, Operand0: crate::initialization::InitializerRecipe<crate::tensor::Vector>] (&'binding0 crate::tensor::Vector, crate::destination::markers::BilinearPairing, (Operand0,), crate::destination::pending::NoWorkspace) => &'binding1 mut crate::scalar::Scalar;
     crate::Result<crate::scalar::ScalarUpdate>; []; |self, destination| {
         let (right,) = self.arguments;
         let right = crate::initialization::InitializerRecipe::<crate::tensor::Vector>::define_operand(right, self.source.axes())?;
         let writer = crate::WriteResultTo::write_result_to(self.source, destination);
-        writer.bilinear_inner_product(&right)
+        writer.bilinear_pairing(&right)
     }
 }
 crate::destination::completion! {
-    ['binding0, Operand0: crate::initialization::InitializerRecipe<crate::tensor::Vector>] (&'binding0 crate::tensor::Vector, crate::destination::markers::BilinearInnerProduct, (Operand0,), crate::destination::pending::NoWorkspace) => crate::NewObject;
+    ['binding0, Operand0: crate::initialization::InitializerRecipe<crate::tensor::Vector>] (&'binding0 crate::tensor::Vector, crate::destination::markers::BilinearPairing, (Operand0,), crate::destination::pending::NoWorkspace) => crate::NewObject;
     crate::Result<crate::scalar::Scalar>; []; |self, destination| {
         let (right,) = self.arguments;
         let right = crate::initialization::InitializerRecipe::<crate::tensor::Vector>::define_operand(right, self.source.axes())?;
         let writer = crate::WriteResultTo::write_result_to(self.source, destination);
-        writer.bilinear_inner_product(&right)
+        writer.bilinear_pairing(&right)
     }
 }
 crate::destination::completion! {
-    ['binding0, 'binding1, 'binding2] (&'binding0 crate::tensor::VectorState, crate::destination::markers::BilinearInnerProduct, (&'binding2 crate::tensor::VectorState,), crate::destination::pending::NoWorkspace) => &'binding1 mut crate::scalar::ScalarState;
+    ['binding0, 'binding1, 'binding2] (&'binding0 crate::tensor::VectorState, crate::destination::markers::BilinearPairing, (&'binding2 crate::tensor::VectorState,), crate::destination::pending::NoWorkspace) => &'binding1 mut crate::scalar::ScalarState;
     crate::Result<()>; []; |self, destination| {
         let (right,) = self.arguments;
 
         let writer = crate::WriteResultTo::write_result_to(self.source, destination);
-        writer.bilinear_inner_product(right)
+        writer.bilinear_pairing(right)
     }
 }
 crate::destination::completion! {
-    ['binding0, 'binding1] (&'binding0 crate::tensor::VectorState, crate::destination::markers::BilinearInnerProduct, (&'binding1 crate::tensor::VectorState,), crate::destination::pending::NoWorkspace) => crate::NewObject;
+    ['binding0, 'binding1] (&'binding0 crate::tensor::VectorState, crate::destination::markers::BilinearPairing, (&'binding1 crate::tensor::VectorState,), crate::destination::pending::NoWorkspace) => crate::NewObject;
     crate::Result<crate::scalar::ScalarState>; []; |self, destination| {
         let (right,) = self.arguments;
 
         let writer = crate::WriteResultTo::write_result_to(self.source, destination);
-        writer.bilinear_inner_product(right)
+        writer.bilinear_pairing(right)
     }
 }
 crate::destination::completion! {
-    [Operand0: crate::initialization::InitializerRecipe<crate::tensor::Tensor>] (crate::tensor::Tensor, crate::destination::markers::BilinearInnerProduct, (Operand0,), crate::destination::pending::NoWorkspace) => crate::NewObject;
+    [Operand0: crate::initialization::InitializerRecipe<crate::tensor::Tensor>] (crate::tensor::Tensor, crate::destination::markers::BilinearPairing, (Operand0,), crate::destination::pending::NoWorkspace) => crate::NewObject;
     std::result::Result<crate::scalar::Scalar, Box<crate::OperationFailure<crate::tensor::Tensor>>>; []; |self, destination| {
         let (right,) = self.arguments;
         let right = match crate::initialization::InitializerRecipe::<crate::tensor::Tensor>::define_operand(right, self.source.axes()) { Ok(value) => value, Err(error) => return Err(Box::new(crate::OperationFailure::new(error, self.source))) };
         let writer = crate::WriteResultTo::write_result_to(self.source, destination);
-        writer.bilinear_inner_product(&right)
+        writer.bilinear_pairing(&right)
     }
 }
 crate::destination::completion! {
-    ['binding0] (crate::tensor::TensorState, crate::destination::markers::BilinearInnerProduct, (&'binding0 crate::tensor::TensorState,), crate::destination::pending::NoWorkspace) => crate::NewObject;
+    ['binding0] (crate::tensor::TensorState, crate::destination::markers::BilinearPairing, (&'binding0 crate::tensor::TensorState,), crate::destination::pending::NoWorkspace) => crate::NewObject;
     std::result::Result<crate::scalar::ScalarState, Box<crate::OperationFailure<crate::tensor::TensorState>>>; []; |self, destination| {
         let (right,) = self.arguments;
 
         let writer = crate::WriteResultTo::write_result_to(self.source, destination);
-        writer.bilinear_inner_product(right)
+        writer.bilinear_pairing(right)
     }
 }
 crate::destination::completion! {
-    [Operand0: crate::initialization::InitializerRecipe<crate::tensor::Vector>] (crate::tensor::Vector, crate::destination::markers::BilinearInnerProduct, (Operand0,), crate::destination::pending::NoWorkspace) => crate::NewObject;
+    [Operand0: crate::initialization::InitializerRecipe<crate::tensor::Vector>] (crate::tensor::Vector, crate::destination::markers::BilinearPairing, (Operand0,), crate::destination::pending::NoWorkspace) => crate::NewObject;
     std::result::Result<crate::scalar::Scalar, Box<crate::OperationFailure<crate::tensor::Vector>>>; []; |self, destination| {
         let (right,) = self.arguments;
         let right = match crate::initialization::InitializerRecipe::<crate::tensor::Vector>::define_operand(right, self.source.axes()) { Ok(value) => value, Err(error) => return Err(Box::new(crate::OperationFailure::new(error, self.source))) };
         let writer = crate::WriteResultTo::write_result_to(self.source, destination);
-        writer.bilinear_inner_product(&right)
+        writer.bilinear_pairing(&right)
     }
 }
 crate::destination::completion! {
-    ['binding0] (crate::tensor::VectorState, crate::destination::markers::BilinearInnerProduct, (&'binding0 crate::tensor::VectorState,), crate::destination::pending::NoWorkspace) => crate::NewObject;
+    ['binding0] (crate::tensor::VectorState, crate::destination::markers::BilinearPairing, (&'binding0 crate::tensor::VectorState,), crate::destination::pending::NoWorkspace) => crate::NewObject;
     std::result::Result<crate::scalar::ScalarState, Box<crate::OperationFailure<crate::tensor::VectorState>>>; []; |self, destination| {
         let (right,) = self.arguments;
 
         let writer = crate::WriteResultTo::write_result_to(self.source, destination);
-        writer.bilinear_inner_product(right)
+        writer.bilinear_pairing(right)
     }
 }
 crate::destination::completion! {
@@ -10224,35 +10224,35 @@ impl crate::destination::source::Supports<crate::destination::markers::BatchedCo
     for crate::tensor::TensorState
 {
 }
-impl crate::destination::source::Supports<crate::destination::markers::BilinearInnerProduct>
+impl crate::destination::source::Supports<crate::destination::markers::BilinearPairing>
     for &crate::tensor::Tensor
 {
 }
-impl crate::destination::source::Supports<crate::destination::markers::BilinearInnerProduct>
+impl crate::destination::source::Supports<crate::destination::markers::BilinearPairing>
     for &crate::tensor::TensorState
 {
 }
-impl crate::destination::source::Supports<crate::destination::markers::BilinearInnerProduct>
+impl crate::destination::source::Supports<crate::destination::markers::BilinearPairing>
     for &crate::tensor::Vector
 {
 }
-impl crate::destination::source::Supports<crate::destination::markers::BilinearInnerProduct>
+impl crate::destination::source::Supports<crate::destination::markers::BilinearPairing>
     for &crate::tensor::VectorState
 {
 }
-impl crate::destination::source::Supports<crate::destination::markers::BilinearInnerProduct>
+impl crate::destination::source::Supports<crate::destination::markers::BilinearPairing>
     for crate::tensor::Tensor
 {
 }
-impl crate::destination::source::Supports<crate::destination::markers::BilinearInnerProduct>
+impl crate::destination::source::Supports<crate::destination::markers::BilinearPairing>
     for crate::tensor::TensorState
 {
 }
-impl crate::destination::source::Supports<crate::destination::markers::BilinearInnerProduct>
+impl crate::destination::source::Supports<crate::destination::markers::BilinearPairing>
     for crate::tensor::Vector
 {
 }
-impl crate::destination::source::Supports<crate::destination::markers::BilinearInnerProduct>
+impl crate::destination::source::Supports<crate::destination::markers::BilinearPairing>
     for crate::tensor::VectorState
 {
 }

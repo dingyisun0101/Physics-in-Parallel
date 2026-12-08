@@ -2,7 +2,7 @@
 #![cfg(feature = "cuda")]
 use staged_math::{
     MathematicalOperations, NewObject,
-    execution::{ExecutionContext, ExecutionMode, ExecutionTarget, ObjectCollection},
+    execution::{ExecutionContext, ExecutionMode, ExecutionTarget, State},
     initialization, integer, real,
     scalar::IntegerBounds,
     tensor::{Axis, Matrix, Selection},
@@ -121,7 +121,7 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
             sparse_temperature
                 .with_initializer(vec![(vec![2.into()], 1.5 as $kind)])
                 .unwrap();
-            let definitions = ObjectCollection::new()
+            let definitions = State::declare()
                 .include(&calculated_entry)
                 .include(&initial_entry)
                 .include(&count)
@@ -236,7 +236,7 @@ fn automatic_mixed_components_keep_bindings_storage_and_observation_coherent() {
                 .with_representation::<f32>()
                 .unwrap();
             invalid.with_initializer(f32::NAN).unwrap();
-            let failing = ObjectCollection::new()
+            let failing = State::declare()
                 .include(&calculated_entry)
                 .include(&invalid)
                 .prepare(&context)

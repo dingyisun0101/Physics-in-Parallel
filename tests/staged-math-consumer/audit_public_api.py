@@ -126,7 +126,9 @@ def chapter(page):
     if prefix == 'execution':
         if item in ['InitializableObject', 'Initializers', 'MathematicalModel', 'ModelInputSource', 'ModelInputSchema', 'ModelInputObject', 'ModelInputBatch', 'PreparedModelInputSource', 'prepare_model_inputs_from']:
             return '16. Model declarations and late batch inputs'
-        return '10. Retained execution and orchestration boundaries' if 'Stateful' in item or item in ['Update', 'UpdatePlan', 'StateCheckpoint', 'STATE_CHECKPOINT_SCHEMA_VERSION'] else '5. Preparation, environment and joint binding'
+        return '10. Retained execution and orchestration boundaries' if 'StateProgram' in item or item in ['Update', 'UpdatePlan', 'StateCheckpoint', 'STATE_CHECKPOINT_SCHEMA_VERSION'] else '5. Preparation, environment and joint binding'
+    if prefix == 'prelude':
+        return '1. Contracts and features'
     assert not prefix, 'New public layer needs a tutorial chapter: ' + page
     return '3. Definitions, initializers and source data' if item in ['integer', 'real'] else '6. Explicit ownership, destinations and errors'
 
@@ -171,6 +173,12 @@ def inventory():
         assert {'method.declare', 'method.with_representation', 'method.with_initializer'} <= methods.keys(), page
         assert not forbidden_methods.intersection(methods), (page, forbidden_methods.intersection(methods))
     assert 'method.vector' not in items['structure/struct.CoordinateSpace.html']['methods']
+    for page in ['execution/struct.State.html', 'structure/struct.CoordinateSpace.html',
+                 'structure/struct.CartesianLattice.html']:
+        methods=items[page]['methods']
+        assert 'method.declare' in methods, page
+        assert not {'method.new','method.periodic'}.intersection(methods), page
+    assert 'method.bilinear_inner_product' not in items['trait.MathematicalOperations.html']['methods']
     frame_methods = items['input/struct.EncodedObject.html']['methods']
     assert not any(name.endswith('_definition') for name in frame_methods), 'Per-role encoded constructors reintroduced'
     return {'modules': sorted(modules), 'scope': 'all-feature exported items; own methods include generated overloads and compute re-exports; inherited MathematicalOperations methods inventoried once on their defining trait; standard blanket/num-complex methods delegated',

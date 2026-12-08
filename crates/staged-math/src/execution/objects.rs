@@ -8,18 +8,20 @@ use crate::{
 };
 use std::sync::Arc;
 
-/// Included definitions prepared together with per-object representation rules.
-#[derive(Default)]
-pub struct ObjectCollection {
+/// Mathematical objects initialized and observed together, with per-object bindings.
+pub struct State {
     /// One receiver-owned collection; a new builder starts a fresh lifecycle.
-    pub(super) materialized: super::Materialization<ObjectCollectionState>,
+    pub(super) materialized: super::Materialization<StateInstance>,
     /// Root recipes own their identities; include never fills numerical values.
     pub(super) roots: Vec<CapturedObject>,
 }
-impl ObjectCollection {
-    /// Starts an empty definition collection; include at least one object to prepare.
-    pub fn new() -> Self {
-        Self::default()
+impl State {
+    /// Declares an empty state; include at least one mathematical object before preparation.
+    pub fn declare() -> Self {
+        Self {
+            materialized: Default::default(),
+            roots: Vec::new(),
+        }
     }
     /// Includes a definition by identity, preserving any alias-specific requirements.
     /// Repeated identities are retained once after their constraints agree.
@@ -29,19 +31,16 @@ impl ObjectCollection {
         self
     }
     /// Attaches an explicitly ordered or simultaneous retained transition.
-    pub fn with_transition(
-        self,
-        transition: crate::execution::UpdatePlan,
-    ) -> super::StatefulObjectCollection {
-        super::StatefulObjectCollection {
+    pub fn with_transition(self, transition: crate::execution::UpdatePlan) -> super::StateProgram {
+        super::StateProgram {
             materialized: Default::default(),
             initial: self,
             transition,
         }
     }
     /// Resolves all roots and shared dependencies before filling any numerical data.
-    pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedObjectCollection> {
-        Ok(PreparedObjectCollection {
+    pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedState> {
+        Ok(PreparedState {
             prepared: prepare_collection(&self.roots, context)?,
         })
     }
@@ -52,7 +51,7 @@ impl ObjectCollection {
         &self,
         sources: super::Initializers,
         context: &ExecutionContext,
-    ) -> Result<PreparedObjectCollection> {
+    ) -> Result<PreparedState> {
         let mut roots = self.roots.clone();
         roots.extend(sources.roots);
         Self {
@@ -64,10 +63,10 @@ impl ObjectCollection {
 }
 
 /// Reusable joint preparation with fixed representations for every included object.
-pub struct PreparedObjectCollection {
+pub struct PreparedState {
     prepared: PreparedCollection,
 }
-impl PreparedObjectCollection {
+impl PreparedState {
     /// Borrows all bindings and explicit retained output ordinals before filling.
     pub fn binding_report(&self) -> &super::BindingReport {
         &self.prepared.bindings.report
@@ -84,8 +83,8 @@ impl PreparedObjectCollection {
         Ok(self.prepared.bindings.metadata[slot].representation)
     }
     /// Initializes an independent collection; shared dependencies fill once per launch.
-    pub fn instantiate(&self) -> Result<ObjectCollectionState> {
-        Ok(ObjectCollectionState {
+    pub fn instantiate(&self) -> Result<StateInstance> {
+        Ok(StateInstance {
             instance: self.prepared.instantiate()?,
             bindings: Arc::clone(&self.prepared.bindings),
         })
@@ -93,11 +92,11 @@ impl PreparedObjectCollection {
 }
 
 /// One ready collection owner; aliases cannot escape as independently mutable states.
-pub struct ObjectCollectionState {
+pub struct StateInstance {
     instance: staged_compute::Instance<ResidentObjects>,
     bindings: Arc<CollectionBindings>,
 }
-impl ObjectCollectionState {
+impl StateInstance {
     /// Moves a composite's authoritative owner without exposing mutable root aliases.
     #[cfg(feature = "structures")]
     pub(crate) fn into_selected_roots(
@@ -134,7 +133,7 @@ impl ObjectCollectionState {
     }
 }
 
-impl ObjectCollection {
+impl State {
     /// Initializes this collection/program in place and binds all selected aliases to its owner.
     pub fn materialize(&mut self, context: &super::ExecutionContext) -> crate::Result<()> {
         let roots = self.roots.clone();
@@ -145,7 +144,7 @@ impl ObjectCollection {
     }
 }
 
-impl ObjectCollection {
+impl State {
     /// Observes one included mathematical object from this materialized collection.
     pub fn observe<O: super::MathematicalObject + ?Sized>(
         &self,
@@ -163,7 +162,7 @@ impl ObjectCollection {
     }
 }
 
-impl super::CollectionOwner for ObjectCollectionState {
+impl super::CollectionOwner for StateInstance {
     fn root_binding(
         &self,
         root: &crate::preparation::CapturedObject,

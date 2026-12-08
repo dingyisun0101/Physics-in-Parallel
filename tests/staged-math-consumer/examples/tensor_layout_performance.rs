@@ -6,7 +6,6 @@ mod measurement;
 use measurement::paired;
 use staged_math::{
     MathematicalOperations, NewObject,
-    domain::Real,
     tensor::{Axis, Matrix, Storage, Tensor, Vector},
 };
 use std::hint::black_box;
@@ -202,7 +201,7 @@ macro_rules! profile {
         );
         let norms = (&source)
             .axis_euclidean_norms("component")
-            .write_result_to(NewObject.codomain::<Real>())
+            .write_result_to(NewObject)
             .unwrap();
         assert!(
             norms
@@ -223,7 +222,7 @@ macro_rules! profile {
                 black_box(
                     (&source)
                         .axis_euclidean_norms("component")
-                        .write_result_to(NewObject.codomain::<Real>())
+                        .write_result_to(NewObject)
                         .unwrap(),
                 );
             },

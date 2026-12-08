@@ -1,7 +1,7 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, MathematicalOperations, NewObject, ThisObject,
-    execution::{CpuResources, ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{CpuResources, ExecutionContext, State, UpdatePlan},
     initialization,
     tensor::{Axis, Index, Tensor},
 };
@@ -153,7 +153,7 @@ fn mapping_respects_binding_failure_preservation_and_retained_execution() {
         })
         .write_result_to(ThisObject)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&source)
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)

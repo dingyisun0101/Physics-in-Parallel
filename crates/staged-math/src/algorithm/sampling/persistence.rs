@@ -43,6 +43,22 @@ impl staged_compute::Observation<CacheValue> for SourceObservation {
     }
 }
 impl WeightedDistribution {
+    /// Prepares current authoritative weights and lifetime bounds from this materialized identity.
+    pub fn prepare_serialization_to<'a>(
+        &'a self,
+        destination: impl Into<SerializationDestination<'a>>,
+    ) -> Result<PreparedSerialization<'a>> {
+        PreparedSerialization::new(destination, move || {
+            let observation = self.observe()?;
+            Record::described(
+                "weighted-distribution",
+                &Descriptor {
+                    total_bounds: self.total_bound_requirement(),
+                },
+                vec![observation.weights().encoded_object()?],
+            )
+        })
+    }
     /// Prepares reading canonical Integer weights and total requirements; cache construction waits for initialization.
     pub fn prepare_deserialization_from<'a>(
         source: impl Into<SerializationSource<'a>>,

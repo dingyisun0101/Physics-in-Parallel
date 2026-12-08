@@ -41,7 +41,7 @@ pub(crate) use materialization::Materialization;
 pub use model::MathematicalModel;
 pub use model_source::ModelInputSource;
 pub use object::MathematicalObject;
-pub use objects::{ObjectCollection, ObjectCollectionState, PreparedObjectCollection};
+pub use objects::{PreparedState, State, StateInstance};
 pub(crate) use single_update::materialize_update;
 pub(crate) use single_update::prepare_single_update;
 pub use single_update::{PreparedUpdate, UpdateState};
@@ -49,7 +49,5 @@ pub use staged_compute::{
     ComputeEnvironment, CpuResources, CudaLibrary, CudaLibraryStatus, DeviceId, ExecutionContext,
     ExecutionMode, ExecutionReport, ExecutionTarget, PlacementReport,
 };
-pub use state::{
-    PreparedStatefulObjectCollection, StatefulObjectCollection, StatefulObjectCollectionState,
-};
+pub use state::{PreparedStateProgram, StateProgram, StateProgramInstance};
 pub use updates::{Update, UpdatePlan, UpdateSequence};

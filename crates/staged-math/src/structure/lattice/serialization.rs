@@ -1,5 +1,6 @@
 //! Topology persistence validates axes/flags and never encodes cached native ordinals.
-use super::*;
+use super::CartesianLattice;
+use crate::{Error, ErrorKind, Result, domain::Axis};
 #[derive(serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Wire {
@@ -11,8 +12,8 @@ impl From<CartesianLattice> for Wire {
     fn from(value: CartesianLattice) -> Self {
         Self {
             schema_version: 1,
-            axes: value.axes.to_vec(),
-            periodic: value.periodic.to_vec(),
+            axes: value.axes().to_vec(),
+            periodic: value.periodic_axes().to_vec(),
         }
     }
 }
@@ -25,6 +26,6 @@ impl TryFrom<Wire> for CartesianLattice {
                 "unsupported Cartesian topology schema version",
             ));
         }
-        Self::new(wire.axes, wire.periodic)
+        Self::declare(wire.axes, wire.periodic)
     }
 }

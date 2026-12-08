@@ -418,8 +418,8 @@ macro_rules! coordinates {
         use staged_math::{structure::CoordinateSpace, tensor::Matrix};
         let dimension = $dimension;
         let context = benchmark_context::benchmark_context();
-        let from = CoordinateSpace::new(axis(dimension, "coefficients"));
-        let to = CoordinateSpace::new(axis(dimension, "coordinates"));
+        let from = CoordinateSpace::declare(axis(dimension, "coefficients"));
+        let to = CoordinateSpace::declare(axis(dimension, "coordinates"));
         let values = (0..dimension * dimension)
             .map(|i| {
                 if i / dimension == i % dimension {

@@ -17,7 +17,7 @@ representation annotation or `.into()` is needed at this boundary.
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{execution::ExecutionContext, real, scalar::Scalar};
+use staged_math::prelude::*;
 let mut temperature = Scalar::declare()?;
 temperature.with_initializer(real!(273.15))?;
 let execution_context = ExecutionContext::cpu()?;
@@ -33,7 +33,7 @@ The same declaration can carry an explicit native representation requirement:
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{execution::ExecutionContext, integer, scalar::Scalar};
+use staged_math::prelude::*;
 let mut particle_count = Scalar::declare()?.with_representation::<u16>()?;
 particle_count.with_initializer(integer!(1200))?;
 assert!(particle_count.observe().is_err());
@@ -50,6 +50,11 @@ requirement, and neither fills numbers nor changes execution timing. It is not a
 cast. Requirements cannot rebind a materialized owner; use an explicit independent
 conversion for an existing numerical value.
 
+Canonical saved objects already record a fixed binding. Restoring one retains
+that representation automatically; repeating its width is unnecessary and an
+explicit conflicting requirement errors. This preserves an existing object's
+binding rather than choosing a new width from a raw callback or source ABI.
+
 Already typed input supplies values through the same attachment method. Its Rust
 type describes the input format and validates the selected object representation;
 it never makes that selection. Choose the object width once when the source format
@@ -57,7 +62,7 @@ requires it:
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{execution::ExecutionContext, scalar::Scalar};
+use staged_math::prelude::*;
 let mut temperature = Scalar::declare()?.with_representation::<f64>()?;
 temperature.with_initializer(-0_f64)?;
 let execution_context = ExecutionContext::cpu()?;
@@ -71,7 +76,7 @@ Conflicting typed input is an error, not a request to convert it:
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{ErrorKind, execution::ExecutionContext, input, scalar::Scalar};
+use staged_math::prelude::*;
 let mut temperature = Scalar::declare()?.with_representation::<f32>()?;
 temperature.with_initializer(273.15_f64)?;
 let execution_context = ExecutionContext::cpu()?;
@@ -106,13 +111,17 @@ tokens without evaluating a native intermediate. Runtime text uses
 `literal_descriptor().map(|literal| literal.token())` inspects a literal recipe's
 source. A declaration retains its own identity, independently of that recipe.
 
-Literals describe scalar values. Filling an array requires an explicit
-`constant(...)` recipe; attaching a bare scalar literal to an array is a signature
-error. Zero, one and identity-matrix recipes already describe their own fills.
+Scalar literal forms such as `real!(273.15)` describe one value. Rectangular
+array forms such as `real!([[1, 2], [3, 4]])` and `integer!([2, 1, 1])` describe
+exact entries in declared axis order, retaining decimal text until launch. Their
+shape must match the declaration; ragged arrays are errors. Repeating one scalar
+over an array instead requires `constant(...)`; attaching a bare scalar literal
+to an array is a signature error. Zero, one and identity-matrix recipes already
+describe their own fills.
 
 ```rust
 # #[cfg(all(feature="tensor",feature="cpu"))] {
-use staged_math::{domain::Axis, initialization, real, tensor::Vector};
+use staged_math::prelude::*;
 let component_axis = Axis::with_labels(["x", "y", "z"])?.with_name("component")?;
 let mut velocity = Vector::declare(component_axis)?;
 velocity.with_initializer(initialization::constant(real!(0)))?;
@@ -124,7 +133,7 @@ Deferred scalar arguments also accept literal recipes directly:
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{NewObject, MathematicalOperations, real, scalar::Scalar};
+use staged_math::prelude::*;
 let mut temperature = Scalar::declare()?;
 let increased_temperature = (&temperature)
     .scalar_addition(real!(2))
@@ -151,7 +160,7 @@ new Clone or static-lifetime requirement on the extension trait.
 A literal recipe has no numerical owner to materialize directly:
 
 ```compile_fail
-use staged_math::{execution::ExecutionContext, real};
+use staged_math::prelude::*;
 let context = ExecutionContext::cpu().unwrap();
 real!(1).prepare(&context).and_then(|prepared| prepared.instantiate()).unwrap();
 ```

@@ -136,6 +136,9 @@
         "method.prepare_deserialization_from": [
           "impl Basis :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
         ],
+        "method.prepare_serialization_to": [
+          "impl Basis :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
+        ],
         "method.with_dense_workspace": [
           "impl Basis :: pub fn with_dense_workspace(self) -> Result<Self>"
         ],
@@ -197,6 +200,9 @@
         ],
         "method.prepare_deserialization_from": [
           "impl LinearMap :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
+        "method.prepare_serialization_to": [
+          "impl LinearMap :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
         "method.source_space": [
           "impl LinearMap :: pub fn source_space(&self) -> &CoordinateSpace"
@@ -500,6 +506,9 @@
         "method.fmt": [
           "impl Debug for RngError :: fn fmt(&self, f: &mut Formatter<'_>) -> Result",
           "impl Display for RngError :: fn fmt(&self, formatter: &mut Formatter<'_>) -> Result"
+        ],
+        "method.from": [
+          "impl From<RngError> for Error :: fn from(error: RngError) -> Self"
         ]
       }
     },
@@ -1092,6 +1101,9 @@
         ],
         "method.prepare_deserialization_from": [
           "impl SampledIndex :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
+        "method.prepare_serialization_to": [
+          "impl SampledIndex :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ]
       }
     },
@@ -1172,6 +1184,9 @@
         ],
         "method.prepare_deserialization_from": [
           "impl WeightedDistribution :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
+        "method.prepare_serialization_to": [
+          "impl WeightedDistribution :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
         "method.with_initializer": [
           "impl WeightedDistribution :: pub fn with_initializer( &mut self, recipe: impl InitializerRecipe<Vector>, ) -> Result<()>"
@@ -1275,6 +1290,9 @@
         ],
         "method.prepare_deserialization_from": [
           "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
+        "method.prepare_serialization_to": [
+          "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
         "method.with_dense_workspace": [
           "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn with_dense_workspace(self) -> Result<Self>"
@@ -2386,7 +2404,7 @@
       "fields_and_variants": [],
       "methods": {
         "method.capture_from": [
-          "impl ModelInputSchema :: pub fn capture_from( &self, state: &StatefulObjectCollectionState, ) -> Result<ModelInputBatch>"
+          "impl ModelInputSchema :: pub fn capture_from( &self, state: &StateProgramInstance, ) -> Result<ModelInputBatch>"
         ],
         "method.clone": [
           "impl Clone for ModelInputSchema :: fn clone(&self) -> ModelInputSchema"
@@ -2439,56 +2457,6 @@
         ],
         "method.fmt": [
           "impl Debug for ObjectBinding :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ]
-      }
-    },
-    "execution/struct.ObjectCollection.html": {
-      "chapter": "5. Preparation, environment and joint binding",
-      "declaration": "pub struct ObjectCollection { /* private fields */ }",
-      "fields_and_variants": [],
-      "methods": {
-        "method.default": [
-          "impl Default for ObjectCollection :: fn default() -> ObjectCollection"
-        ],
-        "method.include": [
-          "impl ObjectCollection :: pub fn include<O: MathematicalObject + ?Sized>(self, object: &O) -> Self"
-        ],
-        "method.materialize": [
-          "impl ObjectCollection :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
-        ],
-        "method.new": [
-          "impl ObjectCollection :: pub fn new() -> Self"
-        ],
-        "method.observe": [
-          "impl ObjectCollection :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>"
-        ],
-        "method.prepare": [
-          "impl ObjectCollection :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedObjectCollection>"
-        ],
-        "method.prepare_from": [
-          "impl ObjectCollection :: pub fn prepare_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<PreparedObjectCollection>"
-        ],
-        "method.representation_of": [
-          "impl ObjectCollection :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
-        ],
-        "method.with_transition": [
-          "impl ObjectCollection :: pub fn with_transition(self, transition: UpdatePlan) -> StatefulObjectCollection"
-        ]
-      }
-    },
-    "execution/struct.ObjectCollectionState.html": {
-      "chapter": "5. Preparation, environment and joint binding",
-      "declaration": "pub struct ObjectCollectionState { /* private fields */ }",
-      "fields_and_variants": [],
-      "methods": {
-        "method.binding_report": [
-          "impl ObjectCollectionState :: pub fn binding_report(&self) -> &BindingReport"
-        ],
-        "method.observe": [
-          "impl ObjectCollectionState :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>"
-        ],
-        "method.representation_of": [
-          "impl ObjectCollectionState :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
         ]
       }
     },
@@ -2546,38 +2514,38 @@
         ]
       }
     },
-    "execution/struct.PreparedObjectCollection.html": {
+    "execution/struct.PreparedState.html": {
       "chapter": "5. Preparation, environment and joint binding",
-      "declaration": "pub struct PreparedObjectCollection { /* private fields */ }",
+      "declaration": "pub struct PreparedState { /* private fields */ }",
       "fields_and_variants": [],
       "methods": {
         "method.binding_report": [
-          "impl PreparedObjectCollection :: pub fn binding_report(&self) -> &BindingReport"
+          "impl PreparedState :: pub fn binding_report(&self) -> &BindingReport"
         ],
         "method.instantiate": [
-          "impl PreparedObjectCollection :: pub fn instantiate(&self) -> Result<ObjectCollectionState>"
+          "impl PreparedState :: pub fn instantiate(&self) -> Result<StateInstance>"
         ],
         "method.representation_of": [
-          "impl PreparedObjectCollection :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
+          "impl PreparedState :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
         ]
       }
     },
-    "execution/struct.PreparedStatefulObjectCollection.html": {
+    "execution/struct.PreparedStateProgram.html": {
       "chapter": "10. Retained execution and orchestration boundaries",
-      "declaration": "pub struct PreparedStatefulObjectCollection { /* private fields */ }",
+      "declaration": "pub struct PreparedStateProgram { /* private fields */ }",
       "fields_and_variants": [],
       "methods": {
         "method.binding_report": [
-          "impl PreparedStatefulObjectCollection :: pub fn binding_report(&self) -> &BindingReport"
+          "impl PreparedStateProgram :: pub fn binding_report(&self) -> &BindingReport"
         ],
         "method.instantiate": [
-          "impl PreparedStatefulObjectCollection :: pub fn instantiate(&self) -> Result<StatefulObjectCollectionState>"
+          "impl PreparedStateProgram :: pub fn instantiate(&self) -> Result<StateProgramInstance>"
         ],
         "method.instantiate_from_checkpoint": [
-          "impl PreparedStatefulObjectCollection :: pub fn instantiate_from_checkpoint( &self, checkpoint: &StateCheckpoint, program_revision: &str, ) -> Result<StatefulObjectCollectionState>"
+          "impl PreparedStateProgram :: pub fn instantiate_from_checkpoint( &self, checkpoint: &StateCheckpoint, program_revision: &str, ) -> Result<StateProgramInstance>"
         ],
         "method.representation_of": [
-          "impl PreparedStatefulObjectCollection :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
+          "impl PreparedStateProgram :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
         ]
       }
     },
@@ -2591,6 +2559,37 @@
         ],
         "method.instantiate": [
           "impl<Observation> PreparedUpdate<Observation> :: pub fn instantiate(&self) -> Result<UpdateState<Observation>>"
+        ]
+      }
+    },
+    "execution/struct.State.html": {
+      "chapter": "5. Preparation, environment and joint binding",
+      "declaration": "pub struct State { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.declare": [
+          "impl State :: pub fn declare() -> Self"
+        ],
+        "method.include": [
+          "impl State :: pub fn include<O: MathematicalObject + ?Sized>(self, object: &O) -> Self"
+        ],
+        "method.materialize": [
+          "impl State :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
+        ],
+        "method.observe": [
+          "impl State :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>"
+        ],
+        "method.prepare": [
+          "impl State :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedState>"
+        ],
+        "method.prepare_from": [
+          "impl State :: pub fn prepare_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<PreparedState>"
+        ],
+        "method.representation_of": [
+          "impl State :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
+        ],
+        "method.with_transition": [
+          "impl State :: pub fn with_transition(self, transition: UpdatePlan) -> StateProgram"
         ]
       }
     },
@@ -2634,62 +2633,78 @@
         ]
       }
     },
-    "execution/struct.StatefulObjectCollection.html": {
-      "chapter": "10. Retained execution and orchestration boundaries",
-      "declaration": "pub struct StatefulObjectCollection { /* private fields */ }",
-      "fields_and_variants": [],
-      "methods": {
-        "method.checkpoint": [
-          "impl StatefulObjectCollection :: pub fn checkpoint( &self, program_revision: impl Into<String>, ) -> Result<StateCheckpoint>"
-        ],
-        "method.completed_steps": [
-          "impl StatefulObjectCollection :: pub fn completed_steps(&self) -> Result<u64>"
-        ],
-        "method.execute": [
-          "impl StatefulObjectCollection :: pub fn execute(&mut self) -> Result<()>"
-        ],
-        "method.materialize": [
-          "impl StatefulObjectCollection :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
-        ],
-        "method.observe": [
-          "impl StatefulObjectCollection :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>"
-        ],
-        "method.prepare": [
-          "impl StatefulObjectCollection :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>"
-        ],
-        "method.prepare_from": [
-          "impl StatefulObjectCollection :: pub fn prepare_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>"
-        ],
-        "method.representation_of": [
-          "impl StatefulObjectCollection :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
-        ]
-      }
-    },
-    "execution/struct.StatefulObjectCollectionState.html": {
-      "chapter": "10. Retained execution and orchestration boundaries",
-      "declaration": "pub struct StatefulObjectCollectionState { /* private fields */ }",
+    "execution/struct.StateInstance.html": {
+      "chapter": "5. Preparation, environment and joint binding",
+      "declaration": "pub struct StateInstance { /* private fields */ }",
       "fields_and_variants": [],
       "methods": {
         "method.binding_report": [
-          "impl StatefulObjectCollectionState :: pub fn binding_report(&self) -> &BindingReport"
-        ],
-        "method.checkpoint": [
-          "impl StatefulObjectCollectionState :: pub fn checkpoint( &self, program_revision: impl Into<String>, ) -> Result<StateCheckpoint>"
-        ],
-        "method.completed_steps": [
-          "impl StatefulObjectCollectionState :: pub fn completed_steps(&self) -> u64"
-        ],
-        "method.execute": [
-          "impl StatefulObjectCollectionState :: pub fn execute(&mut self) -> Result<()>"
-        ],
-        "method.is_failed": [
-          "impl StatefulObjectCollectionState :: pub fn is_failed(&self) -> bool"
+          "impl StateInstance :: pub fn binding_report(&self) -> &BindingReport"
         ],
         "method.observe": [
-          "impl StatefulObjectCollectionState :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>"
+          "impl StateInstance :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>"
         ],
         "method.representation_of": [
-          "impl StatefulObjectCollectionState :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
+          "impl StateInstance :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
+        ]
+      }
+    },
+    "execution/struct.StateProgram.html": {
+      "chapter": "10. Retained execution and orchestration boundaries",
+      "declaration": "pub struct StateProgram { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.checkpoint": [
+          "impl StateProgram :: pub fn checkpoint( &self, program_revision: impl Into<String>, ) -> Result<StateCheckpoint>"
+        ],
+        "method.completed_steps": [
+          "impl StateProgram :: pub fn completed_steps(&self) -> Result<u64>"
+        ],
+        "method.execute": [
+          "impl StateProgram :: pub fn execute(&mut self) -> Result<()>"
+        ],
+        "method.materialize": [
+          "impl StateProgram :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>"
+        ],
+        "method.observe": [
+          "impl StateProgram :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>"
+        ],
+        "method.prepare": [
+          "impl StateProgram :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedStateProgram>"
+        ],
+        "method.prepare_from": [
+          "impl StateProgram :: pub fn prepare_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<PreparedStateProgram>"
+        ],
+        "method.representation_of": [
+          "impl StateProgram :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
+        ]
+      }
+    },
+    "execution/struct.StateProgramInstance.html": {
+      "chapter": "10. Retained execution and orchestration boundaries",
+      "declaration": "pub struct StateProgramInstance { /* private fields */ }",
+      "fields_and_variants": [],
+      "methods": {
+        "method.binding_report": [
+          "impl StateProgramInstance :: pub fn binding_report(&self) -> &BindingReport"
+        ],
+        "method.checkpoint": [
+          "impl StateProgramInstance :: pub fn checkpoint( &self, program_revision: impl Into<String>, ) -> Result<StateCheckpoint>"
+        ],
+        "method.completed_steps": [
+          "impl StateProgramInstance :: pub fn completed_steps(&self) -> u64"
+        ],
+        "method.execute": [
+          "impl StateProgramInstance :: pub fn execute(&mut self) -> Result<()>"
+        ],
+        "method.is_failed": [
+          "impl StateProgramInstance :: pub fn is_failed(&self) -> bool"
+        ],
+        "method.observe": [
+          "impl StateProgramInstance :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>"
+        ],
+        "method.representation_of": [
+          "impl StateProgramInstance :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
         ]
       }
     },
@@ -2739,10 +2754,10 @@
           "impl UpdatePlan :: pub fn ordered(updates: impl UpdateSequence) -> Self"
         ],
         "method.prepare": [
-          "impl UpdatePlan :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>"
+          "impl UpdatePlan :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedStateProgram>"
         ],
         "method.prepare_from": [
-          "impl UpdatePlan :: pub fn prepare_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>"
+          "impl UpdatePlan :: pub fn prepare_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<PreparedStateProgram>"
         ],
         "method.representation_of": [
           "impl UpdatePlan :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>"
@@ -2821,7 +2836,7 @@
     },
     "execution/trait.MathematicalModel.html": {
       "chapter": "16. Model declarations and late batch inputs",
-      "declaration": "pub trait MathematicalModel { type Inputs; // Required methods fn computation(&self) -> &UpdatePlan; fn initializers_from(&self, inputs: Self::Inputs) -> Result<Initializers>; // Provided methods fn input_schema(&self) -> Result<ModelInputSchema> { ... } fn prepare_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection> where Self: Sized { ... } }",
+      "declaration": "pub trait MathematicalModel { type Inputs; // Required methods fn computation(&self) -> &UpdatePlan; fn initializers_from(&self, inputs: Self::Inputs) -> Result<Initializers>; // Provided methods fn input_schema(&self) -> Result<ModelInputSchema> { ... } fn prepare_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<PreparedStateProgram> where Self: Sized { ... } }",
       "fields_and_variants": [],
       "methods": {
         "associatedtype.Inputs": [
@@ -2831,7 +2846,7 @@
           " :: fn input_schema(&self) -> Result<ModelInputSchema>"
         ],
         "method.prepare_from": [
-          " :: fn prepare_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>where Self: Sized,"
+          " :: fn prepare_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<PreparedStateProgram>where Self: Sized,"
         ],
         "tymethod.computation": [
           " :: fn computation(&self) -> &UpdatePlan"
@@ -2908,6 +2923,9 @@
         ],
         "method.prepare_from": [
           "impl Field :: pub fn prepare_from( &self, source: impl InitializerRecipe<Tensor>, context: &ExecutionContext, ) -> Result<PreparedField>"
+        ],
+        "method.prepare_serialization_to": [
+          "impl Field :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
         "method.topology": [
           "impl Field :: pub fn topology(&self) -> &CartesianLattice"
@@ -3835,6 +3853,9 @@
         ],
         "method.prepare_from": [
           "impl Scalar :: pub fn prepare_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<PreparedScalar>"
+        ],
+        "method.prepare_serialization_to": [
+          "impl Scalar :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
         "method.with_domain": [
           "impl Scalar :: pub fn with_domain<RequestedDomain: Domain>(self) -> Result<Self>"
@@ -4991,6 +5012,7 @@
         ],
         "method.from": [
           "impl From<Error> for Error :: fn from(error: Error) -> Self",
+          "impl From<RngError> for Error :: fn from(error: RngError) -> Self",
           "impl<Source> From<Box<OperationFailure<Source>>> for Error :: fn from(failure: Box<OperationFailure<Source>>) -> Self",
           "impl<Source> From<OperationFailure<Source>> for Error :: fn from(failure: OperationFailure<Source>) -> Self"
         ],
@@ -5109,6 +5131,9 @@
         "method.clone": [
           "impl Clone for CartesianLattice :: fn clone(&self) -> CartesianLattice"
         ],
+        "method.declare": [
+          "impl CartesianLattice :: pub fn declare( axes: impl IntoIterator<Item = Axis>, periodic: impl IntoIterator<Item = bool>, ) -> Result<Self>"
+        ],
         "method.deserialize": [
           "impl<'de> Deserialize<'de> for CartesianLattice :: fn deserialize<__D>(__deserializer: __D) -> Result<Self, __D::Error>where __D: Deserializer<'de>,"
         ],
@@ -5123,12 +5148,6 @@
         ],
         "method.native_ordinal": [
           "impl CartesianLattice :: pub fn native_ordinal(&self, indices: &[Index]) -> Result<usize>"
-        ],
-        "method.new": [
-          "impl CartesianLattice :: pub fn new( axes: impl IntoIterator<Item = Axis>, periodic: impl IntoIterator<Item = bool>, ) -> Result<Self>"
-        ],
-        "method.periodic": [
-          "impl CartesianLattice :: pub fn periodic(axes: impl IntoIterator<Item = Axis>) -> Result<Self>"
         ],
         "method.periodic_axes": [
           "impl CartesianLattice :: pub fn periodic_axes(&self) -> &[bool]"
@@ -5161,6 +5180,9 @@
         "method.coordinate_axis": [
           "impl CoordinateSpace :: pub fn coordinate_axis(&self) -> &Axis"
         ],
+        "method.declare": [
+          "impl CoordinateSpace :: pub fn declare(coordinates: Axis) -> Self"
+        ],
         "method.deserialize": [
           "impl<'de> Deserialize<'de> for CoordinateSpace :: fn deserialize<__D>(__deserializer: __D) -> Result<Self, __D::Error>where __D: Deserializer<'de>,"
         ],
@@ -5172,9 +5194,6 @@
         ],
         "method.fmt": [
           "impl Debug for CoordinateSpace :: fn fmt(&self, f: &mut Formatter<'_>) -> Result"
-        ],
-        "method.new": [
-          "impl CoordinateSpace :: pub fn new(coordinates: Axis) -> Self"
         ],
         "method.prepare_deserialization_from": [
           "impl CoordinateSpace :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
@@ -5314,6 +5333,9 @@
         "method.prepare_from": [
           "impl NeighborGraph :: pub fn prepare_from( &self, source: impl InitializerRecipe<Tensor>, context: &ExecutionContext, ) -> Result<PreparedNeighborGraph>"
         ],
+        "method.prepare_serialization_to": [
+          "impl NeighborGraph :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
+        ],
         "method.with_initializer": [
           "impl NeighborGraph :: pub fn with_initializer( &mut self, recipe: impl InitializerRecipe<Tensor>, ) -> Result<()>"
         ],
@@ -5410,6 +5432,9 @@
         ],
         "method.prepare_deserialization_from": [
           "impl SpatialIndex :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>"
+        ],
+        "method.prepare_serialization_to": [
+          "impl SpatialIndex :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
         "method.with_initializer": [
           "impl SpatialIndex :: pub fn with_initializer( &mut self, recipe: impl InitializerRecipe<Tensor>, ) -> Result<()>"
@@ -5560,6 +5585,9 @@
         ],
         "method.prepare_from": [
           "impl Matrix :: pub fn prepare_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<PreparedMatrix>"
+        ],
+        "method.prepare_serialization_to": [
+          "impl Matrix :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
         ],
         "method.reindexed_view": [
           "impl Matrix :: pub fn reindexed_view( &self, axes: impl IntoIterator<Item = Axis>, ) -> Result<Self>"
@@ -5942,6 +5970,9 @@
         "method.prepare_from": [
           "impl Tensor :: pub fn prepare_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<PreparedTensor>"
         ],
+        "method.prepare_serialization_to": [
+          "impl Tensor :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
+        ],
         "method.reindexed_view": [
           "impl Tensor :: pub fn reindexed_view( &self, axes: impl IntoIterator<Item = Axis>, ) -> Result<Self>"
         ],
@@ -6191,6 +6222,9 @@
         "method.prepare_from": [
           "impl Vector :: pub fn prepare_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<PreparedVector>"
         ],
+        "method.prepare_serialization_to": [
+          "impl Vector :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>"
+        ],
         "method.reindexed_view": [
           "impl Vector :: pub fn reindexed_view( &self, axes: impl IntoIterator<Item = Axis>, ) -> Result<Self>"
         ],
@@ -6384,7 +6418,7 @@
     },
     "trait.MathematicalOperations.html": {
       "chapter": "6. Explicit ownership, destinations and errors",
-      "declaration": "pub trait MathematicalOperations: Source + Sized { Show 113 methods // Provided methods fn absolute_value(self) -> PendingOperation<Self, AbsoluteValue, ()> where Self: Supports<AbsoluteValue> { ... } fn assignment(self) -> PendingOperation<Self, Assignment, ()> where Self: Supports<Assignment> { ... } fn axis_euclidean_normalization<Argument0>( self, name: Argument0, ) -> PendingOperation<Self, AxisEuclideanNormalization, (Argument0,)> where Self: Supports<AxisEuclideanNormalization> { ... } fn axis_euclidean_norms<Argument0>( self, name: Argument0, ) -> PendingOperation<Self, AxisEuclideanNorms, (Argument0,)> where Self: Supports<AxisEuclideanNorms> { ... } fn axis_permutation<Argument0>( self, names: Argument0, ) -> PendingOperation<Self, AxisPermutation, (Argument0,)> where Self: Supports<AxisPermutation> { ... } fn axis_reindexing<Argument0>( self, axes: Argument0, ) -> PendingOperation<Self, AxisReindexing, (Argument0,)> where Self: Supports<AxisReindexing> { ... } fn axis_renaming<Argument0>( self, renamings: Argument0, ) -> PendingOperation<Self, AxisRenaming, (Argument0,)> where Self: Supports<AxisRenaming> { ... } fn axis_scalar_multiplication<Argument0, Argument1>( self, component_axis: Argument0, scales: Argument1, ) -> PendingOperation<Self, AxisScalarMultiplication, (Argument0, Argument1)> where Self: Supports<AxisScalarMultiplication> { ... } fn axis_squared_euclidean_norms<Argument0>( self, name: Argument0, ) -> PendingOperation<Self, AxisSquaredEuclideanNorms, (Argument0,)> where Self: Supports<AxisSquaredEuclideanNorms> { ... } fn axis_summation<Argument0>( self, names: Argument0, ) -> PendingOperation<Self, AxisSummation, (Argument0,)> where Self: Supports<AxisSummation> { ... } fn batched_contraction<Argument0, Argument1, Argument2>( self, right: Argument0, contracted: Argument1, batches: Argument2, ) -> PendingOperation<Self, BatchedContraction, (Argument0, Argument1, Argument2)> where Self: Supports<BatchedContraction> { ... } fn bilinear_inner_product<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, BilinearInnerProduct, (Argument0,)> where Self: Supports<BilinearInnerProduct> { ... } fn binary_entrywise_mapping<Parameter0, Argument0, Argument1>( self, right: Argument0, function: Argument1, ) -> PendingOperation<Self, BinaryEntrywiseMapping<Parameter0>, (Argument0, Argument1)> where Self: Supports<BinaryEntrywiseMapping<Parameter0>> { ... } fn binary_function_application<Parameter0, Argument0, Argument1>( self, right: Argument0, function: Argument1, ) -> PendingOperation<Self, BinaryFunctionApplication<Parameter0>, (Argument0, Argument1)> where Self: Supports<BinaryFunctionApplication<Parameter0>> { ... } fn broadcasting<Argument0, Argument1>( self, axes: Argument0, target_arguments: Argument1, ) -> PendingOperation<Self, Broadcasting, (Argument0, Argument1)> where Self: Supports<Broadcasting> { ... } fn category_counts<Argument0>( self, categories: Argument0, ) -> PendingOperation<Self, CategoryCounts, (Argument0,)> where Self: Supports<CategoryCounts> { ... } fn ceiling(self) -> PendingOperation<Self, Ceiling, ()> where Self: Supports<Ceiling> { ... } fn cholesky_factorization( self, ) -> PendingOperation<Self, CholeskyFactorization, ()> where Self: Supports<CholeskyFactorization> { ... } fn column_permutation(self) -> PendingOperation<Self, ColumnPermutation, ()> where Self: Supports<ColumnPermutation> { ... } fn conjugation(self) -> PendingOperation<Self, Conjugation, ()> where Self: Supports<Conjugation> { ... } fn constant_assignment<Argument0>( self, value: Argument0, ) -> PendingOperation<Self, ConstantAssignment, (Argument0,)> where Self: Supports<ConstantAssignment> { ... } fn contraction<Argument0, Argument1>( self, right: Argument0, pairs: Argument1, ) -> PendingOperation<Self, Contraction, (Argument0, Argument1)> where Self: Supports<Contraction> { ... } fn conversion<Parameter0>( self, ) -> PendingOperation<Self, Conversion<Parameter0>, ()> where Self: Supports<Conversion<Parameter0>> { ... } fn coordinates_in_basis<Argument0>( self, coordinates: Argument0, ) -> PendingOperation<Self, CoordinatesInBasis, (Argument0,)> where Self: Supports<CoordinatesInBasis> { ... } fn cross_product<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, CrossProduct, (Argument0,)> where Self: Supports<CrossProduct> { ... } fn degree_normalized_selected_neighborhood_summation<Argument0>( self, source: Argument0, ) -> PendingOperation<Self, DegreeNormalizedSelectedNeighborhoodSummation, (Argument0,)> where Self: Supports<DegreeNormalizedSelectedNeighborhoodSummation> { ... } fn discrete_fourier_transform<Argument0, Argument1, Argument2>( self, axis: Argument0, result_axis: Argument1, normalization: Argument2, ) -> PendingOperation<Self, DiscreteFourierTransform, (Argument0, Argument1, Argument2)> where Self: Supports<DiscreteFourierTransform> { ... } fn domain_embedding(self) -> PendingOperation<Self, DomainEmbedding, ()> where Self: Supports<DomainEmbedding> { ... } fn eigendecomposition( self, ) -> PendingOperation<Self, Eigendecomposition, ()> where Self: Supports<Eigendecomposition> { ... } fn eigenvalues(self) -> PendingOperation<Self, Eigenvalues, ()> where Self: Supports<Eigenvalues> { ... } fn eigenvectors(self) -> PendingOperation<Self, Eigenvectors, ()> where Self: Supports<Eigenvectors> { ... } fn entrywise_division<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, EntrywiseDivision, (Argument0,)> where Self: Supports<EntrywiseDivision> { ... } fn entrywise_mapping<Parameter0, Argument0>( self, function: Argument0, ) -> PendingOperation<Self, EntrywiseMapping<Parameter0>, (Argument0,)> where Self: Supports<EntrywiseMapping<Parameter0>> { ... } fn euclidean_division<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, EuclideanDivision, (Argument0,)> where Self: Supports<EuclideanDivision> { ... } fn euclidean_norm(self) -> PendingOperation<Self, EuclideanNorm, ()> where Self: Supports<EuclideanNorm> { ... } fn euclidean_normalization( self, ) -> PendingOperation<Self, EuclideanNormalization, ()> where Self: Supports<EuclideanNormalization> { ... } fn euclidean_remainder<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, EuclideanRemainder, (Argument0,)> where Self: Supports<EuclideanRemainder> { ... } fn exact_conversion<Parameter0>( self, ) -> PendingOperation<Self, ExactConversion<Parameter0>, ()> where Self: Supports<ExactConversion<Parameter0>> { ... } fn exterior_product<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, ExteriorProduct, (Argument0,)> where Self: Supports<ExteriorProduct> { ... } fn field_addition<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, FieldAddition, (Argument0,)> where Self: Supports<FieldAddition> { ... } fn field_assignment(self) -> PendingOperation<Self, FieldAssignment, ()> where Self: Supports<FieldAssignment> { ... } fn field_subtraction<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, FieldSubtraction, (Argument0,)> where Self: Supports<FieldSubtraction> { ... } fn floor(self) -> PendingOperation<Self, Floor, ()> where Self: Supports<Floor> { ... } fn floor_division<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, FloorDivision, (Argument0,)> where Self: Supports<FloorDivision> { ... } fn frobenius_norm(self) -> PendingOperation<Self, FrobeniusNorm, ()> where Self: Supports<FrobeniusNorm> { ... } fn frobenius_normalization( self, ) -> PendingOperation<Self, FrobeniusNormalization, ()> where Self: Supports<FrobeniusNormalization> { ... } fn function_application<Parameter0, Argument0>( self, function: Argument0, ) -> PendingOperation<Self, FunctionApplication<Parameter0>, (Argument0,)> where Self: Supports<FunctionApplication<Parameter0>> { ... } fn hadamard_product<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, HadamardProduct, (Argument0,)> where Self: Supports<HadamardProduct> { ... } fn hermitian_eigendecomposition( self, ) -> PendingOperation<Self, HermitianEigendecomposition, ()> where Self: Supports<HermitianEigendecomposition> { ... } fn hermitian_inner_product<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, HermitianInnerProduct, (Argument0,)> where Self: Supports<HermitianInnerProduct> { ... } fn hermitian_transpose( self, ) -> PendingOperation<Self, HermitianTranspose, ()> where Self: Supports<HermitianTranspose> { ... } fn independent_copy(self) -> PendingOperation<Self, IndependentCopy, ()> where Self: Supports<IndependentCopy> { ... } fn inverse_discrete_fourier_transform<Argument0, Argument1, Argument2>( self, axis: Argument0, result_axis: Argument1, normalization: Argument2, ) -> PendingOperation<Self, InverseDiscreteFourierTransform, (Argument0, Argument1, Argument2)> where Self: Supports<InverseDiscreteFourierTransform> { ... } fn least_squares<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, LeastSquares, (Argument0,)> where Self: Supports<LeastSquares> { ... } fn left_singular_vectors( self, ) -> PendingOperation<Self, LeftSingularVectors, ()> where Self: Supports<LeftSingularVectors> { ... } fn linear_combination<Argument0>( self, coordinates: Argument0, ) -> PendingOperation<Self, LinearCombination, (Argument0,)> where Self: Supports<LinearCombination> { ... } fn linear_solve<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, LinearSolve, (Argument0,)> where Self: Supports<LinearSolve> { ... } fn linear_transformation<Argument0>( self, coordinates: Argument0, ) -> PendingOperation<Self, LinearTransformation, (Argument0,)> where Self: Supports<LinearTransformation> { ... } fn logical_conjunction<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, LogicalConjunction, (Argument0,)> where Self: Supports<LogicalConjunction> { ... } fn logical_disjunction<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, LogicalDisjunction, (Argument0,)> where Self: Supports<LogicalDisjunction> { ... } fn logical_negation(self) -> PendingOperation<Self, LogicalNegation, ()> where Self: Supports<LogicalNegation> { ... } fn lower_triangular_factor( self, ) -> PendingOperation<Self, LowerTriangularFactor, ()> where Self: Supports<LowerTriangularFactor> { ... } fn lower_triangular_solve<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, LowerTriangularSolve, (Argument0,)> where Self: Supports<LowerTriangularSolve> { ... } fn lu_factorization(self) -> PendingOperation<Self, LuFactorization, ()> where Self: Supports<LuFactorization> { ... } fn matrix_multiplication<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, MatrixMultiplication, (Argument0,)> where Self: Supports<MatrixMultiplication> { ... } fn matrix_vector_multiplication<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, MatrixVectorMultiplication, (Argument0,)> where Self: Supports<MatrixVectorMultiplication> { ... } fn maximum_absolute_magnitude( self, ) -> PendingOperation<Self, MaximumAbsoluteMagnitude, ()> where Self: Supports<MaximumAbsoluteMagnitude> { ... } fn nearest_integer(self) -> PendingOperation<Self, NearestInteger, ()> where Self: Supports<NearestInteger> { ... } fn negation(self) -> PendingOperation<Self, Negation, ()> where Self: Supports<Negation> { ... } fn orthonormal_column_factor( self, ) -> PendingOperation<Self, OrthonormalColumnFactor, ()> where Self: Supports<OrthonormalColumnFactor> { ... } fn positive_definite_solve<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, PositiveDefiniteSolve, (Argument0,)> where Self: Supports<PositiveDefiniteSolve> { ... } fn qr_factorization(self) -> PendingOperation<Self, QrFactorization, ()> where Self: Supports<QrFactorization> { ... } fn right_singular_vectors_adjoint( self, ) -> PendingOperation<Self, RightSingularVectorsAdjoint, ()> where Self: Supports<RightSingularVectorsAdjoint> { ... } fn row_permutation(self) -> PendingOperation<Self, RowPermutation, ()> where Self: Supports<RowPermutation> { ... } fn scalar_addition<Argument0>( self, scalar: Argument0, ) -> PendingOperation<Self, ScalarAddition, (Argument0,)> where Self: Supports<ScalarAddition> { ... } fn scalar_division<Argument0>( self, scalar: Argument0, ) -> PendingOperation<Self, ScalarDivision, (Argument0,)> where Self: Supports<ScalarDivision> { ... } fn scalar_multiplication<Argument0>( self, scalar: Argument0, ) -> PendingOperation<Self, ScalarMultiplication, (Argument0,)> where Self: Supports<ScalarMultiplication> { ... } fn scalar_subtraction<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, ScalarSubtraction, (Argument0,)> where Self: Supports<ScalarSubtraction> { ... } fn schur_decomposition( self, ) -> PendingOperation<Self, SchurDecomposition, ()> where Self: Supports<SchurDecomposition> { ... } fn schur_form(self) -> PendingOperation<Self, SchurForm, ()> where Self: Supports<SchurForm> { ... } fn schur_vectors(self) -> PendingOperation<Self, SchurVectors, ()> where Self: Supports<SchurVectors> { ... } fn selected_neighborhood_summation<Argument0>( self, source: Argument0, ) -> PendingOperation<Self, SelectedNeighborhoodSummation, (Argument0,)> where Self: Supports<SelectedNeighborhoodSummation> { ... } fn singular_value_decomposition( self, ) -> PendingOperation<Self, SingularValueDecomposition, ()> where Self: Supports<SingularValueDecomposition> { ... } fn singular_values(self) -> PendingOperation<Self, SingularValues, ()> where Self: Supports<SingularValues> { ... } fn square_root(self) -> PendingOperation<Self, SquareRoot, ()> where Self: Supports<SquareRoot> { ... } fn squared_euclidean_norm( self, ) -> PendingOperation<Self, SquaredEuclideanNorm, ()> where Self: Supports<SquaredEuclideanNorm> { ... } fn squared_frobenius_norm( self, ) -> PendingOperation<Self, SquaredFrobeniusNorm, ()> where Self: Supports<SquaredFrobeniusNorm> { ... } fn squared_magnitude(self) -> PendingOperation<Self, SquaredMagnitude, ()> where Self: Supports<SquaredMagnitude> { ... } fn storage_conversion<Argument0>( self, storage: Argument0, ) -> PendingOperation<Self, StorageConversion, (Argument0,)> where Self: Supports<StorageConversion> { ... } fn summation(self) -> PendingOperation<Self, Summation, ()> where Self: Supports<Summation> { ... } fn tensor_addition<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, TensorAddition, (Argument0,)> where Self: Supports<TensorAddition> { ... } fn tensor_product<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, TensorProduct, (Argument0,)> where Self: Supports<TensorProduct> { ... } fn tensor_subtraction<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, TensorSubtraction, (Argument0,)> where Self: Supports<TensorSubtraction> { ... } fn trace(self) -> PendingOperation<Self, Trace, ()> where Self: Supports<Trace> { ... } fn transpose(self) -> PendingOperation<Self, Transpose, ()> where Self: Supports<Transpose> { ... } fn truncation(self) -> PendingOperation<Self, Truncation, ()> where Self: Supports<Truncation> { ... } fn upper_triangular_factor( self, ) -> PendingOperation<Self, UpperTriangularFactor, ()> where Self: Supports<UpperTriangularFactor> { ... } fn upper_triangular_solve<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, UpperTriangularSolve, (Argument0,)> where Self: Supports<UpperTriangularSolve> { ... } fn weight_replacement<Argument0, Argument1>( self, item: Argument0, weight: Argument1, ) -> PendingOperation<Self, WeightReplacement, (Argument0, Argument1)> where Self: Supports<WeightReplacement> { ... } fn weight_transfer<Argument0, Argument1, Argument2>( self, from: Argument0, to: Argument1, amount: Argument2, ) -> PendingOperation<Self, WeightTransfer, (Argument0, Argument1, Argument2)> where Self: Supports<WeightTransfer> { ... } fn weight_vector(self) -> PendingOperation<Self, WeightVector, ()> where Self: Supports<WeightVector> { ... } fn weighted_neighborhood_summation<Argument0>( self, source: Argument0, ) -> PendingOperation<Self, WeightedNeighborhoodSummation, (Argument0,)> where Self: Supports<WeightedNeighborhoodSummation> { ... } fn weighted_sampling<Argument0, Argument1>( self, random: Argument0, coordinates: Argument1, ) -> PendingOperation<Self, WeightedSampling, (Argument0, Argument1)> where Self: Supports<WeightedSampling> { ... } fn weighted_sampling_excluding<Argument0, Argument1, Argument2>( self, random: Argument0, coordinates: Argument1, excluded: Argument2, ) -> PendingOperation<Self, WeightedSamplingExcluding, (Argument0, Argument1, Argument2)> where Self: Supports<WeightedSamplingExcluding> { ... } fn composition<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, Composition, (Argument0,)> where Self: Supports<Composition> { ... } fn basis_transformation<Argument0>( self, bases: Argument0, ) -> PendingOperation<Self, BasisTransformation, (Argument0,)> where Self: Supports<BasisTransformation> { ... } fn adjoint<Argument0, Argument1>( self, source_metric: Argument0, target_metric: Argument1, ) -> PendingOperation<Self, Adjoint, (Argument0, Argument1)> where Self: Supports<Adjoint> { ... } fn metric_pairing<Argument0, Argument1>( self, left: Argument0, right: Argument1, ) -> PendingOperation<Self, MetricPairing, (Argument0, Argument1)> where Self: Supports<MetricPairing> { ... } fn squared_norm<Argument0>( self, vector: Argument0, ) -> PendingOperation<Self, SquaredNorm, (Argument0,)> where Self: Supports<SquaredNorm> { ... } fn norm<Argument0>( self, vector: Argument0, ) -> PendingOperation<Self, Norm, (Argument0,)> where Self: Supports<Norm> { ... } fn squared_distance<Argument0, Argument1>( self, left: Argument0, right: Argument1, ) -> PendingOperation<Self, SquaredDistance, (Argument0, Argument1)> where Self: Supports<SquaredDistance> { ... } fn distance<Argument0, Argument1>( self, left: Argument0, right: Argument1, ) -> PendingOperation<Self, Distance, (Argument0, Argument1)> where Self: Supports<Distance> { ... } fn angle<Argument0, Argument1>( self, left: Argument0, right: Argument1, ) -> PendingOperation<Self, Angle, (Argument0, Argument1)> where Self: Supports<Angle> { ... } }",
+      "declaration": "pub trait MathematicalOperations: Source + Sized { Show 113 methods // Provided methods fn absolute_value(self) -> PendingOperation<Self, AbsoluteValue, ()> where Self: Supports<AbsoluteValue> { ... } fn assignment(self) -> PendingOperation<Self, Assignment, ()> where Self: Supports<Assignment> { ... } fn axis_euclidean_normalization<Argument0>( self, name: Argument0, ) -> PendingOperation<Self, AxisEuclideanNormalization, (Argument0,)> where Self: Supports<AxisEuclideanNormalization> { ... } fn axis_euclidean_norms<Argument0>( self, name: Argument0, ) -> PendingOperation<Self, AxisEuclideanNorms, (Argument0,)> where Self: Supports<AxisEuclideanNorms> { ... } fn axis_permutation<Argument0>( self, names: Argument0, ) -> PendingOperation<Self, AxisPermutation, (Argument0,)> where Self: Supports<AxisPermutation> { ... } fn axis_reindexing<Argument0>( self, axes: Argument0, ) -> PendingOperation<Self, AxisReindexing, (Argument0,)> where Self: Supports<AxisReindexing> { ... } fn axis_renaming<Argument0>( self, renamings: Argument0, ) -> PendingOperation<Self, AxisRenaming, (Argument0,)> where Self: Supports<AxisRenaming> { ... } fn axis_scalar_multiplication<Argument0, Argument1>( self, component_axis: Argument0, scales: Argument1, ) -> PendingOperation<Self, AxisScalarMultiplication, (Argument0, Argument1)> where Self: Supports<AxisScalarMultiplication> { ... } fn axis_squared_euclidean_norms<Argument0>( self, name: Argument0, ) -> PendingOperation<Self, AxisSquaredEuclideanNorms, (Argument0,)> where Self: Supports<AxisSquaredEuclideanNorms> { ... } fn axis_summation<Argument0>( self, names: Argument0, ) -> PendingOperation<Self, AxisSummation, (Argument0,)> where Self: Supports<AxisSummation> { ... } fn batched_contraction<Argument0, Argument1, Argument2>( self, right: Argument0, contracted: Argument1, batches: Argument2, ) -> PendingOperation<Self, BatchedContraction, (Argument0, Argument1, Argument2)> where Self: Supports<BatchedContraction> { ... } fn bilinear_pairing<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, BilinearPairing, (Argument0,)> where Self: Supports<BilinearPairing> { ... } fn binary_entrywise_mapping<Parameter0, Argument0, Argument1>( self, right: Argument0, function: Argument1, ) -> PendingOperation<Self, BinaryEntrywiseMapping<Parameter0>, (Argument0, Argument1)> where Self: Supports<BinaryEntrywiseMapping<Parameter0>> { ... } fn binary_function_application<Parameter0, Argument0, Argument1>( self, right: Argument0, function: Argument1, ) -> PendingOperation<Self, BinaryFunctionApplication<Parameter0>, (Argument0, Argument1)> where Self: Supports<BinaryFunctionApplication<Parameter0>> { ... } fn broadcasting<Argument0, Argument1>( self, axes: Argument0, target_arguments: Argument1, ) -> PendingOperation<Self, Broadcasting, (Argument0, Argument1)> where Self: Supports<Broadcasting> { ... } fn category_counts<Argument0>( self, categories: Argument0, ) -> PendingOperation<Self, CategoryCounts, (Argument0,)> where Self: Supports<CategoryCounts> { ... } fn ceiling(self) -> PendingOperation<Self, Ceiling, ()> where Self: Supports<Ceiling> { ... } fn cholesky_factorization( self, ) -> PendingOperation<Self, CholeskyFactorization, ()> where Self: Supports<CholeskyFactorization> { ... } fn column_permutation(self) -> PendingOperation<Self, ColumnPermutation, ()> where Self: Supports<ColumnPermutation> { ... } fn conjugation(self) -> PendingOperation<Self, Conjugation, ()> where Self: Supports<Conjugation> { ... } fn constant_assignment<Argument0>( self, value: Argument0, ) -> PendingOperation<Self, ConstantAssignment, (Argument0,)> where Self: Supports<ConstantAssignment> { ... } fn contraction<Argument0, Argument1>( self, right: Argument0, pairs: Argument1, ) -> PendingOperation<Self, Contraction, (Argument0, Argument1)> where Self: Supports<Contraction> { ... } fn conversion<Parameter0>( self, ) -> PendingOperation<Self, Conversion<Parameter0>, ()> where Self: Supports<Conversion<Parameter0>> { ... } fn coordinates_in_basis<Argument0>( self, coordinates: Argument0, ) -> PendingOperation<Self, CoordinatesInBasis, (Argument0,)> where Self: Supports<CoordinatesInBasis> { ... } fn cross_product<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, CrossProduct, (Argument0,)> where Self: Supports<CrossProduct> { ... } fn degree_normalized_selected_neighborhood_summation<Argument0>( self, source: Argument0, ) -> PendingOperation<Self, DegreeNormalizedSelectedNeighborhoodSummation, (Argument0,)> where Self: Supports<DegreeNormalizedSelectedNeighborhoodSummation> { ... } fn discrete_fourier_transform<Argument0, Argument1, Argument2>( self, axis: Argument0, result_axis: Argument1, normalization: Argument2, ) -> PendingOperation<Self, DiscreteFourierTransform, (Argument0, Argument1, Argument2)> where Self: Supports<DiscreteFourierTransform> { ... } fn domain_embedding(self) -> PendingOperation<Self, DomainEmbedding, ()> where Self: Supports<DomainEmbedding> { ... } fn eigendecomposition( self, ) -> PendingOperation<Self, Eigendecomposition, ()> where Self: Supports<Eigendecomposition> { ... } fn eigenvalues(self) -> PendingOperation<Self, Eigenvalues, ()> where Self: Supports<Eigenvalues> { ... } fn eigenvectors(self) -> PendingOperation<Self, Eigenvectors, ()> where Self: Supports<Eigenvectors> { ... } fn entrywise_division<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, EntrywiseDivision, (Argument0,)> where Self: Supports<EntrywiseDivision> { ... } fn entrywise_mapping<Parameter0, Argument0>( self, function: Argument0, ) -> PendingOperation<Self, EntrywiseMapping<Parameter0>, (Argument0,)> where Self: Supports<EntrywiseMapping<Parameter0>> { ... } fn euclidean_division<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, EuclideanDivision, (Argument0,)> where Self: Supports<EuclideanDivision> { ... } fn euclidean_norm(self) -> PendingOperation<Self, EuclideanNorm, ()> where Self: Supports<EuclideanNorm> { ... } fn euclidean_normalization( self, ) -> PendingOperation<Self, EuclideanNormalization, ()> where Self: Supports<EuclideanNormalization> { ... } fn euclidean_remainder<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, EuclideanRemainder, (Argument0,)> where Self: Supports<EuclideanRemainder> { ... } fn exact_conversion<Parameter0>( self, ) -> PendingOperation<Self, ExactConversion<Parameter0>, ()> where Self: Supports<ExactConversion<Parameter0>> { ... } fn exterior_product<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, ExteriorProduct, (Argument0,)> where Self: Supports<ExteriorProduct> { ... } fn field_addition<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, FieldAddition, (Argument0,)> where Self: Supports<FieldAddition> { ... } fn field_assignment(self) -> PendingOperation<Self, FieldAssignment, ()> where Self: Supports<FieldAssignment> { ... } fn field_subtraction<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, FieldSubtraction, (Argument0,)> where Self: Supports<FieldSubtraction> { ... } fn floor(self) -> PendingOperation<Self, Floor, ()> where Self: Supports<Floor> { ... } fn floor_division<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, FloorDivision, (Argument0,)> where Self: Supports<FloorDivision> { ... } fn frobenius_norm(self) -> PendingOperation<Self, FrobeniusNorm, ()> where Self: Supports<FrobeniusNorm> { ... } fn frobenius_normalization( self, ) -> PendingOperation<Self, FrobeniusNormalization, ()> where Self: Supports<FrobeniusNormalization> { ... } fn function_application<Parameter0, Argument0>( self, function: Argument0, ) -> PendingOperation<Self, FunctionApplication<Parameter0>, (Argument0,)> where Self: Supports<FunctionApplication<Parameter0>> { ... } fn hadamard_product<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, HadamardProduct, (Argument0,)> where Self: Supports<HadamardProduct> { ... } fn hermitian_eigendecomposition( self, ) -> PendingOperation<Self, HermitianEigendecomposition, ()> where Self: Supports<HermitianEigendecomposition> { ... } fn hermitian_inner_product<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, HermitianInnerProduct, (Argument0,)> where Self: Supports<HermitianInnerProduct> { ... } fn hermitian_transpose( self, ) -> PendingOperation<Self, HermitianTranspose, ()> where Self: Supports<HermitianTranspose> { ... } fn independent_copy(self) -> PendingOperation<Self, IndependentCopy, ()> where Self: Supports<IndependentCopy> { ... } fn inverse_discrete_fourier_transform<Argument0, Argument1, Argument2>( self, axis: Argument0, result_axis: Argument1, normalization: Argument2, ) -> PendingOperation<Self, InverseDiscreteFourierTransform, (Argument0, Argument1, Argument2)> where Self: Supports<InverseDiscreteFourierTransform> { ... } fn least_squares<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, LeastSquares, (Argument0,)> where Self: Supports<LeastSquares> { ... } fn left_singular_vectors( self, ) -> PendingOperation<Self, LeftSingularVectors, ()> where Self: Supports<LeftSingularVectors> { ... } fn linear_combination<Argument0>( self, coordinates: Argument0, ) -> PendingOperation<Self, LinearCombination, (Argument0,)> where Self: Supports<LinearCombination> { ... } fn linear_solve<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, LinearSolve, (Argument0,)> where Self: Supports<LinearSolve> { ... } fn linear_transformation<Argument0>( self, coordinates: Argument0, ) -> PendingOperation<Self, LinearTransformation, (Argument0,)> where Self: Supports<LinearTransformation> { ... } fn logical_conjunction<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, LogicalConjunction, (Argument0,)> where Self: Supports<LogicalConjunction> { ... } fn logical_disjunction<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, LogicalDisjunction, (Argument0,)> where Self: Supports<LogicalDisjunction> { ... } fn logical_negation(self) -> PendingOperation<Self, LogicalNegation, ()> where Self: Supports<LogicalNegation> { ... } fn lower_triangular_factor( self, ) -> PendingOperation<Self, LowerTriangularFactor, ()> where Self: Supports<LowerTriangularFactor> { ... } fn lower_triangular_solve<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, LowerTriangularSolve, (Argument0,)> where Self: Supports<LowerTriangularSolve> { ... } fn lu_factorization(self) -> PendingOperation<Self, LuFactorization, ()> where Self: Supports<LuFactorization> { ... } fn matrix_multiplication<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, MatrixMultiplication, (Argument0,)> where Self: Supports<MatrixMultiplication> { ... } fn matrix_vector_multiplication<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, MatrixVectorMultiplication, (Argument0,)> where Self: Supports<MatrixVectorMultiplication> { ... } fn maximum_absolute_magnitude( self, ) -> PendingOperation<Self, MaximumAbsoluteMagnitude, ()> where Self: Supports<MaximumAbsoluteMagnitude> { ... } fn nearest_integer(self) -> PendingOperation<Self, NearestInteger, ()> where Self: Supports<NearestInteger> { ... } fn negation(self) -> PendingOperation<Self, Negation, ()> where Self: Supports<Negation> { ... } fn orthonormal_column_factor( self, ) -> PendingOperation<Self, OrthonormalColumnFactor, ()> where Self: Supports<OrthonormalColumnFactor> { ... } fn positive_definite_solve<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, PositiveDefiniteSolve, (Argument0,)> where Self: Supports<PositiveDefiniteSolve> { ... } fn qr_factorization(self) -> PendingOperation<Self, QrFactorization, ()> where Self: Supports<QrFactorization> { ... } fn right_singular_vectors_adjoint( self, ) -> PendingOperation<Self, RightSingularVectorsAdjoint, ()> where Self: Supports<RightSingularVectorsAdjoint> { ... } fn row_permutation(self) -> PendingOperation<Self, RowPermutation, ()> where Self: Supports<RowPermutation> { ... } fn scalar_addition<Argument0>( self, scalar: Argument0, ) -> PendingOperation<Self, ScalarAddition, (Argument0,)> where Self: Supports<ScalarAddition> { ... } fn scalar_division<Argument0>( self, scalar: Argument0, ) -> PendingOperation<Self, ScalarDivision, (Argument0,)> where Self: Supports<ScalarDivision> { ... } fn scalar_multiplication<Argument0>( self, scalar: Argument0, ) -> PendingOperation<Self, ScalarMultiplication, (Argument0,)> where Self: Supports<ScalarMultiplication> { ... } fn scalar_subtraction<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, ScalarSubtraction, (Argument0,)> where Self: Supports<ScalarSubtraction> { ... } fn schur_decomposition( self, ) -> PendingOperation<Self, SchurDecomposition, ()> where Self: Supports<SchurDecomposition> { ... } fn schur_form(self) -> PendingOperation<Self, SchurForm, ()> where Self: Supports<SchurForm> { ... } fn schur_vectors(self) -> PendingOperation<Self, SchurVectors, ()> where Self: Supports<SchurVectors> { ... } fn selected_neighborhood_summation<Argument0>( self, source: Argument0, ) -> PendingOperation<Self, SelectedNeighborhoodSummation, (Argument0,)> where Self: Supports<SelectedNeighborhoodSummation> { ... } fn singular_value_decomposition( self, ) -> PendingOperation<Self, SingularValueDecomposition, ()> where Self: Supports<SingularValueDecomposition> { ... } fn singular_values(self) -> PendingOperation<Self, SingularValues, ()> where Self: Supports<SingularValues> { ... } fn square_root(self) -> PendingOperation<Self, SquareRoot, ()> where Self: Supports<SquareRoot> { ... } fn squared_euclidean_norm( self, ) -> PendingOperation<Self, SquaredEuclideanNorm, ()> where Self: Supports<SquaredEuclideanNorm> { ... } fn squared_frobenius_norm( self, ) -> PendingOperation<Self, SquaredFrobeniusNorm, ()> where Self: Supports<SquaredFrobeniusNorm> { ... } fn squared_magnitude(self) -> PendingOperation<Self, SquaredMagnitude, ()> where Self: Supports<SquaredMagnitude> { ... } fn storage_conversion<Argument0>( self, storage: Argument0, ) -> PendingOperation<Self, StorageConversion, (Argument0,)> where Self: Supports<StorageConversion> { ... } fn summation(self) -> PendingOperation<Self, Summation, ()> where Self: Supports<Summation> { ... } fn tensor_addition<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, TensorAddition, (Argument0,)> where Self: Supports<TensorAddition> { ... } fn tensor_product<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, TensorProduct, (Argument0,)> where Self: Supports<TensorProduct> { ... } fn tensor_subtraction<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, TensorSubtraction, (Argument0,)> where Self: Supports<TensorSubtraction> { ... } fn trace(self) -> PendingOperation<Self, Trace, ()> where Self: Supports<Trace> { ... } fn transpose(self) -> PendingOperation<Self, Transpose, ()> where Self: Supports<Transpose> { ... } fn truncation(self) -> PendingOperation<Self, Truncation, ()> where Self: Supports<Truncation> { ... } fn upper_triangular_factor( self, ) -> PendingOperation<Self, UpperTriangularFactor, ()> where Self: Supports<UpperTriangularFactor> { ... } fn upper_triangular_solve<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, UpperTriangularSolve, (Argument0,)> where Self: Supports<UpperTriangularSolve> { ... } fn weight_replacement<Argument0, Argument1>( self, item: Argument0, weight: Argument1, ) -> PendingOperation<Self, WeightReplacement, (Argument0, Argument1)> where Self: Supports<WeightReplacement> { ... } fn weight_transfer<Argument0, Argument1, Argument2>( self, from: Argument0, to: Argument1, amount: Argument2, ) -> PendingOperation<Self, WeightTransfer, (Argument0, Argument1, Argument2)> where Self: Supports<WeightTransfer> { ... } fn weight_vector(self) -> PendingOperation<Self, WeightVector, ()> where Self: Supports<WeightVector> { ... } fn weighted_neighborhood_summation<Argument0>( self, source: Argument0, ) -> PendingOperation<Self, WeightedNeighborhoodSummation, (Argument0,)> where Self: Supports<WeightedNeighborhoodSummation> { ... } fn weighted_sampling<Argument0, Argument1>( self, random: Argument0, coordinates: Argument1, ) -> PendingOperation<Self, WeightedSampling, (Argument0, Argument1)> where Self: Supports<WeightedSampling> { ... } fn weighted_sampling_excluding<Argument0, Argument1, Argument2>( self, random: Argument0, coordinates: Argument1, excluded: Argument2, ) -> PendingOperation<Self, WeightedSamplingExcluding, (Argument0, Argument1, Argument2)> where Self: Supports<WeightedSamplingExcluding> { ... } fn composition<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, Composition, (Argument0,)> where Self: Supports<Composition> { ... } fn basis_transformation<Argument0>( self, bases: Argument0, ) -> PendingOperation<Self, BasisTransformation, (Argument0,)> where Self: Supports<BasisTransformation> { ... } fn adjoint<Argument0, Argument1>( self, source_metric: Argument0, target_metric: Argument1, ) -> PendingOperation<Self, Adjoint, (Argument0, Argument1)> where Self: Supports<Adjoint> { ... } fn metric_pairing<Argument0, Argument1>( self, left: Argument0, right: Argument1, ) -> PendingOperation<Self, MetricPairing, (Argument0, Argument1)> where Self: Supports<MetricPairing> { ... } fn squared_norm<Argument0>( self, vector: Argument0, ) -> PendingOperation<Self, SquaredNorm, (Argument0,)> where Self: Supports<SquaredNorm> { ... } fn norm<Argument0>( self, vector: Argument0, ) -> PendingOperation<Self, Norm, (Argument0,)> where Self: Supports<Norm> { ... } fn squared_distance<Argument0, Argument1>( self, left: Argument0, right: Argument1, ) -> PendingOperation<Self, SquaredDistance, (Argument0, Argument1)> where Self: Supports<SquaredDistance> { ... } fn distance<Argument0, Argument1>( self, left: Argument0, right: Argument1, ) -> PendingOperation<Self, Distance, (Argument0, Argument1)> where Self: Supports<Distance> { ... } fn angle<Argument0, Argument1>( self, left: Argument0, right: Argument1, ) -> PendingOperation<Self, Angle, (Argument0, Argument1)> where Self: Supports<Angle> { ... } }",
       "fields_and_variants": [],
       "methods": {
         "method.absolute_value": [
@@ -6429,8 +6463,8 @@
         "method.batched_contraction": [
           " :: fn batched_contraction<Argument0, Argument1, Argument2>( self, right: Argument0, contracted: Argument1, batches: Argument2, ) -> PendingOperation<Self, BatchedContraction, (Argument0, Argument1, Argument2)>where Self: Supports<BatchedContraction>,"
         ],
-        "method.bilinear_inner_product": [
-          " :: fn bilinear_inner_product<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, BilinearInnerProduct, (Argument0,)>where Self: Supports<BilinearInnerProduct>,"
+        "method.bilinear_pairing": [
+          " :: fn bilinear_pairing<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, BilinearPairing, (Argument0,)>where Self: Supports<BilinearPairing>,"
         ],
         "method.binary_entrywise_mapping": [
           " :: fn binary_entrywise_mapping<Parameter0, Argument0, Argument1>( self, right: Argument0, function: Argument1, ) -> PendingOperation<Self, BinaryEntrywiseMapping<Parameter0>, (Argument0, Argument1)>where Self: Supports<BinaryEntrywiseMapping<Parameter0>>,"
@@ -6745,6 +6779,7 @@
     "formulation",
     "initialization",
     "input",
+    "prelude",
     "scalar",
     "serialization",
     "structure",

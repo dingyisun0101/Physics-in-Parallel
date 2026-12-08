@@ -27,6 +27,15 @@ fn restore(
     )
 }
 impl SpatialIndex {
+    /// Prepares a coherent save of this materialized index's four authoritative inputs.
+    pub fn prepare_serialization_to<'a>(
+        &'a self,
+        destination: impl Into<SerializationDestination<'a>>,
+    ) -> Result<PreparedSerialization<'a>> {
+        PreparedSerialization::new(destination, move || {
+            crate::execution::with_object_state(self, snapshot)
+        })
+    }
     /// Prepares reading positions, bounds and cell width; numerical geometry is checked at initialization.
     pub fn prepare_deserialization_from<'a>(
         source: impl Into<SerializationSource<'a>>,
@@ -47,15 +56,18 @@ impl SpatialIndexState {
         &'a self,
         destination: impl Into<SerializationDestination<'a>>,
     ) -> Result<PreparedSerialization<'a>> {
-        PreparedSerialization::new(destination, move || {
-            let inputs = crate::preparation::observe_roots(&self.source, &self.slots)?;
-            let objects = inputs
-                .iter()
-                .map(|input| crate::input::encode_object(&input.values, &input.metadata))
-                .collect::<Result<_>>()?;
-            Record::described("spatial_index", &(), objects)
-        })
+        PreparedSerialization::new(destination, move || snapshot(self))
     }
+}
+
+/// Capture all geometry and position inputs in one compute observation.
+fn snapshot(state: &SpatialIndexState) -> Result<Record> {
+    let inputs = crate::preparation::observe_roots(&state.source, &state.slots)?;
+    let objects = inputs
+        .iter()
+        .map(|input| crate::input::encode_object(&input.values, &input.metadata))
+        .collect::<Result<_>>()?;
+    Record::described("spatial_index", &(), objects)
 }
 impl PreparedDeserialization<'_, SpatialIndex> {
     /// Chooses one explicit new Real precision for every coordinate and geometry input.

@@ -1,0 +1,17 @@
+{
+  "command": [
+    "rustdoc",
+    "+1.97.0",
+    "--test",
+    "crates/staged-math/README.md",
+    "--edition=2024",
+    "--extern",
+    "staged_math=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/debug/libstaged_math.rlib",
+    "-L",
+    "dependency=/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel/target/staged-build/debug/deps",
+    "--test-args=--test-threads=1",
+    "-D",
+    "warnings"
+  ],
+  "exit_code": 0
+}

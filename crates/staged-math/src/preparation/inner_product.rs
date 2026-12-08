@@ -52,7 +52,7 @@ impl Primitive for InnerProduct {
         if self.conjugate_left {
             "Hermitian inner product"
         } else {
-            "bilinear inner product"
+            "bilinear pairing"
         }
     }
     fn binding(&self) -> BindingRelation {
@@ -127,7 +127,7 @@ fn kernel<R: Element, const CONJUGATE: bool>(
     let operation = if CONJUGATE {
         "Hermitian inner product"
     } else {
-        "bilinear inner product"
+        "bilinear pairing"
     };
     Ok(Box::new(move |context, inputs| {
         let left = inputs[0].storage.read::<R>(context)?;
@@ -207,7 +207,7 @@ fn field_kernel<R: FieldFold, const CONJUGATE: bool>(
     let operation = if CONJUGATE {
         "Hermitian inner product"
     } else {
-        "bilinear inner product"
+        "bilinear pairing"
     };
     Ok(Box::new(move |context, inputs| {
         let left = inputs[0].storage.read::<R>(context)?;

@@ -2,7 +2,7 @@
 use staged_math::{
     MathematicalOperations, NewObject, ThisObject,
     domain::Real,
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{ExecutionContext, State, UpdatePlan},
     initialization, real,
     tensor::{Axis, Matrix, Vector},
 };
@@ -55,7 +55,7 @@ fn solves_and_components_share_one_definition_and_independent_runs() {
         .upper_triangular_factor()
         .write_result_to(NewObject)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&first)
         .include(&second)
         .include(&lower)
@@ -176,7 +176,7 @@ fn checkpoint_rebuilds_the_saved_factor_operator_not_the_updated_matrix() {
         .linear_solve(&right)
         .write_result_to(&mut solution)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&operator)
         .include(&solution)
         .with_transition(UpdatePlan::ordered((update_operator, update_solution)))
@@ -424,7 +424,7 @@ fn supplied_and_consuming_deferred_components_use_shared_dependencies() {
 fn basis_coordinates_and_linear_combinations_use_the_same_immutable_generators() {
     use staged_math::structure::CoordinateSpace;
     let context = ExecutionContext::cpu().unwrap();
-    let space = CoordinateSpace::new(Axis::with_length(2).unwrap());
+    let space = CoordinateSpace::declare(Axis::with_length(2).unwrap());
     let mut generators = matrix(vec![2., 0., 0., 4.]);
     let map = {
         let mut coordinate_map =

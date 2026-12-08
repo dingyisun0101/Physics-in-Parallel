@@ -2,7 +2,7 @@
 #![cfg(feature = "scalar-cpu")]
 use staged_math::{
     ErrorKind, MathematicalOperations, NewObject, Result,
-    execution::{ExecutionContext, Initializers, ObjectCollection},
+    execution::{ExecutionContext, Initializers, State},
     initialization::{self, InitializerRecipe},
     real,
     scalar::Scalar,
@@ -234,7 +234,7 @@ fn prepared_snapshot_stays_fixed_and_new_run_sources_cannot_override_attachment(
     );
     assert!(source.prepare_from(4_f64, &context).is_err());
     assert!(
-        ObjectCollection::new()
+        State::declare()
             .include(&source)
             .prepare_from(bindings, &context)
             .is_err()
@@ -365,9 +365,9 @@ fn field_and_graph_sources_preserve_predeclared_structure_in_joint_batches() {
     let context = ExecutionContext::cpu().unwrap();
     let nodes = Axis::with_length(3).unwrap();
     let mut graph = NeighborGraph::declare(nodes.clone(), [[1, 2], [2, 3]]).unwrap();
-    let lattice = CartesianLattice::periodic([nodes]).unwrap();
+    let lattice = CartesianLattice::declare([nodes], [true; 1]).unwrap();
     let mut field = Field::declare(lattice.clone(), []).unwrap();
-    let collection = ObjectCollection::new().include(&graph).include(&field);
+    let collection = State::declare().include(&graph).include(&field);
     let sources = Initializers::new()
         .with_initializer(&graph, vec![2_f32, 3.])
         .unwrap()
@@ -438,7 +438,7 @@ fn mathematical_algorithm_roles_accept_declaration_before_their_values_exist() {
     };
     let context = ExecutionContext::cpu().unwrap();
     let axis = Axis::with_length(2).unwrap();
-    let space = CoordinateSpace::new(axis.clone().with_name("component").unwrap());
+    let space = CoordinateSpace::declare(axis.clone().with_name("component").unwrap());
     let mut map = LinearMap::declare(space.clone(), space.clone()).unwrap();
     let mut basis = Basis::declare(space.clone(), space).unwrap();
     let mut factors = Factorization::<PivotedLu>::declare(axis.clone(), axis.clone()).unwrap();
@@ -540,7 +540,7 @@ fn canonical_graph_batches_check_topology_and_restore_an_independent_run() {
         .scalar_addition(&real!(1))
         .write_result_to(ThisObject)
         .unwrap();
-    let model = ObjectCollection::new()
+    let model = State::declare()
         .include(&graph)
         .include(&clock)
         .with_transition(UpdatePlan::ordered((update,)));

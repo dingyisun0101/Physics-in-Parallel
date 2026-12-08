@@ -220,7 +220,7 @@ fn integer_real_metrics_share_kernels_and_reject_boolean_even_when_empty() {
     source.with_initializer(vec![3_i16, 4]).unwrap();
     let norm = (&source)
         .euclidean_norm()
-        .write_result_to(NewObject.codomain::<Real>())
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         norm.prepare(&context)
@@ -278,7 +278,7 @@ fn integer_real_metrics_share_kernels_and_reject_boolean_even_when_empty() {
     assert_eq!(
         (&ready)
             .euclidean_norm()
-            .write_result_to(NewObject.codomain::<Real>())
+            .write_result_to(NewObject)
             .err()
             .unwrap()
             .kind(),

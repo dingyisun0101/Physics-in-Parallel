@@ -1,7 +1,7 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, MathematicalOperations, NewObject, ThisObject,
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{ExecutionContext, State, UpdatePlan},
     initialization,
     scalar::IntegerBounds,
     tensor::{Axis, Index, Matrix, Tensor, Vector},
@@ -269,7 +269,7 @@ fn reindexed_aliases_retain_original_owner_coordinates_and_type_requirements() {
         .tensor_addition(&increment)
         .write_result_to(ThisObject)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&source)
         .include(&alias)
         .with_transition(UpdatePlan::ordered((update,)))

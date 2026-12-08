@@ -21,9 +21,9 @@ def group(names, status, replacement, evidence, note=""):
 
 
 group("shape", "mapped", "axes(); each Axis::len()", "containers.rs", "Builder shape is metadata available before initialization.")
-group("empty finish", "semantic", "from_initializer(...); prepare(...); initialize()", "initializers.rs", "No partially filled mathematical owner escapes; stage host input or supply a complete initializer recipe.")
-group("from_values from_vec try_from_vec", "mapped", "input::native_values with from_initializer", "cpu.rs", "Native source representation is a hard requirement.")
-group("from_entries from_triplets", "mapped", "input::native_entries with from_initializer", "sparse.rs", "Coordinates are mathematical labels; duplicates error, rather than implicitly overwrite or accumulate.")
+group("empty finish", "semantic", "declare(...); with_initializer(...); materialize(...) or prepare(...).instantiate()", "initializers.rs", "No partially filled mathematical owner escapes; stage host input or supply a complete initializer recipe.")
+group("from_values from_vec try_from_vec", "mapped", "declare(...).with_representation::<R>(); with_initializer(native_values)", "cpu.rs", "A native slice or Vec attaches through the one initializer method; its ABI must agree with the selected representation, without a silent cast.")
+group("from_entries from_triplets", "mapped", "declare(...).with_storage(Storage::Sparse); with_initializer(entries)", "sparse.rs", "Native entries contain mathematical index tuples and values; their ABI must agree with the selected representation. Duplicates error rather than implicitly overwrite or accumulate.")
 group("zeros", "mapped", "initialization::zeros", "initializers.rs")
 group("filled", "mapped", "initialization::constant", "initializers.rs")
 group("from_fn", "mapped", "initialization::generated_native", "host_functions.rs", "The callback receives mathematical labels at launch; native result type is explicit.")
@@ -48,8 +48,8 @@ group("abs", "semantic", "absolute_value; Complex uses an explicit Real codomain
 group("norm_squared", "semantic", "entrywise squared_magnitude", "squared_magnitude.rs", "This old name describes entrywise squares, not a reduced norm; Complex results are Real.")
 group("sqrt", "semantic", "square_root", "native_unary.rs", "Principal branch, explicit admissible codomain; negative Real input errors unless explicitly embedded in Complex.")
 group("transpose hermitian_transpose", "mapped", "Matrix::transpose / hermitian_transpose; general Tensor axis_permutation and conjugation", "ranked_destinations.rs")
-group("dot hermitian_dot", "mapped", "Tensor / Vector bilinear_inner_product and hermitian_inner_product", "tensor_inner_products.rs", "Fused logical-order pairing returns Scalar directly; ordered index sets must agree by argument position.")
-group("norm_squared_real norm", "semantic", "squared_euclidean_norm / euclidean_norm; Matrix uses Frobenius names", "filling_and_metrics.rs", "The scalar result is Real. Integer-to-Real is an explicit codomain change.")
+group("dot hermitian_dot", "mapped", "Tensor / Vector bilinear_pairing and hermitian_inner_product", "tensor_inner_products.rs", "Fused logical-order pairing returns Scalar directly; ordered index sets must agree by argument position.")
+group("norm_squared_real norm", "semantic", "squared_euclidean_norm / euclidean_norm; Matrix uses Frobenius names", "filling_and_metrics.rs", "The scalar result is intrinsically Real, inferred with NewObject; source values and their fixed representation remain unchanged.")
 group("cross wedge", "mapped", "Vector::cross_product / exterior_product", "ranked_destinations.rs", "Three ordered components for cross product; explicit free-axis names for exterior product.")
 group("matmul matmul_into", "mapped", "matrix_multiplication or explicit named-axis contraction", "ranked_destinations.rs", "A supplied destination keeps its own storage; every output is checked before publication.")
 group("try_cast cast try_clone_as try_cast_to cast_to", "semantic", "try_into_representation / try_clone_as; exact_conversion when required", "conversions.rs", "Consumption and numerical exactness are distinct choices; a failed consuming conversion recovers the source.")
@@ -60,7 +60,7 @@ group("mul_vectors_into", "mapped", "Tensor contraction over the component axis,
 group("vector vector_into axis axis_into", "mapped", "fixed-index Selection and selected observation", "strided_views.rs", "Selections preserve the remaining mathematical index sets; public observations own their values.")
 group("set_vector set_axis", "mapped", "selected view write_native_values or retained assignment", "ready_writes.rs", "All selected values are validated before publication; no escaping mutable native slice.")
 group("scale_vectors", "mapped", "axis_scalar_multiplication", "filling_and_metrics.rs", "Scales have exactly the remaining ordered index sets, without a broadcast temporary.")
-group("norms norms_real", "semantic", "axis_euclidean_norms with Real codomain", "algebra.rs", "Complex magnitudes return Real; integer metrics need explicit Real domain selection.")
+group("norms norms_real", "semantic", "axis_euclidean_norms with intrinsic Real codomain", "algebra.rs", "NewObject infers Real; Complex component width is preserved and an existing Real destination supplies its fixed precision.")
 group("normalize", "semantic", "axis_euclidean_normalization", "algebra.rs", "A zero vector reports a domain error; it is not silently left unchanged.")
 group("to_polar", "semantic", "axis_euclidean_norms and axis_euclidean_normalization", "algebra.rs", "Magnitude plus unit direction, not spherical angles. A zero direction is undefined and explicitly errors; callers needing the legacy zero-direction sentinel must choose that application convention themselves.")
 

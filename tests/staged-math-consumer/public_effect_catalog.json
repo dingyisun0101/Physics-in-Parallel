@@ -1,21 +1,21 @@
 {
   "format": "staged-math.public-effects.v1",
   "scope": "all-feature exported items; own methods include generated overloads and compute re-exports; inherited MathematicalOperations methods inventoried once on their defining trait; standard blanket/num-complex methods delegated",
-  "source_catalog_sha256": "27f9b54b99e18e08a2e3bd9a37f3dd8e79633613a667fa86b56c594ed7c4914a",
+  "source_catalog_sha256": "e096ba14600595b7f6bd873855c4107b1bda3af939c46175dfd7168f0af1dfea",
   "exported_items": 212,
-  "signatures_and_associated_items": 2647,
-  "classified": 2647,
+  "signatures_and_associated_items": 2659,
+  "classified": 2659,
   "effect_counts": {
     "allocate_workspace_or_buffer": 6,
     "associated_metadata": 464,
     "capture_independent_observation": 49,
-    "capture_preparation_or_io_plan": 70,
+    "capture_preparation_or_io_plan": 82,
     "change_existing_receiver": 35,
     "change_explicit_mutable_argument": 22,
     "complete_explicit_destination_operation": 1,
     "configure_pending_mathematical_operation": 1,
     "construct_descriptor_or_deferred_value": 117,
-    "construct_value_or_evaluate_native_capability": 423,
+    "construct_value_or_evaluate_native_capability": 422,
     "consume_and_transfer_or_convert": 24,
     "consume_descriptor_request_or_value": 109,
     "create_independent_instance": 17,
@@ -28,7 +28,7 @@
     "initialize_existing_receiver": 20,
     "inspect_existing_value_or_evaluate_readonly_request": 228,
     "inspect_or_extract_value": 30,
-    "language_protocol": 333,
+    "language_protocol": 334,
     "read_external_source": 1,
     "readonly_traversal_with_user_callback": 4,
     "serde_protocol": 24
@@ -436,14 +436,6 @@
       "declarations_and_data": 9
     },
     {
-      "item": "execution/struct.ObjectCollection.html",
-      "declarations_and_data": 0
-    },
-    {
-      "item": "execution/struct.ObjectCollectionState.html",
-      "declarations_and_data": 0
-    },
-    {
       "item": "execution/struct.OperationPlacement.html",
       "declarations_and_data": 5
     },
@@ -456,11 +448,11 @@
       "declarations_and_data": 0
     },
     {
-      "item": "execution/struct.PreparedObjectCollection.html",
+      "item": "execution/struct.PreparedState.html",
       "declarations_and_data": 0
     },
     {
-      "item": "execution/struct.PreparedStatefulObjectCollection.html",
+      "item": "execution/struct.PreparedStateProgram.html",
       "declarations_and_data": 0
     },
     {
@@ -468,15 +460,23 @@
       "declarations_and_data": 0
     },
     {
+      "item": "execution/struct.State.html",
+      "declarations_and_data": 0
+    },
+    {
       "item": "execution/struct.StateCheckpoint.html",
       "declarations_and_data": 0
     },
     {
-      "item": "execution/struct.StatefulObjectCollection.html",
+      "item": "execution/struct.StateInstance.html",
       "declarations_and_data": 0
     },
     {
-      "item": "execution/struct.StatefulObjectCollectionState.html",
+      "item": "execution/struct.StateProgram.html",
+      "declarations_and_data": 0
+    },
+    {
+      "item": "execution/struct.StateProgramInstance.html",
       "declarations_and_data": 0
     },
     {
@@ -1097,6 +1097,13 @@
     },
     {
       "item": "algorithm/coordinates/struct.Basis.html",
+      "member": "method.prepare_serialization_to",
+      "signature": "impl Basis :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>",
+      "effect": "capture_preparation_or_io_plan",
+      "returned_value": "new_plan_or_recipe"
+    },
+    {
+      "item": "algorithm/coordinates/struct.Basis.html",
       "member": "method.with_dense_workspace",
       "signature": "impl Basis :: pub fn with_dense_workspace(self) -> Result<Self>",
       "effect": "consume_descriptor_request_or_value",
@@ -1204,6 +1211,13 @@
       "item": "algorithm/coordinates/struct.LinearMap.html",
       "member": "method.prepare_deserialization_from",
       "signature": "impl LinearMap :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>",
+      "effect": "capture_preparation_or_io_plan",
+      "returned_value": "new_plan_or_recipe"
+    },
+    {
+      "item": "algorithm/coordinates/struct.LinearMap.html",
+      "member": "method.prepare_serialization_to",
+      "signature": "impl LinearMap :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>",
       "effect": "capture_preparation_or_io_plan",
       "returned_value": "new_plan_or_recipe"
     },
@@ -1638,6 +1652,13 @@
       "item": "algorithm/random/enum.RngError.html",
       "member": "method.fmt",
       "signature": "impl Display for RngError :: fn fmt(&self, formatter: &mut Formatter<'_>) -> Result",
+      "effect": "language_protocol",
+      "returned_value": "standard_trait_contract"
+    },
+    {
+      "item": "algorithm/random/enum.RngError.html",
+      "member": "method.from",
+      "signature": "impl From<RngError> for Error :: fn from(error: RngError) -> Self",
       "effect": "language_protocol",
       "returned_value": "standard_trait_contract"
     },
@@ -2755,6 +2776,13 @@
       "returned_value": "new_plan_or_recipe"
     },
     {
+      "item": "algorithm/sampling/struct.SampledIndex.html",
+      "member": "method.prepare_serialization_to",
+      "signature": "impl SampledIndex :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>",
+      "effect": "capture_preparation_or_io_plan",
+      "returned_value": "new_plan_or_recipe"
+    },
+    {
       "item": "algorithm/sampling/struct.SampledIndexState.html",
       "member": "method.item_axis",
       "signature": "impl SampledIndexState :: pub fn item_axis(&self) -> &Axis",
@@ -2877,6 +2905,13 @@
       "item": "algorithm/sampling/struct.WeightedDistribution.html",
       "member": "method.prepare_deserialization_from",
       "signature": "impl WeightedDistribution :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>",
+      "effect": "capture_preparation_or_io_plan",
+      "returned_value": "new_plan_or_recipe"
+    },
+    {
+      "item": "algorithm/sampling/struct.WeightedDistribution.html",
+      "member": "method.prepare_serialization_to",
+      "signature": "impl WeightedDistribution :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>",
       "effect": "capture_preparation_or_io_plan",
       "returned_value": "new_plan_or_recipe"
     },
@@ -3038,6 +3073,13 @@
       "item": "algorithm/struct.Factorization.html",
       "member": "method.prepare_deserialization_from",
       "signature": "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>",
+      "effect": "capture_preparation_or_io_plan",
+      "returned_value": "new_plan_or_recipe"
+    },
+    {
+      "item": "algorithm/struct.Factorization.html",
+      "member": "method.prepare_serialization_to",
+      "signature": "impl<A: FactorizationAlgorithm> Factorization<A> :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>",
       "effect": "capture_preparation_or_io_plan",
       "returned_value": "new_plan_or_recipe"
     },
@@ -6348,7 +6390,7 @@
     {
       "item": "execution/struct.ModelInputSchema.html",
       "member": "method.capture_from",
-      "signature": "impl ModelInputSchema :: pub fn capture_from( &self, state: &StatefulObjectCollectionState, ) -> Result<ModelInputBatch>",
+      "signature": "impl ModelInputSchema :: pub fn capture_from( &self, state: &StateProgramInstance, ) -> Result<ModelInputBatch>",
       "effect": "capture_independent_observation",
       "returned_value": "new_snapshot_or_record"
     },
@@ -6423,90 +6465,6 @@
       "returned_value": "standard_trait_contract"
     },
     {
-      "item": "execution/struct.ObjectCollection.html",
-      "member": "method.default",
-      "signature": "impl Default for ObjectCollection :: fn default() -> ObjectCollection",
-      "effect": "language_protocol",
-      "returned_value": "standard_trait_contract"
-    },
-    {
-      "item": "execution/struct.ObjectCollection.html",
-      "member": "method.include",
-      "signature": "impl ObjectCollection :: pub fn include<O: MathematicalObject + ?Sized>(self, object: &O) -> Self",
-      "effect": "consume_descriptor_request_or_value",
-      "returned_value": "replacement_descriptor_request_or_result"
-    },
-    {
-      "item": "execution/struct.ObjectCollection.html",
-      "member": "method.materialize",
-      "signature": "impl ObjectCollection :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>",
-      "effect": "initialize_existing_receiver",
-      "returned_value": "unit_status"
-    },
-    {
-      "item": "execution/struct.ObjectCollection.html",
-      "member": "method.new",
-      "signature": "impl ObjectCollection :: pub fn new() -> Self",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "execution/struct.ObjectCollection.html",
-      "member": "method.observe",
-      "signature": "impl ObjectCollection :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>",
-      "effect": "capture_independent_observation",
-      "returned_value": "new_snapshot_or_record"
-    },
-    {
-      "item": "execution/struct.ObjectCollection.html",
-      "member": "method.prepare",
-      "signature": "impl ObjectCollection :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedObjectCollection>",
-      "effect": "capture_preparation_or_io_plan",
-      "returned_value": "new_plan_or_recipe"
-    },
-    {
-      "item": "execution/struct.ObjectCollection.html",
-      "member": "method.prepare_from",
-      "signature": "impl ObjectCollection :: pub fn prepare_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<PreparedObjectCollection>",
-      "effect": "capture_preparation_or_io_plan",
-      "returned_value": "new_plan_or_recipe"
-    },
-    {
-      "item": "execution/struct.ObjectCollection.html",
-      "member": "method.representation_of",
-      "signature": "impl ObjectCollection :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>",
-      "effect": "inspect_existing_value_or_evaluate_readonly_request",
-      "returned_value": "borrowed_metadata_or_computed_value"
-    },
-    {
-      "item": "execution/struct.ObjectCollection.html",
-      "member": "method.with_transition",
-      "signature": "impl ObjectCollection :: pub fn with_transition(self, transition: UpdatePlan) -> StatefulObjectCollection",
-      "effect": "consume_descriptor_request_or_value",
-      "returned_value": "replacement_descriptor_request_or_result"
-    },
-    {
-      "item": "execution/struct.ObjectCollectionState.html",
-      "member": "method.binding_report",
-      "signature": "impl ObjectCollectionState :: pub fn binding_report(&self) -> &BindingReport",
-      "effect": "inspect_existing_value_or_evaluate_readonly_request",
-      "returned_value": "borrowed_metadata_or_computed_value"
-    },
-    {
-      "item": "execution/struct.ObjectCollectionState.html",
-      "member": "method.observe",
-      "signature": "impl ObjectCollectionState :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>",
-      "effect": "capture_independent_observation",
-      "returned_value": "new_snapshot_or_record"
-    },
-    {
-      "item": "execution/struct.ObjectCollectionState.html",
-      "member": "method.representation_of",
-      "signature": "impl ObjectCollectionState :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>",
-      "effect": "inspect_existing_value_or_evaluate_readonly_request",
-      "returned_value": "borrowed_metadata_or_computed_value"
-    },
-    {
       "item": "execution/struct.OperationPlacement.html",
       "member": "method.clone",
       "signature": "impl Clone for OperationPlacement :: fn clone(&self) -> OperationPlacement",
@@ -6556,51 +6514,51 @@
       "returned_value": "replacement_descriptor_request_or_result"
     },
     {
-      "item": "execution/struct.PreparedObjectCollection.html",
+      "item": "execution/struct.PreparedState.html",
       "member": "method.binding_report",
-      "signature": "impl PreparedObjectCollection :: pub fn binding_report(&self) -> &BindingReport",
+      "signature": "impl PreparedState :: pub fn binding_report(&self) -> &BindingReport",
       "effect": "inspect_existing_value_or_evaluate_readonly_request",
       "returned_value": "borrowed_metadata_or_computed_value"
     },
     {
-      "item": "execution/struct.PreparedObjectCollection.html",
+      "item": "execution/struct.PreparedState.html",
       "member": "method.instantiate",
-      "signature": "impl PreparedObjectCollection :: pub fn instantiate(&self) -> Result<ObjectCollectionState>",
+      "signature": "impl PreparedState :: pub fn instantiate(&self) -> Result<StateInstance>",
       "effect": "create_independent_instance",
       "returned_value": "new_owner"
     },
     {
-      "item": "execution/struct.PreparedObjectCollection.html",
+      "item": "execution/struct.PreparedState.html",
       "member": "method.representation_of",
-      "signature": "impl PreparedObjectCollection :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>",
+      "signature": "impl PreparedState :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>",
       "effect": "inspect_existing_value_or_evaluate_readonly_request",
       "returned_value": "borrowed_metadata_or_computed_value"
     },
     {
-      "item": "execution/struct.PreparedStatefulObjectCollection.html",
+      "item": "execution/struct.PreparedStateProgram.html",
       "member": "method.binding_report",
-      "signature": "impl PreparedStatefulObjectCollection :: pub fn binding_report(&self) -> &BindingReport",
+      "signature": "impl PreparedStateProgram :: pub fn binding_report(&self) -> &BindingReport",
       "effect": "inspect_existing_value_or_evaluate_readonly_request",
       "returned_value": "borrowed_metadata_or_computed_value"
     },
     {
-      "item": "execution/struct.PreparedStatefulObjectCollection.html",
+      "item": "execution/struct.PreparedStateProgram.html",
       "member": "method.instantiate",
-      "signature": "impl PreparedStatefulObjectCollection :: pub fn instantiate(&self) -> Result<StatefulObjectCollectionState>",
+      "signature": "impl PreparedStateProgram :: pub fn instantiate(&self) -> Result<StateProgramInstance>",
       "effect": "create_independent_instance",
       "returned_value": "new_owner"
     },
     {
-      "item": "execution/struct.PreparedStatefulObjectCollection.html",
+      "item": "execution/struct.PreparedStateProgram.html",
       "member": "method.instantiate_from_checkpoint",
-      "signature": "impl PreparedStatefulObjectCollection :: pub fn instantiate_from_checkpoint( &self, checkpoint: &StateCheckpoint, program_revision: &str, ) -> Result<StatefulObjectCollectionState>",
+      "signature": "impl PreparedStateProgram :: pub fn instantiate_from_checkpoint( &self, checkpoint: &StateCheckpoint, program_revision: &str, ) -> Result<StateProgramInstance>",
       "effect": "create_independent_instance",
       "returned_value": "new_owner"
     },
     {
-      "item": "execution/struct.PreparedStatefulObjectCollection.html",
+      "item": "execution/struct.PreparedStateProgram.html",
       "member": "method.representation_of",
-      "signature": "impl PreparedStatefulObjectCollection :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>",
+      "signature": "impl PreparedStateProgram :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>",
       "effect": "inspect_existing_value_or_evaluate_readonly_request",
       "returned_value": "borrowed_metadata_or_computed_value"
     },
@@ -6617,6 +6575,62 @@
       "signature": "impl<Observation> PreparedUpdate<Observation> :: pub fn instantiate(&self) -> Result<UpdateState<Observation>>",
       "effect": "create_independent_instance",
       "returned_value": "new_owner"
+    },
+    {
+      "item": "execution/struct.State.html",
+      "member": "method.declare",
+      "signature": "impl State :: pub fn declare() -> Self",
+      "effect": "construct_value_or_evaluate_native_capability",
+      "returned_value": "new_descriptor_or_native_value"
+    },
+    {
+      "item": "execution/struct.State.html",
+      "member": "method.include",
+      "signature": "impl State :: pub fn include<O: MathematicalObject + ?Sized>(self, object: &O) -> Self",
+      "effect": "consume_descriptor_request_or_value",
+      "returned_value": "replacement_descriptor_request_or_result"
+    },
+    {
+      "item": "execution/struct.State.html",
+      "member": "method.materialize",
+      "signature": "impl State :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>",
+      "effect": "initialize_existing_receiver",
+      "returned_value": "unit_status"
+    },
+    {
+      "item": "execution/struct.State.html",
+      "member": "method.observe",
+      "signature": "impl State :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>",
+      "effect": "capture_independent_observation",
+      "returned_value": "new_snapshot_or_record"
+    },
+    {
+      "item": "execution/struct.State.html",
+      "member": "method.prepare",
+      "signature": "impl State :: pub fn prepare(&self, context: &ExecutionContext) -> Result<PreparedState>",
+      "effect": "capture_preparation_or_io_plan",
+      "returned_value": "new_plan_or_recipe"
+    },
+    {
+      "item": "execution/struct.State.html",
+      "member": "method.prepare_from",
+      "signature": "impl State :: pub fn prepare_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<PreparedState>",
+      "effect": "capture_preparation_or_io_plan",
+      "returned_value": "new_plan_or_recipe"
+    },
+    {
+      "item": "execution/struct.State.html",
+      "member": "method.representation_of",
+      "signature": "impl State :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>",
+      "effect": "inspect_existing_value_or_evaluate_readonly_request",
+      "returned_value": "borrowed_metadata_or_computed_value"
+    },
+    {
+      "item": "execution/struct.State.html",
+      "member": "method.with_transition",
+      "signature": "impl State :: pub fn with_transition(self, transition: UpdatePlan) -> StateProgram",
+      "effect": "consume_descriptor_request_or_value",
+      "returned_value": "replacement_descriptor_request_or_result"
     },
     {
       "item": "execution/struct.StateCheckpoint.html",
@@ -6696,107 +6710,128 @@
       "returned_value": "serializer_result_or_new_decoded_value"
     },
     {
-      "item": "execution/struct.StatefulObjectCollection.html",
-      "member": "method.checkpoint",
-      "signature": "impl StatefulObjectCollection :: pub fn checkpoint( &self, program_revision: impl Into<String>, ) -> Result<StateCheckpoint>",
-      "effect": "capture_independent_observation",
-      "returned_value": "new_snapshot_or_record"
-    },
-    {
-      "item": "execution/struct.StatefulObjectCollection.html",
-      "member": "method.completed_steps",
-      "signature": "impl StatefulObjectCollection :: pub fn completed_steps(&self) -> Result<u64>",
+      "item": "execution/struct.StateInstance.html",
+      "member": "method.binding_report",
+      "signature": "impl StateInstance :: pub fn binding_report(&self) -> &BindingReport",
       "effect": "inspect_existing_value_or_evaluate_readonly_request",
       "returned_value": "borrowed_metadata_or_computed_value"
     },
     {
-      "item": "execution/struct.StatefulObjectCollection.html",
+      "item": "execution/struct.StateInstance.html",
+      "member": "method.observe",
+      "signature": "impl StateInstance :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>",
+      "effect": "capture_independent_observation",
+      "returned_value": "new_snapshot_or_record"
+    },
+    {
+      "item": "execution/struct.StateInstance.html",
+      "member": "method.representation_of",
+      "signature": "impl StateInstance :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>",
+      "effect": "inspect_existing_value_or_evaluate_readonly_request",
+      "returned_value": "borrowed_metadata_or_computed_value"
+    },
+    {
+      "item": "execution/struct.StateProgram.html",
+      "member": "method.checkpoint",
+      "signature": "impl StateProgram :: pub fn checkpoint( &self, program_revision: impl Into<String>, ) -> Result<StateCheckpoint>",
+      "effect": "capture_independent_observation",
+      "returned_value": "new_snapshot_or_record"
+    },
+    {
+      "item": "execution/struct.StateProgram.html",
+      "member": "method.completed_steps",
+      "signature": "impl StateProgram :: pub fn completed_steps(&self) -> Result<u64>",
+      "effect": "inspect_existing_value_or_evaluate_readonly_request",
+      "returned_value": "borrowed_metadata_or_computed_value"
+    },
+    {
+      "item": "execution/struct.StateProgram.html",
       "member": "method.execute",
-      "signature": "impl StatefulObjectCollection :: pub fn execute(&mut self) -> Result<()>",
+      "signature": "impl StateProgram :: pub fn execute(&mut self) -> Result<()>",
       "effect": "change_existing_receiver",
       "returned_value": "unit_status"
     },
     {
-      "item": "execution/struct.StatefulObjectCollection.html",
+      "item": "execution/struct.StateProgram.html",
       "member": "method.materialize",
-      "signature": "impl StatefulObjectCollection :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>",
+      "signature": "impl StateProgram :: pub fn materialize(&mut self, context: &ExecutionContext) -> Result<()>",
       "effect": "initialize_existing_receiver",
       "returned_value": "unit_status"
     },
     {
-      "item": "execution/struct.StatefulObjectCollection.html",
+      "item": "execution/struct.StateProgram.html",
       "member": "method.observe",
-      "signature": "impl StatefulObjectCollection :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>",
+      "signature": "impl StateProgram :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>",
       "effect": "capture_independent_observation",
       "returned_value": "new_snapshot_or_record"
     },
     {
-      "item": "execution/struct.StatefulObjectCollection.html",
+      "item": "execution/struct.StateProgram.html",
       "member": "method.prepare",
-      "signature": "impl StatefulObjectCollection :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>",
+      "signature": "impl StateProgram :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedStateProgram>",
       "effect": "capture_preparation_or_io_plan",
       "returned_value": "new_plan_or_recipe"
     },
     {
-      "item": "execution/struct.StatefulObjectCollection.html",
+      "item": "execution/struct.StateProgram.html",
       "member": "method.prepare_from",
-      "signature": "impl StatefulObjectCollection :: pub fn prepare_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>",
+      "signature": "impl StateProgram :: pub fn prepare_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<PreparedStateProgram>",
       "effect": "capture_preparation_or_io_plan",
       "returned_value": "new_plan_or_recipe"
     },
     {
-      "item": "execution/struct.StatefulObjectCollection.html",
+      "item": "execution/struct.StateProgram.html",
       "member": "method.representation_of",
-      "signature": "impl StatefulObjectCollection :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>",
+      "signature": "impl StateProgram :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>",
       "effect": "inspect_existing_value_or_evaluate_readonly_request",
       "returned_value": "borrowed_metadata_or_computed_value"
     },
     {
-      "item": "execution/struct.StatefulObjectCollectionState.html",
+      "item": "execution/struct.StateProgramInstance.html",
       "member": "method.binding_report",
-      "signature": "impl StatefulObjectCollectionState :: pub fn binding_report(&self) -> &BindingReport",
+      "signature": "impl StateProgramInstance :: pub fn binding_report(&self) -> &BindingReport",
       "effect": "inspect_existing_value_or_evaluate_readonly_request",
       "returned_value": "borrowed_metadata_or_computed_value"
     },
     {
-      "item": "execution/struct.StatefulObjectCollectionState.html",
+      "item": "execution/struct.StateProgramInstance.html",
       "member": "method.checkpoint",
-      "signature": "impl StatefulObjectCollectionState :: pub fn checkpoint( &self, program_revision: impl Into<String>, ) -> Result<StateCheckpoint>",
+      "signature": "impl StateProgramInstance :: pub fn checkpoint( &self, program_revision: impl Into<String>, ) -> Result<StateCheckpoint>",
       "effect": "capture_independent_observation",
       "returned_value": "new_snapshot_or_record"
     },
     {
-      "item": "execution/struct.StatefulObjectCollectionState.html",
+      "item": "execution/struct.StateProgramInstance.html",
       "member": "method.completed_steps",
-      "signature": "impl StatefulObjectCollectionState :: pub fn completed_steps(&self) -> u64",
+      "signature": "impl StateProgramInstance :: pub fn completed_steps(&self) -> u64",
       "effect": "inspect_existing_value_or_evaluate_readonly_request",
       "returned_value": "borrowed_metadata_or_computed_value"
     },
     {
-      "item": "execution/struct.StatefulObjectCollectionState.html",
+      "item": "execution/struct.StateProgramInstance.html",
       "member": "method.execute",
-      "signature": "impl StatefulObjectCollectionState :: pub fn execute(&mut self) -> Result<()>",
+      "signature": "impl StateProgramInstance :: pub fn execute(&mut self) -> Result<()>",
       "effect": "change_existing_receiver",
       "returned_value": "unit_status"
     },
     {
-      "item": "execution/struct.StatefulObjectCollectionState.html",
+      "item": "execution/struct.StateProgramInstance.html",
       "member": "method.is_failed",
-      "signature": "impl StatefulObjectCollectionState :: pub fn is_failed(&self) -> bool",
+      "signature": "impl StateProgramInstance :: pub fn is_failed(&self) -> bool",
       "effect": "inspect_existing_value_or_evaluate_readonly_request",
       "returned_value": "borrowed_metadata_or_computed_value"
     },
     {
-      "item": "execution/struct.StatefulObjectCollectionState.html",
+      "item": "execution/struct.StateProgramInstance.html",
       "member": "method.observe",
-      "signature": "impl StatefulObjectCollectionState :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>",
+      "signature": "impl StateProgramInstance :: pub fn observe<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<O::Observation>",
       "effect": "capture_independent_observation",
       "returned_value": "new_snapshot_or_record"
     },
     {
-      "item": "execution/struct.StatefulObjectCollectionState.html",
+      "item": "execution/struct.StateProgramInstance.html",
       "member": "method.representation_of",
-      "signature": "impl StatefulObjectCollectionState :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>",
+      "signature": "impl StateProgramInstance :: pub fn representation_of<O: MathematicalObject + ?Sized>( &self, object: &O, ) -> Result<&'static str>",
       "effect": "inspect_existing_value_or_evaluate_readonly_request",
       "returned_value": "borrowed_metadata_or_computed_value"
     },
@@ -6894,14 +6929,14 @@
     {
       "item": "execution/struct.UpdatePlan.html",
       "member": "method.prepare",
-      "signature": "impl UpdatePlan :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>",
+      "signature": "impl UpdatePlan :: pub fn prepare( &self, context: &ExecutionContext, ) -> Result<PreparedStateProgram>",
       "effect": "capture_preparation_or_io_plan",
       "returned_value": "new_plan_or_recipe"
     },
     {
       "item": "execution/struct.UpdatePlan.html",
       "member": "method.prepare_from",
-      "signature": "impl UpdatePlan :: pub fn prepare_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>",
+      "signature": "impl UpdatePlan :: pub fn prepare_from( &self, sources: Initializers, context: &ExecutionContext, ) -> Result<PreparedStateProgram>",
       "effect": "capture_preparation_or_io_plan",
       "returned_value": "new_plan_or_recipe"
     },
@@ -7055,7 +7090,7 @@
     {
       "item": "execution/trait.MathematicalModel.html",
       "member": "method.prepare_from",
-      "signature": " :: fn prepare_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<PreparedStatefulObjectCollection>where Self: Sized,",
+      "signature": " :: fn prepare_from<'source>( &self, inputs: impl Into<ModelInputSource<'source, Self::Inputs>>, context: &ExecutionContext, ) -> Result<PreparedStateProgram>where Self: Sized,",
       "effect": "capture_preparation_or_io_plan",
       "returned_value": "new_plan_or_recipe"
     },
@@ -7210,6 +7245,13 @@
       "item": "formulation/struct.Field.html",
       "member": "method.prepare_from",
       "signature": "impl Field :: pub fn prepare_from( &self, source: impl InitializerRecipe<Tensor>, context: &ExecutionContext, ) -> Result<PreparedField>",
+      "effect": "capture_preparation_or_io_plan",
+      "returned_value": "new_plan_or_recipe"
+    },
+    {
+      "item": "formulation/struct.Field.html",
+      "member": "method.prepare_serialization_to",
+      "signature": "impl Field :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>",
       "effect": "capture_preparation_or_io_plan",
       "returned_value": "new_plan_or_recipe"
     },
@@ -10374,6 +10416,13 @@
       "item": "scalar/struct.Scalar.html",
       "member": "method.prepare_from",
       "signature": "impl Scalar :: pub fn prepare_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<PreparedScalar>",
+      "effect": "capture_preparation_or_io_plan",
+      "returned_value": "new_plan_or_recipe"
+    },
+    {
+      "item": "scalar/struct.Scalar.html",
+      "member": "method.prepare_serialization_to",
+      "signature": "impl Scalar :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>",
       "effect": "capture_preparation_or_io_plan",
       "returned_value": "new_plan_or_recipe"
     },
@@ -15854,6 +15903,13 @@
     {
       "item": "struct.Error.html",
       "member": "method.from",
+      "signature": "impl From<RngError> for Error :: fn from(error: RngError) -> Self",
+      "effect": "language_protocol",
+      "returned_value": "standard_trait_contract"
+    },
+    {
+      "item": "struct.Error.html",
+      "member": "method.from",
       "signature": "impl<Source> From<Box<OperationFailure<Source>>> for Error :: fn from(failure: Box<OperationFailure<Source>>) -> Self",
       "effect": "language_protocol",
       "returned_value": "standard_trait_contract"
@@ -16014,6 +16070,13 @@
     },
     {
       "item": "structure/struct.CartesianLattice.html",
+      "member": "method.declare",
+      "signature": "impl CartesianLattice :: pub fn declare( axes: impl IntoIterator<Item = Axis>, periodic: impl IntoIterator<Item = bool>, ) -> Result<Self>",
+      "effect": "construct_value_or_evaluate_native_capability",
+      "returned_value": "new_descriptor_or_native_value"
+    },
+    {
+      "item": "structure/struct.CartesianLattice.html",
       "member": "method.deserialize",
       "signature": "impl<'de> Deserialize<'de> for CartesianLattice :: fn deserialize<__D>(__deserializer: __D) -> Result<Self, __D::Error>where __D: Deserializer<'de>,",
       "effect": "serde_protocol",
@@ -16046,20 +16109,6 @@
       "signature": "impl CartesianLattice :: pub fn native_ordinal(&self, indices: &[Index]) -> Result<usize>",
       "effect": "inspect_existing_value_or_evaluate_readonly_request",
       "returned_value": "borrowed_metadata_or_computed_value"
-    },
-    {
-      "item": "structure/struct.CartesianLattice.html",
-      "member": "method.new",
-      "signature": "impl CartesianLattice :: pub fn new( axes: impl IntoIterator<Item = Axis>, periodic: impl IntoIterator<Item = bool>, ) -> Result<Self>",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
-    },
-    {
-      "item": "structure/struct.CartesianLattice.html",
-      "member": "method.periodic",
-      "signature": "impl CartesianLattice :: pub fn periodic(axes: impl IntoIterator<Item = Axis>) -> Result<Self>",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
     },
     {
       "item": "structure/struct.CartesianLattice.html",
@@ -16119,6 +16168,13 @@
     },
     {
       "item": "structure/struct.CoordinateSpace.html",
+      "member": "method.declare",
+      "signature": "impl CoordinateSpace :: pub fn declare(coordinates: Axis) -> Self",
+      "effect": "construct_value_or_evaluate_native_capability",
+      "returned_value": "new_descriptor_or_native_value"
+    },
+    {
+      "item": "structure/struct.CoordinateSpace.html",
       "member": "method.deserialize",
       "signature": "impl<'de> Deserialize<'de> for CoordinateSpace :: fn deserialize<__D>(__deserializer: __D) -> Result<Self, __D::Error>where __D: Deserializer<'de>,",
       "effect": "serde_protocol",
@@ -16144,13 +16200,6 @@
       "signature": "impl Debug for CoordinateSpace :: fn fmt(&self, f: &mut Formatter<'_>) -> Result",
       "effect": "language_protocol",
       "returned_value": "standard_trait_contract"
-    },
-    {
-      "item": "structure/struct.CoordinateSpace.html",
-      "member": "method.new",
-      "signature": "impl CoordinateSpace :: pub fn new(coordinates: Axis) -> Self",
-      "effect": "construct_value_or_evaluate_native_capability",
-      "returned_value": "new_descriptor_or_native_value"
     },
     {
       "item": "structure/struct.CoordinateSpace.html",
@@ -16427,6 +16476,13 @@
     },
     {
       "item": "structure/struct.NeighborGraph.html",
+      "member": "method.prepare_serialization_to",
+      "signature": "impl NeighborGraph :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>",
+      "effect": "capture_preparation_or_io_plan",
+      "returned_value": "new_plan_or_recipe"
+    },
+    {
+      "item": "structure/struct.NeighborGraph.html",
       "member": "method.with_initializer",
       "signature": "impl NeighborGraph :: pub fn with_initializer( &mut self, recipe: impl InitializerRecipe<Tensor>, ) -> Result<()>",
       "effect": "change_existing_receiver",
@@ -16583,6 +16639,13 @@
       "item": "structure/struct.SpatialIndex.html",
       "member": "method.prepare_deserialization_from",
       "signature": "impl SpatialIndex :: pub fn prepare_deserialization_from<'a>( source: impl Into<SerializationSource<'a>>, ) -> Result<PreparedDeserialization<'a, Self>>",
+      "effect": "capture_preparation_or_io_plan",
+      "returned_value": "new_plan_or_recipe"
+    },
+    {
+      "item": "structure/struct.SpatialIndex.html",
+      "member": "method.prepare_serialization_to",
+      "signature": "impl SpatialIndex :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>",
       "effect": "capture_preparation_or_io_plan",
       "returned_value": "new_plan_or_recipe"
     },
@@ -16856,6 +16919,13 @@
       "item": "tensor/struct.Matrix.html",
       "member": "method.prepare_from",
       "signature": "impl Matrix :: pub fn prepare_from( &self, source: impl InitializerRecipe<Self>, context: &ExecutionContext, ) -> Result<PreparedMatrix>",
+      "effect": "capture_preparation_or_io_plan",
+      "returned_value": "new_plan_or_recipe"
+    },
+    {
+      "item": "tensor/struct.Matrix.html",
+      "member": "method.prepare_serialization_to",
+      "signature": "impl Matrix :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>",
       "effect": "capture_preparation_or_io_plan",
       "returned_value": "new_plan_or_recipe"
     },
@@ -17708,6 +17778,13 @@
     },
     {
       "item": "tensor/struct.Tensor.html",
+      "member": "method.prepare_serialization_to",
+      "signature": "impl Tensor :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>",
+      "effect": "capture_preparation_or_io_plan",
+      "returned_value": "new_plan_or_recipe"
+    },
+    {
+      "item": "tensor/struct.Tensor.html",
       "member": "method.reindexed_view",
       "signature": "impl Tensor :: pub fn reindexed_view( &self, axes: impl IntoIterator<Item = Axis>, ) -> Result<Self>",
       "effect": "describe_or_borrow_selected_access",
@@ -18233,6 +18310,13 @@
     },
     {
       "item": "tensor/struct.Vector.html",
+      "member": "method.prepare_serialization_to",
+      "signature": "impl Vector :: pub fn prepare_serialization_to<'a>( &'a self, destination: impl Into<SerializationDestination<'a>>, ) -> Result<PreparedSerialization<'a>>",
+      "effect": "capture_preparation_or_io_plan",
+      "returned_value": "new_plan_or_recipe"
+    },
+    {
+      "item": "tensor/struct.Vector.html",
       "member": "method.reindexed_view",
       "signature": "impl Vector :: pub fn reindexed_view( &self, axes: impl IntoIterator<Item = Axis>, ) -> Result<Self>",
       "effect": "describe_or_borrow_selected_access",
@@ -18723,8 +18807,8 @@
     },
     {
       "item": "trait.MathematicalOperations.html",
-      "member": "method.bilinear_inner_product",
-      "signature": " :: fn bilinear_inner_product<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, BilinearInnerProduct, (Argument0,)>where Self: Supports<BilinearInnerProduct>,",
+      "member": "method.bilinear_pairing",
+      "signature": " :: fn bilinear_pairing<Argument0>( self, right: Argument0, ) -> PendingOperation<Self, BilinearPairing, (Argument0,)>where Self: Supports<BilinearPairing>,",
       "effect": "describe_mathematical_operation",
       "returned_value": "non_executable_pending_description"
     },

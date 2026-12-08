@@ -109,7 +109,7 @@ fn scalar_integer_bounds_and_typed_inputs_use_the_same_rules_as_containers() {
 fn custom_scalar_callbacks_and_retained_steps_do_not_require_the_tensor_feature() {
     use staged_math::{
         ThisObject,
-        execution::{ObjectCollection, UpdatePlan},
+        execution::{State, UpdatePlan},
     };
     let context = ExecutionContext::cpu().unwrap();
     let mut scalar = Scalar::declare()
@@ -128,7 +128,7 @@ fn custom_scalar_callbacks_and_retained_steps_do_not_require_the_tensor_feature(
         })
         .write_result_to(ThisObject)
         .unwrap();
-    let mut state = ObjectCollection::new()
+    let mut state = State::declare()
         .include(&scalar)
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)

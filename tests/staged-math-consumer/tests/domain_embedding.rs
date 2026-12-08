@@ -2,7 +2,7 @@
 use staged_math::{
     ErrorKind, MathematicalOperations, NewObject,
     domain::{Complex, Real},
-    execution::{ExecutionContext, ObjectCollection},
+    execution::{ExecutionContext, State},
     scalar::{ComplexValue, IntegerBounds, Scalar},
 };
 
@@ -27,7 +27,7 @@ fn integer_field_results_remain_unbound_until_joint_preparation() {
         .scalar_division(&denominator)
         .write_result_to(NewObject.codomain::<Real>())
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&numerator)
         .include(&quotient)
         .prepare(&context)
@@ -295,7 +295,7 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
     let norm = vector
         .as_tensor()
         .euclidean_norm()
-        .write_result_to(NewObject.codomain::<Real>())
+        .write_result_to(NewObject)
         .unwrap()
         .with_representation::<f64>()
         .unwrap();
@@ -317,7 +317,7 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
         ready
             .as_tensor()
             .euclidean_norm()
-            .write_result_to(NewObject.codomain::<Real>())
+            .write_result_to(NewObject)
             .unwrap()
             .observe()
             .unwrap()
@@ -372,7 +372,7 @@ fn explicit_integer_metrics_and_ranked_embeddings_share_the_field_algorithms() {
     widest.with_initializer(vec![u128::MAX]).unwrap();
     let norm = (&widest)
         .euclidean_norm()
-        .write_result_to(NewObject.codomain::<Real>())
+        .write_result_to(NewObject)
         .unwrap();
     assert_eq!(
         norm.clone()

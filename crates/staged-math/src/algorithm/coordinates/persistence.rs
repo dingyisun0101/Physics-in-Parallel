@@ -29,6 +29,19 @@ fn restore(
     )
 }
 impl LinearMap {
+    /// Prepares the coordinate roles and current materialized coefficients without a public owner conversion.
+    pub fn prepare_serialization_to<'a>(
+        &'a self,
+        destination: impl Into<SerializationDestination<'a>>,
+    ) -> Result<PreparedSerialization<'a>> {
+        PreparedSerialization::new(destination, move || {
+            Record::described(
+                "linear_map",
+                &[self.source_space(), self.target_space()],
+                vec![self.observe()?.encoded_object()?],
+            )
+        })
+    }
     /// Prepares loading the source/target spaces and encoded coefficients without filling numbers.
     pub fn prepare_deserialization_from<'a>(
         source: impl Into<SerializationSource<'a>>,
@@ -52,6 +65,20 @@ impl LinearMapState {
     }
 }
 impl Basis {
+    /// Prepares current generating vectors and their coordinate roles; recomputable factors are omitted.
+    pub fn prepare_serialization_to<'a>(
+        &'a self,
+        destination: impl Into<SerializationDestination<'a>>,
+    ) -> Result<PreparedSerialization<'a>> {
+        PreparedSerialization::new(destination, move || {
+            let map = self.generating_map();
+            Record::described(
+                "basis",
+                &[map.source_space(), map.target_space()],
+                vec![self.observe()?.encoded_object()?],
+            )
+        })
+    }
     /// Prepares loading a candidate basis; numerical independence is revalidated at initialization.
     pub fn prepare_deserialization_from<'a>(
         source: impl Into<SerializationSource<'a>>,

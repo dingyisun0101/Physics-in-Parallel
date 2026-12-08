@@ -14,12 +14,7 @@ loading values. It never casts a checkpoint to make it fit a prepared program.
 
 ```rust
 # #[cfg(all(feature="cpu",feature="deferred"))] {
-use staged_math::{
-    ThisObject, MathematicalOperations,
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
-    input,
-    scalar::Scalar,
-};
+use staged_math::prelude::*;
 let context = ExecutionContext::cpu()?;
 let mut count = Scalar::declare()?.with_representation::<u16>()?;
 count.with_initializer(1_u16)?;
@@ -28,7 +23,7 @@ increment.with_initializer(2_u16)?;
 let update = (&mut count)
     .scalar_addition(&increment)
     .write_result_to(ThisObject)?;
-let prepared = ObjectCollection::new()
+let prepared = State::declare()
     .include(&count)
     .with_transition(UpdatePlan::ordered((update,)))
     .prepare(&context)?;

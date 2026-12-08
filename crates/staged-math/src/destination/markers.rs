@@ -33,9 +33,9 @@ pub struct AxisSummation;
 /// Type-level meaning of `batched_contraction`.
 #[doc(hidden)]
 pub struct BatchedContraction;
-/// Type-level meaning of `bilinear_inner_product`.
+/// Type-level meaning of `bilinear_pairing`.
 #[doc(hidden)]
-pub struct BilinearInnerProduct;
+pub struct BilinearPairing;
 /// Type-level meaning of `binary_entrywise_mapping`.
 #[doc(hidden)]
 pub struct BinaryEntrywiseMapping<Parameter0>(PhantomData<fn() -> (Parameter0,)>);

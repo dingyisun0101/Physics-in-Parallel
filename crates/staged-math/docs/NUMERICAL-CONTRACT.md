@@ -176,8 +176,10 @@ arrays; it preserves the source owner's declared storage.
 
 ## Intrinsic real result destinations
 
-A new magnitude/norm result requests `NewObject.codomain::<Real>()`. An existing
-Real destination explicitly supplies that mathematical codomain and its fixed
+Euclidean/Frobenius norms and squared norms, selected-axis norms and maximum
+absolute magnitude infer Real with `NewObject`; no domain annotation is needed.
+Entrywise Complex magnitude and squared magnitude request
+`NewObject.codomain::<Real>()`. An existing Real destination supplies its mathematical codomain and fixed
 precision. Real/Complex sources preserve their component width. Integer sources
 introduce a new field representation and bind directly to the supplied Real
 width, without a provisional f32 computation. The original owner is unchanged;

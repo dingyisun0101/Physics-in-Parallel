@@ -1,7 +1,7 @@
 #![cfg(feature = "scalar-cpu")]
 use staged_math::{
     ErrorKind, MathematicalOperations, NewObject,
-    execution::{ExecutionContext, ObjectCollection},
+    execution::{ExecutionContext, State},
     scalar::{ComplexValue, IntegerBounds, Scalar, ScalarState},
 };
 
@@ -194,7 +194,7 @@ fn cartesian_sources_manifest_all_components_together_and_preserve_both_signed_z
         .unwrap()
         .with_representation::<ComplexValue<f64>>()
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&real)
         .include(&imaginary)
         .include(&complex)

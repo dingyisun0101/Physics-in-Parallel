@@ -200,7 +200,7 @@ fn impossible_payload_capacity_returns_an_error_without_publishing_state() {
 #[test]
 fn general_collection_errors_use_the_report_object_instead_of_a_kernel_local_zero() {
     use staged_math::{
-        execution::ObjectCollection,
+        execution::State,
         tensor::{Axis, Tensor},
     };
     let context = ExecutionContext::cpu().unwrap();
@@ -223,7 +223,7 @@ fn general_collection_errors_use_the_report_object_instead_of_a_kernel_local_zer
         .tensor_subtraction(&removals)
         .write_result_to(NewObject)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&independent)
         .include(&result)
         .prepare(&context)
@@ -249,7 +249,7 @@ fn general_collection_errors_use_the_report_object_instead_of_a_kernel_local_zer
 #[test]
 fn general_builtin_sums_and_lifetime_checks_keep_original_coordinates() {
     use staged_math::{
-        execution::ObjectCollection,
+        execution::State,
         scalar::IntegerBounds,
         tensor::{Axis, Tensor},
     };
@@ -271,7 +271,7 @@ fn general_builtin_sums_and_lifetime_checks_keep_original_coordinates() {
         .summation()
         .write_result_to(NewObject)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&independent)
         .include(&total)
         .prepare(&context)
@@ -299,7 +299,7 @@ fn general_builtin_sums_and_lifetime_checks_keep_original_coordinates() {
         .unwrap()
         .with_integer_bounds(IntegerBounds::inclusive(0..=4).unwrap())
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&independent)
         .include(&copy)
         .prepare(&context)
@@ -321,7 +321,7 @@ fn general_builtin_sums_and_lifetime_checks_keep_original_coordinates() {
 fn retained_error_identifies_the_failing_future_operation_and_poisons_once() {
     use staged_math::{
         ThisObject,
-        execution::{ObjectCollection, UpdatePlan},
+        execution::{State, UpdatePlan},
         tensor::{Axis, Tensor},
     };
     let context = ExecutionContext::cpu().unwrap();
@@ -344,7 +344,7 @@ fn retained_error_identifies_the_failing_future_operation_and_poisons_once() {
         .tensor_subtraction(&negative_increment)
         .write_result_to(ThisObject)
         .unwrap();
-    let experiment = ObjectCollection::new()
+    let experiment = State::declare()
         .include(&independent)
         .include(&population)
         .with_transition(UpdatePlan::ordered((update,)));
@@ -372,7 +372,7 @@ fn retained_error_identifies_the_failing_future_operation_and_poisons_once() {
 #[test]
 fn dense_native_product_and_triangular_errors_retain_the_graph_report_identity() {
     use staged_math::{
-        execution::ObjectCollection,
+        execution::State,
         tensor::{Axis, Matrix, Vector},
     };
     let context = ExecutionContext::cpu().unwrap();
@@ -406,7 +406,7 @@ fn dense_native_product_and_triangular_errors_retain_the_graph_report_identity()
         .matrix_multiplication(&right)
         .write_result_to(NewObject)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&independent)
         .include(&result)
         .prepare(&context)
@@ -442,7 +442,7 @@ fn dense_native_product_and_triangular_errors_retain_the_graph_report_identity()
         .upper_triangular_solve(&right)
         .write_result_to(NewObject)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&independent)
         .include(&result)
         .prepare(&context)

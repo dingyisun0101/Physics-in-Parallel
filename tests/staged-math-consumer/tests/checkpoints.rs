@@ -1,7 +1,7 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     ErrorKind, MathematicalOperations, ThisObject,
-    execution::{ExecutionContext, ObjectCollection, StateCheckpoint, UpdatePlan},
+    execution::{ExecutionContext, State, StateCheckpoint, UpdatePlan},
     initialization, input,
     scalar::Scalar,
     tensor::{Axis, Selection, Storage, Tensor},
@@ -37,7 +37,7 @@ fn restoration_skips_initializers_preserves_aliases_and_continues_the_transition
         .tensor_addition(&increment)
         .write_result_to(ThisObject)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&selected)
         .include(&values)
         .with_transition(UpdatePlan::ordered((update,)))
@@ -164,7 +164,7 @@ fn an_included_alias_restores_its_hidden_owner_without_exposing_new_roots() {
         .tensor_addition(&increment)
         .write_result_to(ThisObject)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&selected)
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
@@ -246,7 +246,7 @@ fn compact_and_native_pointer_width_owners_restore_exactly_without_rebinding() {
         .tensor_addition(&zeros)
         .write_result_to(ThisObject)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&matrix)
         .include(&integer)
         .with_transition(UpdatePlan::simultaneous((integer_update, matrix_update)))
@@ -308,7 +308,7 @@ fn poisoned_states_and_transition_counter_overflow_cannot_produce_false_checkpoi
         .scalar_addition(&one)
         .write_result_to(ThisObject)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&value)
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)
@@ -358,7 +358,7 @@ fn serialized_checkpoint_headers_validate_before_numerical_restoration() {
         .scalar_addition(&increment)
         .write_result_to(ThisObject)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&value)
         .with_transition(UpdatePlan::ordered((update,)))
         .prepare(&context)

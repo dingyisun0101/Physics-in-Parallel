@@ -1,7 +1,5 @@
 //! A model's complete input structure is the ordinary unit of late initialization.
-use super::{
-    ExecutionContext, Initializers, ModelInputSource, PreparedStatefulObjectCollection, UpdatePlan,
-};
+use super::{ExecutionContext, Initializers, ModelInputSource, PreparedStateProgram, UpdatePlan};
 use crate::Result;
 
 /// A reusable mathematical model with declared inputs and a retained update program.
@@ -35,7 +33,7 @@ pub trait MathematicalModel {
         &self,
         inputs: impl Into<ModelInputSource<'source, Self::Inputs>>,
         context: &ExecutionContext,
-    ) -> Result<PreparedStatefulObjectCollection>
+    ) -> Result<PreparedStateProgram>
     where
         Self: Sized,
     {

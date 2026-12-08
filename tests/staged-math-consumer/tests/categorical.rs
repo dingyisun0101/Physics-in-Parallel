@@ -2,7 +2,7 @@
 //! Histogram oracle counts mathematical category values without borrowing its implementation.
 use staged_math::{
     MathematicalOperations, NewObject,
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{ExecutionContext, State, UpdatePlan},
     initialization,
     scalar::IntegerBounds,
     tensor::{Axis, Tensor, Vector},
@@ -217,7 +217,7 @@ fn retained_histograms_replay_without_widening_or_converting_the_label_object() 
         .category_counts(categories)
         .write_result_to(&mut counts)
         .unwrap();
-    let prepared = ObjectCollection::new()
+    let prepared = State::declare()
         .include(&field)
         .include(&counts)
         .with_transition(UpdatePlan::ordered((update,)))

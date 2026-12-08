@@ -122,7 +122,7 @@ fn named_progression_parameters_and_positional_argument_selection_compose() {
 fn fields_use_the_same_late_source_and_trailing_component_signature() {
     use staged_math::{formulation::Field, structure::CartesianLattice};
     let context = ExecutionContext::cpu().unwrap();
-    let lattice = CartesianLattice::periodic([Axis::with_length(2).unwrap()]).unwrap();
+    let lattice = CartesianLattice::declare([Axis::with_length(2).unwrap()], [true; 1]).unwrap();
     let velocity = Field::declare(lattice, [Axis::with_length(3).unwrap()]).unwrap();
     let state = velocity
         .prepare_from(initialization::constant(real!(4)), &context)

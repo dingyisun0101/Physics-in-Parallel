@@ -1,0 +1,95 @@
+[
+  {
+    "label": "final-cpu-doctests",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "test",
+      "--offline",
+      "-p",
+      "staged-math",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+      "--doc",
+      "--",
+      "--test-threads=1"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 43.24392438103678
+  },
+  {
+    "label": "final-public-docs",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "doc",
+      "--offline",
+      "-p",
+      "staged-math",
+      "--all-features",
+      "--no-deps"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 7.555128315987531
+  },
+  {
+    "label": "final-public-api",
+    "command": [
+      "python3",
+      "tests/staged-math-consumer/audit_public_api.py"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.9641430450137705
+  },
+  {
+    "label": "final-effects",
+    "command": [
+      "python3",
+      "tests/staged-math-consumer/audit_effects.py"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.03318706597201526
+  },
+  {
+    "label": "final-legacy-map",
+    "command": [
+      "python3",
+      "tests/migration/audit_math_surface.py"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.022465804999228567
+  },
+  {
+    "label": "final-frozen-assets",
+    "command": [
+      "python3",
+      "tests/migration/frozen.py",
+      "--verify-only"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.14641994994599372
+  },
+  {
+    "label": "final-format",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 1.0091408820007928
+  },
+  {
+    "label": "final-diff",
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.0258006330113858
+  }
+]

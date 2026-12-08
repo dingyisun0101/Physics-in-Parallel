@@ -1,0 +1,151 @@
+[
+  {
+    "label": "format",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 1.0402500439668074
+  },
+  {
+    "label": "cpu-spatial-clippy",
+    "command": [
+      "cargo",
+      "+1.97.0",
+      "clippy",
+      "--offline",
+      "-p",
+      "staged-math-consumer",
+      "--features",
+      "cpu,sparse,serde,structures,algorithms,formulations,random-streams,transforms",
+      "--test",
+      "spatial",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 25.125283980974928
+  },
+  {
+    "label": "public-api-regenerate",
+    "command": [
+      "python3",
+      "tests/staged-math-consumer/audit_public_api.py",
+      "--write"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.9945367450127378
+  },
+  {
+    "label": "effects-regenerate",
+    "command": [
+      "python3",
+      "tests/staged-math-consumer/audit_effects.py",
+      "--write"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.03282717696856707
+  },
+  {
+    "label": "public-api",
+    "command": [
+      "python3",
+      "tests/staged-math-consumer/audit_public_api.py"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.9652586730080657
+  },
+  {
+    "label": "effects",
+    "command": [
+      "python3",
+      "tests/staged-math-consumer/audit_effects.py"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.033398335974197835
+  },
+  {
+    "label": "boundaries",
+    "command": [
+      "python3",
+      "tests/staged-math-consumer/check_boundaries.py"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.8322796010179445
+  },
+  {
+    "label": "operation-completion",
+    "command": [
+      "python3",
+      "tests/staged-math-consumer/audit_operation_completion.py"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.025385030021425337
+  },
+  {
+    "label": "api-reduction",
+    "command": [
+      "python3",
+      "tests/staged-math-consumer/review_api_reduction.py",
+      "--output",
+      "/tmp/staged-connected-api-review.json"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.07808283902704716
+  },
+  {
+    "label": "legacy-map",
+    "command": [
+      "python3",
+      "tests/migration/audit_math_surface.py"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.0214834280195646
+  },
+  {
+    "label": "frozen-assets-before",
+    "command": [
+      "python3",
+      "tests/migration/frozen.py",
+      "--verify-only"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.16448457998922095
+  },
+  {
+    "label": "connected-examples",
+    "command": [
+      "python3",
+      "/tmp/staged-connected-execute-examples.py"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 1.9976599360234104
+  },
+  {
+    "label": "downstream",
+    "command": [
+      "python3",
+      "tests/migration/staged_candidate.py",
+      "--cpus",
+      "0,1,2,3"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 436.7013126320089
+  },
+  {
+    "label": "frozen-assets-after",
+    "command": [
+      "python3",
+      "tests/migration/frozen.py",
+      "--verify-only"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.15906268596882
+  }
+]

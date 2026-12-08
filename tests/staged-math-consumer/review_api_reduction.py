@@ -74,10 +74,16 @@ def main():
     source = "crates/staged-math/src/algorithm/random/identity.rs"
     old_random = subprocess.check_output(["git", "show", args.baseline + ":" + source], cwd=ROOT, text=True)
     new_random = (ROOT / source).read_text()
-    normalize_visibility = lambda text: re.sub(r"\bpub fn\b", "fn", text)
+    def normalize_visibility(text):
+        """Ignore the approved diagnostic adapter, never RNG mapping or draws."""
+        text = re.sub(r"\n/// Application calculations.*?impl From<RngError> for crate::Error \{.*?\n\}\n",
+                      "", text, flags=re.S)
+        return re.sub(r"\bpub fn\b", "fn", text)
     assert normalize_visibility(old_random) == normalize_visibility(new_random), "RNG numerical source changed"
     approved_geometry = {"composition", "basis_transformation", "adjoint", "metric_pairing", "squared_norm", "norm", "squared_distance", "distance", "angle"}
-    assert set(new_metrics["mathematical_operations"]) == set(old_metrics["mathematical_operations"]) | approved_geometry, "Operation surface differs from the preserved baseline plus approved linear geometry"
+    old_operations={"bilinear_pairing" if name=="bilinear_inner_product" else name
+                    for name in old_metrics["mathematical_operations"]}
+    assert set(new_metrics["mathematical_operations"]) == old_operations | approved_geometry, "Operation surface differs from the preserved baseline plus approved geometry/terminology"
     compute = (ROOT / "crates/staged-compute/src/lib.rs").read_text()
     compute_exports = []
     for match in re.finditer(r"^pub use\s+([^;]+);", compute, re.MULTILINE):

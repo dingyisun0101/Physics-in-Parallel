@@ -2,7 +2,7 @@
 #![cfg(feature = "scalar-cpu")]
 use staged_math::{
     ErrorKind, MathematicalOperations, Result, ThisObject,
-    execution::{ExecutionContext, Initializers, MathematicalModel, ObjectCollection, UpdatePlan},
+    execution::{ExecutionContext, Initializers, MathematicalModel, State, UpdatePlan},
     initialization::{self, Initializer, InitializerRecipe},
     scalar::Scalar,
 };
@@ -284,7 +284,7 @@ fn source_cycles_and_late_value_failures_leave_no_partial_collection() {
         .unwrap()
         .with_initializer(&second, ScalarSource(first.clone()))
         .unwrap();
-    let error = ObjectCollection::new()
+    let error = State::declare()
         .prepare_from(cycles, &context)
         .and_then(|prepared| prepared.instantiate())
         .err()
@@ -296,9 +296,7 @@ fn source_cycles_and_late_value_failures_leave_no_partial_collection() {
         .unwrap()
         .with_initializer(&second, f64::NAN)
         .unwrap();
-    let prepared = ObjectCollection::new()
-        .prepare_from(sources, &context)
-        .unwrap();
+    let prepared = State::declare().prepare_from(sources, &context).unwrap();
     assert_eq!(context.resident_bytes(), 0);
     assert_eq!(
         prepared.instantiate().err().unwrap().kind(),
@@ -392,14 +390,14 @@ fn field_batch_sources_share_the_ordinary_tensor_initialization_contract() {
     use staged_math::{domain::Axis, formulation::Field, structure::CartesianLattice};
     let context = ExecutionContext::cpu().unwrap();
     let field = Field::declare(
-        CartesianLattice::periodic([Axis::with_length(2).unwrap()]).unwrap(),
+        CartesianLattice::declare([Axis::with_length(2).unwrap()], [true; 1]).unwrap(),
         [Axis::with_length(3).unwrap()],
     )
     .unwrap();
     let sources = Initializers::new()
         .with_initializer(&field, vec![2_f32; 6])
         .unwrap();
-    let run = ObjectCollection::new()
+    let run = State::declare()
         .include(&field)
         .prepare_from(sources, &context)
         .and_then(|prepared| prepared.instantiate())

@@ -1,0 +1,460 @@
+{
+  "review": "Connected API examples after completed category review",
+  "repository": "/home/acht/Documents/ChatGPT/Science-tools/Physics-in-Parallel",
+  "source_commit": "75882b46d912906272f5f14008f188778ee5c204",
+  "rules": [
+    "Present one connected snippet at a time",
+    "Explain declarations, ownership, domains, binding, execution and effects thoroughly",
+    "Record user suggestions; discuss accumulated comments at the end",
+    "Review only; no implementation change inferred"
+  ],
+  "planned_total": 12,
+  "position": 12,
+  "status": "All twelve accepted examples implemented and executed; full feedback refactor qualified.",
+  "planned_examples": [
+    "Declaration, labelled vector/scalar, deferred algebra, late attachment, materialization and observation",
+    "Joint inputs and multiple observable objects, reusable prepared runs and explicit precision",
+    "Numerical domain, integer bounds, representation/storage conversions and errors",
+    "Borrowed, consuming, supplied and in-place operations with retained updates",
+    "Tensor argument algebra, indexing, views and checked shared identity",
+    "Dense/sparse/compact linear systems and reusable factorization",
+    "Coordinate spaces, bases, general maps and explicit metrics",
+    "Tensor products, contractions and complex/bilinear algebra in a scientific calculation",
+    "Fields, lattice/graph topology and spatial queries",
+    "Reproducible random recipes, categorical weights and indexed sampling",
+    "Real/Complex Fourier transforms with reusable workspaces",
+    "Canonical I/O, checkpoints and mixed-backend Workflow execution"
+  ],
+  "examples": [
+    {
+      "index": 1,
+      "file": "/tmp/staged-api-combined-review-01.md",
+      "source": "```rust\nuse staged_math::{\n    MathematicalOperations, NewObject, Result, real,\n    domain::Real,\n    execution::ExecutionContext,\n    scalar::Scalar,\n    tensor::{Axis, Vector},\n};\n\nfn main() -> Result<()> {\n    let cartesian_components = Axis::with_labels([\"x\", \"y\", \"z\"])?\n        .with_name(\"component\")?;\n    let mut displacement = Vector::declare(cartesian_components)?;\n    let mut scale_factor = Scalar::declare()?;\n\n    let scaled_displacement = (&displacement)\n        .scalar_multiplication(&scale_factor)\n        .write_result_to(NewObject)?;\n    let mut displacement_length = (&scaled_displacement)\n        .euclidean_norm()\n        .write_result_to(NewObject.codomain::<Real>())?;\n\n    // Supply inputs later, after defining the calculation.\n    displacement.with_initializer(real!([3, 4, 0]))?;\n    scale_factor.with_initializer(real!(2))?;\n\n    let execution_context = ExecutionContext::cpu()?;\n    displacement_length.materialize(&execution_context)?;\n\n    let length_observation = displacement_length.observe()?;\n    let length = length_observation.native_value::<f32>()?;\n    assert_eq!(length, 10.0);\n    Ok(())\n}\n```\n",
+      "sha256": "4925c09b0ce38a2172bff1c7633dc701b199ec197400d76673ba55d3e2622d30",
+      "verification_log": "/tmp/staged-api-combined-review-01.log",
+      "resource_receipt": "/tmp/staged-api-combined-review-01b-limits.json",
+      "verification": "One standalone doctest passed against the existing compiled library",
+      "user_comments": [
+        {
+          "message": "ok",
+          "interpretation": "Accepted; proceed to the next connected example."
+        }
+      ],
+      "status": "Accepted",
+      "implemented_verification": "Executed in the updated twelve-example artifact; original reviewed source retained verbatim."
+    },
+    {
+      "index": 2,
+      "file": "/tmp/staged-api-combined-review-02.md",
+      "source": "```rust\nuse staged_math::{\n    MathematicalOperations, NewObject, Result, real,\n    domain::Real,\n    execution::{ExecutionContext, Initializers, ObjectCollection},\n    scalar::Scalar,\n    tensor::{Axis, Vector},\n};\n\nfn main() -> Result<()> {\n    let cartesian_components = Axis::with_labels([\"x\", \"y\", \"z\"])?;\n    let displacement = Vector::declare(cartesian_components)?\n        .with_representation::<f64>()?;\n    let scale_factor = Scalar::declare()?;\n\n    let scaled_displacement = (&displacement)\n        .scalar_multiplication(&scale_factor)\n        .write_result_to(NewObject)?;\n    let displacement_length = (&scaled_displacement)\n        .euclidean_norm()\n        .write_result_to(NewObject.codomain::<Real>())?;\n\n    let calculation = ObjectCollection::new()\n        .include(&displacement)\n        .include(&scale_factor)\n        .include(&scaled_displacement)\n        .include(&displacement_length);\n\n    // Later: collect all inputs for this run in one place.\n    let inputs = Initializers::new()\n        .with_initializer(&displacement, real!([3, 4, 0]))?\n        .with_initializer(&scale_factor, real!(2))?;\n\n    let execution_context = ExecutionContext::cpu()?;\n    let prepared_calculation = calculation.prepare_from(inputs, &execution_context)?;\n    assert_eq!(prepared_calculation.representation_of(&scale_factor)?, \"f64\");\n\n    let calculation_run = prepared_calculation.instantiate()?;\n\n    let original_observation = calculation_run.observe(&displacement)?;\n    let scaled_observation = calculation_run.observe(&scaled_displacement)?;\n    let length_observation = calculation_run.observe(&displacement_length)?;\n\n    assert_eq!(original_observation.native_values::<f64>()?, &[3.0, 4.0, 0.0]);\n    assert_eq!(scaled_observation.native_values::<f64>()?, &[6.0, 8.0, 0.0]);\n    assert_eq!(length_observation.native_value::<f64>()?, 10.0);\n    Ok(())\n}\n```\n",
+      "sha256": "e3ba6397d7e6b1ba082f4b7347921357335dd8d40462ca07c81dd9a74a819a0c",
+      "verification": "Source-reviewed against current ObjectCollection, Initializers and existing precision-propagation consumer contracts. Executable check did not run: debug dependency cache was cleared since example 1; the harness stopped before rustdoc invocation.",
+      "resource_receipt": "/tmp/staged-api-combined-review-02-limits.json",
+      "user_comments": [
+        {
+          "message": "ok",
+          "interpretation": "Accepted; proceed to the next connected example."
+        }
+      ],
+      "status": "Accepted",
+      "implemented_verification": "Executed in the updated twelve-example artifact; original reviewed source retained verbatim."
+    },
+    {
+      "index": 3,
+      "file": "/tmp/staged-api-combined-review-03.md",
+      "source": "```rust\nuse staged_math::{\n    ErrorKind, MathematicalOperations, NewObject, Result, integer,\n    execution::{ExecutionContext, ObjectCollection},\n    scalar::{IntegerBounds, Scalar},\n};\n\nfn main() -> Result<()> {\n    let mut particle_count = Scalar::declare()?\n        .with_integer_bounds(IntegerBounds::inclusive(0..=1_000)?)?;\n    particle_count.with_initializer(integer!(300))?;\n\n    let count_as_real = (&particle_count)\n        .exact_conversion::<f32>()\n        .write_result_to(NewObject)?;\n\n    let mut count_as_byte = (&count_as_real)\n        .exact_conversion::<u8>()\n        .write_result_to(NewObject)?;\n\n    let mut calculation = ObjectCollection::new()\n        .include(&particle_count)\n        .include(&count_as_real);\n\n    let execution_context = ExecutionContext::cpu()?;\n    calculation.materialize(&execution_context)?;\n\n    assert_eq!(calculation.representation_of(&particle_count)?, \"u16\");\n    assert_eq!(calculation.representation_of(&count_as_real)?, \"f32\");\n\n    let integer_observation = calculation.observe(&particle_count)?;\n    let real_observation = calculation.observe(&count_as_real)?;\n    assert_eq!(integer_observation.native_value::<u16>()?, 300);\n    assert_eq!(real_observation.native_value::<f32>()?, 300.0);\n\n    // This deliberately separate calculation must fail: u8 ends at 255.\n    let conversion_error = count_as_byte\n        .materialize(&execution_context)\n        .expect_err(\"300 cannot be represented by u8\");\n\n    assert_eq!(conversion_error.kind(), ErrorKind::Overflow);\n    println!(\"{conversion_error}\");\n    Ok(())\n}\n```\n",
+      "sha256": "37c381e6a08e27fce243525dbcaf58ba8a1548e1a97fa7f2dcae65ff7af1b2d8",
+      "verification": "Source-reviewed against integer bounds, conversion destination completion, independent cast binding, CastPrimitive bounds propagation, checked integer conversion and error diagnostics. Not compiled or executed in this review; dependency cache remains cleared.",
+      "user_comments": [
+        {
+          "message": "ok",
+          "interpretation": "Accepted; proceed to the next connected example."
+        }
+      ],
+      "status": "Accepted",
+      "implemented_verification": "Executed in the updated twelve-example artifact; original reviewed source retained verbatim."
+    },
+    {
+      "index": 4,
+      "file": "/tmp/staged-api-combined-review-04.md",
+      "source": "```rust\nuse staged_math::{\n    MathematicalOperations, NewObject, Result, ThisObject, real,\n    execution::{ExecutionContext, UpdatePlan},\n    scalar::Scalar,\n};\n\nfn main() -> Result<()> {\n    let mut heating_power = Scalar::declare()?;\n    heating_power.with_initializer(real!(3))?;\n\n    let mut cooling_power = Scalar::declare()?;\n    cooling_power.with_initializer(real!(1))?;\n\n    let mut time_interval = Scalar::declare()?;\n    time_interval.with_initializer(real!(0.5))?;\n\n    let mut stored_energy = Scalar::declare()?;\n    stored_energy.with_initializer(real!(10))?;\n\n    let mut heat_increment = Scalar::declare()?;\n    heat_increment.with_initializer(real!(0))?;\n\n    // Borrow the sources and describe an independent result.\n    let net_power = (&heating_power)\n        .scalar_subtraction(&cooling_power)\n        .write_result_to(NewObject)?;\n\n    // Consume the intermediate handle into the next expression.\n    let transferred_heat = net_power\n        .scalar_multiplication(&time_interval)\n        .write_result_to(NewObject)?;\n\n    // Describe a write into a designated existing object.\n    let calculate_increment = (&transferred_heat)\n        .assignment()\n        .write_result_to(&mut heat_increment)?;\n\n    // Describe an update of the source object itself.\n    let accumulate_energy = (&mut stored_energy)\n        .scalar_addition(&heat_increment)\n        .write_result_to(ThisObject)?;\n\n    let mut evolution = UpdatePlan::ordered((\n        calculate_increment,\n        accumulate_energy,\n    ));\n\n    let execution_context = ExecutionContext::cpu()?;\n    evolution.materialize(&execution_context)?;\n\n    let initial_observation = evolution.observe(&stored_energy)?;\n    assert_eq!(initial_observation.native_value::<f32>()?, 10.0);\n\n    for expected_energy in [11.0_f32, 12.0] {\n        evolution.execute()?;\n        let energy_observation = evolution.observe(&stored_energy)?;\n        assert_eq!(energy_observation.native_value::<f32>()?, expected_energy);\n    }\n\n    assert_eq!(evolution.completed_steps()?, 2);\n    Ok(())\n}\n```\n",
+      "sha256": "3fb0a8af630efff0c89db2fe9c531de727edbfc1a946d4c83b1c01963d4ae77a",
+      "verification": "Source-reviewed against Scalar definition borrowing/consuming arithmetic, Assignment and ThisObject destination completion, From<Box<OperationFailure<Source>>> for Error, UpdatePlan materialize/observe/execute/completed_steps, and direct_updates.rs / retained.rs contracts. Not compiled or executed in this review.",
+      "user_comments": [
+        {
+          "message": "ok",
+          "interpretation": "Accepted; proceed to the next connected example."
+        }
+      ],
+      "status": "Accepted",
+      "implemented_verification": "Executed in the updated twelve-example artifact; original reviewed source retained verbatim."
+    },
+    {
+      "index": 5,
+      "file": "/tmp/staged-api-combined-review-05.md",
+      "source": "```rust\nuse staged_math::{\n    MathematicalOperations, Result, ThisObject, real,\n    domain::Index,\n    execution::{ExecutionContext, ObjectCollection, UpdatePlan},\n    tensor::{Axis, Selection, Tensor},\n};\n\nfn main() -> Result<()> {\n    let sites = Axis::with_integer_indices(-1..=1)?.with_name(\"site\")?;\n    let components = Axis::with_labels([\"x\", \"y\", \"z\"])?\n        .with_name(\"component\")?;\n\n    let mut positions = Tensor::declare([sites, components])?;\n    positions.with_initializer(real!([\n        [1, 2, 3],\n        [4, 5, 6],\n        [7, 8, 9],\n    ]))?;\n\n    let y_selection = Selection::new().fix_index(\"component\", \"y\")?;\n    let y_components = positions.view(y_selection.clone())?;\n    let central_y = y_components.element_view([\n        (\"site\", Index::Integer(0)),\n    ])?;\n\n    let translate_y = {\n        let mut selected_components = positions.view_mut(y_selection)?;\n        (&mut selected_components)\n            .scalar_addition(real!(10))\n            .write_result_to(ThisObject)?\n    };\n\n    let mut evolution = ObjectCollection::new()\n        .include(&positions)\n        .include(&y_components)\n        .include(&central_y)\n        .with_transition(UpdatePlan::ordered((translate_y,)));\n\n    let execution_context = ExecutionContext::cpu()?;\n    evolution.materialize(&execution_context)?;\n\n    let initial_y_observation = evolution.observe(&y_components)?;\n    evolution.execute()?;\n\n    let positions_observation = evolution.observe(&positions)?;\n    let updated_y_observation = evolution.observe(&y_components)?;\n    let central_y_observation = evolution.observe(&central_y)?;\n\n    assert_eq!(positions_observation.native_values::<f32>()?, &[\n        1.0, 12.0, 3.0,\n        4.0, 15.0, 6.0,\n        7.0, 18.0, 9.0,\n    ]);\n    assert_eq!(updated_y_observation.native_values::<f32>()?, &[12.0, 15.0, 18.0]);\n    assert_eq!(central_y_observation.native_value::<f32>()?, 15.0);\n\n    // Earlier observations remain snapshots of their observation time.\n    assert_eq!(initial_y_observation.native_values::<f32>()?, &[2.0, 5.0, 8.0]);\n    Ok(())\n}\n```\n",
+      "sha256": "3c7fb4cce354b56e6d98f5cbd2ac86d4450b8db923ebcdffe9208630c836c5e1",
+      "verification": "Source-reviewed against Tensor view/view_mut, Tensor element_view through a selected view, Index::Integer, selected scalar addition, ObjectCollection stateful materialization, immutable NativeSnapshot observations, and retained.rs / reindex_access.rs / reviewed_api.rs consumer contracts. Not compiled or executed in this review; build dependency cache remains cleared.",
+      "user_comments": [
+        {
+          "message": "OK",
+          "interpretation": "Accepted; proceed to the next connected example."
+        }
+      ],
+      "status": "Accepted",
+      "implemented_verification": "Executed in the updated twelve-example artifact; original reviewed source retained verbatim."
+    },
+    {
+      "index": 6,
+      "file": "/tmp/staged-api-combined-review-06.md",
+      "source": "```rust\nuse staged_math::{\n    MathematicalOperations, NewObject, Result, real,\n    execution::{ExecutionContext, ObjectCollection},\n    tensor::{Axis, Matrix, Storage, Vector},\n};\n\nfn main() -> Result<()> {\n    let equations = Axis::with_integer_indices(-1..=1)?\n        .with_name(\"equation\")?;\n    let unknowns = equations.clone().with_name(\"unknown\")?;\n    let execution_context = ExecutionContext::cpu()?;\n\n    // Repeat the same mathematical calculation with three storage choices.\n    for coefficient_storage in [\n        Storage::Dense,\n        Storage::Sparse,\n        Storage::Symmetric,\n    ] {\n        let mut stiffness = Matrix::declare(equations.clone(), unknowns.clone())?\n            .with_storage(coefficient_storage)?;\n        stiffness.with_initializer(real!([\n            [ 2, -1,  0],\n            [-1,  2, -1],\n            [ 0, -1,  2],\n        ]))?;\n\n        let mut end_load = Vector::declare(equations.clone())?;\n        end_load.with_initializer(real!([1, 0, 1]))?;\n\n        let mut central_load = Vector::declare(equations.clone())?;\n        central_load.with_initializer(real!([0, 2, 0]))?;\n\n        let factors = (&stiffness)\n            .cholesky_factorization()\n            .with_dense_workspace()\n            .write_result_to(NewObject)?;\n\n        let displacement_under_end_load = (&factors)\n            .linear_solve(&end_load)\n            .write_result_to(NewObject)?;\n        let displacement_under_central_load = (&factors)\n            .linear_solve(&central_load)\n            .write_result_to(NewObject)?;\n\n        let mut equilibrium = ObjectCollection::new()\n            .include(&displacement_under_end_load)\n            .include(&displacement_under_central_load);\n        equilibrium.materialize(&execution_context)?;\n\n        for (displacement, expected) in [\n            (&displacement_under_end_load, [1.0_f32, 1.0, 1.0]),\n            (&displacement_under_central_load, [1.0_f32, 2.0, 1.0]),\n        ] {\n            let observation = equilibrium.observe(displacement)?;\n            for (actual, expected) in observation\n                .native_values::<f32>()?\n                .iter()\n                .zip(expected)\n            {\n                assert!((actual - expected).abs() < 1e-5_f32);\n            }\n        }\n    }\n    Ok(())\n}\n```\n",
+      "sha256": "590cf394d3714ef8056206de27b5a39760d20d3ebccb01002ba1f97b3a533c9a",
+      "verification": "Source-reviewed against matrix storage selection, Storage::Symmetric constraints, Cholesky pending-workspace completion, deferred Factorization linear_solve role preservation, ObjectCollection materialization and shared_factorization.rs / linear_algebra_storage.rs contracts. Analytical expected displacements satisfy the supplied coefficient matrix and both RHS vectors. Not compiled or executed in this review.",
+      "additional_grammar": "For a Tensor: (&tensor).storage_conversion(Storage::Dense).write_result_to(NewObject)? creates an independent deferred copy with unchanged precision. Ranked matrix storage-conversion composition was not exercised in this example.",
+      "user_comments": [
+        {
+          "message": "Ok. ObjectCollection sounds a bit awkward. Suggest something more natural and mathematic",
+          "interpretation": "Example 6 accepted in substance, with public container naming under review."
+        },
+        {
+          "message": "Another one. This sounds even steanger",
+          "interpretation": "Reject MathematicalSystem; request another, more natural name."
+        },
+        {
+          "message": "Ok. But state itself is ambitious. What about some state, where you propose what that some is",
+          "interpretation": "Accept State as the base term, but request a descriptive qualifier to remove ambiguity."
+        },
+        {
+          "message": "Just use state",
+          "interpretation": "Final naming decision: use State, with the previously agreed universal declare entry point. Other proposed names are rejected."
+        }
+      ],
+      "status": "Accepted with agreed State naming change",
+      "implemented_verification": "Executed in the updated twelve-example artifact; original reviewed source retained verbatim."
+    },
+    {
+      "index": 7,
+      "file": "/tmp/staged-api-combined-review-07.md",
+      "source": "```rust\nuse staged_math::{\n    MathematicalOperations, NewObject, Result, real,\n    algorithm::coordinates::{Basis, LinearMap, MetricTensor},\n    execution::{ExecutionContext, State},\n    structure::CoordinateSpace,\n    tensor::{Axis, Vector},\n};\n\nfn main() -> Result<()> {\n    let cartesian_space = CoordinateSpace::declare(\n        Axis::with_labels([\"x\", \"y\"])?.with_name(\"cartesian_component\")?,\n    );\n    let local_space = CoordinateSpace::declare(\n        Axis::with_labels([\"u\", \"v\"])?.with_name(\"local_component\")?,\n    );\n\n    let mut oblique_basis = Basis::declare(local_space.clone(), cartesian_space.clone())?;\n    oblique_basis.with_initializer(real!([[1, 1], [0, 1]]))?;\n\n    let mut local_coordinates = Vector::declare(local_space.coordinate_axis().clone())?;\n    local_coordinates.with_initializer(real!([2, 3]))?;\n\n    let cartesian_displacement = (&oblique_basis)\n        .linear_combination(&local_coordinates)\n        .write_result_to(NewObject)?;\n\n    let recovered_coordinates = (&oblique_basis)\n        .coordinates_in_basis(&cartesian_displacement)\n        .write_result_to(NewObject)?;\n\n    let mut cartesian_metric = MetricTensor::declare(cartesian_space.clone())?;\n    cartesian_metric.with_initializer(real!([[1, 0], [0, 1]]))?;\n\n    let local_metric = (&cartesian_metric)\n        .basis_transformation(&oblique_basis)\n        .write_result_to(NewObject)?;\n\n    let squared_length_in_cartesian = (&cartesian_metric)\n        .squared_norm(&cartesian_displacement)\n        .write_result_to(NewObject)?;\n    let squared_length_in_local = (&local_metric)\n        .squared_norm(&local_coordinates)\n        .write_result_to(NewObject)?;\n\n    let mut projection = LinearMap::declare(cartesian_space.clone(), cartesian_space)?;\n    projection.with_initializer(real!([[1, 0], [0, 0]]))?;\n    let projected_displacement = (&projection)\n        .linear_transformation(&cartesian_displacement)\n        .write_result_to(NewObject)?;\n\n    let mut state = State::declare()\n        .include(&cartesian_displacement)\n        .include(&recovered_coordinates)\n        .include(&projected_displacement)\n        .include(&squared_length_in_cartesian)\n        .include(&squared_length_in_local);\n    state.materialize(&ExecutionContext::cpu()?)?;\n\n    for (vector, expected) in [\n        (&cartesian_displacement, [5.0_f32, 3.0]),\n        (&recovered_coordinates, [2.0_f32, 3.0]),\n        (&projected_displacement, [5.0_f32, 0.0]),\n    ] {\n        let observation = state.observe(vector)?;\n        for (actual, expected) in observation.native_values::<f32>()?.iter().zip(expected) {\n            assert!((actual - expected).abs() < 1e-5_f32);\n        }\n    }\n    for squared_length in [&squared_length_in_cartesian, &squared_length_in_local] {\n        let observation = state.observe(squared_length)?;\n        assert!((observation.native_value::<f32>()? - 34.0).abs() < 1e-4_f32);\n    }\n    Ok(())\n}\n```\n",
+      "sha256": "90b4e59313bba8981d98483862c7552bcc0ccfc0b48f27f62ffacbad8602c18f",
+      "verification": "Source-reviewed against basis.rs forward/reverse operations, LinearMap map orientation and application, metric basis congruence and positive norm construction in geometry.rs, and coordinates.rs / reviewed_api.rs consumer contracts. Analytical results B*[2,3]=[5,3], B^T*I*B=[[1,1],[1,2]], both squared norms=34, projection=[5,0]. Not compiled or executed.",
+      "proposed_names": {
+        "State::declare()": "Approved rename of ObjectCollection::new(), implementation pending review refactor.",
+        "CoordinateSpace::declare(axis)": "Applies the previously agreed universal declaration rule; current source still uses CoordinateSpace::new(axis)."
+      },
+      "user_comments": [
+        {
+          "message": "Ok",
+          "interpretation": "Accepted; proceed to the next connected example, including the explicitly described universal CoordinateSpace declaration spelling."
+        }
+      ],
+      "status": "Accepted",
+      "implemented_verification": "Executed in the updated twelve-example artifact; original reviewed source retained verbatim."
+    },
+    {
+      "index": 8,
+      "file": "/tmp/staged-api-combined-review-08.md",
+      "source": "```rust\nuse staged_math::{\n    MathematicalOperations, NewObject, Result, real,\n    execution::{ExecutionContext, State},\n    initialization::constant,\n    scalar::{ComplexValue, Scalar},\n    tensor::{Axis, Vector},\n};\n\nfn main() -> Result<()> {\n    let polarization = Axis::with_labels([\"horizontal\", \"vertical\"])?\n        .with_name(\"polarization\")?;\n\n    let mut field_amplitude = Vector::declare(polarization)?;\n    field_amplitude.with_initializer(constant(\n        Scalar::from_cartesian(real!(1), real!(1))?,\n    ))?;\n\n    let bilinear_pairing = (&field_amplitude)\n        .bilinear_inner_product(&field_amplitude)\n        .write_result_to(NewObject)?;\n\n    let hermitian_pairing = (&field_amplitude)\n        .hermitian_inner_product(&field_amplitude)\n        .write_result_to(NewObject)?;\n\n    let conjugate_amplitude = (&field_amplitude)\n        .conjugation()\n        .write_result_to(NewObject)?;\n\n    let row_amplitude = field_amplitude.as_tensor()\n        .renamed_view([(\"polarization\", \"row_polarization\")])?;\n    let column_amplitude = conjugate_amplitude.as_tensor()\n        .renamed_view([(\"polarization\", \"column_polarization\")])?;\n\n    let coherence = (&row_amplitude)\n        .tensor_product(&column_amplitude)\n        .write_result_to(NewObject)?;\n\n    let coherence_response = (&coherence)\n        .contraction(\n            field_amplitude.as_tensor(),\n            [(\"column_polarization\", \"polarization\")],\n        )\n        .write_result_to(NewObject)?;\n\n    let mut state = State::declare()\n        .include(&bilinear_pairing)\n        .include(&hermitian_pairing)\n        .include(&coherence)\n        .include(&coherence_response);\n    state.materialize(&ExecutionContext::cpu()?)?;\n\n    let bilinear_observation = state.observe(&bilinear_pairing)?;\n    let hermitian_observation = state.observe(&hermitian_pairing)?;\n    let coherence_observation = state.observe(&coherence)?;\n    let response_observation = state.observe(&coherence_response)?;\n\n    assert_eq!(bilinear_observation.native_value::<ComplexValue<f32>>()?,\n        ComplexValue::new(0.0, 4.0));\n    assert_eq!(hermitian_observation.native_value::<ComplexValue<f32>>()?,\n        ComplexValue::new(4.0, 0.0));\n    assert_eq!(coherence_observation.native_values::<ComplexValue<f32>>()?,\n        &[ComplexValue::new(2.0, 0.0); 4]);\n    assert_eq!(response_observation.native_values::<ComplexValue<f32>>()?,\n        &[ComplexValue::new(4.0, 4.0); 2]);\n    Ok(())\n}\n```\n",
+      "sha256": "785b0d39421e394ae349bceb8fb27587d982b6d3afdac8752bd03a62f1c01d19",
+      "verification": "Source-reviewed against Scalar::from_cartesian, constant scalar broadcast, Vector conjugation and pairings, as_tensor borrowed role access, Tensor renamed_view, tensor_product axis ordering, explicit contraction pairs and State proposal. Analytical results a=[1+i,1+i], a^T*a=4i, a^H*a=4, C=a*conj(a)^T=[[2,2],[2,2]], C*a=[4+4i,4+4i]. Not compiled or executed.",
+      "proposed_names": {
+        "State::declare()": "Approved rename of ObjectCollection::new(); implementation pending review refactor."
+      },
+      "user_comments": [
+        {
+          "message": "Ok",
+          "interpretation": "Accepted; proceed to the next connected example. Bilinear terminology concern remains collected for closing discussion."
+        }
+      ],
+      "status": "Accepted",
+      "implemented_verification": "Executed in the updated twelve-example artifact; original reviewed source retained verbatim."
+    },
+    {
+      "index": 9,
+      "file": "/tmp/staged-api-combined-review-09.md",
+      "source": "```rust\nuse staged_math::{\n    MathematicalOperations, NewObject, Result, real,\n    domain::Index,\n    execution::{ExecutionContext, State},\n    formulation::Field,\n    initialization::constant,\n    scalar::Scalar,\n    structure::{CartesianLattice, NeighborGraph, SpatialIndex},\n    tensor::{Axis, Vector},\n};\n\nfn main() -> Result<()> {\n    let sites = Axis::with_integer_indices(-1..=1)?.with_name(\"site\")?;\n    let components = Axis::with_labels([\"x\", \"y\"])?.with_name(\"component\")?;\n\n    let mut minimum = Vector::declare(components.clone())?;\n    let mut maximum = Vector::declare(components.clone())?;\n    let mut cell_width = Scalar::declare()?;\n    let mut spatial_index = SpatialIndex::declare(\n        sites.clone(), components, &minimum, &maximum, &cell_width,\n    )?;\n\n    // Supply geometry together, after declaring its relationships.\n    minimum.with_initializer(real!([0, 0]))?;\n    maximum.with_initializer(real!([4, 4]))?;\n    cell_width.with_initializer(real!(1))?;\n    spatial_index.with_initializer(real!([\n        [0, 0],\n        [0.5, 0.5],\n        [3.5, 3.5],\n    ]))?;\n\n    let execution_context = ExecutionContext::cpu()?;\n    spatial_index.materialize(&execution_context)?;\n    let candidate_pairs = spatial_index.observe_candidate_pairs()?;\n    assert_eq!(candidate_pairs, vec![[Index::Integer(-1), Index::Integer(0)]]);\n\n    // For this example, the graph relation is cell candidacy itself.\n    let mut candidate_graph = NeighborGraph::declare(sites.clone(), candidate_pairs)?;\n    candidate_graph.with_initializer(constant(real!(1)))?;\n\n    let lattice = CartesianLattice::declare([sites], [false])?;\n    let mut temperature = Field::declare(lattice, [])?;\n    temperature.with_initializer(real!([10, 20, 30]))?;\n\n    let neighbor_temperature_sum = (&candidate_graph)\n        .weighted_neighborhood_summation(temperature.values())\n        .write_result_to(NewObject)?;\n\n    let mut state = State::declare()\n        .include(&temperature)\n        .include(temperature.values())\n        .include(&neighbor_temperature_sum);\n    state.materialize(&execution_context)?;\n\n    let field_observation = state.observe(&temperature)?;\n    let tensor_observation = state.observe(temperature.values())?;\n    let sum_observation = state.observe(&neighbor_temperature_sum)?;\n\n    assert_eq!(field_observation.native_values::<f32>()?, &[10.0, 20.0, 30.0]);\n    assert_eq!(tensor_observation.native_values::<f32>()?,\n        field_observation.native_values::<f32>()?);\n    assert_eq!(sum_observation.native_values::<f32>()?, &[20.0, 10.0, 0.0]);\n    Ok(())\n}\n```\n",
+      "sha256": "64c939a5443bc640cf7f6a4f2b176fb34e01cd98014919f96f908d86669baede",
+      "verification": "Source-reviewed against SpatialIndex::declare and late geometry input capture, in-place materialization/observe_candidate_pairs, mathematical Index edge endpoints, NeighborGraph declared weights and weighted summation, Field authoritative Tensor identity and State collection. Existing spatial.rs fixture has the same first-two-points-only candidate pattern. Analytical neighborhood sums [20,10,0]. Not compiled or executed.",
+      "proposed_names": {
+        "State::declare()": "Approved rename of ObjectCollection::new(), implementation pending review refactor.",
+        "CartesianLattice::declare(axes, periodicity)": "Applies universal declaration rule; current source still uses CartesianLattice::new with the same arguments."
+      },
+      "user_comments": [
+        {
+          "message": "ok",
+          "interpretation": "Accepted; proceed to the next connected example."
+        }
+      ],
+      "status": "Accepted",
+      "implemented_verification": "Executed in the updated twelve-example artifact; original reviewed source retained verbatim."
+    },
+    {
+      "index": 10,
+      "file": "/tmp/staged-api-combined-review-10.md",
+      "source": "```rust\nuse staged_math::{\n    MathematicalOperations, NewObject, integer, real,\n    algorithm::{\n        random::{\n            IndexedNormal, IndexedRng, RandomCoordinates,\n            ResolvedRng, RngMethod, domain,\n        },\n        sampling::{SamplingCoordinates, WeightedDistribution},\n    },\n    execution::{ExecutionContext, State},\n    tensor::{Axis, Tensor},\n};\n\nfn main() -> Result<(), Box<dyn std::error::Error>> {\n    let particles = Axis::with_labels([\"alpha\", \"beta\", \"gamma\"])?\n        .with_name(\"particle\")?;\n    let spatial_components = Axis::with_labels([\"x\", \"y\", \"z\"])?\n        .with_name(\"component\")?;\n    let components_per_particle = spatial_components.len();\n\n    let mut velocity = Tensor::declare([\n        particles.clone(), spatial_components,\n    ])?;\n    let mut selection_weights = WeightedDistribution::declare(particles)?;\n\n    // Later, configure the experiment and attach its initial values.\n    let experiment_seed = 7182;\n    let random = IndexedRng::new(ResolvedRng::new(\n        experiment_seed, RngMethod::IndexedSplitMix64,\n    ))?;\n\n    let velocity_coordinates = RandomCoordinates::new(\n        0, domain(\"particle_experiment.initial_velocity.v1\"),\n    ).with_components(components_per_particle)?;\n\n    velocity.with_initializer(\n        IndexedNormal::new(random, velocity_coordinates)\n            .mean(real!(0))\n            .standard_deviation(real!(0.25)),\n    )?;\n    selection_weights.with_initializer(integer!([2, 1, 1]))?;\n\n    let selected_particle = (&selection_weights)\n        .weighted_sampling(&random, SamplingCoordinates {\n            iteration: 0,\n            stream: domain(\"particle_experiment.particle_selection.v1\"),\n            item: 0,\n            component: 0,\n        })\n        .write_result_to(NewObject)?;\n\n    let experiment = State::declare()\n        .include(&velocity)\n        .include(&selection_weights)\n        .include(&selected_particle);\n    let prepared_experiment = experiment.prepare(&ExecutionContext::cpu()?)?;\n\n    let first_run = prepared_experiment.instantiate()?;\n    let replay_run = prepared_experiment.instantiate()?;\n\n    let first_velocity = first_run.observe(&velocity)?;\n    let replay_velocity = replay_run.observe(&velocity)?;\n    assert_eq!(first_velocity.native_values::<f32>()?,\n        replay_velocity.native_values::<f32>()?);\n\n    let particle_index = first_run.observe(&selected_particle)?;\n    assert_eq!(particle_index, replay_run.observe(&selected_particle)?);\n    println!(\"Selected particle: {particle_index:?}\");\n\n    let weight_observation = first_run.observe(&selection_weights)?;\n    assert_eq!(weight_observation.summary().total_weight, 4);\n    assert_eq!(weight_observation.weights().native_values::<u8>()?, &[2, 1, 1]);\n    Ok(())\n}\n```\n",
+      "sha256": "62b5d41ea61522c5f86f38c163966ba553edb49d1bcf409c8f87e9351523ff33",
+      "verification": "Source-reviewed against RandomCoordinates component grouping, IndexedNormal parameter/recipe semantics, IndexedRng error type, exact-token Integer array initialization, WeightedDistribution sampling operation completion, SampledIndex mathematical observations, collection preparation and independent initialization, DistributionObservation and summary APIs. Not compiled or executed.",
+      "proposed_names": {
+        "State::declare()": "Approved rename of ObjectCollection::new(); implementation pending review refactor."
+      },
+      "user_comments": [
+        {
+          "message": "ok",
+          "interpretation": "Accepted; proceed to the next connected example."
+        }
+      ],
+      "status": "Accepted",
+      "implemented_verification": "Executed in the updated twelve-example artifact; original reviewed source retained verbatim."
+    },
+    {
+      "index": 11,
+      "file": "/tmp/staged-api-combined-review-11.md",
+      "source": "```rust\nuse staged_math::{\n    MathematicalOperations, NewObject, Result, real,\n    algorithm::fourier::FourierNormalization,\n    domain::{Complex, Real},\n    execution::{ExecutionContext, State},\n    scalar::ComplexValue,\n    tensor::{Axis, Tensor},\n};\n\nfn main() -> Result<()> {\n    let probes = Axis::with_labels([\"probe_a\", \"probe_b\"])?\n        .with_name(\"probe\")?;\n    let samples = Axis::with_integer_indices(0..=3)?\n        .with_name(\"sample\")?;\n    let frequency_modes = Axis::with_integer_indices(0..=2)?\n        .with_name(\"frequency_mode\")?;\n\n    let mut signal = Tensor::declare([probes, samples.clone()])?;\n\n    let spectrum = (&signal)\n        .discrete_fourier_transform(\n            \"sample\",\n            frequency_modes,\n            FourierNormalization::Inverse,\n        )\n        .write_result_to(NewObject.codomain::<Complex>())?;\n\n    let reconstructed_signal = (&spectrum)\n        .inverse_discrete_fourier_transform(\n            \"frequency_mode\",\n            samples,\n            FourierNormalization::Inverse,\n        )\n        .write_result_to(NewObject.codomain::<Real>())?;\n\n    // Supply the measurements after declaring the analysis.\n    signal.with_initializer(real!([\n        [1, 0, -1,  0],\n        [0, 1,  0, -1],\n    ]))?;\n\n    let analysis = State::declare()\n        .include(&signal)\n        .include(&spectrum)\n        .include(&reconstructed_signal);\n    let execution_context = ExecutionContext::cpu()?;\n    let prepared_analysis = analysis.prepare(&execution_context)?;\n    let analysis_run = prepared_analysis.instantiate()?;\n\n    let spectral_observation = analysis_run.observe(&spectrum)?;\n    println!(\"{:?}\", spectral_observation.native_values::<ComplexValue<f32>>()?);\n\n    let original = analysis_run.observe(&signal)?;\n    let reconstructed = analysis_run.observe(&reconstructed_signal)?;\n    for (&original_sample, &reconstructed_sample) in original\n        .native_values::<f32>()?\n        .iter()\n        .zip(reconstructed.native_values::<f32>()?)\n    {\n        assert!((original_sample - reconstructed_sample).abs() < 1e-6_f32);\n    }\n    Ok(())\n}\n```\n",
+      "sha256": "c0634e0d9be89aaf5271d5f152d77b58351d341eeabf3f2cf198f54fdfcc7eb9",
+      "verification": "Source-reviewed against Fourier Tensor operation completion, explicit codomain destinations, half-spectrum descriptors, component-width binding, declared-axis batching, CPU plan caching and per-launch scratch, Real-inverse finite/Hermitian checks and mathematical destination publication. Reviewed consumer Fourier direct-DFT oracle and ownership contracts. Analytical spectra for [1,0,-1,0] and [0,1,0,-1] are [0,2,0] and [0,-2i,0]. Not compiled or executed.",
+      "proposed_names": {
+        "State::declare()": "Approved rename of ObjectCollection::new(); implementation pending review refactor."
+      },
+      "user_comments": [
+        {
+          "message": "ok",
+          "interpretation": "Accepted; proceed to the next connected example."
+        }
+      ],
+      "status": "Accepted",
+      "implemented_verification": "Executed in the updated twelve-example artifact; original reviewed source retained verbatim."
+    },
+    {
+      "index": 12,
+      "file": "/tmp/staged-api-combined-review-12.md",
+      "source": "```rust\nuse staged_math::{\n    MathematicalOperations, Result, ThisObject, real,\n    execution::{ExecutionContext, State, StateCheckpoint, UpdatePlan},\n    tensor::{Axis, Vector},\n};\n\nfn main() -> Result<()> {\n    let components = Axis::with_labels([\"x\", \"y\", \"z\"])?\n        .with_name(\"component\")?;\n    let mut velocity = Vector::declare(components)?;\n\n    velocity.with_initializer(\n        Vector::prepare_deserialization_from(\"initial_velocity.staged\")?,\n    )?;\n\n    let damp_velocity = (&mut velocity)\n        .scalar_multiplication(real!(0.5))\n        .write_result_to(ThisObject)?;\n\n    let experiment = State::declare()\n        .include(&velocity)\n        .with_transition(UpdatePlan::ordered((damp_velocity,)));\n\n    let execution_context = ExecutionContext::mixed()?;\n    let prepared_experiment = experiment.prepare(&execution_context)?;\n    let mut running_experiment = prepared_experiment.instantiate()?;\n\n    // One mathematical transition, followed by a coherent checkpoint.\n    running_experiment.execute()?;\n    let program_revision = \"velocity-halving:v1\";\n    let checkpoint = running_experiment.checkpoint(program_revision)?;\n    checkpoint\n        .prepare_serialization_to(\"velocity_checkpoint.staged\")?\n        .execute()?;\n\n    drop(running_experiment);\n\n    let saved_checkpoint = StateCheckpoint::prepare_deserialization_from(\n        \"velocity_checkpoint.staged\",\n    )?.execute()?;\n\n    let mut resumed_experiment = prepared_experiment\n        .instantiate_from_checkpoint(&saved_checkpoint, program_revision)?;\n    assert_eq!(resumed_experiment.completed_steps(), 1);\n\n    resumed_experiment.execute()?;\n    assert_eq!(resumed_experiment.completed_steps(), 2);\n\n    let final_velocity = resumed_experiment.observe(&velocity)?;\n    final_velocity\n        .prepare_serialization_to(\"final_velocity.staged\")?\n        .execute()?;\n\n    println!(\"{:?}\", execution_context.report());\n    Ok(())\n}\n```\n",
+      "sha256": "69bd985edf5e41be8dfcb51d09d62125abb53e4bf20145d5f683bb557d21185b",
+      "verification": "Source-reviewed against prepared deserialization InitializerRecipe, Vector in-place scalar multiplication completion, retained collection preparation, coherent checkpoint capture and canonical file I/O, exact owner metadata restoration, mathematical observation serialization, mixed context fallback/report, and the existing application Workflow admission adapter and callbacks. Existing canonical I/O and checkpoint consumers reviewed. Requires a canonical Real Vector input file with matching x/y/z component axis; this example does not create it. Not compiled or executed.",
+      "proposed_names": {
+        "State::declare()": "Approved rename of ObjectCollection::new(); implementation pending review refactor."
+      },
+      "workflow_boundary": "Direct example creates a standalone mixed context and demonstrates two explicit transitions. Real Workflow uses the application admission adapter, start/advance/observe callbacks and Workflow-owned file/cadence policy. No new built-in Workflow bridge or combined GPU/Serde/Workflow test claimed.",
+      "user_comments": [
+        {
+          "message": "Ok. Last point: create prelude. Prelude should bring everything you must or commonly use in scope",
+          "interpretation": "Accepted example 12; explicitly requested implementation of a commonly used public API prelude."
+        }
+      ],
+      "status": "Accepted",
+      "implemented_verification": "Executed in the updated twelve-example artifact; original reviewed source retained verbatim."
+    }
+  ],
+  "observations": [
+    {
+      "example": 1,
+      "kind": "API review point",
+      "observation": "Euclidean norms require NewObject.codomain::<Real>() even though their codomain is intrinsically Real; new MetricTensor norm infers Real with NewObject. Present actual grammar and discuss consistency; no change authorized."
+    },
+    {
+      "example": 1,
+      "kind": "Documentation correction to collect",
+      "observation": "DECLARATION.md says literals describe scalar values, without describing the newly implemented rectangular real!/integer! array recipes. Record for end-of-review reconciliation."
+    },
+    {
+      "example": 3,
+      "kind": "Coverage organization",
+      "observation": "Storage conversion will be covered with dense/sparse representations in example 6; example 3 concentrates on numerical domain, integer bounds and explicit checked representation conversion."
+    },
+    {
+      "example": 4,
+      "kind": "Documentation correction to collect",
+      "observation": "TUTORIAL.md section 7 still says all operations begin with an explicit destination, contradicting its current section 6 and the implemented operation-first grammar."
+    },
+    {
+      "example": 6,
+      "kind": "Naming proposal, not implemented",
+      "observation": "Recommend ObjectCollection -> MathematicalSystem, using declare() as the universal construction entry point. A retained-transition variant can use the mathematically specific DiscreteDynamicalSystem name. Preserve include, materialize, prepare_from, observe and transition semantics; this is a proposal pending the user decision."
+    },
+    {
+      "example": 6,
+      "kind": "Replacement naming proposal, not implemented",
+      "observation": "MathematicalSystem rejected by user. Propose State for mathematical quantities initialized and observed together, using State::declare(). Keep current operations and lifecycle unchanged; naming decision remains pending."
+    },
+    {
+      "example": 6,
+      "kind": "Qualified naming proposal, not implemented",
+      "observation": "Recommend CompositeState: a state composed of selected mathematical objects, jointly initialized with shared dependencies and one numerical owner. Retain universal CompositeState::declare() and existing include/materialize/observe/with_transition lifecycle. Pending user acceptance."
+    },
+    {
+      "example": 7,
+      "kind": "Constructor consistency under approved philosophy",
+      "observation": "CoordinateSpace still uses new in current source. Present declare in proposed grammar to honor the universal entry-point rule; include this constructor alignment in the review refactor. Metadata remains infallible after Axis validation."
+    },
+    {
+      "example": 8,
+      "kind": "Mathematical terminology to discuss at review close",
+      "observation": "For Complex vectors, sum_i a_i*b_i is a bilinear pairing, not a positive-definite inner product. Current method bilinear_inner_product should be reviewed for a more rigorous bilinear_pairing name; no change is implemented or approved by this observation."
+    },
+    {
+      "example": 9,
+      "kind": "Constructor consistency under approved philosophy",
+      "observation": "CartesianLattice currently has new(axes, flags) and periodic(axes). Proposed reviewed example uses declare(axes, flags) under the universal declaration rule; canonical entry-point consolidation remains for the review refactor."
+    },
+    {
+      "example": 9,
+      "kind": "Data-dependent topology boundary for closing review",
+      "observation": "SpatialIndex exposes host candidate-pair metadata only after materialization. Building NeighborGraph from it therefore needs an explicit startup phase boundary; no fully deferred spatial-query-to-graph composition is currently exposed. Example honestly builds a graph of cell candidacy, without claiming physical distance/contact filtering. The immutable mathematical spatial facade requires a new index for updated geometry; the native counterpart alone exposes rebuild."
+    },
+    {
+      "example": 10,
+      "kind": "Error integration for closing review",
+      "observation": "IndexedRng::new returns RngError rather than the main mathematical Error, so this application example uses a standard boxed error return to propagate both. Review whether the public error boundary should be unified without erasing RNG diagnostics."
+    },
+    {
+      "example": 11,
+      "kind": "Native interoperability constructor consistency for closing review",
+      "observation": "NativeRealFourierPlan::<R>::new(length) chooses precision in a type parameter and bypasses universal declare. It is an explicitly represented CPU interoperability tool, whereas ordinary mathematical Fourier operations remain deferred and infer precision. Resolve whether to document this tool boundary as an intentional exception or redesign its construction; no redesign is approved by this observation."
+    },
+    {
+      "example": 12,
+      "kind": "Documentation correction to collect",
+      "observation": "TUTORIAL lesson 10 names PreparedStatefulObjectCollection::restore, while current API and detailed lesson use instantiate_from_checkpoint(checkpoint, program_revision). Correct authoritative cross-reference during review reconciliation."
+    },
+    {
+      "example": 12,
+      "kind": "Documentation correction to collect",
+      "observation": "tests/staged-consumer/README.md introduction still calls mathematical checkpoint/Serde support future work; the later mathematical consumer section correctly states it is tested separately. Reconcile this obsolete introductory statement."
+    }
+  ],
+  "comments": [
+    {
+      "example": 1,
+      "message": "ok",
+      "interpretation": "Accepted without requested changes."
+    },
+    {
+      "example": 2,
+      "message": "ok",
+      "interpretation": "Accepted without requested changes."
+    },
+    {
+      "example": 3,
+      "message": "ok",
+      "interpretation": "Accepted without requested changes."
+    },
+    {
+      "example": 4,
+      "message": "ok",
+      "interpretation": "Accepted without requested changes."
+    },
+    {
+      "example": 5,
+      "message": "OK",
+      "interpretation": "Accepted without requested changes."
+    },
+    {
+      "example": 6,
+      "message": "Ok. ObjectCollection sounds a bit awkward. Suggest something more natural and mathematic",
+      "interpretation": "Example 6 accepted in substance, with public container naming under review."
+    },
+    {
+      "example": 6,
+      "message": "Another one. This sounds even steanger",
+      "interpretation": "Reject MathematicalSystem; request another, more natural name."
+    },
+    {
+      "example": 6,
+      "message": "Ok. But state itself is ambitious. What about some state, where you propose what that some is",
+      "interpretation": "Accept State as the base term, but request a descriptive qualifier to remove ambiguity."
+    },
+    {
+      "example": 6,
+      "message": "Just use state",
+      "interpretation": "Final naming decision: use State, with the previously agreed universal declare entry point. Other proposed names are rejected."
+    },
+    {
+      "example": 7,
+      "message": "Ok",
+      "interpretation": "Accepted without requested changes."
+    },
+    {
+      "example": 8,
+      "message": "Ok",
+      "interpretation": "Accepted without requested changes."
+    },
+    {
+      "example": 9,
+      "message": "ok",
+      "interpretation": "Accepted without requested changes."
+    },
+    {
+      "example": 10,
+      "message": "ok",
+      "interpretation": "Accepted without requested changes."
+    },
+    {
+      "example": 11,
+      "message": "ok",
+      "interpretation": "Accepted without requested changes."
+    },
+    {
+      "example": 12,
+      "message": "Ok. Last point: create prelude. Prelude should bring everything you must or commonly use in scope",
+      "interpretation": "Accept final example and add a feature-aware public prelude."
+    }
+  ],
+  "decisions": [
+    {
+      "example": 6,
+      "decision": "Rename ObjectCollection to State and use State::declare() in the reviewed API.",
+      "status": "Approved naming; implementation deferred until review refactor.",
+      "rejected_names": [
+        "MathematicalSystem",
+        "DiscreteDynamicalSystem",
+        "CompositeState"
+      ],
+      "presentation": "Use State in subsequent proposed examples; distinguish this approved proposal from currently compiled ObjectCollection APIs.",
+      "implementation_status": "Implemented and qualified"
+    },
+    {
+      "example": 7,
+      "decision": "Align CoordinateSpace::new(axis) with the universal entry point CoordinateSpace::declare(axis).",
+      "status": "Accepted in the explicitly qualified proposed example; implementation deferred until review refactor.",
+      "implementation_status": "Implemented and qualified"
+    },
+    {
+      "example": 9,
+      "decision": "Align CartesianLattice::new(axes, periodicity) with the universal entry point CartesianLattice::declare(axes, periodicity).",
+      "status": "Accepted in the explicitly qualified proposed example; implementation deferred until review refactor.",
+      "implementation_status": "Implemented and qualified"
+    },
+    {
+      "example": 12,
+      "decision": "Provide staged_math::prelude::* for required/common public types, traits, macros and initializer helpers, with original feature gates and no extra dependencies.",
+      "status": "Implementation explicitly requested after the connected review.",
+      "implementation_status": "Implemented and qualified"
+    }
+  ],
+  "implementation": {
+    "authorization": "Carry out the full refactor to incorporate all feedbacks",
+    "status": "Complete",
+    "scope": [
+      "feature-aware prelude",
+      "State declaration/lifecycle names",
+      "CoordinateSpace/CartesianLattice declaration",
+      "intrinsic Real metric inference",
+      "bilinear_pairing terminology",
+      "RNG error propagation",
+      "docs and source boundary reconciliation",
+      "materialized-object canonical I/O consistency",
+      "saved canonical representation restoration"
+    ],
+    "discovered_regressions": [
+      "Materialized Scalar lacked serialization preparation; expanded consistent forwarding to mathematical roles.",
+      "Canonical f64 loading discarded the saved binding and chose the f32 soft default; fixed saved-format requirements without changing raw native ABI validation."
+    ],
+    "resource_limit": 0.3,
+    "active_job": null,
+    "qualification": "crates/staged-math/docs/qualification/connected-review/20261208T202406642292Z/report.json",
+    "verification": {
+      "unique_cpu_tests": 495,
+      "connected_examples": 12,
+      "frozen_downstream_comparisons": 36
+    }
+  }
+}

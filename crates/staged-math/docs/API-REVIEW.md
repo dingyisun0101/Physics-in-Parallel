@@ -13,10 +13,12 @@ feedback at the end. A review comment is not automatically an instruction to
 change the implementation. Preserve the distinction between suggestions and
 accepted decisions.
 
-Module-by-module review completed: the user accepted the final Field proposal.
+Historical module-by-module review completed: the user accepted the final Field proposal.
 The consolidated decisions at the end of this file supersede earlier rejected
 or corrected snippets. These are API requirements/proposals, not implemented
-changes or new correctness/performance qualification.
+changes or new correctness/performance qualification. Later accepted implementation
+and the twelve-example review are tracked in [connected review changes](CONNECTED-REVIEW.md);
+use the [tutorial](TUTORIAL.md) for current executable grammar.
 
 ## Review sequence
 

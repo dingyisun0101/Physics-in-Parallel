@@ -1,0 +1,437 @@
+[
+  {
+    "path": "target/staged-build/debug/deps/staged_math_consumer-e486bbcd0907790a",
+    "bytes_removed": 1060976,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/algebra-d84ec6ed22ec49a3",
+    "bytes_removed": 210718392,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/argument_selection-6ab1e8ea6dc74cab",
+    "bytes_removed": 211321984,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/batch_initialization-766dcb5ceb6b0c53",
+    "bytes_removed": 169713792,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/batched_matrix_actions-fb500bd52f2d0280",
+    "bytes_removed": 185293368,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/canonical_encoding-3a0bd13fb05f5b3f",
+    "bytes_removed": 167230760,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/canonical_initializers-dd7bde0773484859",
+    "bytes_removed": 171233744,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/canonical_io-393ea164cb2e7e9e",
+    "bytes_removed": 188475008,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/categorical-22bed27f8f59d108",
+    "bytes_removed": 170138840,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/checkpoints-5b65d1730f505f14",
+    "bytes_removed": 169388968,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/compact_encoding-4cda7f699a73cc8b",
+    "bytes_removed": 166394424,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/compact_reductions-4715bc815fb874a2",
+    "bytes_removed": 172469112,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/complex_fourier-9c39f413c968cdbd",
+    "bytes_removed": 189542024,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/containers-80fa829f5eac5fef",
+    "bytes_removed": 164143968,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/coordinates-97369fe1c7a87fcf",
+    "bytes_removed": 190671552,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/coordinates_endomorphism-3a5d77baa7371eb8",
+    "bytes_removed": 177882840,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/cpu-fea7d015627c9685",
+    "bytes_removed": 163762592,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/declarations-8414889300e328d3",
+    "bytes_removed": 179613488,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/definitions-24b9af34f5b759e1",
+    "bytes_removed": 80935520,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/destinations-a0a57688a985840a",
+    "bytes_removed": 199226080,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/diagnostics-1c5c7ed336802a43",
+    "bytes_removed": 191452800,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/direct_updates-8df0d2414eb40200",
+    "bytes_removed": 180298696,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/domain_embedding-672364574fe919ab",
+    "bytes_removed": 190456656,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/encoded-36374cc954b3a696",
+    "bytes_removed": 163259448,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/facade_io-ec27242fe49c4f4c",
+    "bytes_removed": 183944144,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/factor_ownership-5d6faedeb0260d6f",
+    "bytes_removed": 171786928,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/factorization_io-2ae173da70e70e96",
+    "bytes_removed": 185837800,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/field_operations-f4ee3588472cb503",
+    "bytes_removed": 196742744,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/filling_and_metrics-0d8d95880d248150",
+    "bytes_removed": 188633808,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/formulations-140dd6981a631d98",
+    "bytes_removed": 179929008,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/fourier-e2c25001d319501e",
+    "bytes_removed": 188464152,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/gpu-f34475f60e70da92",
+    "bytes_removed": 1060816,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/host_functions-ba73981575713483",
+    "bytes_removed": 168094016,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/in_place_lifecycle-21172576599f8b55",
+    "bytes_removed": 184747232,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/inferred_handles-18163c0d18b76299",
+    "bytes_removed": 184940984,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/initializers-933841f8a185e5f0",
+    "bytes_removed": 163227560,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/intrinsic_metrics-605770a659ec7b8c",
+    "bytes_removed": 168887088,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/kernel_regressions-aa39e197c0bc5be8",
+    "bytes_removed": 212567624,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/linear_algebra-95b4502d9fbb7084",
+    "bytes_removed": 188835688,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/linear_algebra_storage-65691b704816c894",
+    "bytes_removed": 189719344,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/minimal_api-0b455ae0192a412d",
+    "bytes_removed": 163928632,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/model_input_schema-f03af51ca18177ac",
+    "bytes_removed": 181477648,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/object_collection-f06c2461de88ca29",
+    "bytes_removed": 164073520,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/packed-53bdfc77c58d26da",
+    "bytes_removed": 206108512,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/prelude-8b6176c809a3ea7f",
+    "bytes_removed": 200868208,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/progressions-57b0bba17542b093",
+    "bytes_removed": 170663632,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/random_builders-a823fb637c9b447d",
+    "bytes_removed": 165720080,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/random_streams-dc50700070aa7188",
+    "bytes_removed": 1060920,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/ranked_destinations-1dd9e85997d10513",
+    "bytes_removed": 193112808,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/ready_writes-1b144876a73b55f9",
+    "bytes_removed": 182424704,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/recipe_grammar-21feeeb44febfda9",
+    "bytes_removed": 183167296,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/reductions-d2550682f4498003",
+    "bytes_removed": 180253664,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/reflected-14f7225d8f101fbe",
+    "bytes_removed": 185260712,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/reindex_access-833c04b010dc8d69",
+    "bytes_removed": 186134688,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/retained-60605a98a7432ba2",
+    "bytes_removed": 171304392,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/reviewed_api-361ed8c81331f392",
+    "bytes_removed": 219413432,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/sampling_orders-942c5804994c8e04",
+    "bytes_removed": 75155840,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/scalar_deferred-35e3c7a32ccd8185",
+    "bytes_removed": 165177720,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/scalar_sources-d5fe6ad881680710",
+    "bytes_removed": 176123216,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/scientific_tools-cc78fea7fa22d590",
+    "bytes_removed": 188034784,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/serialization-d11dc8c367f9f996",
+    "bytes_removed": 179253360,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/shared_factorization-0d324bba5a3ba51f",
+    "bytes_removed": 201518672,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/sparse-f376ddc3026f6cda",
+    "bytes_removed": 206694464,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/spatial-0debbf6c89e381c5",
+    "bytes_removed": 175438776,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/squared_magnitude-d3c17b057bc96432",
+    "bytes_removed": 175687688,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/stored_entries-31dc1cc0bb74b3a1",
+    "bytes_removed": 164294520,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/strided_views-aa97b6bcb81fab2a",
+    "bytes_removed": 179180040,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/structure_io-5cebd9b2152694e0",
+    "bytes_removed": 185508040,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/structured_algebra-8ec70f68ec614b36",
+    "bytes_removed": 175693176,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/systems-e53a963841c7c29d",
+    "bytes_removed": 194903976,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/tensor_inner_products-67ce76cc48fb2aa0",
+    "bytes_removed": 167590936,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/unified_declaration-0eaf317ddd9d9840",
+    "bytes_removed": 182437152,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/vector_systems-4f70382057898519",
+    "bytes_removed": 172266464,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/weighted_distribution-efa17a918e5789e4",
+    "bytes_removed": 190363048,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/staged_math-bfc60a9e0978ef40",
+    "bytes_removed": 189160944,
+    "reason": "completed passing test executable; source, dependency archives and logs retained"
+  },
+  {
+    "path": "target/frozen-regression/build-omni",
+    "bytes_removed": 2734682268,
+    "reason": "disposable snapshot from workspace-setup failure; failure logs retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/prelude-1460a736466195bb",
+    "bytes_removed": 1096696,
+    "reason": "completed passing test executable; source and evidence retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/prelude-f94e867fa2cf3b5a",
+    "bytes_removed": 151550512,
+    "reason": "completed passing test executable; source and evidence retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/staged_math-e8b857bfc15dac9e",
+    "bytes_removed": 2023008,
+    "reason": "completed passing test executable; source and evidence retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/random_streams-7d66f4c7e776ba3c",
+    "bytes_removed": 169233904,
+    "reason": "completed passing test executable; source and evidence retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/sampling_orders-01a4833c0782cacf",
+    "bytes_removed": 75491360,
+    "reason": "completed passing test executable; source and evidence retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/scientific_tools-a967f44a4e628c95",
+    "bytes_removed": 188398856,
+    "reason": "completed passing test executable; source and evidence retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/spatial-ebdf20b5c23c48c3",
+    "bytes_removed": 175936824,
+    "reason": "completed passing test executable; source and evidence retained"
+  },
+  {
+    "path": "target/staged-build/debug/deps/workflow-4f41cd568128f08a",
+    "bytes_removed": 19695976,
+    "reason": "completed passing test executable; source and evidence retained"
+  },
+  {
+    "path": "target/staged-build/release/deps/omnifluid-da39ba3c39b4d66f",
+    "bytes_removed": 5595840,
+    "reason": "completed frozen comparison executable; payloads/source archived"
+  },
+  {
+    "path": "target/staged-build/release/deps/ensemble-b30bc68581b354bc",
+    "bytes_removed": 6451448,
+    "reason": "completed frozen comparison executable; payloads/source archived"
+  },
+  {
+    "path": "target/staged-build/release/deps/core-11f3abf264270436",
+    "bytes_removed": 1752296,
+    "reason": "completed frozen comparison executable; payloads/source archived"
+  }
+]

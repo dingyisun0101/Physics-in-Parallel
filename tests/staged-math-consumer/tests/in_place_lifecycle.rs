@@ -2,7 +2,7 @@
 #![cfg(feature = "cpu")]
 use staged_math::{
     MathematicalOperations, NewObject, Result, ThisObject,
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
+    execution::{ExecutionContext, State, UpdatePlan},
     initialization, real,
     scalar::Scalar,
     tensor::{Axis, Matrix, Tensor, Vector},
@@ -70,7 +70,7 @@ fn collection_publication_binds_original_handles_and_rolls_back_every_root_on_er
     let mut first = Scalar::declare().unwrap();
     first.with_initializer(real!(2)).unwrap();
     let mut second = Scalar::declare().unwrap();
-    let mut collection = ObjectCollection::new().include(&first).include(&second);
+    let mut collection = State::declare().include(&first).include(&second);
     assert!(collection.materialize(&context).is_err());
     assert!(first.observe().is_err());
     assert!(second.observe().is_err());
@@ -253,7 +253,7 @@ fn failed_callback_rolls_back_the_batch_and_releases_partial_numerical_storage()
             })
         }))
         .unwrap();
-    let mut collection = ObjectCollection::new().include(&first).include(&second);
+    let mut collection = State::declare().include(&first).include(&second);
     assert!(collection.materialize(&context).is_err());
     assert!(first.observe().is_err());
     assert!(second.observe().is_err());
@@ -292,9 +292,7 @@ fn sampled_indices_and_distribution_aliases_observe_one_batch_owner() {
         .weighted_sampling(&random, coordinates)
         .write_result_to(NewObject)
         .unwrap();
-    let mut batch = ObjectCollection::new()
-        .include(&distribution)
-        .include(&selection);
+    let mut batch = State::declare().include(&distribution).include(&selection);
     batch.materialize(&context).unwrap();
     assert_eq!(selection.observe().unwrap(), Index::from("east"));
     assert_eq!(distribution.observe().unwrap().summary().total_weight, 4);
@@ -333,8 +331,11 @@ fn fields_and_graphs_materialize_their_existing_mathematical_roles() {
     };
     let context = ExecutionContext::cpu().unwrap();
     let nodes = Axis::with_length(3).unwrap();
-    let mut field =
-        Field::declare(CartesianLattice::periodic([nodes.clone()]).unwrap(), []).unwrap();
+    let mut field = Field::declare(
+        CartesianLattice::declare([nodes.clone()], [true; 1]).unwrap(),
+        [],
+    )
+    .unwrap();
     field
         .with_initializer(initialization::constant(real!(4)))
         .unwrap();
@@ -374,7 +375,7 @@ fn algorithm_objects_initialize_caches_and_report_results_on_the_same_objects() 
     };
     let context = ExecutionContext::cpu().unwrap();
     let axis = Axis::with_length(2).unwrap();
-    let space = CoordinateSpace::new(axis.clone().with_name("component").unwrap());
+    let space = CoordinateSpace::declare(axis.clone().with_name("component").unwrap());
     let mut map = LinearMap::declare(space.clone(), space.clone()).unwrap();
     map.with_initializer(initialization::identity_matrix())
         .unwrap();

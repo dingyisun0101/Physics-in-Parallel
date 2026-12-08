@@ -8,6 +8,15 @@ use crate::{
     },
 };
 impl Scalar {
+    /// Prepares a canonical write of this materialized identity; capture and I/O wait for execution.
+    pub fn prepare_serialization_to<'a>(
+        &'a self,
+        destination: impl Into<SerializationDestination<'a>>,
+    ) -> Result<PreparedSerialization<'a>> {
+        PreparedSerialization::new(destination, move || {
+            Ok(Record::single("scalar", self.observe()?.encoded_object()?))
+        })
+    }
     /// Prepares a canonical read without opening its endpoint or filling a scalar.
     pub fn prepare_deserialization_from<'a>(
         source: impl Into<SerializationSource<'a>>,

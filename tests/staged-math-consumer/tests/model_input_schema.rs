@@ -390,7 +390,7 @@ fn field_batches_validate_topology_while_optional_axis_names_can_differ() {
                 axis = axis.with_name("saved_site").unwrap();
             }
             let mut density =
-                Field::declare(CartesianLattice::new([axis], [periodic]).unwrap(), [])
+                Field::declare(CartesianLattice::declare([axis], [periodic]).unwrap(), [])
                     .unwrap()
                     .with_representation::<f64>()
                     .unwrap();
@@ -478,7 +478,7 @@ fn field_batches_validate_topology_while_optional_axis_names_can_differ() {
 #[test]
 fn expression_initializers_keep_requested_names_and_independent_mutable_owners() {
     use staged_math::{
-        execution::ObjectCollection,
+        execution::State,
         tensor::{Axis, Matrix, Tensor, Vector},
     };
     let context = ExecutionContext::cpu().unwrap();
@@ -502,7 +502,7 @@ fn expression_initializers_keep_requested_names_and_independent_mutable_owners()
         .scalar_addition(&staged_math::real!(1))
         .write_result_to(ThisObject)
         .unwrap();
-    let mut run = ObjectCollection::new()
+    let mut run = State::declare()
         .include(&source)
         .include(&initialized)
         .include(&vector)

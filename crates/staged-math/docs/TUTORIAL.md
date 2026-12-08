@@ -1,6 +1,7 @@
 # staged-math tutorial
 
 This guide documents the implemented test-branch surface. The
+[connected review](CONNECTED-REVIEW.md) records its accepted current grammar. The
 [API reduction review](../../../docs/STAGED-API-REDUCTION.md) distinguishes the
 latest cleanup from proposed lifecycle changes. The
 [execution record](REFACTOR-EXECUTION.md) preserves the completed earlier campaign;
@@ -67,6 +68,26 @@ For example, use `features = ["tensor", "cpu"]` for dense CPU containers, or
 `features = ["algorithms", "cpu", "sparse", "serde"]` for the CPU lessons below.
 The crate is unpublished; use its repository path while working on this branch.
 
+Start application modules with the feature-aware prelude:
+
+```rust
+use staged_math::prelude::*;
+
+assert_eq!(2_i16.addition(3_i16)?, 5_i16);
+# Ok::<(), Error>(())
+```
+
+This imports common domains and objects, required operation/capability traits,
+literal macros, initializer helpers and execution types. It follows the features
+you enabled: a scalar-only dependency remains scalar-only. Importing names
+does not initialize a backend, bind a representation or allocate numerical data.
+Scientific tools appear when their features are enabled. Broad helper names
+remain qualified as `random::domain(...)` and `serialization::reader(...)` /
+`writer(...)`; backend types and specialized native plans stay outside the flat
+prelude. The following lessons sometimes use explicit imports to show each API's
+owning module; those imports remain valid. Internal implementation layers use
+their owning modules directly rather than depending on this application facade.
+
 ## 2. Scalar-only programs
 
 Mathematical Scalar objects use `Scalar::declare()` with the `deferred` feature;
@@ -81,7 +102,7 @@ kernel. They do not construct another kind of mathematical object or introduce a
 second declaration, representation or initializer API.
 
 ```rust
-use staged_math::scalar::ScalarArithmetic;
+use staged_math::prelude::*;
 fn squared_sum<Representation: ScalarArithmetic>(first: Representation, second: Representation)
     -> staged_math::Result<Representation>
 {
@@ -120,7 +141,7 @@ components, and `imaginary_unit` describes a derived mathematical constant.
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{execution::ExecutionContext, integer, real, scalar::IntegerBounds};
+use staged_math::prelude::*;
 let context = ExecutionContext::cpu()?;
 let temperature_initializer = real!(0.1);
 assert_eq!(
@@ -173,12 +194,7 @@ mathematical expressions, with representation and placement resolved later.
 
 ```rust
 # #[cfg(all(feature="tensor",feature="cpu"))] {
-use staged_math::{
-    NewObject, MathematicalOperations,
-    execution::ExecutionContext,
-    initialization, real,
-    tensor::{Axis, Matrix},
-};
+use staged_math::prelude::*;
 let row = Axis::with_integer_indices(-1..=1)?.with_name("site")?;
 let component = Axis::with_labels(["x", "y"])?.with_name("component")?;
 let mut coordinate = Matrix::declare(row, component)?;
@@ -236,11 +252,7 @@ retains it in the requested/source order as specified in the
 
 ```rust
 # #[cfg(all(feature="tensor",feature="cpu"))] {
-use staged_math::{
-    execution::ExecutionContext,
-    input,
-    tensor::{Axis, Selection, Tensor},
-};
+use staged_math::prelude::*;
 let mut positions = Tensor::declare([Axis::with_integer_indices(-2..=2)?.with_name("site")?])?.with_representation::<i16>()?;
 positions.with_initializer(vec![10_i16, 20, 30, 40, 50])?;
 let reversed_odd_sites =
@@ -304,11 +316,7 @@ integer requirements and storage. Dependency ordinals are report-local.
 
 ```rust
 # #[cfg(all(feature="tensor",feature="cpu"))] {
-use staged_math::{
-    execution::{CpuResources, ExecutionContext, ObjectCollection},
-    initialization, real,
-    tensor::{Axis, Tensor},
-};
+use staged_math::prelude::*;
 // This grant limits compute participation/payload, not total process RAM or CPU time.
 let resources = CpuResources::process()?.with_memory_limit(16 * 1024 * 1024);
 let context = ExecutionContext::cpu_with_resources(resources, None)?;
@@ -317,7 +325,7 @@ pressure.with_initializer(initialization::constant(real!(0.25)))?;
 let mut reference_pressure = staged_math::scalar::Scalar::declare()?;
 reference_pressure.with_initializer(real!(0.25))?;
 let reference_pressure = reference_pressure.with_representation::<f64>()?;
-let prepared = ObjectCollection::new()
+let prepared = State::declare()
     .include(&pressure)
     .include(&reference_pressure)
     .prepare(&context)?;
@@ -336,12 +344,19 @@ assert!(context.resident_bytes() > 0);
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-`ObjectCollection::new().include(...)` retains heterogeneous outputs. Shared
+`State::declare().include(...)` retains heterogeneous outputs. Shared
 aliases bind jointly; disconnected definitions remain independent. Only included
 identities can be observed or queried with `representation_of`. Membership does
 not cast, widen globally or retain all intermediate results. `MathematicalObject`
 is a sealed role bound with an associated `Observation`, suitable for generic
 collection helpers; end users do not implement a second runtime.
+
+`State` groups mathematical objects. Its preparation and independent owner are
+`PreparedState` and `StateInstance`. Adding `with_transition(UpdatePlan)` produces
+a `StateProgram`; its corresponding reusable preparation and live run are
+`PreparedStateProgram` and `StateProgramInstance`. These names preserve the
+existing ownership distinction without introducing another numerical object
+constructor. Ordinary code can infer all of these return types.
 
 `ComputeEnvironment::inspect` reports process-visible CPU/CUDA facts and
 availability diagnostics; discovery is not a kernel qualification. A CPU context
@@ -383,9 +398,7 @@ The same recipe and result-destination grammar works in both modes:
 
 ```rust
 # #[cfg(all(feature = "cpu", feature = "algorithms"))] {
-use staged_math::execution::{ExecutionContext, ExecutionMode};
-use staged_math::tensor::{Axis, Matrix};
-use staged_math::{NewObject, MathematicalOperations, input};
+use staged_math::prelude::*;
 let execution_context = ExecutionContext::builder()
     .mode(ExecutionMode::Mixed)
     .build()?;
@@ -451,7 +464,7 @@ corresponding destination-driven operations. Ready owners expose an
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{ErrorKind, NewObject, MathematicalOperations, execution::ExecutionContext, scalar::Scalar};
+use staged_math::prelude::*;
 let execution_context = ExecutionContext::cpu()?;
 let mut maximum = Scalar::declare()?.with_representation::<u8>()?;
 maximum.with_initializer(u8::MAX)?;
@@ -476,9 +489,15 @@ validation failures preserve the covered initialized destination. Retained
 transition failures poison the state and do not promise transaction rollback of
 previously completed ordered writes.
 
+Random capability failures also propagate through this `Result<T>` using `?`.
+The conversion from `RngError` retains the diagnostic and classifies an
+unsupported method as `ErrorKind::Unsupported`; callers using the RNG API
+directly may still inspect its structured error.
+
 ## 7. Tensor, vector and matrix operations
 
-All operations begin with an explicit destination. Same-domain operands must
+Describe an operation on its source, then finish with an explicit destination.
+Same-domain operands must
 agree in representation; compatible ordered index sets are checked by argument
 position. Axis names identify the slots you explicitly select. Last arguments
 vary fastest in logical observation and deterministic folds.
@@ -495,7 +514,7 @@ vary fastest in logical observation and deterministic folds.
 | `broadcasting(target_axes, target_arguments)` | One explicit target selector per source argument, in source order; ordered index sets must agree. Names never align arguments automatically. |
 | `summation`, `axis_summation` | Scalar total or a Tensor retaining free arguments; logical-order partial sums |
 | `tensor_product`, `contraction`, `batched_contraction` | Explicit paired contracted/batch arguments; free slots retain meaning |
-| `bilinear_inner_product`, `hermitian_inner_product` | Scalar pairing over all corresponding Tensor or Vector entries; Hermitian conjugates the left |
+| `bilinear_pairing`, `hermitian_inner_product` | Scalar pairing over all corresponding Tensor or Vector entries; Hermitian conjugates the left |
 | `cross_product`, `exterior_product` | Three-component oriented cross product, or antisymmetric two-slot Vector product |
 | `transpose`, `hermitian_transpose` | Matrix argument swap, with conjugation for the latter |
 | `matrix_multiplication`, `matrix_vector_multiplication` | Contract matrix column with right row/component argument |
@@ -507,12 +526,7 @@ vary fastest in logical observation and deterministic folds.
 
 ```rust
 # #[cfg(all(feature="tensor",feature="cpu"))] {
-use staged_math::{
-    NewObject, MathematicalOperations,
-    execution::ExecutionContext,
-    input,
-    tensor::{Axis, Matrix, Vector},
-};
+use staged_math::prelude::*;
 let equation = Axis::with_integer_indices(-1..=0)?.with_name("equation")?;
 let component = Axis::with_labels(["x", "y"])?.with_name("component")?;
 let mut operator = Matrix::declare(equation, component.clone())?;
@@ -531,7 +545,7 @@ assert_eq!(
     &[13., 15.]
 );
 let magnitude_squared = (&displacement)
-    .bilinear_inner_product(&displacement)
+    .bilinear_pairing(&displacement)
     .write_result_to(NewObject)?;
 assert_eq!(
     magnitude_squared
@@ -550,7 +564,10 @@ unambiguous. Rename explicitly before a product that would create two slots with
 the same local name. `axis_permutation` states a desired free-argument order.
 Full bilinear/Hermitian pairings avoid an intermediate product tensor; see
 [inner products](INNER-PRODUCTS.md). Same-domain methods never silently convert
-Integer inputs to fields. The supplied Real destination of an intrinsic metric
+Integer inputs to fields. Intrinsically Real metrics, including Euclidean,
+Frobenius, squared and axis norms, infer their Real result with `NewObject`.
+This chooses their mathematical codomain, not a machine width, and does not
+authorize an operand cast. The supplied Real destination of an intrinsic metric
 explicitly states its codomain and, when introducing a new field, its precision;
 existing field component widths remain fixed. See
 [filling and metrics](FILLING-AND-METRICS.md).
@@ -579,12 +596,7 @@ preserves mathematical labels; no nalgebra type appears in user code.
 
 ```rust
 # #[cfg(all(feature="algorithms",feature="cpu"))] {
-use staged_math::{
-    NewObject, MathematicalOperations,
-    execution::{ExecutionContext, ObjectCollection},
-    input,
-    tensor::{Axis, Matrix, Vector},
-};
+use staged_math::prelude::*;
 let equation = Axis::with_length(2)?.with_name("equation")?;
 let unknown = equation.with_name("unknown")?;
 let mut stiffness = Matrix::declare(equation.clone(), unknown)?.with_representation::<f64>()?;
@@ -598,7 +610,7 @@ let upper_factor = (&factors)
     .write_result_to(NewObject)?;
 
 let context = ExecutionContext::cpu()?;
-let results = ObjectCollection::new()
+let results = State::declare()
     .include(&displacement)
     .include(&upper_factor)
     .prepare(&context)?.instantiate()?;
@@ -727,6 +739,13 @@ endpoints. `serialization::reader` and `writer` adapt caller-owned streams.
 The format contains a compact metadata header followed by native binary payloads;
 there is no codec or byte-order setting.
 
+Materialized mathematical objects expose the same preparation methods as
+independent owners. Keep the declared object after `materialize`; no conversion
+to another public runtime type or manual observation is required to save it.
+Saving an unmaterialized identity reports an error when the write executes,
+before touching the destination. Array observations also support writing their
+existing snapshot without another numerical readback.
+
 ```rust
 # #[cfg(all(feature="tensor",feature="cpu",feature="serde"))] {
 use staged_math::{
@@ -740,19 +759,19 @@ let execution_context = ExecutionContext::cpu()?;
 let mut velocity_definition =
     Vector::declare(Axis::with_labels(["horizontal", "vertical"])?.with_name("component")?)?;
 velocity_definition.with_initializer(constant(real!(1.5)))?;
-let velocity_state = velocity_definition.prepare(&execution_context)?.instantiate()?;
+velocity_definition.materialize(&execution_context)?;
 let mut saved_velocity = Vec::new();
-velocity_state
+velocity_definition
     .prepare_serialization_to(serialization::writer(&mut saved_velocity))?
     .execute()?;
 // File paths use the same grammar: prepare_serialization_to("velocity.staged").
 let velocity_source =
     Vector::prepare_deserialization_from(serialization::reader(Cursor::new(saved_velocity)))?;
 // A declaration can receive the source directly; there is one initialization call.
-let mut restored_definition = Vector::declare(velocity_state.component_axis().clone())?;
+let mut restored_definition = Vector::declare(velocity_definition.component_axis().clone())?;
 restored_definition.with_initializer(velocity_source)?;
-let restored_velocity = restored_definition.prepare(&execution_context)?.instantiate()?;
-assert_eq!(restored_velocity.representation_name(), "f32");
+restored_definition.materialize(&execution_context)?;
+assert_eq!(restored_definition.observe()?.representation_name(), "f32");
 # }
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
@@ -787,11 +806,7 @@ For low-level numerical envelopes and explicit source conversions:
 
 ```rust
 # #[cfg(all(feature="tensor",feature="cpu"))] {
-use staged_math::{
-    execution::ExecutionContext,
-    input,
-    tensor::{Axis, Vector},
-};
+use staged_math::prelude::*;
 let context = ExecutionContext::cpu()?;
 let mut velocity = Vector::declare(Axis::with_labels(["x", "y"])?.with_name("component")?)?;
 velocity.with_initializer(vec![-0_f32, 1.5])?;
@@ -836,11 +851,7 @@ assignment. Transitive constants need not be included as observable outputs.
 
 ```rust
 # #[cfg(feature="cpu")] {
-use staged_math::{
-    ThisObject, MathematicalOperations,
-    execution::{ExecutionContext, ObjectCollection, UpdatePlan},
-    real,
-};
+use staged_math::prelude::*;
 let mut population = staged_math::scalar::Scalar::declare()?;
 population.with_initializer(real!(1))?;
 let mut increment = staged_math::scalar::Scalar::declare()?;
@@ -848,7 +859,7 @@ increment.with_initializer(real!(0.5))?;
 let update = (&mut population)
     .scalar_addition(&increment)
     .write_result_to(ThisObject)?;
-let experiment = ObjectCollection::new()
+let experiment = State::declare()
     .include(&population)
     .with_transition(UpdatePlan::ordered((update,)));
 let context = ExecutionContext::cpu()?;
@@ -863,8 +874,8 @@ assert_eq!(state.observe(&population)?.native_value::<f32>()?, 2.);
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-`StatefulObjectCollection` and `PreparedStatefulObjectCollection` bind initial
-values and transitions jointly. A `StatefulObjectCollectionState` exposes
+`StateProgram` and `PreparedStateProgram` bind initial
+values and transitions jointly. A `StateProgramInstance` exposes
 `execute`, `completed_steps`, `is_failed`, `observe`, `representation_of` and
 `binding_report`. Successful calls count complete transitions; failure poisons
 execution and observation, with no silent retry. Membership, aliasing and
@@ -876,7 +887,7 @@ code. The application-owned `staged-math-series` consumer demonstrates real
 Workflow admission and verified native-precision recording without a host mirror.
 
 Retained `checkpoint(program_revision)` captures canonical owners once.
-`PreparedStatefulObjectCollection::restore(checkpoint, program_revision)` restores
+`PreparedStateProgram::instantiate_from_checkpoint(checkpoint, program_revision)` restores
 independent live state and aliases, without rerunning initializers. The revision
 is application-authored and must identify equations and owner order. The
 [checkpoint lesson](CHECKPOINTS.md) covers `StateCheckpoint`, header inspection,
@@ -896,21 +907,14 @@ or retained execution, in the precision selected for its component:
 
 ```rust
 # #[cfg(all(feature="algorithms",feature="cpu"))] {
-use staged_math::{
-    algorithm::random::{
-        IndexedNormal, IndexedRng, RandomCoordinates, ResolvedRng, RngMethod, domain,
-    },
-    execution::ExecutionContext,
-    real,
-    tensor::{Axis, Vector},
-};
+use staged_math::prelude::*;
 let random = IndexedRng::new(ResolvedRng::new(7182, RngMethod::IndexedSplitMix64))?;
 let mut velocity =
     Vector::declare(Axis::with_labels(["x", "y", "z"])?.with_name("component")?)?;
 velocity.with_initializer(
     IndexedNormal::new(
         random,
-        RandomCoordinates::new(0, domain("tutorial.initial_velocity.v1")),
+        RandomCoordinates::new(0, random::domain("tutorial.initial_velocity.v1")),
     )
     .mean(real!(0))
     .standard_deviation(real!(0.25)),
@@ -1009,12 +1013,7 @@ category set rejects every nonempty field.
 
 ```rust
 # #[cfg(all(feature="algorithms",feature="cpu"))] {
-use staged_math::{
-    NewObject, MathematicalOperations,
-    execution::ExecutionContext,
-    input,
-    tensor::{Axis, Tensor},
-};
+use staged_math::prelude::*;
 let mut categories = Tensor::declare([Axis::with_integer_indices(-1..=2)?.with_name("site")?])?.with_representation::<i16>()?;
 categories.with_initializer(vec![1_i16, 3, 1, 2])?;
 let counts = (&categories)
@@ -1050,7 +1049,7 @@ and category domain, not only today's nonzero counts. Failure returns the owner.
 sampling over a Vector's mathematical indices. A borrowed
 `weighted_sampling(&random, coordinates).write_result_to(NewObject)` defines a
 `SampledIndex`; materialize it once and `observe()` returns a mathematical `Index`,
-including supplied labels. Several draws in one ObjectCollection share one
+including supplied labels. Several draws in one State share one
 initialized cache. The distribution's own collection observation exposes exact
 `weights()` and `summary()`.
 
@@ -1115,12 +1114,9 @@ identity, with no second numerical store:
 
 ```rust
 # #[cfg(all(feature="formulations",feature="cpu"))] {
-use staged_math::{
-    execution::ExecutionContext, formulation::Field, initialization, real,
-    structure::CartesianLattice, tensor::Axis,
-};
+use staged_math::prelude::*;
 let lattice =
-    CartesianLattice::periodic([Axis::with_integer_indices(-2..=2)?.with_name("site")?])?;
+    CartesianLattice::declare([Axis::with_integer_indices(-2..=2)?.with_name("site")?], [true; 1])?;
 let mut density = Field::declare(lattice, [])?;
 density.with_initializer(initialization::constant(real!(1.25)))?;
 let prepared = density.prepare(&ExecutionContext::cpu()?)?;
@@ -1203,6 +1199,13 @@ shape, capacity or nonfinite coordinates return `SpatialIndexError`; invalid
 rebuild input leaves existing buckets intact. `SpatialReal` supports f32/f64.
 Neither structure implies a force law or contact model.
 
+To build a graph from a spatial query, first materialize the spatial index and
+observe its candidate pairs, then declare the graph from those mathematical
+indices. Its topology depends on query results, so these are two initialization
+stages. No deferred spatial-query-to-graph transformation is currently provided.
+Updating geometry requires a newly declared mathematical index; only the native
+interoperability tool exposes mutable rebuilding.
+
 With `serde`, both structures use the same `prepare_serialization_to` and
 `prepare_deserialization_from` methods as containers. Loading retains encoded
 inputs; initialization independently rebuilds adjacency or cell membership under
@@ -1261,15 +1264,8 @@ and consumption follow the source access passed to the operation.
 
 ```rust
 # #[cfg(all(feature="algorithms",feature="structures",feature="cpu"))] {
-use staged_math::{
-    NewObject, MathematicalOperations,
-    algorithm::coordinates::{Basis, LinearMap},
-    execution::ExecutionContext,
-    initialization,
-    structure::CoordinateSpace,
-    tensor::{Axis, Matrix, Vector},
-};
-let space = CoordinateSpace::new(Axis::with_labels(["x", "y"])?.with_name("coordinate")?);
+use staged_math::prelude::*;
+let space = CoordinateSpace::declare(Axis::with_labels(["x", "y"])?.with_name("coordinate")?);
 let mut identity = Matrix::declare(
     space.coordinate_axis().with_name("target")?,
     space.coordinate_axis().with_name("source")?,
@@ -1335,14 +1331,7 @@ origin, frequency units or an automatic frequency shift.
 
 ```rust
 # #[cfg(all(feature="transforms",feature="cpu"))] {
-use staged_math::{
-    NewObject, MathematicalOperations,
-    algorithm::fourier::FourierNormalization,
-    domain::{Complex, Real},
-    execution::ExecutionContext,
-    input,
-    tensor::{Axis, Tensor},
-};
+use staged_math::prelude::*;
 let mut signal = Tensor::declare([Axis::with_length(4)?.with_name("sample")?])?;
 signal.with_initializer(vec![1_f32, 2., 3., 4.])?;
 let spectrum = (&signal)
@@ -1397,14 +1386,7 @@ Full Complex signals keep their domain without a repeated label:
 
 ```rust
 # #[cfg(all(feature="transforms",feature="cpu"))] {
-use staged_math::{
-    NewObject, MathematicalOperations,
-    algorithm::fourier::FourierNormalization,
-    execution::ExecutionContext,
-    input,
-    scalar::ComplexValue,
-    tensor::{Axis, Vector},
-};
+use staged_math::prelude::*;
 let sample_axis = Axis::with_length(4)?.with_name("sample")?;
 let mut wave = Vector::declare(sample_axis.clone())?;
 wave.with_initializer(vec![
@@ -1452,8 +1434,11 @@ nothing. A one-shot ready call may create a plan; measure it separately from a
 reused plan. No RustFFT or CubeCL handle escapes the public API.
 
 `NativeRealFourierPlan<R>` is the explicit native interoperability option when
-the application already owns reusable f32/f64 workspaces. `new(N)` fixes one
-precision and positive length. Inspect `signal_length`, `spectrum_length`,
+the application already owns represented buffers. It is a numerical tool, not a
+mathematical object declaration: `new(N)` necessarily fixes its native ABI and
+precision immediately. Ordinary Tensor/Vector/Matrix transforms retain deferred
+representation selection and do not require this tool. The plan reuses f32/f64
+workspaces for one positive length. Inspect `signal_length`, `spectrum_length`,
 `forward_scratch_length`, `inverse_scratch_length`; obtain independent buffers
 with `zeroed_signal`, `zeroed_spectrum`, `forward_scratch` and `inverse_scratch`.
 Choose `real_to_complex_workspace` or `complex_to_real_workspace` to grant mutable
