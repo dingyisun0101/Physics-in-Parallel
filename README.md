@@ -1,5 +1,12 @@
 # Physics in Parallel (PiP)
 
+> Execution and mathematics now have independent repositories:
+> [staged-compute](https://github.com/dingyisun0101/staged-compute) and
+> [staged-math](https://github.com/dingyisun0101/staged-math).
+> Their source, current contracts, tutorials and verification belong there.
+> The staged copies and development records in this repository are retained
+> for historical reproducibility and existing migration fixtures.
+
 **Write the physics. Reuse the numerical machinery.**
 
 Scientific software needs more than equations: numerical storage, random

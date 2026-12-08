@@ -1,5 +1,12 @@
 # staged-compute
 
+> Execution and mathematics now have independent repositories:
+> [staged-compute](https://github.com/dingyisun0101/staged-compute) and
+> [staged-math](https://github.com/dingyisun0101/staged-math).
+> Their source, current contracts, tutorials and verification belong there.
+> The staged copies and development records in this repository are retained
+> for historical reproducibility and existing migration fixtures.
+
 Deferred definitions and checked reusable execution, with optional CPU and CUDA
 backends. All five CPU implementation phases passed on a test branch; the crate is not published.
 
