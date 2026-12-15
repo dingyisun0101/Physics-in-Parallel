@@ -5,8 +5,8 @@ operation's contract. You should know the vector-list shape convention.
 
 ## Resolve both the seed and method
 
-Every public stochastic operation takes `ResolvedRng`. A numeric seed alone is
-not the complete random specification. There is no implicit entropy fallback.
+Public stochastic operations take `ResolvedRng` or a validated `IndexedRng`.
+A numeric seed alone is not the complete random specification. There is no implicit entropy fallback.
 Use an indexed method for indexed operations; passing an unsupported method
 returns an error rather than silently changing algorithms.
 
@@ -30,6 +30,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 Expect `seed=23, method=splitmix64_indexed`. Sampling preserves the destination's
 backend; randomizing a sparse container does not automatically make it dense.
+
+Applications with a caller-owned native executor can use
+`space::sample_vectors_indexed_on_caller` with an explicit `IndexedRng`. It runs
+the same four vector sampling methods entirely on the caller, without initializing
+or entering Rayon. Step-zero domains, row/component coordinates and native f32/f64
+arithmetic match `sample_vectors` with the indexed method; the destination backend
+and failure-atomic validation remain the same. Existing stateful methods continue
+to use `sample_vectors` in the caller's Rayon pool. For boundary application without
+pool dispatch, visit the rows and call `ContinuousBoundary::apply_position`.
 
 ## Keep the random contract stable
 

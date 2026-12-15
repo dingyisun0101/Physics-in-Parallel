@@ -20,7 +20,7 @@ use core::fmt;
 use rayon::prelude::*;
 
 use crate::math::{RandType, TensorRandError, TensorRandFiller, VectorList};
-use crate::rng::ResolvedRng;
+use crate::rng::{IndexedRng, ResolvedRng};
 use crate::threading::parallel_chunk_len;
 
 use crate::rng::domains::{
@@ -114,10 +114,121 @@ impl std::error::Error for VectorSamplingError {
     }
 }
 
+/// Samples vectors using the caller's current Rayon pool and the selected RNG.
+/// Validation failures leave the destination unchanged; storage backend is retained.
 pub fn sample_vectors<F: RealScalar + TensorRandElement>(
     vectors: &mut VectorList<F>,
     method: VectorSamplingMethod<'_, F>,
     rng: ResolvedRng,
+) -> Result<(), VectorSamplingError> {
+    sample_vectors_using(vectors, method, SamplingRng::CurrentPool(rng))
+}
+
+/// Samples indexed vectors entirely on the calling thread, without entering Rayon.
+///
+/// This is the caller-only counterpart of [`sample_vectors`] for
+/// [`IndexedRng`]. Every component has the same step-zero domain and
+/// `(vector, component)` coordinates and native f32/f64 arithmetic as that API.
+/// It does not initialize a pool or change process-wide parallelism policy.
+/// The destination's backend is preserved. Logical output is staged once and
+/// committed only after validation, so errors leave all existing values intact.
+pub fn sample_vectors_indexed_on_caller<F: RealScalar + TensorRandElement>(
+    vectors: &mut VectorList<F>,
+    method: VectorSamplingMethod<'_, F>,
+    rng: IndexedRng,
+) -> Result<(), VectorSamplingError> {
+    sample_vectors_using(vectors, method, SamplingRng::Caller(rng))
+}
+
+/// Execution choice is local to one sampling call, never a global pool policy.
+#[derive(Clone, Copy)]
+enum SamplingRng {
+    /// Original sampler, including its supported stateful stream lanes.
+    CurrentPool(ResolvedRng),
+    /// Explicit indexed coordinates evaluated entirely on the invoking thread.
+    Caller(IndexedRng),
+}
+impl SamplingRng {
+    /// Retains the original distribution and row/component mapping in each mode.
+    fn fill<F: RealScalar + TensorRandElement>(
+        self,
+        values: &mut [F],
+        components: usize,
+        domain: u64,
+        kind: RandType,
+    ) -> Result<(), VectorSamplingError> {
+        match self {
+            Self::CurrentPool(rng) => {
+                let mut filler =
+                    TensorRandFiller::new(kind, rng).map_err(VectorSamplingError::Rng)?;
+                filler
+                    .try_fill_slice_once(values, components, domain)
+                    .map_err(VectorSamplingError::Rng)
+            }
+            Self::Caller(rng) => {
+                match kind {
+                    RandType::Uniform { low, high } => {
+                        let (low, high) = (F::from_f64(low), F::from_f64(high));
+                        for (index, value) in values.iter_mut().enumerate() {
+                            *value = low
+                                + (high - low)
+                                    * rng.unit_as::<F>(
+                                        0,
+                                        domain,
+                                        (index / components) as u64,
+                                        (index % components) as u64,
+                                        0,
+                                    );
+                        }
+                    }
+                    RandType::Normal { mean, std } => {
+                        let (mean, std) = (F::from_f64(mean), F::from_f64(std));
+                        for (index, value) in values.iter_mut().enumerate() {
+                            *value = mean
+                                + std
+                                    * rng.standard_normal_as::<F>(
+                                        0,
+                                        domain,
+                                        (index / components) as u64,
+                                        (index % components) as u64,
+                                    );
+                        }
+                    }
+                    // Vector sampling only constructs uniform and standard normal components.
+                    _ => unreachable!("unsupported internal vector component distribution"),
+                }
+                Ok(())
+            }
+        }
+    }
+
+    /// Applies the same row transform using this call's selected execution route.
+    fn rows<F: RealScalar>(
+        self,
+        values: &mut [F],
+        dim: usize,
+        transform: impl Fn(usize, &mut [F]) + Send + Sync,
+    ) {
+        if matches!(self, Self::Caller(_)) {
+            for (index, row) in values.chunks_mut(dim).enumerate() {
+                transform(index, row);
+            }
+        } else {
+            let count = values.len() / dim;
+            values
+                .par_chunks_mut(dim)
+                .with_min_len(parallel_chunk_len(count).unwrap_or(1))
+                .enumerate()
+                .for_each(|(index, row)| transform(index, row));
+        }
+    }
+}
+
+/// Shares all validation, transforms and the final backend-preserving commit.
+fn sample_vectors_using<F: RealScalar + TensorRandElement>(
+    vectors: &mut VectorList<F>,
+    method: VectorSamplingMethod<'_, F>,
+    rng: SamplingRng,
 ) -> Result<(), VectorSamplingError> {
     let dim = vectors.dim();
     let n = vectors.num_vectors();
@@ -131,41 +242,34 @@ pub fn sample_vectors<F: RealScalar + TensorRandElement>(
                     high: high.as_f64(),
                 });
             }
-            let mut filler = TensorRandFiller::new(
+            rng.fill(
+                &mut values,
+                dim,
+                DOMAIN_UNIFORM_COMPONENT,
                 RandType::Uniform {
                     low: low.as_f64(),
                     high: high.as_f64(),
                 },
-                rng,
-            )
-            .map_err(VectorSamplingError::Rng)?;
-            filler
-                .try_fill_slice_once(&mut values, dim, DOMAIN_UNIFORM_COMPONENT)
-                .map_err(VectorSamplingError::Rng)?;
+            )?;
         }
         VectorSamplingMethod::UniformCentered { box_size } => {
             validate_len("box_size", box_size.len(), dim)?;
             validate_finite_nonnegative("box_size", box_size)?;
-            let mut filler = TensorRandFiller::new(
+            rng.fill(
+                &mut values,
+                dim,
+                DOMAIN_UNIFORM_CENTERED_COMPONENT,
                 RandType::Uniform {
                     low: 0.0,
                     high: 1.0,
                 },
-                rng,
-            )
-            .map_err(VectorSamplingError::Rng)?;
-            filler
-                .try_fill_slice_once(&mut values, dim, DOMAIN_UNIFORM_CENTERED_COMPONENT)
-                .map_err(VectorSamplingError::Rng)?;
-            values
-                .par_chunks_mut(dim)
-                .with_min_len(parallel_chunk_len(n).unwrap_or(1))
-                .for_each(|row| {
-                    for k in 0..dim {
-                        let half_span = F::from_f64(0.5) * box_size[k];
-                        row[k] = (F::from_f64(2.0) * row[k] - F::from_f64(1.0)) * half_span;
-                    }
-                });
+            )?;
+            rng.rows(&mut values, dim, |_, row| {
+                for k in 0..dim {
+                    let half_span = F::from_f64(0.5) * box_size[k];
+                    row[k] = (F::from_f64(2.0) * row[k] - F::from_f64(1.0)) * half_span;
+                }
+            });
         }
         VectorSamplingMethod::GaussianPerAxis { mean, std } => {
             validate_len("mean", mean.len(), dim)?;
@@ -173,25 +277,20 @@ pub fn sample_vectors<F: RealScalar + TensorRandElement>(
             validate_finite("mean", mean)?;
             validate_finite_nonnegative("std", std)?;
 
-            let mut filler = TensorRandFiller::new(
+            rng.fill(
+                &mut values,
+                dim,
+                DOMAIN_GAUSSIAN_COMPONENT,
                 RandType::Normal {
                     mean: 0.0,
                     std: 1.0,
                 },
-                rng,
-            )
-            .map_err(VectorSamplingError::Rng)?;
-            filler
-                .try_fill_slice_once(&mut values, dim, DOMAIN_GAUSSIAN_COMPONENT)
-                .map_err(VectorSamplingError::Rng)?;
-            values
-                .par_chunks_mut(dim)
-                .with_min_len(parallel_chunk_len(n).unwrap_or(1))
-                .for_each(|row| {
-                    for k in 0..dim {
-                        row[k] = mean[k] + row[k] * std[k];
-                    }
-                });
+            )?;
+            rng.rows(&mut values, dim, |_, row| {
+                for k in 0..dim {
+                    row[k] = mean[k] + row[k] * std[k];
+                }
+            });
         }
         VectorSamplingMethod::JitteredLattice { spacings, sigmas } => {
             validate_len("spacings", spacings.len(), dim)?;
@@ -199,31 +298,25 @@ pub fn sample_vectors<F: RealScalar + TensorRandElement>(
             validate_finite_nonnegative("spacings", spacings)?;
             validate_finite_nonnegative("sigmas", sigmas)?;
 
-            let mut filler = TensorRandFiller::new(
+            rng.fill(
+                &mut values,
+                dim,
+                DOMAIN_JITTER_COMPONENT,
                 RandType::Normal {
                     mean: 0.0,
                     std: 1.0,
                 },
-                rng,
-            )
-            .map_err(VectorSamplingError::Rng)?;
-            filler
-                .try_fill_slice_once(&mut values, dim, DOMAIN_JITTER_COMPONENT)
-                .map_err(VectorSamplingError::Rng)?;
+            )?;
             let side = ((n as f64).powf(1.0 / dim as f64).ceil() as usize).max(1);
-            values
-                .par_chunks_mut(dim)
-                .with_min_len(parallel_chunk_len(n).unwrap_or(1))
-                .enumerate()
-                .for_each(|(vector_idx, row)| {
-                    let mut lattice_idx = vector_idx;
-                    for k in 0..dim {
-                        let grid_coord = lattice_idx % side;
-                        lattice_idx /= side;
-                        let base = F::from_f64(grid_coord as f64) * spacings[k];
-                        row[k] = base + row[k] * sigmas[k];
-                    }
-                });
+            rng.rows(&mut values, dim, |vector_idx, row| {
+                let mut lattice_idx = vector_idx;
+                for k in 0..dim {
+                    let grid_coord = lattice_idx % side;
+                    lattice_idx /= side;
+                    let base = F::from_f64(grid_coord as f64) * spacings[k];
+                    row[k] = base + row[k] * sigmas[k];
+                }
+            });
         }
     }
 

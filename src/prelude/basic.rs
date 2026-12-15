@@ -18,6 +18,6 @@ pub use crate::space::{
     KernelError, KernelType, NeighborGraph, PAIRING_MAPPING_VERSION, PairGenerationError,
     PairGenerator, PairSampler, PairingMethod, PeriodicBox, ReflectBox, SourceMode, SquareLattice,
     SquareLatticeGeometry, SquareLatticeGeometryError, SquareLatticeInitMethod,
-    VectorSamplingError, VectorSamplingMethod, sample_vectors,
+    VectorSamplingError, VectorSamplingMethod, sample_vectors, sample_vectors_indexed_on_caller,
 };
 pub use crate::threading::{ParallelismError, max_threads, set_max_threads};
